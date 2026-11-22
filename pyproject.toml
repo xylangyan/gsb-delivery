@@ -1,0 +1,85 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools >= 64", "setuptools_scm[toml]>=8"]
+
+[project]
+authors = [{ name = 'Roberto De Almeida', email = 'roberto@dealmeida.net' }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX",
+  "Topic :: Internet :: WWW/HTTP :: WSGI",
+  "Topic :: Scientific/Engineering",
+  "License :: OSI Approved :: MIT License"
+]
+dependencies = [
+  "numpy",
+  "requests",
+  "requests-cache",
+  "scipy",
+  "webob>=1.8.10",
+  "beautifulsoup4",
+  "lxml",
+  "Jinja2"
+]
+description = "A pure python implementation of the Data Access Protocol."
+dynamic = ["version"]
+license = { file = "LICENSE" }
+maintainers = [{ name = 'Miguel Jimenez-Urias', email = 'mjimenez@opendap.org' }]
+name = "pydap"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[project.entry-points."console_scripts"]
+dods = "pydap.handlers.dap:dump"
+pydap = "pydap.wsgi.app:main"
+
+[project.entry-points."pydap.function"]
+bounds = "pydap.wsgi.functions:bounds"
+density = "pydap.wsgi.functions:density"
+mean = "pydap.wsgi.functions:mean"
+
+[project.entry-points."pydap.handler"]
+nc = "pydap.handlers.netcdf_handler:NetCDFHandler"
+seq = "pydap.handlers.tabular_handler:SequenceHandler"
+
+[project.entry-points."pydap.response"]
+asc = "pydap.responses.ascii:ASCIIResponse"
+ascii = "pydap.responses.ascii:ASCIIResponse"
+das = "pydap.responses.das:DASResponse"
+dds = "pydap.responses.dds:DDSResponse"
+dmr = "pydap.responses.dmr:DMRResponse"
+dods = "pydap.responses.dods:DODSResponse"
+html = "pydap.responses.html:HTMLResponse"
+ver = "pydap.responses.version:VersionResponse"
+
+[project.optional-dependencies]
+docs = ['Sphinx', 'Pygments', "pandoc", "sphinx_rtd_theme", "nbsphinx", "numpydoc"]
+netcdf = ['netCDF4']
+server = ['werkzeug>=2.2.2', 'gunicorn', 'PasteDeploy', 'docopt-ng', 'cryptography', 'gsw', 'coards', 'pandas', 'openpyxl', 'fastparquet']
+virtualizarr = ["virtualizarr>=2.6", "zarr>=3.1.1", "obstore", "obspec_utils>=0.9.0"]
+
+[tool.isort]
+profile = "black"
+
+[tool.pytest.ini_options]
+addopts = "-v --cov"
+markers = [
+  "virtualizarr: tests requiring Python >=3.12 and pydap[virtualizarr]"
+]
+testpaths = ["/src/pydap/tests"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+version_file = "src/pydap/_version.py"

@@ -1,0 +1,83 @@
+*.py[cod]
+
+# C extensions
+*.so
+
+# Claude
+.claude/plans/*.md
+
+# no chached sessions
+*.sqlite
+# Packages
+*.egg
+*.egg-info
+dist
+build
+eggs
+parts
+bin
+var
+sdist
+develop-eggs
+.installed.cfg
+lib
+lib64
+
+# Installer logs
+pip-log.txt
+
+# ignore shell script at base level
+*.sh
+
+# setuptools-scm
+_version.py
+
+# ignore any request-cache sqlite obj
+*.sqlite
+docs/en/notebooks/data/*.sqlite
+docs/es/notebooks/data/*.sqlite
+
+# ignore any nc4 file
+docs/en/notebooks/data/*.nc4
+docs/es/notebooks/data/*.nc4
+
+# Sphinx documentation
+docs/_build/*
+docs/_build/.*
+docs/.ipynb_checkpoints
+docs/en/_build/*
+docs/en/_build/.*
+
+docs/es/_build/*
+docs/es/_build/.*
+
+
+# Unit test / coverage reports
+.coverage
+.tox
+nosetests.xml
+
+# Translations
+*.mo
+
+# Mr Developer
+.mr.developer.cfg
+.project
+.pydevproject
+
+# Vim
+*.swp
+
+.cache
+__pycache__
+/src/pydap/tests/dap_4_access/user.config
+/src/pydap/tests/dap_4_access/dap4_access_test.log
+
+# OS-X Finder
+*.DS_Store
+
+# IDEA Projects
+.idea
+
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*

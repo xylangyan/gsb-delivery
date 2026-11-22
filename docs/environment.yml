@@ -1,0 +1,17 @@
+name: pydap_docs
+channels:
+- conda-forge
+dependencies:
+- python=3.12
+- jupyter-book<2.0
+- jupyterlab
+- matplotlib
+- cartopy
+- xarray
+- dask
+- virtualizarr
+- earthaccess
+- netcdf4
+- pip
+- pip:
+  - git+https://github.com/pydap/pydap.git
