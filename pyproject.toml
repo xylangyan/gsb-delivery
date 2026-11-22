@@ -1,0 +1,41 @@
+[tool.pylint.'MESSAGES CONTROL']
+max-line-length = 120
+disable = "C0114, C0115, C0116, C0301"
+
+[tool.autopep8]
+max_line_length = 120
+ignore = ["E501"]
+in-place = true
+recursive = true
+aggressive = 3
+
+[tool.cibuildwheel]
+# Legacy versions are built explicitly in CI and not represented here.
+build = [
+    "cp39-*",
+    "cp310-*",
+    "cp311-*",
+    "cp312-*",
+    "cp313-*",
+    "cp314-*",
+    "cp315-*",
+    "pp39-*",
+    "pp310-*",
+    "pp311-*",
+    "pp312-*",
+]
+enable = ["pypy", "pypy-eol"]
+test-requires = ["pytz"]
+test-sources = ["tests", "generate_test_timestamps.py"]
+test-command = "python -m unittest"
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64", "aarch64"]
+
+[tool.cibuildwheel.macos]
+archs = ["x86_64", "universal2", "arm64"]
+environment = { MACOSX_DEPLOYMENT_TARGET="11.0" }
+skip = ["pp*"]
+
+[tool.cibuildwheel.windows]
+skip = ["pp*-win*", "*-win32", "cp39-win_arm64", "cp310-win_arm64"]
