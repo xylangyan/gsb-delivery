@@ -1,0 +1,86 @@
+# ClickHouse Connect Core ChangeLog
+
+This changelog covers the `clickhouse-connect-core` Python package, which provides the `_ch_core` Rust binding.
+Its versions are independent of both `clickhouse-connect` and the bundled `ch-core-rs` crate.
+Release dates are the first PyPI upload dates in UTC.
+Driver integration changes and core version requirements belong in the [driver changelog](../../CHANGELOG.md).
+
+## UNRELEASED
+
+### Bug Fixes
+
+- DateTime and DateTime64 inserts now accept NumPy datetime64 scalars, including nested and nullable values. Conversion uses exact UTC epoch ticks. NaT is NULL in a Nullable column and an error otherwise.
+
+## 0.2.3, 2026-10-16
+
+### Improvements
+
+- Added CPython 3.15 and free-threaded 3.15t wheels for Linux, macOS, and Windows.
+- `StreamDecoder`, `BlockDecoder`, `PipeDecoder`, and `ColBatch.decode_native` accept `default_timezone`, an IANA zone name applied to timezone-less `DateTime` and `DateTime64` values when batches materialize Python objects. Intake validates `default_timezone` with `zoneinfo.ZoneInfo` and canonicalizes UTC equivalents to `None`. `ColBatch.default_timezone` exposes the resolved zone, and `ColBatch.from_batches` validates that every merged batch carries the same value. Explicit column timezones still win. Schemas, type names, column buffers, and the Arrow export are unchanged. The module advertises this through `DEFAULT_TIMEZONE_API_VERSION = 1`, so the driver can use it to serve ambient-timezone queries.
+
+### Compatibility
+
+- Binding API 3, column-buffer API 1, and the bundled `ch-core-rs` 0.2.0 are unchanged. The new capability is additive, and drivers that don't pass `default_timezone` behave as before.
+
+## 0.2.2, 2026-09-30
+
+### Improvements
+
+- Added free-threaded CPython 3.14t wheels for Linux, macOS, and Windows. Installing the codec on a free-threaded interpreter no longer builds it from the sdist.
+- Declared free-threaded Python support explicitly. Importing the core extension doesn't re-enable the GIL.
+
+### Bug Fixes
+
+- Fixed crashes, panics, and incorrect insert values when another thread mutates Python input containers on free-threaded Python builds. Closes [#1075](https://github.com/ClickHouse/clickhouse-connect/issues/1075).
+- Fixed insert crashes when a converted value's finalizer resizes the input list.
+
+### Compatibility
+
+- Binding API 3, column-buffer API 1, and the bundled `ch-core-rs` 0.2.0 are unchanged. Existing `clickhouse-connect` 1.9.0 installations can upgrade the core independently.
+
+## 0.2.1, 2026-09-24
+
+[PyPI release](https://pypi.org/project/clickhouse-connect-core/0.2.1/) | [Source](https://github.com/ClickHouse/clickhouse-connect/tree/5864cd3559244e1c730343389e996e4e80f08745/rust/ch-core-py)
+
+### Improvements
+
+- Added private, read-only column buffers for supported numeric, temporal, Array, and LowCardinality columns, including null masks. Exported views keep their decoded chunk alive after the batch or stream closes. These buffers let the driver construct NumPy and Pandas results without requiring PyArrow.
+
+### Bug Fixes
+
+- Musllinux wheels now compile for musl instead of GNU libc, fixing Rust codec imports on Alpine Linux and other musl-based systems.
+
+### Compatibility
+
+- Added column-buffer API 1 while retaining compatibility with drivers that use binding API 3. The bundled `ch-core-rs` remains at 0.2.0. The driver must adopt the new buffer API to remove its NumPy/Pandas dependency on PyArrow. Upgrading core alone does not change that requirement in older drivers.
+
+## 0.2.0, 2026-09-02
+
+[PyPI release](https://pypi.org/project/clickhouse-connect-core/0.2.0/) | [Source](https://github.com/ClickHouse/clickhouse-connect/tree/d1228f137093471f0f6184f97776897157f4e544/rust/ch-core-py)
+
+### Improvements
+
+- Added `MultiPoint` query decoding, insert encoding, and Arrow export, including `MultiPoint` values inside `Geometry` and containers. `MultiPoint` inserts require ClickHouse 26.8 or later.
+- Geometry inserts now use the driver's Geometry member selection rules, including inside containers.
+
+### Bug Fixes
+
+- The bundled codec now rejects Native protocol revisions above its supported maximum of 54485 instead of attempting to decode or encode them.
+
+### Compatibility
+
+- Bumped the binding API from 2 to 3 and bundled `ch-core-rs` from 0.1.1 to [0.2.0](https://github.com/ClickHouse/ch-core-rs/blob/v0.2.0/CHANGELOG.md). The Geometry Arrow schema adds a `MultiPoint` child. This core release requires a driver that supports binding API 3.
+
+## 0.1.0, 2026-08-12
+
+[PyPI release](https://pypi.org/project/clickhouse-connect-core/0.1.0/) | [Source](https://github.com/ClickHouse/clickhouse-connect/tree/a2b48ed442ee4c8568873fb84ee50166eb4860dd/rust/ch-core-py)
+
+### Improvements
+
+- Initial experimental Rust binding, distributed separately from the driver and installed through `clickhouse-connect[rust]`.
+- Added Native block and stream decoding, insert encoding, Python row and column conversion, and Arrow C Stream export.
+- Published wheels for CPython 3.10 through 3.14 on Linux, macOS, and Windows.
+
+### Compatibility
+
+- Requires Python 3.10 or later. Provides binding API 2 and bundles `ch-core-rs` [0.1.1](https://github.com/ClickHouse/ch-core-rs/blob/v0.1.1/CHANGELOG.md), including its resumable streaming scan optimization.

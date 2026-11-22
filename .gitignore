@@ -1,0 +1,47 @@
+# Test data
+.pytest_cache
+
+# Development Python environments
+*venv
+
+# IDE files
+*.idea
+.vscode
+
+# Build artifacts
+/dist
+/build
+*.egg-info/
+
+# Temporary development stuff (Manual tests, etc.)
+/dev
+test.env
+.env
+.dev_version
+
+# Python cruft
+*.pyc
+.python-version
+
+# Apple garbage
+.DS_Store
+
+# C extensions
+*.pyd
+
+# Local ClickHouse server source checkout for agent reference (see AGENTS.md)
+/.server-src/
+.server-ref
+
+# Rust build artifacts
+rust/target/
+*.so
+*.dylib
+/.cargo/config.toml
+
+# Agent definitions and skills are shared. Everything else stays local.
+/.claude/*
+!/.claude/agents/
+!/.claude/skills/
+/.codex/*
+!/.codex/agents/

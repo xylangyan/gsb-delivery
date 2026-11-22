@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "cython>=3.1,<4"]
+
+build-backend = "setuptools.build_meta"
+
+[tool.cibuildwheel]
+skip = "cp39-* pp39-*"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 140
+force-exclude = true
+extend-exclude = ["clickhouse_connect/driverc"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "N",
+]
+ignore = [
+    "E501",
+    "B905",
+]
+
+[tool.mypy]
+files = ["clickhouse_connect"]
+python_version = "3.10"
+
+[[tool.mypy.overrides]]
+# Dependencies that may be absent from the checking environment or lack type stubs, and the compiled Cython modules.
+module = [
+    "backports.*",
+    "brotli.*",
+    "chdb.*",
+    "lz4.*",
+    "orjson.*",
+    "pandas.*",
+    "pyarrow.*",
+    "tzlocal.*",
+    "ujson.*",
+    "_ch_core",
+    "clickhouse_connect.driverc.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Baseline of modules that do not yet pass type checking (issue #692).
+# Remove entries as modules are annotated and pass cleanly.
+module = [
+    "clickhouse_connect.json_impl",
+    "clickhouse_connect.tools.datagen",
+    "clickhouse_connect.tools.testing",
+]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+markers = ["local_only: skipped on ClickHouse Cloud"]
+log_cli = true
+log_cli_level = "INFO"
+env_files = ["test.env"]
+asyncio_default_fixture_loop_scope = "session"
+addopts = "-n 4"
