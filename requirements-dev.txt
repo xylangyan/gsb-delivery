@@ -1,0 +1,4 @@
+markdown_include
+mkdocs
+mkdocs-material
+mkdocstrings[python]
