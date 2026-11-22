@@ -1,0 +1,63 @@
+# enviornment packages
+node_modules/
+*.torrent
+coverage.sh
+coverage.xml
+*.exe
+# temp files
+tests/TESTDIR
+/tests/tempdir
+archive/
+temp/
+.benchmarks/
+runner/
+run.py
+venv/
+/tests/dest/
+/tests/dest2/
+*.zip
+*.spec
+# Byte-compiled / optimized / DLL files
+*.bin
+*.pyc
+keyboard*
+__pycache__/
+*.py[cod]
+codacy.py
+*$py.class
+.benchmarks/
+start.py
+# Distribution / packaging
+codacy.sh
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+testfile
+# Unit test / coverage reports
+output.json
+pytest_html_report.html
+
+.tox/
+.coverage
+.coverage.*
+.cache
+*.cover
+.pytest_cache/
+*.log
+.codacy-coverage/
+# Jupyter Notebook
+.env
+env/
+# IDE settings
+.vscode/
+.editorconfig
