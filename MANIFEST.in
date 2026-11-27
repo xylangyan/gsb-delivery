@@ -1,0 +1,10 @@
+graft src
+graft tests
+prune tests/private
+
+include setup.cfg pyproject.toml
+include CHANGELOG.txt
+include LICENSE.txt
+include README.rst
+
+recursive-exclude * __pycache__ *.py[cod] .DS_Store
