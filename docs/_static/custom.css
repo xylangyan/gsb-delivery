@@ -1,0 +1,13 @@
+@import url('https://assets.hynek.me/mlc/mlc.css');
+@import url('https://assets.hynek.me/mlt/mlt.css');
+
+:root {
+  --md-text-font: "MonoLisaText";
+  --md-code-font: "MonoLisaCode";
+}
+
+:root {
+  --pst-font-family-base: MonoLisaText, sans-serif;
+  --pst-font-family-heading:  MonoLisaText, sans-serif-condensed, sans-serif;
+  --pst-font-family-monospace: MonoLisaCode, monospace;
+}

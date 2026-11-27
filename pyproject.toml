@@ -1,0 +1,321 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[build-system]
+requires = ["hatchling", "hatch-vcs", "hatch-fancy-pypi-readme>=22.8.0"]
+build-backend = "hatchling.build"
+
+
+[project]
+dynamic = ["readme", "version"]
+name = "structlog"
+description = "Structured Logging for Python"
+authors = [{ name = "Hynek Schlawack", email = "hs@ox.cx" }]
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+keywords = ["logging", "structured", "structure", "log"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: System :: Logging",
+    "Typing :: Typed",
+]
+dependencies = ["typing-extensions; python_version<'3.11'"]
+
+[project.urls]
+Documentation = "https://www.structlog.org/"
+Changelog = "https://github.com/hynek/structlog/blob/main/CHANGELOG.md"
+GitHub = "https://github.com/hynek/structlog"
+Funding = "https://github.com/sponsors/hynek"
+Tidelift = "https://tidelift.com?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"
+Mastodon = "https://mastodon.social/@hynek"
+Bluesky = "https://bsky.app/profile/hynek.me"
+Twitter = "https://twitter.com/hynek"
+
+[dependency-groups]
+tests = [
+    "pytest-asyncio>=0.17",
+    "pytest-randomly",
+    "pytest>=6.0",
+    "simplejson",
+    "time-machine>=2.14.1",
+]
+cov = [{ include-group = "tests" }, "coverage[toml]"]
+# Optional packages that structlog integrates with and that get their own
+# test runs.
+colorama = ["colorama"]
+better-exceptions = ["better-exceptions"]
+rich = ["rich"]
+twisted = ["twisted"]
+# Need Twisted & Rich for stubs.
+# Otherwise type checkers fail in tox.
+typing = [{ include-group = "rich" }, { include-group = "twisted" }]
+mypy = [{ include-group = "typing" }, "mypy>=1.4"]
+pyright = [{ include-group = "typing" }, "pyright"]
+ty = [{ include-group = "typing" }, "ty"]
+pyrefly = [{ include-group = "typing" }, "pyrefly"]
+benchmark = [
+    { include-group = "tests" },
+    "pytest-codspeed",
+    "pytest-xdist[psutil]",
+]
+docs = [
+    "cogapp",
+    "myst-parser",
+    "sphinx<9",
+    "sphinx-design",
+    "sphinx-copybutton",
+    "sphinx-book-theme",
+    "sphinx-notfound-page",
+    "sphinxcontrib-mermaid",
+    "sphinxext-opengraph",
+    "twisted",
+]
+docs-watch = [{ include-group = "docs" }, "watchfiles"]
+docset = [{ include-group = "docs" }, "doc2dash"]
+sponsors = ["cogapp"]
+lint = ["prek", "ruff"]
+tox = ["tox>=4.51.1", "tox-uv-bare"]
+dev = [
+    { include-group = "cov" },
+    { include-group = "mypy" },
+    { include-group = "ty" },
+    { include-group = "pyrefly" },
+    { include-group = "lint" },
+    { include-group = "tox" },
+]
+
+
+[tool.uv]
+# Dependency cooldown
+exclude-newer = "1 week"
+
+
+[tool.hatch.version]
+source = "vcs"
+raw-options = { local_scheme = "no-local-version" }
+
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib"]
+testpaths = "tests"
+xfail_strict = true
+filterwarnings = [
+    "once::Warning",
+    # Probably <https://github.com/pytest-dev/pytest-asyncio/issues/724>
+    "ignore:unclosed event loop:ResourceWarning",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+
+[tool.coverage.run]
+parallel = true
+branch = true
+source = ["structlog"]
+
+[tool.coverage.paths]
+source = ["src", ".tox/3.*tests*/**/site-packages"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+omit = ["src/structlog/_greenlets.py"]
+
+
+[tool.interrogate]
+omit-covered-files = true
+verbose = 2
+fail-under = 100
+whitelist-regex = ["test_.*"]
+
+
+[tool.ruff]
+src = ["src", "tests"]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "A",       # shadowing is fine
+    "ANN",     # Mypy is better at this
+    "ARG",     # unused arguments are common w/ interfaces
+    "C901",    # sometimes you trade complexity for performance
+    "COM",     # Formatter takes care of our commas
+    "CPY",     # they expect a very specific shape of a copyright notice
+    "D",       # We prefer our own docstring style.
+    "E501",    # leave line-length enforcement to formatter
+    "EM101",   # simple strings are fine
+    "FBT",     # bools are our friends
+    "FIX",     # Yes, we want XXX as a marker.
+    "INP001",  # sometimes we want Python files outside of packages
+    "ISC001",  # conflicts with formatter
+    "N802",    # some names are non-pep8 due to stdlib logging / Twisted
+    "N803",    # ditto
+    "N806",    # ditto
+    "PLC0415", # sometimes, imports have to live elsewhere
+    "PLR0913", # leave complexity to me
+    "PLR0917", # leave complexity to me
+    "PLR2004", # numbers are sometimes fine
+    "PLW1641", # unhashable is often fine
+    "PLW2901", # overwriting a loop var can be useful
+    "RUF001",  # leave my smart characters alone
+    "SLF001",  # private members are accessed by friendly functions
+    "T201",    # prints are fine
+    "TC",      # TYPE_CHECKING blocks break autodocs
+    "TD",      # we don't follow other people's todo style
+    "TID252",  # Relative imports are fine
+    "TRY003",  # simple strings are fine
+    "TRY004",  # too many false negatives
+    "TRY300",  # else blocks are nice, but code-locality is nicer
+    "PTH",     # pathlib can be slow, so no point to rewrite
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "B018",    # "useless" expressions can be useful in tests
+    "BLE",     # tests have different rules around exceptions
+    "EM",      # tests have different rules around exceptions
+    "LOG001",  # need to instantiate log messages in tests
+    "PLC1901", # empty strings are falsey, but are less specific in tests
+    "RUF012",  # no type hints in tests
+    "S",       # it's test; chill out security
+    "SIM300",  # Yoda rocks in tests
+    "TRY",     # tests have different rules around exceptions
+]
+
+"typing_tests/*" = [
+    "B018",   # "useless" expressions are how we check attribute types
+    "F841",   # unused variables are fine in type checks
+    "RUF059", # unused variables are fine in type checks
+    "TRY301", # we raise inline to get our hands on a traceback
+]
+
+[tool.ruff.lint.isort]
+lines-between-types = 1
+lines-after-imports = 2
+
+
+[tool.mypy]
+strict = true
+pretty = true
+
+show_error_codes = true
+enable_error_code = ["ignore-without-code"]
+ignore_missing_imports = true
+
+warn_return_any = false
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_errors = true
+
+
+# Analyze everything for LSP, but only complain about typing examples.
+[[tool.ty.overrides]]
+rules.all = "ignore"
+include = ["src", "tests", "benchmarks"]
+
+
+[tool.pyrefly]
+project-includes = ["typing_tests"]
+
+
+[tool.pyright]
+include = ["typing_tests"]
+
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+text = '''<p align="center">
+    <img
+        src="https://www.structlog.org/en/stable/_static/structlog_logo_small.png"
+        alt="structlog mascot"
+    />
+</p>
+'''
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+start-after = "<!-- begin-short -->\n"
+end-before = "\n<!-- end-short -->"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+start-after = "<!-- begin-meta -->\n"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+text = """
+
+
+## Release Information
+
+"""
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "CHANGELOG.md"
+start-after = "<!-- changelog follows -->"
+pattern = "\n(###.+?\n)## "
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+text = """
+---
+
+[Full Changelog →](https://www.structlog.org/en/stable/changelog.html)
+
+
+"""
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+start-at = "## Credits"
+end-before = "<!-- begin-meta -->"
+
+# Point sponsor image URLs to versions.
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'docs\/_static\/sponsors'
+replacement = 'https://www.structlog.org/en/$HFPR_VERSION/_static/sponsors'
+
+
+[[tool.sponcon.sponsors]]
+title = "Variomedia AG"
+url = "https://www.variomedia.de/"
+img = "Variomedia.svg"
+
+[[tool.sponcon.sponsors]]
+title = "Tidelift"
+url = "https://tidelift.com/?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"
+img = "Tidelift.svg"
+
+[[tool.sponcon.sponsors]]
+title = "Kraken Tech"
+url = "https://kraken.tech/"
+img = "Kraken.svg"
+
+[[tool.sponcon.sponsors]]
+title = "Privacy Solutions"
+url = "https://privacy-solutions.org/"
+img = "Privacy-Solutions.svg"
+
+[[tool.sponcon.sponsors]]
+title = "Klaviyo"
+url = "https://klaviyo.com/"
+img = "Klaviyo.svg"
+
+[[tool.sponcon.sponsors]]
+title = "FilePreviews"
+url = "https://filepreviews.io/"
+img = "FilePreviews.svg"
+
+[[tool.sponcon.sponsors]]
+title = "TestMu AI"
+url = "https://www.testmuai.com/?utm_medium=sponsor&utm_source=structlog"
+img = "TestMu-AI.svg"
