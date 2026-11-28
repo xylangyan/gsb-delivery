@@ -795,3 +795,12 @@ def explain_unicode(text: str) -> None:
                 name=unicodedata.name(char, "<unknown>"),
             )
         )
+
+
+from ftfy.backfill import (  # noqa: E402
+    BackfillPreview,
+    EditableRange,
+    RangeDisagreement,
+    ReplacementOption,
+    preview_backfill,
+)

@@ -1,3 +1,15 @@
+## Unreleased
+
+- Added `ftfy.preview_backfill` (in the new `ftfy.backfill` module), a backfill
+  preview for ingest pipelines: given the original UTF-8 bytes of a field,
+  non-overlapping editable byte ranges with supplier-approved replacement
+  spellings and review costs, and the confirmed cleaned text, it finds the
+  lowest-cost combination of spellings that a single `fix_and_explain` call
+  reads back as the cleaned text. It reports the backfill bytes and chosen
+  spellings when the lowest-cost result is unique, flags the disagreeing
+  ranges when distinct byte strings tie at the lowest cost, and leaves the
+  record in a to-be-checked state when no combination reads back.
+
 ## Version 6.3.1 (October 25, 2024)
 
 - Fixed `license` metadata field in pyproject.toml.
