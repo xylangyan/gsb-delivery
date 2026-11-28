@@ -311,6 +311,69 @@ n, e, d = pm.body2ned(xb, yb, zb, yaw, pitch, roll)
 The composed body transforms can use any of the supported local parent frames:
 `frame="ned"`, `frame="enu"`, `frame="nwu"`, or `frame="sez"`.
 
+### Master-Clock Handover
+
+`pymap3d.handover` samples probe records at a common master clock.  The survey
+vehicle and the acceptance station each contribute a pose profile and a clock
+calibration profile; the probe profile gives its coordinates in the survey
+vehicle body frame.  Every polynomial is in that recorder's local seconds.
+
+```python
+import pymap3d as pm
+
+vehicle_pose = pm.PoseProfile(
+    base=(42.0, -82.0, 200.0),
+    angle_unit="rad",
+    segments=[
+        {
+            "local_start": -2.0,
+            "local_end": 0.0,
+            "origin": (0.0, 0.0, 0.0),
+            "yaw": [0.0, 1.0],
+            "pitch": 0.0,
+            "roll": 0.0,
+        },
+    ],
+)
+vehicle_clock = pm.ClockProfile(
+    [{"local_start": -2.0, "local_end": 0.0, "master_start": -2.0, "rate": 1.0}]
+)
+probe = pm.ProbeProfile(
+    [{"local_start": -2.0, "local_end": 0.0, "body": ([4.0, 0.5], 0.0, 0.0)}]
+)
+```
+
+The batch can then be sampled at master-clock seconds.  `HandoverState`
+unpacks as `position, velocity, acceleration`; velocity and acceleration are
+per master-clock second.
+
+```python
+batch = pm.HandoverBatch(
+    vehicle_pose=vehicle_pose,
+    vehicle_clock=vehicle_clock,
+    probe=probe,
+    station_pose=station_pose,
+    station_clock=station_clock,
+)
+
+state = batch.body(0.0)          # acceptance-station body frame
+ecef = batch.ecef(0.0)           # geocentric (ECEF)
+```
+
+At a master instant covered by adjacent records on both temporal sides, the
+sampler compares position, velocity and acceleration order by order in the
+requested receiving frame.  A consistent order is accepted; from the first
+inconsistent order onward the accepted value is `None`.  Both sides remain
+available through `state.left` / `state.right`, including their values and
+original segment IDs.  If a required document or segment is absent, the
+missing document name is reported in `state.missing`; a segment is never
+extended across a gap.
+
+`handover2ecef(batch, t)` and `handover2body(batch, t)` are convenience
+wrappers; `t` may be a scalar or an iterable of master-clock times.  Profiles
+also accept plain dictionaries, so recordings loaded from JSON-like data can be
+passed directly.
+
 ### Ellipsoid
 
 Numerous functions in pymap3d use an ellipsoid model.

@@ -55,6 +55,7 @@ from .body import (
     sez2body,
     sez2body_matrix,
 )
+from . import handover as _handover_module
 from .dca import (
     enu2dca,
     dca2enu,
@@ -66,6 +67,40 @@ from .dca import (
     dca2geodetic,
     aer2dca,
     dca2aer,
+)
+from .handover import (
+    ClockCalibration,
+    ClockFile,
+    ClockProfile,
+    ClockSegment,
+    ClockTrack,
+    Handover,
+    HandoverBatch,
+    HandoverSession,
+    HandoverState,
+    HandoverTrack,
+    Polynomial,
+    Poly,
+    PoseCalibration,
+    PoseFile,
+    PoseProfile,
+    PoseSegment,
+    PoseTrack,
+    ProbeFile,
+    ProbeProfile,
+    ProbeRecords,
+    ProbeSegment,
+    ProbeTrack,
+    SideSample,
+    handover,
+    handover2body,
+    handover2ecef,
+    handover_body,
+    handover_ecef,
+    handover_sample,
+    probe2body,
+    probe2ecef,
+    sample_handover,
 )
 
 from .ecef import (
@@ -272,6 +307,38 @@ __all__ = [
     "dca2geodetic",
     "aer2dca",
     "dca2aer",
+    "Polynomial",
+    "Poly",
+    "ClockSegment",
+    "PoseSegment",
+    "ProbeSegment",
+    "ClockProfile",
+    "ClockTrack",
+    "ClockFile",
+    "ClockCalibration",
+    "PoseProfile",
+    "PoseTrack",
+    "PoseFile",
+    "PoseCalibration",
+    "ProbeProfile",
+    "ProbeTrack",
+    "ProbeFile",
+    "ProbeRecords",
+    "HandoverBatch",
+    "Handover",
+    "HandoverSession",
+    "HandoverTrack",
+    "SideSample",
+    "HandoverState",
+    "handover",
+    "handover2ecef",
+    "handover2body",
+    "handover_ecef",
+    "handover_body",
+    "handover_sample",
+    "sample_handover",
+    "probe2ecef",
+    "probe2body",
     "nvector_distance",
     "nvector_interpolate",
     "nvector_mean",
@@ -292,3 +359,11 @@ __all__ += [
     "ecef2eci_state",
     "eci2ecef_state",
 ]
+
+def __getattr__(name: str):
+    """Resolve additional handover aliases from the top-level package."""
+
+    try:
+        return getattr(_handover_module, name)
+    except AttributeError:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from None
