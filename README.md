@@ -230,6 +230,29 @@ pgsync --disable-integrity
 
 This requires superuser privileges on the `to` database. If syncing to (not from) Amazon RDS, use the `rds_superuser` role. If syncing to (not from) Heroku, there doesn’t appear to be a way to disable integrity.
 
+## Selected-Row Handovers
+
+When the receiving owner needs to review each write before it lands, hand over
+selected rows with a per-transaction row limit:
+
+```sh
+pgsync deliveries,receipts,scans "WHERE id = 1" --handover 4
+```
+
+PgSync introspects the destination constraints (foreign keys, `MATCH FULL`,
+nullability, and NULL-related `CHECK` constraints) and prints the minimum-cost
+loading plan. Cost is the number of distinct business cells ever written as
+`NULL` in place of their source value. Every transaction lists the deficiency
+cells that remain open after its commit; later transactions fill them, and the
+run ends only when every selected row matches its source values. Checks and
+triggers stay enabled throughout.
+
+The plan is written to `.pgsync_handover.json`. If the connection drops before a
+commit is acknowledged, rerunning the same command compares the destination to
+the planned boundaries, skips already-committed transactions, resumes from the
+correct boundary, and stops with the offending row if the current state matches
+no boundary. Without `--handover`, PgSync syncs exactly as before.
+
 ## Triggers
 
 Disable user triggers with:

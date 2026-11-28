@@ -1,3 +1,8 @@
+## Unreleased
+
+- Added `--handover N` to load selected rows in per-transaction plans of at most N row operations, staging only the foreign-key cells required by each constraint and minimizing the number of staged cells
+- Handover plans keep database checks and triggers active, report the deficiencies open after every commit, and resume from the correct transaction boundary after a disconnect
+
 ## 0.8.1 (2025-09-12)
 
 - Fixed local destination detection when no host present with pg 1.6+

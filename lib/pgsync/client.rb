@@ -15,6 +15,7 @@ module PgSync
 
       raise Error, "Specify either --db or --config, not both" if options[:db] && options[:config]
       raise Error, "Cannot use --overwrite with --in-batches" if options[:overwrite] && options[:in_batches]
+      raise Error, "Handover row limit must be at least 1" if options[:handover] && options[:handover] < 1
 
       if options[:version]
         log VERSION
@@ -63,6 +64,8 @@ module PgSync
       o.boolean "--defer-constraints", "defer constraints", default: false
       o.boolean "--disable-integrity", "disable foreign key triggers", default: false
       o.integer "-j", "--jobs", "number of tables to sync at a time"
+      o.integer "--handover", "stage selected rows in transactions limited to N row operations", default: nil
+      o.string "--handover-manifest", "resume file for a handover run", default: nil, help: false
 
       # legacy
       o.boolean "--defer-constraints-v1", "defer constraints", default: false, help: false

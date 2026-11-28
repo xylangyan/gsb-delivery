@@ -64,7 +64,11 @@ module PgSync
         end
 
         unless opts[:schema_only]
-          TableSync.new(source: source, destination: destination, tasks: tasks, opts: opts, resolver: resolver).perform
+          if opts[:handover]
+            HandoverSync.new(source: source, destination: destination, tasks: tasks, opts: opts).perform
+          else
+            TableSync.new(source: source, destination: destination, tasks: tasks, opts: opts, resolver: resolver).perform
+          end
         end
 
         log_completed(started_at)
