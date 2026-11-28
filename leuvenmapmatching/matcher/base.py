@@ -614,46 +614,61 @@ class BaseMatcher:
             iterator = tqdm(iterator)
         self.early_stop_idx = None
         for obs_idx in iterator:
-            if __debug__:
-                logger.debug("--- obs {} --- {} ---".format(obs_idx, self.path[obs_idx]))
-            # check if early stopping has occured
-            cnt_lat_size_not_zero = False
-            for m_tmp in self.lattice[obs_idx - 1].values(0):
-                if not m_tmp.stop:
-                    cnt_lat_size_not_zero = True
-                    break
-            # if len(self.lattice[obs_idx - 1]) == 0:
-            if not cnt_lat_size_not_zero:
-                if __debug__:
-                    logger.debug("No solutions found anymore")
-                self.early_stop_idx = obs_idx - 1
-                logger.info(f'Stopped early at observation {self.early_stop_idx}')
+            if not self._match_observation(obs_idx, expand=expand):
                 break
-            # Expand matches
-            self._match_states(obs_idx)
-            if self.non_emitting_states:
-                # Fill in non-emitting states between previous and current observation
-                self._match_non_emitting_states(obs_idx - 1, expand=expand)
-            if self.max_lattice_width:
-                # Prune again if non_emitting_states reactives matches from match_states
-                self.lattice[obs_idx].prune(0, self.max_lattice_width, self.expand_now)
-            if __debug__ and logger.isEnabledFor(logging.DEBUG):
-                self.print_lattice(obs_idx=obs_idx, label_width=default_label_width, debug=True)
-                logger.debug(f"--- end obs {obs_idx} ---")
 
         t_delta = time.time() - t_start
         logger.info("--- end ---")
         logger.info("Build lattice in {} seconds".format(t_delta))
 
+        return self._match_finalize(unique)
+
+    def _match_observation(self, obs_idx, expand=False):
+        """Expand the lattice for one observation.
+
+        :param obs_idx: Index of the observation to process.
+        :param expand: Expand the current lattice (delayed matches)
+        :return: False if matching stopped early, True otherwise.
+        """
+        if __debug__:
+            logger.debug("--- obs {} --- {} ---".format(obs_idx, self.path[obs_idx]))
+        # check if early stopping has occured
+        cnt_lat_size_not_zero = False
+        for m_tmp in self.lattice[obs_idx - 1].values(0):
+            if not m_tmp.stop:
+                cnt_lat_size_not_zero = True
+                break
+        # if len(self.lattice[obs_idx - 1]) == 0:
+        if not cnt_lat_size_not_zero:
+            if __debug__:
+                logger.debug("No solutions found anymore")
+            self.early_stop_idx = obs_idx - 1
+            logger.info(f'Stopped early at observation {self.early_stop_idx}')
+            return False
+        # Expand matches
+        self._match_states(obs_idx)
+        if self.non_emitting_states:
+            # Fill in non-emitting states between previous and current observation
+            self._match_non_emitting_states(obs_idx - 1, expand=expand)
+        if self.max_lattice_width:
+            # Prune again if non_emitting_states reactives matches from match_states
+            self.lattice[obs_idx].prune(0, self.max_lattice_width, self.expand_now)
+        if __debug__ and logger.isEnabledFor(logging.DEBUG):
+            self.print_lattice(obs_idx=obs_idx, label_width=default_label_width, debug=True)
+            logger.debug(f"--- end obs {obs_idx} ---")
+        return True
+
+    def _match_finalize(self, unique):
+        """Backtrack the best path through the lattice after matching."""
         # Backtrack to find best path
         if not self.early_stop_idx:
             one_no_stop = False
-            for m in self.lattice[len(path) - 1].values_all():  # todo: could be values(0) ?
+            for m in self.lattice[len(self.path) - 1].values_all():  # todo: could be values(0) ?
                 if not m.stop:
                     one_no_stop = True
                     break
             if not one_no_stop:
-                self.early_stop_idx = len(path) - 1
+                self.early_stop_idx = len(self.path) - 1
         if self.early_stop_idx is not None:
             if self.early_stop_idx == 0:
                 self.lattice_best = []

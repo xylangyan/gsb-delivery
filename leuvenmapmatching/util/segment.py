@@ -29,9 +29,9 @@ class Segment(object):
         :param ti: Position of pi on the segment [p1,p2], thus pi = p1+t1*(p2-p1).
         """
         self.l1 = l1  # Start of segment, label
-        self.p1 = p1  # point
+        self.p1 = p1[:2] if p1 is not None and len(p1) > 2 else p1  # point (extra dimensions like time are dropped)
         self.l2 = l2  # End of segment, if None the segment is a point
-        self.p2 = p2
+        self.p2 = p2[:2] if p2 is not None and len(p2) > 2 else p2
         self.pi = pi  # Interpolated point
         self.ti = ti  # Position on segment p1-p2
 
