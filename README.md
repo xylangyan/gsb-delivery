@@ -243,6 +243,54 @@ io = Down::ChunkedIO.new(
 )
 ```
 
+### Down::StreamWindow
+
+Sometimes a single downloaded stream needs two independent consumers, for
+example one reader that parses text lines while another verifies the original
+bytes. `Down::StreamWindow` opens two small reading windows over one stream:
+the upstream enumerator is retrieved only once, and content is buffered only
+as long as an active window or a retained position still needs it.
+
+```rb
+require "down/stream_window"
+
+windows = Down::StreamWindow.new(
+  chunks:           chunks,
+  max_buffer_size:  16 * 1024 * 1024, # optional in-memory buffer ceiling
+  encoding:         "utf-8",
+  on_close:         -> { connection.close },
+)
+
+text_window = windows.text_window # hands out whole lines
+byte_window = windows.byte_window # reads raw bytes, may stop mid-character
+
+line = text_window.gets(chomp: true) # a line is returned only once its complete
+                                     # line ending arrived, even across chunks
+byte_window.read(1)                  # binary verification, absolute byte positions
+```
+
+A window can retain its current position with a marker, which keeps that
+content buffered until the marker is released. The window can then seek back
+to the marker and re-read the same bytes:
+
+```rb
+marker = byte_window.retain
+# ... read further ...
+byte_window.seek(marker) # re-check the retained absolute byte position
+marker.release
+```
+
+When the configured buffer ceiling is reached and the oldest retained
+position blocks the prefix from being discarded, the next read raises
+`Down::BufferFull` instead of silently skipping content or reporting end of
+file. Releasing a marker (or advancing/closing the window that holds it) frees
+the unneeded prefix, after which both windows continue from their own
+absolute byte positions. Closing one window never closes the upstream stream
+while the other window is still active; `#upstream_close_count`,
+`#buffered_bytes` and `#bytes_read` let tests verify that the stream opened
+once, stayed within the buffer ceiling and closed once. The ordinary
+single-reader flow continues to use `Down::ChunkedIO` unchanged.
+
 ### Exceptions
 
 Down tries to recognize various types of exceptions and re-raise them as one of

@@ -7,6 +7,10 @@ module Down
   # raised when the file is larger than the specified maximum size
   class TooLarge < Error; end
 
+  # raised when the shared stream buffer can't hold the next content because
+  # a retained position keeps the buffered prefix from being discarded
+  class BufferFull < Error; end
+
   # raised when the given URL couldn't be parsed
   class InvalidUrl < Error; end
 

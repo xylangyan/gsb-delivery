@@ -2,6 +2,7 @@
 
 require "down/version"
 require "down/net_http"
+require "down/stream_window"
 
 module Down
   # @rbs self.@backend: _Backend

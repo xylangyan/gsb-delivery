@@ -1,0 +1,152 @@
+# Generated from lib/down/stream_fanout.rb with RBS::Inline
+
+module Down
+  class StreamFanout
+    DEFAULT_MAX_BUFFER_SIZE: Integer
+
+    @chunks: _Each[String] & Object
+
+    @on_close: (^() -> void | (_Callable & Object))?
+
+    @max_buffer_size: Integer?
+
+    @buffer: String
+
+    @buffer_start: Integer
+
+    @stored_bytes: Integer
+
+    @readers: Hash[Integer, StreamFanout::Reader]
+
+    @markers: Hash[Integer, Integer]
+
+    @next_reader_id: Integer
+
+    @next_marker_id: Integer
+
+    @chunks_fiber: Fiber?
+
+    @pending_chunk: String?
+
+    @fiber_started: bool
+
+    @closed: bool
+
+    # : (chunks: _Each[String] & Object, ?on_close: (^() -> void | (_Callable & Object))?, ?max_buffer_size: Integer?) -> void
+    def initialize: (chunks: _Each[String] & Object, ?on_close: (^() -> void | (_Callable & Object))?, ?max_buffer_size: Integer?) -> void
+
+    # Opens a new independent reader positioned at the beginning of the stream.
+    # : () -> StreamFanout::Reader
+    def open_reader: () -> StreamFanout::Reader
+
+    # Returns the absolute byte range currently held in the buffer.
+    # : () -> [Integer, Integer]
+    def buffered_range: () -> [Integer, Integer]
+
+    # Returns the number of bytes currently held in the buffer.
+    # : () -> Integer
+    def buffered_bytes: () -> Integer
+
+    # Returns the maximum number of bytes the buffer is allowed to hold, or nil when buffering is unlimited.
+    # : () -> Integer?
+    def max_buffer_size: () -> Integer?
+
+    # Returns the number of bytes retrieved from the upstream so far.
+    # : () -> Integer
+    def bytes_read: () -> Integer
+
+    # Returns whether the whole stream has been retrieved.
+    # : () -> bool
+    def eof?: () -> bool
+
+    # Returns whether the fanout itself was closed.
+    # : () -> bool
+    def closed?: () -> bool
+
+    # Closes the fanout, terminating chunk retrieval and releasing the buffer.
+    # : () -> void
+    def close: () -> void
+
+    class Reader
+      @fanout: StreamFanout
+
+      @id: Integer
+
+      @pos: Integer
+
+      @closed: bool
+
+      # : (StreamFanout fanout, Integer id) -> void
+      def initialize: (StreamFanout fanout, Integer id) -> void
+
+      attr_reader id: Integer
+
+      attr_reader pos: Integer
+
+      alias tell pos
+
+      # : (?Integer? length, ?String? outbuf) -> String?
+      def read: (?Integer? length, ?String? outbuf) -> String?
+
+      # : (?String? separator_or_limit, ?Integer? limit, ?chomp: boolish) -> String?
+      def gets: (?String? separator_or_limit, ?Integer? limit, ?chomp: boolish) -> String?
+
+      # : (?Integer? maxlen, ?String? outbuf) -> String
+      def readpartial: (?Integer? maxlen, ?String? outbuf) -> String
+
+      # Retains the reader's current position so that it stays readable until the returned marker is released.
+      # : () -> StreamFanout::Marker
+      def retain: () -> StreamFanout::Marker
+
+      # Moves the reader back to a retained position, or to any absolute position still present in the buffer.
+      # : (StreamFanout::Marker | Integer position) -> Integer
+      def seek: (StreamFanout::Marker | Integer position) -> Integer
+
+      # Returns whether end of file was reached by this reader.
+      # : () -> bool
+      def eof?: () -> bool
+
+      # Closes this reader without touching readers that are still active.
+      # : () -> void
+      def close: () -> void
+
+      # : () -> bool
+      def closed?: () -> bool
+
+      # : () -> void
+      def mark_closed: () -> void
+
+      # : () -> void
+      def ensure_open!: () -> void
+
+      # : (Integer amount) -> void
+      def advance: (Integer amount) -> void
+    end
+
+    class Marker
+      @fanout: StreamFanout
+
+      @id: Integer
+
+      @position: Integer
+
+      @released: bool
+
+      # : (StreamFanout fanout, Integer id, Integer position) -> void
+      def initialize: (StreamFanout fanout, Integer id, Integer position) -> void
+
+      attr_reader id: Integer
+
+      attr_reader position: Integer
+
+      # : () -> void
+      def release: () -> void
+
+      # : () -> bool
+      def released?: () -> bool
+
+      # : () -> void
+      def close: () -> void
+    end
+  end
+end

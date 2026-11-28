@@ -1,0 +1,93 @@
+# Generated from lib/down/stream_window.rb with RBS::Inline
+
+module Down
+  class StreamWindow
+    @fanout: StreamFanout
+
+    @text_window: StreamWindow::Window
+
+    @byte_window: StreamWindow::Window
+
+    @upstream_close_count: Integer
+
+    @on_close: (^() -> void | (_Callable & Object))?
+
+    # : (chunks: _Each[String] & Object, ?on_close: (^() -> void | (_Callable & Object))?, ?max_buffer_size: Integer?, ?encoding: (String | Encoding)) -> void
+    def initialize: (chunks: _Each[String] & Object, ?on_close: (^() -> void | (_Callable & Object))?, ?max_buffer_size: Integer?, ?encoding: (String | Encoding)) -> void
+
+    attr_reader text_window: StreamWindow::Window
+
+    attr_reader byte_window: StreamWindow::Window
+
+    # Number of bytes actually retrieved from the upstream so far.
+    # : () -> Integer
+    def bytes_read: () -> Integer
+
+    # Number of bytes currently held in the shared buffer.
+    # : () -> Integer
+    def buffered_bytes: () -> Integer
+
+    # Absolute byte range currently held in the shared buffer.
+    # : () -> [Integer, Integer]
+    def buffered_range: () -> [Integer, Integer]
+
+    # Configured upper bound on the shared buffer, or nil when unlimited.
+    # : () -> Integer?
+    def max_buffer_size: () -> Integer?
+
+    # Number of times the upstream close path ran.
+    # : () -> Integer
+    def upstream_close_count: () -> Integer
+
+    # Closes both windows, terminates chunk retrieval and releases the buffer.
+    # : () -> void
+    def close: () -> void
+
+    # : () -> bool
+    def closed?: () -> bool
+
+    class Window
+      @reader: StreamFanout::Reader
+
+      @encoding: Encoding
+
+      @binary: bool
+
+      # : (StreamFanout::Reader reader, ?encoding: (String | Encoding), ?binary: boolish) -> void
+      def initialize: (StreamFanout::Reader reader, ?encoding: (String | Encoding), ?binary: boolish) -> void
+
+      # Absolute byte position of this window in the original stream.
+      # : () -> Integer
+      def pos: () -> Integer
+
+      alias tell pos
+
+      # : (?String? separator_or_limit, ?Integer? limit, ?chomp: boolish) -> String?
+      def gets: (?String? separator_or_limit, ?Integer? limit, ?chomp: boolish) -> String?
+
+      # : (?Integer? length, ?String? outbuf) -> String?
+      def read: (?Integer? length, ?String? outbuf) -> String?
+
+      # : (?Integer? maxlen, ?String? outbuf) -> String
+      def readpartial: (?Integer? maxlen, ?String? outbuf) -> String
+
+      # Retains the current absolute position, returning a token that keeps the content buffered until it is released.
+      # : () -> StreamFanout::Marker
+      def retain: () -> StreamFanout::Marker
+
+      # Moves the window back to a retained position still present in the buffer.
+      # : (StreamFanout::Marker | Integer position) -> Integer
+      def seek: (StreamFanout::Marker | Integer position) -> Integer
+
+      # : () -> bool
+      def eof?: () -> bool
+
+      # Closes only this window; the upstream stream stays open while another window is still using it.
+      # : () -> void
+      def close: () -> void
+
+      # : () -> bool
+      def closed?: () -> bool
+    end
+  end
+end

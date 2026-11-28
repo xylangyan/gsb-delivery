@@ -1,3 +1,9 @@
+## Unreleased
+
+* Add `Down::StreamWindow`, which opens a line-oriented text window and a raw byte window over a single retrieved stream, with independently retained positions (`#retain`/`#seek`/marker `#release`) and an in-memory buffer ceiling that raises `Down::BufferFull` instead of skipping content
+
+* Add `Down::BufferFull` exception, raised when a retained position prevents the shared stream buffer from holding the next content
+
 ## 6.0.0 (2026-11-22)
 
 * Remove deprecated wget backend (@janko)
