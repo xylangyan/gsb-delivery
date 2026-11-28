@@ -29,6 +29,9 @@ from typing import (
 
 import attr
 
+if typing.TYPE_CHECKING:
+    from .reconcile import Reconciliation
+
 orjson: Optional[types.ModuleType]
 try:
     import orjson
@@ -445,6 +448,35 @@ class Reader(ReaderWriterBase):
         See :py:meth:`~Reader.iter()`.
         """
         return self.iter()
+
+    def reconcile(
+        self,
+        *,
+        po_key: str = "po",
+        supplier_key: str = "supplier",
+        amount_key: str = "amount",
+    ) -> "Reconciliation":
+        """
+        Drain this reader once and build a reconciliation index.
+
+        This is the reconciliation (对账) reading mode: the reader is
+        consumed exactly once, from its current position to the end, and
+        every physical line (including empty and corrupt lines) occupies
+        its line number. The returned :py:class:`jsonlines.Reconciliation`
+        accepts settlement statements and voucher events, and hands
+        payable detail lines — with their original physical line numbers —
+        to downstream code. Normal reading of this reader is no longer
+        possible afterwards.
+
+        :param po_key: object key of the purchase order
+        :param supplier_key: object key of the supplier
+        :param amount_key: object key of the integer cent amount
+        """
+        from .reconcile import Reconciliation
+
+        return Reconciliation(
+            self, po_key=po_key, supplier_key=supplier_key, amount_key=amount_key
+        )
 
     def _repr_for_wrapped(self) -> str:
         if self._fp is not None:
