@@ -12,6 +12,7 @@ Pint Changelog
 
 ### Other changes
 
+- Make the active context chain, its cache variant and its units overlay task-local via `contextvars`, so that asyncio tasks and threads can hold different contexts on the same registry and interleave safely; single-task and nested usage are unchanged
 - Speed up `to_units_container` by using `isinstance` instead of `mro()` (#2565)
 - Add `array-api-compat` as an optional dependency (#2554)
 - Fix `Quantity(0, "degC") == Quantity(0, "degF")` and similar comparisons of zero in different offset units returning `True` (#2555)

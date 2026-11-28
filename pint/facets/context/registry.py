@@ -8,6 +8,7 @@ pint.facets.context.registry
 
 from __future__ import annotations
 
+import contextvars
 import functools
 from collections import ChainMap
 from collections.abc import Generator
@@ -68,21 +69,106 @@ class GenericContextRegistry[QuantityT: Quantity, UnitT: Unit](
     def __init__(self, **kwargs: Any) -> None:
         # Map context name (string) or abbreviation to context.
         self._contexts: dict[str, objects.Context] = {}
-        # Stores active contexts.
-        self._active_ctx = objects.ContextChain()
         # Map context chain to cache
         self._caches = {}
         # Map context chain to units override
         self._context_units = {}
 
+        # Task-local state. Each asyncio task or thread gets its own view of
+        # the active context chain, the cache variant and the units overlay,
+        # so that interleaved tasks can hold different contexts simultaneously.
+        # Values are inherited from the enclosing context when a new task
+        # (or thread) is created.
+        self._active_ctx_var = contextvars.ContextVar(
+            f"pint_active_ctx_{id(self)}", default=objects.ContextChain()
+        )
+        self._cache_key_var = contextvars.ContextVar(
+            f"pint_cache_key_{id(self)}", default=()
+        )
+        self._units_var = contextvars.ContextVar(f"pint_units_{id(self)}")
+
         super().__init__(**kwargs)
 
         # Allow contexts to add override layers to the units
-        self._units: ChainMap[str, UnitDefinition] = ChainMap(self._units)
+        self._plain_units = self._units
+        self._units = ChainMap(self._plain_units)
+
+    @property
+    def _active_ctx(self) -> objects.ContextChain:
+        """The context chain active in the current task."""
+        return self._active_ctx_var.get()
+
+    @_active_ctx.setter
+    def _active_ctx(self, value: objects.ContextChain) -> None:
+        self._active_ctx_var.set(value)
+
+    @property
+    def _cache(self):
+        """The cache variant for the contexts active in the current task."""
+        try:
+            return self._caches[self._cache_key_var.get()]
+        except KeyError:
+            # The variant for the active context chain is gone (e.g. the
+            # plain cache was rebuilt); recreate it from the active chain.
+            self._switch_context_cache_and_units()
+            return self._caches[self._cache_key_var.get()]
+
+    @_cache.setter
+    def _cache(self, value) -> None:
+        # Assignments always replace the plain (context-free) cache.
+        # Context-specific variants are stored by
+        # _switch_context_cache_and_units.
+        self._caches[()] = value
+
+    @property
+    def _units(self):
+        """The units mapping visible in the current task, including any
+        overlay of context-specific unit redefinitions.
+        """
+        units = self._units_var.get(None)
+        if units is None:
+            # First access from this task or thread: fall back to the plain
+            # units without any context overlay.
+            units = ChainMap(self._plain_units)
+            self._units_var.set(units)
+        return units
+
+    @_units.setter
+    def _units(self, value) -> None:
+        self._units_var.set(value)
 
     def _register_definition_adders(self) -> None:
         super()._register_definition_adders()
         self._register_adder(ContextDefinition, self.add_context)
+
+    def __deepcopy__(self, memo: dict[int, Any] | None = None):
+        # ContextVars cannot be deepcopied; set them aside and recreate them
+        # on the copy carrying the state of the current task.
+        saved = {}
+        for name in ("_active_ctx_var", "_cache_key_var", "_units_var"):
+            try:
+                saved[name] = self.__dict__.pop(name)
+            except KeyError:
+                # Re-entrant call (the registry holds bound methods to
+                # itself); the variables are already set aside.
+                pass
+        if not saved:
+            return super().__deepcopy__(memo)
+        try:
+            new = super().__deepcopy__(memo)
+        finally:
+            self.__dict__.update(saved)
+
+        new._active_ctx_var = contextvars.ContextVar(
+            f"pint_active_ctx_{id(new)}", default=self._active_ctx
+        )
+        new._cache_key_var = contextvars.ContextVar(f"pint_cache_key_{id(new)}")
+        new._units_var = contextvars.ContextVar(f"pint_units_{id(new)}")
+        new._cache_key_var.set(())
+        new._units_var.set(ChainMap(new._plain_units))
+        if self._active_ctx:
+            new._switch_context_cache_and_units()
+        return new
 
     def add_context(self, context: objects.Context | ContextDefinition) -> None:
         """Add a context object to the registry.
@@ -140,7 +226,7 @@ class GenericContextRegistry[QuantityT: Quantity, UnitT: Unit](
         if not self._initialized:
             yield
             return
-        del self._units.maps[:-1]
+        self._units_var.set(ChainMap(self._plain_units))
         try:
             yield
         finally:
@@ -149,9 +235,10 @@ class GenericContextRegistry[QuantityT: Quantity, UnitT: Unit](
     def _build_cache(self, loaded_files=None) -> None:
         # Build the plain cache without context overlays, and drop the
         # per-context variants since they derive from the old plain cache.
-        del self._units.maps[:-1]
+        self._units_var.set(ChainMap(self._plain_units))
+        self._cache_key_var.set(())
         super()._build_cache(loaded_files)
-        self._caches = {(): self._cache}
+        self._caches = {(): self._caches[()]}
         self._context_units = {}
         self._switch_context_cache_and_units()
 
@@ -161,36 +248,41 @@ class GenericContextRegistry[QuantityT: Quantity, UnitT: Unit](
         The next time this method is invoked with the same combination of contexts,
         reuse the same variant self._cache and self._units as in the previous time.
         """
-        del self._units.maps[:-1]
-        units_overlay = any(ctx.redefinitions for ctx in self._active_ctx.contexts)
-        if not units_overlay:
+        active_ctx = self._active_ctx
+        if not any(ctx.redefinitions for ctx in active_ctx.contexts):
             # Use the default _cache and _units
-            self._cache = self._caches[()]
+            self._cache_key_var.set(())
+            self._units_var.set(ChainMap(self._plain_units))
             return
 
-        key = self._active_ctx.hashable()
-        try:
-            self._cache = self._caches[key]
-            self._units.maps.insert(0, self._context_units[key])
+        key = active_ctx.hashable()
+        if key in self._caches:
+            self._cache_key_var.set(key)
+            self._units_var.set(ChainMap(self._context_units[key], self._plain_units))
             return
-        except KeyError:
-            pass
 
         # First time using this specific combination of contexts and it contains
         # unit redefinitions
-        base_cache = self._caches[()]
-        self._caches[key] = self._cache = ContextCacheOverlay(base_cache)
-
+        self._caches[key] = ContextCacheOverlay(self._caches[()])
         self._context_units[key] = units_overlay = {}
-        self._units.maps.insert(0, units_overlay)
+
+        self._cache_key_var.set(key)
+        self._units_var.set(ChainMap(units_overlay, self._plain_units))
 
         on_redefinition_backup = self._on_redefinition
         cache_stale_backup = self._cache_stale
         self._on_redefinition = "ignore"
         try:
-            for ctx in reversed(self._active_ctx.contexts):
+            for ctx in reversed(active_ctx.contexts):
                 for definition in ctx.redefinitions:
                     self._redefine(definition)
+        except Exception:
+            # Do not keep a half-built overlay.
+            del self._caches[key]
+            del self._context_units[key]
+            self._cache_key_var.set(())
+            self._units_var.set(ChainMap(self._plain_units))
+            raise
         finally:
             self._on_redefinition = on_redefinition_backup
             self._cache_stale = cache_stale_backup
@@ -280,8 +372,11 @@ class GenericContextRegistry[QuantityT: Quantity, UnitT: Unit](
         # and create a new one with the new defaults.
         contexts = tuple(objects.Context.from_context(ctx, **kwargs) for ctx in ctxs)
 
-        # Finally we add them to the active context.
-        self._active_ctx.insert_contexts(*contexts)
+        # Finally we add them to the active context of the current task,
+        # leaving the chain seen by other tasks untouched.
+        chain = self._active_ctx.copy()
+        chain.insert_contexts(*contexts)
+        self._active_ctx_var.set(chain)
         self._switch_context_cache_and_units()
 
     def disable_contexts(self, n: int | None = None) -> None:
@@ -292,7 +387,9 @@ class GenericContextRegistry[QuantityT: Quantity, UnitT: Unit](
         n : int
             Number of contexts to disable. Default: disable all contexts.
         """
-        self._active_ctx.remove_contexts(n)
+        chain = self._active_ctx.copy()
+        chain.remove_contexts(n)
+        self._active_ctx_var.set(chain)
         self._switch_context_cache_and_units()
 
     @contextmanager

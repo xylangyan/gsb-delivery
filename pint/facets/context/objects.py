@@ -408,6 +408,15 @@ class ContextChain(ChainMap[SrcDst, Context]):
         del self.maps[:n]
         self._graph = None
 
+    def copy(self) -> ContextChain:
+        """Return a shallow copy which shares the contexts but can be
+        modified (insertion/removal) without affecting the original.
+        """
+        new = ContextChain()
+        new.contexts = list(self.contexts)
+        new.maps = list(self.maps)
+        return new
+
     @property
     def defaults(self) -> dict[str, Any]:
         for ctx in self.values():
