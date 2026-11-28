@@ -1542,6 +1542,188 @@ def test_reading_unused_unlimited_dimension(tmp_local_or_remote_netcdf):
         assert f.dimensions["x"].size == 5
 
 
+def _build_same_named_unlimited_dimensions_file(path):
+    """Two unlimited dimension scales named ``time`` (root and /station),
+    both without coordinate variables. ``rain`` uses the root axis, ``qc`` the
+    station axis and ``pair`` binds both axes."""
+    import h5py
+
+    fill = -999
+    with h5py.File(path, "w") as f:
+        root_time = f.create_dataset(
+            "time", shape=(2,), maxshape=(None,), dtype=">f4"
+        )
+        root_time.make_scale(
+            b"This is a netCDF dimension but not a netCDF variable."
+        )
+        root_time.attrs["_Netcdf4Dimid"] = np.int32(0)
+
+        station = f.create_group("station")
+        station_time = station.create_dataset(
+            "time", shape=(3,), maxshape=(None,), dtype=">f4"
+        )
+        station_time.make_scale(
+            b"This is a netCDF dimension but not a netCDF variable."
+        )
+        station_time.attrs["_Netcdf4Dimid"] = np.int32(1)
+
+        rain = station.create_dataset(
+            "rain", shape=(2,), maxshape=(None,), dtype="i4", fillvalue=fill
+        )
+        rain.dims[0].attach_scale(root_time)
+
+        qc = station.create_dataset(
+            "qc", shape=(3,), maxshape=(None,), dtype="i4", fillvalue=fill
+        )
+        qc.dims[0].attach_scale(station_time)
+
+        pair = station.create_dataset(
+            "pair",
+            shape=(2, 3),
+            maxshape=(None, None),
+            dtype="i4",
+            fillvalue=fill,
+        )
+        pair[...] = np.array([[11, 12, 13], [21, 22, 23]], dtype="i4")
+        pair.dims[0].attach_scale(root_time)
+        pair.dims[1].attach_scale(station_time)
+
+
+@requires_h5py
+def test_same_named_unlimited_dimensions_in_nested_groups(tmp_local_netcdf):
+    # regression test: dimensions and reads/writes must follow the dimension
+    # scale actually attached to each axis, even when nested groups define
+    # equally named unlimited dimensions.
+    import h5py
+
+    fill = np.int32(-999)
+    _build_same_named_unlimited_dimensions_file(tmp_local_netcdf)
+
+    # ---------------- legacy API: append and a rejected write ----------------
+    with legacyapi.Dataset(tmp_local_netcdf, "r+") as ds:
+        assert ds.dimensions["time"].name == "time"
+        station = ds.groups["station"]
+        assert station.dimensions["time"].name == "time"
+
+        rain = station.variables["rain"]
+        qc = station.variables["qc"]
+        pair = station.variables["pair"]
+        assert pair.dimensions == ("time", "time")
+        assert pair.shape == (2, 3)
+
+        rain[3:4] = np.array([40], dtype="i4")
+
+        # the root axis grew to 4, the station axis stays at 3
+        assert ds.dimensions["time"].size == 4
+        assert len(ds.dimensions["time"]) == 2
+        assert station.dimensions["time"].size == 3
+        assert rain._h5ds.shape == (4,)
+        # pair is logically 4x3 but its underlying dataset is still 2x3
+        assert pair.shape == (4, 3)
+        assert pair._h5ds.shape == (2, 3)
+        np.testing.assert_array_equal(
+            pair[...],
+            np.array(
+                [[11, 12, 13], [21, 22, 23], [fill, fill, fill], [fill, fill, fill]]
+            ),
+        )
+
+        # a wrongly shaped, growing write must fail ...
+        bad = np.array([[1, 2], [3, 4], [5, 6]], dtype="i4")
+        with raises((TypeError, ValueError)):
+            pair[1:5, 4:7] = bad
+
+        # ... and leave every axis, scale and dataset at its previous state
+        assert len(ds.dimensions["time"]) == 2
+        assert len(station.dimensions["time"]) == 3
+        assert pair._h5ds.shape == (2, 3)
+        assert qc._h5ds.shape == (3,)
+        assert rain._h5ds.shape == (4,)
+        assert pair[-1, -1] == fill
+        np.testing.assert_array_equal(rain[...], [fill, fill, fill, 40])
+
+    # ------------------- new API: resize and publish coordinate -------------
+    with h5netcdf.File(tmp_local_netcdf, "r+") as f:
+        station = f.groups["station"]
+        pair = station.variables["pair"]
+        qc = station.variables["qc"]
+
+        station.resize_dimension("time", 5)
+        # only the station axis grew: 4x5 logically, 2x5 on disk
+        assert pair.shape == (4, 5)
+        assert pair._h5ds.shape == (2, 5)
+        assert station.dimensions["time"]._h5ds.shape == (5,)
+        assert qc._h5ds.shape == (5,)
+
+        # publish the root ``time`` coordinate variable through the regular
+        # variable creation entry point
+        coord = f.create_variable(
+            "time",
+            dimensions=("time",),
+            dtype="i4",
+            data=np.array([10, 20, 30, 40], dtype="i4"),
+        )
+        assert coord.shape == (4,)
+        assert f.dimensions["time"]._h5ds.shape == (4,)
+
+        f.resize_dimension("time", 5)
+        assert pair.shape == (5, 5)
+        expected = np.full((5, 5), fill, dtype="i4")
+        expected[0, :] = [11, 12, 13, fill, fill]
+        expected[1, :] = [21, 22, 23, fill, fill]
+        np.testing.assert_array_equal(pair[...], expected)
+        np.testing.assert_array_equal(coord[:4], [10, 20, 30, 40])
+
+        # axis 0 is bound to the (now coordinate) root scale, axis 1 to station
+        assert pair._h5ds.dims[0][0].name == "/time"
+        assert pair._h5ds.dims[1][0].name == "/station/time"
+
+    # ------------------- legacy API: append along both axes -----------------
+    with legacyapi.Dataset(tmp_local_netcdf, "r+") as ds:
+        station = ds.groups["station"]
+        pair = station.variables["pair"]
+        qc = station.variables["qc"]
+
+        pair[4:5, 4:7] = np.array([[71, 72, 73]], dtype="i4")
+
+        assert ds.dimensions["time"].size == 5
+        assert station.dimensions["time"].size == 7
+        assert len(station.dimensions["time"]) == 5
+        assert pair.shape == (5, 7)
+        np.testing.assert_array_equal(pair[-1, -3:], [71, 72, 73])
+        assert qc.shape == (7,)
+        assert qc._h5ds.shape == (5,)
+
+    # ----------------------------- reopen verification ----------------------
+    with h5netcdf.File(tmp_local_netcdf, "r") as f:
+        station = f.groups["station"]
+        pair = station.variables["pair"]
+        rain = station.variables["rain"]
+        qc = station.variables["qc"]
+
+        assert f.dimensions["time"].size == 5
+        assert station.dimensions["time"].size == 7
+        assert pair.shape == (5, 7)
+        assert qc.shape == (7,)
+        final = np.full((5, 7), fill, dtype="i4")
+        final[0, :3] = [11, 12, 13]
+        final[1, :3] = [21, 22, 23]
+        final[4, 4:7] = [71, 72, 73]
+        np.testing.assert_array_equal(pair[...], final)
+        np.testing.assert_array_equal(rain[...], [fill, fill, fill, 40, fill])
+        np.testing.assert_array_equal(f.variables["time"][:4], [10, 20, 30, 40])
+
+    with h5py.File(tmp_local_netcdf, "r") as f:
+        # on-disk scale references stay consistent with the bound axes
+        pair = f["station/pair"]
+        assert pair.dims[0][0].name == "/time"
+        assert pair.dims[1][0].name == "/station/time"
+        assert f["station/rain"].dims[0][0].name == "/time"
+        assert f["station/qc"].dims[0][0].name == "/station/time"
+        assert f["time"].shape == (5,)
+        assert f["station/time"].shape == (5,)
+
+
 @requires_h5py
 @requires_netCDF4
 def test_reading_special_datatype_created_with_c_api(tmp_local_netcdf, local_backend):

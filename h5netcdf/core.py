@@ -51,12 +51,6 @@ def _join_h5paths(parent_path, child_path):
     return "/".join([parent_path.rstrip("/"), child_path.lstrip("/")])
 
 
-def _name_from_dimension(dim):
-    # First value in a dimension is the actual dimension scale
-    # which we'll use to extract the name.
-    return dim[0].name.split("/")[-1]
-
-
 def _invalid_netcdf_feature(feature, allow):
     if not allow:
         msg = (
@@ -422,7 +416,13 @@ class BaseVariable(BaseObject):
         phony_dims = defaultdict(int)
         for axis, dim in enumerate(self._h5ds.dims):
             if len(dim):
-                name = _name_from_dimension(dim)
+                # use the HDF5 path of the attached scale to distinguish
+                # equally named dimensions in different groups
+                scale_path = dim[0].name
+                name = scale_path.split("/")[-1]
+                dimension = self._parent._find_dimension(name, scale_path)
+                if dimension is not None:
+                    name = dimension.name
             else:
                 # if unlabeled dimensions are found
                 if self._root._phony_dims_mode is None:
@@ -447,6 +447,28 @@ class BaseVariable(BaseObject):
                     phony_dims[dimsize] += 1
             dims.append(name)
         return tuple(dims)
+
+    def _lookup_dimension_objects(self):
+        """Resolve the Dimension object bound to each variable axis.
+
+        Dimension names are only unique within a single group, so equally
+        named dimensions in nested groups cannot be told apart by name alone.
+        The HDF5 dimension scale attached to each axis uniquely identifies the
+        bound dimension; phony and unlabeled dimensions fall back to lookup by
+        name.
+        """
+        dimensions = []
+        h5dims = self._h5ds.dims
+        for axis, name in enumerate(self.dimensions):
+            dimension = None
+            if axis < len(h5dims) and len(h5dims[axis]):
+                dimension = self._parent._find_dimension(
+                    name, h5dims[axis][0].name
+                )
+            if dimension is None:
+                dimension = self._parent._all_dimensions[name]
+            dimensions.append(dimension)
+        return tuple(dimensions)
 
     def _attach_dim_scales(self):
         """Attach dimension scales"""
@@ -485,23 +507,23 @@ class BaseVariable(BaseObject):
         value : array-like
             Values to be written.
         """
-        new_shape = ()
         v = np.asarray(value)
-        for i, dim in enumerate(self.dimensions):
+        bound_dimensions = self._dimension_objects
+        new_shape = ()
+        dimension_resizes = []
+        for i, dimension in enumerate(bound_dimensions):
             # is unlimited dimensions (check in all dimensions)
-            if self._parent._all_dimensions[dim].isunlimited():
-                current_dim_size = len(self._parent._all_dimensions[dim])
+            if dimension.isunlimited():
+                current_dim_size = len(dimension)
                 if key[i].stop is None:
                     # if stop is None, get dimensions from value,
                     # they must match with variable dimension
-                    if v is None:
-                        v = np.asarray(value)
                     if v.ndim == self.ndim:
                         new_max = max(v.shape[i], self._h5ds.shape[i])
                     elif v.ndim == 0:
                         # for scalar values we take the current dimension size
                         # (check in all dimensions)
-                        new_max = self._parent._all_dimensions[dim].size
+                        new_max = dimension.size
                         # but for compatibility with netcdf4-python/netcdf-c
                         # we set at least 1
                         if new_max == 0:
@@ -517,15 +539,46 @@ class BaseVariable(BaseObject):
                 # this is in line with `netcdf4-python` which only resizes
                 # the dimension and this variable
                 # todo: check above assumptions with latest netcdf4-python/netcdf-c
-                if current_dim_size < new_max and self.name == dim:
-                    self._parent.resize_dimension(dim, new_max)
+                if current_dim_size < new_max and self.name == dimension.name:
+                    dimension_resizes.append((dimension, new_max))
                 new_shape += (new_max,)
             else:
-                new_shape += (self._parent._all_dimensions[dim].size,)
+                new_shape += (dimension.size,)
+
+        # Validate that the values broadcast to the selected region before
+        # resizing anything, but only when the write would actually grow a
+        # dimension or dataset. When nothing has to be resized, defer to the
+        # backend's native assignment error to preserve its error type.
+        will_resize = bool(dimension_resizes) or self._h5ds.shape != new_shape
+        if will_resize:
+            selection_shape = self._selection_shape(key, new_shape)
+            try:
+                np.broadcast_shapes(v.shape, selection_shape)
+            except ValueError as err:
+                raise TypeError(
+                    f"Can't broadcast {v.shape} -> {selection_shape}"
+                ) from err
+
+        # only coordinate variables grow their underlying dimension
+        for dimension, new_max in dimension_resizes:
+            self._parent.resize_dimension(dimension.name, new_max)
 
         # increase variable size if shape is changing
         if self._h5ds.shape != new_shape:
             self._h5ds.resize(new_shape)
+
+    @staticmethod
+    def _selection_shape(key, shape):
+        """Return the shape of the region selected by ``key`` within ``shape``."""
+        selection = []
+        for k, dim_size in zip(key, shape):
+            if isinstance(k, slice):
+                start, stop, step = k.indices(dim_size)
+                selection.append(max(0, (stop - start + step - 1) // step))
+            else:
+                # integer/boolean array or list indexer
+                selection.append(np.asarray(k).shape[0])
+        return tuple(selection)
 
     def _add_fillvalue(self, fillvalue):
         """Add _FillValue attribute.
@@ -571,10 +624,19 @@ class BaseVariable(BaseObject):
         return self._dimensions
 
     @property
+    def _dimension_objects(self):
+        """Return the Dimension object actually bound to each axis.
+
+        Unlike :attr:`dimensions`, this distinguishes equally named
+        dimensions that live in different groups via their attached scales.
+        """
+        return self._lookup_dimension_objects()
+
+    @property
     def shape(self):
         """Return current sizes of all variable dimensions."""
         # return actual dimensions sizes, this is in line with netcdf4-python
-        return tuple([self._parent._all_dimensions[d].size for d in self.dimensions])
+        return tuple(dimension.size for dimension in self._dimension_objects)
 
     @property
     def ndim(self):
@@ -1692,6 +1754,31 @@ class Group(Mapping):
         zero) where necessary.
         """
         self._dimensions[dim]._resize(size)
+
+    def _find_dimension(self, name, h5path):
+        """Resolve a dimension by its name and the HDF5 path of its scale.
+
+        NetCDF dimensions are scoped per group, but equally named dimensions
+        in nested groups all map to the same key in ``_all_dimensions``. The
+        scale path disambiguates which dimension is actually attached. Returns
+        ``None`` if no matching dimension is found.
+        """
+        h5path = h5path.rstrip("/") or "/"
+        candidates = [
+            dimension
+            for dimensions in self._all_dimensions.maps
+            for dimension in dimensions.values()
+            if dimension.name == name
+        ]
+        if not candidates:
+            return None
+        # the scale path uniquely identifies the attached dimension
+        for dimension in candidates:
+            if dimension._h5path == h5path or dimension._h5ds.name == h5path:
+                return dimension
+        if len(candidates) == 1:
+            return candidates[0]
+        return None
 
     def create_enumtype(self, datatype, datatype_name, enum_dict):
         """Create EnumType.

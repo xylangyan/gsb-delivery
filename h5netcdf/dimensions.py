@@ -132,12 +132,22 @@ class Dimension:
             # get sizes from all connected variables and calculate max
             # because netcdf unlimited dimensions can be any length
             # but connected variables dimensions can have a certain larger length.
-            reflist = self._h5ds.attrs.get("REFERENCE_LIST", None)
-            if reflist is not None:
-                for ref, axis in reflist:
-                    var = self._parent._h5group["/"][ref]
-                    size = max(var.shape[axis], size)
+            for var, axis in self._get_scale_refs():
+                size = max(var.shape[axis], size)
         return size
+
+    def _get_scale_refs(self):
+        """Return ``(h5py dataset, axis)`` pairs of all datasets attached to
+        this scale.
+
+        The datasets are dereferenced directly through the root file via their
+        object references, which stays unambiguous when equally named
+        dimensions exist in different groups.
+        """
+        reflist = self._h5ds.attrs.get("REFERENCE_LIST", None)
+        if reflist is None:
+            return []
+        return [(self._root._h5file[ref], axis) for ref, axis in reflist]
 
     def group(self):
         """Return parent group."""
@@ -176,10 +186,10 @@ class Dimension:
 
         # resize all referenced datasets for new API
         if not isinstance(self._root, Dataset):
-            refs = self._scale_refs
+            refs = self._get_scale_refs()
             if refs:
                 for var, dim in refs:
-                    self._parent._all_h5groups[var].resize(size, dim)
+                    var.resize(size, dim)
 
     @property
     def _scale_refs(self):
