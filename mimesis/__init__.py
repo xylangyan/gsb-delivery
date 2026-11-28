@@ -42,11 +42,13 @@ from .exceptions import (
     FieldsetError,
     LocaleError,
     NonEnumerableError,
+    QuotaConflictError,
     SchemaError,
 )
 from .locales import Locale
 from .providers import (
     Address,
+    Allocation,
     BaseDataProvider,
     BaseProvider,
     BinaryFile,
@@ -75,6 +77,7 @@ from .schema import Field, Fieldset, Schema
 __all__ = [
     # Providers:
     "Address",
+    "Allocation",
     # Enums:
     "Algorithm",
     "AudioFile",
@@ -124,6 +127,7 @@ __all__ = [
     "Payment",
     "Person",
     "PortRange",
+    "QuotaConflictError",
     "Schema",
     # Schema:
     "SchemaBuilder",

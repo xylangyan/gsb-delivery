@@ -111,6 +111,13 @@ Text
 Universal Providers
 ===================
 
+Allocation
+----------
+
+.. autoclass:: mimesis.Allocation
+   :members:
+   :special-members: __init__
+
 BinaryFile
 ----------
 

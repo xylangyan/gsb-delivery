@@ -1,3 +1,18 @@
+Unreleased
+----------
+
+**New APIs**:
+
+* Added the ``Allocation`` provider (``mimesis.Allocation``) for quota-constrained
+  batch allocation drills. ``Allocation.plan()`` assigns every order to one of its
+  weighted options (e.g. receiving sites) so that the whole batch satisfies exact
+  per-dimension quotas (e.g. per supplier, site and contract group) and every
+  feasible complete batch appears with probability proportional to the product of
+  the per-order weights. Infeasible quotas raise ``QuotaConflictError`` upfront
+  with verifiable conflicts, plans are deterministic per seed regardless of the
+  order in which batch slices are read, and ``AllocationPlan.outcomes()``
+  enumerates small samples with exact probabilities and provenance.
+
 Version 21.0.0
 --------------
 

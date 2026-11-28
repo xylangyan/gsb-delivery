@@ -50,6 +50,28 @@ class NonEnumerableError(TypeError):
         )
 
 
+class QuotaConflictError(ValueError):
+    """Raised when declared quotas cannot be satisfied by any complete batch.
+
+    The ``conflicts`` attribute carries every verifiable conflict that was
+    detected, so callers can inspect (and independently re-check) exactly
+    which quotas are impossible to meet before anything is generated.
+    """
+
+    def __init__(self, conflicts: t.Iterable[t.Any]) -> None:
+        """Initialize attributes for informative output.
+
+        :param conflicts: An iterable of verifiable conflict descriptions.
+        """
+        self.conflicts = tuple(conflicts)
+        if not self.conflicts:
+            raise ValueError("QuotaConflictError requires at least one conflict.")
+
+    def __str__(self) -> str:
+        details = "; ".join(str(conflict) for conflict in self.conflicts)
+        return f"The declared quotas cannot be satisfied: {details}"
+
+
 class FieldError(ValueError):
     """Raised when a field is missing or invalid."""
 

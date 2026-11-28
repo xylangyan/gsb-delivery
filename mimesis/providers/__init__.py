@@ -1,6 +1,7 @@
 """Contains all the available data providers."""
 
 from mimesis.providers.address import Address
+from mimesis.providers.allocation import Allocation
 from mimesis.providers.base import BaseDataProvider, BaseProvider
 from mimesis.providers.binaryfile import BinaryFile
 from mimesis.providers.choice import Choice
@@ -26,6 +27,7 @@ from mimesis.providers.transport import Transport
 __all__ = [
     # Data providers:
     "Address",
+    "Allocation",
     "BaseDataProvider",
     # Base classes:
     "BaseProvider",
