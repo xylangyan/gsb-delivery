@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Bottom"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="ReconE5">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">账期</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">户名</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:MergeDown="1"><Data ss:Type="String">B2标题</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">A3</Data></Cell>
+    <Cell/>
+    <Cell ss:MergeDown="1"><Data ss:Type="String">D3标题</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">C4备注</Data></Cell>
+    <Cell ss:Formula="=SUM(R[-1]C[-2]:RC[-1])"><Data ss:Type="Number">120</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="5"><Data ss:Type="String">E5</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="ReconD5">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">账期</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">户名</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:MergeDown="1"><Data ss:Type="String">B2标题</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">A3</Data></Cell>
+    <Cell/>
+    <Cell ss:MergeDown="1"><Data ss:Type="String">E3标题</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">C4备注</Data></Cell>
+    <Cell ss:Formula="=SUM(R[-1]C[-2]:RC[-1])"><Data ss:Type="Number">120</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="4"><Data ss:Type="String">D5</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="ReconAmbiguous">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">账期</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">户名</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:MergeDown="1"><Data ss:Type="String">B2标题</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">A3</Data></Cell>
+    <Cell/>
+    <Cell ss:MergeDown="1"><Data ss:Type="String">争议标题</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Index="3"><Data ss:Type="String">C4备注</Data></Cell>
+    <Cell ss:Formula="=SUM(R[-1]C[-2]:RC[-1])"><Data ss:Type="Number">120</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="MixedStyles">
+  <Table>
+   <Row>
+    <Cell ss:MergeAcross="1" ss:MergeDown="1"><Data ss:Type="String">A1:B2合并</Data></Cell>
+    <Cell><Data ss:Type="String">C1</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">C2-省略占位写法</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:MergeAcross="1"><Data ss:Type="String">A3:B3合并</Data></Cell>
+    <Cell/>
+    <Cell ss:Index="3"><Data ss:Type="String">C3-保留占位写法</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="String">A4</Data></Cell>
+    <Cell/>
+    <Cell><Data ss:Type="String">C4真实空格后</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="Conflicts">
+  <Table>
+   <Row>
+    <Cell ss:Index="1" ss:MergeAcross="1" ss:MergeDown="1"><Data ss:Type="String">A1:B2</Data></Cell>
+    <Cell ss:Index="2" ss:MergeAcross="1"><Data ss:Type="String">B1:C1重叠</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="FormulaNoCache">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="Number">10</Data></Cell>
+    <Cell><Data ss:Type="Number">20</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:Formula="=SUM(R[-1]C:R[-1]C[1])"/>
+   </Row>
+  </Table>
+ </Worksheet>
+ <Worksheet ss:Name="CleanSheet">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">无关工作表</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>
