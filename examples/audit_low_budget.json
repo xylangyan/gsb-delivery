@@ -1,0 +1,46 @@
+{
+  "budget": 5,
+  "columns": {
+    "site": {"values": ["S"], "nullable": false},
+    "amount": {"values": [100, 200], "nullable": false},
+    "time": {"values": [10, 11, 12], "nullable": false}
+  },
+  "orders": [
+    {"id": "甲", "site": "S", "amount": 100, "time_min": 10, "time_max": 11},
+    {"id": "乙", "site": "S", "amount": 100, "time_min": 11, "time_max": 11}
+  ],
+  "files": [
+    {
+      "file": "cold/a.orc",
+      "stripe": 0,
+      "cost": 2,
+      "rows": 1,
+      "read": true,
+      "known_rows": [
+        {"row": 0, "site": "S", "amount": 100, "time": 11}
+      ]
+    },
+    {
+      "file": "cold/b.orc",
+      "stripe": 0,
+      "cost": 5,
+      "rows": 1,
+      "stats": {
+        "site": {"values": ["S"]},
+        "amount": {"values": [100]},
+        "time": {"values": [10, 12]}
+      }
+    },
+    {
+      "file": "cold/c.orc",
+      "stripe": 0,
+      "cost": 6,
+      "rows": 2,
+      "stats": {
+        "site": {"values": ["S"]},
+        "amount": {"min": 100, "max": 200},
+        "time": {"min": 10, "max": 12}
+      }
+    }
+  ]
+}
