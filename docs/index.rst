@@ -68,6 +68,7 @@ API
    api/jdbcconnectionwrapper
    api/jythonmultiprocessing
    api/aggregators
+   api/backfill
    api/steps
    api/fifodict
    api/drawntabletesting
