@@ -215,6 +215,64 @@ Finally, you can save your PointCloud as a .pcd file:
 pc.save("nice_point_cloud.pcd")
 ```
 
+### Building a Shared Basemap from Several Station Scans
+
+The `pypcd4.basemap` subpackage registers scans taken at different stations
+into one shared basemap. Every input PCD keeps its own coordinate frame and
+its own empty-hole convention; source files are opened read-only and never
+rewritten.
+
+Calibration supplies an anchored station and, per station pair, the licensed
+cardinal rotations (0/90/180/270 degrees around the vertical axis), the
+displacement and tolerances, and optionally the licensed cell pairs.
+
+```python
+from pypcd4.basemap import (
+    Calibration,
+    PairLicense,
+    StationFileConfig,
+    build_basemap,
+    read_station_scans,
+    write_basemap_pcd,
+    write_provenance,
+)
+
+scans = read_station_scans(
+    [
+        StationFileConfig("scan_a.pcd", name="A", empty_sentinel_field="intensity"),
+        StationFileConfig("scan_b.pcd", name="B", empty_sentinel_field="intensity"),
+        StationFileConfig("scan_c.pcd", name="C", empty_sentinel_field="intensity"),
+    ]
+)
+
+calibration = Calibration(
+    anchor="A",
+    position_tolerance=1.0,
+    pair_licenses={
+        ("A", "B"): PairLicense("B", allowed_angles=(0, 90), translation=translation_ab),
+        ("B", "C"): PairLicense("C", allowed_angles=(0, 90), translation=translation_bc),
+        ("A", "C"): PairLicense("C", allowed_angles=(180, 270), translation=translation_ac),
+    },
+)
+
+result = build_basemap(scans, calibration)
+write_basemap_pcd(result, "basemap.pcd")
+write_provenance(result, "basemap_provenance.json")
+```
+
+The committed landmarks only contain matches whose position and object
+identity agree across every equally-strong pose explanation. When two poses
+explain the observations equally well and one of them would read a single
+cell of a station as two different objects, the competing explanations are
+both kept as evidence on a manual-review record and those cells are not
+committed. Empty holes, and coincident positions carrying different fixed
+object ids, are never used as correspondences.
+
+Each provenance observation retains the original grid row/column (`cell`),
+the source PCD path, the local position, the used rotation and translation,
+and the resulting basemap position, so any basemap point traces back to the
+existent scan cell it came from.
+
 ## Contributing
 
 We are always looking for contributors. If you are interested in contributing,
