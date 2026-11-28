@@ -251,6 +251,47 @@ xlsx.font(1,1).bold?
 xlsx.formula('A', 2)
 ```
 
+#### Auditing an item-number mapping switch
+
+`Roo::Excelx::MappingSwitchAudit` checks whether units can switch from an old item-number mapping to a new one using one workbook, the archive party's same-item row manifest and the two mappings. It only reads stored values, cached formula results, number formats and the raw worksheet XML, so Excel never has to recalculate anything.
+
+```ruby
+audit = Roo::Excelx::MappingSwitchAudit.new(xlsx)
+
+# Each manifest row names a unit, a physical item, the sheet and the main cell.
+# Alias rows of the same item (even across worksheets) are merged and compared.
+rows = [
+  { unit: "U1", item: "Q", sheet: "North", main: "C3" },
+  { unit: "U1", item: "S", sheet: "North", main: "C5" },
+  { unit: "U1", item: "S", sheet: "South", main: "C2" }
+]
+
+# main_mode: :text | :number_raw | :display
+# blank_kind: :blank (an empty <c>) or :absent (a cell that was never written)
+# backup_column is borrowed only for the declared blank kind.
+old_mapping = { name: :old, main_mode: :display, blank_kind: :blank,
+                backup_column: "D", backup_mode: :display }
+new_mapping = { name: :new, main_mode: :display, blank_kind: :blank,
+                backup_column: "E", backup_mode: :display }
+
+# Exhaustive cached values the data provider may confirm for an uncached
+# formula cell, interpreted through that cell's existing number format.
+candidates = { "North!C3" => %w[7 8] }
+
+report = audit.audit(rows: rows, old_mapping: old_mapping,
+                     new_mapping: new_mapping, candidates: candidates,
+                     units: ["U1"]) # units is optional
+
+report.for_unit("U1").feasible_old?            # the old rule can be satisfied
+report.for_unit("U1").feasible_new?            # the new rule can be satisfied
+report.for_unit("U1").simultaneously_feasible? # one completion works for both
+report.for_unit("U1").old_completions          # cell-by-cell completions
+report.for_unit("U1").conflicts(:new)          # alias and occupation conflicts
+report.for_unit("U1").incompatibility          # why no completion is shared
+```
+
+Formula cells without a cached value stay pending even when a usable backup sits beside them; a cell without an exhaustive candidate list remains pending and the report states which feasibility conclusions cannot be confirmed. Distinct physical items that would occupy one item number are reported with the colliding value, the items and the source cells. Each unit is judged independently.
+
 ### OpenOffice / LibreOffice Support
 
 Roo::OpenOffice has support for encrypted OpenOffice spreadsheets.
