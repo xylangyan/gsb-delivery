@@ -2,6 +2,7 @@
 
 ## Latest Changes
 
+* feat(epoch): add `epoch.Ledger` for reconciling overlapping backfill pages and timed corrections by @gsb
 * Add support for Python 3.15 by @yezz123 in https://github.com/pydantic/pydantic-extra-types/pull/441
 * fix(cron): preserve explicit /step when serializing CronStr by @linhongyu510 in https://github.com/pydantic/pydantic-extra-types/pull/439
 * fix(isbn): accept hyphens and spaces between the parts of an ISBN by @RavSinghChandan in https://github.com/pydantic/pydantic-extra-types/pull/440
