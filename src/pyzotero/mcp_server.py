@@ -607,6 +607,80 @@ def get_annotations(key: str) -> str:
 
 @mcp.tool()
 @mcp_error_handler
+def signoff_check(payload: str = "", session_id: str = "") -> str:
+    """Check a purchase order against retained local evidence.
+
+    This is an offline check: it never contacts Zotero. ``payload`` is JSON
+    with ``order`` and any ``exports``, ``receipts`` and ``answers``. The
+    result says whether the order is signable, blocked or pending, which
+    citations block it, and which citation key to ask about next.
+
+    Args:
+        payload: Purchase-order JSON, as described above.
+        session_id: Continue a stored check instead of passing a payload.
+            The initial call returns a session_id; use it when submitting
+            answers with ``signoff_answer``.
+
+    Returns:
+        JSON with the verdict, next key, blockers, and session_id.
+
+    """
+    from pyzotero._signoff import SignOffCheck  # noqa: PLC0415
+
+    if session_id:
+        check = _SIGNOFF_SESSIONS.get(session_id)
+        if check is None:
+            return _error(f"No sign-off session {session_id!r}")
+    elif payload:
+        try:
+            data = json.loads(payload)
+        except ValueError as exc:
+            return _error(f"payload is not valid JSON: {exc}")
+        if not isinstance(data, dict):
+            return _error("payload must be a JSON object")
+        check = SignOffCheck.from_dict(data)
+    else:
+        return _error("Pass payload JSON or a session_id")
+    store = not session_id
+    if store:
+        session_id = f"signoff-{len(_SIGNOFF_SESSIONS) + 1}"
+        _SIGNOFF_SESSIONS[session_id] = check
+    result = check.resolve()
+    return _json({**result.as_dict(), "session_id": session_id})
+
+
+# Sign-off sessions hold evidence and answers between calls. They are
+# process-local and never contact a Zotero server.
+_SIGNOFF_SESSIONS: dict[str, Any] = {}
+
+
+@mcp.tool()
+@mcp_error_handler
+def signoff_answer(session_id: str, key: str, hit: bool, answer_id: str = "") -> str:
+    """Submit one librarian answer to a stored sign-off check.
+
+    Answers carry only the old-search result for the single key asked about.
+    The reply gives the updated verdict, or the next key to ask about.
+
+    Args:
+        session_id: The session that ``signoff_check`` returned.
+        key: The citation key that was asked about.
+        hit: Whether the old search matched that citation.
+        answer_id: Optional label for the reply, recorded with the evidence.
+
+    Returns:
+        JSON with the updated verdict and next key.
+
+    """
+    check = _SIGNOFF_SESSIONS.get(session_id)
+    if check is None:
+        return _error(f"No sign-off session {session_id!r}")
+    result = check.answer(key, hit, id=answer_id or None)
+    return _json({**result.as_dict(), "session_id": session_id})
+
+
+@mcp.tool()
+@mcp_error_handler
 def export_bibtex(keys: list[str]) -> str:
     """Export items as BibTeX, using Zotero's own BibTeX exporter.
 

@@ -1501,5 +1501,90 @@ def s2search(
     )
 
 
+@main.command()
+@click.argument("source", type=click.File("r"))
+@click.option(
+    "--ask",
+    help="Record one answer to this citation key, in the order's batch.",
+)
+@click.option(
+    "--hit/--miss",
+    default=None,
+    help="Whether the old search matched the key given to --ask.",
+)
+@click.option(
+    "--json",
+    "output_json",
+    is_flag=True,
+    help="Output the result as JSON",
+)
+@click.pass_context
+@cli_error_handler
+def signoff(
+    ctx: Any,
+    source: IO[str],
+    ask: str | None,
+    hit: bool | None,
+    output_json: bool,
+) -> None:
+    """Check a purchase order against retained local evidence.
+
+    SOURCE is a JSON file with the purchase order (``order``) and any
+    ``exports``, ``receipts`` and ``answers``. The check is offline: it uses
+    retained exports and count receipts, not a live Zotero library.
+
+    It prints whether the order can be signed, which citations block it, or
+    which citation key to ask about next. Exit status is 0 for signable, 1
+    for blocked, and 2 for pending.
+
+    To work one answer at a time, pass the key printed as next with
+    ``--ask KEY --hit`` or ``--ask KEY --miss``. The answer is added to the
+    answers in SOURCE, and cannot come from another batch or library.
+
+    Examples:
+        pyzotero signoff order.json
+
+        pyzotero signoff order.json --ask S --hit
+
+        pyzotero signoff order.json --json
+
+    """
+    try:
+        payload = json.load(source)
+    except ValueError as exc:
+        msg = f"{getattr(source, 'name', 'input')} does not hold valid JSON: {exc}"
+        raise RuntimeError(msg) from exc
+    if not isinstance(payload, dict):
+        msg = "The sign-off input must be a JSON object"
+        raise TypeError(msg)
+    from pyzotero._signoff import (  # noqa: PLC0415
+        SignOffCheck,
+        format_result,
+        result_json,
+    )
+
+    check = SignOffCheck.from_dict(payload)
+    if ask is not None:
+        if hit is None:
+            msg = "--ask needs --hit or --miss"
+            raise RuntimeError(msg)
+        key = ask
+        # An answer may only use the current batch. Use the old scope when
+        # the order separates old and target libraries.
+        scope = check.order.old_scope or check.order.target_scope or check.order.scope
+        if scope is None:
+            msg = "The order has no scope, so an answer cannot be attributed"
+            raise RuntimeError(msg)
+        from pyzotero._signoff import Answer  # noqa: PLC0415
+
+        check.add_answer(Answer(key=key, hit=hit, scope=scope))
+    result = check.resolve()
+    click.echo(result_json(result) if output_json else format_result(result))
+    if result.verdict == "blocked":
+        ctx.exit(1)
+    if result.verdict == "pending":
+        ctx.exit(2)
+
+
 if __name__ == "__main__":
     main()

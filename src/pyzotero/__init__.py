@@ -17,6 +17,23 @@ except importlib.metadata.PackageNotFoundError:
 from pyzotero._bibtex import BibTeX
 from pyzotero._client import Zotero
 from pyzotero._search import SavedSearch
+from pyzotero._signoff import (
+    Answer,
+    Attachment,
+    BranchClause,
+    CitationRecord,
+    Export,
+    PurchaseOrder,
+    Receipt,
+    Scope,
+    SignOffCheck,
+    SignOffConflict,
+    SignOffInputError,
+    SignOffResult,
+    check_sign_off,
+    format_result,
+    result_json,
+)
 from pyzotero._upload import Zupload
 from pyzotero._utils import chunks
 from pyzotero.errors import (
@@ -46,12 +63,15 @@ from pyzotero.errors import (
 )
 
 __all__ = [
-    # Result types
+    "Answer",
+    "Attachment",
     "BibTeX",
-    # Exceptions
+    "BranchClause",
     "CallDoesNotExistError",
+    "CitationRecord",
     "ConflictError",
     "CouldNotReachURLError",
+    "Export",
     "FileDoesNotExistError",
     "HTTPError",
     "InvalidItemFieldsError",
@@ -61,23 +81,30 @@ __all__ = [
     "ParamNotPassedError",
     "PreConditionFailedError",
     "PreConditionRequiredError",
+    "PurchaseOrder",
     "PyZoteroError",
+    "Receipt",
     "RequestEntityTooLargeError",
     "ResourceNotFoundError",
     "SavedSearch",
+    "Scope",
     "ServerIDMismatchError",
     "ServerIDRequiredError",
+    "SignOffCheck",
+    "SignOffConflict",
+    "SignOffInputError",
+    "SignOffResult",
     "TooManyItemsError",
     "TooManyRequestsError",
     "TooManyRetriesError",
     "UnsupportedParamsError",
     "UploadError",
     "UserNotAuthorisedError",
-    # Main classes
     "Zotero",
     "Zupload",
-    # Version
     "__version__",
-    # Utilities
+    "check_sign_off",
     "chunks",
+    "format_result",
+    "result_json",
 ]

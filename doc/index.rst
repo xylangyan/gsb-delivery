@@ -294,6 +294,111 @@ Output the complete DOI-to-key mapping for caching:
 
 This returns a JSON mapping of normalised DOIs to item keys and original DOIs, allowing external tools to cache the index and avoid repeated full-library scans.
 
+.. _signoff:
+
+Purchase-Order Sign-Off
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``pyzotero signoff`` decides whether a purchase order can be signed without
+contacting either library. It uses retained item exports, count receipts for
+partially inspected citations, and answers about individual citation keys.
+
+A required citation blocks sign-off only when the old search matched it and
+the target condition did not select it. The old search matches a citation
+when any attachment below it carries the tag ``测绘``. The target condition
+``tag is 已编目`` looks only at the citation itself. Both tags can be changed
+in the order with ``old_tag`` and ``target_tag``.
+
+.. code-block:: bash
+
+    pyzotero signoff order.json
+
+    pyzotero signoff order.json --ask S --hit
+
+The input is a JSON object with ``order`` and optional ``exports``,
+``receipts`` and ``answers``:
+
+.. code-block:: json
+
+    {
+      "order": {
+        "required": ["P", "Q", "R", "T"],
+        "branches": [
+          {"main": "S", "if_hit": "A", "if_miss": "B"}
+        ],
+        "checkable": ["P", "Q", "R", "T", "S", "A", "B"],
+        "quota": 2,
+        "scope": {
+          "server": "zotero-a",
+          "library_type": "user",
+          "library_id": "42",
+          "batch": "2026-11-27"
+        }
+      },
+      "exports": [
+        {
+          "scope": {
+            "server": "zotero-a", "library_type": "user",
+            "library_id": "42", "batch": "2026-11-27"
+          },
+          "citations": [
+            {
+              "key": "Q",
+              "target_tags": ["已编目"],
+              "attachments": [{"key": "Q1", "tags": ["测绘"]}],
+              "attachments_complete": true
+            }
+          ]
+        }
+      ],
+      "receipts": [
+        {
+          "keys": ["P", "Q"], "hits": 1,
+          "scope": {
+            "server": "zotero-a", "library_type": "user",
+            "library_id": "42", "batch": "2026-11-27"
+          }
+        }
+      ],
+      "answers": [
+        {
+          "key": "S", "hit": true,
+          "scope": {
+            "server": "zotero-a", "library_type": "user",
+            "library_id": "42", "batch": "2026-11-27"
+          }
+        }
+      ]
+    }
+
+``required`` lists the citations that must survive. A branch adds ``if_hit``
+or ``if_miss`` to the required set according to the main citation's old
+search result. ``checkable`` limits which keys the librarian may answer one
+at a time, and ``quota`` limits how many such answers this order allows.
+``attachments_complete`` says whether every attachment below a citation was
+inspected; when it is false, an untagged citation's old-search result stays
+unknown. A receipt counts distinct citations, so several tagged attachments
+below one citation are one hit.
+
+When the old and target libraries are different, give ``old_scope`` and
+``target_scope`` instead of one ``scope``, and mark each export ``"role":
+"old"`` or ``"role": "target"``. Evidence from another batch or library is
+ignored and reported in ``ignored_evidence``.
+
+The result is ``signable``, ``blocked`` or ``pending``. For ``pending``,
+``next_key`` is the minimax question: the key whose answer minimises the
+worst-case number of further questions, if that number fits in the remaining
+quota. ``closing_answers`` names keys whose next answer would already close
+the order. ``conflicts`` lists receipts or answers that cannot all be true,
+including receipts about citations outside the order; those are audited
+without expanding their bibliographic records. A conflict keeps the order
+pending. The CLI can record answers one at a time with ``--ask`` and
+``--hit``/``--miss``.
+
+The Python API is available as ``check_sign_off(payload)``, or through
+``SignOffCheck`` when evidence arrives incrementally. The MCP server exposes
+the same check as ``signoff_check`` and ``signoff_answer``.
+
 Search Behaviour
 ~~~~~~~~~~~~~~~~
 
@@ -383,6 +488,10 @@ Zotero Library Tools
      - Find probable duplicates: items with the same DOI, or the same type, title and year
    * - ``find_by_citation_key``
      - Find items by citation key, such as the keys in a LaTeX document's ``\cite`` commands
+   * - ``signoff_check``
+     - Check a purchase order against retained exports and receipts, offline
+   * - ``signoff_answer``
+     - Submit one librarian answer to a stored sign-off check
 
 Semantic Scholar Tools
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -403,6 +512,18 @@ Semantic Scholar Tools
      - Search across Semantic Scholar's paper index
 
 Each Semantic Scholar tool accepts a ``check_library`` parameter, ``True`` by default, which annotates each result with whether the paper is already in your local Zotero library.
+
+Sign-Off Tools
+~~~~~~~~~~~~~~
+
+``signoff_check`` takes the purchase-order JSON described under
+:ref:`the sign-off section <signoff>` and returns the verdict, the
+next citation key, blockers, and a ``session_id``. ``signoff_answer`` submits one
+librarian answer for that session::
+
+    signoff_answer(session_id="signoff-1", key="S", hit=true)
+
+Both tools are offline; they never contact Zotero.
 
 Write Tools
 ~~~~~~~~~~~
@@ -1812,6 +1933,57 @@ Notes
 Most Read API methods return **lists** of **dicts** or, in the case of tag methods, **lists** of **strings**. Most Write API methods return either ``True`` if successful, or raise an error. See ``zotero_errors.py`` for a full listing of these.
 
 .. warning:: URL parameters will supersede API calls which should return e.g. a single item: ``https://api.zotero.org/users/436/items/ABC?start=50&limit=10`` will return 10 items beginning at position 50, even though ``ABC`` does not exist. Be aware of this, and don't pass URL parameters which do not apply to a given API method.
+
+=================
+Sign-Off API
+=================
+
+The sign-off check is also available as a Python function. It is offline: it
+uses the exports and receipts you pass, and never contacts a library.
+
+.. code-block:: python
+
+    from pyzotero import check_sign_off
+
+    result = check_sign_off(
+        {
+            "order": {
+                "required": ["P", "Q"],
+                "checkable": ["P", "Q"],
+                "quota": 1,
+                "scope": {
+                    "server": "zotero-a",
+                    "library_type": "user",
+                    "library_id": "42",
+                    "batch": "2026-11-27",
+                },
+            },
+            "receipts": [
+                {
+                    "keys": ["P", "Q"],
+                    "hits": 1,
+                    "scope": {
+                        "server": "zotero-a",
+                        "library_type": "user",
+                        "library_id": "42",
+                        "batch": "2026-11-27",
+                    },
+                }
+            ],
+        }
+    )
+    print(result.verdict, result.next_key)
+
+:py:func:`check_sign_off` returns a :py:class:`SignOffResult`. For evidence
+that arrives one answer at a time, build a :py:class:`SignOffCheck` and call
+:py:meth:`SignOffCheck.resolve` after each answer. The result's ``statuses``
+gives each key's ``old_hit`` and ``target_selected`` facts. ``blockers`` are
+citations that certainly block sign-off; ``possible_blockers`` are the ones
+that an answer can still turn into a blocker.
+
+A conflict does not pick a winner: the order stays ``pending`` and
+``conflicts`` lists the receipts or answers that cannot all be true, with the
+material names that produced them.
 
 =======
 License
