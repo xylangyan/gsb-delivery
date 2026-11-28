@@ -343,3 +343,44 @@ Remove a country from a database:
 .. code:: pycon
 
    >>> pycountry.countries.remove_entry(alpha_2="XK")
+
+**************************
+ Census allocations
+**************************
+
+The optional :mod:`pycountry.census` subpackage redistributes population
+counts published for an old set of administrative regions onto a new base
+map. It is a self-contained, dependency-free integer constraint toolkit.
+
+A :class:`~pycountry.census.Vintage` freezes one publication round: the
+old regions and their yearbook totals, the inclusive share intervals
+governing each ``old_region -> new_target`` cell, the published tables
+(exact totals or suppression ranges, each tagged with its boundary
+version), the merge groups of real subdivisions later combined, and the
+definition/allocation version identifiers.
+
+:class:`~pycountry.census.Problem` finds an integer allocation matching
+every visible total. Bounds propagation plus binary-split backtracking
+keeps runtime independent of population magnitude. ``cell_ranges``
+reports the minimum and maximum of each cell across *all* legal
+solutions, so a publication can state which allocations are fixed
+identically in every legal result and which are only known to lie in a
+range. Independently rounding each old region is supported too;
+:func:`~pycountry.census.rounding_drift` shows where that tidy-looking
+map drifts from the published column totals (typically by one person).
+
+When two tables contradict, solving raises
+:class:`~pycountry.census.InfeasibleError` whose
+:class:`~pycountry.census.Contradiction` cites the concrete original
+totals, table ids and boundary versions, including pairwise conflicting
+totals, so the figures can be re-checked at source immediately.
+
+:class:`~pycountry.census.CensusRegistry` keeps every release side by
+side. Each :class:`~pycountry.census.Publication` retains the exact
+region definitions and allocation version it was built on, so an older
+release stays auditable after a new upper-level total is incorporated
+or a code is reused for a different geography. Validity-dated
+definitions (``[valid_from, valid_to)``) resolve a reused code to the
+geography it denoted on the requested date, while a date-less name
+lookup continues to use the current pycountry databases unchanged.
+
