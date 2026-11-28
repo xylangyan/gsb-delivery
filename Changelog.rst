@@ -1,6 +1,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+- added ``pygbif.planning``: offline, quota-aware, robust scheduling of
+  ``occurrences.download`` requests from a collection sheet, with review
+  announcements, shared packages, a resume ledger, and a JSON CLI.
+
 0.7.0 (2026-08-26)
 ------------------
 - **BREAKING CHANGE**: ``occurrences.search``, ``occurrences.count``, ``occurrences.count_datasets``, and ``maps.map`` now default to using Catalogue of Life (COL) taxonomy instead of GBIF Backbone Taxonomy. Set ``checklistKey=None`` to use GBIF backbone.

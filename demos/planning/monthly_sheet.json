@@ -1,0 +1,3659 @@
+{
+  "name": "monthly-24",
+  "current_day": 1,
+  "horizon": 14,
+  "quotas": {
+    "max_requests": 60,
+    "max_rows": 150,
+    "max_requests_per_day": {},
+    "default_per_day": 24
+  },
+  "known_replies": {},
+  "issued": {},
+  "stations": [
+    {
+      "id": "st-01",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-01"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-01"
+        ],
+        "south": [
+          "south-st-01"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-01",
+          "rows": [
+            "11"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-01",
+          "rows": [
+            "14"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-01",
+          "rows": [
+            "16"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-02",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-02"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-02"
+        ],
+        "south": [
+          "south-st-02"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-02",
+          "rows": [
+            "21"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-02",
+          "rows": [
+            "24"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-02",
+          "rows": [
+            "26"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-03",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-03"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-03"
+        ],
+        "south": [
+          "south-st-03"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-03",
+          "rows": [
+            "31"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-03",
+          "rows": [
+            "34"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-03",
+          "rows": [
+            "36"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-04",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-04"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-04"
+        ],
+        "south": [
+          "south-st-04"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-04",
+          "rows": [
+            "41"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-04",
+          "rows": [
+            "44"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-04",
+          "rows": [
+            "46"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-05",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-05"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-05"
+        ],
+        "south": [
+          "south-st-05"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-05",
+          "rows": [
+            "51"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-05",
+          "rows": [
+            "54"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-05",
+          "rows": [
+            "56"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-06",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-06"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-06"
+        ],
+        "south": [
+          "south-st-06"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-06",
+          "rows": [
+            "61"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-06",
+          "rows": [
+            "64"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-06",
+          "rows": [
+            "66"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-07",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-07"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-07"
+        ],
+        "south": [
+          "south-st-07"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-07",
+          "rows": [
+            "71"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-07",
+          "rows": [
+            "74"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-07",
+          "rows": [
+            "76"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-08",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-08"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-08"
+        ],
+        "south": [
+          "south-st-08"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-08",
+          "rows": [
+            "81"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-08",
+          "rows": [
+            "84"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-08",
+          "rows": [
+            "86"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-09",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-09"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-09"
+        ],
+        "south": [
+          "south-st-09"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-09",
+          "rows": [
+            "91"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-09",
+          "rows": [
+            "94"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-09",
+          "rows": [
+            "96"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-10",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-10"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-10"
+        ],
+        "south": [
+          "south-st-10"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-10",
+          "rows": [
+            "101"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-10",
+          "rows": [
+            "104"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-10",
+          "rows": [
+            "106"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-11",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-11"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-11"
+        ],
+        "south": [
+          "south-st-11"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-11",
+          "rows": [
+            "111"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-11",
+          "rows": [
+            "114"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-11",
+          "rows": [
+            "116"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-12",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-12"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-12"
+        ],
+        "south": [
+          "south-st-12"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-12",
+          "rows": [
+            "121"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-12",
+          "rows": [
+            "124"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-12",
+          "rows": [
+            "126"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-13",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-13"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-13"
+        ],
+        "south": [
+          "south-st-13"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-13",
+          "rows": [
+            "131"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-13",
+          "rows": [
+            "134"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-13",
+          "rows": [
+            "136"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-14",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-14"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-14"
+        ],
+        "south": [
+          "south-st-14"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-14",
+          "rows": [
+            "141"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-14",
+          "rows": [
+            "144"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-14",
+          "rows": [
+            "146"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-15",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-15"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-15"
+        ],
+        "south": [
+          "south-st-15"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-15",
+          "rows": [
+            "151"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-15",
+          "rows": [
+            "154"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-15",
+          "rows": [
+            "156"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-16",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-16"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-16"
+        ],
+        "south": [
+          "south-st-16"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-16",
+          "rows": [
+            "161"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-16",
+          "rows": [
+            "164"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-16",
+          "rows": [
+            "166"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-17",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-17"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-17"
+        ],
+        "south": [
+          "south-st-17"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-17",
+          "rows": [
+            "171"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-17",
+          "rows": [
+            "174"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-17",
+          "rows": [
+            "176"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-18",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-18"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-18"
+        ],
+        "south": [
+          "south-st-18"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-18",
+          "rows": [
+            "181"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-18",
+          "rows": [
+            "184"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-18",
+          "rows": [
+            "186"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-19",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-19"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-19"
+        ],
+        "south": [
+          "south-st-19"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-19",
+          "rows": [
+            "191"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-19",
+          "rows": [
+            "194"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-19",
+          "rows": [
+            "196"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-20",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-20"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-20"
+        ],
+        "south": [
+          "south-st-20"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-20",
+          "rows": [
+            "201"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-20",
+          "rows": [
+            "204"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-20",
+          "rows": [
+            "206"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-21",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-21"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-21"
+        ],
+        "south": [
+          "south-st-21"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-21",
+          "rows": [
+            "211"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-21",
+          "rows": [
+            "214"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-21",
+          "rows": [
+            "216"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-22",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-22"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-22"
+        ],
+        "south": [
+          "south-st-22"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-22",
+          "rows": [
+            "221"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-22",
+          "rows": [
+            "224"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-22",
+          "rows": [
+            "226"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-23",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-23"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-23"
+        ],
+        "south": [
+          "south-st-23"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-23",
+          "rows": [
+            "231"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-23",
+          "rows": [
+            "234"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-23",
+          "rows": [
+            "236"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-24",
+      "outcomes": [
+        "north",
+        "south"
+      ],
+      "review_day": 8,
+      "pre_packages": [
+        "pre-st-24"
+      ],
+      "post_packages": {
+        "north": [
+          "north-st-24"
+        ],
+        "south": [
+          "south-st-24"
+        ]
+      },
+      "requirements": [
+        {
+          "station": "st-24",
+          "rows": [
+            "241"
+          ],
+          "field": "occurrenceID",
+          "deadline": 3,
+          "label": "base",
+          "outcomes": null
+        },
+        {
+          "station": "st-24",
+          "rows": [
+            "244"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "north-detail",
+          "outcomes": [
+            "north"
+          ]
+        },
+        {
+          "station": "st-24",
+          "rows": [
+            "246"
+          ],
+          "field": "decimalLatitude",
+          "deadline": 14,
+          "label": "south-detail",
+          "outcomes": [
+            "south"
+          ]
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "id": "pre-st-01",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-11",
+          "obs-12",
+          "obs-13"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "11",
+        "12",
+        "13"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-01"
+      ],
+      "pre_stations": [
+        "st-01"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-01",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-14",
+          "obs-15"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "14",
+        "15"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-01"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-01": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-01",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-16",
+          "obs-17"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "16",
+        "17"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-01"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-01": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-02",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-21",
+          "obs-22",
+          "obs-23"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "21",
+        "22",
+        "23"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-02"
+      ],
+      "pre_stations": [
+        "st-02"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-02",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-24",
+          "obs-25"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "24",
+        "25"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-02"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-02": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-02",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-26",
+          "obs-27"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "26",
+        "27"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-02"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-02": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-03",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-31",
+          "obs-32",
+          "obs-33"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "31",
+        "32",
+        "33"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-03"
+      ],
+      "pre_stations": [
+        "st-03"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-03",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-34",
+          "obs-35"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "34",
+        "35"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-03"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-03": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-03",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-36",
+          "obs-37"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "36",
+        "37"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-03"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-03": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-04",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-41",
+          "obs-42",
+          "obs-43"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "41",
+        "42",
+        "43"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-04"
+      ],
+      "pre_stations": [
+        "st-04"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-04",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-44",
+          "obs-45"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "44",
+        "45"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-04"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-04": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-04",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-46",
+          "obs-47"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "46",
+        "47"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-04"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-04": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-05",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-51",
+          "obs-52",
+          "obs-53"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "51",
+        "52",
+        "53"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-05"
+      ],
+      "pre_stations": [
+        "st-05"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-05",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-54",
+          "obs-55"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "54",
+        "55"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-05"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-05": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-05",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-56",
+          "obs-57"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "56",
+        "57"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-05"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-05": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-06",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-61",
+          "obs-62",
+          "obs-63"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "61",
+        "62",
+        "63"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-06"
+      ],
+      "pre_stations": [
+        "st-06"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-06",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-64",
+          "obs-65"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "64",
+        "65"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-06"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-06": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-06",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-66",
+          "obs-67"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "66",
+        "67"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-06"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-06": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-07",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-71",
+          "obs-72",
+          "obs-73"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "71",
+        "72",
+        "73"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-07"
+      ],
+      "pre_stations": [
+        "st-07"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-07",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-74",
+          "obs-75"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "74",
+        "75"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-07"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-07": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-07",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-76",
+          "obs-77"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "76",
+        "77"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-07"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-07": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-08",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-81",
+          "obs-82",
+          "obs-83"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "81",
+        "82",
+        "83"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-08"
+      ],
+      "pre_stations": [
+        "st-08"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-08",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-84",
+          "obs-85"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "84",
+        "85"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-08"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-08": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-08",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-86",
+          "obs-87"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "86",
+        "87"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-08"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-08": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-09",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-91",
+          "obs-92",
+          "obs-93"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "91",
+        "92",
+        "93"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-09"
+      ],
+      "pre_stations": [
+        "st-09"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-09",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-94",
+          "obs-95"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "94",
+        "95"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-09"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-09": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-09",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-96",
+          "obs-97"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "96",
+        "97"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-09"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-09": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-10",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-101",
+          "obs-102",
+          "obs-103"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "101",
+        "102",
+        "103"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-10"
+      ],
+      "pre_stations": [
+        "st-10"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-10",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-104",
+          "obs-105"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "104",
+        "105"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-10"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-10": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-10",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-106",
+          "obs-107"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "106",
+        "107"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-10"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-10": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-11",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-111",
+          "obs-112",
+          "obs-113"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "111",
+        "112",
+        "113"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-11"
+      ],
+      "pre_stations": [
+        "st-11"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-11",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-114",
+          "obs-115"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "114",
+        "115"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-11"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-11": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-11",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-116",
+          "obs-117"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "116",
+        "117"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-11"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-11": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-12",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-121",
+          "obs-122",
+          "obs-123"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "121",
+        "122",
+        "123"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-12"
+      ],
+      "pre_stations": [
+        "st-12"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-12",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-124",
+          "obs-125"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "124",
+        "125"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-12"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-12": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-12",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-126",
+          "obs-127"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "126",
+        "127"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-12"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-12": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-13",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-131",
+          "obs-132",
+          "obs-133"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "131",
+        "132",
+        "133"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-13"
+      ],
+      "pre_stations": [
+        "st-13"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-13",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-134",
+          "obs-135"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "134",
+        "135"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-13"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-13": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-13",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-136",
+          "obs-137"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "136",
+        "137"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-13"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-13": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-14",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-141",
+          "obs-142",
+          "obs-143"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "141",
+        "142",
+        "143"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-14"
+      ],
+      "pre_stations": [
+        "st-14"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-14",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-144",
+          "obs-145"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "144",
+        "145"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-14"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-14": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-14",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-146",
+          "obs-147"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "146",
+        "147"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-14"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-14": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-15",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-151",
+          "obs-152",
+          "obs-153"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "151",
+        "152",
+        "153"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-15"
+      ],
+      "pre_stations": [
+        "st-15"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-15",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-154",
+          "obs-155"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "154",
+        "155"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-15"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-15": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-15",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-156",
+          "obs-157"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "156",
+        "157"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-15"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-15": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-16",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-161",
+          "obs-162",
+          "obs-163"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "161",
+        "162",
+        "163"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-16"
+      ],
+      "pre_stations": [
+        "st-16"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-16",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-164",
+          "obs-165"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "164",
+        "165"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-16"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-16": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-16",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-166",
+          "obs-167"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "166",
+        "167"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-16"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-16": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-17",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-171",
+          "obs-172",
+          "obs-173"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "171",
+        "172",
+        "173"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-17"
+      ],
+      "pre_stations": [
+        "st-17"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-17",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-174",
+          "obs-175"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "174",
+        "175"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-17"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-17": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-17",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-176",
+          "obs-177"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "176",
+        "177"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-17"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-17": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-18",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-181",
+          "obs-182",
+          "obs-183"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "181",
+        "182",
+        "183"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-18"
+      ],
+      "pre_stations": [
+        "st-18"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-18",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-184",
+          "obs-185"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "184",
+        "185"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-18"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-18": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-18",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-186",
+          "obs-187"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "186",
+        "187"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-18"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-18": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-19",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-191",
+          "obs-192",
+          "obs-193"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "191",
+        "192",
+        "193"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-19"
+      ],
+      "pre_stations": [
+        "st-19"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-19",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-194",
+          "obs-195"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "194",
+        "195"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-19"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-19": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-19",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-196",
+          "obs-197"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "196",
+        "197"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-19"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-19": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-20",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-201",
+          "obs-202",
+          "obs-203"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "201",
+        "202",
+        "203"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-20"
+      ],
+      "pre_stations": [
+        "st-20"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-20",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-204",
+          "obs-205"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "204",
+        "205"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-20"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-20": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-20",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-206",
+          "obs-207"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "206",
+        "207"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-20"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-20": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-21",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-211",
+          "obs-212",
+          "obs-213"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "211",
+        "212",
+        "213"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-21"
+      ],
+      "pre_stations": [
+        "st-21"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-21",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-214",
+          "obs-215"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "214",
+        "215"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-21"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-21": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-21",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-216",
+          "obs-217"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "216",
+        "217"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-21"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-21": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-22",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-221",
+          "obs-222",
+          "obs-223"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "221",
+        "222",
+        "223"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-22"
+      ],
+      "pre_stations": [
+        "st-22"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-22",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-224",
+          "obs-225"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "224",
+        "225"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-22"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-22": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-22",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-226",
+          "obs-227"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "226",
+        "227"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-22"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-22": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-23",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-231",
+          "obs-232",
+          "obs-233"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "231",
+        "232",
+        "233"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-23"
+      ],
+      "pre_stations": [
+        "st-23"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-23",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-234",
+          "obs-235"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "234",
+        "235"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-23"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-23": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-23",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-236",
+          "obs-237"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "236",
+        "237"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-23"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-23": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "pre-st-24",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-241",
+          "obs-242",
+          "obs-243"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "241",
+        "242",
+        "243"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-24"
+      ],
+      "pre_stations": [
+        "st-24"
+      ],
+      "release": {},
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "north-st-24",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-244",
+          "obs-245"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "244",
+        "245"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-24"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-24": [
+          "north"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    },
+    {
+      "id": "south-st-24",
+      "predicate": {
+        "type": "in",
+        "key": "OCCURRENCE_ID",
+        "values": [
+          "obs-246",
+          "obs-247"
+        ]
+      },
+      "format": "DWCA",
+      "rows": [
+        "246",
+        "247"
+      ],
+      "fields": [
+        "decimalLatitude",
+        "decimalLongitude",
+        "occurrenceID"
+      ],
+      "stations": [
+        "st-24"
+      ],
+      "pre_stations": [],
+      "release": {
+        "st-24": [
+          "south"
+        ]
+      },
+      "estimated_rows": 2,
+      "label": ""
+    }
+  ],
+  "announcements": [
+    {
+      "id": "adjacent-01-02",
+      "stations": [
+        "st-01",
+        "st-02"
+      ],
+      "note": ""
+    },
+    {
+      "id": "adjacent-09-10",
+      "stations": [
+        "st-09",
+        "st-10"
+      ],
+      "note": ""
+    }
+  ]
+}

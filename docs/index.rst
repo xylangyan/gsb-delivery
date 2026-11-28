@@ -61,6 +61,7 @@ Modules
    modules/intro
    modules/caching
    modules/occurrence
+   modules/planning
    modules/registry
    modules/species
    modules/maps
@@ -74,6 +75,9 @@ Modules
 
 :doc:`modules/occurrence`
     The occurrence module: core GBIF occurrence data, including count, search, and download APIs.
+
+:doc:`modules/planning`
+    The planning module: robust, quota-aware scheduling of occurrence downloads from a collection sheet.
 
 :doc:`modules/registry`
     The registry module: including datasets, installations, networks, nodes, and organizations.

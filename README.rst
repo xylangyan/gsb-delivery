@@ -136,6 +136,29 @@ Example usage:
 
     You can also pass credentials directly via ``user=`` and ``pwd=`` arguments.
 
+Planning module
+===============
+
+The planning module schedules occurrence downloads from a collection sheet.
+It only issues requests authorised by replies already received, quantifies
+over replies that can still arrive, and accounts for request/row quotas
+offline.
+
+Example usage:
+
+.. code-block:: python
+
+    from pygbif.planning import CollectionSheet, HarvestPlanner
+
+    sheet = CollectionSheet.load("sheet.json")
+    plan = HarvestPlanner(sheet).solve()
+
+    for request in plan.next_requests:
+        args = request.download_args()
+        occ.download(args["predicate"], format=args["format"])
+
+See ``docs/modules/planning.rst`` for the sheet schema and the ledger hand-off.
+
 Maps module
 ===========
 
