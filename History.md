@@ -1,3 +1,8 @@
+### Unreleased
+
+* Add `RGeo::GeoJSON::Cadastral` handover queries with receipt-ordered replay,
+  exact source continuation, historical lookback, and verbatim source access.
+
 ### 2.2.0 / 2024-07-22
 
 * Delegation to inner geometry for a feature (#53)

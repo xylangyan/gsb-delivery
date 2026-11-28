@@ -37,6 +37,40 @@ hash = RGeo::GeoJSON.encode(feature)
 hash.to_json == str2      # => true
 ```
 
+## Cadastral handover queries
+
+`RGeo::GeoJSON::Cadastral` replays old/new cadastral issues and handover
+materials without changing ordinary `RGeo::GeoJSON.encode/decode` behavior.
+
+```ruby
+query = RGeo::GeoJSON::Cadastral.handover(
+  publications: [
+    { edition: "1", geojson: old_issue_geojson },
+    { edition: "2", geojson: middle_issue_geojson },
+    { edition: "3", geojson: latest_issue_geojson },
+  ],
+  materials: handover_sheet_entries
+)
+
+query.parcel("X", edition: "3", receipt: 21).area
+query.parcel("X", edition: "3", receipt: 40)   # re-read by earlier receipt
+query.area("Y", "A2", edition: "3").geometry
+query.original_area("1", "X", "A").counted_records
+query.original_geojson("1")                    # verbatim source document
+query.missing_materials(edition: "3", receipt: 21)
+query.broken_continuations(edition: "3", receipt: 40)
+query.formal_revocations(edition: "3", receipt: 50)
+```
+
+Old issues may store each parcel as a `GeometryCollection`; new issues may
+publish one `Feature` per area. Material kinds are `exchange` (with `half`
+and `exchange_id`), `split`, `revocation`, `correction`, and
+`correction_withdrawal`. Each material carries exact `source` and `target`
+references (`edition`, `parcel_id`, `area_id`, and optional `member_position`).
+Exchanges apply only when both halves are present and every half matches its
+declared source. Queries are cut off by `receipt`, so re-running an earlier
+receipt reproduces that historical result.
+
 ## Install
 
 `RGeo::GeoJSON` requires:
