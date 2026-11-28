@@ -9,12 +9,56 @@
 # for additional reference on schema see:
 # https://github.com/mapbox/node-mbtiles/blob/master/lib/schema.sql
 
-import sqlite3, sys, logging, time, os, json, zlib, re
+import sqlite3, sys, logging, time, os, json, zlib, re, hashlib
 
 logger = logging.getLogger(__name__)
 
+
+# ---------------------------------------------------------------------------
+# Content identity
+# ---------------------------------------------------------------------------
+# Images and UTFGrids are two independent content namespaces.  An image gets
+# an id derived only from its bytes; a grid gets an id derived only from its
+# grid/keys/data payload.  Sharing a coordinate therefore never causes an
+# image and a grid to share an id, and two versions that use different labels
+# at the same coordinate keep distinct grid ids.
+
+def content_hash(data):
+    """Return the stable content address used for a tile or grid payload."""
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    return hashlib.md5(data).hexdigest()
+
+
+def content_tile_id(data):
+    """Image namespace: the physical image row is addressed by its bytes."""
+    return content_hash(data)
+
+
+def canonical_grid_bytes(grid, keys=None, data=None):
+    """Canonical UTFGrid payload used to decide whether two grids are equal.
+
+    The serialisation is deterministic so that equality is based on logical
+    grid content, not on JSON key order or compression settings.
+    """
+    payload = {'grid': grid, 'keys': sorted(keys or [])}
+    if data is not None:
+        payload['data'] = dict(sorted(data.items()))
+    return json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('utf-8')
+
+
+def content_grid_id(grid, keys=None, data=None):
+    """Grid namespace: the physical grid row is addressed by grid content."""
+    return content_hash(canonical_grid_bytes(grid, keys, data))
+
+
 def flip_y(zoom, y):
     return (2**zoom-1) - y
+
+
+# ---------------------------------------------------------------------------
+# Plain (uncompressed) MBTiles
+# ---------------------------------------------------------------------------
 
 def mbtiles_setup(cur):
     cur.execute("""
@@ -49,27 +93,11 @@ def optimize_connection(cur):
     cur.execute("""PRAGMA locking_mode=EXCLUSIVE""")
     cur.execute("""PRAGMA journal_mode=DELETE""")
 
-def compression_prepare(cur, silent):
-    if not silent: 
-        logger.debug('Prepare database compression.')
-    cur.execute("""
-      CREATE TABLE if not exists images (
-        tile_data blob,
-        tile_id integer);
-    """)
-    cur.execute("""
-      CREATE TABLE if not exists map (
-        zoom_level integer,
-        tile_column integer,
-        tile_row integer,
-        tile_id integer);
-    """)
-
 def optimize_database(cur, silent):
-    if not silent: 
+    if not silent:
         logger.debug('analyzing db')
     cur.execute("""ANALYZE;""")
-    if not silent: 
+    if not silent:
         logger.debug('cleaning db')
 
     # Workaround for python>=3.6.0,python<3.6.2
@@ -79,78 +107,240 @@ def optimize_database(cur, silent):
     cur.isolation_level = ''  # reset default value of isolation_level
 
 
-def compression_do(cur, con, chunk, silent):
+# ---------------------------------------------------------------------------
+# Compression (raw tiles -> content-addressed map/images)
+# ---------------------------------------------------------------------------
+
+def _object_type(cur, name):
+    row = cur.execute(
+        "select type from sqlite_master where name = ?", (name,)).fetchone()
+    return row[0] if row else None
+
+
+def _column_names(cur, table):
+    return set(r[1] for r in cur.execute('PRAGMA table_info(%s)' % table))
+
+
+def _ensure_tracking_tables(cur):
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS _mbutil_audit (
+            metric text PRIMARY KEY,
+            value integer NOT NULL);
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS _mbutil_compress_progress (
+            progress_key text PRIMARY KEY,
+            last_rowid integer NOT NULL,
+            total integer NOT NULL,
+            phase text);
+    """)
+
+
+def _record_compression_audit(cur, tiles_scanned):
+    """Record dedupe audit from the committed objects themselves.
+
+    Deriving the numbers from images/map instead of per-chunk counters makes
+    the result correct after a resume that replays rows between holes.
+    """
+    mapped = cur.execute('select count(1) from map').fetchone()[0]
+    unique = cur.execute('select count(1) from images').fetchone()[0]
+    refs = cur.execute(
+        'select count(1) from map where tile_id is not null').fetchone()[0]
+    values = {
+        'tiles_scanned': tiles_scanned,
+        'map_rows': mapped,
+        'unique_images': unique,
+        'reused_images': max(0, refs - unique),
+    }
+    for metric, value in values.items():
+        cur.execute("""
+            INSERT INTO _mbutil_audit (metric, value) VALUES (?, ?)
+            ON CONFLICT(metric) DO UPDATE SET value = excluded.value
+            """, (metric, int(value)))
+    return {'unique_images': unique, 'reused_images': values['reused_images']}
+
+
+def compression_prepare(cur, silent):
+    if not silent:
+        logger.debug('Prepare database compression.')
+    cur.execute("""
+      CREATE TABLE if not exists images (
+        tile_data blob,
+        tile_id text);
+    """)
+    cur.execute("""
+      CREATE TABLE if not exists map (
+        zoom_level integer,
+        tile_column integer,
+        tile_row integer,
+        tile_id text);
+    """)
+    # A map created by an older mbutil has no grid column.  Keep grid ids so
+    # that a compressed file can still serve the standard `grids` view.
+    if 'grid_id' not in _column_names(cur, 'map'):
+        cur.execute("ALTER TABLE map ADD COLUMN grid_id text")
+    cur.execute("""CREATE UNIQUE INDEX IF NOT EXISTS map_index on map
+        (zoom_level, tile_column, tile_row);""")
+    cur.execute("""CREATE UNIQUE INDEX IF NOT EXISTS images_id on images
+        (tile_id);""")
+    _ensure_tracking_tables(cur)
+
+
+def compression_do(cur, con, chunk, silent, resume=False):
+    """Copy tiles into the content-addressed map/images pair.
+
+    Rows are walked with rowid keyset pagination, never with a numeric range
+    computed from a row count.  Deleted tiles leave rowid holes, so a range
+    such as ``rowid > i*chunk and rowid <= (i+1)*chunk`` silently drops every
+    tile after the last hole.  Keyset pagination visits exactly the rows that
+    exist.  The last visited rowid is committed with each chunk, so an
+    interrupted run (even one stopped after only one of the two tables was
+    written) resumes after that row rather than replaying source rows between
+    holes.
+    """
     if not silent:
         logger.debug('Making database compression.')
+    if _object_type(cur, 'tiles') != 'table':
+        # Already finalised: the tiles name is a view.
+        return {'tiles_scanned': 0, 'unique_images': 0, 'reused_images': 0,
+                'resumed_from': None}
+
     overlapping = 0
     unique = 0
-    total = 0
-    cur.execute("select count(zoom_level) from tiles")
-    res = cur.fetchone()
-    total_tiles = res[0]
-    last_id = 0
+    copied = 0
+    cur.execute("select count(1) from tiles")
+    total_tiles = cur.fetchone()[0]
     if not silent:
-        logging.debug("%d total tiles to fetch" % total_tiles)
-    for i in range(total_tiles // chunk + 1):
-        if not silent:
-            logging.debug("%d / %d rounds done" % (i, (total_tiles / chunk)))
-        ids = []
-        files = []
-        start = time.time()
-        cur.execute("""select zoom_level, tile_column, tile_row, tile_data
-            from tiles where rowid > ? and rowid <= ?""", ((i * chunk), ((i + 1) * chunk)))
-        if not silent:
-            logger.debug("select: %s" % (time.time() - start))
-        rows = cur.fetchall()
-        for r in rows:
-            total = total + 1
-            if r[3] in files:
-                overlapping = overlapping + 1
-                start = time.time()
-                query = """insert into map
-                    (zoom_level, tile_column, tile_row, tile_id)
-                    values (?, ?, ?, ?)"""
-                if not silent:
-                    logger.debug("insert: %s" % (time.time() - start))
-                cur.execute(query, (r[0], r[1], r[2], ids[files.index(r[3])]))
+        logger.debug("%d total tiles to fetch" % total_tiles)
+
+    last_rowid = 0
+    resumed_from = None
+    progress = cur.execute("""
+        select last_rowid, phase from _mbutil_compress_progress
+        where progress_key = 'tiles'""").fetchone()
+    if resume and progress:
+        last_rowid = progress[0]
+        resumed_from = last_rowid
+        total_tiles = cur.execute('select count(1) from tiles').fetchone()[0]
+        map_rows = cur.execute('select count(1) from map').fetchone()[0]
+        if progress[1] == 'copied' and map_rows >= total_tiles:
+            if not silent:
+                logger.debug("Compression already complete; finalising.")
+            _record_compression_audit(cur, cur.execute(
+                'select count(1) from tiles').fetchone()[0])
+            con.commit()
+            return {'tiles_scanned': cur.execute(
+                        'select count(1) from tiles').fetchone()[0],
+                    'unique_images': cur.execute(
+                        'select count(1) from images').fetchone()[0],
+                    'reused_images': 0, 'resumed_from': last_rowid}
+        # If either table lags the other, some committed source rows are not
+        # fully represented.  Repair by re-walking the real rows (keyset, so
+        # holes are never expanded) instead of trusting the cursor position.
+        traversed = cur.execute(
+            'select count(1) from tiles where rowid <= ?',
+            (last_rowid,)).fetchone()[0]
+        mapped = cur.execute('select count(1) from map').fetchone()[0]
+        dangling = cur.execute("""
+            select count(1) from map where tile_id is not null and
+            tile_id not in (select tile_id from images)""").fetchone()[0]
+        if mapped < traversed or dangling:
+            if not silent:
+                logger.debug("map/images disagree; rewinding compression cursor")
+            last_rowid = 0
+
+    # Rebuild the content index from rows an earlier pass may have written so
+    # dedupe survives a resume without re-reading their payloads.
+    seen = {}
+    for tile_id, tile_data in cur.execute(
+            "select tile_id, tile_data from images"):
+        if tile_data is None:
+            continue
+        seen.setdefault(content_tile_id(tile_data), tile_id)
+
+    while True:
+        rows = cur.execute("""
+            select rowid, zoom_level, tile_column, tile_row, tile_data
+            from tiles where rowid > ? order by rowid limit ?""",
+            (last_rowid, chunk)).fetchall()
+        if not rows:
+            break
+        for rowid, z, x, y, tile_data in rows:
+            digest = content_tile_id(tile_data)
+            tile_id = seen.get(digest)
+            if tile_id is None:
+                tile_id = digest
+                seen[digest] = tile_id
+                unique += 1
+                cur.execute("""
+                    insert or ignore into images (tile_id, tile_data)
+                    values (?, ?)""", (tile_id, sqlite3.Binary(tile_data)))
             else:
-                unique = unique + 1
-                last_id += 1
-
-                ids.append(last_id)
-                files.append(r[3])
-
-                start = time.time()
-                query = """insert into images
-                    (tile_id, tile_data)
-                    values (?, ?)"""
-                cur.execute(query, (str(last_id), sqlite3.Binary(r[3])))
-                if not silent:
-                    logger.debug("insert into images: %s" % (time.time() - start))
-                start = time.time()
-                query = """insert into map
+                overlapping += 1
+            # Preserve a grid_id that was attached by a grid import.
+            cur.execute("""
+                insert into map
                     (zoom_level, tile_column, tile_row, tile_id)
-                    values (?, ?, ?, ?)"""
-                cur.execute(query, (r[0], r[1], r[2], last_id))
-                if not silent:
-                    logger.debug("insert into map: %s" % (time.time() - start))
+                values (?, ?, ?, ?)
+                on conflict(zoom_level, tile_column, tile_row)
+                do update set tile_id = excluded.tile_id""",
+                (z, x, y, tile_id))
+            copied += 1
+            last_rowid = rowid
+        cur.execute("""
+            INSERT INTO _mbutil_compress_progress
+                (progress_key, last_rowid, total, phase)
+            VALUES ('tiles', ?, ?, 'copy')
+            ON CONFLICT(progress_key) DO UPDATE SET
+                last_rowid = excluded.last_rowid,
+                total = excluded.total,
+                phase = excluded.phase
+            """, (last_rowid, total_tiles))
         con.commit()
+
+    stats = _record_compression_audit(cur, copied)
+    cur.execute("""
+        INSERT INTO _mbutil_compress_progress
+            (progress_key, last_rowid, total, phase)
+        VALUES ('tiles', ?, ?, 'copied')
+        ON CONFLICT(progress_key) DO UPDATE SET
+            last_rowid = excluded.last_rowid,
+            total = excluded.total,
+            phase = excluded.phase
+        """, (last_rowid, total_tiles))
+    con.commit()
+    if not silent:
+        logger.debug("%d tiles copied (%d unique, %d reused)"
+            % (copied, stats['unique_images'], stats['reused_images']))
+    return {'tiles_scanned': copied,
+            'unique_images': stats['unique_images'],
+            'reused_images': stats['reused_images'],
+            'resumed_from': resumed_from}
+
 
 def compression_finalize(cur, con, silent):
     if not silent:
         logger.debug('Finalizing database compression.')
-    cur.execute("""drop table tiles;""")
-    cur.execute("""create view tiles as
-        select map.zoom_level as zoom_level,
-        map.tile_column as tile_column,
-        map.tile_row as tile_row,
-        images.tile_data as tile_data FROM
-        map JOIN images on images.tile_id = map.tile_id;""")
+    if _object_type(cur, 'tiles') == 'table':
+        source_rows = cur.execute('select count(1) from tiles').fetchone()[0]
+        map_rows = cur.execute('select count(1) from map').fetchone()[0]
+        if map_rows < source_rows:
+            raise RuntimeError(
+                'refusing to finalize: %d source tiles but only %d map rows; '
+                're-run compression with --resume' % (source_rows, map_rows))
+        cur.execute("""drop table tiles;""")
+    if _object_type(cur, 'tiles') is None:
+        cur.execute("""create view tiles as
+            select map.zoom_level as zoom_level,
+            map.tile_column as tile_column,
+            map.tile_row as tile_row,
+            images.tile_data as tile_data FROM
+            map JOIN images on images.tile_id = map.tile_id;""")
     cur.execute("""
-          CREATE UNIQUE INDEX map_index on map
+          CREATE UNIQUE INDEX IF NOT EXISTS map_index on map
             (zoom_level, tile_column, tile_row);""")
     cur.execute("""
-          CREATE UNIQUE INDEX images_id on images
+          CREATE UNIQUE INDEX IF NOT EXISTS images_id on images
             (tile_id);""")
 
     # Workaround for python>=3.6.0,python<3.6.2
@@ -160,6 +350,66 @@ def compression_finalize(cur, con, silent):
     con.isolation_level = ''  # reset default value of isolation_level
 
     cur.execute("""analyze;""")
+
+
+def compression_status(mbtiles_file):
+    """Return resumable compression progress for a file."""
+    con = sqlite3.connect(mbtiles_file)
+    try:
+        row = con.execute("""
+            select last_rowid, total, phase from _mbutil_compress_progress
+            where progress_key = 'tiles'""").fetchone()
+    except sqlite3.OperationalError:
+        row = None
+    finally:
+        con.close()
+    if not row:
+        return {'started': False, 'last_rowid': 0, 'total': 0,
+                'phase': None}
+    return {'started': True, 'last_rowid': row[0], 'total': row[1],
+            'phase': row[2]}
+
+
+def compress_mbtiles(mbtiles_file, chunk=256, resume=True, silent=False,
+                     finalize=True):
+    """Compress a raw MBTiles file in place, resuming an earlier run.
+
+    This is the recoverable entry point: after an interruption it continues
+    from the committed keyset position and then validates that every source
+    tile reached the map table.
+    """
+    con = mbtiles_connect(mbtiles_file, silent)
+    try:
+        cur = con.cursor()
+        optimize_connection(cur)
+        if _object_type(cur, 'tiles') is None:
+            raise ValueError("no tiles table or view in %s" % mbtiles_file)
+        compression_prepare(cur, silent)
+        stats = compression_do(cur, con, chunk, silent, resume=resume)
+        if finalize and _object_type(cur, 'tiles') == 'table':
+            compression_finalize(cur, con, silent)
+        stats['status'] = _compression_status_cur(cur)
+        return stats
+    finally:
+        con.close()
+
+
+def _compression_status_cur(cur):
+    try:
+        row = cur.execute("""
+            select last_rowid, total, phase from _mbutil_compress_progress
+            where progress_key = 'tiles'""").fetchone()
+    except sqlite3.OperationalError:
+        row = None
+    if not row:
+        return {'started': False, 'last_rowid': 0, 'total': 0, 'phase': None}
+    return {'started': True, 'last_rowid': row[0], 'total': row[1],
+            'phase': row[2]}
+
+
+# ---------------------------------------------------------------------------
+# Import / export
+# ---------------------------------------------------------------------------
 
 def get_dirs(path):
     return [name for name in os.listdir(path)
@@ -174,112 +424,118 @@ def disk_to_mbtiles(directory_path, mbtiles_file, **kwargs):
         logger.debug("%s --> %s" % (directory_path, mbtiles_file))
 
     con = mbtiles_connect(mbtiles_file, silent)
-    cur = con.cursor()
-    optimize_connection(cur)
-    mbtiles_setup(cur)
-    #~ image_format = 'png'
-    image_format = kwargs.get('format', 'png')
-
     try:
-        metadata = json.load(open(os.path.join(directory_path, 'metadata.json'), 'r'))
-        image_format = kwargs.get('format')
-        for name, value in metadata.items():
-            cur.execute('insert into metadata (name, value) values (?, ?)',
-                (name, value))
-        if not silent: 
-            logger.info('metadata from metadata.json restored')
-    except IOError:
-        if not silent: 
-            logger.warning('metadata.json not found')
+        cur = con.cursor()
+        optimize_connection(cur)
+        mbtiles_setup(cur)
+        #~ image_format = 'png'
+        image_format = kwargs.get('format', 'png')
 
-    count = 0
-    start_time = time.time()
+        try:
+            with open(os.path.join(directory_path, 'metadata.json'), 'r') as handle:
+                metadata = json.load(handle)
+            image_format = kwargs.get('format')
+            for name, value in metadata.items():
+                cur.execute('insert into metadata (name, value) values (?, ?)',
+                    (name, value))
+            if not silent:
+                logger.info('metadata from metadata.json restored')
+        except IOError:
+            if not silent:
+                logger.warning('metadata.json not found')
 
-    for zoom_dir in get_dirs(directory_path):
-        if kwargs.get("scheme") == 'ags':
-            if not "L" in zoom_dir:
-                if not silent: 
-                    logger.warning("You appear to be using an ags scheme on an non-arcgis Server cache.")
-            z = int(zoom_dir.replace("L", ""))
-        elif kwargs.get("scheme") == 'gwc':
-            z=int(zoom_dir[-2:])
-        else:
-            if "L" in zoom_dir:
-                if not silent: 
-                    logger.warning("You appear to be using a %s scheme on an arcgis Server cache. Try using --scheme=ags instead" % kwargs.get("scheme"))
-            z = int(zoom_dir)
-        for row_dir in get_dirs(os.path.join(directory_path, zoom_dir)):
+        count = 0
+        start_time = time.time()
+
+        for zoom_dir in get_dirs(directory_path):
             if kwargs.get("scheme") == 'ags':
-                y = flip_y(z, int(row_dir.replace("R", ""), 16))
+                if not "L" in zoom_dir:
+                    if not silent:
+                        logger.warning("You appear to be using an ags scheme on an non-arcgis Server cache.")
+                z = int(zoom_dir.replace("L", ""))
             elif kwargs.get("scheme") == 'gwc':
-                pass
-            elif kwargs.get("scheme") == 'zyx':
-                y = flip_y(int(z), int(row_dir))
+                z=int(zoom_dir[-2:])
             else:
-                x = int(row_dir)
-            for current_file in os.listdir(os.path.join(directory_path, zoom_dir, row_dir)):
-                if current_file == ".DS_Store" and not silent:
-                    logger.warning("Your OS is MacOS,and the .DS_Store file will be ignored.")
+                if "L" in zoom_dir:
+                    if not silent:
+                        logger.warning("You appear to be using a %s scheme on an arcgis Server cache. Try using --scheme=ags instead" % kwargs.get("scheme"))
+                z = int(zoom_dir)
+            for row_dir in get_dirs(os.path.join(directory_path, zoom_dir)):
+                if kwargs.get("scheme") == 'ags':
+                    y = flip_y(z, int(row_dir.replace("R", ""), 16))
+                elif kwargs.get("scheme") == 'gwc':
+                    pass
+                elif kwargs.get("scheme") == 'zyx':
+                    y = flip_y(int(z), int(row_dir))
                 else:
-                    file_name, ext = current_file.split('.',1)
-                    f = open(os.path.join(directory_path, zoom_dir, row_dir, current_file), 'rb')
-                    file_content = f.read()
-                    f.close()
-                    if kwargs.get('scheme') == 'xyz':
-                        y = flip_y(int(z), int(file_name))
-                    elif kwargs.get("scheme") == 'ags':
-                        x = int(file_name.replace("C", ""), 16)
-                    elif kwargs.get("scheme") == 'gwc':
-                        x, y = file_name.split('_')
-                        x = int(x)
-                        y = int(y)
-                    elif kwargs.get("scheme") == 'zyx':
-                        x = int(file_name)
+                    x = int(row_dir)
+                for current_file in os.listdir(os.path.join(directory_path, zoom_dir, row_dir)):
+                    if current_file == ".DS_Store" and not silent:
+                        logger.warning("Your OS is MacOS,and the .DS_Store file will be ignored.")
                     else:
-                        y = int(file_name)
+                        file_name, ext = current_file.split('.',1)
+                        f = open(os.path.join(directory_path, zoom_dir, row_dir, current_file), 'rb')
+                        file_content = f.read()
+                        f.close()
+                        if kwargs.get('scheme') == 'xyz':
+                            y = flip_y(int(z), int(file_name))
+                        elif kwargs.get("scheme") == 'ags':
+                            x = int(file_name.replace("C", ""), 16)
+                        elif kwargs.get("scheme") == 'gwc':
+                            x, y = file_name.split('_')
+                            x = int(x)
+                            y = int(y)
+                        elif kwargs.get("scheme") == 'zyx':
+                            x = int(file_name)
+                        else:
+                            y = int(file_name)
 
-                    if (ext == image_format):
-                        if not silent:
-                            logger.debug(' Read tile from Zoom (z): %i\tCol (x): %i\tRow (y): %i' % (z, x, y))
-                        cur.execute("""insert into tiles (zoom_level,
-                            tile_column, tile_row, tile_data) values
-                            (?, ?, ?, ?);""",
-                            (z, x, y, sqlite3.Binary(file_content)))
-                        count = count + 1
-                        if (count % 100) == 0 and not silent:
-                            logger.info(" %s tiles inserted (%d tiles/sec)" % (count, count / (time.time() - start_time)))
-                    elif (ext == 'grid.json'):
-                        if not silent:
-                            logger.debug(' Read grid from Zoom (z): %i\tCol (x): %i\tRow (y): %i' % (z, x, y))
-                        # Remove potential callback with regex
-                        file_content = file_content.decode('utf-8')
-                        has_callback = re.match(r'[\w\s=+-/]+\(({(.|\n)*})\);?', file_content)
-                        if has_callback:
-                            file_content = has_callback.group(1)
-                        utfgrid = json.loads(file_content)
+                        if (ext == image_format):
+                            if not silent:
+                                logger.debug(' Read tile from Zoom (z): %i\tCol (x): %i\tRow (y): %i' % (z, x, y))
+                            cur.execute("""insert into tiles (zoom_level,
+                                tile_column, tile_row, tile_data) values
+                                (?, ?, ?, ?);""",
+                                (z, x, y, sqlite3.Binary(file_content)))
+                            count = count + 1
+                            if (count % 100) == 0 and not silent:
+                                logger.info(" %s tiles inserted (%d tiles/sec)" % (count, count / (time.time() - start_time)))
+                        elif (ext == 'grid.json'):
+                            if not silent:
+                                logger.debug(' Read grid from Zoom (z): %i\tCol (x): %i\tRow (y): %i' % (z, x, y))
+                            # Remove potential callback with regex
+                            file_content = file_content.decode('utf-8')
+                            has_callback = re.match(r'[\w\s=+-/]+\(({(.|\n)*})\);?', file_content)
+                            if has_callback:
+                                file_content = has_callback.group(1)
+                            utfgrid = json.loads(file_content)
 
-                        data = utfgrid.pop('data')
-                        compressed = zlib.compress(json.dumps(utfgrid).encode())
-                        cur.execute("""insert into grids (zoom_level, tile_column, tile_row, grid) values (?, ?, ?, ?) """, (z, x, y, sqlite3.Binary(compressed)))
-                        grid_keys = [k for k in utfgrid['keys'] if k != ""]
-                        for key_name in grid_keys:
-                            key_json = data[key_name]
-                            cur.execute("""insert into grid_data (zoom_level, tile_column, tile_row, key_name, key_json) values (?, ?, ?, ?, ?);""", (z, x, y, key_name, json.dumps(key_json)))
+                            data = utfgrid.pop('data')
+                            compressed = zlib.compress(json.dumps(utfgrid).encode())
+                            cur.execute("""insert into grids (zoom_level, tile_column, tile_row, grid) values (?, ?, ?, ?) """, (z, x, y, sqlite3.Binary(compressed)))
+                            grid_keys = [k for k in utfgrid['keys'] if k != ""]
+                            for key_name in grid_keys:
+                                key_json = data[key_name]
+                                cur.execute("""insert into grid_data (zoom_level, tile_column, tile_row, key_name, key_json) values (?, ?, ?, ?, ?);""", (z, x, y, key_name, json.dumps(key_json)))
 
-    if not silent:
-        logger.debug('tiles (and grids) inserted.')
+        if not silent:
+            logger.debug('tiles (and grids) inserted.')
 
-    if kwargs.get('compression', False):
-        compression_prepare(cur, silent)
-        compression_do(cur, con, 256, silent)
-        compression_finalize(cur, con, silent)
+        if kwargs.get('compression', False):
+            compression_prepare(cur, silent)
+            compression_do(cur, con, 256, silent,
+                           resume=kwargs.get('resume', True))
+            compression_finalize(cur, con, silent)
 
-    optimize_database(con, silent)
+        optimize_database(con, silent)
+        con.commit()
+    finally:
+        con.close()
 
 def mbtiles_metadata_to_disk(mbtiles_file, **kwargs):
     silent = kwargs.get('silent')
     if not silent:
-        logger.debug("Exporting MBTiles metatdata from %s" % (mbtiles_file))
+        logger.debug("Exporting MBTiles metatdata from %s" % mbtiles_file)
     con = mbtiles_connect(mbtiles_file, silent)
     metadata = dict(con.execute('select name, value from metadata;').fetchall())
     if not silent:
@@ -293,7 +549,8 @@ def mbtiles_to_disk(mbtiles_file, directory_path, **kwargs):
     con = mbtiles_connect(mbtiles_file, silent)
     os.mkdir("%s" % directory_path)
     metadata = dict(con.execute('select name, value from metadata;').fetchall())
-    json.dump(metadata, open(os.path.join(directory_path, 'metadata.json'), 'w'), indent=4)
+    with open(os.path.join(directory_path, 'metadata.json'), 'w') as handle:
+        json.dump(metadata, handle, indent=4)
     count = con.execute('select count(zoom_level) from tiles;').fetchone()[0]
     done = 0
     base_path = directory_path

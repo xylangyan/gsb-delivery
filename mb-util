@@ -2,22 +2,120 @@
 
 # MBUtil: a tool for MBTiles files
 # Supports importing, exporting, and more
-# 
+#
 # (c) Development Seed 2012
 # (c) 2016 ePi Rational, Inc.
 # Licensed under BSD
 
-import logging, os, sys
+import logging, os, sys, json
 from optparse import OptionParser
 
 from mbutil import mbtiles_to_disk, disk_to_mbtiles, mbtiles_metadata_to_disk
+from mbutil.release import ReleaseStore, ReleaseError, init_release
+
+RELEASE_COMMANDS = ('init', 'stage', 'publish', 'export', 'resolve', 'audit',
+                    'verify', 'status', 'changes')
+
+
+def _print_json(obj):
+    print(json.dumps(obj, indent=2, sort_keys=True))
+
+
+def _coord(opts, prefix=''):
+    values = [getattr(opts, prefix + 'z'), getattr(opts, prefix + 'x'),
+              getattr(opts, prefix + 'y')]
+    if any(value is None for value in values):
+        return None
+    return [int(value) for value in values]
+
+
+def run_release_command(command, opts, args):
+    if command == 'init':
+        if len(args) < 2:
+            raise ReleaseError('usage: mb-util release init SOURCE STORE '
+                               '[--version V1]')
+        source, root = args[0], args[1]
+        metadata = json.loads(opts.metadata) if opts.metadata else None
+        _print_json(init_release(root, source, version=opts.version or 'v1',
+                                 metadata=metadata, force=opts.force))
+        return 0
+
+    root = args[0] if args else opts.store
+    if not root:
+        raise ReleaseError('a release store path is required')
+    store = ReleaseStore(root)
+
+    if command == 'stage':
+        if not opts.order:
+            raise ReleaseError('stage requires --order ORDER')
+        if opts.edits:
+            with open(opts.edits) as handle:
+                edits = json.load(handle)
+        elif opts.edit:
+            edits = json.loads(opts.edit)
+        else:
+            raise ReleaseError('stage requires --edits FILE or --edit JSON')
+        _print_json(store.stage_correction(opts.order, edits, note=opts.note))
+        return 0
+
+    if command == 'publish':
+        orders = opts.order.split(',') if opts.order else None
+        _print_json(store.publish(version=opts.version, orders=orders))
+        return 0
+
+    if command == 'export':
+        # Accept either: export STORE OUT [--version V] or
+        #               export STORE VERSION OUT
+        remaining = args[1:]
+        if len(remaining) == 1:
+            version = opts.version or store.manifest().get('latest')
+            out_path = remaining[0]
+        elif len(remaining) >= 2:
+            version = remaining[0]
+            out_path = remaining[1]
+        else:
+            raise ReleaseError('export requires an output path')
+        _print_json(store.export(version, out_path,
+                                 overwrite=opts.overwrite))
+        return 0
+
+    if command == 'resolve':
+        coord = _coord(opts)
+        version = opts.version or (args[1] if len(args) > 1 else None)
+        if coord is None or not version:
+            raise ReleaseError('resolve requires a version and --z --x --y')
+        result = store.resolve(version, *coord)
+        if result and result.get('image') is not None:
+            result['image_bytes'] = len(result['image'])
+            result['image'] = result['image'][:32].hex()
+        _print_json(result)
+        return 0
+
+    if command in ('audit', 'verify', 'changes'):
+        version = opts.version or (args[1] if len(args) > 1 else None)
+        if command == 'audit':
+            _print_json(store.audit(version))
+            return 0
+        if command == 'verify':
+            report = store.verify(version)
+            _print_json(report)
+            return 0 if report['ok'] else 1
+        _print_json(store.changes(version))
+        return 0
+
+    if command == 'status':
+        _print_json(store.status())
+        return 0
+
+    raise ReleaseError('unknown release command %r' % command)
+
 
 if __name__ == '__main__':
 
     logging.basicConfig(level=logging.DEBUG)
 
     parser = OptionParser(usage="""usage: %prog [options] input output
-    
+
     Examples:
 
     Export an mbtiles file to a directory of files:
@@ -25,10 +123,20 @@ if __name__ == '__main__':
 
     Export an mbtiles file to a directory of files:
     $ mb-util world.mbtiles tiles # tiles must not already exist
-    
+
     Import a directory of tiles into an mbtiles file:
-    $ mb-util tiles world.mbtiles # mbtiles file must not already exist""")
-    
+    $ mb-util tiles world.mbtiles # mbtiles file must not already exist
+
+    Versioned release workflow:
+    $ mb-util release init archive.mbtiles release-store
+    $ mb-util release stage release-store --order WO-1 --edit '[{"op":"put","z":0,"x":0,"y":0,"image":"tile.png"}]'
+    $ mb-util release publish release-store
+    $ mb-util release export release-store v2 out.mbtiles
+    $ mb-util release audit release-store v2
+
+    Recover an interrupted compression of a raw file:
+    $ mb-util compress scratch.mbtiles --resume""")
+
     parser.add_option('--scheme', dest='scheme',
         help='''Tiling scheme of the tiles. Default is "xyz" (z/x/y), other options '''
         + '''are "tms" which is also z/x/y but uses a flipped y coordinate, and "wms" '''
@@ -37,7 +145,7 @@ if __name__ == '__main__':
         type='choice',
         choices=['wms', 'tms', 'xyz', 'zyx', 'gwc','ags'],
         default='xyz')
-        
+
     parser.add_option('--image_format', dest='format',
         help='''The format of the image tiles, either png, jpg, webp or pbf''',
         choices=['png', 'jpg', 'pbf', 'webp'],
@@ -53,12 +161,67 @@ if __name__ == '__main__':
         action="store_true",
         default=False)
 
+    parser.add_option('--resume', dest='resume',
+        help='''Resume an interrupted compression from its last committed tile''',
+        action="store_true",
+        default=False)
+
+    parser.add_option('--chunk', dest='chunk', default='256',
+        help='Rows copied per committed compression chunk (default 256)')
+
     parser.add_option('--silent', dest='silent',
         help='''Dictate whether the operations should run silently''',
         action="store_true",
         default=False)
 
+    # release workflow options
+    parser.add_option('--version', dest='version',
+        help='Release version to create, export, resolve or audit')
+    parser.add_option('--order', dest='order',
+        help='Work order id for stage; a comma list is the publish boundary')
+    parser.add_option('--edits', dest='edits',
+        help='JSON file containing a list of correction edits')
+    parser.add_option('--edit', dest='edit',
+        help='Inline JSON list of correction edits')
+    parser.add_option('--note', dest='note', help='Note to store with a staged order')
+    parser.add_option('--metadata', dest='metadata',
+        help='JSON object of metadata overrides for init')
+    parser.add_option('--force', dest='force', action='store_true',
+        help='Replace an existing release store during init')
+    parser.add_option('--overwrite', dest='overwrite', action='store_true',
+        help='Overwrite an existing export target')
+    parser.add_option('--store', dest='store',
+        help='Release store path when it is not the first argument')
+    parser.add_option('--z', dest='z', help='zoom level for resolve')
+    parser.add_option('--x', dest='x', help='tile column for resolve')
+    parser.add_option('--y', dest='y', help='tile row for resolve')
+
     (options, args) = parser.parse_args()
+
+    if args and args[0] == 'compress':
+        if len(args) < 2:
+            parser.error('usage: mb-util compress MBTILES [--chunk N]')
+        from mbutil.util import compress_mbtiles
+        try:
+            stats = compress_mbtiles(
+                args[1], chunk=int(options.chunk),
+                resume=options.resume, silent=options.silent)
+        except ValueError as error:
+            sys.stderr.write('error: %s\n' % error)
+            sys.exit(2)
+        _print_json(stats)
+        sys.exit(0)
+
+    if args and args[0] == 'release':
+        command = args[1] if len(args) > 1 else None
+        if command not in RELEASE_COMMANDS:
+            parser.error('release command must be one of: %s'
+                         % ', '.join(RELEASE_COMMANDS))
+        try:
+            sys.exit(run_release_command(command, options, args[2:]))
+        except ReleaseError as error:
+            sys.stderr.write('error: %s\n' % error)
+            sys.exit(2)
 
     # Transfer operations
     if len(args) != 2:
@@ -68,7 +231,7 @@ if __name__ == '__main__':
     if os.path.isfile(args[0]) and os.path.exists(args[1]):
         sys.stderr.write('To export MBTiles to disk, specify a directory that does not yet exist\n')
         sys.exit(1)
-    
+
     # to disk
     if os.path.isfile(args[0]) and args[1]=="dumps":
         mbtiles_file, dumps = args
@@ -82,7 +245,7 @@ if __name__ == '__main__':
     if os.path.isdir(args[0]) and os.path.isfile(args[1]):
         sys.stderr.write('Importing tiles into already-existing MBTiles is not yet supported\n')
         sys.exit(1)
-    
+
     # to mbtiles
     if os.path.isdir(args[0]) and not os.path.isfile(args[0]):
         directory_path, mbtiles_file = args
