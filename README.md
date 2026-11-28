@@ -215,6 +215,61 @@ Finally, you can save your PointCloud as a .pcd file:
 pc.save("nice_point_cloud.pcd")
 ```
 
+### Batched Frame Delivery
+
+When a shift hands whole frames to separate consumers through frozen
+checklists, use `BatchDelivery` instead of saving files by hand. A delivery
+batch lives in one local directory and keeps two consumers in lockstep:
+
+* `INSPECTION` reads one ASCII PCD per manifest, bound to a single fixed field
+  layout (`LayoutSpec`).
+* `ARCHIVE` keeps one immutable binary PCD per frame preserving every source
+  field; a registered binary is never overwritten.
+
+A manifest always shows the frames and layout that were current when it was
+issued, so reopening the same manifest id returns the same bytes and the same
+reading rules. A layout upgrade (the licensed `F4 rgb` to `U4 rgba` color-word
+reinterpretation) issues a new manifest while old manifests keep their layout.
+
+```python
+from pypcd4 import PointCloud
+from pypcd4.batch import BatchDelivery, LayoutSpec, INSPECTION, ARCHIVE
+
+old_layout = LayoutSpec(
+    fields=("x", "y", "z", "rgb"),
+    size=(4, 4, 4, 4),
+    type=("F", "F", "F", "F"),
+    count=(1, 1, 1, 1),
+)
+new_layout = LayoutSpec(
+    fields=("x", "y", "z", "rgba"),
+    size=(4, 4, 4, 4),
+    type=("F", "F", "F", "U"),
+    count=(1, 1, 1, 1),
+)
+
+batch = BatchDelivery("delivery_dir")
+batch.publish_frame(frame_one, continuation_id=1, inspection_layout=old_layout)
+checklist = batch.issue_manifest(INSPECTION)  # frozen first-frame manifest
+
+# A later frame arrives under a licensed layout and extends the same batch.
+batch.publish_frame(frame_two, continuation_id=2, inspection_layout=new_layout)
+new_checklist = batch.issue_manifest(INSPECTION)  # reads both frames via U4 rgba
+frames = new_checklist.read_frames()
+
+# The old checklist still reads only the first frame under the old layout.
+batch.open_manifest(checklist.manifest_id).read_frames()
+```
+
+Each continuation has one id shared by both consumers. `stage_frame` writes the
+new files without releasing them; after an interruption, reopen the batch, call
+`query_submission` to learn the state, and `resend` the same id to either
+release a staged continuation or confirm an already published one. Re-sending
+is idempotent, so a lost success message never adds a frame twice. If the
+layout license is missing or the previously archived first frame cannot back
+the new inspection manifest, the continuation stays `pending` and both
+consumers keep drawing the old batch until it is retried.
+
 ## Contributing
 
 We are always looking for contributors. If you are interested in contributing,
