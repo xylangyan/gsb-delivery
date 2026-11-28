@@ -139,6 +139,35 @@ Slugs are not guaranteed unique, filesystem-safe on every OS, XML-name-safe, or 
 Choose escaping, reserved-name handling, path validation, and transactional uniqueness for your destination.
 Custom regexes and post replacements can intentionally introduce punctuation; do not treat this package as a security sanitizer.
 
+## Streaming modern slugs
+
+`SlugStream` slugifies a title that arrives in UTF-8 chunks, committing each output
+character as soon as no later chunk can change it. It supports the modern mode's entity
+flags, lowercase, default Unicode filtering, separator and truncation controls, and finite
+literal `replacements` (with `replacement_stage`). The concatenation of every committed
+piece, including the pieces from `finish()`, equals the one-shot
+`slugify(text, algorithm='modern', allow_unicode=True, ...)` for the whole input.
+
+```python
+from slugify import SlugStream
+
+stream = SlugStream(max_length=20)
+pieces = []
+for chunk in [b'Caf\xc3', b'\xa9 au lait']:
+    pieces.extend(stream.feed(chunk))
+pieces.extend(stream.finish())
+assert ''.join(piece.text for piece in pieces) == 'café-au-lait'
+# Each committed piece maps its output span back to real source byte offsets.
+assert [(p.text, p.output_start, p.source_start, p.source_end) for p in pieces] == [
+    ('café', 0, 0, 5), ('-', 4, 5, 6), ('au', 5, 6, 8), ('-', 7, 8, 9), ('lait', 8, 9, 13)]
+```
+
+Only undecided fragments (a partial UTF-8 sequence, an unfinished entity, a combining
+sequence, a possible replacement match, an unbudgeted token) are buffered; committed
+characters are never retained. Invalid UTF-8 bytes are ignored exactly like the one-shot
+bytes decoding, and dropped or truncated-away source ranges simply appear in no piece.
+`stream_slugify(chunks, **options)` is a one-call convenience wrapper.
+
 ## Command line
 
 `slugify --help` and `python -m slugify --help` describe all options, including `--algorithm` (default `legacy`), `--backend` and `--replacement-stage`.

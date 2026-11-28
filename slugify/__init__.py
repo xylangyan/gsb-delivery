@@ -1,5 +1,6 @@
 from .special import *
 from .slugify import *
+from .stream import *
 from .__version__ import __title__
 from .__version__ import __author__
 from .__version__ import __author_email__

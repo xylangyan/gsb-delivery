@@ -1,3 +1,7 @@
+## 9.3.0 — unreleased
+
+- Add `SlugStream`, a push-style modern-mode entry point for titles arriving in UTF-8 chunks. It commits each slug character as soon as no later chunk can change it, maps every committed `SlugPiece` back to the source byte offsets that produced it, and buffers only undecided fragments (partial UTF-8 sequences, unfinished entities, combining sequences, pending replacement matches, unbudgeted tokens). The concatenation of all committed pieces, including `finish()`, equals the one-shot `slugify(..., algorithm='modern', allow_unicode=True)` result. Invalid UTF-8 bytes are ignored exactly like the one-shot bytes decoding. `stream_slugify(chunks, **options)` is a one-call convenience wrapper. Legacy output and the one-shot modern pipeline are unchanged.
+
 ## 9.2.0
 
 - Modern mode only: with `allow_unicode=True`, keep combining marks (Unicode Mn/Mc, e.g. vowel signs, viramas, Arabic harakat, Hebrew niqqud) and in-word ZWNJ/ZWJ as part of words instead of splitting at them, fixing slugs for Hindi, Tamil, Bengali, Sinhala, Thai, Khmer, Myanmar, Arabic, Hebrew and other scripts. Output is unchanged for text without combining marks or joiners. Legacy output is unchanged (Nipuna-Lakruwan, #214).
