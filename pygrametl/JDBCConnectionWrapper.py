@@ -276,8 +276,23 @@ class JDBCConnectionWrapper(object):
 
     def commit(self):
         """Commit the transaction."""
-        pygrametl.endload()
-        self.__jdbcconn.commit()
+        try:
+            pygrametl.endload()
+            self.__jdbcconn.commit()
+        except Exception:
+            try:
+                self.__jdbcconn.rollback()
+            except Exception:
+                pass
+            self._rolledback()
+            raise
+        self._committed()
+
+    def _committed(self):
+        pygrametl._notifytables("_committed", self)
+
+    def _rolledback(self):
+        pygrametl._notifytables("_rolledback", self)
 
     def close(self):
         """Close the connection to the database,"""
@@ -287,7 +302,10 @@ class JDBCConnectionWrapper(object):
 
     def rollback(self):
         """Rollback the transaction."""
-        self.__jdbcconn.rollback()
+        try:
+            self.__jdbcconn.rollback()
+        finally:
+            self._rolledback()
 
     def setasdefault(self):
         """Set this ConnectionWrapper as the default connection."""
@@ -552,9 +570,24 @@ class BackgroundJDBCConnectionWrapper(object):
 
     def commit(self):
         """Commit the transaction."""
-        pygrametl.endload()
-        self.__queue.join()
-        self.__jdbcconn.commit()
+        try:
+            pygrametl.endload()
+            self.__queue.join()
+            self.__jdbcconn.commit()
+        except Exception:
+            try:
+                self.__jdbcconn.rollback()
+            except Exception:
+                pass
+            self._rolledback()
+            raise
+        self._committed()
+
+    def _committed(self):
+        pygrametl._notifytables("_committed", self)
+
+    def _rolledback(self):
+        pygrametl._notifytables("_rolledback", self)
 
     def close(self):
         """Close the connection to the database,"""
@@ -565,8 +598,11 @@ class BackgroundJDBCConnectionWrapper(object):
 
     def rollback(self):
         """Rollback the transaction."""
-        self.__queue.join()
-        self.__jdbcconn.rollback()
+        try:
+            self.__queue.join()
+            self.__jdbcconn.rollback()
+        finally:
+            self._rolledback()
 
     def setasdefault(self):
         """Set this ConnectionWrapper as the default connection."""

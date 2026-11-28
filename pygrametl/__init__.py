@@ -446,6 +446,23 @@ def endload():
             method()
 
 
+def _notifytables(methodname, targetconnection=None):
+    """Notify tables after a transaction has been committed or rolled back.
+
+    Only tables using the given target connection are notified. Tables without
+    a target connection (for example ``BulkFactTable``) are not notified as
+    their bulk loader decides which connection is used.
+    """
+    for table in list(_alltables):
+        method = getattr(table, methodname, None)
+        if not callable(method):
+            continue
+        connection = getattr(table, "targetconnection", None)
+        if targetconnection is not None and connection is not targetconnection:
+            continue
+        method()
+
+
 _today = None
 
 
@@ -967,8 +984,25 @@ class ConnectionWrapper(object):
 
     def commit(self):
         """Commit the transaction."""
-        endload()
-        self.__connection.commit()
+        try:
+            endload()
+            self.__connection.commit()
+        except Exception:
+            try:
+                self.__connection.rollback()
+            except Exception:
+                pass
+            self._rolledback()
+            raise
+        self._committed()
+
+    def _committed(self):
+        """Notify tables that the transaction was committed."""
+        _notifytables("_committed", self)
+
+    def _rolledback(self):
+        """Notify tables that the transaction was rolled back."""
+        _notifytables("_rolledback", self)
 
     def close(self):
         """Close the connection to the database,"""
@@ -979,7 +1013,10 @@ class ConnectionWrapper(object):
 
     def rollback(self):
         """Rollback the transaction."""
-        self.__connection.rollback()
+        try:
+            self.__connection.rollback()
+        finally:
+            self._rolledback()
 
     def setasdefault(self):
         """Set this ConnectionWrapper as the default connection."""

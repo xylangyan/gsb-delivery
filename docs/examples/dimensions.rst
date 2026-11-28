@@ -305,6 +305,14 @@ before the dimension bulk loads. As the rows in the file are all cached in a
 separate cache, the memory consumption will change in correspondence to both of
 these values.
 
+Rows are only moved from the file cache to the database row cache when the
+transaction is committed. If the transaction is rolled back, the keys given to
+the rows from that transaction are forgotten and the rows are looked up in the
+database again. This ensures that a key returned before a rollback is not used
+as if the row had been committed, also if another transaction later inserts a
+row with identical lookup values. Rows that are still in the file because their
+batch has not been loaded yet keep their keys and can be loaded later.
+
 .. note::
     If rows with matching :attr:`lookupatts` are passed to :meth:`insert`
     without bulk loading occurring between the calls, only the first row will be

@@ -924,13 +924,30 @@ class SharedConnectionWrapperClient(object):
 
     def commit(self):
         """Commit the transaction."""
-        pygrametl.endload()
+        try:
+            pygrametl.endload()
 
-        # Finish all the tasks added to __toserver by endload() before adding
-        # commit as JoinableQueue does not guarantee FIFO for multiple writers.
-        self.__join()
-        self.__enqueue("commit")
-        self.__join()
+            # Finish all the tasks added to __toserver by endload() before
+            # adding commit as JoinableQueue does not guarantee FIFO for
+            # multiple writers.
+            self.__join()
+            self.__enqueue("commit")
+            self.__join()
+        except Exception:
+            try:
+                self.__enqueue("rollback")
+                self.__join()
+            except Exception:
+                pass
+            self._rolledback()
+            raise
+        self._committed()
+
+    def _committed(self):
+        pygrametl._notifytables("_committed", self)
+
+    def _rolledback(self):
+        pygrametl._notifytables("_rolledback", self)
 
     def close(self):
         """Close the connection to the database,"""
@@ -938,8 +955,11 @@ class SharedConnectionWrapperClient(object):
 
     def rollback(self):
         """Rollback the transaction."""
-        self.__enqueue("rollback")
-        self.__join()
+        try:
+            self.__enqueue("rollback")
+            self.__join()
+        finally:
+            self._rolledback()
 
     def setasdefault(self):
         """Set this ConnectionWrapper as the default connection."""

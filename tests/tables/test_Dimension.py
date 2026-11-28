@@ -1022,6 +1022,168 @@ class CachedBulkDimensionTest(BulkDimensionTest):
         return CachedBulkDimension(**args)
 
 
+class CachedBulkDimensionTransactionTest(unittest.TestCase):
+    """Tests for rolling back the transaction of a CachedBulkDimension.
+
+    The two dimensions share a transaction. A key returned by one dimension
+    before a rollback must not be used as if the corresponding row was
+    committed, and a later committed row with identical lookup values must
+    not be confused with a row from the rolled back transaction.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        utilities.ensure_default_connection_wrapper()
+        cls.first = dtt.Table(
+            "first",
+            """
+        | id:int (pk) | code:text (unique) |
+        | ----------- | ------------------ |
+        """,
+        )
+        cls.second = dtt.Table(
+            "second",
+            """
+        | id:int (pk) | code:text (unique) |
+        | ----------- | ------------------ |
+        """,
+        )
+
+    def setUp(self):
+        # Isolate the tables used by this test. Otherwise, commit() calls made
+        # while recreating the tables would also flush dimensions left by
+        # previous tests.
+        self.oldtables = pygrametl._alltables
+        pygrametl._alltables = []
+        utilities.ensure_default_connection_wrapper()
+        self.first.reset()
+        self.second.reset()
+        self.connection_wrapper = pygrametl.getdefaulttargetconnection()
+        self.fail_on = None
+        self.dimensions = []
+
+    def tearDown(self):
+        # Any batch not loaded by the test is discarded so it cannot be
+        # flushed by the following test.
+        for dimension in self.dimensions:
+            dimension._rolledback()
+            try:
+                dimension.tempdest.seek(0)
+                dimension.tempdest.truncate(0)
+            except (OSError, ValueError):
+                pass
+            dimension._BaseBulkloadable__count = 0
+            dimension._BaseBulkloadable__stagedrows = []
+            dimension._BaseBulkloadable__inflightrows = []
+        pygrametl._alltables = self.oldtables
+        for table in (self.first, self.second):
+            try:
+                table.drop()
+            except ValueError:
+                pass
+
+    @classmethod
+    def tearDownClass(cls):
+        # The default connection wrapper is shared with the other test classes,
+        # so it must not be closed here.
+        pass
+
+    def loader(self, name, attributes, fieldsep, rowsep, nullval, filehandle):
+        encoding = utilities.get_os_encoding()
+        inserted = 0
+        for line in filehandle:
+            values = line.decode(encoding).rstrip("\n").split(fieldsep)
+            sql = "INSERT INTO %s(%s) VALUES (%s)" % (
+                name,
+                ", ".join(attributes),
+                ", ".join(
+                    str(int(value)) if value.isdigit() else "'" + value + "'"
+                    for value in values
+                ),
+            )
+            self.connection_wrapper.execute(sql)
+            inserted += 1
+            if self.fail_on is not None and name == self.fail_on:
+                raise RuntimeError("The bulk loader failed")
+
+    def newdimension(self, table):
+        dimension = CachedBulkDimension(
+            name=table.name,
+            key=table.key(),
+            attributes=table.attributes,
+            lookupatts=["code"],
+            bulkloader=self.loader,
+        )
+        self.dimensions.append(dimension)
+        return dimension
+
+    def test_failure_in_second_dimension_rolls_back_the_first(self):
+        first = self.newdimension(self.first)
+        self.fail_on = self.second.name
+        second = self.newdimension(self.second)
+
+        first_key = first.insert({"code": "a1"})
+        second.insert({"code": "b1"})
+
+        self.assertRaises(RuntimeError, self.connection_wrapper.commit)
+
+        # Neither dimension contains the rows from the failed transaction.
+        self.first.assertEqual()
+        self.second.assertEqual()
+
+        # The key loaded into the first dimension's failed transaction is not
+        # used anymore. It may not be treated as a real key for the row.
+        self.assertIsNone(first.lookup({"code": "a1"}))
+        self.assertIsNone(first.getbykey(first_key)["id"])
+        self.assertEqual(0, first.awaitingrows)
+
+    def test_new_committed_row_with_old_lookup_value_gets_its_own_key(self):
+        first = self.newdimension(self.first)
+        other = self.newdimension(self.second)
+        first_key = first.insert({"code": "a1"})
+
+        # The second dimension fails the transaction that also loaded a1.
+        self.fail_on = self.second.name
+        other.insert({"code": "b1"})
+        self.assertRaises(RuntimeError, self.connection_wrapper.commit)
+        self.fail_on = None
+
+        # A later delivery commits a row with the same business key but
+        # another physical key. It must be found instead of the old one.
+        self.connection_wrapper.execute("INSERT INTO first(id, code) VALUES (42, 'a1')")
+        self.connection_wrapper.commit()
+
+        self.assertEqual(42, first.lookup({"code": "a1"}))
+        self.assertIsNone(first.getbykey(first_key)["id"])
+
+    def test_committed_rows_remain_cached_when_confirmation_is_lost(self):
+        first = self.newdimension(self.first)
+        second = self.newdimension(self.second)
+
+        first_key = first.insert({"code": "a1"})
+        second_key = second.insert({"code": "b1"})
+        self.connection_wrapper.commit()
+
+        # Simulate that the confirmation of the commit was lost, i.e., the
+        # database committed but the caches were not notified.
+        first._rolledback()
+        second._rolledback()
+
+        self.assertEqual(first_key, first.lookup({"code": "a1"}))
+        self.assertEqual(second_key, second.lookup({"code": "b1"}))
+        self.assertEqual("a1", first.getbykey(first_key)["code"])
+        self.assertEqual("b1", second.getbykey(second_key)["code"])
+
+    def test_insert_returns_the_key_of_the_first_of_duplicate_rows(self):
+        dimension = self.newdimension(self.first)
+
+        first_key = dimension.insert({"code": "a1"})
+        second_key = dimension.insert({"code": "a1"})
+
+        self.assertIsInstance(first_key, int)
+        self.assertEqual(first_key, second_key)
+
+
 class SlowlyChangingDimensionTest(DimensionTest):
     @classmethod
     def setUpClass(cls):

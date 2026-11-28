@@ -8,6 +8,15 @@ Unreleased
   A ``cachesize`` of 0 could lead to an ``AttributeError`` in
   ``SlowlyChangingDimension`` (GitHub issue #98).
 
+  ``CachedBulkDimension`` now only moves rows from the batch file cache to the
+  cache of loaded rows when the transaction is committed. After a rollback the
+  keys from the rolled back transaction are no longer returned, and rows that
+  were committed by another transaction with identical lookup values are found
+  instead. Rows still waiting in the batch file keep their keys and are loaded
+  by a later commit. ``BulkDimension`` also invalidates its cache on rollback,
+  and ``ConnectionWrapper.commit`` rolls back automatically if a bulk loader
+  fails.
+
   A race condition in ``SharedConnectionWrapperClient.commit()`` due to
   ``JoinableQueue`` not guaranteeing a FIFO order when multiple processes write
   to it. Thus, tasks added by ``endload()`` were sometimes placed after commit

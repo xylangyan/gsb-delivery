@@ -547,6 +547,7 @@ class CachedDimension(Dimension):
 
         self.cacheoninsert = cacheoninsert
         self.__prefill = prefill
+        self.__cachecomplete = prefill
         self.__size = size
         if size > 0:
             if cachefullrows:
@@ -592,11 +593,7 @@ class CachedDimension(Dimension):
                 self.__vals2key[t] = rawrow[0]
 
     def lookup(self, row, namemapping={}):
-        if (
-            self.__prefill
-            and self.cacheoninsert
-            and (self.__size <= 0 or len(self.__vals2key) < self.__size)
-        ):
+        if self._haseverythingcached():
             # Everything is cached. We don't have to look in the DB
             res = self._before_lookup(row, namemapping)
             if res is not None:
@@ -608,6 +605,72 @@ class CachedDimension(Dimension):
             # (We may still benefit from the cache due to a call of
             # _before_lookup)
             return Dimension.lookup(self, row, namemapping)
+
+    def _haseverythingcached(self):
+        return (
+            self.__cachecomplete
+            and self.cacheoninsert
+            and (self.__size <= 0 or len(self.__vals2key) < self.__size)
+        )
+
+    def _cacheiscomplete(self):
+        """Return True if all members are known to be in the cache."""
+        return self.__cachecomplete
+
+    def _markcacheincomplete(self):
+        """Stop assuming that the cache contains every member."""
+        self.__cachecomplete = False
+
+    def _forgetcached(self, searchtuple, keyvalue=None):
+        """Remove a member from the caches without touching other members."""
+        if searchtuple in self.__vals2key:
+            del self.__vals2key[searchtuple]
+        if self.cachefullrows and keyvalue is not None and keyvalue in self.__key2row:
+            del self.__key2row[keyvalue]
+
+    def _invalidatecache(self):
+        """Forget all cached rows and stop assuming that the cache is complete.
+
+        This is used when a transaction is rolled back. Rows that were cached
+        from the uncommitted transaction may never become visible in the
+        database, so they must not be used for lookups afterwards. Clearing the
+        cache is safe: missing rows are simply fetched from the database again.
+        """
+        if self.cachefullrows:
+            self.__key2row.clear()
+        self.__vals2key.clear()
+        self.__cachecomplete = False
+
+    def _rebuildcache(self):
+        """Fill the cache from the database after a rollback.
+
+        If the table cannot be read, the cache is left empty and incomplete so
+        the next lookup queries the database again.
+        """
+        if self.cachefullrows:
+            sql = "SELECT %s FROM %s" % (
+                ", ".join(self.quotelist(self.all)),
+                self.name,
+            )
+            positions = tuple([self.all.index(att) for att in self.lookupatts])
+        else:
+            sql = "SELECT %s FROM %s" % (
+                ", ".join(self.quotelist([self.key] + list(self.lookupatts))),
+                self.name,
+            )
+            positions = range(1, len(self.lookupatts) + 1)
+
+        try:
+            self.targetconnection.execute(sql)
+            rows = list(self.targetconnection.fetchalltuples())
+        except Exception:
+            return
+
+        for rawrow in rows:
+            if self.cachefullrows:
+                self.__key2row[rawrow[0]] = rawrow
+            self.__vals2key[tuple([rawrow[i] for i in positions])] = rawrow[0]
+        self.__cachecomplete = True
 
     def _before_lookup(self, row, namemapping):
         namesinrow = [(namemapping.get(a) or a) for a in self.lookupatts]
@@ -653,11 +716,7 @@ class CachedDimension(Dimension):
             del self.__key2row[row[key]]
 
     def _after_update(self, row, namemapping):
-        if (
-            self.__prefill
-            and self.cacheoninsert
-            and (self.__size <= 0 or len(self.__vals2key) < self.__size)
-        ):
+        if self._haseverythingcached():
             # Everything is cached and we sometimes avoid looking in the DB.
             # Therefore, we have to update the cache now. In _before_update,
             # we deleted the cached data.
@@ -2499,6 +2558,12 @@ class AccumulatingSnapshotFactTable(FactTable):
 class _BaseBulkloadable(object):
     """Common functionality for bulkloadable tables"""
 
+    # Dimensions need to know which rows were loaded into the current
+    # transaction so the caches can be repaired if the transaction is rolled
+    # back. Fact tables do not cache anything and leave this disabled to avoid
+    # keeping all rows in memory.
+    _trackstagedrows = False
+
     def __init__(
         self,
         name,
@@ -2597,6 +2662,8 @@ class _BaseBulkloadable(object):
 
         self.__count = 0
         self.__ready = True
+        self.__stagedrows = []
+        self.__inflightrows = []
 
     def __preparetempfile(self):
         self.__namedtempfile = tempfile.NamedTemporaryFile()
@@ -2632,6 +2699,10 @@ class _BaseBulkloadable(object):
             raise TypeError(expl, e)
         self.__count += 1
         self.tempdest.write(self._tobytes("%s%s" % (line, self.rowsep), self.encoding))
+        if self._trackstagedrows:
+            self.__stagedrows.append(
+                {att: row[namemapping.get(att) or att] for att in self.atts}
+            )
         if self.__count == self.bulksize:
             self._bulkloadnow()
 
@@ -2644,17 +2715,61 @@ class _BaseBulkloadable(object):
 
         self.tempdest.flush()
         self.tempdest.seek(0)
-        self.bulkloader(
-            self.name,
-            self.atts,
-            self.fieldsep,
-            self.rowsep,
-            self.nullsubst,
-            self.usefilename and self.__filename or self.tempdest,
-        )
+        try:
+            self.bulkloader(
+                self.name,
+                self.atts,
+                self.fieldsep,
+                self.rowsep,
+                self.nullsubst,
+                self.usefilename and self.__filename or self.tempdest,
+            )
+        except Exception:
+            # The rows stay in the temporary file and can be retried. The
+            # transaction is expected to be rolled back and this table is then
+            # notified through _rolledback.
+            self._loadfailed()
+            raise
+
         self.tempdest.seek(0)
         self.tempdest.truncate(0)
         self.__count = 0
+        rows = []
+        if self._trackstagedrows:
+            rows = self.__stagedrows
+            self.__inflightrows.extend(rows)
+            self.__stagedrows = []
+        self._loadsucceeded(rows)
+
+    def _loadsucceeded(self, rows):
+        """Called after the bulkloader accepted the given rows of a batch."""
+
+    def _loadfailed(self):
+        """Called when the bulkloader raised an exception for a batch."""
+
+    def _committed(self):
+        """Called after the transaction using this table was committed."""
+        self.__inflightrows = []
+
+    def _rolledback(self):
+        """Called after the transaction using this table was rolled back."""
+        if not self._trackstagedrows:
+            return
+        rows = self.__inflightrows
+        self.__inflightrows = []
+        # Rows still in the temporary file were never loaded into the
+        # transaction that has now been rolled back. They are kept such that
+        # another batch can continue and that the failed batch can be retried.
+        self._onrollback(rows, self.__stagedrows)
+
+    def _onrollback(self, rows, keptrows):
+        """Repair the table's state after a rollback.
+
+        The rows in 'rows' were loaded into the transaction that has now been
+        rolled back. The rows in 'keptrows' are still in the temporary file and
+        have not been loaded yet. Subclasses with caches use them to reconcile
+        the cache with the actual contents of the database.
+        """
 
     def endload(self):
         """Finalize the load."""
@@ -2915,6 +3030,17 @@ class BulkDimension(_BaseBulkloadable, CachedDimension):
         )
 
         self.emptyrow = dict(zip(self.atts, len(self.atts) * (None,)))
+        self._trackstagedrows = True
+
+    def _onrollback(self, rows, keptrows):
+        # BulkDimension caches every row and its getbykey only uses the cache.
+        # The safest way to bring it in sync with the database after a rollback
+        # is to discard the cache and read the table again.
+        self._invalidatecache()
+        self._rebuildcache()
+        emptydict = {}
+        for row in keptrows:
+            self._after_insert(row, emptydict, row[self.key])
 
     def _before_getbyvals(self, values, namemapping):
         self._bulkloadnow()
@@ -2940,9 +3066,15 @@ class BulkDimension(_BaseBulkloadable, CachedDimension):
         row = self._before_getbykey(keyvalue)
         if row is not None:
             return row
-        else:
+        elif self._cacheiscomplete():
             # Do not look in the DB; we cache everything
             return self.emptyrow.copy()
+        else:
+            # A rollback made it unsafe to assume that every row is cached.
+            self.targetconnection.execute(self.rowlookupsql, {self.key: keyvalue})
+            row = self.targetconnection.fetchone(self.all)
+            self._after_getbykey(keyvalue, row)
+            return row
 
     def insert(self, row, namemapping={}):
         """Insert the given row. Return the new key value.
@@ -2993,6 +3125,13 @@ class CachedBulkDimension(_BaseBulkloadable, CachedDimension):
     __init__'s cachefullrow argument to True), a call of getbykey will only
     use the cache, but if cachefullrows==False (which is the default), the
     bulkloader is again invoked first.
+
+    Rows are only moved from the temporary file into the cache for rows
+    loaded into the database when the transaction is committed. If the
+    transaction is rolled back, the rows are removed from the cache and any
+    matching row that exists in the database is cached instead. Thus a key
+    obtained from this dimension before a rollback is never mistaken for a
+    member inserted by a later transaction.
 
     We assume that the DB doesn't change or add any attribute
     values that are cached.
@@ -3134,6 +3273,7 @@ class CachedBulkDimension(_BaseBulkloadable, CachedDimension):
 
         self.__localcache = {}
         self.__localkeys = {}
+        self._trackstagedrows = True
 
     def _before_lookup(self, row, namemapping):
         namesinrow = [(namemapping.get(a) or a) for a in self.lookupatts]
@@ -3150,12 +3290,52 @@ class CachedBulkDimension(_BaseBulkloadable, CachedDimension):
         self._bulkloadnow()
 
     def _bulkloadnow(self):
+        # The local caches must remain available while the rows are being
+        # loaded. CachedBulkDimension._loadsucceeded handles them when the
+        # load completes.
+        _BaseBulkloadable._bulkloadnow(self)
+
+    def _loadsucceeded(self, rows):
+        # The rows have entered the current transaction. Cache them so later
+        # lookups in the transaction find them. If the transaction is rolled
+        # back, _onrollback removes them again.
         emptydict = {}
-        for key, row in self.__localkeys.items():
-            self._after_insert(row, emptydict, key)
+        for row in rows:
+            self._after_insert(row, emptydict, row[self.key])
+
+    def _onrollback(self, rows, keptrows):
+        # The transaction was rolled back. Rows cached from this transaction
+        # must not remain in the cache as they may never become visible in the
+        # database. If another transaction inserted an identical row in the
+        # meantime, it must be found in the database and that key must be used
+        # instead of a key from the rolled back transaction.
         self.__localcache.clear()
         self.__localkeys.clear()
-        _BaseBulkloadable._bulkloadnow(self)
+        self._markcacheincomplete()
+
+        for row in rows:
+            searchtuple = tuple([row[att] for att in self.lookupatts])
+            self._forgetcached(searchtuple, row.get(self.key))
+            self.__repaircached(searchtuple)
+
+        # Rows that are still in the temporary file were never loaded into the
+        # rolled back transaction. They are still the rows a later lookup must
+        # return, so they are put back into the local cache.
+        for row in keptrows:
+            searchtuple = tuple([row[att] for att in self.lookupatts])
+            self.__localcache[searchtuple] = row
+            self.__localkeys[row[self.key]] = row
+
+    def __repaircached(self, searchtuple):
+        # Query the database for the row. If a committed row with the same
+        # lookup values exists, CachedDimension.lookup caches its key.
+        row = {att: value for att, value in zip(self.lookupatts, searchtuple)}
+        try:
+            self.lookup(row)
+        except Exception:
+            # The caches have already been made incomplete and the row has
+            # been forgotten, so a later lookup queries the database again.
+            pass
 
     def getbykey(self, keyvalue):
         """Lookup and return the row with the given key value.
@@ -3190,14 +3370,14 @@ class CachedBulkDimension(_BaseBulkloadable, CachedDimension):
         if res is not None:
             return res
 
+        if searchtuple in self.__localcache:
+            return self.__localcache[searchtuple][self.key]
+
         if row.get(self.key) is None:
             keyval = self.idfinder(row, {})
             row[self.key] = keyval
         else:
             keyval = row[self.key]
-
-        if searchtuple in self.__localcache:
-            return self.__localcache[searchtuple]
 
         _BaseBulkloadable.insert(self, row, {})
         self.__localcache[searchtuple] = row
