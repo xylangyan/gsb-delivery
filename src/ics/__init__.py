@@ -13,6 +13,20 @@ from .rrule import rrule_eq  # ensure the monkey-patching is done
 from .timespan import EventTimespan, Timespan, TodoTimespan
 from .timezone import Timezone
 from .todo import Todo
+from .venue import (
+    BatchView,
+    Conflict,
+    LineVerdict,
+    Move,
+    Occupancy,
+    Predecessor,
+    Registration,
+    Ruling,
+    SwitchLine,
+    VenueLedger,
+    VenueReport,
+)
+from .venue_ics import parse_documents, render_document, render_ruling
 
 
 def initialize_converters():
@@ -70,18 +84,32 @@ def dump_converters():
 __all__ = [
     *all_alarms,
     "Attendee",
+    "BatchView",
     "Calendar",
     "Component",
+    "Conflict",
     "Container",
     "ContentLine",
     "Event",
     "EventTimespan",
     "Geo",
+    "LineVerdict",
+    "Move",
+    "Occupancy",
     "Organizer",
+    "Predecessor",
+    "Registration",
+    "Ruling",
+    "SwitchLine",
     "Timezone",
     "Timespan",
     "Todo",
     "TodoTimespan",
+    "VenueLedger",
+    "VenueReport",
+    "parse_documents",
+    "render_document",
+    "render_ruling",
     "__version__",
 ]
 

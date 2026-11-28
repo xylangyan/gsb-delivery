@@ -15,6 +15,7 @@ from ics.utils import (
 
 if TYPE_CHECKING:
     from ics.icalendar import Calendar
+    from ics.venue import BatchView, VenueLedger, VenueReport
 
 
 @attr.s
@@ -153,3 +154,52 @@ class Timeline:
         Iterates (in chronological order) over all events that occur right now.
         """
         return self.at(datetime.utcnow())
+
+    def venue_ledger(self, source: Optional[str] = None) -> "VenueLedger":
+        """
+        Build a :class:`ics.venue.VenueLedger` seeded with this calendar.
+
+        Every eligible ``VEVENT`` becomes a venue registration: appointments are
+        identified by ``(source, UID)`` and their hall is taken from ``LOCATION``.
+        Only single appointments whose begin and end both carry an explicit
+        timezone are tracked; other events are recorded on the ledger but do not
+        participate in occupancy.
+        """
+        from ics.venue import VenueLedger
+
+        ledger = VenueLedger()
+        ledger.import_calendar(self._calendar, source)
+        return ledger
+
+    def venue_query(
+        self,
+        start: TimespanOrBegin,
+        stop: OptionalDatetimeLike = None,
+        *,
+        hall: Optional[str] = None,
+        ledger: Optional["VenueLedger"] = None,
+        batch: Optional["BatchView"] = None,
+    ) -> "VenueReport":
+        """
+        Entry point for batch-aware venue occupancy and conflict queries.
+
+        With ``stop`` omitted the query is a single instant, otherwise it covers
+        the half-open window between ``start`` and ``stop`` (begin included,
+        end excluded).  ``hall`` restricts the result to one hall; ``ledger``
+        supplies the swap documents, rulings and sealed batches and may be reused
+        across queries, while ``batch`` selects a historical batch (defaults to
+        the latest sealed one).
+        """
+        if ledger is None:
+            ledger = self.venue_ledger()
+        if not ledger.batches:
+            ledger.seal_batch()
+        if isinstance(start, Timespan):
+            if stop is not None:
+                raise ValueError("can't specify a Timespan and an additional stop")
+            return ledger.query(start.begin_time, start.get_effective_end(),
+                                hall=hall, batch=batch)
+        if stop is None:
+            return ledger.query(ensure_datetime(start), hall=hall, batch=batch)
+        return ledger.query(ensure_datetime(start), ensure_datetime(stop),
+                            hall=hall, batch=batch)
