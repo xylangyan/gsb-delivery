@@ -86,4 +86,6 @@ require "rss/syndication"
 require "rss/taxonomy"
 require "rss/trackback"
 
+require "rss/archive"
+
 require "rss/maker"

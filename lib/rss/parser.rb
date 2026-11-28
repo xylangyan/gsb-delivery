@@ -72,6 +72,16 @@ module RSS
         end
       end
 
+      # Parses +rss+ and returns the parsed feed.
+      #
+      # When the +:archive+ option is true, +rss+ is read in
+      # archiving mode and an RSS::ArchiveResult is returned
+      # instead of the feed itself. Archiving mode expects an Atom
+      # feed document, which may be given as a forward-only IO; it
+      # validates the feed, its entries and their author sources
+      # with the library's own rules, keeps the valid entries in
+      # their original order and records the original position and
+      # the rejection reason of each invalid entry.
       def parse(rss, *args)
         if args.last.is_a?(Hash)
           options = args.pop
@@ -82,6 +92,10 @@ module RSS
         ignore_unknown_element =
           boolean_argument(args[1], options[:ignore_unknown_element], true)
         parser_class = args[2] || options[:parser_class] || default_parser
+        if options[:archive]
+          require_relative "archive"
+          return ArchiveParser.parse(rss, ignore_unknown_element, parser_class)
+        end
         parser = new(rss, parser_class)
         parser.do_validate = do_validate
         parser.ignore_unknown_element = ignore_unknown_element
@@ -146,6 +160,8 @@ module RSS
   end
 
   class BaseParser
+
+    attr_reader :listener
 
     class << self
       def raise_for_undefined_entity?

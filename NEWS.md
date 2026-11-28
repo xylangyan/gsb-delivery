@@ -1,5 +1,17 @@
 # News
 
+## Unreleased
+
+### Improvements
+
+  * Added an archiving read for Atom feeds. `RSS::Parser.parse`
+    with the `archive: true` option returns an
+    `RSS::ArchiveResult` that keeps the valid entries of a feed in
+    their original order and records the original position and the
+    rejection reason of each invalid entry. The input may be a
+    forward-only IO and accepted entries are spooled to a
+    temporary file while the feed is being validated.
+
 ## 0.3.3 - 2026-06-10
 
 ### Improvements
