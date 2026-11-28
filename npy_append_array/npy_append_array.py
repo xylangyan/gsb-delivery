@@ -221,6 +221,13 @@ class NpyAppendArray:
             if self.__rewrite_header_on_append:
                 self.__write_array_header()
 
+    def detach(self):
+        """Close the file descriptor without rewriting the header."""
+        with self.__lock:
+            if self.__is_init:
+                self.fp.close()
+                self.__is_init = False
+
     def close(self):
         with self.__lock:
             if self.__is_init:
@@ -232,7 +239,10 @@ class NpyAppendArray:
                 self.__is_init = False
 
     def __del__(self):
-        self.close()
+        try:
+            self.close()
+        except Exception:
+            pass
 
     def __enter__(self):
         return self

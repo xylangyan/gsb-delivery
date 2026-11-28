@@ -35,6 +35,49 @@ consistent with Numpy.
 
 NpyAppendArray can be used in multithreaded environments.
 
+## Paired batch confirmation and recovery
+
+When a collection program appends the same logical items to two parallel
+`.npy` files (a C-order feature file growing on axis 0 and a Fortran-order
+source-line file growing on the last axis), a batch must become visible on
+both sides at the same progress.  `npy_append_array.batch` provides this on
+top of the regular `NpyAppendArray`, which remains usable on its own.
+
+```python
+from npy_append_array import PairedBatchWriter, recover_pair, open_published_view
+
+# each row/column carries the source item id in its first column
+with PairedBatchWriter("features.npy", "sources.npy") as writer:
+    writer.begin_batch("P", feature_array, source_array, item_ids)
+    writer.write_remaining()
+    writer.commit()
+```
+
+The protocol works as follows:
+
+1. A JSON journal is fsynced *before* any data is written.  It records the
+   source item ids and the planned byte ranges of both files, so the program
+   always reopens with the original batch manifest and expected byte counts.
+2. Data is appended without rewriting the `.npy` headers, so legacy readers
+   keep seeing the last published shape while a batch is in flight.
+3. At commit time both headers, a view marker and finally a committed journal
+   are persisted.  Every step is crash-safe: on reopen, `recover_pair` (also
+   run automatically by `PairedBatchWriter`) compares the journal against the
+   physical file sizes, array layouts and the source ids read back from the
+   data region.
+   * Fully landed, id-verified batches are published from the same journal
+     list — data is never appended twice.
+   * Incomplete batches or a foreign source id at an expected physical slot
+     are rolled back by truncating only the unconfirmed tail; already
+     confirmed bytes are never rewritten.
+4. `recover_pair` returns a report describing the actual layouts on both
+   sides, the participating source item ids and every unconfirmed byte range
+   that was rewritten.  Pass `dry_run=True` to inspect without changing
+   anything.
+5. `open_published_view` reopens a published logical view as a memory-mapped,
+   shape-sliced array.  Historical views are repeatable and never copy the
+   data published before them.
+
 ## Installation
 ```bash
 conda install -c conda-forge npy-append-array
