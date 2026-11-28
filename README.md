@@ -55,6 +55,47 @@ with open("/some/file", mode="wb") as io:
     rfc8785.dump([1, 2, 3, 4], io)
 ```
 
+### Streaming large packages
+
+`dumps` needs the whole decoded object in memory. For a package that is too
+large to hold at once, `canonicalize` drives a single forward-only pass over a
+binary stream (the input is never seeked and never fully buffered). Object
+members are spooled to temporary storage in source order and only emitted in
+UTF-16 key order once the entire document has been validated; duplicate keys
+(including differently-escaped forms of the same key) are rejected. The result
+pairs the signed bytes with a cross-reference between every member's original
+byte span and its canonical byte span.
+
+```python
+from rfc8785 import canonicalize
+
+with open("big-package.json", "rb") as source:
+    result = canonicalize(source, chunk_size=65536)
+
+result.canonical            # signed RFC 8785 bytes
+for location in result.locations:
+    location.key            # decoded member name
+    location.key_span       # original bytes of the key token
+    location.value_span     # original bytes of the value token
+    location.canonical_span # bytes of "key":value in the signed output
+```
+
+Use `CanonicalStream` directly when even the canonical output must not be
+materialized at once. After `run()` succeeds, `iter_output` / `write_output`
+release the signed bytes in bounded blocks; if validation only fails at the
+end of the package, no partial output is published and the error carries
+`position` and `object_position` byte offsets.
+
+```python
+from rfc8785 import CanonicalStream
+
+with open("big-package.json", "rb") as source, open("signed.json", "wb") as out:
+    with CanonicalStream(source, chunk_size=65536) as stream:
+        stream.run()
+        stream.write_output(out)
+        locations = stream.locations
+```
+
 All APIs raise `rfc8785.CanonicalizationError` or a subclass on serialization failures.
 
 ## Licensing
