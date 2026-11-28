@@ -11,6 +11,20 @@ from ._configuration import Configuration, apply_configuration, get_configuratio
 from ._crypt_providers import crypt_provider
 from ._doc_common import DocumentInformation
 from ._encryption import PasswordType
+from ._handover import (
+    AnnotationEntry,
+    ApprovalSheet,
+    AssociatedFileEntry,
+    CatalogEntry,
+    EntryAction,
+    EntryApproval,
+    EntryLocator,
+    HandoverError,
+    HandoverResult,
+    ManifestEntry,
+    StreamReference,
+    build_handover_package,
+)
 from ._page import PageObject, Transformation
 from ._reader import PdfReader
 from ._text_extraction import mult
@@ -27,14 +41,22 @@ try:
 except ImportError:
     pil_version = "none"
 
-_debug_versions = (
-    f"pypdf=={__version__}, {crypt_provider=}, PIL={pil_version}"
-)
+_debug_versions = f"pypdf=={__version__}, {crypt_provider=}, PIL={pil_version}"
 
 __all__ = [
+    "AnnotationEntry",
+    "ApprovalSheet",
+    "AssociatedFileEntry",
+    "CatalogEntry",
     "Configuration",
     "DocumentInformation",
+    "EntryAction",
+    "EntryApproval",
+    "EntryLocator",
+    "HandoverError",
+    "HandoverResult",
     "ImageType",
+    "ManifestEntry",
     "ObjectDeletionFlag",
     "PageObject",
     "PageRange",
@@ -42,10 +64,12 @@ __all__ = [
     "PasswordType",
     "PdfReader",
     "PdfWriter",
+    "StreamReference",
     "Transformation",
     "__version__",
     "_debug_versions",
     "apply_configuration",
+    "build_handover_package",
     "get_configuration",
     "mult",
     "overwrite_configuration",

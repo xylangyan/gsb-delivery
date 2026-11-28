@@ -131,3 +131,72 @@ This example marks a relationship of the attachment to the whole document.
 Alternatively, it can be added to most of the other PDF objects as well.
 For details, see the corresponding PDF specification, like section 14.13
 of the PDF 2.0 specification.
+
+## Rebuild a Handover Package from an Approval Sheet
+
+A supplier handover package can expose the same attachment through several
+entries at once: the embedded-files name tree of the document catalog, file
+attachment annotations (the paperclip shown on a page) and the associated
+files (`/AF`) of the document or of individual pages. When an attachment
+stream is revoked, `pypdf.build_handover_package` produces a new, completely
+written-out package in which every entry that delivered the revoked stream is
+either closed or delivers approved replacement content.
+
+The approval sheet identifies revoked streams by object and generation number
+and disposes of entries by their position in the original document. All
+positions are interpreted against the original document, so removing an array
+element never changes which element another approval of the same sheet refers
+to. A replacement only substitutes the reader path (`/F` or `/UF` of the
+entry's `/EF` dictionary) that points to a revoked stream; the other path
+keeps its original name, content and usage.
+
+```python
+from pypdf import (
+    AnnotationEntry,
+    ApprovalSheet,
+    AssociatedFileEntry,
+    CatalogEntry,
+    EntryAction,
+    EntryApproval,
+    PdfReader,
+    StreamReference,
+    build_handover_package,
+)
+
+reader = PdfReader("handover.pdf")
+sheet = ApprovalSheet(
+    revoked_streams=(StreamReference(40, 0),),
+    approvals=(
+        # Replace the catalog entry's revoked reader path:
+        EntryApproval(
+            CatalogEntry(key="公开报价", leaf=StreamReference(45, 0)),
+            EntryAction.REPLACE,
+            b"approved-name",
+        ),
+        # Close the document /AF entry at original position 0:
+        EntryApproval(AssociatedFileEntry(page=None, index=0), EntryAction.CLOSE),
+        # Replace the first page's paperclip:
+        EntryApproval(
+            AnnotationEntry(page=0, annotation=0),
+            EntryAction.REPLACE,
+            b"approved-page",
+        ),
+        # Explicitly approve an entry to be delivered unchanged:
+        EntryApproval(AssociatedFileEntry(page=None, index=1), EntryAction.KEEP),
+    ),
+)
+result = build_handover_package(reader, sheet)
+result.write("new-handover.pdf")
+```
+
+The sheet is rejected with `pypdf.HandoverError` — without producing any
+output — if an entry still delivers a revoked stream without being disposed
+of, if one entry receives conflicting approvals, or if a revoked stream stays
+reachable through references outside these entries. The error lists every
+problem with its original reference location, and the original document is
+never modified, so it can be reused for the next approval sheet.
+
+`result.manifest` maps every entry of the original document to the objects
+the corresponding entry of the new package actually reads, separately for the
+`/F` and `/UF` reader paths; closed entries keep their original position so
+they can be traced back.

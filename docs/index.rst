@@ -69,6 +69,7 @@ You can contribute to `pypdf on GitHub <https://github.com/py-pdf/pypdf>`_.
    modules/errors
    modules/generic
    modules/PdfDocCommon
+   modules/handover
 
 .. toctree::
    :caption: Developer Guide
