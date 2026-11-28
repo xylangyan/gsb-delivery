@@ -1,5 +1,8 @@
 0.13 (Unreleased)
 =================
+* Add audit_pdata_window to nmrglue.fileio.bruker_audit for local
+  reconciliation of absorption areas of two processed Bruker volumes over
+  a chemical-shift window from archive manifests
 
 
 0.12 (2026-08-16)
