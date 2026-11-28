@@ -1,0 +1,4 @@
+stop_id,stop_name,stop_lat,stop_lon,zone_id
+A_RIVERSIDE,Riverside,47.7000,-122.3000,Z1
+A_RIVERSIDE_N,Riverside North,47.7050,-122.3000,Z1
+A_WEST,West Station,47.6500,-122.3200,Z2

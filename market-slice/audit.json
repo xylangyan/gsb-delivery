@@ -1,0 +1,340 @@
+{
+  "question": {
+    "origin": "Riverside",
+    "destination": "Harbor",
+    "origin_date": "20261128",
+    "operating_days": [
+      "20261128",
+      "20261129"
+    ],
+    "capacity": 5.0,
+    "min_transfer_seconds": 180,
+    "earliest_board": "00:00:00"
+  },
+  "active_service": {
+    "A": {
+      "A_SAT": [
+        "20261128"
+      ]
+    },
+    "B": {
+      "B_SUN": [
+        "20261129"
+      ]
+    }
+  },
+  "answer": {
+    "arrive": "24:45:00",
+    "arrive_clock": "00:45",
+    "cost": 5.0,
+    "verdict": "purchasable",
+    "note": "",
+    "legs": [
+      {
+        "feed_id": "A",
+        "trip_id": "T901",
+        "route_id": "A_R1",
+        "service_id": "A_SAT",
+        "service_date": "20261128",
+        "board_stop": "A_RIVERSIDE",
+        "board_name": "Riverside",
+        "board_time": "23:55:00",
+        "board_wall": "23:55:00",
+        "alight_stop": "A_WEST",
+        "alight_name": "West Station",
+        "alight_time": "24:08:00",
+        "alight_wall": "24:08:00",
+        "fare_id": "F_PASS2",
+        "ticket_origin": "bought"
+      },
+      {
+        "feed_id": "B",
+        "trip_id": "B_X1",
+        "route_id": "B_EXPRESS",
+        "service_id": "B_SUN",
+        "service_date": "20261129",
+        "board_stop": "B_WEST",
+        "board_name": "West Station",
+        "board_time": "00:20:00",
+        "board_wall": "24:20:00",
+        "alight_stop": "B_HARBOR",
+        "alight_name": "Harbor",
+        "alight_time": "00:45:00",
+        "alight_wall": "24:45:00",
+        "fare_id": "F_PASS2",
+        "ticket_origin": "pass"
+      }
+    ],
+    "tickets": [
+      {
+        "feed_id": "A",
+        "trip_id": "T901",
+        "fare_id": "F_PASS2",
+        "origin": "bought",
+        "price": 5.0,
+        "service_date": "20261128"
+      },
+      {
+        "feed_id": "B",
+        "trip_id": "B_X1",
+        "fare_id": "F_PASS2",
+        "origin": "pass",
+        "price": 0.0,
+        "service_date": "20261129"
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "arrive": "24:45:00",
+      "arrive_clock": "00:45",
+      "cost": 5.0,
+      "verdict": "purchasable",
+      "note": "",
+      "legs": [
+        {
+          "feed_id": "A",
+          "trip_id": "T901",
+          "route_id": "A_R1",
+          "service_id": "A_SAT",
+          "service_date": "20261128",
+          "board_stop": "A_RIVERSIDE",
+          "board_name": "Riverside",
+          "board_time": "23:55:00",
+          "board_wall": "23:55:00",
+          "alight_stop": "A_WEST",
+          "alight_name": "West Station",
+          "alight_time": "24:08:00",
+          "alight_wall": "24:08:00",
+          "fare_id": "F_PASS2",
+          "ticket_origin": "bought"
+        },
+        {
+          "feed_id": "B",
+          "trip_id": "B_X1",
+          "route_id": "B_EXPRESS",
+          "service_id": "B_SUN",
+          "service_date": "20261129",
+          "board_stop": "B_WEST",
+          "board_name": "West Station",
+          "board_time": "00:20:00",
+          "board_wall": "24:20:00",
+          "alight_stop": "B_HARBOR",
+          "alight_name": "Harbor",
+          "alight_time": "00:45:00",
+          "alight_wall": "24:45:00",
+          "fare_id": "F_PASS2",
+          "ticket_origin": "pass"
+        }
+      ],
+      "tickets": [
+        {
+          "feed_id": "A",
+          "trip_id": "T901",
+          "fare_id": "F_PASS2",
+          "origin": "bought",
+          "price": 5.0,
+          "service_date": "20261128"
+        },
+        {
+          "feed_id": "B",
+          "trip_id": "B_X1",
+          "fare_id": "F_PASS2",
+          "origin": "pass",
+          "price": 0.0,
+          "service_date": "20261129"
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "feed_id": "B",
+      "trip_id": "T900",
+      "route_id": "B_LOCAL",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:15:00",
+      "fare_id": "F_SINGLE",
+      "reason": "over-budget",
+      "predecessors": [
+        "A:T900[F_PASS2/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "T900",
+      "route_id": "B_LOCAL",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:15:00",
+      "fare_id": "F_SINGLE",
+      "reason": "over-budget",
+      "predecessors": [
+        "A:T900[F_SINGLE/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "T900",
+      "route_id": "B_LOCAL",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:15:00",
+      "fare_id": "F_SINGLE",
+      "reason": "over-budget",
+      "predecessors": [
+        "A:T901[F_PASS2/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "T900",
+      "route_id": "B_LOCAL",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:15:00",
+      "fare_id": "F_SINGLE",
+      "reason": "over-budget",
+      "predecessors": [
+        "A:T901[F_SINGLE/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X2",
+      "route_id": "B_EXPRESS_NF",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:18:00",
+      "fare_id": "",
+      "reason": "missing-fare-evidence",
+      "predecessors": [
+        "A:T900[F_PASS2/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X2",
+      "route_id": "B_EXPRESS_NF",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:18:00",
+      "fare_id": "",
+      "reason": "missing-fare-evidence",
+      "predecessors": [
+        "A:T900[F_SINGLE/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X2",
+      "route_id": "B_EXPRESS_NF",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:18:00",
+      "fare_id": "",
+      "reason": "missing-fare-evidence",
+      "predecessors": [
+        "A:T901[F_PASS2/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X2",
+      "route_id": "B_EXPRESS_NF",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:18:00",
+      "fare_id": "",
+      "reason": "missing-fare-evidence",
+      "predecessors": [
+        "A:T901[F_SINGLE/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X1",
+      "route_id": "B_EXPRESS",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:20:00",
+      "fare_id": "F_PASS2",
+      "reason": "pass-required",
+      "predecessors": [
+        "A:T900[F_PASS2/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X1",
+      "route_id": "B_EXPRESS",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:20:00",
+      "fare_id": "F_PASS2",
+      "reason": "pass-required",
+      "predecessors": [
+        "A:T900[F_SINGLE/bought]"
+      ]
+    },
+    {
+      "feed_id": "B",
+      "trip_id": "B_X1",
+      "route_id": "B_EXPRESS",
+      "service_date": "20261129",
+      "board": "West Station",
+      "alight": "Harbor",
+      "board_time": "24:20:00",
+      "fare_id": "F_PASS2",
+      "reason": "pass-required",
+      "predecessors": [
+        "A:T901[F_SINGLE/bought]"
+      ]
+    }
+  ],
+  "feeds": {
+    "A": {
+      "source": "/Users/guo/Documents/GSB/1109/batches/accounts60-bao-20261129/control/questions/GSB1109-20261127-BAO-PARTRIDGE-01/workspace/examples/../tests/fixtures/two-feed-weekend/A",
+      "trips": [
+        "T901"
+      ],
+      "service_ids": [
+        "A_SAT"
+      ],
+      "stops": [
+        "A_RIVERSIDE",
+        "A_WEST"
+      ],
+      "fare_ids": [
+        "F_PASS2"
+      ]
+    },
+    "B": {
+      "source": "/Users/guo/Documents/GSB/1109/batches/accounts60-bao-20261129/control/questions/GSB1109-20261127-BAO-PARTRIDGE-01/workspace/examples/../tests/fixtures/two-feed-weekend/B",
+      "trips": [
+        "B_X1"
+      ],
+      "service_ids": [
+        "B_SUN"
+      ],
+      "stops": [
+        "B_HARBOR",
+        "B_WEST"
+      ],
+      "fare_ids": [
+        "F_PASS2"
+      ]
+    }
+  }
+}

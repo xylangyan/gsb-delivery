@@ -1,0 +1,3 @@
+trip_id,arrival_time,departure_time,stop_id,stop_sequence
+T901,23:55:00,23:55:00,A_RIVERSIDE,1
+T901,24:08:00,24:08:00,A_WEST,2

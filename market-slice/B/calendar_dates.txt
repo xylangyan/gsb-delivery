@@ -1,0 +1,2 @@
+service_id,date,exception_type
+B_SUN,20261206,2

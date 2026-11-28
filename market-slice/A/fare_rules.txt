@@ -1,0 +1,2 @@
+fare_id,route_id,origin_id,destination_id
+F_PASS2,A_R1,Z1,Z2

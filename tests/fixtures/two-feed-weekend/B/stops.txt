@@ -1,0 +1,3 @@
+stop_id,stop_name,stop_lat,stop_lon,zone_id
+B_WEST,West Station,47.6500,-122.3200,Z1
+B_HARBOR,Harbor,47.6000,-122.3300,Z3

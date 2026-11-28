@@ -1,0 +1,7 @@
+trip_id,arrival_time,departure_time,stop_id,stop_sequence
+B_X1,00:20:00,00:20:00,B_WEST,1
+B_X1,00:45:00,00:45:00,B_HARBOR,2
+T900,00:15:00,00:15:00,B_WEST,1
+T900,01:10:00,01:10:00,B_HARBOR,2
+B_X2,00:18:00,00:18:00,B_WEST,1
+B_X2,00:40:00,00:40:00,B_HARBOR,2
