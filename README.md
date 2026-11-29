@@ -373,6 +373,41 @@ mail.decoded         #=> 'This is the body of the email...
 
 Many more methods available.
 
+### Reconciling Resent Fields Across Exports
+
+When several gateway exports of the same message keep different subsets of its
+`Resent-*` trace fields, `Mail.reconcile_resent` matches each surviving field
+against an ordered list of resend registrations.  Fields inside one export are
+split into resend blocks by their physical order (`Resent-Date`,
+`Resent-From`, `Resent-To`, `Resent-Message-ID`); dates are compared by their
+actual instant, addresses by the ordered address list Mail reads, and message
+IDs by their parsed ID.
+
+```ruby
+exports = [Mail.read('gateway_a.eml'), Mail.read('gateway_b.eml')]
+report  = Mail.reconcile_resent(exports, %w[R1 R2 R3])
+
+report.status                       #=> :ok or :incompatible
+report.field_records.each do |field|
+  assignment = report.assignment_for(field)
+  assignment.status                 #=> :determined, :ambiguous or :unmatched
+  assignment.candidates             #=> possible registration ids
+  field.copy_number                 #=> 1-based export number
+  field.byte_range                  #=> [start, finish] byte offsets, folds included
+  field.raw_text                    #=> original bytes (continuation lines kept)
+end
+report.missing_fields(0)            #=> field kinds completely absent from export 0
+report.workable_claim?(field => 'R2')           #=> test a joint claim
+report.grouping_for(field => 'R2')              #=> one full grouping, or nil
+report.groupings                    #=> all joint groupings covering every export
+report.disputed_records             #=> ambiguous fields, or the conflict core
+```
+
+When the exports cannot all hold at once the report is `:incompatible`, every
+field is `:unmatched`, and `report.incompatibility` names the conflicting core
+together with the registrations that block each disputed field and the competing
+fields occupying them.
+
 ### Reading a Multipart Email
 
 ```ruby
