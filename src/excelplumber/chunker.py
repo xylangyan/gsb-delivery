@@ -6,7 +6,7 @@ import hashlib
 from collections.abc import Callable, Iterable, Iterator
 from decimal import Decimal
 
-from .config import ChunkOptions
+from .config import ChunkOptions, RecordDelivery
 from .models import Chunk, ChunkMetadata, Column, TableBlock
 from .parser import TableStream, iter_tables
 from .tokens import TokenCounter, estimate_tokens
@@ -134,14 +134,32 @@ def iter_chunks(
     token_counter: TokenCounter | None = None,
     options: ChunkOptions | None = None,
     parse_options=None,
+    delivery: RecordDelivery | None = None,
 ) -> Iterator[Chunk]:
     """Stream chunks straight from a file at bounded memory.
 
     Peak memory is the header scan window plus one chunk's rows, so a
     500k-row sheet processes at constant memory.
+
+    Pass ``delivery=RecordDelivery(...)`` to switch to record delivery:
+    one visible physical Excel row is one record, the same records appear
+    in every column group, and an oversized text value is split into
+    independently reconcilable fragments. Without ``delivery`` the behavior
+    is unchanged.
     """
     opts = _resolve_opts(max_tokens, options)
     counter = token_counter or estimate_tokens
+    if delivery is not None:
+        from .delivery import RecordDeliveryChunks
+
+        yield from RecordDeliveryChunks(
+            path,
+            delivery,
+            opts=opts,
+            counter=counter,
+            parse_options=parse_options,
+        )
+        return
     for ts in iter_tables(path, parse_options):
         yield from _chunk_table(
             ts.source_file,

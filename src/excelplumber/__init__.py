@@ -9,7 +9,7 @@ Quickstart:
 """
 
 from .chunker import chunk, iter_chunks, register_serializer
-from .config import ChunkOptions, ParseOptions
+from .config import ChunkOptions, ParseOptions, RecordDelivery
 from .errors import (
     ConfigError,
     CorruptFileError,
@@ -24,11 +24,12 @@ from .models import (
     ChunkMetadata,
     Column,
     ParseWarning,
+    RecordChunkMetadata,
     TableBlock,
     WarningCode,
 )
 from .normalizers import register_normalizer
-from .parser import iter_tables, parse
+from .parser import Row, iter_tables, parse
 from .readers import register_reader
 from .tokens import TokenCounter, estimate_tokens
 
@@ -43,12 +44,15 @@ __all__ = [
     "TokenCounter",
     "TableBlock",
     "Column",
+    "Row",
     "Chunk",
     "ChunkMetadata",
+    "RecordChunkMetadata",
     "ParseWarning",
     "WarningCode",
     "ParseOptions",
     "ChunkOptions",
+    "RecordDelivery",
     "ExcelPlumberError",
     "SourceError",
     "CorruptFileError",

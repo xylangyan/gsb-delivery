@@ -8,7 +8,7 @@ import sys
 from decimal import Decimal
 
 from .chunker import canonical_str, iter_chunks
-from .config import ChunkOptions, ParseOptions
+from .config import ChunkOptions, ParseOptions, RecordDelivery
 from .errors import ExcelPlumberError
 from .parser import parse as parse_file
 
@@ -58,9 +58,22 @@ def _chunk_to_dict(c) -> dict:
 def _cmd_parse(args) -> int:
     popts = ParseOptions(sheet=args.sheet)
     copts = ChunkOptions(max_tokens=args.max_tokens, serializer=args.serializer)
+    delivery = None
+    if args.delivery:
+        with open(args.delivery, encoding="utf-8") as f:
+            delivery = RecordDelivery(**json.load(f))
+    counter = None
+    if args.count == "utf8":
+        counter = lambda s: len(s.encode("utf-8"))
     out = sys.stdout if args.out in (None, "-") else open(args.out, "w", encoding="utf-8")
     try:
-        chunks = iter_chunks(args.file, options=copts, parse_options=popts)
+        chunks = iter_chunks(
+            args.file,
+            options=copts,
+            parse_options=popts,
+            delivery=delivery,
+            token_counter=counter,
+        )
         if args.format == "json":
             json.dump([_chunk_to_dict(c) for c in chunks], out, cls=_Encoder, indent=2)
             out.write("\n")
@@ -103,6 +116,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sheet", default=None)
     p.add_argument("--format", choices=("jsonl", "json"), default="jsonl")
     p.add_argument("--serializer", default="pipe")
+    p.add_argument(
+        "--delivery",
+        default=None,
+        help="JSON file with RecordDelivery fields; enables record delivery",
+    )
+    p.add_argument(
+        "--count",
+        choices=("estimate", "utf8"),
+        default="estimate",
+        help="token counter: built-in estimate or UTF-8 byte length",
+    )
     p.set_defaults(fn=_cmd_parse)
 
     i = sub.add_parser("inspect", help="human-readable structure report")

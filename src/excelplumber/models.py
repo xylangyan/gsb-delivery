@@ -95,9 +95,167 @@ class ChunkMetadata:
 
 
 @dataclass(frozen=True)
+class RecordChunkMetadata(ChunkMetadata):
+    """Metadata for a chunk emitted in record-delivery mode.
+
+    It extends ``ChunkMetadata`` so ordinary chunks keep exactly the same
+    fields, JSON, equality, and hashing they had before this mode existed.
+    """
+
+    delivery_id: str | None = None
+    source_rows: tuple[int, ...] = ()
+    group_name: str | None = None
+    status: str = "chunk"
+    fragment_index: int | None = None
+    fragment_count: int | None = None
+    fragment_column: str | None = None
+    fragment: dict = field(default_factory=dict, hash=False, compare=False)
+    manifest: tuple[dict, ...] = field(default_factory=tuple, hash=False, compare=False)
+    parts: tuple[dict, ...] = field(default_factory=tuple, hash=False, compare=False)
+    missing: tuple[str, ...] = ()
+    provenance: tuple[dict, ...] = field(default_factory=tuple, hash=False, compare=False)
+    header_row: int | None = None
+    key_column: str | None = None
+    key_value: object = None
+    key_cell: str | None = None
+    key_origin_cell: str | None = None
+    record_id: str | None = None
+    pending: dict = field(default_factory=dict, hash=False, compare=False)
+
+    @property
+    def rows(self) -> tuple[int, ...]:
+        """Physical 1-based Excel rows covered by this chunk."""
+        return self.source_rows
+
+    @property
+    def physical_rows(self) -> tuple[int, ...]:
+        return self.source_rows
+
+    @property
+    def record_rows(self) -> tuple[int, ...]:
+        return self.source_rows
+
+    @property
+    def group(self) -> int:
+        return self.column_group
+
+    @property
+    def shards(self) -> dict:
+        return self.fragment
+
+    @property
+    def missing_parts(self) -> tuple[str, ...]:
+        return self.missing
+
+    @property
+    def source_cells(self) -> tuple[dict, ...]:
+        return self.provenance
+
+
+@dataclass(frozen=True)
 class Chunk:
     id: str
     text: str
     data: tuple[dict, ...]
     token_count: int
     metadata: ChunkMetadata
+
+    # Record-delivery convenience accessors. They read the optional fields
+    # that only ``RecordChunkMetadata`` defines, returning the ordinary
+    # chunk default when those fields are absent.
+    def _meta(self, name: str, default=None):
+        return getattr(self.metadata, name, default)
+
+    @property
+    def delivery_id(self) -> str | None:
+        return self._meta("delivery_id")
+
+    @property
+    def source_rows(self) -> tuple[int, ...]:
+        return self._meta("source_rows", ())
+
+    @property
+    def record_rows(self) -> tuple[int, ...]:
+        return self.source_rows
+
+    @property
+    def physical_rows(self) -> tuple[int, ...]:
+        return self.source_rows
+
+    @property
+    def rows(self) -> tuple[int, ...]:
+        """Physical 1-based Excel rows covered by this chunk."""
+        return self.source_rows
+
+    @property
+    def group_name(self) -> str | None:
+        return self._meta("group_name")
+
+    @property
+    def column_group_name(self) -> str | None:
+        return self.group_name
+
+    @property
+    def group(self) -> int:
+        return self.metadata.column_group
+
+    @property
+    def status(self) -> str:
+        return self._meta("status", "chunk")
+
+    @property
+    def fragment_index(self) -> int | None:
+        return self._meta("fragment_index")
+
+    @property
+    def fragment_count(self) -> int | None:
+        return self._meta("fragment_count")
+
+    @property
+    def fragment_column(self) -> str | None:
+        return self._meta("fragment_column")
+
+    @property
+    def fragment(self) -> dict:
+        return self._meta("fragment", {})
+
+    @property
+    def shards(self) -> dict:
+        return self.fragment
+
+    @property
+    def manifest(self) -> tuple[dict, ...]:
+        return self._meta("manifest", ())
+
+    @property
+    def parts(self) -> tuple[dict, ...]:
+        return self._meta("parts", ())
+
+    @property
+    def missing(self) -> tuple[str, ...]:
+        return self._meta("missing", ())
+
+    @property
+    def missing_parts(self) -> tuple[str, ...]:
+        return self.missing
+
+    @property
+    def provenance(self) -> tuple[dict, ...]:
+        return self._meta("provenance", ())
+
+    @property
+    def source_cells(self) -> tuple[dict, ...]:
+        return self.provenance
+
+    @property
+    def pending(self) -> bool:
+        return self.status == "pending"
+
+    @property
+    def pending_review(self) -> bool:
+        return self.pending
+
+
+# A record-delivery chunk is still a Chunk; the alias gives callers a
+# descriptive name without changing the public data model.
+DeliveryChunk = Chunk

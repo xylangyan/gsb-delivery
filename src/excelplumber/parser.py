@@ -21,6 +21,47 @@ from .readers.base import Cell
 _FOOTER_LAG = 8
 
 
+class Row(dict):
+    """A normalized data row that also carries its physical provenance.
+
+    It is a plain dict for every consumer that only reads values. The
+    attributes are additive: ``number`` is the 0-based physical Excel row
+    and ``cells`` maps each column name to the source ``Cell`` it came
+    from, including the merge origin for a propagated value.
+    """
+
+    __slots__ = ("number", "cells")
+
+    def __init__(self, values: dict, number: int, cells: dict) -> None:
+        super().__init__(values)
+        self.number = number
+        self.cells = cells
+
+    @property
+    def populated_cells(self) -> list:
+        """Cells actually written on this row (not merge continuations)."""
+        return [
+            c
+            for c in self.cells.values()
+            if c is not None and c.merged_from is None
+        ]
+
+    @property
+    def has_detail(self) -> bool:
+        """True when at least one cell on this row was really written.
+
+        A row holding nothing but values carried down from a vertical
+        merge has no detail of its own and is not a record.
+        """
+        return any(
+            c is not None
+            and c.merged_from is None
+            and c.value is not None
+            and (not isinstance(c.value, str) or c.value.strip())
+            for c in self.cells.values()
+        )
+
+
 @dataclass
 class TableStream:
     """One detected table: frozen columns plus a lazy normalized row iterator."""
@@ -193,6 +234,8 @@ def _normalized_rows(
     def emit(row: list[Cell]) -> dict:
         nonlocal ragged_warned
         d = {n: None for n in names}
+        cells: dict[str, Cell] = {}
+        number = row[0].row if row else 0
         for cell in row:
             pos = col_index.get(cell.col)
             if pos is None:
@@ -230,10 +273,11 @@ def _normalized_rows(
                 )
             if cell.merged_from is not None and opts.merge_policy == "blank":
                 value = None
+            cells[name] = cell
             if warning is not None:
                 warnings.append(warning)
             d[name] = value
-        return d
+        return Row(d, number, cells)
 
     for row in data_rows:
         if not _is_blank(row):

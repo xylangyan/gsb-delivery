@@ -354,6 +354,8 @@ is public.
 | `Column`                             | dataclass  | `name`, `dtype`, optional `unit`                    |
 | `Chunk`                              | dataclass  | `id`, `text`, `data`, `token_count`, `metadata` |
 | `ChunkMetadata`                      | dataclass  | Provenance attached to each chunk                         |
+| `RecordChunkMetadata`                | dataclass  | Chunk metadata with record-delivery reconciliation fields |
+| `RecordDelivery`                     | dataclass  | Opt-in record-delivery configuration                      |
 | `ParseWarning`                       | dataclass  | One flagged guess, with code, confidence, location        |
 | `WarningCode`                        | str enum   | The 21 stable warning identifiers                         |
 | `ParseOptions`                       | dataclass  | Reading, detection, and typing options                    |
@@ -420,13 +422,102 @@ that one field of `options`.
 
 ```python
 iter_chunks(path, max_tokens=None, token_counter=None, options=None,
-            parse_options=None) -> Iterator[Chunk]
+            parse_options=None, delivery=None) -> Iterator[Chunk]
 ```
 
 Parses and chunks in one streaming pass. Peak memory is the region head window plus one
 chunk's rows, so a 500k-row sheet processes without the file ever being materialized. The
 exception is a wide table split into column groups: every group needs every row, so that
 table's rows are materialized once.
+
+Pass `delivery=RecordDelivery(...)` to switch to record delivery, described below. Leaving
+it out keeps the behavior above unchanged.
+
+### Record delivery
+
+Ordinary chunks pack rows per column group independently. A warehouse that receives one
+receipt's quantity through one job and its quality note through another needs something
+stronger: both groups must cover the same records, each physical row must be identifiable,
+and a value too long for one chunk must be split in a way a receiver can rejoin after
+out-of-order delivery or a restart.
+
+```python
+from excelplumber import RecordDelivery, iter_chunks
+
+delivery = RecordDelivery(
+    delivery_id="RCV-2026-11-30-001",   # caller's delivery identifier
+    sheet="收货",                       # worksheet name
+    header_row=1,                       # physical row holding the header
+    key_column="货号",                   # key repeated in every group
+    groups=["实收数", "质检备注"],        # columns delivered per group
+)
+
+for chunk in iter_chunks("receipt.xlsx", max_tokens=130,
+                         token_counter=lambda s: len(s.encode("utf-8")),
+                         delivery=delivery):
+    handle(chunk)
+```
+
+`RecordDelivery` accepts required keyword fields `delivery_id`, `sheet`, `header_row`,
+`key_column`, and `groups`. A group is a column name, a list of names, a
+`(name, [columns])` pair, or a dict with `name` and `columns`. The key column is added to
+every group automatically and must not be repeated inside a group.
+
+The contract:
+
+- A **record** is a visible physical Excel row with at least one value actually written on
+  it. Hidden rows and rows carrying only a value filled down from a vertical merge are
+  skipped. Physical row numbers are never reassigned, so skipped rows leave gaps.
+- Ordinary records are packed into batches **shared by every group**. A batch keeps growing
+  while the next ordinary record still fits all groups; when any group would overflow, the
+  whole batch is sealed in every group.
+- The budget is the caller's counter applied to the final chunk text, including the table
+  label, header, column names, and newlines.
+- A record whose row cannot fit because of a long **text** value is delivered as a normal
+  record chunk by the groups that do not own it, and as **fragments** by the group that
+  does. Fragments split on UTF-8 character boundaries, so each piece is a slice of the
+  original text; reassembling the pieces in index order restores the value exactly,
+  newlines and pipes included. Numbers are never split.
+- A record that cannot fit even the smallest fragment goes to **pending review**. It emits a
+  `pending` chunk naming the source cell, carries no detail values, and no group sends that
+  record's data.
+
+Each chunk's `metadata` is a `RecordChunkMetadata` with these reconciliation fields:
+
+| Field | Meaning |
+| ----- | ------- |
+| `delivery_id` | The caller's delivery identifier |
+| `sheet_name`, `header_row` | Worksheet and header row |
+| `source_rows` | Physical 1-based rows this chunk covers |
+| `group_name`, `column_group` | Which group delivered it |
+| `status` | `"group"`, `"record"`, `"fragment"`, or `"pending"` |
+| `fragment_column`, `fragment_index`, `fragment_count` | Fragment identity, one-based in the text |
+| `manifest` | Every part of every covered record, with stable IDs |
+| `parts` | The subset this chunk supplies |
+| `missing` | Manifest parts this chunk does not supply |
+| `provenance` | One entry per value: column, physical row, `A1` cell, merge origin |
+| `key_cell`, `key_origin_cell` | Where the key was found and where it was written |
+| `pending` | For pending review: column, cell, row, reason |
+
+Part IDs and chunk IDs are deterministic: re-reading the same file with the same delivery
+configuration produces the same chunks, so a resend is the same part and counts once. A
+fragment chunk's data holds only its own slice in its own column, plus the key.
+
+`Chunk` exposes the same fields as properties (`chunk.status`, `chunk.source_rows`,
+`chunk.fragment`, `chunk.missing`, and so on) for convenience. Ordinary `ChunkMetadata`
+does not gain any fields, so code that inspects or serializes it is unaffected.
+
+```python
+# Reassemble a record from any arrival order, ignoring resends.
+by_id = {chunk.id: chunk for chunk in received}       # resends collapse
+record = [c for c in by_id.values() if c.source_rows == (4,)]
+quantity = next(c for c in record if c.status == "record").data[0]["实收数"]
+text = "".join(
+    c.data[0][c.fragment_column]
+    for c in sorted(record, key=lambda c: c.fragment_index or 0)
+    if c.status == "fragment"
+)
+```
 
 ### Token counting
 
@@ -501,6 +592,11 @@ Validated on construction: `max_tokens` must be at least 16; `wide_table_ratio` 
 `(0, 1)` exclusive; `wide_strategy` must be `"column_groups"` or `"sentences"`. The
 serializer name is not checked here, so an unregistered name surfaces as a `KeyError` at
 chunk time.
+
+`RecordDelivery` is a separate option object passed directly to `iter_chunks`. Its required
+fields are `delivery_id`, `sheet`, `header_row`, `key_column`, and `groups`. It validates on
+construction that identifiers are non-empty, `header_row` is a non-negative integer, at
+least one group is present, and every group lists at least one column name.
 
 ## Input formats
 
@@ -694,6 +790,7 @@ Table 0 on sheet 'Q3' (Quarterly Sales Report)
 ```
 excelplumber parse FILE [--out OUT] [--max-tokens N] [--sheet SHEET]
                         [--format {jsonl,json}] [--serializer NAME]
+                        [--delivery SPEC.json] [--count {estimate,utf8}]
 ```
 
 | Flag             | Default    | Meaning                                                           |
@@ -703,6 +800,8 @@ excelplumber parse FILE [--out OUT] [--max-tokens N] [--sheet SHEET]
 | `--sheet`      | all sheets | Restrict to one sheet by name                                     |
 | `--format`     | `jsonl`  | `jsonl` for one chunk per line, `json` for one indented array |
 | `--serializer` | `pipe`   | `pipe`, `markdown`, `sentences`, or a name you registered   |
+| `--delivery`   | off      | JSON file of `RecordDelivery` fields; enables record delivery |
+| `--count`      | `estimate` | Token counter: the built-in estimate or UTF-8 byte length     |
 
 JSONL is the default so output pipes straight into an indexing job. Each line is one chunk
 with its `id`, `text`, `data`, `token_count`, and `metadata`.
