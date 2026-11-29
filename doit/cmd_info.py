@@ -96,6 +96,19 @@ class Info(DoitCmdBase):
                 msg = '    - {} (args={}, kwargs={})'
                 lines.append(msg.format(utd, utd_args, utd_kwargs))
 
+        if reasons.get('local_check_failed'):
+            lines.append(' * The following local uptodate checks failed:')
+            for utd, utd_args, utd_kwargs in reasons['local_check_failed']:
+                msg = '    - {} (args={}, kwargs={})'
+                lines.append(msg.format(utd, utd_args, utd_kwargs))
+
+        if reasons.get('preflight_pending'):
+            lines.append(' * The following uptodate checks could not be '
+                         'evaluated locally:')
+            for utd, utd_args, utd_kwargs in reasons['preflight_pending']:
+                msg = '    - {} (args={}, kwargs={})'
+                lines.append(msg.format(utd, utd_args, utd_kwargs))
+
         if reasons['checker_changed']:
             msg = ' * The file_dep checker changed from {0} to {1}.'
             lines.append(msg.format(*reasons['checker_changed']))

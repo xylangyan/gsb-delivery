@@ -9,6 +9,8 @@ from collections import defaultdict
 import importlib
 import dbm
 
+from . import preflight
+
 # note: to check which DBM backend is being used:
 #   >>> doit dumpdb
 
@@ -58,14 +60,20 @@ class JSONCodec():
 class JsonDB:
     """Backend using a single text file with JSON content"""
 
-    def __init__(self, name, codec, *, module_name=None):
+    def __init__(self, name, codec, *, module_name=None, readonly=False):
         """Open/create a DB file"""
         self.name = name
         self.codec = codec
+        self.readonly = readonly
         if not os.path.exists(self.name):
             self._db = {}
         else:
             self._db = self._load()
+
+    def _check_writable(self):
+        if self.readonly:
+            raise DatabaseException(
+                "Cannot modify dependency database in read-only mode.")
 
     def _load(self):
         """load db content from file"""
@@ -86,6 +94,8 @@ class JsonDB:
 
     def dump(self):
         """save DB content in file"""
+        if self.readonly:
+            return
         try:
             db_file = open(self.name, 'w')
             db_file.write(self.codec.encode(self._db))
@@ -94,6 +104,7 @@ class JsonDB:
 
     def set(self, task_id, dependency, value):
         """Store value in the DB."""
+        self._check_writable()
         if task_id not in self._db:
             self._db[task_id] = {}
         self._db[task_id][dependency] = value
@@ -115,11 +126,13 @@ class JsonDB:
 
     def remove(self, task_id):
         """remove saved dependencies from DB for taskId"""
+        self._check_writable()
         if task_id in self._db:
             del self._db[task_id]
 
     def remove_all(self):
         """remove saved dependencies from DB for all tasks"""
+        self._check_writable()
         self._db = {}
 
 
@@ -127,6 +140,45 @@ def get_dbm_module(mod_name):
     if mod_name:
         return importlib.import_module(mod_name)
     return importlib.import_module('dbm')  # use system default
+
+
+def _db_file_exists(name):
+    """check whether any file of a (possibly multi-file) DBM exists"""
+    if os.path.exists(name):
+        return True
+    for ext in ('.db', '.dat', '.dir', '.bak', '.pag'):
+        if os.path.exists(name + ext):
+            return True
+    return False
+
+
+class EmptyDB:
+    """Read-only empty DB, used when a preflight is the first command run"""
+
+    def __init__(self, name):
+        self.name = name
+        self.readonly = True
+
+    def get(self, task_id, dependency):
+        return None
+
+    def set(self, task_id, dependency, value):
+        raise DatabaseException(
+            "Cannot modify dependency database in read-only mode.")
+
+    def in_(self, task_id):
+        return False
+
+    def remove(self, task_id):
+        raise DatabaseException(
+            "Cannot modify dependency database in read-only mode.")
+
+    def remove_all(self):
+        raise DatabaseException(
+            "Cannot modify dependency database in read-only mode.")
+
+    def dump(self):
+        pass
 
 
 class DbmDB:
@@ -147,13 +199,17 @@ class DbmDB:
     """
     DBM_CONTENT_ERROR_MSG = 'db type could not be determined'
 
-    def __init__(self, name, codec, *, module_name=None):
+    def __init__(self, name, codec, *, module_name=None, readonly=False):
         """Open/create a DB file"""
         self.name = name
         self.codec = codec
+        self.readonly = readonly
         self.module = get_dbm_module(module_name)
         try:
-            self._dbm = self.module.open(self.name, 'c')
+            # 'r' never creates a file. It is used by read-only commands so
+            # that they can not touch a database that does not exist yet.
+            mode = 'r' if readonly else 'c'
+            self._dbm = self.module.open(self.name, mode)
         except dbm.error as exception:
             message = str(exception)
             if message == self.DBM_CONTENT_ERROR_MSG:
@@ -175,13 +231,22 @@ class DbmDB:
 
     def dump(self):
         """save/close DBM file"""
+        if self.readonly:
+            self._dbm.close()
+            return
         for task_id in self.dirty:
             self._dbm[task_id] = self.codec.encode(self._db[task_id])
         self._dbm.close()
 
 
+    def _check_writable(self):
+        if self.readonly:
+            raise DatabaseException(
+                "Cannot modify dependency database in read-only mode.")
+
     def set(self, task_id, dependency, value):
         """Store value in the DB."""
+        self._check_writable()
         if task_id not in self._db:
             self._db[task_id] = {}
         self._db[task_id][dependency] = value
@@ -222,6 +287,7 @@ class DbmDB:
 
     def remove(self, task_id):
         """remove saved dependencies from DB for taskId"""
+        self._check_writable()
         if task_id in self._db:
             del self._db[task_id]
         if self._in_dbm(task_id):
@@ -232,6 +298,7 @@ class DbmDB:
 
     def remove_all(self):
         """remove saved dependencies from DB for all tasks"""
+        self._check_writable()
         self._db = {}
         self._dbm.close()
         del self._dbm
@@ -243,14 +310,15 @@ class DbmDB:
 class SqliteDB:
     """ sqlite3 json backend """
 
-    def __init__(self, name, codec, *, module_name=None):
+    def __init__(self, name, codec, *, module_name=None, readonly=False):
         self.name = name
         self.codec = codec
-        self._conn = self._sqlite3(self.name)
+        self.readonly = readonly
+        self._conn = self._sqlite3(self.name, readonly)
         self._cache = {}
         self._dirty = set()
 
-    def _sqlite3(self, name):
+    def _sqlite3(self, name, readonly=False):
         """Open/create a sqlite3 DB file"""
 
         # Import sqlite here so it's only imported when required
@@ -267,10 +335,20 @@ class SqliteDB:
         sqlite3.register_adapter(list, self.codec.encode)
         sqlite3.register_adapter(dict, self.codec.encode)
         sqlite3.register_converter("json", converter)
-        conn = sqlite3.connect(
-            name,
-            detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES,
-            isolation_level='DEFERRED')
+        if readonly:
+            if not os.path.exists(name):
+                raise DatabaseException(
+                    "Dependencies file %r does not exist." % name)
+            uri = 'file:{}?mode=ro'.format(name)
+            conn = sqlite3.connect(
+                uri, uri=True,
+                detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES,
+                isolation_level='DEFERRED')
+        else:
+            conn = sqlite3.connect(
+                name,
+                detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES,
+                isolation_level='DEFERRED')
         conn.row_factory = dict_factory
         sqlscript = """
             create table if not exists doit (
@@ -306,8 +384,14 @@ class SqliteDB:
                                   (task_id,)).fetchone()
         return data['task_data'] if data else {}
 
+    def _check_writable(self):
+        if self.readonly:
+            raise DatabaseException(
+                "Cannot modify dependency database in read-only mode.")
+
     def set(self, task_id, dependency, value):
         """Store value in the DB."""
+        self._check_writable()
         if task_id not in self._cache:
             self._cache[task_id] = {}
         self._cache[task_id][dependency] = value
@@ -324,6 +408,9 @@ class SqliteDB:
 
     def dump(self):
         """save/close sqlite3 DB file"""
+        if self.readonly:
+            self._conn.close()
+            return
         for task_id in self._dirty:
             self._conn.execute('insert or replace into doit values (?,?)',
                                (task_id, self.codec.encode(self._cache[task_id])))
@@ -333,6 +420,7 @@ class SqliteDB:
 
     def remove(self, task_id):
         """remove saved dependencies from DB for taskId"""
+        self._check_writable()
         if task_id in self._cache:
             del self._cache[task_id]
         if task_id in self._dirty:
@@ -341,6 +429,7 @@ class SqliteDB:
 
     def remove_all(self):
         """remove saved dependencies from DB for all task"""
+        self._check_writable()
         self._conn.execute('delete from doit')
         self._cache = {}
         self._dirty = set()
@@ -440,7 +529,9 @@ CHECKERS = {'md5': MD5Checker,
 class DependencyStatus:
     """Result object for Dependency.get_status.
 
-    @ivar status: (str) one of "run", "up-to-date" or "error"
+    @ivar status: (str) one of "run", "pending", "up-to-date" or "error".
+                  "pending" is only returned while running a preflight:
+                  the task has checks that could not be evaluated locally.
     """
 
     def __init__(self, get_log):
@@ -467,6 +558,18 @@ class DependencyStatus:
         if self.get_log:
             self.reasons[reason] = arg
         return not self.get_log
+
+    def add_pending(self, reason, arg):
+        """mark a check that could not be evaluated locally.
+
+        A pending check never by itself makes a task "run": it only means the
+        task can not be declared up-to-date yet.
+        """
+        if self.status == 'up-to-date':
+            self.status = 'pending'
+        if self.get_log:
+            self.reasons[reason].append(arg)
+        return False
 
     def get_error_message(self):
         '''return str with error message'''
@@ -497,19 +600,138 @@ class Dependency:
 
     :ivar string name: filepath of the DB file
     :ivar bool _closed: DB was flushed to file
+    :ivar str preflight_mode: 'run' (default), 'preflight' or 'night'
+    :ivar dict preflight_manifest: manifest used by a 'night' run
     """
     def __init__(self, db_class, backend_name, checker_cls=MD5Checker,
-                 codec_cls=JSONCodec, module_name=None):
+                 codec_cls=JSONCodec, module_name=None, readonly=False):
         self._closed = False
         self.checker = checker_cls()
         self.db_class = db_class
-        self.backend = db_class(backend_name, codec=codec_cls(), module_name=module_name)
+        self.readonly = readonly
+        if readonly and not _db_file_exists(backend_name):
+            # A read-only preflight on a project that was never run must not
+            # create the database. All task history is simply empty.
+            self.backend = EmptyDB(backend_name)
+        else:
+            self.backend = db_class(backend_name, codec=codec_cls(),
+                                    module_name=module_name,
+                                    readonly=readonly)
         self._set = self.backend.set
         self._get = self.backend.get
         self.remove = self.backend.remove
         self.remove_all = self.backend.remove_all
         self._in = self.backend.in_
         self.name = self.backend.name
+
+        self.preflight_mode = 'run'
+        self.preflight_manifest = None
+        self._preflight_entries = None
+        self.reset_preflight_stats()
+
+    def reset_preflight_stats(self):
+        """clear preflight reuse/recheck counters"""
+        self.preflight_stats = {
+            'reused': [],     # list of {'task': str, 'check': str}
+            'rechecked': [],  # list of {'task': str, 'check': str}
+            'pending': [],    # list of {'task': str, 'check': str}
+        }
+
+    def get_preflight_stats(self):
+        """return preflight counters (lists of check occurrences)"""
+        return self.preflight_stats
+
+    def _record_check_stat(self, kind, task, utd):
+        self.preflight_stats[kind].append({
+            'task': task.name,
+            'check': preflight.check_id(utd) if not isinstance(utd, bool)
+                     else 'bool',
+        })
+
+    def start_preflight(self):
+        """prepare a read-only preflight run.
+
+        Results of checks are collected in ``preflight_entries`` and must be
+        saved with :meth:`save_preflight_manifest` after the run.  Successful
+        history in the dependency DB is never modified.
+        """
+        self.preflight_mode = 'preflight'
+        self._preflight_entries = {}
+        self.reset_preflight_stats()
+
+    def start_night_run(self, manifest):
+        """prepare a run that reuses results from a preflight manifest"""
+        self.preflight_mode = 'night'
+        self.preflight_manifest = manifest
+        self._preflight_entries = None
+        self.reset_preflight_stats()
+
+    def _preflight_task_entry(self, task):
+        return self._preflight_entries.setdefault(
+            task.name, {'checks': [], 'pending': []})
+
+    def _preflight_save(self, task, utd, evidence, result):
+        if self._preflight_entries is None:
+            return
+        entry = self._preflight_task_entry(task)
+        entry['checks'].append({
+            'id': preflight.check_id(utd) if not isinstance(utd, bool)
+                  else 'bool',
+            'evidence': evidence,
+            'result': bool(result),
+        })
+
+    def _preflight_lookup(self, task, utd):
+        if not self.preflight_manifest:
+            return None
+        task_entry = self.preflight_manifest.get('tasks', {}).get(task.name)
+        if not task_entry:
+            return None
+        uid = preflight.check_id(utd) if not isinstance(utd, bool) else 'bool'
+        for entry in task_entry.get('checks', []):
+            if entry.get('id') == uid:
+                return entry
+        return None
+
+    def build_preflight_manifest(self, task_list, selected_tasks, file_deps):
+        """build a manifest from the entries collected by a preflight run
+
+        :param task_list: (list - Task) all tasks from the dodo file
+        :param selected_tasks: (list - str) selected task names
+        :param file_deps: (dict) task name -> list of file_dep paths
+        """
+        tasks = {}
+        for task in task_list:
+            entry = self._preflight_entries.get(task.name)
+            if entry is None:
+                continue
+            checks = entry['checks']
+            pending = []
+            for utd in task.preflight_checks:
+                pending.append({
+                    'id': preflight.check_id(utd) if not isinstance(utd, bool)
+                          else 'bool',
+                    'reason': 'evidence not declared',
+                })
+            if not checks and not pending:
+                continue
+            tasks[task.name] = dict(entry)
+            tasks[task.name]['pending'] = pending
+            tasks[task.name]['file_dep'] = list(file_deps.get(task.name, []))
+        return {
+            'version': preflight.MANIFEST_VERSION,
+            'mode': 'preflight',
+            'selected_tasks': list(selected_tasks),
+            'tasks': tasks,
+        }
+
+    def save_preflight_manifest(self, path, task_list, selected_tasks,
+                                file_deps):
+        """write the manifest collected by a preflight run to *path*"""
+        manifest = self.build_preflight_manifest(
+            task_list, selected_tasks, file_deps)
+        preflight.save_manifest(path, manifest)
+        return manifest
 
     def close(self):
         """Write DB in file"""
@@ -600,7 +822,7 @@ class Dependency:
         @param get_log: (bool) if True, adds all reasons to the return
                                object why this file will be rebuild.
         @return: (DependencyStatus) a status object with possible status
-                                    values up-to-date, run or error
+                                    values up-to-date, run, pending or error
 
         task.dep_changed (list-strings): file-dependencies that are not
         up-to-date if task not up-to-date because of a target, returned value
@@ -609,36 +831,74 @@ class Dependency:
         """
         result = DependencyStatus(get_log)
         task.dep_changed = []
+        preflight_mode = self.preflight_mode
+        # imported here to avoid a circular import: tools imports this module
+        from . import tools
 
         # check uptodate bool/callables
         uptodate_result_list = []
+        pending_checks = []
         for utd, utd_args, utd_kwargs in task.uptodate:
-            # if parameter is a callable
-            if hasattr(utd, '__call__'):
-                # FIXME control verbosity, check error messages
-                # 1) setup object with global info all tasks
-                if isinstance(utd, UptodateCalculator):
-                    utd.setup(self, tasks_dict)
-                # 2) add magic positional args for `task` and `values`
-                # if present.
-                spec_args = list(inspect.signature(utd).parameters.keys())
-                magic_args = []
-                for i, name in enumerate(spec_args):
-                    if i == 0 and name == 'task':
-                        magic_args.append(task)
-                    elif i == 1 and name == 'values':
-                        magic_args.append(self.get_values(task.name))
-                args = magic_args + utd_args
-                # 3) call it and get result
-                uptodate_result = utd(*args, **utd_kwargs)
-            elif isinstance(utd, str):
-                uptodate_result = subprocess.call(
-                    utd, shell=True,
-                    stderr=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL) == 0
-            # parameter is a value
+            if isinstance(utd, UptodateCalculator):
+                utd.setup(self, tasks_dict)
+            if preflight_mode == 'run':
+                evidence = None
             else:
-                uptodate_result = utd
+                evidence = tools.check_evidence(
+                    utd, self.get_values(task.name))
+            reused = False
+            # In a night run, an unchanged preflight result is final: do not
+            # run the check again (a local check can be expensive).
+            if preflight_mode == 'night' and evidence is not None:
+                entry = self._preflight_lookup(task, utd)
+                if entry is not None and entry.get('evidence') == evidence:
+                    self._record_check_stat('reused', task, utd)
+                    tools.restore_check(utd, evidence)
+                    uptodate_result = entry.get('result')
+                    reused = True
+
+            # During a preflight, a check that does not declare its evidence
+            # can not be evaluated. It is left pending.
+            if preflight_mode == 'preflight' and evidence is None:
+                pending_checks.append(utd)
+                result.add_pending('preflight_pending',
+                                   (utd, utd_args, utd_kwargs))
+                continue
+
+            if not reused:
+                # if parameter is a callable
+                if hasattr(utd, '__call__'):
+                    # FIXME control verbosity, check error messages
+                    # 1) setup object with global info all tasks
+                    if isinstance(utd, UptodateCalculator):
+                        utd.setup(self, tasks_dict)
+                    # 2) add magic positional args for `task` and `values`
+                    spec_args = list(inspect.signature(utd).parameters.keys())
+                    magic_args = []
+                    for i, name in enumerate(spec_args):
+                        if i == 0 and name == 'task':
+                            magic_args.append(task)
+                        elif i == 1 and name == 'values':
+                            magic_args.append(self.get_values(task.name))
+                    args = magic_args + utd_args
+                    # 3) call it and get result
+                    uptodate_result = utd(*args, **utd_kwargs)
+                elif isinstance(utd, str):
+                    uptodate_result = subprocess.call(
+                        utd, shell=True,
+                        stderr=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL) == 0
+                # parameter is a value
+                else:
+                    uptodate_result = utd
+
+                if preflight_mode == 'preflight' and evidence is not None:
+                    self._preflight_save(task, utd, evidence, uptodate_result)
+                    self._record_check_stat('rechecked', task, utd)
+                elif preflight_mode == 'night':
+                    # executed at night: either evidence changed or the check
+                    # was pending in the manifest (e.g. remote reconciliation)
+                    self._record_check_stat('rechecked', task, utd)
 
             # None means uptodate was not really calculated and should be
             # just ignored
@@ -646,14 +906,23 @@ class Dependency:
                 continue
             uptodate_result_list.append(uptodate_result)
             if not uptodate_result:
-                result.add_reason('uptodate_false', (utd, utd_args, utd_kwargs))
+                if preflight_mode == 'preflight':
+                    result.add_reason('local_check_failed',
+                                      (utd, utd_args, utd_kwargs))
+                else:
+                    result.add_reason('uptodate_false',
+                                      (utd, utd_args, utd_kwargs))
+
+        task.preflight_checks = pending_checks
 
         # any uptodate check is false
         if not get_log and result.status == 'run':
             return result
 
         # no dependencies means it is never up to date.
-        if not (task.file_dep or uptodate_result_list):
+        # pending checks are dependencies too: a preflight must not turn a
+        # task that could not be fully evaluated into an unconditional run.
+        if not (task.file_dep or uptodate_result_list or pending_checks):
             if result.set_reason('has_no_dependencies', True):
                 return result
 
@@ -672,9 +941,15 @@ class Dependency:
             task.dep_changed = list(task.file_dep)
             # remove all saved values otherwise they might be re-used by
             # some optimization on MD5Checker.get_state()
-            self.remove(task.name)
-            if result.set_reason('checker_changed', (previous, checker_name)):
-                return result
+            if self.readonly:
+                # a preflight must not clear successful history
+                if result.set_reason('checker_changed', (previous, checker_name)):
+                    return result
+            else:
+                self.remove(task.name)
+                if result.set_reason('checker_changed',
+                                     (previous, checker_name)):
+                    return result
 
         # check for modified file_dep
         previous = self._get(task.name, 'deps:')
@@ -718,11 +993,13 @@ class UptodateCalculator:
     """
     def __init__(self):
         self.get_val = None  # Dependency._get
+        self.get_values = None  # Dependency.get_values
         self.tasks_dict = None  # dict with all tasks
 
     def setup(self, dep_manager, tasks_dict):
         """@param"""
         self.get_val = dep_manager._get
+        self.get_values = dep_manager.get_values
         self.tasks_dict = tasks_dict
 
 

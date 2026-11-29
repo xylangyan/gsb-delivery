@@ -438,6 +438,9 @@ class DoitCmdBase(Command):
     base_options = (opt_depfile, opt_backend, opt_codec,
                     opt_check_file_uptodate)
 
+    # commands that must not modify successful run history (e.g. preflight)
+    dep_manager_readonly = False
+
     def __init__(self, task_loader, cmds=None, **kwargs):
         super(DoitCmdBase, self).__init__(**kwargs)
         self.sel_tasks = None  # selected tasks for command
@@ -548,7 +551,7 @@ class DoitCmdBase(Command):
             # dep_manager might have been already set (used on unit-test)
             self.dep_manager = Dependency(
                 db_class, params['dep_file'], checker_cls=checker_cls,
-                codec_cls=codec_cls)
+                codec_cls=codec_cls, readonly=self.dep_manager_readonly)
 
         # register dependency manager in global registry:
         Globals.dep_manager = self.dep_manager

@@ -8,6 +8,7 @@ from .task import Stream
 from .control import TaskControl
 from .runner import Runner, MRunner, MThreadRunner
 from .cmd_base import DoitCmdBase
+from . import preflight as python_preflight
 from . import reporter
 
 
@@ -140,6 +141,27 @@ opt_report_failure_verbosity = {
 """
 }
 
+opt_preflight = {
+    'name': 'preflight',
+    'short': '',
+    'long': 'preflight',
+    'type': str,
+    'default': '',
+    'help': """Reuse a preflight manifest for local up-to-date checks.
+Checks whose declared evidence is unchanged are not executed again.
+[default: no preflight manifest]
+""",
+}
+
+opt_preflight_stats = {
+    'name': 'preflight_stats',
+    'short': '',
+    'long': 'preflight-stats',
+    'type': bool,
+    'default': False,
+    'help': "print preflight reuse/recheck counters at the end of the run",
+}
+
 
 class Run(DoitCmdBase):
     doc_purpose = "run tasks"
@@ -150,7 +172,8 @@ class Run(DoitCmdBase):
     cmd_options = (opt_always, opt_continue, opt_verbosity,
                    opt_reporter, opt_outfile, opt_num_process,
                    opt_parallel_type, opt_pdb, opt_single,
-                   opt_auto_delayed_regex, opt_report_failure_verbosity)
+                   opt_auto_delayed_regex, opt_report_failure_verbosity,
+                   opt_preflight, opt_preflight_stats)
 
 
     def __init__(self, **kwargs):
@@ -190,8 +213,11 @@ class Run(DoitCmdBase):
                  verbosity=None, always=False, continue_=False,
                  reporter='console', num_process=0, par_type='process',
                  single=False, auto_delayed_regex=False, force_verbosity=False,
-                 failure_verbosity=0, pdb=False):
+                 failure_verbosity=0, pdb=False, preflight='',
+                 preflight_stats=False):
         """
+        @param preflight: path to a manifest produced by `doit preflight`
+        @param preflight_stats: print reuse/recheck counters after the run
         @param reporter:
                (str) one of provided reporters or ...
                (class) user defined reporter class (can only be specified
@@ -200,6 +226,16 @@ class Run(DoitCmdBase):
         """
         # configure PythonAction
         PythonAction.pm_pdb = pdb
+
+        # a preflight manifest changes how uptodate checks are evaluated
+        if preflight:
+            try:
+                manifest = python_preflight.load_manifest(preflight)
+            except (OSError, ValueError) as error:
+                raise InvalidCommand(
+                    "Invalid preflight manifest {!r}: {}".format(
+                        preflight, error))
+            self.dep_manager.start_night_run(manifest)
 
         # get tasks to be executed
         # self.control is saved on instance to be used by 'auto' command
@@ -261,7 +297,25 @@ class Run(DoitCmdBase):
                 run_args.append(num_process)
 
             runner = RunnerClass(*run_args)
-            return runner.run_all(self.control.task_dispatcher())
+            result = runner.run_all(self.control.task_dispatcher())
+            if preflight_stats:
+                self._write_preflight_stats()
+            return result
         finally:
             if isinstance(outfile, str):
                 outstream.close()
+
+    def _write_preflight_stats(self):
+        """write preflight reuse/recheck counters to the command output"""
+        stats = self.dep_manager.get_preflight_stats()
+        mode = self.dep_manager.preflight_mode
+        if mode == 'night':
+            self.outstream.write('\npreflight checks: {} reused, {} rechecked'
+                                 '\n'.format(len(stats['reused']),
+                                             len(stats['rechecked'])))
+            for kind in ('reused', 'rechecked'):
+                for item in stats[kind]:
+                    self.outstream.write('  {}: {} ({})\n'.format(
+                        kind, item['task'], item['check']))
+        else:
+            self.outstream.write('\nno preflight manifest used\n')

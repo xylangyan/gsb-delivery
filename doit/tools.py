@@ -9,9 +9,51 @@ import operator
 import subprocess
 
 from . import exceptions
+from . import preflight
 from .action import CmdAction, PythonAction
+from .dependency import UptodateCalculator
 from .task import result_dep  # imported for backward compatibility
 result_dep  # pyflakes
+
+
+def _declare_evidence(utd, values=None):
+    """return the evidence declared by an ``uptodate`` check, or None.
+
+    A check that returns ``None`` does not declare its evidence.  It can not
+    be evaluated during a preflight, where it is listed as pending instead.
+    """
+    evidence = getattr(utd, 'preflight_evidence', None)
+    if evidence is None:
+        return None
+    if callable(evidence):
+        try:
+            evidence = evidence(values)
+        except TypeError:
+            evidence = evidence()
+    if evidence is not None:
+        evidence = preflight.normalize_evidence(evidence)
+    return evidence
+
+
+def check_evidence(utd, values=None):
+    """public helper used by the dependency manager.
+
+    Only checks that explicitly declare their evidence can take part in a
+    preflight.  Return a normalized structure or None.
+    """
+    return _declare_evidence(utd, values)
+
+
+def restore_check(utd, evidence):
+    """re-apply side effects of a reused preflight check.
+
+    Reusing a check skips its evaluation, but the check might still need to
+    prepare data written when the task saves its values (e.g. the current
+    config digest).  Checks that need this define ``preflight_restore``.
+    """
+    restore = getattr(utd, 'preflight_restore', None)
+    if restore is not None:
+        restore(evidence)
 
 
 # action
@@ -38,10 +80,79 @@ def run_once(task, values):
     """execute task just once
     used when user manually manages a dependency
     """
-    def save_executed():
-        return {'run-once': True}
     task.value_savers.append(save_executed)
     return values.get('run-once', False)
+
+
+def save_executed():
+    return {'run-once': True}
+
+
+def _run_once_configure(task):
+    if save_executed not in task.value_savers:
+        task.value_savers.append(save_executed)
+
+
+def _run_once_evidence(values=None):
+    values = values or {}
+    return {'kind': 'saved', 'run-once': values.get('run-once', False)}
+
+
+def _run_once_restore(evidence):
+    """reused run_once result: nothing to restore"""
+    evidence  # pyflakes
+
+
+run_once.preflight_id = 'run_once'
+run_once.preflight_evidence = _run_once_evidence
+run_once.configure_task = _run_once_configure
+run_once.preflight_restore = _run_once_restore
+
+
+# uptodate
+class saved_value_unchanged(UptodateCalculator):
+    """check that all tasks in ``others`` saved the same value as this task.
+
+    The task saves its own value under ``own_key``; each name in ``others``
+    must have saved an equal value under ``key``.  Use it for values that must
+    agree between a task and the tasks that produced them, e.g. a policy
+    version.  ``default`` is used when a value was never saved.
+    """
+    def __init__(self, key, others, own_key=None, default=None):
+        super().__init__()
+        self.key = key
+        self.others = tuple(others)
+        self.own_key = own_key or key
+        self.default = default
+
+    def preflight_id(self):
+        return 'saved_value:%s/%s/%s' % (
+            ','.join(self.others), self.key, self.own_key)
+
+    def _own_value(self, values):
+        own = values.get(self.own_key, self.default)
+        return self.default if own is None else own
+
+    def _other_values(self):
+        result = {}
+        for name in self.others:
+            values = self.get_values(name)
+            value = values.get(self.key)
+            result[name] = self.default if value is None else value
+        return result
+
+    def preflight_evidence(self, values=None):
+        return {'kind': 'saved',
+                'own': self._own_value(values or {}),
+                'others': self._other_values()}
+
+    def __call__(self, task, values):
+        own = self._own_value(values)
+        return all(own == value
+                   for value in self._other_values().values())
+
+    def __repr__(self):
+        return 'saved_value_unchanged(%r, %r)' % (self.others, self.key)
 
 
 
@@ -71,8 +182,24 @@ class config_changed:
     def configure_task(self, task):
         task.value_savers.append(lambda: {'_config_changed': self.config_digest})
 
+    def preflight_id(self):
+        return 'config_changed:%s' % preflight.digest(self.config)
+
+    def preflight_evidence(self):
+        try:
+            config = self._calc_digest()
+        except TypeError as error:
+            error.add_note("config_changed could not serialize configuration")
+            raise
+        return {'kind': 'config', 'digest': config}
+
+    def preflight_restore(self, evidence):
+        """reused result: keep the digest needed by the value saver"""
+        self.config_digest = evidence['digest']
+
     def __call__(self, task, values):
         """return True if config values are UNCHANGED"""
+        # error message includes task name (kept from the previous API)
         try:
             self.config_digest = self._calc_digest()
         except TypeError as error:
@@ -118,6 +245,14 @@ class timeout:
             return False
         return (time_module.time() - last_success) < self.limit_sec
 
+    def preflight_id(self):
+        return 'timeout:%s' % self.limit_sec
+
+    def preflight_evidence(self, values=None):
+        return {'kind': 'saved',
+                'limit': self.limit_sec,
+                'success-time': (values or {}).get('success-time')}
+
 
 
 # uptodate
@@ -144,6 +279,12 @@ class check_timestamp_unchanged:
 
         @raises ValueError: if invalid C{time} value is passed
         """
+        self._set_time(time)
+        self._file_name = file_name
+        self._cmp_op = cmp_op
+        self._key = '.'.join([self._file_name, self._timeattr])
+
+    def _set_time(self, time):
         if time in ('atime', 'access'):
             self._timeattr = 'st_atime'
         elif time in ('ctime', 'status'):
@@ -153,12 +294,19 @@ class check_timestamp_unchanged:
         else:
             raise ValueError('time can be one of: atime, access, ctime, '
                              'status, mtime, modify (got: %r)' % time)
-        self._file_name = file_name
-        self._cmp_op = cmp_op
-        self._key = '.'.join([self._file_name, self._timeattr])
 
     def _get_time(self):
         return getattr(os.stat(self._file_name), self._timeattr)
+
+    def preflight_id(self):
+        return 'timestamp:%s:%s:%s' % (
+            self._file_name, self._timeattr,
+            preflight.digest(getattr(self._cmp_op, '__qualname__', repr(
+                self._cmp_op))))
+
+    def preflight_evidence(self):
+        return {'kind': 'file', 'path': self._file_name,
+                'time': self._timeattr, 'value': self._get_time()}
 
     def __call__(self, task, values):
         """register action that saves the timestamp and check current timestamp
@@ -175,6 +323,47 @@ class check_timestamp_unchanged:
             return False
         current_time = self._get_time()
         return self._cmp_op(prev_time, current_time)
+
+
+class file_md5_unchanged(check_timestamp_unchanged):
+    """check that a file content is unchanged since the last run.
+
+    This is a local check declared in terms of a file: its preflight evidence
+    is the content digest of the file.  ``alias`` lets the same file be
+    checked more than once in a task with independent saved values.
+    """
+    def __init__(self, file_name, alias=None, cmp_op=operator.eq):
+        self._file_name = file_name
+        self._cmp_op = cmp_op
+        self._alias = alias or file_name
+        self._timeattr = 'content'
+
+    def _get_time(self):
+        return preflight.file_evidence(self._file_name)
+
+    def _set_time(self, time):  # pragma: no cover - constructor differs
+        pass
+
+    @property
+    def _key(self):
+        return '.content'.join([self._alias, ''])
+
+    def preflight_id(self):
+        return 'file_md5:%s' % self._alias
+
+    def preflight_evidence(self):
+        return {'kind': 'file_md5', 'path': self._file_name,
+                'digest': self._get_time().get('md5')}
+
+    def __call__(self, task, values):
+        def save_now():
+            return {self._key: self._get_time()}
+        task.value_savers.append(save_now)
+        previous = values.get(self._key)
+        if previous is None:
+            return False
+        current = self._get_time()
+        return current.get('exists') and previous == current
 
 
 # action class

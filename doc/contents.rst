@@ -28,6 +28,7 @@ Reference
 - :doc:`task-args`
 - :doc:`globals`
 - :doc:`uptodate`
+- :doc:`preflight`
 - :doc:`tools`
 - :doc:`extending`
 
