@@ -6,7 +6,7 @@ mrcfile -- Main package
 -----------------------
 
 .. automodule:: mrcfile
-    :members: new, open, read, write, open_async, mmap, new_mmap, validate
+    :members: new, open, read, write, open_async, mmap, new_mmap, validate, reconstruct_real_volume, TargetGrid, SpectrumObservation, ReconstructionResult, Conflict
     :undoc-members:
     :show-inheritance:
 
@@ -120,6 +120,16 @@ mrcfile.mrcobject module
 ------------------------
 
 .. automodule:: mrcfile.mrcobject
+    :special-members: __init__
+    :members:
+    :undoc-members:
+    :private-members:
+    :show-inheritance:
+
+mrcfile.reconstruct module
+--------------------------
+
+.. automodule:: mrcfile.reconstruct
     :special-members: __init__
     :members:
     :undoc-members:

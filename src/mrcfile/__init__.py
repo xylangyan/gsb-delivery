@@ -68,17 +68,29 @@ from .load_functions import (
     read,
     write,
 )
+from .reconstruct import (
+    Conflict,
+    ReconstructionResult,
+    SpectrumObservation,
+    TargetGrid,
+    reconstruct_real_volume,
+)
 from .validator import validate
 from .version import __version__
 
 __all__ = [
     "__version__",
+    "Conflict",
+    "ReconstructionResult",
+    "SpectrumObservation",
+    "TargetGrid",
     "mmap",
     "new",
     "new_mmap",
     "open",
     "open_async",
     "read",
+    "reconstruct_real_volume",
     "validate",
     "write",
 ]
