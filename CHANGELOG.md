@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `Dry::Schema::ReceivingDesk` for receiving supplier packing lists with
+  per-supplier-group `Dry::Schema.Params` rule versions. It validates each
+  line, converts validated box codes, marks every line sharing a converted
+  code as duplicate and keeps invalid lines out of duplicate detection.
+  Corrections withdraw, change, add or move lines by entry number and can
+  switch a group's rule version; each effective correction publishes a new
+  immutable receipt while old receipts keep their line order, box codes,
+  errors and duplicate membership. Revisions use persistent order-statistics
+  treaps and a persistent HAMT, so publishing only revalidates and reindexes
+  the touched lines and paging only expands the requested rows. Workload is
+  auditable through `ReceivingDesk::Metrics`.
+
 ### Changed
 
 ### Deprecated

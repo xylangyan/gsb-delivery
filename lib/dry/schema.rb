@@ -24,7 +24,8 @@ module Dry
           "dsl" => "DSL",
           "yaml" => "YAML",
           "json" => "JSON",
-          "i18n" => "I18n"
+          "i18n" => "I18n",
+          "hamt" => "HAMT"
         )
         loader.push_dir(root)
         loader.ignore(
