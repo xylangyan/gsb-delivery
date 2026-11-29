@@ -241,6 +241,64 @@ are sorted. This recipe is for loaded books, not the string or item-object spine
 entries used when creating a book; it does not sort by filenames or NCX play order.
 
 
+Device-specific reading
+~~~~~~~~~~~~~~~~~~~~~~~
+
+A spine entry can name a manifest item that a particular device cannot render or play.
+The OPF ``fallback`` attribute names another manifest item to use instead; that item can
+declare its own fallback, and the first item in the chain the device can use is selected.
+``book.get_pages_for_device()`` returns one page per spine position and records both the
+original spine position and the manifest ID that was actually selected::
+
+    from ebooklib import epub
+
+    reader = epub.Device.from_media_types(["application/xhtml+xml", "image/svg+xml"])
+    for page in book.get_pages_for_device(reader):
+        print(page.spine_position, page.spine_id, page.id, page.error)
+
+An item whose file is missing from the package is still read: it remains in the
+manifest with ``item.missing == True``, so the fallback can be followed. A page that
+cannot be resolved keeps ``item`` unset and explains the reason in ``page.error``,
+including a fallback target that is not in the manifest or a chain that loops.
+
+For a read-along terminal, build the device with ``read_along=True`` and include the
+content and audio media types it supports. The selected item must then have a
+``media-overlay`` SMIL whose text anchors exist in the content document and whose audio
+files are in the package::
+
+    terminal = epub.Device.from_media_types(
+        ["application/xhtml+xml", "audio/mpeg"], read_along=True
+    )
+    page = book.get_page_for_device(2, terminal)
+    print(page.id, page.media_overlay.smil_id, page.media_overlay.audio)
+
+``page.narration`` exposes the parsed SMIL. Each narration keeps its body anchor, its
+audio clips and an offset range in the narrated text. Gaps between clips are not played
+and do not consume narrated-text offsets, so two editions that narrate the same prompt
+have the same text offsets even when their recordings differ.
+
+Reading positions are stored per spine position, so progress on one page does not change
+another. A terminal returns a :class:`ebooklib.epub.Position`; save it with
+``book.new_positions()`` and continue on another device with ``book.resolve_position()``::
+
+    positions = book.new_positions()
+    mp3_page = book.get_page_for_device(2, mp3_terminal)
+    positions.save(mp3_page.narration_position("warn", 1, 43.0))
+
+    ogg_terminal = epub.Device.from_media_types(
+        ["application/xhtml+xml", "audio/ogg"], read_along=True
+    )
+    page, resumed = book.resolve_position(ogg_terminal, positions.load(2))
+    print(page.id, resumed.fragment, resumed.occurrence, resumed.audio_time)
+
+The position carries the selected manifest ID, the body fragment and its occurrence,
+and the offset in the narrated text. ``resolve_position()`` re-selects the page from the
+spine for the new device, then translates the offset into that edition. A visual device
+that has no media overlay keeps the narrated-text offset unchanged, so a temporary
+detour to a viewer does not lose read-along progress. ``positions.to_dict()`` and
+``BookPositions.from_dict()`` serialise the positions for storage on another machine.
+
+
 Creating EPUB
 -------------
 

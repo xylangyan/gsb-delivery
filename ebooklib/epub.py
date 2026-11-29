@@ -48,6 +48,23 @@ from ebooklib.items import (
     EpubNcx,
     EpubSMIL,
 )
+from ebooklib.positions import (
+    BookPositions,
+    Device,
+    MediaOverlay,
+    Narration,
+    NarrationTrack,
+    Position,
+    ResolvedPage,
+    describe_page,
+    fallback_chain,
+    format_clock,
+    parse_clock,
+    resolve_page,
+    resolve_pages,
+    resolve_position,
+    save_position,
+)
 from ebooklib.reader import EpubReader, read_epub
 from ebooklib.toc import Link, Section
 from ebooklib.writer import EpubWriter, write_epub
@@ -79,6 +96,22 @@ __all__ = [
     "EpubSMIL",
     # book
     "EpubBook",
+    # positions
+    "Device",
+    "Position",
+    "BookPositions",
+    "Narration",
+    "NarrationTrack",
+    "MediaOverlay",
+    "ResolvedPage",
+    "parse_clock",
+    "format_clock",
+    "fallback_chain",
+    "describe_page",
+    "resolve_page",
+    "resolve_pages",
+    "resolve_position",
+    "save_position",
     # writer / reader
     "EpubWriter",
     "write_epub",

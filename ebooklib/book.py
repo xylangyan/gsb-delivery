@@ -16,14 +16,19 @@
 
 """EpubBook - in-memory representation of an EPUB book."""
 
+from __future__ import annotations
+
 import uuid
 from collections import OrderedDict
-from collections.abc import Iterator
-from typing import Any
+from collections.abc import Iterable, Iterator
+from typing import TYPE_CHECKING, Any
 
 from ebooklib.consts import CHAPTER_XML, COVER_XML, NAMESPACES, NAV_XML, NCX_XML, VERSION
 from ebooklib.items import EpubCover, EpubCoverHtml, EpubHtml, EpubImage, EpubItem
 from ebooklib.utils import guess_type
+
+if TYPE_CHECKING:
+    from ebooklib.positions import BookPositions, Device, Position, ResolvedPage
 
 
 class EpubBook:
@@ -60,6 +65,9 @@ class EpubBook:
         self.title = ""
         self.language = "en"
         self.direction: str | None = None
+
+        # Reading positions restored by a terminal live on the book, keyed by spine position.
+        self.positions: Any = None
 
         self.templates: dict[str, bytes] = {
             "ncx": NCX_XML,
@@ -361,3 +369,75 @@ class EpubBook:
         """
 
         self.prefixes.append(f"{name}: {uri}")
+
+    def get_pages_for_device(self, device: Device | Iterable[str] | dict[str, Any] | str) -> list[ResolvedPage]:
+        """Resolve every spine position for a device, returning one page per position.
+
+        Each page keeps its original spine position and the manifest ID that was actually
+        selected after following the OPF ``fallback`` chain. Pages the device cannot use
+        are returned too, with ``item`` unset and ``error`` describing why, so page
+        numbers stay aligned with the spine.
+
+        >>> reader = Device.from_media_types(["application/xhtml+xml", "image/svg+xml"])
+        >>> for page in book.get_pages_for_device(reader):
+        ...     print(page.spine_position, page.id)
+
+        :Args:
+          - device: capabilities of the target device, or an iterable of media types.
+
+        :Returns:
+          A list of :class:`ebooklib.positions.ResolvedPage`, in spine order.
+        """
+        from ebooklib.positions import Device, resolve_pages
+
+        return resolve_pages(self, Device.coerce(device))
+
+    def get_page_for_device(
+        self, spine_position: int, device: Device | Iterable[str] | dict[str, Any] | str
+    ) -> ResolvedPage:
+        """Resolve one spine position for a device.
+
+        >>> page = book.get_page_for_device(0, ["image/svg+xml"])
+
+        :Args:
+          - spine_position: 0-based position in :attr:`spine`.
+          - device: capabilities of the target device, or an iterable of media types.
+
+        :Returns:
+          The :class:`ebooklib.positions.ResolvedPage` for that position.
+        """
+        from ebooklib.positions import Device, resolve_page
+
+        return resolve_page(self, spine_position, Device.coerce(device))
+
+    def resolve_position(
+        self,
+        device: Device | Iterable[str] | dict[str, Any] | str,
+        position: Position,
+        *,
+        spine_position: int | None = None,
+    ) -> tuple[ResolvedPage, Position]:
+        """Move a saved reading position to another device.
+
+        The page is re-selected from the spine for ``device``. Read-along devices get the
+        position translated into their own media overlay; other devices keep the narrated
+        text offset.
+
+        :Args:
+          - device: capabilities of the target device, or an iterable of media types.
+          - position: position returned by a terminal.
+          - spine_position: optional explicit page, overriding ``position.spine_position``.
+
+        :Returns:
+          The resolved page and the position translated for it.
+        """
+        from ebooklib.positions import Device, resolve_position
+
+        return resolve_position(self, Device.coerce(device), position, spine_position=spine_position)
+
+    def new_positions(self) -> BookPositions:
+        """Create an empty :class:`ebooklib.positions.BookPositions` for this book."""
+        from ebooklib.positions import BookPositions
+
+        self.positions = BookPositions(book=self)
+        return self.positions

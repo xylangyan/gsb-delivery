@@ -209,6 +209,10 @@ class EpubWriter:
                 if media_duration is not None:
                     opts["duration"] = media_duration
 
+                fallback = getattr(item, "fallback", None)
+                if fallback is not None:
+                    opts["fallback"] = fallback
+
                 etree.SubElement(manifest, "item", opts)
 
         return _ncx_id
@@ -562,13 +566,25 @@ class EpubWriter:
         return tree_str
 
     def _write_items(self) -> None:
+        written: set[str] = set()
         for item in self.book.get_items():
+            # Fallback editions can share one content document (for example H and T both
+            # render lesson.xhtml). Write each archive member once.
+            name = f"{self.book.FOLDER_NAME}/{item.file_name}"
+            if name in written:
+                continue
+            written.add(name)
+
+            if getattr(item, "missing", False):
+                # The manifest keeps the entry and its fallback, but there is no content
+                # to write: the file is already absent from the package.
+                continue
             if isinstance(item, EpubNcx):
-                self.out.writestr(self.zipinfo(f"{self.book.FOLDER_NAME}/{item.file_name}"), self._get_ncx())
+                self.out.writestr(self.zipinfo(name), self._get_ncx())
             elif isinstance(item, EpubNav):
-                self.out.writestr(self.zipinfo(f"{self.book.FOLDER_NAME}/{item.file_name}"), self._get_nav(item))
+                self.out.writestr(self.zipinfo(name), self._get_nav(item))
             elif item.manifest:
-                self.out.writestr(self.zipinfo(f"{self.book.FOLDER_NAME}/{item.file_name}"), item.get_content())
+                self.out.writestr(self.zipinfo(name), item.get_content())
             else:
                 self.out.writestr(self.zipinfo(item.file_name), item.get_content())
 

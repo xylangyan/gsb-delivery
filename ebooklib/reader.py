@@ -176,6 +176,7 @@ class EpubReader:
             href = unquote(r.get("href") or "")
             media_type = r.get("media-type") or ""
             _properties = r.get("properties", "")
+            fallback = r.get("fallback") or None
 
             if _properties:
                 properties = _properties.split(" ")
@@ -188,24 +189,23 @@ class EpubReader:
 
             ei: EpubItem
 
+            def _read(name: str) -> bytes | None:
+                try:
+                    return self.read_file(zip_path.join(self.opf_dir, name))
+                except (KeyError, FileNotFoundError, IsADirectoryError):
+                    return None
+
             match media_type:
                 case "application/x-dtbncx+xml":
                     ei = EpubNcx(uid=uid, file_name=href)
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
                 case "application/smil+xml":
                     ei = EpubSMIL(uid=uid, file_name=href)
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
                 case "application/xhtml+xml" if "nav" in properties:
                     ei = EpubNav(uid=uid, file_name=href)
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
                 case "application/xhtml+xml" if "cover" in properties:
                     ei = EpubCoverHtml(uid=uid or "cover", file_name=href)
 
                     ei.media_type = media_type
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, href))
                 case "application/xhtml+xml":
                     ei = EpubHtml()
 
@@ -214,20 +214,17 @@ class EpubReader:
                     ei.media_type = media_type
                     ei.media_overlay = r.get("media-overlay", None)
                     ei.media_duration = r.get("duration", None)
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
                     ei.properties = properties
                 case _ if media_type in IMAGE_MEDIA_TYPES and "cover-image" in properties:
                     ei = EpubCover(uid=uid, file_name=href)
 
                     ei.media_type = media_type
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
                 case _ if media_type in IMAGE_MEDIA_TYPES:
                     ei = EpubImage()
 
                     ei.id = uid
                     ei.file_name = href
                     ei.media_type = media_type
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
                 case _:
                     # different types
                     ei = EpubItem()
@@ -236,7 +233,16 @@ class EpubReader:
                     ei.file_name = href
                     ei.media_type = media_type
 
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
+            # Read the file once. A manifest entry can name a file the package does not
+            # contain: keep the item (so its ID and fallback remain visible) and mark it
+            # as unavailable instead of failing the whole book.
+            content = _read(ei.get_name())
+            if content is None:
+                ei.missing = True
+            else:
+                ei.content = content
+
+            ei.fallback = fallback
 
             self.book.add_item(ei)
 

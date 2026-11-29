@@ -3,6 +3,29 @@ EbookLib Changelog
 All notable changes to this project will be documented in this file.
 
 
+Unreleased
+----------
+
+Added
+~~~~~
+* Device-aware spine resolution with ``EpubBook.get_pages_for_device()``: follows the
+  OPF ``fallback`` chain until it finds a manifest item the device supports. Each result
+  keeps its original spine position and reports the manifest ID that was selected.
+  Unresolvable pages are returned with ``item`` unset and an ``error`` explaining a
+  missing manifest ID, a missing file, or a loop in the chain
+* Read-along support: a device built with ``read_along=True`` only selects items whose
+  media-overlay SMIL exists, whose text anchors are in the content document, and whose
+  audio files are in the package and playable by the device
+* ``ebooklib.positions`` (re-exported from ``ebooklib.epub``) with ``Device``,
+  ``ResolvedPage``, ``Narration``/``NarrationTrack``, ``MediaOverlay``, ``Position`` and
+  ``BookPositions``. Reading positions are stored per spine position and translated
+  between editions using narrated-text offsets, so a reader switching between MP3 and
+  Ogg read-along editions continues at the same sentence. Gaps between SMIL clips are
+  not played and do not consume text offsets
+* ``EpubItem.fallback`` and ``EpubItem.missing``. A manifest item whose file is absent is
+  kept in the manifest (with ``missing == True``) instead of making ``read_epub()`` fail
+* The writer emits ``fallback`` and writes shared content files once
+
 Version 0.21 (2026-11-01)
 -------------------------
 

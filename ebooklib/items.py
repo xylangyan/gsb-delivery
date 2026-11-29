@@ -42,6 +42,7 @@ class EpubItem:
         media_type: str = "",
         content: str | bytes | None = None,
         manifest: bool = True,
+        fallback: str | None = None,
     ) -> None:
         """
         :Args:
@@ -50,6 +51,7 @@ class EpubItem:
           - media_type: Media type for this item (optional)
           - content: Content for this item (optional)
           - manifest: Manifest for this item (optional)
+          - fallback: Manifest ID of the fallback for this item (optional)
         """
         self.id = uid
         self.file_name = file_name
@@ -57,6 +59,13 @@ class EpubItem:
         self.content: str | bytes = content or b""
         self.is_linear = True
         self.manifest = manifest
+
+        # The OPF ``fallback`` attribute names another manifest item to use when this one
+        # cannot be rendered. ``missing`` is set by the reader for a manifest item whose
+        # file is not present in the package, so resolution can fall back instead of
+        # treating the item as available.
+        self.fallback: str | None = fallback
+        self.missing = False
 
         self.book: EpubBook | None = None
 
