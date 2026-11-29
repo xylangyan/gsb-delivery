@@ -1,6 +1,8 @@
+import random
 import sqlite3
 import unittest
 from contextlib import closing
+from itertools import groupby
 
 from sqlglot import ErrorLevel, ParseError, UnsupportedError, exp, parse_one
 from sqlglot.generator import logger as generator_logger
@@ -1562,6 +1564,195 @@ class TestSQLite(Validator):
                 "sqlite": "SELECT FIRST_VALUE(Name) OVER (PARTITION BY AlbumId ORDER BY Bytes DESC) AS LargestTrack FROM tracks"
             },
         )
+
+    @unittest.skipIf(
+        sqlite3.sqlite_version_info < (3, 30),
+        "Requires SQLite window GROUPS frames, EXCLUDE and aggregate FILTER",
+    )
+    def test_postgres_loading_report_migration(self):
+        # Regression test for the PostgreSQL loading-shift daily report handed
+        # to the offline reconciliation tool as SQLite: adjacent-period totals
+        # per site come from a named window inherited by a GROUPS frame with
+        # EXCLUDE TIES, and DISTINCT ON picks one summary load per site only
+        # after the windows are computed over the full site records.
+        source = """
+            SELECT DISTINCT ON (site)
+              site,
+              load_id,
+              SUM(qty) FILTER (WHERE posted = 1) OVER w2 AS posted_qty,
+              COUNT(*) OVER w2 AS frame_rows
+            FROM loads
+            WINDOW
+              w AS (PARTITION BY site ORDER BY period),
+              w2 AS (w GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES)
+            ORDER BY site, period DESC, load_id DESC
+        """
+        # Same report with PostgreSQL's default NULL orderings spelled out
+        explicit_nulls = """
+            SELECT DISTINCT ON (site)
+              site,
+              load_id,
+              SUM(qty) FILTER (WHERE posted = 1) OVER w2 AS posted_qty,
+              COUNT(*) OVER w2 AS frame_rows
+            FROM loads
+            WINDOW
+              w AS (PARTITION BY site ORDER BY period NULLS LAST),
+              w2 AS (w GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES)
+            ORDER BY site, period DESC NULLS FIRST, load_id DESC NULLS FIRST
+        """
+        # Same report with the window specs inlined instead of named
+        inline_windows = """
+            SELECT DISTINCT ON (site)
+              site,
+              load_id,
+              SUM(qty) FILTER (WHERE posted = 1) OVER (
+                PARTITION BY site ORDER BY period
+                GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES
+              ) AS posted_qty,
+              COUNT(*) OVER (
+                PARTITION BY site ORDER BY period
+                GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES
+              ) AS frame_rows
+            FROM loads
+            ORDER BY site, period DESC, load_id DESC
+        """
+
+        def reference_summary(loads):
+            # Independent reimplementation of the PostgreSQL semantics: window
+            # rows ordered by period ASC NULLS LAST, the EXCLUDE TIES frame
+            # holding the whole previous peer group plus the current row, and
+            # the summary picked by period DESC NULLS FIRST, load_id DESC.
+            by_site = {}
+            for site, load_id, period, qty, posted in loads:
+                by_site.setdefault(site, []).append((load_id, period, qty, posted))
+            summary = {}
+            features = set()
+            for site, rows in by_site.items():
+                ordered = sorted(rows, key=lambda row: (row[1] is None, row[1]))
+                groups = [list(members) for _, members in groupby(ordered, key=lambda r: r[1])]
+                stats = {}
+                for index, group in enumerate(groups):
+                    previous = groups[index - 1] if index else []
+                    for row in group:
+                        frame = previous + [row]
+                        posted_qtys = [r[2] for r in frame if r[3] == 1 and r[2] is not None]
+                        stats[row[0]] = (
+                            sum(posted_qtys) if posted_qtys else None,
+                            len(frame),
+                            frame,
+                            group,
+                            previous,
+                        )
+                pick = min(
+                    rows,
+                    key=lambda row: (
+                        row[1] is not None,
+                        -row[1] if row[1] is not None else 0,
+                        -row[0],
+                    ),
+                )
+                posted_qty, frame_rows, frame, group, previous = stats[pick[0]]
+                summary[site] = (pick[0], posted_qty, frame_rows)
+                features.add(
+                    "candidate_period_null" if pick[1] is None else "candidate_period_valued"
+                )
+                if len(group) > 1:
+                    features.add("current_group_ties")
+                if len(previous) > 1:
+                    features.add("previous_group_multi")
+                if any(r[3] == 0 for r in frame):
+                    features.add("frame_has_unposted")
+                if any(r[3] == 1 and r[2] is None for r in frame):
+                    features.add("frame_has_posted_null_qty")
+            return summary, features
+
+        datasets = {
+            "shift_example": [
+                ("N", 1, 10, 3, 1),
+                ("N", 2, 20, 5, 1),
+                ("N", 3, None, 7, 1),
+                ("N", 4, None, 11, 0),
+                ("S", 5, 10, None, 1),
+            ],
+        }
+        self.assertEqual(
+            reference_summary(datasets["shift_example"])[0],
+            {"N": (4, 5, 2), "S": (5, None, 1)},
+        )
+        for seed in range(8):
+            rng = random.Random(20261130 + seed)
+            loads = []
+            load_id = 1
+            for site in ["N", "S", "E", "W"][: rng.randint(2, 4)]:
+                periods = sorted(rng.sample([10, 20, 30, 40], k=rng.randint(1, 3)))
+                if rng.random() < 0.7:
+                    periods.append(None)
+                for period in periods:
+                    for _ in range(rng.randint(1, 3)):
+                        qty = None if rng.random() < 0.25 else rng.randint(1, 12)
+                        posted = 0 if rng.random() < 0.3 else 1
+                        loads.append((site, load_id, period, qty, posted))
+                        load_id += 1
+            datasets[f"generated_{seed}"] = loads
+
+        variants = {
+            "named_window": parse_one(source, read="postgres").sql("sqlite"),
+            "explicit_nulls": parse_one(explicit_nulls, read="postgres").sql("sqlite"),
+            "inline_windows": parse_one(inline_windows, read="postgres").sql("sqlite"),
+        }
+
+        generated = variants["named_window"]
+        # The DISTINCT ON rewrite must keep the source dialect's default NULL
+        # orderings explicit, since SQLite sorts NULLs the opposite way
+        self.assertIn("ROW_NUMBER() OVER", generated)
+        self.assertIn("ORDER BY period NULLS LAST", generated)
+        self.assertIn("period DESC NULLS FIRST", generated)
+        # The frame, the exclusion and the aggregate filter must survive
+        self.assertIn("GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW EXCLUDE TIES", generated)
+        self.assertIn("FILTER(WHERE posted = 1)", generated)
+        # Windows are evaluated inside the subquery, before the summary filter
+        self.assertLess(generated.index("OVER w2"), generated.index(") AS _t"))
+        self.assertLess(generated.index("ROW_NUMBER() OVER"), generated.index(") AS _t"))
+        # Spelling out PostgreSQL's defaults must not change the generated SQL
+        self.assertEqual(generated, variants["explicit_nulls"])
+
+        with closing(sqlite3.connect(":memory:")) as connection:
+            connection.execute(
+                "CREATE TABLE loads (site TEXT, load_id INTEGER, period INTEGER, qty INTEGER, posted INTEGER)"
+            )
+            coverage = set()
+            for dataset_index, (dataset_name, loads) in enumerate(datasets.items()):
+                expected, features = reference_summary(loads)
+                coverage |= features
+                shuffled = loads[:]
+                random.Random(9000 + dataset_index).shuffle(shuffled)
+                for order_name, ordered in (("insert", loads), ("shuffled", shuffled)):
+                    with self.subTest(dataset=dataset_name, order=order_name):
+                        connection.execute("DELETE FROM loads")
+                        connection.executemany("INSERT INTO loads VALUES (?, ?, ?, ?, ?)", ordered)
+                        for stage, sql in variants.items():
+                            with self.subTest(stage=stage):
+                                cursor = connection.execute(sql)
+                                self.assertEqual(
+                                    [column[0] for column in cursor.description],
+                                    ["site", "load_id", "posted_qty", "frame_rows"],
+                                )
+                                actual = {site: tuple(rest) for site, *rest in cursor.fetchall()}
+                                self.assertEqual(set(actual), set(expected))
+                                for site, summary in expected.items():
+                                    with self.subTest(site=site):
+                                        self.assertEqual(actual[site], summary)
+            self.assertEqual(
+                coverage,
+                {
+                    "candidate_period_null",
+                    "candidate_period_valued",
+                    "current_group_ties",
+                    "previous_group_multi",
+                    "frame_has_unposted",
+                    "frame_has_posted_null_qty",
+                },
+            )
 
     def test_floating_point_types(self):
         # REAL, FLOAT and DOUBLE are all 8-byte floats in SQLite, so they transpile to
