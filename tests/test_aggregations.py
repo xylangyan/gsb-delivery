@@ -8,6 +8,7 @@ from agate import Table
 from agate.aggregations import (IQR, MAD, All, Any, Count, Deciles, First, HasNulls, Max, MaxLength, MaxPrecision,
                                 Mean, Median, Min, Mode, Percentiles, PopulationStDev, PopulationVariance, Quartiles,
                                 Quintiles, StDev, Sum, Summary, Variance)
+from agate.aggregations.percentiles import CDF_RULE, LEGACY_CDF_RULE, LegacyPercentiles, percentile_ranks
 from agate.data_types import Boolean, DateTime, Number, Text, TimeDelta
 from agate.exceptions import DataTypeError
 from agate.utils import Quantiles
@@ -597,6 +598,121 @@ class TestNumberAggregation(unittest.TestCase):
 
     def test_percentiles_all_nulls(self):
         self.assertEqual(Percentiles('four').run(self.table), Quantiles([None] * 101))
+
+    def test_percentiles_exact_midpoint_rank(self):
+        # 100 valid readings: 28 zeros, one 10 at rank 29, then twenties.
+        rows = [(Decimal('0'),)] * 28 + [(Decimal('10'),)] + [(Decimal('20'),)] * 71
+
+        table = Table(rows, ['ints'], [self.number_type])
+
+        percentiles, rank_pairs = Percentiles('ints').run_with_rule(table)
+
+        self.assertEqual(rank_pairs[29], (29, 30))
+        self.assertEqual(percentiles[29], Decimal('15'))
+        self.assertEqual(Percentiles('ints').run(table)[29], Decimal('15'))
+
+    def test_percentiles_exact_midpoint_rank_all_multiples(self):
+        rows = [(Decimal(n),) for n in range(1, 101)]
+
+        table = Table(rows, ['ints'], [self.number_type])
+
+        percentiles, rank_pairs = Percentiles('ints').run_with_rule(table)
+
+        for percentile in range(1, 100):
+            low, high = percentile_ranks(100, percentile)
+            self.assertEqual(rank_pairs[percentile], (low, high))
+
+        self.assertEqual(percentiles[1], Decimal('1.5'))
+        self.assertEqual(percentiles[50], Decimal('50.5'))
+        self.assertEqual(percentiles[99], Decimal('99.5'))
+
+    def test_percentiles_non_integer_rank_is_single_record(self):
+        # 99 readings: no percentile position lands on an integer.
+        rows = [(Decimal(n),) for n in range(1, 100)]
+
+        table = Table(rows, ['ints'], [self.number_type])
+
+        percentiles, rank_pairs = Percentiles('ints').run_with_rule(table)
+
+        self.assertEqual(percentile_ranks(99, 29), (29, 29))
+        self.assertEqual(rank_pairs[29], (29, 29))
+        self.assertEqual(percentiles[29], Decimal('29'))
+
+    def test_percentiles_nulls_keep_slot_but_are_excluded(self):
+        rows = (
+            [(Decimal('0'),)] * 26
+            + [(None,)]
+            + [(Decimal('10'),)]
+            + [(Decimal('20'),)] * 72
+        )
+
+        table = Table(rows, ['ints'], [self.number_type])
+
+        percentiles, rank_pairs = Percentiles('ints').run_with_rule(table)
+
+        # 100 rows but only 99 valid readings: the null keeps its original
+        # slot yet is excluded, so rank 29 is the single value 20.
+        self.assertEqual(percentiles[0], Decimal('0'))
+        self.assertEqual(rank_pairs[29], (29, 29))
+        self.assertEqual(percentiles[29], Decimal('20'))
+
+    def test_percentiles_timedelta_midpoint(self):
+        rows = [
+            (datetime.timedelta(seconds=10),),
+            (datetime.timedelta(seconds=20),),
+        ]
+
+        table = Table(rows, ['d'], [TimeDelta()])
+
+        percentiles, rank_pairs = Percentiles('d').run_with_rule(table)
+
+        self.assertEqual(rank_pairs[50], (1, 2))
+        self.assertEqual(percentiles[50], datetime.timedelta(seconds=15))
+        self.assertIsInstance(percentiles[50], datetime.timedelta)
+
+    def test_percentile_ranks_helpers(self):
+        self.assertEqual(percentile_ranks(100, 29), (29, 30))
+        self.assertEqual(percentile_ranks(1000, 25), (250, 251))
+        self.assertEqual(percentile_ranks(99, 29), (29, 29))
+        self.assertEqual(percentile_ranks(3, 50), (2, 2))
+        self.assertEqual(percentile_ranks(4, 25), (1, 2))
+
+        with self.assertRaises(ValueError):
+            percentile_ranks(0, 29)
+
+    def test_legacy_percentiles_keep_old_float_rule(self):
+        rows = [(Decimal('0'),)] * 28 + [(Decimal('10'),)] + [(Decimal('20'),)] * 71
+
+        table = Table(rows, ['ints'], [self.number_type])
+
+        fixed, _ = Percentiles('ints').run_with_rule(table, CDF_RULE)
+        legacy, legacy_pairs = Percentiles('ints').run_with_rule(table, LEGACY_CDF_RULE)
+
+        self.assertEqual(fixed[29], Decimal('15'))
+        self.assertEqual(legacy_pairs[29], (29, 29))
+        self.assertEqual(legacy[29], Decimal('10'))
+        self.assertEqual(LegacyPercentiles('ints').run(table)[29], Decimal('10'))
+
+        # The reference 1..1000 case was already midpoint-based under both rules.
+        reference = Table([(Decimal(n),) for n in range(1, 1001)], ['ints'], [self.number_type])
+
+        for rule in (CDF_RULE, LEGACY_CDF_RULE):
+            values, _ = Percentiles('ints').run_with_rule(reference, rule)
+            self.assertEqual(values[50], Decimal('500.5'))
+
+    def test_percentiles_run_with_sources(self):
+        from agate.reporting.provenance import Origin
+
+        rows = [(Decimal('0'),)] * 28 + [(Decimal('10'),)] + [(Decimal('20'),)] * 71
+        table = Table(rows, ['ints'], [self.number_type])
+        sources = [Origin('A', index + 1, 'r0') for index in range(100)]
+
+        results = Percentiles('ints').run_with_sources(table, sources)
+
+        self.assertEqual(results[29].value, Decimal('15'))
+        self.assertEqual(results[29].mode, 'midpoint')
+        self.assertEqual(results[29].total_valid, 100)
+        self.assertEqual(results[29].origins, (Origin('A', 29, 'r0'), Origin('A', 30, 'r0')))
 
     def test_percentiles_locate(self):
         rows = [(n,) for n in range(1, 1001)]

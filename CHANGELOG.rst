@@ -2,6 +2,9 @@
 -------------------
 
 - feat: :class:`.Median`, :class:`.Percentiles`, :class:`.Quartiles`, :class:`.Quintiles`, :class:`.Deciles` and :class:`.IQR` can be applied to :class:`.TimeDelta` columns, like :class:`.Sum` and :class:`.Mean`.
+- fix: :class:`.Percentiles` decides whether the percentile position is an integer with exact arithmetic, instead of floating-point. For example, the 29th percentile of 100 readings is again the midpoint of the 29th and 30th readings, rather than the 29th reading alone.
+- feat: :class:`.Percentiles` can return the one-based ranks (``run_with_rule``) and the originating records (``run_with_sources``) behind every percentile, and :class:`.LegacyPercentiles` reproduces the pre-fix floating-point rule for re-opening old reports.
+- feat: the new :mod:`agate.reporting` subpackage stores two compressed, versioned archives and publishes traceable percentile daily reports, including mapping and correction orders, read-budget accounting and reports whose source can no longer be traced.
 - fix: :meth:`.Table.distinct` now deduplicates rows when ``key`` is a sequence of column names.
 - fix: :class:`.Rank` ranks null values last when ``reverse=True``.
 - fix: :meth:`.Table.from_fixed` reads the schema instead of the data file when ``schema_path`` is a file-like object.

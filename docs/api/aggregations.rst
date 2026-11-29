@@ -73,6 +73,7 @@ Detailed list
 .. autoclass:: agate.Median
 .. autoclass:: agate.Mode
 .. autoclass:: agate.Percentiles
+.. autoclass:: agate.LegacyPercentiles
 .. autoclass:: agate.PopulationStDev
 .. autoclass:: agate.PopulationVariance
 .. autoclass:: agate.Quartiles
