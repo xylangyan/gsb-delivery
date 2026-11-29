@@ -2,6 +2,7 @@ require 'thread'
 require 'concurrent/atomic/event'
 require 'concurrent/concern/logging'
 require 'concurrent/executor/ruby_executor_service'
+require 'concurrent/executor/task_receipt'
 require 'concurrent/utility/monotonic_time'
 require 'concurrent/collection/timeout_queue'
 
@@ -46,6 +47,75 @@ module Concurrent
     # @!macro thread_pool_executor_method_initialize
     def initialize(opts = {})
       super(opts)
+    end
+
+    # @!macro executor_service_method_post
+    #
+    # Tasks are routed through {#submit_with_receipt} so the waiting queue
+    # always holds receipts. The historical contract is preserved: `true`
+    # when the task is accepted or run inline, `false` when the `:discard`
+    # policy drops it, a raised {RejectedExecutionError} under `:abort`.
+    def post(*args, &task)
+      receipt = submit_with_receipt(*args, &task)
+      raise RejectedExecutionError if receipt.outcome == TaskReceipt::OUTCOME_REJECTED
+      receipt.admission != TaskReceipt::ADMISSION_DISCARDED
+    end
+
+    # Submit a task and receive a {TaskReceipt} describing what the pool did
+    # with it and where it eventually ends up.
+    #
+    # The returned receipt is always terminal once the submission is settled:
+    # a queued or worker-admitted task ends as `:completed`, `:failed`,
+    # `:interrupted` (killed after it started), `:not_run` (dismissed by
+    # `#kill` before it started) or `:replaced`; a fallback admission ends
+    # as `:discarded` or `:rejected`. A `:caller_runs` admission executes
+    # inline before this method returns and ends as `:completed` or
+    # `:failed`.
+    #
+    # @!macro executor_service_method_post
+    # @return [TaskReceipt] the receipt tracking the submission
+    def submit_with_receipt(*args, &task)
+      raise ArgumentError.new('no block given') unless block_given?
+      receipt = TaskReceipt.new.assign_task(task, args)
+      deferred_action = synchronize do
+        receipt.ns_owner!(self)
+        if ns_running?
+          ns_execute_with_receipt(receipt)
+        else
+          ns_fallback_with_receipt(receipt)
+        end
+      end
+      if deferred_action
+        deferred_action.call
+      else
+        receipt
+      end
+    end
+
+    # Replace a task which is still waiting in the queue.
+    #
+    # The new task takes over the exact queue position of the old one. On
+    # success the old receipt terminates with outcome `:replaced` and exposes
+    # the new receipt through {TaskReceipt#replacement}, while the returned
+    # new receipt is admitted as `:queued` and continues the normal
+    # lifecycle. An orderly `#shutdown` does not prevent an amendment as long
+    # as the task still occupies a queue position; a forced `#kill` does.
+    #
+    # @param [TaskReceipt] receipt the receipt returned when the current
+    #   version was submitted
+    # @yield the replacement task
+    # @return [TaskReceipt] the receipt tracking the replacement task
+    # @raise [TaskAmendmentError] when the amendment cannot be applied; the
+    #   error's `#status` is one of the {TaskReceipt::Amendment} constants
+    #   (`:stale`, `:taken`, `:shutdown` or `:unknown`) and `#receipt` is the
+    #   receipt which rejected the amendment
+    def amend_queued_task(receipt, *args, &task)
+      raise ArgumentError.new('no block given') unless block_given?
+      new_receipt = TaskReceipt.new.assign_task(task, args)
+      status, old_receipt, accepted_receipt = synchronize { ns_amend(receipt, new_receipt) }
+      return accepted_receipt if status == TaskReceipt::Amendment::SUCCESS
+
+      raise TaskAmendmentError.new(status, old_receipt)
     end
 
     # @!macro thread_pool_executor_attr_reader_largest_length
@@ -135,6 +205,14 @@ module Concurrent
       synchronize { @completed_task_count += 1 }
     end
 
+    # Called by a worker after the receipt's task has settled (completed,
+    # failed or the worker died while running it).
+    #
+    # @!visibility private
+    def worker_receipt_settled(receipt)
+      synchronize { @in_flight.delete(receipt) }
+    end
+
     # @!macro thread_pool_executor_method_prune_pool
     def prune_pool
       deprecated "#prune_pool has no effect and will be removed in next the release, see https://github.com/ruby-concurrency/concurrent-ruby/pull/1082."
@@ -160,8 +238,11 @@ module Concurrent
 
       @pool                 = [] # all workers
       @ready                = [] # used as a stash (most idle worker is at the start)
-      @queue                = [] # used as queue
+      @queue                = [] # used as queue, holds TaskReceipt instances
       # @ready or @queue is empty at all times
+      @receipts             = {} # receipts currently occupying a queue position
+      @in_flight            = {} # receipts handed to a worker but not settled
+      @forced_shutdown      = false
       @scheduled_task_count = 0
       @completed_task_count = 0
       @largest_length       = 0
@@ -174,16 +255,120 @@ module Concurrent
       @max_queue != 0
     end
 
+    # Admit a receipt-bearing submission while the pool lock is held.
+    #
+    # @return [nil, Proc] nil when the receipt was admitted to a worker or
+    #   the queue, otherwise a deferred action applying the fallback policy
+    #
     # @!visibility private
-    def ns_execute(*args, &task)
+    def ns_execute_with_receipt(receipt)
       ns_reset_if_forked
 
-      if ns_assign_worker(*args, &task) || ns_enqueue(*args, &task)
+      if ns_assign_receipt_to_worker(receipt)
         @scheduled_task_count += 1
+        receipt.ns_mark_admission!(TaskReceipt::ADMISSION_WORKER)
+        nil
+      elsif ns_enqueue_receipt(receipt)
+        @scheduled_task_count += 1
+        receipt.ns_mark_admission!(TaskReceipt::ADMISSION_QUEUED)
+        @receipts[receipt] = true
         nil
       else
-        fallback_action(*args, &task)
+        ns_fallback_with_receipt(receipt)
       end
+    end
+
+    # Build the deferred fallback action for a receipt which could not be
+    # admitted to a worker or the queue, or which was submitted while the
+    # pool was no longer running. Rejected and discarded receipts are settled
+    # immediately (the historical `#post` raise is re-raised by `#post`
+    # itself); a `:caller_runs` receipt always executes inline, including
+    # after an orderly shutdown has stopped new admissions.
+    #
+    # @return [nil, Proc] nil when no inline work is needed, otherwise the
+    #   deferred caller-runs action
+    #
+    # @!visibility private
+    def ns_fallback_with_receipt(receipt)
+      case fallback_policy
+      when :abort
+        receipt.ns_mark_admission!(TaskReceipt::ADMISSION_REJECTED)
+        receipt.ns_complete!(TaskReceipt::OUTCOME_REJECTED)
+        nil
+      when :discard
+        receipt.ns_mark_admission!(TaskReceipt::ADMISSION_DISCARDED)
+        receipt.ns_complete!(TaskReceipt::OUTCOME_DISCARDED)
+        nil
+      when :caller_runs
+        receipt.ns_mark_admission!(TaskReceipt::ADMISSION_CALLER_RUNS)
+        lambda { ns_run_receipt_on_caller(receipt) }
+      else
+        lambda { fail "Unknown fallback policy #{fallback_policy}" }
+      end
+    end
+
+    # Run a caller-runs receipt inline and settle it with its real outcome.
+    #
+    # @!visibility private
+    def ns_run_receipt_on_caller(receipt)
+      begin
+        receipt.ns_task.call(*receipt.ns_args)
+        receipt.complete(TaskReceipt::OUTCOME_COMPLETED)
+      rescue => ex
+        log DEBUG, ex
+        receipt.complete(TaskReceipt::OUTCOME_FAILED, ex)
+      end
+      receipt
+    end
+
+    # Apply an amendment while the pool lock is held.
+    #
+    # An orderly shutdown keeps the queued tasks alive, so amendments remain
+    # legal until the position is taken by a worker. A forced kill dismisses
+    # the queue immediately and amendments are refused.
+    #
+    # @return [Array(Symbol, TaskReceipt, TaskReceipt, nil)] the amendment
+    #   status, the old receipt and either the new receipt or `nil`
+    #
+    # @!visibility private
+    def ns_amend(old_receipt, new_receipt)
+      ns_reset_if_forked
+
+      if old_receipt.nil? || old_receipt.ns_owner != self
+        return [TaskReceipt::Amendment::UNKNOWN, old_receipt, nil]
+      end
+
+      if @forced_shutdown
+        return [TaskReceipt::Amendment::SHUTDOWN, old_receipt, nil]
+      end
+
+      unless @receipts.delete(old_receipt)
+        # The receipt once occupied a queue position but no longer does.
+        outcome = old_receipt.ns_outcome
+        status =
+          if outcome == TaskReceipt::OUTCOME_REPLACED
+            TaskReceipt::Amendment::STALE
+          elsif outcome == TaskReceipt::OUTCOME_NOT_RUN
+            TaskReceipt::Amendment::SHUTDOWN
+          else
+            TaskReceipt::Amendment::TAKEN
+          end
+        return [status, old_receipt, nil]
+      end
+
+      index = @queue.index(old_receipt)
+      unless index
+        # Defensive: a registered receipt must have a live queue position.
+        @receipts[old_receipt] = true
+        return [TaskReceipt::Amendment::UNKNOWN, old_receipt, nil]
+      end
+
+      new_receipt.ns_owner!(self)
+      @queue[index] = new_receipt
+      @receipts[new_receipt] = true
+      new_receipt.ns_mark_admission!(TaskReceipt::ADMISSION_QUEUED)
+      old_receipt.ns_complete!(TaskReceipt::OUTCOME_REPLACED, nil, new_receipt)
+      [TaskReceipt::Amendment::SUCCESS, old_receipt, new_receipt]
     end
 
     # @!visibility private
@@ -205,20 +390,32 @@ module Concurrent
     def ns_kill_execution
       # TODO log out unprocessed tasks in queue
       # TODO try to shutdown first?
+      @forced_shutdown = true
+      @queue.each do |receipt|
+        @receipts.delete(receipt)
+        receipt.ns_complete!(TaskReceipt::OUTCOME_NOT_RUN)
+      end
+      @queue.clear
+      @in_flight.each_key do |receipt|
+        receipt.complete(TaskReceipt::OUTCOME_INTERRUPTED)
+      end
+      @in_flight.clear
       @pool.each(&:kill)
       @pool.clear
       @ready.clear
     end
 
-    # tries to assign task to a worker, tries to get one from @ready or to create new one
-    # @return [true, false] if task is assigned to a worker
+    # tries to assign a receipt-bearing task to a worker, trying to get one
+    # from @ready or to create a new one
+    # @return [true, false] if the task is assigned to a worker
     #
     # @!visibility private
-    def ns_assign_worker(*args, &task)
+    def ns_assign_receipt_to_worker(receipt)
       # keep growing if the pool is not at the minimum yet
       worker, _ = (@ready.pop if @pool.size >= @min_length) || ns_add_busy_worker
       if worker
-        worker << [task, args]
+        worker << receipt
+        @in_flight[receipt] = true
         true
       else
         false
@@ -228,15 +425,15 @@ module Concurrent
       return false
     end
 
-    # tries to enqueue task
+    # tries to enqueue a receipt-bearing task
     # @return [true, false] if enqueued
     #
     # @!visibility private
-    def ns_enqueue(*args, &task)
+    def ns_enqueue_receipt(receipt)
       return false if @synchronous
 
       if !ns_limited_queue? || @queue.size < @max_queue
-        @queue << [task, args]
+        @queue << receipt
         true
       else
         false
@@ -267,9 +464,11 @@ module Concurrent
     #
     # @!visibility private
     def ns_ready_worker(worker, last_message, success = true)
-      task_and_args = @queue.shift
-      if task_and_args
-        worker << task_and_args
+      receipt = @queue.shift
+      if receipt
+        @receipts.delete(receipt)
+        @in_flight[receipt] = true
+        worker << receipt
       else
         # stop workers when !running?, do not return them to @ready
         if running?
@@ -314,6 +513,9 @@ module Concurrent
     def ns_reset_if_forked
       if $$ != @ruby_pid
         @queue.clear
+        @receipts.clear
+        @in_flight.clear
+        @forced_shutdown = false
         @ready.clear
         @pool.clear
         @scheduled_task_count = 0
@@ -368,8 +570,7 @@ module Concurrent
                 my_pool.remove_worker(self)
                 throw :stop
               else
-                task, args = message
-                run_task my_pool, task, args
+                run_receipt my_pool, message
                 my_pool.ready_worker(self, Concurrent.monotonic_time)
                 prunable = true
               end
@@ -378,16 +579,22 @@ module Concurrent
         end
       end
 
-      def run_task(pool, task, args)
-        task.call(*args)
+      def run_receipt(pool, receipt)
+        receipt.ns_task.call(*receipt.ns_args)
+        receipt.complete(TaskReceipt::OUTCOME_COMPLETED)
         pool.worker_task_completed
       rescue => ex
         # let it fail
         log DEBUG, ex
+        receipt.complete(TaskReceipt::OUTCOME_FAILED, ex)
+        pool.worker_task_completed
       rescue Exception => ex
         log ERROR, ex
+        receipt.complete(TaskReceipt::OUTCOME_FAILED, ex)
         pool.worker_died(self)
         throw :stop
+      ensure
+        pool.worker_receipt_settled(receipt)
       end
     end
 

@@ -1,5 +1,6 @@
 require 'concurrent/utility/engine'
 require 'concurrent/executor/ruby_thread_pool_executor'
+require 'concurrent/executor/task_receipt'
 
 module Concurrent
 
@@ -84,5 +85,50 @@ module Concurrent
 
     # @!method initialize(opts = {})
     #   @!macro thread_pool_executor_method_initialize
+
+    # Submit a task and receive a {TaskReceipt} that tracks how the
+    # submission was admitted and where it finally ends up.
+    #
+    # The receipt's `#admission` is one of the {TaskReceipt} `ADMISSION_*`
+    # constants: a task runs on a pool `:worker`, waits in the `:queued`
+    # queue, runs inline as `:caller_runs`, is `:discarded` or is
+    # `:rejected`. Its terminal `#outcome` distinguishes work that actually
+    # ran (`:completed`, `:failed`, `:interrupted`) from work that never
+    # started (`:not_run`, `:discarded`, `:rejected`) and from work that was
+    # `:replaced` by an amendment. A `:caller_runs` task executes on the
+    # calling thread before this method returns. Under `:abort` a refused
+    # task is returned as a `:rejected` receipt rather than raised; the
+    # legacy {#post} method still raises {RejectedExecutionError}.
+    #
+    # @param [Array] args zero or more arguments passed to the task
+    # @yield the asynchronous task to perform
+    # @return [TaskReceipt] the receipt tracking this submission
+    # @raise [ArgumentError] if no task is given
+    def submit_with_receipt(*args, &task)
+      super
+    end
+
+    # Amend a task which is still occupying a waiting queue position.
+    #
+    # The replacement task inherits the exact queue position. On success the
+    # old receipt finishes with outcome `:replaced` and its `#replacement`
+    # points at the returned new receipt, which is admitted as `:queued`. An
+    # orderly {#shutdown} still allows amendments of queued tasks; only a
+    # forced {#kill} stops them.
+    #
+    # The amendment fails, without changing the queue, when the receipt was
+    # already superseded (`:stale`), its task was taken by a worker
+    # (`:taken`), the pool was forcibly shut down (`:shutdown`) or the
+    # receipt is unknown (`:unknown`).
+    #
+    # @param [TaskReceipt] receipt the receipt returned for the current version
+    # @param [Array] args zero or more arguments passed to the replacement task
+    # @yield the replacement task
+    # @return [TaskReceipt] the receipt tracking the replacement task
+    # @raise [ArgumentError] if no task is given
+    # @raise [TaskAmendmentError] when the amendment cannot be applied
+    def amend_queued_task(receipt, *args, &task)
+      super
+    end
   end
 end
