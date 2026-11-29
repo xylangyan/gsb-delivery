@@ -19,6 +19,15 @@ class DecodeError(Error):
     pass
 
 
+class AuditError(Error):
+    """This exception is raised when a payload audit cannot be built or
+    queried, e.g. because a report references an unknown signal, a float
+    signal is constrained by an integer-only audit or a requested column
+    is too large to enumerate.
+
+    """
+
+
 class UnsupportedDatabaseFormatError(Error):
     """This exception is raised when
     :func:`~cantools.database.load_file()`,

@@ -90,6 +90,56 @@ The last part of the example receives and `decodes`_ a CAN message.
 
 See `examples`_ for additional examples.
 
+Payload audits
+--------------
+
+A :class:`~cantools.database.can.PayloadAudit` works out which complete
+raw payloads of a multiplexed message are still compatible with
+partially recovered data. It takes the message, payload bits the caller
+already knows, and numbered reports. A report either constrains one
+signal reading to a closed interval, or the magnitude of the
+difference between two readings. Readings can be mapped to different
+signals on different multiplexer paths, and a path is only eligible if
+every required signal is present.
+
+.. code-block:: python
+
+   >>> import cantools
+   >>> from cantools.database.can import (
+   ...     PayloadAudit, Report, SignalReading, DifferenceReading,
+   ... )
+   >>> dbc = '''
+   ... BO_ 100 Frame: 3 ECU
+   ...  SG_ Mode M : 0|1@1+ (1,0) [0|1] "" ECU
+   ...  SG_ Temp m1 : 8|8@1+ (0.25,0) [0|0] "" ECU
+   ...  SG_ Ref : 16|8@1+ (0.25,0) [0|0] "" ECU
+   ... '''
+   >>> message = cantools.database.load_string(
+   ...     dbc, database_format='dbc', strict=False
+   ... ).get_message_by_name('Frame')
+   >>> report_a = Report('A', SignalReading(
+   ...     None, 20.0, 22.5, signal_map={1: 'Temp'}))
+   >>> report_r = Report('R', DifferenceReading(
+   ...     None, 'Ref', 0.0, 1.0, first_map={1: 'Temp'}))
+   >>> audit = PayloadAudit(message, reports=[report_a, report_r])
+   >>> audit.feasible_selectors()
+   [(('Mode', 1),)]
+   >>> audit.column((('Mode', 1),), 'Temp')
+   (80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90)
+   >>> frame = audit.witness((('Mode', 1),))
+   >>> audit.verify(frame)
+   True
+
+Reports can be added with
+:meth:`~cantools.database.can.PayloadAudit.add_report` and withdrawn
+with :meth:`~cantools.database.can.PayloadAudit.remove_report`, each
+change re-evaluating every path. When the evidence rules out every
+payload, :meth:`~cantools.database.can.PayloadAudit.unsat_core`
+returns an inclusion-minimal set of report ids sufficient for that
+conclusion. Only integer signals are audited; selector signals are
+matched by their raw code and interval endpoints are compared as
+decimal values.
+
 Command line tool
 -----------------
 
