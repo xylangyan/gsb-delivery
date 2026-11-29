@@ -42,6 +42,7 @@ from typing import (
     List,
     Optional,
     Set,
+    Tuple,
     Type,
     Union,
 )
@@ -78,6 +79,10 @@ from ..compile.naming import (
 from .typing_compiler import (
     DirectImportTypingCompiler,
     TypingCompiler,
+)
+from .split import (
+    SplitOwnership,
+    alias_for as split_alias,
 )
 
 
@@ -271,6 +276,31 @@ class OutputTemplate:
     pydantic_dataclasses: bool = False
     output: bool = True
     typing_compiler: TypingCompiler = field(default_factory=DirectImportTypingCompiler)
+    python_module_name: str = ""
+    split_ownership: Optional["SplitOwnership"] = None
+    split_imports: Dict[str, Tuple[str, str]] = field(default_factory=dict)
+
+    @property
+    def is_split(self) -> bool:
+        return bool(self.python_module_name)
+
+    @property
+    def split_deferred_names(self) -> Set[str]:
+        """Public names that must be resolved lazily because they use a
+        companion module type."""
+        deferred: Set[str] = set()
+        aliases = set(self.split_imports)
+        if not aliases:
+            return deferred
+        for message in self.messages:
+            if _annotations_use_any(message, aliases):
+                deferred.add(message.py_name)
+        for message in self.messages:
+            if message.py_name in deferred:
+                continue
+            if _local_dependencies(message) & deferred:
+                deferred.add(message.py_name)
+        return deferred
 
     @property
     def package(self) -> str:
@@ -315,6 +345,39 @@ class OutputTemplate:
         if self.builtins_import:
             imports.add("builtins")
         return imports
+
+    def split_owner_for(self, proto_type: str) -> Optional[str]:
+        """Return the split module that owns ``proto_type``, if any."""
+        if self.split_ownership is None:
+            return None
+        return self.split_ownership.module_for_type(proto_type)
+
+    def split_reference(
+        self,
+        proto_type: str,
+        py_type: str,
+    ) -> Optional[str]:
+        """Return a module local reference for a split type.
+
+        Returns ``None`` when the type is not part of the split map, which
+        tells callers to fall back to the legacy import logic.
+        """
+        if not self.is_split:
+            return None
+
+        owner = self.split_owner_for(proto_type)
+        if owner is None:
+            return None
+
+        if owner == self.python_module_name:
+            # Split modules use ``from __future__ import annotations``, so the
+            # bare name is already a forward reference and must not be quoted
+            # again (that would become a string literal annotation).
+            return py_type
+
+        alias = split_alias(owner, py_type)
+        self.split_imports[alias] = (owner, py_type)
+        return alias
 
 
 @dataclass
@@ -373,6 +436,31 @@ class MessageCompiler(ProtoContentBase):
                 if isinstance(field.proto_obj, FieldDescriptorProto)
             )
         )
+
+
+def _annotations_use_any(message: "MessageCompiler", aliases: Set[str]) -> bool:
+    """True when any field annotation mentions one of the given aliases."""
+    for field in message.fields:
+        if not isinstance(field, FieldCompiler):
+            continue
+        annotation = field.annotation
+        for alias in aliases:
+            if re.search(rf"\b{re.escape(alias)}\b", annotation):
+                return True
+    return False
+
+
+def _local_dependencies(message: "MessageCompiler") -> Set[str]:
+    """Names of sibling classes used in ``message``'s field annotations."""
+    dependencies: Set[str] = set()
+    for field in message.fields:
+        if not isinstance(field, FieldCompiler):
+            continue
+        annotation = field.annotation.strip('"')
+        for token in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", annotation):
+            if token != message.py_name:
+                dependencies.add(token)
+    return dependencies
 
 
 def is_map(
@@ -539,6 +627,14 @@ class FieldCompiler(MessageCompiler):
             return "bytes"
         elif self.proto_obj.type in PROTO_MESSAGE_TYPES:
             # Type referencing another defined Message or a named enum
+            split_reference = self.output_file.split_reference(
+                self.proto_obj.type_name,
+                pythonize_class_name(
+                    parse_source_type_name(self.proto_obj.type_name)[1]
+                ),
+            )
+            if split_reference is not None:
+                return split_reference
             return get_type_reference(
                 package=self.output_file.package,
                 imports=self.output_file.imports_end,
@@ -724,9 +820,15 @@ class ServiceMethodCompiler(ProtoContentBase):
 
     @property
     def route(self) -> str:
-        package_part = (
-            f"{self.output_file.package}." if self.output_file.package else ""
+        # Use the service's own source package rather than the output package:
+        # split builds can place services and messages from different proto
+        # packages into one module.
+        package = (
+            self.source_file.package
+            if self.output_file.is_split
+            else self.output_file.package
         )
+        package_part = f"{package}." if package else ""
         return f"/{package_part}{self.parent.proto_name}/{self.proto_name}"
 
     @property
@@ -739,6 +841,12 @@ class ServiceMethodCompiler(ProtoContentBase):
         str
             String representation of the Python type corresponding to the input message.
         """
+        split_reference = self.output_file.split_reference(
+            self.proto_obj.input_type,
+            pythonize_class_name(parse_source_type_name(self.proto_obj.input_type)[1]),
+        )
+        if split_reference is not None:
+            return split_reference.strip('"')
         return get_type_reference(
             package=self.output_file.package,
             imports=self.output_file.imports_end,
@@ -769,6 +877,12 @@ class ServiceMethodCompiler(ProtoContentBase):
         str
             String representation of the Python type corresponding to the output message.
         """
+        split_reference = self.output_file.split_reference(
+            self.proto_obj.output_type,
+            pythonize_class_name(parse_source_type_name(self.proto_obj.output_type)[1]),
+        )
+        if split_reference is not None:
+            return split_reference.strip('"')
         return get_type_reference(
             package=self.output_file.package,
             imports=self.output_file.imports_end,

@@ -395,6 +395,38 @@ swap the dataclass implementation from the builtin python dataclass to the
 pydantic dataclass. You must have pydantic as a dependency in your project for
 this to work.
 
+## Splitting one proto package across wheels
+
+Sometimes a single proto package has to be published as more than one
+distribution. For example, a device tool and a central intake service may share
+the same `station.proto`, but each distribution should only ship the generated
+classes it owns, and neither build should need the other distribution installed
+at generation time.
+
+The split options let every build compile the *same* schema with the *same*
+complete ownership map, while emitting only the module that build owns:
+
+```
+protoc -I . \
+    --python_betterproto_opt=pydantic_dataclasses,split=station_wire.acq.edge,owner=acq.edge.Reading=station_wire.acq.edge,owner=acq.edge.Receipt=station_wire.acq.edge,owner=acq.edge.Uplink=station_wire.acq.edge,owner=acq.edge.Packet=station_wire.acq.intake \
+    --python_betterproto_out=lib station.proto
+```
+
+- `split=<python.module>` enables split generation and names the module this
+  build emits. Use the same full ownership map in both builds and change only
+  the `split` value.
+- `owner=<proto.type>=<python.module>` assigns one public type. Services are
+  assigned automatically to the module that owns their request message.
+- `package=<proto.package>=<python.module>` assigns a whole proto package at
+  once; explicit `owner=` entries take precedence.
+
+Every build must be given an owner for every message, enum, and service.
+Generated modules import companion types lazily: a wheel that contains only one
+half can be installed and used on its own, and accessing a type that needs the
+other wheel raises an `ImportError` that names the missing module. When both
+wheels are installed, either module can be imported first and both sides use the
+same class objects. Without `split=`, output paths and imports are unchanged.
+
 ## Configuration typing imports
 
 By default typing types will be imported directly from typing.  This sometimes can lead to issues in generation if types that are being generated conflict with the name.  In this case you can configure the way types are imported from 3 different options:

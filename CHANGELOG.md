@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Versions suffixed with `b*` are in `beta` and can be installed with `pip install --pre betterproto`.
 
+## [Unreleased]
+
+- Add split generation options (`split=`, `owner=`, `package=`) so one proto
+  package can be published as several wheels. Each build receives the complete
+  schema and ownership map, emits only the module it owns, and resolves
+  companion types lazily. Existing output paths and imports are unchanged when
+  split generation is not enabled.
+
 ## [2.0.0b7] - 2024-08-11
 
 - **Breaking**: Support `Pydantic` v2 and dropping support for v1 [#588](https://github.com/danielgtaylor/python-betterproto/pull/588)

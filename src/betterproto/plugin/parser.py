@@ -3,6 +3,7 @@ import sys
 from typing import (
     Generator,
     List,
+    Optional,
     Set,
     Tuple,
     Union,
@@ -36,6 +37,13 @@ from .models import (
     ServiceMethodCompiler,
     is_map,
     is_oneof,
+)
+from .split import (
+    SplitOwnership,
+    collect_declared_types,
+    parse_split_options,
+    split_plugin_options,
+    validate_ownership,
 )
 from .typing_compiler import (
     DirectImportTypingCompiler,
@@ -76,8 +84,10 @@ def traverse(
 def generate_code(request: CodeGeneratorRequest) -> CodeGeneratorResponse:
     response = CodeGeneratorResponse()
 
-    plugin_options = request.parameter.split(",") if request.parameter else []
+    plugin_options = split_plugin_options(request.parameter)
     response.supported_features = CodeGeneratorResponseFeature.FEATURE_PROTO3_OPTIONAL
+
+    split = parse_split_options(plugin_options)
 
     request_data = PluginRequestCompiler(plugin_request_obj=request)
     # Gather output packages
@@ -125,6 +135,9 @@ def generate_code(request: CodeGeneratorRequest) -> CodeGeneratorResponse:
             request_data.output_packages[
                 output_package_name
             ].typing_compiler = NoTyping310TypingCompiler()
+
+    if split is not None:
+        return _generate_split_code(request_data, split)
 
     # Read Messages and Enums
     # We need to read Messages before Services in so that we can
@@ -178,6 +191,188 @@ def generate_code(request: CodeGeneratorRequest) -> CodeGeneratorResponse:
         print(f"Writing {output_package_name}", file=sys.stderr)
 
     return response
+
+
+def _generate_split_code(
+    request_data: PluginRequestCompiler,
+    split: SplitOwnership,
+) -> CodeGeneratorResponse:
+    """Generate one response per owned python module.
+
+    Every emitted module reuses the regular message/service compilers; the
+    difference is that the ownership map decides which classes are emitted and
+    how references to types owned by another module are spelled.
+    """
+    response = CodeGeneratorResponse()
+    response.supported_features = CodeGeneratorResponseFeature.FEATURE_PROTO3_OPTIONAL
+
+    proto_files = [
+        proto_file
+        for proto_file in request_data.plugin_request_obj.proto_file
+        if not (
+            proto_file.package == "google.protobuf"
+            and "INCLUDE_GOOGLE" not in _request_options(request_data)
+        )
+    ]
+    validate_ownership(split, proto_files)
+
+    emit_modules = split.resolved_emit_modules()
+    if not emit_modules:
+        raise ValueError(
+            "Split generation did not identify a module to emit; pass "
+            "`split=<python.module>` naming the module this build owns."
+        )
+
+    written: Set[pathlib.Path] = set()
+
+    for module_name in sorted(emit_modules):
+        first_file = next(
+            (
+                proto_file
+                for proto_file in proto_files
+                if any(
+                    split.module_for_type(name) == module_name
+                    for name, _kind in collect_declared_types([proto_file])
+                )
+                or any(
+                    split.module_for_service(proto_file.package, service) == module_name
+                    for service in proto_file.service
+                )
+            ),
+            proto_files[0] if proto_files else None,
+        )
+        if first_file is None:
+            continue
+
+        output = OutputTemplate(
+            parent_request=request_data,
+            package_proto_obj=first_file,
+            pydantic_dataclasses=_uses_pydantic(request_data),
+            python_module_name=module_name,
+            split_ownership=split,
+        )
+        output.typing_compiler = _typing_compiler(_request_options(request_data))
+        output.input_files = list(proto_files)
+
+        for proto_file in proto_files:
+            pristine = _clone_file_descriptor(proto_file)
+            emitted_proto_file = _clone_file_descriptor(proto_file)
+            for item, path in traverse(emitted_proto_file):
+                original = _proto_name_at_path(pristine, path)
+                if original is None:
+                    continue
+                qualified_name = _flattened_type_name(proto_file.package, original)
+                if split.module_for_type(qualified_name) != module_name:
+                    continue
+                read_protobuf_type(
+                    source_file=proto_file,
+                    item=item,
+                    path=path,
+                    output_package=output,
+                )
+
+        for proto_file in proto_files:
+            for index, service in enumerate(proto_file.service):
+                if split.module_for_service(proto_file.package, service) == module_name:
+                    read_protobuf_service(proto_file, service, index, output)
+
+        output_path = pathlib.Path(*module_name.split("."), "__init__.py")
+        written.add(output_path)
+        response.file.append(
+            CodeGeneratorResponseFile(
+                name=str(output_path),
+                content=outputfile_compiler(output_file=output),
+            )
+        )
+
+    # Split builds intentionally ship only the leaf module for the wheel they
+    # own.  Parent packages are implicit namespace packages, so two wheels can
+    # share the ``station_wire`` prefix without either one owning (and later
+    # removing) the other's files.
+    for output_path in sorted(written):
+        print(f"Writing {output_path}", file=sys.stderr)
+
+    return response
+
+
+def _request_options(request_data: PluginRequestCompiler) -> List[str]:
+    return split_plugin_options(request_data.plugin_request_obj.parameter)
+
+
+def _uses_pydantic(request_data: PluginRequestCompiler) -> bool:
+    return "pydantic_dataclasses" in _request_options(request_data)
+
+
+def _typing_compiler(options: List[str]) -> TypingCompiler:
+    typing_opts = [
+        opt[len("typing.") :] for opt in options if opt.startswith("typing.")
+    ]
+    if len(typing_opts) > 1:
+        raise ValueError("Multiple typing options provided")
+    typing_opt = typing_opts[0] if typing_opts else "direct"
+    if typing_opt == "root":
+        return TypingImportTypingCompiler()
+    if typing_opt == "310":
+        return NoTyping310TypingCompiler()
+    return DirectImportTypingCompiler()
+
+
+def _flattened_type_name(package: str, name: str) -> str:
+    return f"{package}.{name}" if package else name
+
+
+def _proto_name_at_path(
+    proto_file: FileDescriptorProto, path: List[int]
+) -> Optional[str]:
+    """Return the dotted proto name at a descriptor path.
+
+    ``traverse`` mutates message names (it prefixes nested types), so prototype
+    ownership must be resolved from an untouched descriptor using the path that
+    ``traverse`` reports.
+    """
+    if not path:
+        return None
+    if path[0] == 5:
+        if len(path) != 2 or path[1] >= len(proto_file.enum_type):
+            return None
+        return proto_file.enum_type[path[1]].name
+    if path[0] != 4:
+        return None
+
+    messages = proto_file.message_type
+    index = path[1]
+    if index >= len(messages):
+        return None
+    message = messages[index]
+    names = [message.name]
+    position = 2
+    while position < len(path):
+        kind = path[position]
+        item_index = path[position + 1] if position + 1 < len(path) else None
+        if item_index is None:
+            break
+        if kind == 3:
+            if item_index >= len(message.nested_type):
+                return None
+            message = message.nested_type[item_index]
+            names.append(message.name)
+        elif kind == 4:
+            if item_index >= len(message.enum_type):
+                return None
+            names.append(message.enum_type[item_index].name)
+            return ".".join(names)
+        else:
+            return None
+        position += 2
+    return ".".join(names)
+
+
+def _clone_file_descriptor(
+    proto_file: FileDescriptorProto,
+) -> FileDescriptorProto:
+    clone = FileDescriptorProto()
+    clone.parse(bytes(proto_file))
+    return clone
 
 
 def _make_one_of_field_compiler(

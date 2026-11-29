@@ -147,6 +147,31 @@ class {{ service.py_name }}Stub(betterproto.ServiceStub):
 {{ i }}
 {% endfor %}
 
+{% if output_file.is_split %}
+betterproto._split._split_register(
+    __name__,
+    globals(),
+    {
+    {%- for enum in output_file.enums %}
+        "{{ enum.py_name }}": {{ enum.py_name }},
+    {%- endfor %}
+    {%- for message in output_file.messages %}
+        "{{ message.py_name }}": {{ message.py_name }},
+    {%- endfor %}
+    },
+    {
+    {%- for alias, (owner, type_name) in output_file.split_imports.items()|sort %}
+        "{{ alias }}": ("{{ owner }}", "{{ type_name }}"),
+    {%- endfor %}
+    },
+    {
+    {%- for name in output_file.split_deferred_names|sort %}
+        "{{ name }}",
+    {%- endfor %}
+    },
+)
+{% endif %}
+
 {% for service in output_file.services %}
 class {{ service.py_name }}Base(ServiceBase):
     {% if service.comment %}

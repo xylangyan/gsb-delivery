@@ -3,6 +3,10 @@
 # plugin: python-betterproto
 # This file has been @generated
 
+{% if output_file.is_split -%}
+from __future__ import annotations
+
+{% endif -%}
 __all__ = (
     {%- for enum in output_file.enums -%}
         "{{ enum.py_name }}",
@@ -54,4 +58,15 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 {% for i in output_file.imports_type_checking_only|sort %}    {{ i }}
 {% endfor %}
+{% endif %}
+
+{% if output_file.is_split %}
+{% for alias, (owner, type_name) in output_file.split_imports.items()|sort %}
+{{ alias }} = None
+{% endfor %}
+
+def __getattr__(name):
+    if name in __all__:
+        return betterproto._split._split_require(__name__, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 {% endif %}
