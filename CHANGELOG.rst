@@ -1,5 +1,16 @@
 Unreleased:
 
+ * Added ``portalocker.Intake``, a recoverable local-disk intake for
+   work-order submissions. A collector stages an original under a
+   work-order number, submits it, and the warehouse side fetches the
+   complete received bytes with the matching ``Receipt`` in one call.
+   Receipts are keyed by file identity, so two work orders that receive
+   hard links to one original share a receipt while a byte-identical
+   replacement under the same name is received separately. Cancellation
+   leaves a durable tombstone, and ``status`` plus ``retry`` complete or
+   recover a submission whose process exited at either crash point:
+   after the bytes were written but before the receipt was visible, or
+   after the receipt was visible but before the collector saw it.
  * Unheld bounded semaphores can again be passed to spawned worker
    processes. Pickle and copy operations recreate the local thread lock
    while preserving the shared slot configuration. Transferring an

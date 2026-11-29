@@ -9,6 +9,7 @@ Submodules
    portalocker.redis
    portalocker.constants
    portalocker.exceptions
+   portalocker.intake
    portalocker.portalocker
    portalocker.utils
    portalocker.types

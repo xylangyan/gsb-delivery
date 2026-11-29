@@ -97,6 +97,7 @@ Choose the lock for your task
 
     platforms
     redis
+    intake
     cli
     troubleshooting
 

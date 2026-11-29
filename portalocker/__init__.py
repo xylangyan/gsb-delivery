@@ -13,6 +13,11 @@ you need lives directly on this module:
   stale lock left behind by a crashed process can be recognised.
 - `TemporaryFileLock` is a short-lived variant of `Lock` intended for
   small, throwaway critical sections.
+- `Intake` is a recoverable local-disk store for one intake pipeline: a
+  collector stages an original under a work order, submits it, and the
+  warehouse side fetches the complete received bytes together with their
+  formal `Receipt`. Receipts are keyed by file identity, cancellation is a
+  durable tombstone, and crashed submissions resume with `retry`.
 - `RedisLock` is a distributed lock built on Redis pubsub, for
   coordinating processes that do not share a filesystem. It requires the
   optional ``redis`` dependency; when that package is not installed,
@@ -31,6 +36,19 @@ Example:
 """
 
 from . import __about__, constants, exceptions, portalocker
+from .intake import (
+    Intake,
+    IntakeError,
+    IntakeTicket,
+    Receipt,
+    ReceivedFile,
+    TicketCancelled,
+    TicketConflict,
+    TicketState,
+    TicketStatus,
+    UnknownReceipt,
+    UnknownTicket,
+)
 from .utils import (
     BoundedSemaphore,
     Lock,
@@ -134,6 +152,9 @@ __all__ = [
     'LOCK_UN',
     'AlreadyLocked',
     'BoundedSemaphore',
+    'Intake',
+    'IntakeError',
+    'IntakeTicket',
     'Lock',
     'LockException',
     'LockFlags',
@@ -141,8 +162,16 @@ __all__ = [
     'NamedBoundedSemaphore',
     'PidFileLock',
     'RLock',
+    'Receipt',
+    'ReceivedFile',
     'RedisLock',
     'TemporaryFileLock',
+    'TicketCancelled',
+    'TicketConflict',
+    'TicketState',
+    'TicketStatus',
+    'UnknownReceipt',
+    'UnknownTicket',
     'lock',
     'open_atomic',
     'unlock',
