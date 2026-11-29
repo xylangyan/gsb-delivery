@@ -210,3 +210,13 @@ def human_extras(row, extras):
     for key, fmt in extras:
         bits.append("    {}: {}".format(key, fmt.format(**row)))
     return "\n".join(bits)
+
+
+from .quote_diff import (  # noqa: E402,F401
+    MISSING,
+    QuoteDiffError,
+    compare_quotes,
+    load_confirmations,
+    load_quote_file,
+    quote_file_digest,
+)

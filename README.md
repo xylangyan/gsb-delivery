@@ -155,3 +155,87 @@ Suppose current directory contains two csv files : one.csv two.csv
 ## Alternatives
 
 - [csvdiff](https://github.com/aswinkarthik/csvdiff) is a "fast diff tool for comparing CSV files" - you may get better results from this than from `csv-diff` against larger files.
+
+## Quote comparison with composite keys (`csv-diff-quotes`)
+
+The classic `csv-diff` command indexes rows by a single key column. When the
+supplier omits a whole column (for example a region they were supposed to
+report), several source rows sharing the remaining columns collapse into one
+dictionary entry. `csv-diff-quotes` keeps every source record as a separate
+row and matches *rows*, not key tuples. The old single-column-key command and
+the `compare()` / `load_csv()` library API are unchanged.
+
+Rules:
+
+- Every cell is read as text: `001` and `1` are different values.
+- An explicit empty string `""` is a reported value. A configured unreported
+  code and a missing column both mean *not reported*.
+- Within the same product, key values must match only when **both** sides
+  reported them; a value missing on either side never creates a conflict.
+- Reviewers confirm that one source row in the old file corresponds to one
+  source row in the new file. A confirmation references both files by digest
+  and source-row position, must satisfy every reported field, and each source
+  row can be claimed at most once. Conflicting confirmations are rejected with
+  the involved row positions listed.
+- Among all scenarios that include every valid confirmation, the scenarios
+  matching the most rows win. A row pair is treated as certain only if it
+  appears in **every** maximum scenario. Rows that cannot match in any maximum
+  scenario are listed as added/removed; every other unmatched row stays
+  pending, reported per source row (candidate pairs are never emitted).
+- When the new price column exists, an empty cell clears the old price. When
+  the whole column is absent, the old price is kept and no change is emitted.
+- Withdrawing a confirmation means re-running with a confirmation file that no
+  longer contains it; the result is recomputed from the current set only.
+
+### Command line
+
+```bash
+csv-diff-quotes old.csv new.csv \
+  --key product --key region \
+  --price price \
+  --current-alias price Price \
+  --unreported NA \
+  --confirmations confirmations.json \
+  --json
+```
+
+`--key` is repeatable and declares the composite key. `--previous-alias` /
+`--current-alias` map a standard field name to the actual header in that file
+(repeatable). `--unreported` declares the unreported code (it cannot be the
+empty string). `--format tsv` forces TSV; otherwise the delimiter is sniffed.
+
+The confirmation file is JSON:
+
+```json
+{"confirmations": [
+  {"previous_digest": "sha256-of-old-file", "previous_position": 12,
+   "current_digest": "sha256-of-new-file", "current_position": 7}
+]}
+```
+
+Positions are 1-based source-row numbers excluding the header. Every row in
+the JSON output carries `start_line` / `end_line` physical line numbers, so a
+row containing an embedded quoted newline can still be opened in the source
+file. Use `csv_diff.quote_file_digest()` to compute the digest a confirmation
+must reference.
+
+### Library API
+
+```python
+from csv_diff import load_quote_file, compare_quotes, load_confirmations
+
+old = load_quote_file(open("old.csv", newline=""),
+                      key_fields=("product", "region"), price_field="price")
+new = load_quote_file(open("new.csv", newline=""),
+                      key_fields=("product", "region"), price_field="price",
+                      aliases={"price": "Price"}, unreported="NA")
+result = compare_quotes(old, new, confirmations=load_confirmations(open("confirm.json")))
+```
+
+`result` contains `changed` (only certain pairs with an actual price change),
+`matched` (all certain pairs), `added` / `removed`, and `pending` with
+per-source-row lists. Rows are stored in columnar arrays with interned
+integer IDs, so a pair of ~200k-row files compares within a 512 MiB process
+budget; the compressed compatibility graph has at most 64 signature classes
+per side.
+

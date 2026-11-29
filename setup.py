@@ -28,6 +28,7 @@ setup(
     entry_points="""
         [console_scripts]
         csv-diff=csv_diff.cli:cli
+        csv-diff-quotes=csv_diff.quote_cli:quote_cli
     """,
     tests_require=["csv-diff[test]"],
     url="https://github.com/simonw/csv-diff",
