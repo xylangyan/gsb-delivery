@@ -15,7 +15,17 @@ from calendar import timegm
 from enum import Enum
 from typing import Generator, Iterator
 
-from . import _feed
+from . import _audit, _feed
+from ._audit import (
+    Arrival,
+    Assignment,
+    Audit,
+    Claim,
+    CredentialConflict,
+    PaperRef,
+    Roster,
+    Witness,
+)
 from ._feed import ParsedFeed
 
 
@@ -153,6 +163,22 @@ class Result:
         identifier](https://arxiv.org/help/arxiv_identifier).
         """
         return self.entry_id.split("arxiv.org/abs/")[-1]
+
+    def audit(self, roster: Roster, source: str | None = None) -> Result:
+        """
+        Files this result in an offline authorship ``Roster`` and returns itself.
+
+        This is the entry point for the offline authorship audit; it is the same
+        as ``roster.ingest(result, source=source)`` followed by returning the
+        result.  ``Client.results`` and ``Result.authors`` are unchanged, so
+        existing import scripts keep working.
+
+        *source* names the discipline that delivered the version.  It defaults
+        to this result's primary category, so the same version arriving from
+        two disciplines produces one audit entry with two attributed arrivals.
+        """
+        roster.ingest(self, source=source)
+        return self
 
     def source_url(self) -> str | None:
         """

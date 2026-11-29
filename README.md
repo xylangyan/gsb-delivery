@@ -125,6 +125,49 @@ The `Result` objects yielded by `Client.results` include metadata about each pap
 
 The meaning of the underlying raw data is documented in the [arXiv API User Manual: Details of Atom Results Returned](https://arxiv.org/help/api/user-manual#_details_of_atom_results_returned).
 
+#### Offline authorship audit
+
+`Result.audit(roster)` files a result in an offline `Roster` without changing
+`Client.results()` or `Result.authors`:
+
+```python
+import arxiv
+
+roster = arxiv.Roster()
+for result in arxiv.Client().results(arxiv.Search(id_list=["1605.08386v1"])):
+    result.audit(roster)  # same as roster.ingest(result)
+
+# The librarian's numbered credentials; people are author numbers, not names.
+roster.add_credential([("1605.08386v1", 0, (1, 2))])       # position 0 may be 1 or 2
+roster.add_same_person([("1605.08386v1", 0), ("1605.08386v2", 1)])
+
+audit = roster.audit(1)
+print(audit.minimum, audit.maximum)          # attainable paper-count range
+for witness in audit.endpoints:              # lower and upper endpoints
+    print(witness.endpoint, witness.count)
+    for claim in witness.claims:             # complete claim
+        print(claim.version, claim.position, claim.author)
+    for paper in witness.papers:             # papers actually counted
+        print(paper.paper, paper.positions, paper.sources)
+```
+
+A position is a zero-based index in a version's original byline, addressed by
+`Result.get_short_id()`. A credential's allow-lists constrain positions; separate
+allow-list credentials on one position must both hold, so their author sets
+intersect. Same-person credentials tie positions together. Within one version,
+different positions must hold different people. Versions of one paper count
+once, and one version arriving from two disciplines is audited once while keeping
+both sources on its `PaperRef`/`Assignment`. Endpoints are computed exactly:
+because one paper may trade off against another, `minimum` is not simply the
+number of definite papers.
+
+If credentials admit no consistent claim, `roster.audit` raises
+`arxiv.CredentialConflict`, whose `core` is a smallest credential set that
+proves the conflict (removing any one credential resolves it) and whose
+`positions` are the byline positions involved. `roster.at(revision)` reopens an
+earlier credential revision; `roster.withdraw(number)` retracts one credential.
+
+
 ## Development
 
 This project uses [uv](https://astral.sh/uv) for development, while maintaining compatibility with traditional pip installation for end users.
