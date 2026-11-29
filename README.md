@@ -42,18 +42,20 @@ Usage: db-to-sqlite [OPTIONS] CONNECTION PATH
   More: https://docs.sqlalchemy.org/en/13/core/engines.html#database-urls
 
 Options:
-  --version                     Show the version and exit.
-  --all                         Detect and copy all tables
-  --table TEXT                  Specific tables to copy
-  --skip TEXT                   When using --all skip these tables
-  --redact TEXT...              (table, column) pairs to redact with ***
-  --sql TEXT                    Optional SQL query to run
-  --output TEXT                 Table in which to save --sql query results
-  --pk TEXT                     Optional column to use as a primary key
-  --index-fks / --no-index-fks  Should foreign keys have indexes? Default on
-  -p, --progress                Show progress bar
-  --postgres-schema TEXT        PostgreSQL schema to use
-  --help                        Show this message and exit.
+  --version                       Show the version and exit.
+  --all                           Detect and copy all tables
+  --table TEXT                    Specific tables to copy
+  --skip TEXT                     When using --all skip these tables
+  --preserve-unique / --no-preserve-unique
+                                  Preserve ordinary UNIQUE rules from a SQLite source
+  --redact TEXT...                (table, column) pairs to redact with ***
+  --sql TEXT                      Optional SQL query to run
+  --output TEXT                   Table in which to save --sql query results
+  --pk TEXT                       Optional column to use as a primary key
+  --index-fks / --no-index-fks    Should foreign keys have indexes? Default on
+  -p, --progress                  Show progress bar
+  --postgres-schema TEXT          PostgreSQL schema to use
+  --help                          Show this message and exit.
 ```
 
 For example, to save the content of the `blog_entry` table from a PostgreSQL database to a local file called `blog.db` you could do this:
@@ -82,6 +84,40 @@ If you want to save the results of a custom SQL query, do this:
         --pk=id
 
 The `--output` option specifies the table that should contain the results of the query.
+
+## Preserving unique rules from a SQLite source
+
+By default `db-to-sqlite` copies data and primary keys but not any UNIQUE rules,
+so the delivered file will accept duplicate values. Use `--preserve-unique` to
+also reproduce ordinary UNIQUE constraints and unique indexes from a SQLite
+source database:
+
+    db-to-sqlite "sqlite:///source.db" delivered.db \
+        --all \
+        --preserve-unique
+
+Only SQLite sources are supported for this option. Each ordinary UNIQUE rule
+is recreated as a unique index on the same columns, keeping the source `BINARY`
+or `NOCASE` collation and the way SQLite treats NULLs as distinct. The command
+prints one line per rule showing which target index enforces it, for example:
+
+    Unique rules for waybills:
+      UNIQUE (supplier, handoff) => enforced by index idx_waybills_supplier_handoff
+      UNIQUE (supplier, tracking COLLATE NOCASE) => enforced by index idx_waybills_supplier_tracking
+
+Partial indexes and expression indexes are listed as `not migrated` because
+they cannot be represented as a plain column rule.
+
+If the exported data already violates a rule, for example because `--redact`
+rewrote a column that is part of a UNIQUE constraint, that rule is skipped and
+the command reports it as `temporarily disabled` together with a conflicting
+key. Other rules on the same table are still enforced. Rerunning the same
+command recreates the same rows and the same set of indexes.
+
+Existing indexes in the target file are never overwritten. If a source rule's
+name is already used by a different index, such as a partial index created
+locally in the delivered file, the source rule is given a numbered name
+(`idx_waybills_supplier_tracking_2`) and the local index is left untouched.
 
 ## Using db-to-sqlite with PostgreSQL schemas
 
