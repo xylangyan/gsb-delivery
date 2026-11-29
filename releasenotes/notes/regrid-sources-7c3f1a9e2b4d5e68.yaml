@@ -1,0 +1,13 @@
+---
+features:
+  - |
+    Add ``ddsketch.regrid.regrid_sources`` to rebin station sketches that share
+    the same relative accuracy (gamma) but use different logarithmic mapping
+    index offsets onto a single target mapping. A counted source bucket is moved
+    only when its value interval is contained in exactly one target bucket; any
+    bucket that may split across target buckets is withheld and reported as
+    unverifiable evidence (station, side, source bucket, candidate target
+    buckets). Zero counts are always merged, every merged count keeps its
+    source-bucket provenance, and sum/min/max remain pending because the
+    original values are not part of the volume. Only uncollapsed
+    ``LogarithmicMapping`` sketches with dense stores are supported.

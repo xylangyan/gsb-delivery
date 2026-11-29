@@ -53,6 +53,46 @@ sketch.merge(another_sketch)
 ```
 The quantiles of `values` concatenated with `other_values` are still accurate to within the relative error.
 
+## Rebinning sketches with different index offsets
+
+Station volumes built with the same relative accuracy but different mapping
+index offsets cannot be merged directly. `regrid_sources` checks each source
+bucket against the target mapping's bucket intervals and moves a count only
+when it can land in exactly one target bucket. If a bucket may split across
+two target buckets, its count is withheld and the station, side and bucket are
+reported as unresolved; the resulting batch is then marked unverifiable. Zero
+counts are always merged, and every merged count records the source bucket it
+came from. Only uncollapsed `LogarithmicMapping` sketches with dense stores are
+supported.
+```
+from ddsketch.ddsketch import BaseDDSketch
+from ddsketch.mapping import LogarithmicMapping
+from ddsketch.store import DenseStore
+from ddsketch.regrid import SourceSketch, regrid_sources
+
+def station_sketch(offset):
+    return BaseDDSketch(
+        LogarithmicMapping(0.1, offset=offset),
+        DenseStore(), DenseStore(), 0.0,
+    )
+
+source = station_sketch(4.0)
+for value in (0.75, -0.75, 0.0):
+    source.add(value)
+
+result = regrid_sources(
+    [SourceSketch("station-a", source)],
+    LogarithmicMapping(0.1, offset=0.0),
+)
+result.verified              # True only when no source bucket is ambiguous
+result.target                # sketch indexed with the target mapping
+result.contributions         # provenance of every merged count
+result.unresolved            # buckets lacking a splitting basis, if any
+result.zero_counts           # zero count contributed per station
+```
+The original value sum, min and max are not carried by the buckets, so they are
+not reconstructed and remain pending verification.
+
 ## Development
 
 To work on ddsketch a Python interpreter must be installed. It is recommended to use the provided development
