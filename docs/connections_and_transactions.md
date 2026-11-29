@@ -151,4 +151,37 @@ async with database.transaction(isolation="serializable"):
     ...
 ```
 
+## Review batches and trial runs
+
+Pre-ingestion reviews need to mutate tentative values without ever touching the
+official base table, and to discard the whole batch at the end. `ReviewBatch`
+runs on a dedicated connection inside a transaction that is always rolled back;
+`ReviewTrial` opens a discardable savepoint inside that same connection.
+
+Worker coroutines attribute one unit of work at a time through the `work()`
+context manager. While it is active, the regular `Database` query and update
+entry points (`fetch_all`, `fetch_one`, `fetch_val`, `execute`,
+`execute_many`, `iterate`) run against the batch or trial connection. When the
+block exits, the worker is free to take official queries or work for another
+batch. Ordinary `database.transaction()` calls are unaffected.
+
+```python
+batch = await ReviewBatch(database).start()
+
+with batch.work():
+    await database.execute(update_sql, values)  # tentative batch value
+
+trial = batch.trial()
+await trial.start()
+with trial.work():
+    await database.execute(trial_sql, values)    # tentative trial value
+await trial.rollback()                           # discard the trial run
+
+await batch.rollback()                           # discard the whole batch
+```
+
+Batch work waits while a trial run is still awaiting confirmation, without ever
+executing inside that trial's savepoint. Work submitted for a trial that has
+already ended raises `TrialClosedError` and its SQL is never executed.
+
 [starlette]: https://github.com/encode/starlette

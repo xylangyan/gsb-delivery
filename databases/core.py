@@ -41,6 +41,17 @@ _ACTIVE_TRANSACTIONS: ContextVar[
 ] = ContextVar("databases:active_transactions", default=None)
 
 
+# The review batch (预审) or discardable trial run (试算) that the current
+# unit of worker work belongs to. ``None`` means an ordinary query, which
+# keeps using the regular per-task connection handling.
+if typing.TYPE_CHECKING:
+    from databases.review import ReviewScope
+
+_ACTIVE_REVIEW_SCOPE: ContextVar[typing.Optional["ReviewScope"]] = ContextVar(
+    "databases:active_review_scope", default=None
+)
+
+
 class Database:
     SUPPORTED_BACKENDS = {
         "postgresql": "databases.backends.postgres:PostgresBackend",
@@ -214,6 +225,13 @@ class Database:
                 yield record
 
     def connection(self) -> "Connection":
+        # Worker work attributed to a review batch or trial run is routed to
+        # that scope's dedicated connection. Ordinary queries fall through to
+        # the regular per-task connection handling.
+        review_scope = _ACTIVE_REVIEW_SCOPE.get()
+        if review_scope is not None:
+            return review_scope.scoped_connection
+
         if self._global_connection is not None:
             return self._global_connection
 
