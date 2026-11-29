@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- Offline procurement continuation for river-survey purchase orders.  Search
+  results can be compiled into a local purchase table and combined with a
+  handover sheet of signed segments and warehouse receipts.  The planner
+  selects one scene revision per segment, honours verified same-version seam
+  control bands and observation-time limits, keeps signed segments on their
+  original revision, and minimises additional purchased bytes.  Available as
+  `pystac_client.plan_procurement` and the `stac-client collect` command.
+
 ### Changed
 
 - Update minimum Python to 3.12 and depend on only pystac-core ([#952](https://github.com/stac-utils/pystac-client/pull/952/))

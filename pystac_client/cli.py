@@ -24,6 +24,11 @@ from .item_search import (
     QueryLike,
     SortbyLike,
 )
+from .procurement import (
+    ProcurementError,
+    PurchaseTable,
+    plan_procurement,
+)
 from .version import __version__
 from .warnings import (
     DoesNotConformTo,
@@ -136,6 +141,62 @@ def collections(
             "collections is invalid."
         ) from e
     return 0
+
+
+def collect_handover(
+    table: str,
+    handover: str | None = None,
+    receipts: str | None = None,
+    signed: str | None = None,
+    *,
+    max_time_difference: str | None = None,
+    save: str | None = None,
+) -> int:
+    """Continue an existing purchase order using the offline procurement model."""
+    try:
+        purchase_table = PurchaseTable.from_json(table)
+        plan = plan_procurement(
+            purchase_table,
+            handover,
+            receipts=receipts,
+            signed_segments=_read_signed_segments(signed),
+            max_time_difference=max_time_difference,
+        )
+    except (ProcurementError, OSError, ValueError) as exc:
+        logger.error(exc)
+        return 1
+
+    result = plan.to_dict()
+    if save:
+        with open(save, "w") as f:
+            json.dump(result, f, indent=2, ensure_ascii=False, default=str)
+            f.write("\n")
+    else:
+        print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
+
+    if not plan.ok:
+        failure = (plan.diagnostics or {}).get("failure", {})
+        logger.error(
+            "no complete purchase plan: %s", failure.get("message", "unknown reason")
+        )
+        return 1
+    logger.info("minimum additional bytes: %d", plan.total_bytes)
+    return 0
+
+
+def _read_signed_segments(source: str | None) -> list[dict[str, Any]] | None:
+    if source is None:
+        return None
+    with open(source) as f:
+        data = json.load(f)
+    if isinstance(data, list):
+        return [entry for entry in data if isinstance(entry, dict)]
+    if isinstance(data, dict):
+        for key in ("signed_segments", "signed", "signed_lots", "segments"):
+            value = data.get(key)
+            if isinstance(value, list):
+                return [entry for entry in value if isinstance(entry, dict)]
+    raise ProcurementError("signed segments file must contain a list of segments")
 
 
 def add_warnings_behavior(parser: argparse.ArgumentParser) -> None:
@@ -355,6 +416,45 @@ def parse_args(args: list[str]) -> dict[str, Any]:
         "--save", help="Filename to save Item collection to", default=None
     )
 
+    # collect command
+    parser = subparsers.add_parser(
+        "collect",
+        help="Continue an offline imagery purchase order",
+        formatter_class=dhf,
+    )
+    collect_group = parser.add_argument_group("procurement options")
+    collect_group.add_argument(
+        "table", help="Purchase table JSON (candidates, seams, assets, time limit)"
+    )
+    collect_group.add_argument(
+        "--handover",
+        help="Handover sheet JSON with signed segments and warehouse receipts",
+        default=None,
+    )
+    collect_group.add_argument(
+        "--receipts",
+        help="Additional warehouse receipts JSON (object id, version, byte range)",
+        default=None,
+    )
+    collect_group.add_argument(
+        "--signed",
+        help="Additional signed segments JSON",
+        default=None,
+    )
+    collect_group.add_argument(
+        "--max-time-difference",
+        dest="max_time_difference",
+        help="Override observation-time limit (seconds or e.g. 90m, 2h)",
+        default=None,
+    )
+    collect_output_group = parser.add_argument_group("output options")
+    collect_output_group.add_argument(
+        "--logging", default="INFO", help="DEBUG, INFO, WARN, ERROR, CRITICAL"
+    )
+    collect_output_group.add_argument(
+        "--save", help="Filename to save the purchase plan to", default=None
+    )
+
     parsed_args = {
         k: v for k, v in vars(parser0.parse_args(args)).items() if v is not None
     }
@@ -402,13 +502,21 @@ def cli() -> int:
     if not args:
         return 1
 
-    loglevel = args.pop("logging")
+    loglevel = args.pop("logging", "INFO")
     if args.get("save", False) or args.get("matched", False):
         logging.basicConfig(level=loglevel)
         # quiet loggers
         logging.getLogger("urllib3").propagate = False
 
     cmd = args.pop("command")
+
+    if cmd == "collect":
+        try:
+            logging.basicConfig(level=loglevel)
+            return collect_handover(**args)
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            return 1
 
     try:
         url = args.pop("url")

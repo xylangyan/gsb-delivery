@@ -659,3 +659,51 @@ The result will be a list containing the most recent item from each collection:
 
     >>> items
     [<Item id=NASADEM_HGT_s56w072>, <Item id=ESA_WorldCover_10m_2021_v200_S60W030>, <Item id=90W_80Nv1_3_2020>]
+
+Continue an offline purchase order
+----------------------------------
+
+Search results can be compiled into a local purchase table and handed to the
+offline planner.  This does not change how online searches work: you still use
+:class:`Client` and :class:`ItemSearch` exactly as before.
+
+A purchase table lists, for each survey segment, up to four candidate scene
+revisions.  Each candidate names its collection, Item id and integer revision,
+its asset keys, supplier object ids, object versions and required half-open
+byte ranges, plus the verified control band on each side of the scene.  Adjacent
+scenes connect only when their shared seam carries the same verified control
+band and their observation times are within the configured limit.  For unsigned
+items the highest received revision wins; lower revisions that arrive later,
+and download URLs that only changed their signature, are ignored.
+
+.. code-block:: python
+
+    from pystac_client import Handover, PurchaseTable, plan_procurement
+
+    table = PurchaseTable.from_json("purchase-table.json")
+    handover = Handover.from_json("handover.json")
+    plan = plan_procurement(table, handover)
+
+    print(plan.total_bytes)
+    for segment in plan.to_dict()["segments"]:
+        print(segment["segment"], segment["selected"], segment["new_bytes"])
+
+Segments already signed for keep the revision and seam evidence recorded when
+they were signed.  Their bytes count as delivered.  Receipts are keyed by
+supplier object id and object version, and overlapping half-open ranges of the
+same version are only purchased once.
+
+When the order cannot be completed, ``plan.ok`` is ``False`` and
+``plan.diagnostics["failure"]`` names the first seam with no reachable
+candidate and distinguishes a missing same-version control band from a
+control-band or observation-time mismatch.
+
+The same workflow is available from the command line:
+
+.. code-block:: console
+
+   $ stac-client collect purchase-table.json --handover handover.json --save plan.json
+
+``stac-client collect --help`` lists the optional ``--receipts``, ``--signed``
+and ``--max-time-difference`` inputs.  A plan's ``to_handover()`` output is a
+self-contained handover sheet that can be carried to another machine.

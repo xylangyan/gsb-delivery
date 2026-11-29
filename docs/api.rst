@@ -50,6 +50,42 @@ The `ItemSearch` class represents a search of a STAC API.
    :member-order: bysource
 
 
+Procurement
+-----------
+
+The offline procurement planner continues a river-survey purchase order using
+a local purchase table and an optional handover sheet.  It does not affect the
+online search behaviour above.
+
+.. autoclass:: pystac_client.PurchaseTable
+   :members:
+   :undoc-members:
+
+.. autoclass:: pystac_client.Candidate
+   :members:
+   :undoc-members:
+
+.. autoclass:: pystac_client.Handover
+   :members:
+   :undoc-members:
+
+.. autoclass:: pystac_client.Receipts
+   :members:
+   :undoc-members:
+
+.. autoclass:: pystac_client.PurchasePlan
+   :members:
+   :undoc-members:
+
+.. autofunction:: pystac_client.plan_procurement
+
+.. autoclass:: pystac_client.ProcurementPlanner
+   :members:
+   :undoc-members:
+
+.. autoexception:: pystac_client.ProcurementError
+
+
 STAC API IO
 -----------
 
