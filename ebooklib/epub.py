@@ -20,7 +20,8 @@ Backwards compatible public API for EbookLib.
 Historically all of EbookLib lived in this module. The implementation has
 been split into smaller modules (:mod:`ebooklib.book`, :mod:`ebooklib.items`,
 :mod:`ebooklib.reader`, :mod:`ebooklib.writer`, :mod:`ebooklib.toc`,
-:mod:`ebooklib.consts` and :mod:`ebooklib.exceptions`) but everything is
+:mod:`ebooklib.review`, :mod:`ebooklib.consts` and :mod:`ebooklib.exceptions`)
+but everything is
 still importable from ``ebooklib.epub`` and will remain so until a future
 major release.
 """
@@ -49,6 +50,19 @@ from ebooklib.items import (
     EpubSMIL,
 )
 from ebooklib.reader import EpubReader, read_epub
+from ebooklib.review import (
+    CONFIRM,
+    INHERIT,
+    MISSING_ANCHOR,
+    MISSING_DOCUMENT,
+    BodySummary,
+    LinePreview,
+    ReviewPreview,
+    TocRecord,
+    flatten_toc,
+    preview_review_lines,
+    summarize_body,
+)
 from ebooklib.toc import Link, Section
 from ebooklib.writer import EpubWriter, write_epub
 
@@ -84,4 +98,16 @@ __all__ = [
     "write_epub",
     "EpubReader",
     "read_epub",
+    # review line preview
+    "TocRecord",
+    "BodySummary",
+    "LinePreview",
+    "ReviewPreview",
+    "flatten_toc",
+    "summarize_body",
+    "preview_review_lines",
+    "MISSING_DOCUMENT",
+    "MISSING_ANCHOR",
+    "INHERIT",
+    "CONFIRM",
 ]

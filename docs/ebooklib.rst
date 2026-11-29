@@ -25,6 +25,14 @@ ebooklib Package
     :undoc-members:
     :show-inheritance:
 
+:mod:`review` Module
+--------------------
+
+.. automodule:: ebooklib.review
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Subpackages
 -----------
 
