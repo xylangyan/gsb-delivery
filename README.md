@@ -91,6 +91,35 @@ with example graphics and PDF files and tightly integrated into the rest of the 
 [website]: https://hexapdf.gettalong.org
 
 
+### Read-only Intake Queries
+
+For append-only PDF files that are updated incrementally (for example, sampling records handed over
+by a laboratory), HexaPDF provides a read-only intake query. Every received version is identified by
+the absolute end offset of the complete version in the archive; the query reads exactly that prefix
+of the file and verifies the expected form fields and widgets. It can then report the last published
+record as well as the situation of any earlier version (missing signatures and conflicts with their
+locations).
+
+~~~ ruby
+require 'hexapdf'
+
+query = HexaPDF::Intake::Query.new("intake.pdf")
+query.add_version(end_offset: 5_000, signatures: [{field: "sig1", columns: [:sample, :reading]}])
+query.add_version(end_offset: 9_000, signatures: [{field: "sig2", columns: [:unit]}])
+
+query.latest                     #=> the last published Publication (or nil)
+query.publication(1)             #=> the publication in effect after the second version
+query.status(1)                  #=> values, conflicts, missing columns and published record
+query.provenance                 #=> signature used per column for the last publication
+~~~
+
+Already parsed cross-reference sections and object streams are cached in a `HexaPDF::ParseCache`
+and shared between all versions. The archive can be backed by a file, a binary string, an IO object
+or an object supporting `read_at`, and it is never modified.
+
+See `HexaPDF::Intake::Query`, `HexaPDF::Intake::Archive` and `HexaPDF::Intake::Template`.
+
+
 ## Requirements and Installation
 
 Since HexaPDF is written in Ruby, a working Ruby installation is needed - see the [official

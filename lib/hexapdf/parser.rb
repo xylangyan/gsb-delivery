@@ -54,11 +54,17 @@ module HexaPDF
     # Creates a new parser for the given IO object.
     #
     # PDF references are resolved using the associated Document object.
-    def initialize(io, document)
+    #
+    # If the optional +cache+ object is provided, it is used to cache already parsed
+    # cross-reference sections and already parsed object streams. The object needs to respond to
+    # +fetch_revision(pos)+, +store_revision(pos, xref_section, trailer)+,
+    # +fetch_object_stream(key)+ and +store_object_stream(key, data)+.
+    def initialize(io, document, cache: nil)
       @io = io
       on_correctable_error = document.config['parser.on_correctable_error'].curry[document]
       @tokenizer = Tokenizer.new(io, on_correctable_error: on_correctable_error)
       @document = document
+      @cache = cache
       @object_stream_data = {}
       @reconstructed_revision = nil
       @in_reconstruct_revision = false
@@ -248,15 +254,34 @@ module HexaPDF
 
     # Loads the compressed object identified by the cross-reference entry.
     def load_compressed_object(xref_entry)
-      unless @object_stream_data.key?(xref_entry.objstm)
+      key = object_stream_key(xref_entry)
+      data = (@cache && key && @cache.fetch_object_stream(key)) ||
+        @object_stream_data[xref_entry.objstm]
+      unless data
         obj = @document.object(xref_entry.objstm)
         unless obj.respond_to?(:parse_stream)
           raise_malformed("Object with oid=#{xref_entry.objstm} is not an object stream")
         end
-        @object_stream_data[xref_entry.objstm] = obj.parse_stream
+        data = obj.parse_stream
+        @object_stream_data[xref_entry.objstm] = data
+        @cache.store_object_stream(key, data) if @cache && key
       end
+      @object_stream_data[xref_entry.objstm] ||= data
+      [*data.object_by_index(xref_entry.pos), xref_entry.gen, nil]
+    end
 
-      [*@object_stream_data[xref_entry.objstm].object_by_index(xref_entry.pos), xref_entry.gen, nil]
+    # Returns a key that uniquely identifies the version of the object stream used by the given
+    # compressed cross-reference entry, or +nil+ if it can't be determined.
+    #
+    # The key is the file position of the object stream so that different versions of the same
+    # object stream (in different revisions) get different keys, while an unchanged object stream
+    # reuses the same key.
+    def object_stream_key(xref_entry)
+      @document.revisions.all.reverse_each do |revision|
+        candidate = revision.xref(xref_entry.objstm)
+        return candidate.in_use? ? [xref_entry.objstm, candidate.pos] : nil if candidate
+      end
+      nil
     end
 
     # Loads a single revision whose cross-reference section/stream is located at the given
@@ -264,6 +289,10 @@ module HexaPDF
     #
     # Returns an HexaPDF::XRefSection object and the accompanying trailer dictionary.
     def load_revision(pos)
+      if @cache && (cached = @cache.fetch_revision(pos))
+        return cached
+      end
+
       if xref_section?(pos)
         xref_section, trailer = parse_xref_section_and_trailer(pos)
       else
@@ -284,6 +313,7 @@ module HexaPDF
         end
       end
       xref_section.delete(0)
+      @cache.store_revision(pos, xref_section, trailer) if @cache
       [xref_section, trailer]
     end
 

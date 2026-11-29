@@ -683,6 +683,27 @@ describe HexaPDF::Parser do
       exp = assert_raises(HexaPDF::MalformedPDFError) { @parser.load_revision(0) }
       assert_match(/entry for itself/, exp.message)
     end
+
+    it "stores and reuses parsed revisions when a cache is provided" do
+      cache = HexaPDF::ParseCache.new
+      parser = HexaPDF::Parser.new(@parse_io, @document, cache: cache)
+      xref_section, trailer = parser.load_revision(parser.startxref_offset)
+      assert_equal(1, cache.revision_count)
+
+      parser.load_revision(parser.startxref_offset)
+      assert_equal(1, cache.revision_count)
+
+      cached_section, cached_trailer = cache.fetch_revision(parser.startxref_offset)
+      assert_equal(xref_section.oids.sort, cached_section.oids.sort)
+      assert_equal(trailer, cached_trailer)
+      refute_same(xref_section, cached_section)
+    end
+
+    it "doesn't use the cache when none is provided" do
+      cache = HexaPDF::ParseCache.new
+      @parser.load_revision(@parser.startxref_offset)
+      assert_equal(0, cache.revision_count)
+    end
   end
 
   describe "reconstruct_revision" do

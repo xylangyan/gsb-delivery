@@ -64,10 +64,13 @@ module HexaPDF
       # object.
       #
       # If the +io+ object is +nil+, an empty Revisions object is returned.
-      def from_io(document, io)
+      #
+      # The optional +cache+ argument is passed on to the created Parser instance (see
+      # Parser#initialize).
+      def from_io(document, io, cache: nil)
         return new(document) if io.nil?
 
-        parser = Parser.new(io, document)
+        parser = Parser.new(io, document, cache: cache)
         object_loader = lambda {|xref_entry| parser.load_object(xref_entry) }
 
         revisions = []
@@ -118,7 +121,7 @@ module HexaPDF
         end
 
         document.version = parser.file_header_version rescue '1.0'
-        new(document, initial_revisions: revisions, parser: parser)
+        new(document, initial_revisions: revisions, parser: parser, cache: cache)
       end
 
     end
@@ -127,6 +130,10 @@ module HexaPDF
 
     # The Parser instance used for reading the initial revisions.
     attr_reader :parser
+
+    # The optional ParseCache instance used for caching parsed cross-reference sections and object
+    # streams.
+    attr_reader :cache
 
     # Creates a new revisions object for the given PDF document.
     #
@@ -140,9 +147,10 @@ module HexaPDF
     #     The parser with which the initial revisions were read. If this option is not specified
     #     even though the document was read from an IO stream, some parts may not work, like
     #     incremental writing.
-    def initialize(document, initial_revisions: nil, parser: nil)
+    def initialize(document, initial_revisions: nil, parser: nil, cache: nil)
       @document = document
       @parser = parser
+      @cache = cache
 
       @revisions = []
       if initial_revisions

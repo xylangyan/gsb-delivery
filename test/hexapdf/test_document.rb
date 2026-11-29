@@ -89,6 +89,13 @@ describe HexaPDF::Document do
       doc = HexaPDF::Document.new(io: @io)
       assert_equal(10, doc.object(1).value)
     end
+
+    it "takes a parse cache as option and stores it in the revisions" do
+      cache = HexaPDF::ParseCache.new
+      doc = HexaPDF::Document.new(io: @io, parse_cache: cache)
+      assert_same(cache, doc.revisions.cache)
+      assert_operator(cache.revision_count, :>, 0)
+    end
   end
 
   describe "deref" do

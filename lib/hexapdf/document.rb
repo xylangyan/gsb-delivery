@@ -78,6 +78,7 @@ end
 module HexaPDF
 
   autoload(:Composer, 'hexapdf/composer')
+  autoload(:ParseCache, 'hexapdf/parse_cache')
 
   # == HexaPDF::Document
   #
@@ -186,13 +187,18 @@ module HexaPDF
     #     A hash with configuration options that is deep-merged into the default configuration (see
     #     HexaPDF::DefaultDocumentConfiguration[../index.html#DefaultDocumentConfiguration], meaning
     #     that direct sub-hashes are merged instead of overwritten.
-    def initialize(io: nil, decryption_opts: {}, config: {})
+    #
+    # parse_cache::
+    #     An optional ParseCache object that is used to cache already parsed cross-reference
+    #     sections and object streams. This allows sharing the parsed data between multiple
+    #     documents reading from the same underlying file.
+    def initialize(io: nil, decryption_opts: {}, config: {}, parse_cache: nil)
       @config = Configuration.with_defaults(config)
       @version = '1.2'
       @cache = Hash.new {|h, k| h[k] = {} }
       @listeners = {}
 
-      @revisions = Revisions.from_io(self, io)
+      @revisions = Revisions.from_io(self, io, cache: parse_cache)
       @security_handler = if encrypted? && @config['document.auto_decrypt']
                             Encryption::SecurityHandler.set_up_decryption(self, **decryption_opts)
                           else
