@@ -53,6 +53,23 @@ geobuf encode < example.json > example.pbf
 geobuf decode < example.pbf > example.pbf.json
 ```
 
+Both commands accept `--exact` (also `-e`, `--exact-coordinates`,
+`--exact-coords`) to opt into exact coordinate handling:
+
+```bash
+geobuf encode --precision 17 --exact < example.json > example.pbf
+geobuf decode --exact < example.pbf > example.pbf.json
+```
+
+In exact mode the encoder rounds the original decimal coordinates to the
+requested precision (half to even) rather than multiplying a binary float, so
+adjacent coordinates that differ beyond float precision stay distinct. A
+coordinate that cannot be carried by the geobuf wire format (an individual
+coordinate or a delta between consecutive line positions outside the `sint64`
+range at that precision) is rejected with an error naming the feature,
+position, and axis. Decoding with `--exact` emits the grid values as JSON
+numbers with every digit preserved. Without these flags behavior is unchanged.
+
 As a module:
 
 ```python

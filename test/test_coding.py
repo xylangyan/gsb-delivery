@@ -133,3 +133,44 @@ def test_decode_js_encoded_dim_zero():
     assert result['type'] == 'FeatureCollection'
     assert len(result['features']) == 1
     assert result['features'][0]['geometry']['type'] == 'Polygon'
+
+
+def test_exact_decimal_rounding_half_to_even():
+    from decimal import Decimal
+    from geobuf.encode import _exact_integer
+
+    assert _exact_integer(Decimal('92.233720368547758075'), 17) == 9223372036854775808
+    assert _exact_integer(Decimal('92.2337203685477580850000000000000000001'), 17) == 9223372036854775809
+    assert _exact_integer(Decimal('92.233720368547758095'), 17) == 9223372036854775810
+
+
+def test_exact_point_outside_sint64_fails():
+    from decimal import Decimal
+    feature = {
+        'type': 'Feature',
+        'geometry': {'type': 'Point',
+                     'coordinates': [Decimal('92.233720368547758095'), 5]},
+    }
+    with pytest.raises(geobuf.ExactCoordinateError) as excinfo:
+        Encoder().encode(feature, precision=17, exact=True)
+    assert 'Point, position 0, x axis' in str(excinfo.value)
+
+
+def test_exact_line_delta_outside_sint64_fails():
+    feature = {
+        'type': 'Feature',
+        'geometry': {'type': 'LineString', 'coordinates': [[-90, 0], [90, 1]]},
+    }
+    with pytest.raises(geobuf.ExactCoordinateError) as excinfo:
+        Encoder().encode(feature, precision=17, exact=True)
+    assert 'LineString, position 1, x axis' in str(excinfo.value)
+
+
+def test_exact_rejects_binary_float():
+    feature = {
+        'type': 'Feature',
+        'geometry': {'type': 'Point', 'coordinates': [1.5, 5]},
+    }
+    with pytest.raises(geobuf.ExactCoordinateError) as excinfo:
+        Encoder().encode(feature, precision=17, exact=True)
+    assert 'Point, position 0, x axis' in str(excinfo.value)

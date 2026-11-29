@@ -3,7 +3,18 @@
 import collections
 import json
 
+from decimal import Decimal
+
 from . import geobuf_pb2
+
+
+def _exact_decimal(value, precision):
+    """Return the value as a decimal exactly on the coordinate grid.
+
+    This stays a Decimal so each digit survives; the CLI renders it as a JSON
+    number (e.g. 90 rather than 90.0) without a binary float in between.
+    """
+    return Decimal(int(value)).scaleb(-precision)
 
 
 class Decoder:
@@ -14,14 +25,18 @@ class Decoder:
         self.data: geobuf_pb2.Data = geobuf_pb2.Data()
         self.e: int = 1
         self.dim: int = 2
+        self.precision: int = 0
+        self.exact: bool = False
 
-    def decode(self, data_str: bytes):
+    def decode(self, data_str: bytes, exact: bool = False):
 
         data = self.data = geobuf_pb2.Data()
         data.ParseFromString(data_str)
 
+        self.precision = data.precision
         self.e = pow(10, data.precision)
         self.dim = data.dimensions or 2
+        self.exact = exact
 
         data_type = data.WhichOneof('data_type')
 
@@ -107,6 +122,8 @@ class Decoder:
         return obj
 
     def decode_coord(self, coord):
+        if self.exact:
+            return _exact_decimal(coord, self.precision)
         return float(coord) / self.e
 
     def decode_point(self, coords):

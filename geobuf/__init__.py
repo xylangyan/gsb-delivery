@@ -1,12 +1,12 @@
-from .encode import Encoder
+from .encode import Encoder, ExactCoordinateError
 from .decode import Decoder
 
 __version__ = '2.0.1'
 
 
-def encode(*args):
-    return Encoder().encode(*args)
+def encode(*args, **kwargs):
+    return Encoder().encode(*args, **kwargs)
 
 
-def decode(*args):
-    return Decoder().decode(*args)
+def decode(*args, **kwargs):
+    return Decoder().decode(*args, **kwargs)
