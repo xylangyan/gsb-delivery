@@ -74,4 +74,45 @@ class NodeSelectorSparql(NodeSelector):
                                                   variable_id=self._id_variable_query)
 
 
+class NodeSelectorFocusTriple(NodeSelectorSparql):
+    """
+    A single-triple FOCUS selector whose non-FOCUS end is a fixed IRI, e.g.
+    {<http://example.org/north> <http://example.org/installed> FOCUS} or
+    {FOCUS <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://xmlns.com/foaf/0.1/Person>}.
+
+    Unlike a generic SPARQL selector, its target rule can be expressed in SHACL Core
+    (sh:targetObjectsOf / sh:targetSubjectsOf), so it stays reusable across data graphs.
+    The SPARQL query is kept for solving the target nodes against a concrete graph.
+    """
+
+    FOCUS_AS_SUBJECT = "subject"
+    FOCUS_AS_OBJECT = "object"
+
+    def __init__(self, raw_selector, sgraph, sparql_query_selector, id_variable_query,
+                 focus_position, predicate_uri, fixed_node_uri):
+        super().__init__(raw_selector=raw_selector,
+                         sgraph=sgraph,
+                         sparql_query_selector=sparql_query_selector,
+                         id_variable_query=id_variable_query)
+        self._focus_position = focus_position
+        self._predicate_uri = predicate_uri
+        self._fixed_node_uri = fixed_node_uri
+
+    @property
+    def focus_position(self):
+        return self._focus_position
+
+    @property
+    def predicate_uri(self):
+        return self._predicate_uri
+
+    @property
+    def fixed_node_uri(self):
+        return self._fixed_node_uri
+
+    @property
+    def focus_is_subject(self):
+        return self._focus_position == self.FOCUS_AS_SUBJECT
+
+
 

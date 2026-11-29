@@ -6,7 +6,7 @@ from shexer.utils.literal import XSD_NAMESPACE, LANG_STRING_TYPE, decide_literal
 from shexer.model.const_elem_types import IRI_ELEM_TYPE, LITERAL_ELEM_TYPE, DOT_ELEM_TYPE, BNODE_ELEM_TYPE
 from shexer.io.wikidata import wikidata_annotation
 from wlighter import TURTLE_FORMAT
-from shexer.model.node_selector import NodeSelectorSparql
+from shexer.model.node_selector import NodeSelectorSparql, NodeSelectorFocusTriple
 from shexer.utils.log import log_msg
 from shexer.consts import RATIO_INSTANCES, EXAMPLE_CONFORMANCE_PROP, ABSOLUTE_COUNT_PROP, EXTRA_INFO_PROP, FREQ_PROP, \
     SHAPE_EXAMPLES, ALL_EXAMPLES, MIXED_INSTANCES, ABSOLUTE_INSTANCES, CONSTRAINT_EXAMPLES
@@ -456,21 +456,70 @@ class ShaclSerializer(object):
             return result
 
 
-    ########################## shape map HACKS
+    ########################## shape map targets
 
-    def _locate_shape_map_selector_in_shape_map(self, shape):
-        for an_item in self._shape_map.yield_items():
-            if shape.class_uri == an_item.shape_label:
-                return an_item.node_selector
+    def _locate_shape_map_selectors_in_shape_map(self, shape):
+        return [an_item.node_selector
+                for an_item in self._shape_map.yield_items()
+                if shape.class_uri == an_item.shape_label]
 
     def _add_target_declaration_from_shape_map(self, shape, r_shape_uri):
-        shape_map_selector = self._locate_shape_map_selector_in_shape_map(shape)
-        if type(shape_map_selector) == NodeSelectorSparql or shape_map_selector.raw_selector.startswith("{"):
-            log_msg(msg=f"WARNING: You are serializing to SHACL a shabe with label {shape.class_uri} whose target instances "
-                    f"are expressed with an SPARQL selector or a FOCUS expressions in a ShEx's shape map. As these selectors"
-                    f"are not supported in SHACL core, the target expression will consist of the list of target nodes"
-                    f"it is obtained when executing the shape maps selector's expression.", err=True, verbose=self._verbose)
-        for a_node in shape_map_selector.get_target_nodes():
+        # A business shape may be reached by several selectors at the same time.
+        # Fixed nodes stay as sh:targetNode; single-triple FOCUS selectors get reusable
+        # SHACL Core bridge shapes anchored at their fixed IRI.
+        emitted_bridges = set()
+        for a_selector in self._locate_shape_map_selectors_in_shape_map(shape):
+            if isinstance(a_selector, NodeSelectorFocusTriple):
+                self._add_focus_triple_bridge(selector=a_selector,
+                                              r_business_shape_uri=r_shape_uri,
+                                              emitted_bridges=emitted_bridges)
+            else:
+                self._add_enumerated_target_nodes(r_shape_uri=r_shape_uri,
+                                                  selector=a_selector)
+
+    def _add_focus_triple_bridge(self, selector, r_business_shape_uri, emitted_bridges):
+        bridge_key = (selector.fixed_node_uri,
+                      selector.predicate_uri,
+                      selector.focus_position,
+                      str(r_business_shape_uri))
+        if bridge_key in emitted_bridges:
+            return
+        emitted_bridges.add(bridge_key)
+
+        r_bridge_shape = self._generate_bnode()
+        r_property_shape = self._generate_bnode()
+        self._add_triple(r_bridge_shape, RDF.type, _R_SHACL_SHAPE_URI)
+        self._add_triple(r_bridge_shape,
+                         _R_SHACL_TARGET_NODE_PROP,
+                         self._generate_r_uri_for_str_uri(selector.fixed_node_uri))
+        self._add_triple(r_bridge_shape, _R_SHACL_PROPERTY_PROP, r_property_shape)
+        self._add_triple(r_property_shape, RDF.type, _R_SHACL_PROPERTY_SHAPE_URI)
+        self._add_bridge_path(selector=selector,
+                              r_property_shape=r_property_shape)
+        self._add_triple(r_property_shape,
+                         _R_SHACL_NODE_PROP,
+                         r_business_shape_uri)
+
+    def _add_bridge_path(self, selector, r_property_shape):
+        r_property_uri = self._generate_r_uri_for_str_uri(selector.predicate_uri)
+        if selector.focus_is_subject:
+            # {FOCUS pred FIXED}: from the fixed node, reach FOCUS through the inverse path
+            inverse_path_node = self._generate_bnode()
+            self._add_triple(r_property_shape, _R_SHACL_PATH_PROP, inverse_path_node)
+            self._add_triple(inverse_path_node, _R_SHACL_INVERSE_PATH_PROP, r_property_uri)
+        else:
+            # {FIXED pred FOCUS}: from the fixed node, reach FOCUS through the direct path
+            self._add_triple(r_property_shape, _R_SHACL_PATH_PROP, r_property_uri)
+
+    def _add_enumerated_target_nodes(self, r_shape_uri, selector):
+        if isinstance(selector, NodeSelectorSparql) or selector.raw_selector.startswith("{"):
+            log_msg(msg=f"WARNING: You are serializing to SHACL a shape whose target instances "
+                    f"are expressed with an SPARQL selector or a FOCUS expression not supported by "
+                    f"SHACL Core. As this selector cannot be represented as a reusable target, the "
+                    f"target expression will consist of the list of target nodes obtained when "
+                    f"executing the shape map selector's expression against the current graph.",
+                    err=True, verbose=self._verbose)
+        for a_node in selector.get_target_nodes():
             self._add_triple(r_shape_uri,
                              _R_SHACL_TARGET_NODE_PROP,
                              URIRef(a_node))

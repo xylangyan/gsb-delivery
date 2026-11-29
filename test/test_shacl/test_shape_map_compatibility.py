@@ -4,7 +4,7 @@ from test.const import BASE_FILES
 from test.t_utils import rdflib_exist_triple, rdflib_counts_triples
 import os.path as pth
 from shexer.consts import SHACL_TURTLE
-from rdflib import Graph
+from rdflib import Graph, URIRef
 
 _BASE_DIR = BASE_FILES + "shacl" + pth.sep
 
@@ -86,7 +86,19 @@ class TestShapeMapCompatibility(unittest.TestCase):
         str_result = shaper.shex_graph(string_output=True, output_format=SHACL_TURTLE)
         graph = Graph()
         graph.parse(data=str_result)
-        self.assertTrue(rdflib_counts_triples(graph=graph,
-                                              t_subject="<http://example.org/shapes/Someone>",
-                                              t_predicate="<http://www.w3.org/ns/shacl#targetNode>",
-                                              t_object=None) == 1)
+
+        sh = "http://www.w3.org/ns/shacl#"
+        business_shape = URIRef("http://example.org/shapes/Someone")
+        # The business shape is reusable: it does not hard-code the target of the day.
+        self.assertEqual(list(graph.objects(business_shape, URIRef(sh + "targetNode"))), [])
+        # A Core bridge shape is anchored at the fixed IRI of the FOCUS selector,
+        # routing the predecessor node to the business shape through sh:node.
+        bridge_shapes = list(graph.subjects(URIRef(sh + "targetNode"),
+                                            URIRef("http://dbpedia.org/resource/Felipe_VI")))
+        self.assertEqual(len(bridge_shapes), 1)
+        property_shapes = list(graph.objects(bridge_shapes[0], URIRef(sh + "property")))
+        self.assertEqual(len(property_shapes), 1)
+        self.assertEqual(list(graph.objects(property_shapes[0], URIRef(sh + "path"))),
+                         [URIRef("http://dbpedia.org/ontology/predecessor")])
+        self.assertEqual(list(graph.objects(property_shapes[0], URIRef(sh + "node"))),
+                         [business_shape])

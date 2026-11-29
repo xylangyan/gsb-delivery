@@ -151,6 +151,14 @@ print("Done!")
 
 ```
 
+When the targets are given through a shape map, the SHACL output stays reusable across data graphs:
+
+* Fixed nodes are serialized as `sh:targetNode`.
+* A single-triple FOCUS selector whose other end is a fixed IRI, such as `{ex:north ex:installed FOCUS}@ex:Meter`, becomes an anonymous `sh:NodeShape` anchored at the fixed IRI (`ex:north`) with a property shape that reaches FOCUS (using `sh:inversePath` when FOCUS is the subject) and applies the business shape through `sh:node`. Several selectors pointing at the same business shape are all kept, so any matching route triggers the check.
+* Selectors that cannot be expressed in SHACL Core (SPARQL selectors or FOCUS expressions with wildcards) fall back to an enumerated `sh:targetNode` list computed against the current graph.
+
+This means the exported Turtle can be validated once and then reused: each validation only needs this shapes file plus the RDF graph of the day, with no re-extraction.
+
 You can also find some examples of how to process Wikidata with sheXer in [this Jupyter notebook](https://github.com/DaniFdezAlvarez/shexer/blob/master/doc/shexer_wikidata_tutorial.ipynb).
 
 

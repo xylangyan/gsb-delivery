@@ -1,0 +1,12 @@
+@prefix ex: <http://example.org/> .
+
+# Publishing day: north station has meter A installed, roster (reserve) has B approved.
+ex:north ex:installed ex:A .
+ex:reserve ex:approved ex:B .
+
+# Fixed cabinet C points at A.
+ex:C ex:meter ex:A .
+
+# A and B each carry one legal string serial.
+ex:A ex:serial "SN-A" .
+ex:B ex:serial "SN-B" .

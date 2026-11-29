@@ -1,7 +1,7 @@
 
 from shexer.utils.uri import remove_corners, add_corners
 from shexer.utils.literal import RDF_TYPE
-from shexer.model.node_selector import NodeSelectorNoSparql, NodeSelectorSparql
+from shexer.model.node_selector import NodeSelectorNoSparql, NodeSelectorSparql, NodeSelectorFocusTriple
 from rdflib.plugins import sparql
 import re
 
@@ -62,10 +62,46 @@ class NodeSelectorParser(object):
             raise ValueError("The node selector must have exactly one FOCUS")
 
         query = self._turn_focus_exp_tokens_into_query(subject_for_query, predicate_for_query, object_for_query)
+        id_variable = self._parse_variable_in_single_variable_query(query)
+        focus_triple_selector = self._build_focus_triple_selector_if_possible(
+            raw_selector=raw_selector,
+            subject_token=subject_for_query,
+            predicate_token=predicate_for_query,
+            object_token=object_for_query,
+            query=query,
+            id_variable=id_variable)
+        if focus_triple_selector is not None:
+            return focus_triple_selector
         return NodeSelectorSparql(raw_selector=raw_selector,
                                   sparql_query_selector=query,
-                                  id_variable_query=self._parse_variable_in_single_variable_query(query),
+                                  id_variable_query=id_variable,
                                   sgraph=self._sgraph)
+
+    def _build_focus_triple_selector_if_possible(self, raw_selector, subject_token, predicate_token,
+                                                  object_token, query, id_variable):
+        # Only single-triple selectors where the non-FOCUS end is a fixed IRI can be
+        # expressed with SHACL Core targets. Wildcards keep the generic SPARQL path.
+        if subject_token == _FOCUS_VARIABLE and self._is_fixed_iri_token(object_token):
+            return NodeSelectorFocusTriple(raw_selector=raw_selector,
+                                           sgraph=self._sgraph,
+                                           sparql_query_selector=query,
+                                           id_variable_query=id_variable,
+                                           focus_position=NodeSelectorFocusTriple.FOCUS_AS_SUBJECT,
+                                           predicate_uri=remove_corners(predicate_token),
+                                           fixed_node_uri=remove_corners(object_token))
+        if object_token == _FOCUS_VARIABLE and self._is_fixed_iri_token(subject_token):
+            return NodeSelectorFocusTriple(raw_selector=raw_selector,
+                                           sgraph=self._sgraph,
+                                           sparql_query_selector=query,
+                                           id_variable_query=id_variable,
+                                           focus_position=NodeSelectorFocusTriple.FOCUS_AS_OBJECT,
+                                           predicate_uri=remove_corners(predicate_token),
+                                           fixed_node_uri=remove_corners(subject_token))
+        return None
+
+    @staticmethod
+    def _is_fixed_iri_token(token):
+        return token.startswith("<") and token.endswith(">")
 
     def _turn_focus_exp_tokens_into_query(self, subj, pred, obj):
         return self._namespaces_to_string() + "SELECT " + _FOCUS_VARIABLE + " WHERE {" + subj + " " + pred + " " + obj + " . } "

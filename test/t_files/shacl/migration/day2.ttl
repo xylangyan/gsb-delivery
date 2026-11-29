@@ -1,0 +1,12 @@
+@prefix ex: <http://example.org/> .
+
+# Next day: north unloads A, installs B and newcomer D. Roster still keeps B.
+ex:north ex:installed ex:B , ex:D .
+ex:reserve ex:approved ex:B .
+
+# C still points at A.
+ex:C ex:meter ex:A .
+
+# Serials of A and B removed; D never had one.
+# E has no serial and is only installed at the south station.
+ex:south ex:installed ex:E .

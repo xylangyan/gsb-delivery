@@ -1,0 +1,8 @@
+@prefix ex: <http://example.org/> .
+
+# Same as day 2, but A gets a single legal serial back.
+ex:north ex:installed ex:B , ex:D .
+ex:reserve ex:approved ex:B .
+ex:C ex:meter ex:A .
+ex:south ex:installed ex:E .
+ex:A ex:serial "SN-A-RESTORED" .
