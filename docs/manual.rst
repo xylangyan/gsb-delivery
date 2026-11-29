@@ -299,3 +299,45 @@ command line tool, as well as GRASS's `r.statistics <https://grass.osgeo.org/gra
 They were suitable for offline analyses but were rather clunky to deploy in a large python application.
 In 2013, I implemented a proof-of-concept zonal stats function which eventually became ``rasterstats``. It has
 been in production in several large python web applications ever since, replacing the starspan wrapper `madrona.raster_stats <https://github.com/Ecotrust/madrona/blob/master/docs/raster_stats.rst>`_.
+
+Ticket-aware partitioned statistics
+------------------------------------
+The ``rasterstats.partition`` module handles fields assembled from a new tile
+and an older tile while QC tickets are still arriving.  Register tiles by
+``(tile_id, version)``, then register fields with their new and old source
+coverage windows::
+
+    from affine import Affine
+    from rasterstats.partition import PartitionLedger
+
+    ledger = PartitionLedger()
+    ledger.register_tile("old", 1, array=old_array, affine=old_affine)
+    ledger.register_tile("new", 1, array=new_array, affine=new_affine)
+    ledger.register_field(
+        "A", geometry, new_tile="new", old_tile="old",
+        new_window=((1, 2), (0, 3)), old_window=((0, 1), (0, 3)),
+    )
+
+A valid new pixel wins.  Nodata/masked new pixels (and areas outside the new
+source window) can fall back to the old tile.  Report values are area
+weighted; overlapping fields each count their own area::
+
+    ledger.submit_ticket(sequence=1, ticket_id="T1", tile_id="new",
+                         row=1, col=2, geometry=blocked_part)
+    ledger.report()[0]["valid_area"]
+    ledger.report()[0]["mean"]
+
+A revoke record names the ticket it cancels::
+
+    ledger.submit_ticket(sequence=3, ticket_id="R1", revokes="T1")
+
+Tickets are replayed in business-sequence order regardless of arrival order,
+so late originals, early revokes and duplicate delivery are deterministic.
+``ledger.report(sequence=2)`` returns the historical report as of sequence 2,
+including which source pixel supplied each part and which tickets blocked it.
+``ledger.history()`` returns every revision.
+
+Reports expose ``new_source_window``/``old_source_window`` and the actual
+block-aligned ``new_read_window``/``old_read_window``.  Ticket updates
+invalidate only the changed blocks; a duplicate record with no state change
+reads no tile bodies.

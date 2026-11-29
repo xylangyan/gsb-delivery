@@ -12,5 +12,6 @@ Submodules
 .. toctree::
 
    rasterstats.io
+   rasterstats.partition
    rasterstats.utils
 

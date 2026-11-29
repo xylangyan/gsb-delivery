@@ -1,3 +1,11 @@
+0.22.0
+- Add ticket-aware partitioned zonal statistics (`rasterstats.partition`)
+    - Tiles registered by `(tile_id, version)` with zero-based row/column numbers
+    - Field reports with new/old source windows and area-weighted means
+    - QC no-fill tickets scoped to a named new-tile pixel, with revoke records
+    - Business-sequence replay for late, reordered, and resent tickets
+    - Per-block incremental reads for small QC updates
+
 0.21.0
 - Replace fiona with pyogrio as the default vector io engine #314
     - Binary wheel support for python 3.14
