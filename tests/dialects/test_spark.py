@@ -1637,6 +1637,55 @@ TBLPROPERTIES (
             },
         )
 
+    def test_left_join_lateral_unnest(self):
+        # A LEFT JOIN must keep a placeholder row for NULL/empty arrays, so it cannot be flattened
+        # into an (inner) LATERAL VIEW. The UNNEST is exploded inside a derived table and the ON
+        # predicate is pushed down as a WHERE; the derived table is LEFT JOINed ON TRUE.
+        self.assertEqual(
+            parse_one(
+                "SELECT t.id, s.x FROM t LEFT JOIN LATERAL UNNEST(t.a) AS s(x) ON s.x > 0",
+                read="postgres",
+            ).sql("spark2"),
+            "SELECT t.id, s.x FROM t LEFT JOIN LATERAL (SELECT * FROM (SELECT _s.x AS x FROM "
+            "(SELECT 1) AS _s_b LATERAL VIEW EXPLODE(t.a) _s AS x) AS _s_f WHERE _s_f.x > 0) AS s ON TRUE",
+        )
+
+        # WITH ORDINALITY is 1-based, whereas POSEXPLODE is 0-based; the wrapping projection adds 1
+        self.assertEqual(
+            parse_one(
+                "SELECT t.id, s.v, s.pos FROM t LEFT JOIN LATERAL UNNEST(t.a) "
+                "WITH ORDINALITY AS s(v, pos) ON TRUE",
+                read="postgres",
+            ).sql("spark2"),
+            "SELECT t.id, s.v, s.pos FROM t LEFT JOIN LATERAL (SELECT _s.pos + 1 AS pos, _s.v AS v FROM "
+            "(SELECT 1) AS _s_b LATERAL VIEW POSEXPLODE(t.a) _s AS pos, v) AS s ON TRUE",
+        )
+
+        # Multiple arrays are zipped before exploding, with the same outer-join wrapping
+        self.assertEqual(
+            parse_one(
+                "SELECT * FROM t LEFT JOIN LATERAL UNNEST(t.a, t.b) AS s(x, y) ON s.x > 0",
+                read="postgres",
+            ).sql("spark"),
+            "SELECT * FROM t LEFT JOIN LATERAL (SELECT * FROM (SELECT _s.x AS x, _s.y AS y FROM "
+            "(SELECT 1) AS _s_b LATERAL VIEW INLINE(ARRAYS_ZIP(t.a, t.b)) _s AS x, y) AS _s_f "
+            "WHERE _s_f.x > 0) AS s ON TRUE",
+        )
+
+        # An ordinality UNNEST in the FROM clause is likewise corrected to be 1-based
+        self.assertEqual(
+            parse_one(
+                "SELECT * FROM UNNEST(ARRAY[1, 2]) WITH ORDINALITY AS t(a, rn)", read="postgres"
+            ).sql("spark2"),
+            "SELECT * FROM (SELECT _u.rn + 1 AS rn, _u.a AS a FROM POSEXPLODE(ARRAY(1, 2)) AS _u(rn, a)) AS t",
+        )
+
+        # A USING clause cannot be expressed through LATERAL VIEW and must be reported
+        with self.assertRaises(UnsupportedError):
+            parse_one(
+                "SELECT * FROM t LEFT JOIN LATERAL UNNEST(t.a) AS s(x) USING (x)", read="postgres"
+            ).sql("spark2", unsupported_level=ErrorLevel.RAISE)
+
     def test_explode_map(self):
         from sqlglot.optimizer.annotate_types import annotate_types
         from sqlglot.optimizer.qualify import qualify

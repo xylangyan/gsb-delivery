@@ -330,7 +330,114 @@ def unnest_to_explode(
             return exp.Posexplode
         return exp.Inline if has_multi_expr else exp.Explode
 
+    def _position_identifier(u: exp.Unnest) -> exp.Identifier | None:
+        offset = u.args.get("offset")
+        if not offset:
+            return None
+        return offset if isinstance(offset, exp.Identifier) else exp.to_identifier("pos")
+
+    def _is_ordinality(u: exp.Unnest) -> bool:
+        # WITH ORDINALITY is 1-based; WITH OFFSET (offset_base == 0) is already 0-based
+        return bool(u.args.get("offset")) and u.args.get("offset_base") != 0
+
+    def _position_projection(
+        view_alias: exp.Identifier, position: exp.Identifier, ordinality: bool
+    ) -> exp.Alias:
+        value = exp.column(position, table=view_alias)
+        if ordinality:
+            # POSEXPLODE positions are 0-based, whereas ORDINALITY positions are 1-based
+            value = value + 1
+        return exp.alias_(value, position)
+
+    def _explode_view(
+        u: exp.Unnest,
+        alias: exp.TableAlias,
+        view_alias: exp.Identifier,
+        exprs: list[exp.Expr],
+        has_multi_expr: bool,
+    ) -> exp.Lateral:
+        alias_cols = list(alias.columns)
+        position = _position_identifier(u)
+        if position:
+            alias_cols.insert(0, position)
+
+        return exp.Lateral(
+            this=_udtf_type(u, has_multi_expr)(this=exprs[0]),
+            view=True,
+            alias=exp.TableAlias(this=view_alias, columns=alias_cols),
+        )
+
+    def _outer_join(
+        join: exp.Join,
+        u: exp.Unnest,
+        alias: exp.TableAlias,
+        exprs: list[exp.Expr],
+        has_multi_expr: bool,
+        taken: set[str],
+    ) -> exp.Join:
+        # A LEFT JOIN keeps a placeholder row only when the (filtered) UNNEST yields no rows.
+        # We therefore:
+        #   1. explode the arrays with a non-OUTER LATERAL VIEW (NULL/empty arrays yield 0 rows),
+        #   2. project the exploded columns (turning POSEXPLODE's 0-based position into the
+        #      1-based ORDINALITY position),
+        #   3. apply the original ON condition as a WHERE on top of those projected columns,
+        #   4. LEFT JOIN the result ON TRUE so a NULL/empty (or fully filtered) input still
+        #      produces the single all-NULL placeholder row required by the outer join.
+        # The LATERAL derived table keeps the original UNNEST alias and output column names, while
+        # the internal LATERAL VIEW gets a unique alias that ON's unnest-qualified columns point at.
+        if alias.this:
+            taken.add(alias.name)
+        base = f"_{alias.name or 'u'}"
+        view_alias = exp.to_identifier(find_new_name(taken, base))
+        taken.add(view_alias.name)
+        outer_name = alias.this or exp.to_identifier(find_new_name(taken, f"{base}_o"))
+        taken.add(outer_name.name)
+
+        view = _explode_view(u, alias, view_alias, exprs, has_multi_expr)
+        position = _position_identifier(u)
+
+        projections: list[exp.Expr] = []
+        if position:
+            projections.append(_position_projection(view_alias, position, _is_ordinality(u)))
+        projections.extend(
+            exp.alias_(exp.column(column, table=view_alias), column) for column in alias.columns
+        )
+
+        base_alias = exp.to_identifier(find_new_name(taken, f"{base}_b"))
+        taken.add(base_alias.name)
+        exploded = exp.select(*projections).from_(
+            exp.select(exp.Literal.number(1)).subquery(alias=exp.TableAlias(this=base_alias))
+        )
+        exploded.append("laterals", view)
+
+        body: exp.Expr = exploded
+        on = join.args.get("on")
+        if on is not None and not isinstance(on, exp.Boolean):
+            # Filter the (1-based) projected rows; rewrite ON's unnest-qualified columns to the
+            # internal projection alias so they resolve inside the derived table.
+            filter_alias = exp.to_identifier(find_new_name(taken, f"{base}_f"))
+            taken.add(filter_alias.name)
+            on = on.copy()
+            if alias.this:
+                for column in on.find_all(exp.Column):
+                    if column.table == alias.name:
+                        column.set("table", filter_alias)
+            body = (
+                exp.select(exp.Star())
+                .from_(exploded.subquery(alias=exp.TableAlias(this=filter_alias)))
+                .where(on)
+            )
+
+        return exp.Join(
+            this=exp.Lateral(this=body.subquery(alias=exp.TableAlias(this=outer_name))),
+            side="LEFT",
+            on=exp.true(),
+        )
+
     if isinstance(expression, exp.Select):
+        # Tracks every alias introduced by this Select's UNNEST rewrites so that generated names
+        # stay unique across the FROM source and all joins, not just within a single rewrite.
+        taken: set[str] = set(expression.named_selects)
         from_ = expression.args.get("from_")
 
         if from_ and isinstance(from_.this, exp.Unnest):
@@ -340,19 +447,49 @@ def unnest_to_explode(
             has_multi_expr = len(exprs) > 1
             this, *_ = _unnest_zip_exprs(unnest, exprs, has_multi_expr)
 
-            columns: list[exp.Identifier] = alias.columns if alias else []
-            offset: exp.Expr | None = unnest.args.get("offset")
-            if offset:
-                columns.insert(
-                    0, offset if isinstance(offset, exp.Identifier) else exp.to_identifier("pos")
-                )
+            position = _position_identifier(unnest)
+            columns: list[exp.Identifier] = list(alias.columns) if alias else []
+            if position:
+                columns.insert(0, position)
 
-            unnest.replace(
-                exp.Table(
-                    this=_udtf_type(unnest, has_multi_expr)(this=this),
+            udtf = _udtf_type(unnest, has_multi_expr)(this=this)
+
+            if position and _is_ordinality(unnest):
+                # WITH ORDINALITY is 1-based, whereas POSEXPLODE positions are 0-based, so the
+                # position is corrected inside a wrapping derived table. A 0-based WITH OFFSET needs
+                # no correction and keeps the plain table form.
+                inner_alias = exp.to_identifier(find_new_name(taken, "_u"))
+                taken.add(inner_alias.name)
+                table = exp.Table(
+                    this=udtf,
+                    alias=exp.TableAlias(this=inner_alias, columns=columns),
+                )
+                projections = [_position_projection(inner_alias, position, ordinality=True)]
+                if alias:
+                    projections.extend(
+                        exp.alias_(exp.column(column, table=inner_alias), column)
+                        for column in alias.columns
+                    )
+                if alias and alias.this:
+                    outer_alias: exp.TableAlias | None = exp.TableAlias(this=alias.this)
+                else:
+                    # Spark requires every derived table in FROM to have an alias
+                    outer_alias = exp.TableAlias(
+                        this=exp.to_identifier(find_new_name(taken, "_u"))
+                    )
+                taken.add(outer_alias.name)
+                replacement: exp.Expr = exp.select(*projections).from_(table).subquery(
+                    alias=outer_alias
+                )
+            else:
+                replacement = exp.Table(
+                    this=udtf,
                     alias=exp.TableAlias(this=alias.this, columns=columns) if alias else None,
                 )
-            )
+                if alias and alias.this:
+                    taken.add(alias.name)
+
+            unnest.replace(replacement)
 
         joins: list[exp.Join] = expression.args.get("joins") or []
         for join in list(joins):
@@ -378,7 +515,22 @@ def unnest_to_explode(
                 has_multi_expr = len(exprs) > 1
                 exprs = _unnest_zip_exprs(unnest, exprs, has_multi_expr)
 
+                if join.args.get("side") == "LEFT":
+                    if join.args.get("using"):
+                        raise UnsupportedError(
+                            "Cannot transpile a LEFT JOIN LATERAL UNNEST with a USING clause: "
+                            "the USING column-coalescing outer-join semantics cannot be expressed "
+                            "with LATERAL VIEW (only ON conditions are supported)"
+                        )
+                    join.replace(
+                        _outer_join(join, unnest, alias, exprs, has_multi_expr, taken)
+                    )
+                    continue
+
                 joins.remove(join)
+
+                if alias.this:
+                    taken.add(alias.name)
 
                 alias_cols: list[exp.Identifier] = alias.columns
 
@@ -391,12 +543,8 @@ def unnest_to_explode(
                         "CROSS JOIN UNNEST to LATERAL VIEW EXPLODE transformation requires explicit column aliases"
                     )
 
-                offset = unnest.args.get("offset")
-                if offset:
-                    alias_cols.insert(
-                        0,
-                        offset if isinstance(offset, exp.Identifier) else exp.to_identifier("pos"),
-                    )
+                if (position := _position_identifier(unnest)) is not None:
+                    alias_cols.insert(0, position)
 
                 for e, column in zip(exprs, alias_cols):
                     expression.append(
