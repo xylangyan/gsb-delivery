@@ -53,6 +53,47 @@ sketch.merge(another_sketch)
 ```
 The quantiles of `values` concatenated with `other_values` are still accurate to within the relative error.
 
+## Investigation windows
+
+`ddsketch.InvestigationWindow` aggregates DDSketch bucket submissions from
+several sites on top of a cold archive.  All sites share one logarithmic
+mapping; every site submits decimal weights for its positive, negative and zero
+buckets together with a decimal coefficient that scales the whole submission.
+
+```python
+from ddsketch import InvestigationWindow
+from ddsketch import SiteSubmission
+
+window = InvestigationWindow.create("window.bin")  # rel. acc. 0.1, capacity 3
+window.submit(
+    SiteSubmission(site="alpha", version=1, positive={0: "0.40"}, zero="0.10")
+)
+window.submit(
+    SiteSubmission(site="beta", version=1, negative={1: "0.20"}, coefficient=2)
+)
+
+# Exact integer share: the bucket whose cumulative mass first reaches 1/2.
+selection = window.query(1, 2)
+print(selection.side, selection.bucket, selection.value)
+```
+
+Each side keeps at most `capacity` buckets, folding the lowest ones into the
+bucket at the fold boundary; the folded mass is reported at that boundary
+bucket.  Because the fold is derived from the raw aggregate, removing the
+remote buckets that forced a fold makes the hidden buckets visible again.
+
+Submissions are versioned: a higher version replaces the previous one entirely,
+re-submitting the current version with identical content is a no-op, an older
+version is ignored, and a different payload carrying the current version is
+rejected with `VersionConflictError`.
+
+The archive only offers fixed-size block reads and writes.  Masses live in a
+persistent AVL tree and the site directory in a persistent AVL map, so a
+correction to one site reads that site's old record plus the data its new
+version touches, and writes `O((k + 1) log(B + 2))` blocks for `k` distinct
+signed buckets; reopening the archive reads a constant number of blocks and a
+cold share query reads `O(log(B + 2))` blocks.
+
 ## Development
 
 To work on ddsketch a Python interpreter must be installed. It is recommended to use the provided development

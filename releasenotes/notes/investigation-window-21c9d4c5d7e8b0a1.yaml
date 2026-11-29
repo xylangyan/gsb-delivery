@@ -1,0 +1,12 @@
+---
+features:
+  - |
+    Add a cold-archive backed ``InvestigationWindow`` that aggregates
+    coefficient-weighted DDSketch bucket submissions from several sites.  The
+    window stores exact rational masses in fixed-size archive blocks, applies
+    the per-side lowest-bucket fold on demand, versions site submissions
+    (replacement, duplicate no-op, stale no-op, conflicting rejection) and
+    answers exact integer share queries with the bucket and its representative
+    value.  Corrections and cold share queries touch ``O(log B)`` blocks and do
+    not depend on the number of sites or on the number of buckets crossed by a
+    fold boundary.
