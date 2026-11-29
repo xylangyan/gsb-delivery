@@ -104,6 +104,29 @@ You may also generate SQL from a given JSON document. This is done by the format
     >>> format({"from":"test", "select":["a.b", "c"]})
     'SELECT a.b, c FROM test'
 
+## Federated Reports
+
+`mo_sql_parsing.federation` runs one report `SELECT` across warehouse-local
+SQLite databases without moving the ledger.  The report is parsed once and
+rewritten into a per-customer aggregate; each warehouse folds its ordinary
+orders locally, and only cross-warehouse order keys and group totals travel.
+
+    from mo_sql_parsing.federation import Federation, Warehouse, plan_report
+
+    plan = plan_report(sql)
+    centre = Federation(plan, customers, ["customer_id", "region"])
+    centre.add_warehouse(Warehouse("A", conn_a, home={"jia"}, shared={"a", "x"}))
+    centre.add_warehouse(Warehouse("B", conn_b, home={"yi", "bing"}, shared={"a", "x"}))
+    result = centre.close(version=11, shared_keys={"a", "x"},
+                          dirty_keys={"x"}, dirty_customers={"jia"})
+    result.rows          # same rows as one SQLite run over all revisions
+    centre.metrics_for(11)  # rows sent to the centre, customers re-read
+
+The five aggregate columns are `COUNT(*)`, `COUNT(order_no)`,
+`COUNT(amount)`, `SUM(amount)`, and `COUNT(DISTINCT customer)` over customers
+with a valid order, in that order.  See the package docstring for the revision
+model and cost bounds.
+
 ## Contributing
 
 In the event that the parser is not working for you, you can help make this better but simply pasting your sql (or JSON) into a new issue. Extra points if you describe the problem. Even more points if you submit a PR with a test.  If you also submit a fix, then you also have my gratitude. 

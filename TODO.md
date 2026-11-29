@@ -75,3 +75,8 @@ unskipping means deciding the parse tree shape as well as writing the grammar.
 
 - `import mo_sql_parsing` must stay under 0.2s — `tests/smoke_test1.py`. Currently ~16ms.
   See CLAUDE.md for what may and may not be imported at module scope.
+
+- **`mo_sql_parsing.federation` is not packaged.** `packaging/setuptools.json:349` lists only
+  `"mo_sql_parsing"`, so `pip install .` drops the new subpackage. Add it to `packages` (and to the
+  generated `packaging/setup.py`) when this ships. Tests: `tests/test_federation*.py` import it only
+  from the source tree, so they pass without the fix.
