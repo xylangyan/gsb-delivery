@@ -9,6 +9,8 @@ scheme (`YY.MINOR.MICRO`).
 
 _(unreleased)_
 
+- Added [`reconutils`][reconutils], a handoff layer for store-name reconciliation: permanent row IDs, merge and split orders, incrementally stored daily reports, and idempotent delivery and retraction receipts
+- Added [`cacheutils.MinIDMap`][cacheutils.MinIDMap] `restore`, `reset`, and `capacity` support for snapshotting the ID space, and fixed its release callback printing or raising when a dropped object was collected later
 - Added `key` and `reverse` support to [`listutils.BarrelList.sort`][listutils.BarrelList.sort] ([#550](https://github.com/mahmoud/boltons/pull/550))
 - Added `start` and `stop` support to [`listutils.BarrelList.index`][listutils.BarrelList.index] ([#592](https://github.com/mahmoud/boltons/pull/592))
 - Added timezone suffix support (`Z`, `+HH:MM`, `-HHMM`, optional seconds) to [`timeutils.isoparse`][timeutils.isoparse], returning aware datetimes so aware `isoformat()` output round-trips ([#594](https://github.com/mahmoud/boltons/pull/594))
@@ -1228,6 +1230,8 @@ added in this release.
 [cacheutils]: http://boltons.readthedocs.org/en/latest/cacheutils.html
 [cacheutils.LRI]: http://boltons.readthedocs.org/en/latest/cacheutils.html#boltons.cacheutils.LRI
 [cacheutils.LRU]: http://boltons.readthedocs.org/en/latest/cacheutils.html#boltons.cacheutils.LRU
+[reconutils]: https://boltons.readthedocs.io/en/latest/reconutils.html
+[cacheutils.MinIDMap]: http://boltons.readthedocs.org/en/latest/cacheutils.html#boltons.cacheutils.MinIDMap
 [cacheutils.ThresholdCounter]: http://boltons.readthedocs.org/en/latest/cacheutils.html#boltons.cacheutils.ThresholdCounter
 [cacheutils.cached]: http://boltons.readthedocs.org/en/latest/cacheutils.html#boltons.cacheutils.cached
 [cacheutils.cachedmethod]: http://boltons.readthedocs.org/en/latest/cacheutils.html#boltons.cacheutils.cachedmethod

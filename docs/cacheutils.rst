@@ -52,3 +52,9 @@ Threshold-bounded Counting
 
 .. autoclass:: boltons.cacheutils.ThresholdCounter
    :members:
+
+Small integer IDs for temporary objects
+---------------------------------------
+
+.. autoclass:: boltons.cacheutils.MinIDMap
+   :members:

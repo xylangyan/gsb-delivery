@@ -125,6 +125,7 @@ Section listing
    namedutils
    pathutils
    queueutils
+   reconutils
    setutils
    socketutils
    statsutils

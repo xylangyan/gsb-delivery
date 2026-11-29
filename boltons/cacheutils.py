@@ -827,6 +827,7 @@ class MinIDMap:
         self.mapping = weakref.WeakKeyDictionary()
         self.ref_map = {}
         self.free = []
+        self._next = 0
 
     def get(self, a):
         try:
@@ -837,7 +838,8 @@ class MinIDMap:
         if self.free:  # if there are any free IDs, use the smallest
             nxt = heapq.heappop(self.free)
         else:  # if there are no free numbers, use the next highest ID
-            nxt = len(self.mapping)
+            nxt = self._next
+        self._next = max(self._next, nxt + 1)
         ref = weakref.ref(a, self._clean)
         self.mapping[a] = (nxt, ref)
         self.ref_map[ref] = nxt
@@ -850,9 +852,88 @@ class MinIDMap:
         heapq.heappush(self.free, freed)
 
     def _clean(self, ref):
-        print(self.ref_map[ref])
-        heapq.heappush(self.free, self.ref_map[ref])
-        del self.ref_map[ref]
+        # A reference can outlive drop(); in that case its ID has
+        # already been returned to the free list and there is nothing
+        # left to do.
+        try:
+            freed = self.ref_map.pop(ref)
+        except KeyError:
+            return
+        heapq.heappush(self.free, freed)
+
+    def restore(self, items, capacity=None, reuse_free=True):
+        """Rebuild the map from *items*, an iterable of ``(object, id)``
+        pairs. Intended for restoring a persisted snapshot; IDs must be
+        unique non-negative integers.
+
+        *capacity* is the highest ID ever handed out, plus one. It
+        keeps released-but-not-reused IDs available after a restore.
+        Pass ``reuse_free=False`` to continue allocating above
+        *capacity* instead of reusing the gaps below it.
+        """
+        mapping = {}
+        ref_map = {}
+        used = set()
+        for obj, nxt in items:
+            if nxt in used:
+                raise ValueError('duplicate ID in restore: %r' % (nxt,))
+            used.add(nxt)
+            ref = weakref.ref(obj, self._clean)
+            mapping[obj] = (nxt, ref)
+            ref_map[ref] = nxt
+        if used and min(used) < 0:
+            raise ValueError('IDs must be non-negative')
+        self.mapping = weakref.WeakKeyDictionary(mapping)
+        self.ref_map = ref_map
+        if capacity is None:
+            capacity = max(used) + 1 if used else 0
+        if capacity < 0:
+            raise ValueError('capacity must be non-negative')
+        if used and max(used) >= capacity:
+            raise ValueError('capacity must exceed the highest ID')
+        self._next = max(self._next, capacity)
+        if reuse_free:
+            self.free = [i for i in range(capacity) if i not in used]
+        else:
+            self.free = []
+        heapq.heapify(self.free)
+
+    def reset(self):
+        """Forget all mappings and make the whole ID space available."""
+        self.mapping = weakref.WeakKeyDictionary()
+        self.ref_map = {}
+        self.free = []
+        self._next = 0
+
+    def reserve(self, next_id):
+        """Ensure new IDs are allocated at or above *next_id*.
+
+        Used after reloading a persisted snapshot so IDs issued before
+        the restart are not handed out again to different objects.
+        Existing free IDs below *next_id* are discarded, because they
+        may still be referenced by stored records.
+        """
+        if isinstance(next_id, bool) or not isinstance(next_id, int):
+            raise TypeError('next_id must be an integer, not %r'
+                            % (next_id,))
+        if next_id < 0:
+            raise ValueError('next_id must be non-negative')
+        if next_id <= self._next:
+            return
+        self._next = next_id
+        self.free = [nxt for nxt in self.free if nxt >= next_id]
+        heapq.heapify(self.free)
+
+    @property
+    def capacity(self):
+        """The number of IDs in the current ID space.
+
+        IDs ``0 .. capacity - 1`` are either currently assigned,
+        available for reuse, or retired by :meth:`reserve`. The value
+        never shrinks except on :meth:`reset`, which makes it safe to
+        persist alongside a snapshot and pass back to :meth:`restore`.
+        """
+        return max(self._next, len(self.mapping) + len(self.free))
 
     def __contains__(self, a):
         return a in self.mapping
