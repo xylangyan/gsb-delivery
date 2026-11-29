@@ -12,7 +12,14 @@ def parse(address_string: str) -> list[tuple[str, str]]:
     """
     ...
 
-def tag(address_string: str, tag_mapping=None) -> tuple[dict[str, str], str]:
+def tag(
+    address_string: str,
+    tag_mapping=None,
+    storage_rules=None,
+    *,
+    candidates_return: bool = False,
+    **candidate_options,
+):
     """
     Parse and merge consecutive components & strip commas.
     Also return an address type (`Street Address`, `Intersection`, `PO Box`, or `Ambiguous`).
@@ -25,15 +32,76 @@ def tag(address_string: str, tag_mapping=None) -> tuple[dict[str, str], str]:
 
     It is also possible to pass a mapping dict to this method to remap the labels to your own format.
 
+    Passing ``storage_rules`` (or ``candidates_return=True``) returns a
+    :class:`CandidateReport` instead; the default return value is unchanged.
+
     Args:
         address_string (str): The address to parse
         tag_mapping (dict): Optional - The tags you'd like to remap, formatted as: `{'OldTag': 'NewTag'}`
+        storage_rules: Optional - Rules for which business fields may be stored
+        candidates_return (bool): Return ranked candidates instead of one tag
 
     Returns:
-        tuple[ dict[str, str], str ]: The tagged address
+        tuple[ dict[str, str], str ]: The tagged address, or a CandidateReport
 
     """
     ...
+
+def candidates(
+    address_string: str = ...,
+    tag_mapping=None,
+    storage_rules=None,
+    *,
+    top_k: int | None = 3,
+    sequence_limit: int | None = None,
+    exact_limit: int = 250_000,
+    sequences=None,
+    probabilities=None,
+    address_types=None,
+    tokens=None,
+    total_probability: float = 1.0,
+    complete: bool | None = None,
+    **options,
+) -> CandidateReport:
+    """
+    Return ranked business-field candidates and their absolute probabilities.
+
+    Short addresses are enumerated exhaustively; longer addresses use an exact
+    k-best search.  ``CandidateReport`` keeps accepted, rejected, and
+    unlisted/omitted probability mass separately.
+    """
+    ...
+
+def tag_candidates(*args, **kwargs) -> CandidateReport: ...
+def parse_candidates(*args, **kwargs) -> CandidateReport: ...
+def candidate_parses(*args, **kwargs) -> CandidateReport: ...
+def nbest(*args, **kwargs) -> CandidateReport: ...
+def require_storable(report_or_address, *args, **kwargs) -> Candidate: ...
+
+class Candidate:
+    fields: dict[str, str]
+    positions: dict[str, tuple[int, ...]]
+    address_type: str
+    probability: float
+    label_sequences: tuple[tuple[str, ...], ...]
+    def best(self) -> Candidate | None: ...
+    def __getitem__(self, key): ...
+
+class CandidateReport:
+    candidates: tuple[Candidate, ...]
+    address_type: str | None
+    accepted_probability: float
+    rejected_probability: float
+    considered_probability: float
+    unlisted_probability_bound: float
+    remaining_probability_bound: float
+    maximum_probability: float
+    considered_sequences: int
+    unlisted_sequences: int
+    complete: bool
+    def best(self) -> Candidate | None: ...
+
+class UnstorableAddressError(ValueError): ...
 
 def tokenize(address_string: str) -> list[str]:
     """

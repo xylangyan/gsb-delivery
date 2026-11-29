@@ -45,6 +45,67 @@ Parserator: Parse and Split Addresses allows you to easily split addresses into 
   usaddress.tag(addr)
   ```
 
+## Candidate interpretations and probabilities
+
+`usaddress.candidates` keeps the same tokenizer and CRF, but returns several
+plausible business-field interpretations instead of only one. It is useful for
+addresses that contain directionals in more than one place, intersection
+wording, or a PO-box note mixed into an otherwise street-like address.
+
+```python
+import usaddress
+
+report = usaddress.candidates(
+    "123 N Main St Apt 4 N",
+    tag_mapping={
+        "AddressNumber": "address1",
+        "StreetNamePreDirectional": "address1",
+        "StreetName": "address1",
+        "StreetNamePostType": "address1",
+        "OccupancyType": "address2",
+        "OccupancyIdentifier": "address2",
+    },
+    storage_rules={
+        "allowed_fields": {"address1", "address2"},
+        "required_fields": {"address1"},
+    },
+)
+
+for candidate in report:
+    print(candidate.probability, candidate.address_type, candidate.fields)
+print(report.accepted_probability, report.rejected_probability)
+```
+
+Key semantics:
+
+- Short token sequences are enumerated exhaustively; long addresses use an
+  exact k-best search over the CRF. Use `sequence_limit` to trade speed for
+  tail coverage and `exact_limit` to control the exhaustive cut-off.
+- Intersection roles are renamed first (`SecondStreetName`,
+  `SecondStreetNamePostType`, ...); `tag_mapping` is applied after that.
+- A business field built from disjoint token runs is rejected unless the rules
+  explicitly allow the roles involved. A plain `allowed_roles` entry is not
+  enough; use a field-level rule such as
+  `{"allowed_roles": {"address1": {"StreetName", "StreetNamePostType"}}}`, or
+  `allow_noncontiguous`.
+- Different label sequences that produce the same stored fields, the same
+  original token positions, and the same address type are merged by summing
+  their probabilities. Swapped house-number sources with equal text remain
+  separate because their positions differ.
+- Candidate probabilities remain absolute. `accepted_probability`,
+  `rejected_probability`, and `unlisted_probability_bound` are reported
+  separately; a candidate is never renormalised to 1.0 over the accepted mass.
+- `remaining_probability_bound` (also `tail_probability_bound`) bounds the mass
+  of every explanation not shown by `top_k`, including accepted candidates cut
+  by the limit.
+
+`storage_rules` accepts a mapping with `required_fields`, `allowed_fields`,
+`forbidden_fields`, `allowed_roles`, `accepted_address_types`,
+`allow_noncontiguous`, `require_all_tokens`, and a `can_store`/`accept`
+callable. A callable can also be passed directly. `tag` keeps its original
+two-tuple return value unless `storage_rules` (or `candidates_return=True`) is
+used.
+
 ## How to use this development code (for the nerds)
 usaddress uses [parserator](https://github.com/datamade/parserator), a library for making and improving probabilistic parsers - specifically, parsers that use [python-crfsuite](https://github.com/tpeng/python-crfsuite)'s implementation of conditional random fields. Parserator allows you to train the usaddress parser's model (a .crfsuite settings file) on labeled training data, and provides tools for adding new labeled training data.
 

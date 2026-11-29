@@ -680,7 +680,31 @@ def parse(address_string: str) -> list[tuple[str, str]]:
     return list(zip(tokens, tags))
 
 
-def tag(address_string: str, tag_mapping=None) -> tuple[dict[str, str], str]:
+def tag(
+    address_string: str,
+    tag_mapping=None,
+    storage_rules=None,
+    *,
+    candidates_return: bool = False,
+    **candidate_options,
+):
+    """Parse and merge consecutive components & strip commas.
+
+    ``tag_mapping`` behaves exactly as before.  Passing ``storage_rules`` (or
+    ``candidates_return=True``) switches to the candidate report, so the
+    existing two-tuple return value is preserved when those are omitted.
+    """
+
+    if storage_rules is not None or candidates_return or candidate_options:
+        from ._candidate import candidates as _candidates
+
+        return _candidates(
+            address_string,
+            tag_mapping,
+            storage_rules,
+            **candidate_options,
+        )
+
     tagged_components: dict[str, list] = {}
 
     last_label = None
@@ -828,3 +852,57 @@ def trailingZeros(token):
 class RepeatedLabelError(probableparsing.RepeatedLabelError):
     REPO_URL = "https://github.com/datamade/usaddress/issues/new"
     DOCS_URL = "https://usaddress.readthedocs.io/"
+
+
+# Candidate (n-best) interpretations are implemented in a separate module so
+# the default parse/tag behavior and their model-loading path stay unchanged.
+from . import _candidate as _candidate_module  # noqa: E402
+from ._candidate import (  # noqa: E402  (import after parse/tag definitions)
+    Candidate,
+    CandidateReport,
+    UnstorableAddressError,
+    candidate_parses,
+    candidates,
+    n_best,
+    n_best_tags,
+    nbest,
+    parse_candidates,
+    require_storable,
+    tag_candidates,
+    tag_n_best,
+    tag_nbest,
+    tagged_candidates,
+)
+
+__all__ = [
+    "LABELS",
+    "PARENT_LABEL",
+    "GROUP_LABEL",
+    "MODEL_FILE",
+    "MODEL_PATH",
+    "DIRECTIONS",
+    "STREET_NAMES",
+    "Candidate",
+    "CandidateReport",
+    "RepeatedLabelError",
+    "UnstorableAddressError",
+    "candidate_parses",
+    "candidates",
+    "digits",
+    "n_best",
+    "n_best_tags",
+    "nbest",
+    "parse",
+    "parse_candidates",
+    "require_storable",
+    "tag",
+    "tag_candidates",
+    "tag_n_best",
+    "tag_nbest",
+    "tagged_candidates",
+    "_candidate_module",
+    "tokenFeatures",
+    "tokenize",
+    "tokens2features",
+    "trailingZeros",
+]

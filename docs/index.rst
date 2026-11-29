@@ -74,7 +74,6 @@ Because the ``tag`` method returns an OrderedDict with labels as keys, it will t
            some_special_instructions(e.parsed_string, e.original_string)
 
 It is also possible to pass a mapping dict to the ``tag`` method to remap the labels to your own format. For example:
-
    .. code:: python
 
       >>> import usaddress
@@ -115,6 +114,42 @@ It is also possible to pass a mapping dict to the ``tag`` method to remap the la
          ('zip_code', u'60637')]
       ),
       'Street Address')
+
+Candidate interpretations
+--------------------------
+
+``usaddress.candidates`` returns ranked business-field interpretations with
+absolute CRF probabilities, without changing ``parse`` or the default ``tag``
+return value. Intersection roles such as ``SecondStreetName`` are assigned
+before the caller's mapping is applied; storage rules can require fields,
+restrict roles, and reject a field that would be assembled from disjoint token
+runs. Label sequences that yield the same fields, token positions, and address
+type are merged.
+
+   .. code:: python
+
+      >>> import usaddress
+      >>> report = usaddress.candidates(
+      ...     '123 N Main St Apt 4 N',
+      ...     tag_mapping={'AddressNumber': 'address1',
+      ...                  'StreetNamePreDirectional': 'address1',
+      ...                  'StreetName': 'address1',
+      ...                  'StreetNamePostType': 'address1'},
+      ...     storage_rules={'required_fields': {'address1'}},
+      ... )
+      >>> report.candidates[0].fields['address1']
+      '123 N Main St'
+      >>> report.accepted_probability > report.candidates[0].probability
+      True
+      >>> report.rejected_probability >= 0
+      True
+      >>> report.remaining_probability_bound >= 0
+      True
+
+``CandidateReport`` always reports accepted mass, rejected mass, the bound for
+sequences not enumerated, and ``remaining_probability_bound`` for everything
+not listed by ``top_k``. Accepting a candidate therefore never turns its
+probability into 1.0.
 
 Details
 =======
