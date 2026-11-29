@@ -1,5 +1,6 @@
 require 'time'
 require File.dirname(__FILE__) + "/partial_result"
+require File.dirname(__FILE__) + "/harvest_context"
 
 module OAI::Provider
   # = OAI::Provider::ResumptionToken
@@ -33,7 +34,7 @@ module OAI::Provider
   # to signify some special case. A lot of "code archeology" going on here after significant
   # period of no maintenance to this gem.
   class ResumptionToken
-    attr_reader :prefix, :set, :from, :until, :last, :last_str, :expiration, :total
+    attr_reader :prefix, :set, :from, :until, :last, :last_str, :expiration, :total, :version
 
     # parses a token string and returns a ResumptionToken
     def self.parse(token_string, expiration = nil, total = nil)
@@ -52,6 +53,8 @@ module OAI::Provider
             options[:from] = Time.parse(part.sub(/^f\(/, '').sub(/\)$/, '')).localtime
           when /^u/
             options[:until] = Time.parse(part.sub(/^u\(/, '').sub(/\)$/, '')).localtime
+          when /^v/
+            options[:version] = HarvestContext.decode_version(part)
           end
         end
         self.new(options, expiration, total)
@@ -71,6 +74,7 @@ module OAI::Provider
       self.last = options[:last]
       @from = options[:from] if options[:from]
       @until = options[:until] if options[:until]
+      @version = options[:version] if options[:version]
       @expiration = expiration if expiration
       @total = total if total
     end
@@ -84,6 +88,7 @@ module OAI::Provider
     def ==(other)
       prefix == other.prefix and set == other.set and from == other.from and
         self.until == other.until and last == other.last and
+        version == other.version and
         expiration == other.expiration and total == other.total
     end
 
@@ -100,7 +105,19 @@ module OAI::Provider
       conditions[:set] = self.set if self.set
       conditions[:from] = self.from if self.from
       conditions[:until] = self.until if self.until
+      conditions[:version] = self.version if self.version
       conditions
+    end
+
+    # rebuild the HarvestContext encoded in this token, or nil when the
+    # token belongs to a harvest that was not pinned to a cutoff version.
+    def context
+      return nil if version.nil?
+      HarvestContext.new(version,
+        :metadata_prefix => prefix,
+        :set => set,
+        :from => from,
+        :until => self.until)
     end
 
     # return the a string representation of the token minus the offset/ID
@@ -135,11 +152,12 @@ module OAI::Provider
       end
       if self.until
         if self.until.respond_to?(:utc)
-          encoded_token << ".u(#{self.until.utc.xmlschema})" 
+          encoded_token << ".u(#{self.until.utc.xmlschema})"
         else
-          encoded_token << ".u(#{self.until.xmlschema})" 
+          encoded_token << ".u(#{self.until.xmlschema})"
         end
       end
+      encoded_token << ".#{HarvestContext.encode_version(version)}" if version
       encoded_token << ":#{last_str}"
     end
 

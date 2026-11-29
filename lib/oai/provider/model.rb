@@ -67,6 +67,21 @@ module OAI::Provider
       raise NotImplementedError.new
     end
 
+    # Version aware models override this to return true.  When a provider
+    # has versioned harvesting enabled a harvest is pinned to the value
+    # returned by #current_version and every page is materialized from
+    # that history revision.  Models that do not implement versioning
+    # leave this as false and keep their original behavior.
+    def supports_versions?
+      false
+    end
+
+    # Returns the local version of the backend history that new harvests
+    # should be pinned to.  Only invoked when #supports_versions? is true.
+    def current_version
+      nil
+    end
+
     def deleted?
       false
     end

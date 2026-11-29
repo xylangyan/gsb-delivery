@@ -6,6 +6,11 @@ module OAI
   class Base
     attr_reader :provider, :options
 
+    # Options controlled by the Ruby caller rather than the OAI-PMH wire
+    # protocol.  They are accepted on requests, never echoed back in the
+    # <request> element and are not advertised as protocol arguments.
+    INTERNAL_OPTIONS = [:version].freeze
+
     class << self
       attr_reader :valid_options, :default_options, :required_options
       def valid_parameters(*args)
@@ -36,7 +41,7 @@ module OAI
       @builder.instruct! :xml, :version=>"1.0", :encoding=>"UTF-8"
       @builder.tag!('OAI-PMH', header) do
         @builder.responseDate Time.now.utc.xmlschema
-        @builder.request(provider.url, (@request_options.merge(:verb => verb) unless self.class == Error))
+        @builder.request(provider.url, (request_attributes unless self.class == Error))
         yield @builder
       end
     end
@@ -65,12 +70,29 @@ module OAI
           http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd}.gsub(/\s+/, ' ')
       }
     end
+
+    def request_attributes
+      internal = INTERNAL_OPTIONS.flat_map { |key| [key, key.to_s] }
+      @request_options.reject { |key, _| internal.include?(key) }.merge(:verb => verb)
+    end
+
+    # Internal options are a Ruby-caller channel only.  They may arrive as
+    # symbol keys from application code, but a string key means they came in
+    # on the OAI-PMH wire request and must be rejected as bad arguments.
+    def reject_wire_internal_options!
+      wire_names = INTERNAL_OPTIONS.map(&:to_s)
+      if @request_options.keys.any? { |key| key.is_a?(String) && wire_names.include?(key) }
+        raise OAI::ArgumentException.new
+      end
+    end
     def extract_identifier(id)
       id.sub("#{provider.prefix}:", '')
     end
 
     def valid?
       return true if resumption?
+
+      reject_wire_internal_options!
 
       return true if self.class.valid_options.nil? and options.empty?
 
@@ -81,7 +103,7 @@ module OAI
       if self.class.required_options
         return false unless (self.class.required_options - @options.keys).empty?
       end
-      return false unless (@options.keys - self.class.valid_options).empty?
+      return false unless (@options.keys - self.class.valid_options - INTERNAL_OPTIONS).empty?
       populate_defaults
     end
 

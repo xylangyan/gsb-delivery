@@ -3,7 +3,7 @@ module OAI::Provider::Response
   class ListIdentifiers < RecordResponse
     
     def to_xml
-      result = provider.model.find(:all, options)
+      result = provider.model.find(:all, find_options)
 
       # result may be an array of records, or a partial result
       records = result.respond_to?(:records) ? result.records : result

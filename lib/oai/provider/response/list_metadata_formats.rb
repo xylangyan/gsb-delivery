@@ -9,7 +9,7 @@ module OAI::Provider::Response
       # if it's a doc-specific request
       if options.include?(:identifier)
         id = extract_identifier(options[:identifier])
-        unless record = provider.model.find(id, options)
+        unless record = provider.model.find(id, record_find_options(options))
           raise OAI::IdException.new
         end
       

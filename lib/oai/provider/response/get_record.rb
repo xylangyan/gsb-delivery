@@ -5,7 +5,7 @@ module OAI::Provider::Response
 
     def to_xml
       id = extract_identifier(options.delete(:identifier))
-      unless record = provider.model.find(id, options)
+      unless record = provider.model.find(id, record_find_options(options))
         raise OAI::IdException.new
       end
 

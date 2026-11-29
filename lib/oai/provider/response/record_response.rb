@@ -1,10 +1,60 @@
 module OAI::Provider::Response
   class RecordResponse < Base
+    attr_reader :harvest_context
+
     def self.inherited(klass)
       klass.valid_parameters    :metadata_prefix, :from, :until, :set
       klass.default_parameters  :metadata_prefix => "oai_dc",
            :from => method(:default_from).to_proc,
            :until => method(:default_until).to_proc
+    end
+
+    # Build the options handed to the model for a list request.
+    #
+    # A resumption request is answered entirely from the token: its
+    # encoded query conditions and its cutoff version are reused, so a
+    # later page lands on the same filtered history as the first one.
+    #
+    # A fresh request applies its own query conditions.  A caller may pin
+    # the harvest explicitly by passing :version (for example to share one
+    # cutoff between a ListIdentifiers and a ListRecords harvest);
+    # otherwise, when the provider has versioned harvesting enabled and
+    # the model supports history, the current backend version is captured
+    # once and pinned for the whole harvest.
+    def find_options
+      if resumption?
+        token_string = options[:resumption_token]
+        token = OAI::Provider::ResumptionToken.parse(token_string)
+        @harvest_context = token.context
+        return token.to_conditions_hash.merge(:resumption_token => token_string)
+      end
+
+      query = {}
+      [ :metadata_prefix, :set, :from, :until ].each do |key|
+        query[key] = options[key] if options.key?(key)
+      end
+      version =
+        if options.key?(:version)
+          options[:version]
+        elsif provider.versioned_harvest?
+          provider.model.current_version
+        end
+      if version
+        query[:version] = version
+        @harvest_context = OAI::Provider::HarvestContext.new(version, query)
+      end
+      query
+    end
+
+    # Options for a single-record lookup (GetRecord, or a record-specific
+    # ListMetadataFormats).  A versioned provider pins even these one-off
+    # lookups so the header, metadata body and about chunks are all read
+    # from the same history revision.  An explicit :version from the
+    # caller always wins.
+    def record_find_options(query)
+      return query if query.key?(:version)
+      return query unless provider.versioned_harvest?
+      query.dup.merge(:version => provider.model.current_version)
     end
 
     def self.default_from(response)

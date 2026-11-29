@@ -10,6 +10,7 @@ if not defined?(OAI::Const::VERBS)
 end
 
 %w{ response metadata_format resumption_token model partial_result
+    harvest_context
     response/record_response response/identify response/get_record
     response/list_identifiers response/list_records
     response/list_metadata_formats response/list_sets response/error
@@ -290,6 +291,20 @@ module OAI::Provider
         end
       end
 
+      # DSL switch: `versioned_harvest true` inside a provider subclass
+      # explicitly turns on cutoff-version harvesting.
+      def versioned_harvest(enabled)
+        @versioned_harvest = enabled
+      end
+
+      # Versioned harvesting is only active when both the provider has
+      # been explicitly enabled and its source model can serve history.
+      def versioned_harvest?
+        !!@versioned_harvest &&
+          model && model.respond_to?(:supports_versions?) &&
+          model.supports_versions?
+      end
+
       protected
 
       def inherited(klass)
@@ -335,7 +350,7 @@ module OAI::Provider
     # them on the instance level you can do that. However, an instance of this
     # class won't be used unless you initialize with:
     # { :provider_context => :instance_based }
-    attr_writer :name, :url, :prefix, :email, :delete_support, :granularity, :model, :identifier, :description
+    attr_writer :name, :url, :prefix, :email, :delete_support, :granularity, :model, :identifier, :description, :versioned_harvest
 
     # The traditional interaction of a Provider has been to:
     #
@@ -412,6 +427,14 @@ module OAI::Provider
 
     def description
       @description || self.class.description
+    end
+
+    def versioned_harvest?
+      enabled = instance_variable_defined?(:@versioned_harvest) ?
+        @versioned_harvest : self.class.instance_variable_get(:@versioned_harvest)
+      !!enabled &&
+        model && model.respond_to?(:supports_versions?) &&
+        model.supports_versions?
     end
 
     # Equivalent to '&verb=Identify', returns information about the repository

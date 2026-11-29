@@ -81,6 +81,56 @@ The OAI provider library handles serving local content to other clients. Here's 
 
 See comment docs at top of [OAI::Provider](./lib/oai/provider.rb) for more details, including discussion of the `OAI::Provider::ActiveRecordWrapper` class for quich setup of an OAI provider for an ActiveRecord model class (single database table)
 
+Versioned harvests
+------------------
+
+A harvest can span several requests while the underlying records keep changing.
+Without pinning, later pages may mix records that moved between sets, were
+deleted, or had their metadata rewritten after the first page. A versioned
+provider answers the whole harvest from one immutable history revision instead.
+
+To opt in, enable the switch on the provider and give the source model a
+versioned interface:
+
+```ruby
+  class MyModel < OAI::Provider::Model
+    def supports_versions?
+      true
+    end
+
+    # Opaque identifier of the history revision new harvests are pinned to.
+    def current_version
+      backend.current_revision
+    end
+
+    # Every find receives the pinned revision in options[:version] and must
+    # filter, page and materialize records solely from that revision.  When
+    # the revision has been reclaimed, raise OAI::ResumptionTokenException.
+    def find(selector, options = {})
+      backend.at(options[:version]).find(selector, options)
+    end
+  end
+
+  class MyProvider < Oai::Provider
+    versioned_harvest true
+    source_model MyModel.new
+  end
+```
+
+The cutoff revision is captured once when a harvest opens and is encoded into
+each resumption token, so later pages - even in another process - resume on the
+same history with the original set/date/prefix filters applied. A caller may
+also pin a harvest explicitly with the internal, non-wire `:version` option,
+which lets a `ListIdentifiers` and a `ListRecords` harvest share one cutoff:
+
+```ruby
+  provider.list_identifiers(metadata_prefix: 'oai_dc', set: 'east', version: revision)
+  provider.list_records(metadata_prefix: 'oai_dc', set: 'east', version: revision)
+```
+
+Providers and models that do not implement the versioned interface keep their
+original, unpinned behavior unchanged.
+
 Interactive Harvester
 ---------------------
 
