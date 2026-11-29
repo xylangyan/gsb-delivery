@@ -372,3 +372,4 @@ module Kafka
 end
 
 require "kafka/client"
+require "kafka/archive"

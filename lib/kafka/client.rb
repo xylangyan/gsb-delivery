@@ -12,6 +12,7 @@ require "kafka/broker_uri"
 require "kafka/async_producer"
 require "kafka/fetched_message"
 require "kafka/fetch_operation"
+require "kafka/archive"
 require "kafka/connection_builder"
 require "kafka/instrumenter"
 require "kafka/sasl_authenticator"
@@ -690,6 +691,40 @@ module Kafka
     # @return [Hash<String, Hash<Integer, Kafka::Protocol::OffsetFetchResponse::PartitionOffsetInfo>>]
     def fetch_group_offsets(group_id)
       @cluster.fetch_group_offsets(group_id)
+    end
+
+    # Performs a controlled fetch for offline archive reconciliation.
+    #
+    # Unlike {#fetch_messages}, this keeps control records and aborted
+    # transactional batches visible and returns coverage metadata. It does not
+    # affect the normal consumer path.
+    #
+    # @param positions [Hash, Array] topic/partition positions to fetch.
+    # @return [Kafka::Archive::ControlledFetcher::Result]
+    def archive_fetch(positions, **options)
+      Archive::ControlledFetcher.new(
+        cluster: @cluster,
+        logger: @logger,
+        **options
+      ).fetch(positions)
+    end
+
+    # Reconciles a controlled-fetch snapshot against a writer manifest and
+    # returns a reloadable archive announcement.
+    #
+    # @param manifest [Hash, String, Kafka::Archive::Manifest]
+    # @param snapshot [Hash, String, Kafka::Archive::Snapshot, ControlledFetcher::Result]
+    # @param previous_announcement [Hash, String, Kafka::Archive::Announcement, nil]
+    # @return [Kafka::Archive::Announcement]
+    def reconcile_archive(manifest:, snapshot:, previous_announcement: nil, **options)
+      snapshot = snapshot.snapshot if snapshot.is_a?(Archive::ControlledFetcher::Result)
+
+      Archive::Reconciler.new(
+        manifest: manifest,
+        snapshot: snapshot,
+        previous_announcement: previous_announcement,
+        **options
+      ).reconcile
     end
 
     # Create partitions for a topic.

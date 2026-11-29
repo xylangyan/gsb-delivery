@@ -31,8 +31,9 @@ A Ruby client library for [Apache Kafka](http://kafka.apache.org/), a distribute
         3. [Topic Subscriptions](#topic-subscriptions)
         4. [Shutting Down a Consumer](#shutting-down-a-consumer)
         5. [Consuming Messages in Batches](#consuming-messages-in-batches)
-        6. [Balancing Throughput and Latency](#balancing-throughput-and-latency)
-        7. [Customizing Partition Assignment Strategy](#customizing-partition-assignment-strategy)
+        6. [Transaction-Aware Archive Reconciliation](#transaction-aware-archive-reconciliation)
+        7. [Balancing Throughput and Latency](#balancing-throughput-and-latency)
+        8. [Customizing Partition Assignment Strategy](#customizing-partition-assignment-strategy)
     4. [Thread Safety](#thread-safety)
     5. [Logging](#logging)
     6. [Instrumentation](#instrumentation)
@@ -741,6 +742,42 @@ end
 ```
 
 One important thing to note is that the client commits the offset of the batch's messages only after the _entire_ batch has been processed.
+
+
+#### Transaction-Aware Archive Reconciliation
+
+When an archive program consumes a partition and transactions may span several partitions, publishing a partition prefix that contains only one half of a Kafka transaction would corrupt inventory. `Kafka::Archive` performs an offline, controlled reconciliation between a write-side manifest and a set of fetched partition prefixes. It does not change the normal consumer path.
+
+```ruby
+manifest = Kafka::Archive::Manifest.load("writer-manifest.json")
+
+result = kafka.archive_fetch(
+  "shipments" => { 0 => 9, 1 => 20 }
+)
+
+announcement = kafka.reconcile_archive(
+  manifest: manifest,
+  snapshot: result,
+  previous_announcement: Kafka::Archive::Announcement.load("last-announcement.json")
+)
+
+announcement.each_partition do |partition|
+  puts "#{partition.topic}/#{partition.partition} " \
+       "next=#{partition.next_offset} blocked_by=#{partition.blocked_by}"
+end
+
+announcement.save("next-announcement.json")
+```
+
+The manifest records each transaction as `committed`, `aborted`, or `pending`, plus its record positions, per-partition producer generations, confirmed cleanup holes, and any ordinary records that should be readable. The announcement contains the actual next offset for each partition and the transaction that still blocks it, so a confirmed announcement can be reloaded and used as the starting point of the next round.
+
+The reconciliation rules are:
+
+* Only complete committed transactions are published. If any half is missing or beyond the candidate prefix, the transaction and everything after its first blocked position wait for the next round.
+* Aborted transactions never enter the product. Their positions, and confirmed cleanup holes, are skipped so a prefix can move past them.
+* A transaction that spans partitions holds back every participating partition; unrelated partitions still advance as far as they safely can.
+* A record that the manifest says should be present but that cannot be read after a leader change or retention advance marks the affected prefix as `needs_verification`; it is never treated as an ordinary hole.
+* `Kafka::Archive::ControlledFetcher` / `Client#archive_fetch` keep control records and aborted batches visible so the reconciler can verify them. `Client#fetch_messages` and the normal consumer continue to filter records exactly as before.
 
 
 #### Balancing Throughput and Latency
