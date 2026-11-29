@@ -90,6 +90,7 @@ possibilities:
         metadata_extended_remove  Remove the deprecated +metadata-extended properties.
         metadata_get              Show the metadata of this dataset.
         print                     Print the (pretty formatted) JSON to the to the console.
+        release_inventory         Audit LoD extent coverage against pending instance placements.
         save                      Save to a CityJSON file.
         subset                    Create a subset, City Objects can be selected by: (1) IDs of City Objects; (2) bbox (3) City Object type(s) (4) randomly.
         textures_locate           Print the location of the texture files.

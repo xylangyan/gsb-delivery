@@ -9,6 +9,14 @@ cjio.cityjson module
    :undoc-members:
    :show-inheritance:
 
+cjio.release_audit module
+-------------------------
+
+.. automodule:: cjio.release_audit
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 cjio.models module
 ------------------
 

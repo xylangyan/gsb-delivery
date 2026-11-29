@@ -699,6 +699,113 @@ def lod_filter_cmd(lod):
     return processor
 
 
+@cli.command("release_inventory")
+@click.argument("simple_file", type=click.Path(exists=True, dir_okay=False))
+@click.argument("placement_table", type=click.Path(exists=True, dir_okay=False))
+@click.option(
+    "--approved-lod",
+    required=True,
+    type=str,
+    help="LoD of the approved (detailed) tier in the current model.",
+)
+@click.option(
+    "--simple-lod",
+    required=True,
+    type=str,
+    help="LoD of the simple tier in SIMPLE_FILE.",
+)
+@click.option(
+    "--tolerance",
+    "tolerances",
+    nargs=3,
+    type=float,
+    required=True,
+    help="Per-axis tolerances in metres: x y z.",
+)
+@click.option(
+    "--id",
+    "object_ids",
+    multiple=True,
+    help="Limit the inventory to these city object ids (repeatable).",
+)
+@click.option(
+    "--output",
+    type=click.Path(dir_okay=False),
+    default=None,
+    help="Write the full JSON inventory to this file.",
+)
+def release_inventory_cmd(
+    simple_file,
+    placement_table,
+    approved_lod,
+    simple_lod,
+    tolerances,
+    object_ids,
+    output,
+):
+    """Audit LoD extent coverage before releasing the simple tier.
+
+    The input model is the approved/detailed dataset.  SIMPLE_FILE is the
+    simple LoD CityJSON to audit against it.  PLACEMENT_TABLE lists the
+    alternative candidate placements of GeometryInstance objects whose final
+    position is not signed off yet, grouped by object and control point.
+    Instances of the same control point use the same candidate id in both
+    tiers; different control points are chosen independently.
+
+    For every object and each axis/side, only the distance missing from the
+    simple tier counts as shortfall.  The inventory classifies each object as
+    PASS (every placement within tolerance), FAIL (no placement can pass) or
+    PENDING (some placements pass and some do not, with one complete passing
+    and one complete failing placement given), or DATA-INCOMPLETE when a tier
+    or usable placement is missing.
+
+    The command never modifies either model; metadata geographicalExtent is
+    not trusted (ranges are recomputed from the actual geometry).
+
+    Usage example:
+
+    \b
+        cjio venue_detailed.city.json release_inventory \\
+            venue_simple.city.json placements.json \\
+            --approved-lod 2 --simple-lod 1 --tolerance 1.5 1.5 1.0 \\
+            --output inventory.json
+    """
+
+    def processor(cm):
+        from cjio import release_audit
+
+        print_cmd_status("Reading simple tier %s" % simple_file)
+        with click.open_file(simple_file, mode="r", encoding="utf-8-sig") as f:
+            simple_cm = cityjson.reader(file=f)
+        print_cmd_status("Reading placement table %s" % placement_table)
+        try:
+            table = release_audit.load_placement_table(placement_table)
+        except release_audit.PlacementTableError as e:
+            raise click.ClickException(str(e))
+        axis_tolerances = dict(zip(("x", "y", "z"), tolerances))
+        print_cmd_status("Building release inventory")
+        inventory = release_audit.build_inventory(
+            approved_cm=cm,
+            simple_cm=simple_cm,
+            table=table,
+            tolerances=axis_tolerances,
+            approved_lod=approved_lod,
+            simple_lod=simple_lod,
+            object_ids=list(object_ids) if object_ids else None,
+        )
+        print_cmd_info(release_audit.render_inventory_text(inventory))
+        if output is not None:
+            parent = os.path.dirname(os.path.abspath(output))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            print_cmd_status("Writing inventory JSON to %s" % os.path.abspath(output))
+            with click.open_file(output, mode="w") as fo:
+                fo.write(json.dumps(inventory, indent=2))
+        return cm
+
+    return processor
+
+
 @cli.command("attribute_remove")
 @click.argument("attr", type=str, nargs=1)
 def attribute_remove_cmd(attr):
