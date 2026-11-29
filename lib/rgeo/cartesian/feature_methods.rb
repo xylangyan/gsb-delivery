@@ -129,5 +129,30 @@ module RGeo
         sum(&:length)
       end
     end
+
+    module PolygonMethods # :nodoc:
+      # Returns the area of this polygon in the units of its coordinate
+      # system. The result does not depend on ring orientation: the exterior
+      # ring contributes its absolute area and every interior ring is
+      # subtracted.
+      #
+      # @return [Float]
+      def area
+        shoelace_area(@exterior_ring).abs -
+          @interior_rings.sum { |ring| shoelace_area(ring).abs }
+      end
+
+      private
+
+      def shoelace_area(ring)
+        sum = 0.0
+        points = ring.points
+        points.each_with_index do |point, index|
+          nxt = points[(index + 1) % points.size]
+          sum += (point.x * nxt.y) - (nxt.x * point.y)
+        end
+        sum / 2.0
+      end
+    end
   end
 end

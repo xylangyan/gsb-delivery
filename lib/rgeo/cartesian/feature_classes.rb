@@ -59,6 +59,7 @@ module RGeo
       include ImplHelper::BasicPolygonMethods
       include ValidOp
       include GeometryMethods
+      include PolygonMethods
     end
 
     class GeometryCollectionImpl # :nodoc:

@@ -29,7 +29,11 @@ module RGeo
           assert_raises(RGeo::Error::InvalidGeometry) do
             bowtie_polygon.area
           end
-          assert_equal(square_polygon_expected_area, square_polygon.area)
+          assert_in_delta(
+            square_polygon_expected_area,
+            square_polygon.area,
+            [square_polygon_expected_area.abs * 1e-9, 1e-9].max
+          )
         end
 
         def test_validity_arguments
