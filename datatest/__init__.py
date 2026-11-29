@@ -11,6 +11,7 @@ __version__ = '0.12.0.dev1'
 from .validation import *   # Validation error and functions.
 from .differences import *  # Difference classes.
 from .acceptances import accepted
+from .settlement import *   # Whole-document provisional settlement.
 from ._vendor.predicate import Predicate
 
 # Pandas extensions.

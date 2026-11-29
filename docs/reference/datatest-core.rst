@@ -294,3 +294,78 @@ Datatest can use :class:`Predicate` objects for validation and to define
 certain acceptances.
 
 .. autoclass:: Predicate
+
+
+.. _settlement-docs:
+
+*********************
+Provisional Settlement
+*********************
+
+:class:`SettlementBook` layers whole-document settlement on top of
+validation.  Unlike an acceptance, a settlement does not partially
+suppress differences.  A document is either released in full or returned
+in full with all of its original differences intact.
+
+A settlement is a two-step process.  :meth:`SettlementBook.preview`
+proposes an allocation and consumes nothing.  :meth:`SettlementBook.confirm`
+turns the proposal into issuances.  A coupon can only be issued once
+(unless its *capacity* is increased), and a later :meth:`withdraw` is
+required before an old issuance can be reused.
+
+The allocator compares complete solutions rather than allocating
+greedily:
+
+1. Maximize the number of documents released in full.
+2. Among solutions with the same count, prefer the documents that come
+   first in the pending-document priority order.
+3. Among equivalent coupon signatures, prefer the coupon that comes
+   first in the coupon order (``Q`` before ``G`` before ``R``).
+
+.. autoclass:: SettlementBook
+
+    .. automethod:: import_difference
+
+    .. automethod:: import_differences
+
+    .. automethod:: import_revision
+
+    .. automethod:: preview
+
+    .. automethod:: confirm
+
+    .. automethod:: withdraw
+
+    .. automethod:: receipt
+
+.. autoclass:: SettlementPreview
+
+    .. automethod:: confirm
+
+.. autoclass:: SettlementReceipt
+
+    .. automethod:: find_allocation
+
+    .. automethod:: find_issuance
+
+    .. automethod:: find_withdrawal
+
+.. autoclass:: Coupon
+
+    .. automethod:: matches
+
+.. autoclass:: DocumentDifference
+
+.. autoclass:: Allocation
+
+.. autoclass:: Issuance
+
+.. autoclass:: Withdrawal
+
+.. autoclass:: ReturnedDocument
+
+.. autodata:: DEFAULT_COUPONS
+
+.. autofunction:: make_default_coupons
+
+.. autofunction:: settle

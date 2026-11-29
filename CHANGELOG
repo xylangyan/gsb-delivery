@@ -338,3 +338,14 @@ Changelog Guidelines
 * Following bullet-points should begin with "Added", "Changed", "Fixed", or
   "Removed" when describing the notable changes.
 * Limit lines to 80 character width.
+
+Unreleased
+----------
+
+* Added provisional, whole-document settlement via ``SettlementBook``.
+  Documents are released only when all current differences can be
+  covered; otherwise every original difference is returned in full.
+  Settlement maximizes released documents, then uses document priority
+  and coupon order for deterministic tie-breaking.  Coupon issuances
+  can later be withdrawn explicitly, and receipts expose actual coupon
+  use, withdrawn issuances, and remaining returned differences.
