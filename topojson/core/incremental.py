@@ -492,3 +492,249 @@ def add_features(output, arcs, extracted, object_name):
     geoms = output["objects"][object_name]["geometries"]
     for fid, o in objects.items():
         geoms.append({"properties": o.get("properties", {}), **build(o), "id": fid})
+
+
+# ---------------------------------------------------------------------------
+# work orders
+# ---------------------------------------------------------------------------
+def _cum_lengths(coords):
+    """Cumulative arc length at each point of `coords` ((n, 2) array)."""
+    coords = np.asarray(coords, dtype=float)
+    if len(coords) < 2:
+        return np.zeros(len(coords))
+    steps = np.hypot(*np.diff(coords, axis=0).T)
+    return np.concatenate([[0.0], np.cumsum(steps)])
+
+
+def _point_at(coords, cum, offset):
+    """Point at arc-length `offset` along `coords`."""
+    i = int(np.searchsorted(cum, offset, side="right")) - 1
+    i = min(max(i, 0), len(coords) - 2)
+    span = cum[i + 1] - cum[i]
+    t = 0.0 if span == 0 else (offset - cum[i]) / span
+    return coords[i] + t * (coords[i + 1] - coords[i])
+
+
+def cut_offsets(coords, start, end):
+    """The directed sub-path of `coords` between the arc-length offsets `start`
+    and `end`; runs against the line when `start` > `end`."""
+    coords = np.asarray(coords, dtype=float)
+    cum = _cum_lengths(coords)
+    lo, hi = (start, end) if start <= end else (end, start)
+    on = np.flatnonzero((cum > lo) & (cum < hi))
+    path = np.vstack(
+        [_point_at(coords, cum, lo), coords[on], _point_at(coords, cum, hi)]
+    )
+    return path if start <= end else path[::-1]
+
+
+def _segment_param(p, a, b, tol=1e-9):
+    """Parameter of `p` on the segment a->b, or `None` if `p` is not on it."""
+    ab, ap = b - a, p - a
+    len2 = float(ab @ ab)
+    cross = ab[0] * ap[1] - ab[1] * ap[0]
+    if abs(cross) > tol * len2**0.5:
+        return None
+    t = float(ap @ ab) / len2
+    return t if -tol <= t <= 1 + tol else None
+
+
+def work_order(output, object_name, fid, arc, start, end):
+    """
+    Record of a directed interval along an arc of a feature: the layer
+    (`object_name`), the feature id, the arc number and the arc-length offsets
+    `start` and `end` along the stored arc (against its direction when
+    `start` > `end`). The directed path on the grid is included, so that
+    `resolve_work_order` can find the interval again after the arcs changed.
+    The record is JSON-serializable.
+    """
+    if "transform" not in output:
+        raise ValueError("work orders need a quantized topology (prequantize).")
+    arcs = decode(output)
+    arc = _arc(arc)
+    if arc not in arcs:
+        raise KeyError(f"arc {arc} not in the topology")
+    geoms = output["objects"][object_name]["geometries"]
+    geom = next((g for g in geoms if g.get("id") == fid), None)
+    if geom is None:
+        raise KeyError(f"id {fid!r} not in object {object_name!r}")
+    if arc not in {_arc(r) for seq, _ in _sequences(geom) for r in seq}:
+        raise ValueError(f"arc {arc} is not used by feature {fid!r}")
+    coords = arcs[arc].astype(float)
+    length = float(_cum_lengths(coords)[-1])
+    if not (0 <= start <= length and 0 <= end <= length):
+        raise ValueError(f"offsets must be within [0, {length}]")
+    if start == end:
+        raise ValueError("start and end of the interval must differ")
+    path = cut_offsets(coords, float(start), float(end))
+    return {
+        "object": object_name,
+        "id": fid.item() if isinstance(fid, np.generic) else fid,
+        "arc": arc,
+        "interval": [float(start), float(end)],
+        "path": [[float(x), float(y)] for x, y in path],
+    }
+
+
+def _feature_segments(arcs, geom):
+    """Directed segments of the arcs of a feature: (start, end, reference, offset
+    of the start along the referenced arc, length of the arc) per segment."""
+    segments = []
+    for seq, _ in _sequences(geom):
+        for ref in seq:
+            coords = arcs[_arc(ref)].astype(float)
+            if ref < 0:
+                coords = coords[::-1]
+            cum = _cum_lengths(coords)
+            for k in range(len(coords) - 1):
+                step = cum[k + 1] - cum[k]
+                if step > 0:
+                    segments.append(
+                        (coords[k], coords[k + 1], ref, cum[k], step, cum[-1])
+                    )
+    return segments
+
+
+def _augment_path(path, points):
+    """The path with the `points` that lie on its segments inserted as vertices,
+    and the arc-length offset of each vertex."""
+    vertices, offsets = [path[0]], [0.0]
+    for i in range(len(path) - 1):
+        a, b = path[i], path[i + 1]
+        length = float(np.hypot(*(b - a)))
+        base = offsets[-1]
+        ts = sorted(
+            {
+                t
+                for p in points
+                if (t := _segment_param(p, a, b)) is not None and 1e-9 < t < 1 - 1e-9
+            }
+        )
+        for t in ts:
+            vertices.append(a + t * (b - a))
+            offsets.append(base + t * length)
+        vertices.append(b)
+        offsets.append(base + length)
+    return np.array(vertices), np.array(offsets)
+
+
+def resolve_work_order(output, order):
+    """
+    Resolve a work order against the current arcs of its own feature, without
+    touching the other layers. The saved path is matched segment by segment
+    against the arcs that the feature refers to now, so an arc that was only
+    renumbered, reversed, split or merged is found again. What the feature no
+    longer covers is reported as missing intervals along the saved path.
+
+    Returns a dict with:
+
+    - `status`: "resolved", "partial" or "missing"
+    - `fragments`: the covered parts, in path order, each a TopoJSON arc
+      reference (`arc`, signed so that the path follows it) and the arc-length
+      `offsets` of the part on the referenced arc
+    - `missing`: the uncovered intervals as `offsets` along the saved path,
+      with their `path`
+    - `coordinates`: the covered path, stitched from the fragments
+    """
+    if "transform" not in output:
+        raise ValueError("work orders need a quantized topology (prequantize).")
+    arcs = decode(output)
+    path = np.asarray(order["path"], dtype=float)
+    total = float(_cum_lengths(path)[-1]) if len(path) else 0.0
+    result = {"object": order["object"], "id": order["id"]}
+    obj = output["objects"].get(order["object"], {})
+    geom = next(
+        (g for g in obj.get("geometries", []) if g.get("id") == order["id"]), None
+    )
+    if geom is None or len(path) < 2:
+        missing = {"offsets": [0.0, total], "path": [list(map(float, p)) for p in path]}
+        return {
+            **result,
+            "status": "missing",
+            "fragments": [],
+            "missing": [missing] if total else [],
+            "coordinates": [],
+        }
+
+    segments = _feature_segments(arcs, geom)
+    points = [s[0] for s in segments] + [s[1] for s in segments]
+    vertices, offsets = _augment_path(path, points)
+
+    # cover each part of the path by a segment of the feature's arcs
+    fragments, missing = [], []
+    current = None  # [reference, first offset, last offset, direction, arc length]
+    gap_start = None
+
+    def flush_fragment():
+        nonlocal current
+        if current is None:
+            return
+        ref, o0, o1, direction, arc_length = current
+        current = None
+        if direction > 0:
+            offsets = [o0, o1]
+        else:
+            ref, offsets = ~ref, [arc_length - o0, arc_length - o1]
+        fragments.append({"arc": ref, "offsets": [float(round(o, 9)) for o in offsets]})
+
+    def flush_missing(upto):
+        nonlocal gap_start
+        if gap_start is not None and upto > gap_start:
+            piece = cut_offsets(path, gap_start, upto)
+            missing.append(
+                {
+                    "offsets": [float(round(gap_start, 9)), float(round(upto, 9))],
+                    "path": [[float(x), float(y)] for x, y in piece],
+                }
+            )
+        gap_start = None
+
+    for j in range(len(vertices) - 1):
+        w, z = vertices[j], vertices[j + 1]
+        hit = None
+        for a, b, ref, off_a, step, arc_length in segments:
+            tw = _segment_param(w, a, b)
+            tz = _segment_param(z, a, b) if tw is not None else None
+            if tz is not None:
+                hit = (ref, off_a + tw * step, off_a + tz * step, arc_length)
+                break
+        if hit is None:
+            flush_fragment()
+            if gap_start is None:
+                gap_start = offsets[j]
+            continue
+        flush_missing(offsets[j])
+        ref, o0, o1, arc_length = hit
+        direction = 1 if o1 > o0 else -1
+        if (
+            current is not None
+            and current[0] == ref
+            and current[3] == direction
+            and abs(current[2] - o0) <= 1e-9
+        ):
+            current[2] = o1
+        else:
+            flush_fragment()
+            current = [ref, o0, o1, direction, arc_length]
+    flush_fragment()
+    flush_missing(total)
+
+    # stitch the covered path from the fragments, in order
+    coordinates = []
+    for f in fragments:
+        coords = arcs[_arc(f["arc"])].astype(float)
+        if f["arc"] < 0:
+            coords = coords[::-1]
+        piece = cut_offsets(coords, *f["offsets"])
+        if coordinates and np.allclose(coordinates[-1], piece[0]):
+            piece = piece[1:]
+        coordinates += [[float(x), float(y)] for x, y in piece]
+
+    status = "missing" if not fragments else "partial" if missing else "resolved"
+    return {
+        **result,
+        "status": status,
+        "fragments": fragments,
+        "missing": missing,
+        "coordinates": coordinates,
+    }

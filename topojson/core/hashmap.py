@@ -111,7 +111,9 @@ class Hashmap(Dedup):
                     and feat["properties"]["__geom_name"] == object_name
                 ):
                     do_resolve = True
-                    feat["id"] = feature - self._geom_offset[object_ix]
+                    pos = feature - self._geom_offset[object_ix]
+                    ids = self._object_ids.get(object_ix)
+                    feat["id"] = ids[pos] if ids is not None else pos
                     del feat["properties"]["__geom_name"]
                 else:
                     do_resolve = False

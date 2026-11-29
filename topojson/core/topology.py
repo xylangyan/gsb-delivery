@@ -177,8 +177,8 @@ class Topology(Hashmap):
         # execute main function of Topology
         self.output = self._topo(self.output)
 
-        # per feature a hash of its input geometry, used by sync()
-        self._source_hashes = _source_hashes(data)
+        # per object a hash of the input geometry of each feature, used by sync()
+        self._source_hashes = _per_object_source_hashes(data, self.options.object_name)
 
     def __repr__(self) -> str:
         return f"Topology(\n{pprint.pformat(self.output)}\n)"
@@ -229,10 +229,12 @@ class Topology(Hashmap):
         else:
             topo_object.pop("options", None)
         if state:
-            # as pairs, so that ids keep their type in JSON
-            topo_object["source_hashes"] = [
-                list(i) for i in self._source_hashes.items()
-            ]
+            # as pairs, so that ids keep their type in JSON; per object, so that
+            # objects may use the same ids
+            topo_object["source_hashes"] = {
+                name: [list(i) for i in hashes.items()]
+                for name, hashes in self._source_hashes.items()
+            }
         return topo_object
 
     def to_svg(self, separate: bool = False) -> None:  # type: ignore[override]
@@ -778,7 +780,10 @@ class Topology(Hashmap):
         if options is not None:
             topo.options = TopoOptions(options)
         if hashes is not None:
-            topo._source_hashes = dict(hashes)
+            if isinstance(hashes, list):
+                # state of a single object, written before hashes were per object
+                hashes = {topo.options.object_name[0]: hashes}
+            topo._source_hashes = {name: dict(h) for name, h in hashes.items()}
         return topo
 
     def add(self, data: Any, object_name: str | None = None) -> Self:
@@ -851,20 +856,19 @@ class Topology(Hashmap):
         new_hashes = _source_hashes(data)
         if not new_hashes and len(data):
             raise TypeError("sync() needs a GeoDataFrame or GeoSeries")
-        if not self._source_hashes and self._ids(
-            self._incremental_object_name(object_name)
-        ):
+        name = self._incremental_object_name(object_name)
+        old = self._source_hashes.get(name, {})
+        if not old and self._ids(name):
             raise ValueError(
                 "sync() does not know the input geometry of the current features. "
                 "Write the Topology with to_json(fp, state=True) and read it with "
                 "Topology.read_json(fp)."
             )
-        old = self._source_hashes
         gone = [i for i in old if i not in new_hashes]
         new = [i for i in new_hashes if i not in old]
         changed = [i for i in new_hashes if i in old and old[i] != new_hashes[i]]
         self._update(
-            object_name,
+            name,
             remove=gone + changed,
             add=data.loc[new + changed] if new or changed else None,
             ring_starts=incremental.ring_starts(data, self.output["transform"]),
@@ -876,6 +880,115 @@ class Topology(Hashmap):
             "unchanged": len(new_hashes) - len(new) - len(changed),
         }
         return self
+
+    def work_order(
+        self,
+        fid: Hashable,
+        arc: int,
+        start: float,
+        end: float,
+        object_name: str | None = None,
+    ) -> dict[str, Any]:
+        """
+        Record a directed interval along an arc of a feature, so that it can be
+        found again after the Topology changed: `sync` renumbers, cuts and
+        merges arcs, so an arc number alone does not survive an update. Next to
+        the layer (`object_name`), the feature id, the arc number and the
+        arc-length offsets `start` and `end` along the stored arc (against its
+        direction when `start` > `end`), the record keeps the directed path on
+        the grid as verification data. Resolve it later with
+        `resolve_work_order`; keep it with `dump_work_orders`.
+
+        Parameters
+        ----------
+        fid
+            Id of the feature the arc belongs to.
+        arc : int
+            Number of the arc (a signed reference as used by the feature is
+            also accepted).
+        start, end : float
+            Arc-length offsets of the interval along the stored arc, on the
+            grid of the Topology.
+        object_name : str, optional
+            Object of the feature. Only needed if the Topology has more than
+            one object.
+
+        Returns
+        -------
+        dict
+            JSON-serializable work order.
+        """
+        name = self._incremental_object_name(object_name)
+        return incremental.work_order(self.output, name, fid, arc, start, end)
+
+    def resolve_work_order(self, order: dict[str, Any]) -> dict[str, Any]:
+        """
+        Resolve a work order, made with `work_order`, against the current arcs
+        of its own feature. Only that feature is looked at; the other objects
+        are not touched. An arc that was only renumbered, reversed, split or
+        merged is found again; what the feature no longer covers is reported
+        as missing intervals.
+
+        Parameters
+        ----------
+        order : dict
+            A work order as returned by `work_order` (possibly read back from
+            a file).
+
+        Returns
+        -------
+        dict
+            `status` ("resolved", "partial" or "missing"), the covered
+            `fragments` in path order (each a signed TopoJSON arc reference
+            and the arc-length offsets of the part on it, so the exact
+            directed path can be stitched with a plain TopoJSON reader), the
+            `missing` intervals along the saved path, and the covered path as
+            `coordinates`.
+        """
+        return incremental.resolve_work_order(self.output, order)
+
+    @staticmethod
+    def dump_work_orders(
+        orders: Iterable[dict[str, Any]], fp: str | os.PathLike[str] | None = None
+    ) -> str | None:
+        """
+        Write work orders to a JSON file, separate from the TopoJSON file.
+        Read them back with `load_work_orders`.
+
+        Parameters
+        ----------
+        orders : iterable of dict
+            Work orders as returned by `work_order`.
+        fp : str, path, optional
+            If set, writes the orders to a file on drive.
+
+        Returns
+        -------
+        str or None
+            The JSON object as a string if `fp` is not set.
+        """
+        return serialize_as_json({"work_orders": list(orders)}, fp)
+
+    @staticmethod
+    def load_work_orders(fp: str | os.PathLike[str] | IO[str]) -> list[dict[str, Any]]:
+        """
+        Read work orders written with `dump_work_orders`.
+
+        Parameters
+        ----------
+        fp : str, path or file-like object
+            JSON file to read.
+
+        Returns
+        -------
+        list of dict
+        """
+        if isinstance(fp, str | os.PathLike):
+            with open(fp) as f:
+                data = json.load(f)
+        else:
+            data = json.load(fp)
+        return data["work_orders"] if isinstance(data, dict) else data
 
     def _update(
         self,
@@ -905,11 +1018,12 @@ class Topology(Hashmap):
         arcs = incremental.decode(self.output)
         if remove:
             incremental.remove_features(self.output, arcs, remove, name, ring_starts)
+            hashes = self._source_hashes.setdefault(name, {})
             for i in remove:
-                self._source_hashes.pop(i, None)
+                hashes.pop(i, None)
         if extracted is not None:
             incremental.add_features(self.output, arcs, extracted, name)
-            self._source_hashes.update(_source_hashes(add))
+            self._source_hashes.setdefault(name, {}).update(_source_hashes(add))
         area = arc_areas([arcs[i] for i in sorted(arcs)])
         incremental.encode(self.output, arcs)
         incremental.drop_collapsed_rings(self.output, area)
@@ -1046,3 +1160,15 @@ def _source_hashes(data: Any) -> dict[Hashable, str]:
         fid: hashlib.blake2b(b"" if g is None else g.wkb, digest_size=16).hexdigest()
         for fid, g in data.geometry.items()
     }
+
+
+def _per_object_source_hashes(
+    data: Any, object_names: list[str]
+) -> dict[str, dict[Hashable, str]]:
+    """`source_hashes` of each object: a list of GeoDataFrames gives one object
+    per frame, so that objects may use the same feature ids."""
+    if isinstance(data, list | tuple) and len(object_names) > 1:
+        return {
+            name: _source_hashes(d) for name, d in zip(object_names, data, strict=True)
+        }
+    return {object_names[0]: _source_hashes(data)}

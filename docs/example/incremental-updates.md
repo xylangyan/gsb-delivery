@@ -7,7 +7,8 @@ often on a set of features of which most stay the same.
 
 1. [add and remove](#add-and-remove)
 2. [sync](#sync)
-3. [Requirements](#requirements)
+3. [work orders](#work-orders)
+4. [Requirements](#requirements)
 
 * * *
 
@@ -62,7 +63,12 @@ happened is stored in `last_sync`.
 To continue in a next run, write the Topology with `to_json(..., state=True)` and
 read it with `Topology.read_json`. The file is a plain TopoJSON file with two extra
 top-level members: `options`, the options of the Topology, and `source_hashes`, the
-hash of the input geometry of each feature.
+hash of the input geometry of each feature, per object.
+
+With several objects (layers) in one Topology, each object is synchronised on its
+own: pass the object with `object_name` and give the complete set of features of
+that object. The hashes are kept per object, so the objects may use the same
+feature ids, and a sync of one object never adds or removes features of another.
 
 !!! example
 
@@ -111,6 +117,47 @@ hash of the input geometry of each feature.
     topo.toposimplify(1).to_json("publish.json")
     ```
 
+
+* * *
+
+## work orders
+
+A reference to an arc does not survive an update: `sync` renumbers, cuts and
+merges arcs. `work_order` records a directed interval along an arc of a feature —
+the layer, the feature id, the arc number and the offsets along the arc — plus the
+directed path on the grid as verification data. After any number of updates,
+`resolve_work_order` finds the interval again on the arcs that the feature refers
+to *now*: an arc that was only renumbered, reversed, split or merged is found
+again, and the parts that the feature no longer covers are reported as missing
+intervals. Only the feature of the work order is looked at; the other objects are
+not touched.
+
+The result contains the covered `fragments` in path order, each a signed TopoJSON
+arc reference with the offsets of the part on it, so the exact directed path can
+be stitched with a plain TopoJSON reader, and the `missing` intervals along the
+saved path.
+
+!!! example
+
+
+    ```python
+    order = topo.work_order(7, 0, 1.0, 3.0, object_name="乙")
+    topo.sync(new_features, object_name="乙")
+
+    topo.resolve_work_order(order)
+    ```
+    ```text
+    {'object': '乙', 'id': 7, 'status': 'resolved',
+     'fragments': [{'arc': 1, 'offsets': [0.0, 2.0]}], 'missing': [],
+     'coordinates': [[3.0, 0.0], [1.0, 0.0]]}
+    ```
+
+    Work orders are JSON-serializable and are stored separately from the TopoJSON
+    file:
+    ```python
+    tp.Topology.dump_work_orders([order], "orders.json")
+    orders = tp.Topology.load_work_orders("orders.json")
+    ```
 
 * * *
 

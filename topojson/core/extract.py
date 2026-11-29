@@ -129,6 +129,7 @@ class Extract:
         self._tried_geojson = False
         self._is_multi_geom = False
         self._geom_offset = 0
+        self._object_ids = {}
 
         self.output = self._extractor(data)
 
@@ -717,6 +718,9 @@ class Extract:
                     geom[ix] = dict(enumerate(subgeom, start))
                 else:
                     # geopandas geodataframe
+                    if not self.options.ignore_index and subgeom.index.is_unique:
+                        # keep the index as feature id, as for a single frame
+                        self._object_ids[ix] = list(subgeom.index)
                     subgeom["__geom_name"] = self.options.object_name[ix]
                     geom[ix] = dict(enumerate(subgeom.to_dict(orient="records"), start))
             for ix in range(1, len(geom)):
