@@ -11,6 +11,7 @@ Command Line Tools
     moggsplit
     mutagen-inspect
     mutagen-pony
+    mutagen-roster
 
 
 In addition to the Python library mutagen installs some command line tools:
@@ -34,3 +35,7 @@ In addition to the Python library mutagen installs some command line tools:
 :doc:`mutagen-pony`
     scans any directories given and reports on the kinds of tags in the MP3s
     it finds in them
+
+:doc:`mutagen-roster`
+    preflights and executes roster alias dictionary migrations across
+    query nodes

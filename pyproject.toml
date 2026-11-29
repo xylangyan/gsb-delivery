@@ -25,6 +25,7 @@ mid3v2 = "mutagen._tools.mid3v2:entry_point"
 moggsplit = "mutagen._tools.moggsplit:entry_point"
 mutagen-inspect = "mutagen._tools.mutagen_inspect:entry_point"
 mutagen-pony = "mutagen._tools.mutagen_pony:entry_point"
+mutagen-roster = "mutagen._tools.mutagen_roster:entry_point"
 
 [dependency-groups]
 dev = [
@@ -55,6 +56,7 @@ packages = [
   "mutagen.mp4",
   "mutagen.asf",
   "mutagen.mp3",
+  "mutagen.roster",
   "mutagen._tools",
 ]
 

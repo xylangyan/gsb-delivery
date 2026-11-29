@@ -24,6 +24,7 @@ API Reference
     oggtheora
     oggvorbis
     optimfrog
+    roster
     smf
     tak
     trueaudio

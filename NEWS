@@ -3,6 +3,10 @@
 1.48.1 - 2026-06-25
 -------------------
 
+* Add ``mutagen.roster`` and ``mutagen-roster`` for preflighted, stepwise,
+  restart-safe roster alias dictionary migrations across query nodes,
+  including byte-preserving ``TXXX:ROSTER`` updates for ID3v2.3.
+
 * Revert: ``ID3: Fix saving ID3v2 comment fields from COMM:desc:lang tags``
   to fix duplicated COMM frames in some cases. :pr:`713`
 
