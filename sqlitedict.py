@@ -33,8 +33,17 @@ import tempfile
 import threading
 import logging
 import traceback
+import json
+import uuid
+import io
 from base64 import b64decode, b64encode
 import weakref
+
+try:
+    import fcntl
+except ImportError:
+    # Windows: the dispatch state file is updated without an advisory lock.
+    fcntl = None
 
 __version__ = '2.1.0'
 
@@ -218,6 +227,16 @@ class SqliteDict(DictClass):
         self.decode_key = decode_key
         self._outer_stack = outer_stack
 
+        # The process that opened this dict is the only one allowed to use it.
+        # A forked child inherits the connection queues, but the worker thread
+        # behind them does not survive the fork; touching the inherited object
+        # would silently corrupt the parent's state (e.g. close() deleting the
+        # parent's temp file).  Use register_dispatch()/DispatchRecord.claim()
+        # to hand read-only snapshots to forked workers instead.
+        self._pid = os.getpid()
+        self._dispatch_batch = None
+        self._on_close = None
+
         logger.debug("opening Sqlite table %r in %r" % (tablename, filename))
         self.conn = self._new_conn()
         if self.flag == 'r':
@@ -230,6 +249,15 @@ class SqliteDict(DictClass):
             self.conn.commit()
         if flag == 'w':
             self.clear()
+
+    def _check_process_owner(self):
+        if os.getpid() != self._pid:
+            raise RuntimeError(
+                'SqliteDict(%s) belongs to process %d and cannot be used from '
+                'process %d; use register_dispatch() in the owning process and '
+                'DispatchRecord.claim() in the worker instead'
+                % (self.filename, self._pid, os.getpid())
+            )
 
     def _new_conn(self):
         return SqliteMultithread(
@@ -259,28 +287,33 @@ class SqliteDict(DictClass):
         # We could keep the total count of rows ourselves, by means of triggers,
         # but that seems too complicated and would slow down normal operation
         # (insert/delete etc).
+        self._check_process_owner()
         GET_LEN = 'SELECT COUNT(*) FROM "%s"' % self.tablename
         rows = self.conn.select_one(GET_LEN)[0]
         return rows if rows is not None else 0
 
     def __bool__(self):
         # No elements is False, otherwise True
+        self._check_process_owner()
         GET_MAX = 'SELECT MAX(ROWID) FROM "%s"' % self.tablename
         m = self.conn.select_one(GET_MAX)[0]
         # Explicit better than implicit and bla bla
         return True if m is not None else False
 
     def iterkeys(self):
+        self._check_process_owner()
         GET_KEYS = 'SELECT key FROM "%s" ORDER BY rowid' % self.tablename
         for key in self.conn.select(GET_KEYS):
             yield self.decode_key(key[0])
 
     def itervalues(self):
+        self._check_process_owner()
         GET_VALUES = 'SELECT value FROM "%s" ORDER BY rowid' % self.tablename
         for value in self.conn.select(GET_VALUES):
             yield self.decode(value[0])
 
     def iteritems(self):
+        self._check_process_owner()
         GET_ITEMS = 'SELECT key, value FROM "%s" ORDER BY rowid' % self.tablename
         for key, value in self.conn.select(GET_ITEMS):
             yield self.decode_key(key), self.decode(value)
@@ -295,10 +328,12 @@ class SqliteDict(DictClass):
         return self.iteritems()
 
     def __contains__(self, key):
+        self._check_process_owner()
         HAS_ITEM = 'SELECT 1 FROM "%s" WHERE key = ?' % self.tablename
         return self.conn.select_one(HAS_ITEM, (self.encode_key(key),)) is not None
 
     def __getitem__(self, key):
+        self._check_process_owner()
         GET_ITEM = 'SELECT value FROM "%s" WHERE key = ?' % self.tablename
         item = self.conn.select_one(GET_ITEM, (self.encode_key(key),))
         if item is None:
@@ -306,6 +341,7 @@ class SqliteDict(DictClass):
         return self.decode(item[0])
 
     def __setitem__(self, key, value):
+        self._check_process_owner()
         if self.flag == 'r':
             raise RuntimeError('Refusing to write to read-only SqliteDict')
 
@@ -315,6 +351,7 @@ class SqliteDict(DictClass):
             self.commit()
 
     def __delitem__(self, key):
+        self._check_process_owner()
         if self.flag == 'r':
             raise RuntimeError('Refusing to delete from read-only SqliteDict')
 
@@ -326,6 +363,7 @@ class SqliteDict(DictClass):
             self.commit()
 
     def update(self, items=(), **kwds):
+        self._check_process_owner()
         if self.flag == 'r':
             raise RuntimeError('Refusing to update read-only SqliteDict')
 
@@ -346,6 +384,7 @@ class SqliteDict(DictClass):
         return self.iterkeys()
 
     def clear(self):
+        self._check_process_owner()
         if self.flag == 'r':
             raise RuntimeError('Refusing to clear read-only SqliteDict')
 
@@ -354,6 +393,7 @@ class SqliteDict(DictClass):
         self.conn.commit()
         self.conn.execute(CLEAR_ALL)
         self.conn.commit()
+        self._dispatch_batch = None
 
     @staticmethod
     def get_tablenames(filename):
@@ -373,12 +413,51 @@ class SqliteDict(DictClass):
 
         When `blocking` is False, the commit command is queued, but the data is
         not guaranteed persisted (default implication when autocommit=True).
+
+        Committing starts a new dispatch batch: records registered afterwards
+        pin a fresh snapshot of the newly committed content.
         """
+        self._check_process_owner()
         if self.conn is not None:
             self.conn.commit(blocking)
+            self._dispatch_batch = None
     sync = commit
 
+    def register_dispatch(self, name=None):
+        """
+        Register a dispatch record for a forked worker and return it.
+
+        The record pins the currently *committed* content of this dict: all
+        records registered before the next commit() share a single on-disk
+        snapshot (one batch, one copy of the reference data), so a worker
+        sees the same values no matter how long its dispatch queued.
+
+        The worker calls `record.claim()` to open a read-only SqliteDict over
+        the snapshot, and `close()` on it when done.  The scheduler may call
+        `record.cancel()` for a worker that timed out; claiming a cancelled
+        record fails loudly.  The snapshot is deleted once every record of
+        the batch has been released or cancelled and no reader remains.
+        """
+        self._check_process_owner()
+        if self.flag == 'r':
+            raise RuntimeError('Refusing to register a dispatch from read-only SqliteDict')
+        batch = self._dispatch_batch
+        if batch is None or not batch.alive:
+            batch = _DispatchBatch(
+                self.filename, self.tablename,
+                decode=self.decode, encode_key=self.encode_key, decode_key=self.decode_key,
+            )
+            self._dispatch_batch = batch
+        return batch.register(name)
+
     def close(self, do_log=True, force=False):
+        if os.getpid() != getattr(self, '_pid', os.getpid()):
+            # Inherited across fork(): the connection thread and its queues
+            # belong to the parent process.  Detach silently so that closing
+            # (or garbage-collecting) this object in the child cannot disturb
+            # the parent's database, e.g. by deleting its temp file.
+            self.conn = None
+            return
         if do_log:
             logger.debug("closing %s" % self)
         if hasattr(self, 'conn') and self.conn is not None:
@@ -395,9 +474,13 @@ class SqliteDict(DictClass):
                 os.remove(self.filename)
             except Exception:
                 pass
+        on_close, self._on_close = self._on_close, None
+        if on_close is not None:
+            on_close()
 
     def terminate(self):
         """Delete the underlying database file. Use with care."""
+        self._check_process_owner()
         if self.flag == 'r':
             raise RuntimeError('Refusing to terminate read-only SqliteDict')
 
@@ -422,6 +505,200 @@ class SqliteDict(DictClass):
             # closed after connection lost (exceptions are always ignored
             # in __del__ method.
             pass
+
+
+#
+# Dispatch records and batches: the fork-safe handoff of reference content.
+#
+# The parent (scheduler) registers one dispatch record per partition via
+# SqliteDict.register_dispatch().  All records registered between two commits
+# share a single _DispatchBatch, i.e. one on-disk snapshot of the committed
+# content, no matter how many partitions queue up or read concurrently.
+# A forked worker claims its record to get a read-only SqliteDict over the
+# snapshot; the snapshot outlives the parent's own dict and survives later
+# commits, so a queued partition always sees the region codes of its batch.
+#
+
+
+class DispatchRecord(object):
+    """A work order allowing one worker to claim a read-only view of a batch.
+
+    Instances are created by SqliteDict.register_dispatch() in the scheduler
+    process and handed to (forked) workers.  The record itself holds no data;
+    it identifies the worker's share of the batch's shared snapshot.
+    """
+
+    def __init__(self, batch, record_id, name):
+        self._batch = batch
+        self.record_id = record_id
+        self.name = name
+
+    @property
+    def snapshot_filename(self):
+        """The file holding this record's pinned reference content."""
+        return self._batch.snapshot_filename
+
+    def claim(self):
+        """Open the pinned content as a read-only SqliteDict.
+
+        Safe to call in a forked worker, however long the dispatch queued.
+        Raises RuntimeError if the record was cancelled or already claimed,
+        or if the batch was already released.
+        """
+        return self._batch.claim(self.record_id)
+
+    def cancel(self):
+        """Cancel this dispatch, releasing any claim the worker may hold.
+
+        Called by the scheduler once it has confirmed the worker exited
+        (e.g. after a timeout).  Later claims of this record fail loudly.
+        """
+        self._batch.cancel(self.record_id)
+
+    def __repr__(self):
+        return 'DispatchRecord(%r, batch=%s)' % (self.name, self._batch.snapshot_filename)
+
+
+class _DispatchBatch(object):
+    """A committed snapshot of a SqliteDict, shared by one batch of dispatch records.
+
+    The snapshot is materialized as a single copy on disk, no matter how many
+    records refer to it.  A small JSON state file next to the snapshot tracks
+    the records and the number of live readers across processes; once every
+    record has been released or cancelled and no reader remains, both files
+    are deleted.
+    """
+
+    _PENDING = 'pending'
+    _CLAIMED = 'claimed'
+    _RELEASED = 'released'
+    _CANCELLED = 'cancelled'
+
+    def __init__(self, source_filename, tablename, decode, encode_key, decode_key):
+        fd, self.snapshot_filename = tempfile.mkstemp(prefix='sqldict-batch', suffix='.sqlite')
+        os.close(fd)
+        self.state_filename = self.snapshot_filename + '.dispatch'
+        self.tablename = tablename
+        self.decode = decode
+        self.encode_key = encode_key
+        self.decode_key = decode_key
+
+        # Copy only the *committed* content: a fresh connection does not see
+        # the owning dict's uncommitted transaction (DELETE journal mode).
+        source = sqlite3.connect(source_filename)
+        try:
+            snapshot = sqlite3.connect(self.snapshot_filename)
+            try:
+                source.backup(snapshot)
+            finally:
+                snapshot.close()
+        finally:
+            source.close()
+
+        with io.open(self.state_filename, 'w') as fout:
+            json.dump({'readers': 0, 'records': {}}, fout)
+
+    @property
+    def alive(self):
+        return os.path.exists(self.state_filename)
+
+    def _update_state(self, mutator):
+        """Apply `mutator(state)` to the shared batch state under an exclusive lock.
+
+        Returns the mutator's result.  Raises RuntimeError if the batch has
+        already been released.
+        """
+        if not self.alive:
+            raise RuntimeError(
+                'dispatch batch %s has already been released' % self.snapshot_filename)
+        fd = os.open(self.state_filename, os.O_RDWR)
+        try:
+            if fcntl is not None:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+            state = json.loads(os.read(fd, 1 << 20).decode('utf-8'))
+            result = mutator(state)
+            if self._release_if_drained(state):
+                # Files removed; no state to write back.
+                return result
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.ftruncate(fd, 0)
+            os.write(fd, json.dumps(state).encode('utf-8'))
+            return result
+        finally:
+            os.close(fd)
+
+    def _release_if_drained(self, state):
+        records = state['records']
+        drained = (
+            state['readers'] == 0
+            and records
+            and all(rec['status'] in (self._RELEASED, self._CANCELLED) for rec in records.values())
+        )
+        if not drained:
+            return False
+        for filename in (self.state_filename, self.snapshot_filename):
+            try:
+                os.remove(filename)
+            except OSError:
+                pass
+        return True
+
+    def register(self, name=None):
+        record_id = uuid.uuid4().hex
+
+        def mutate(state):
+            state['records'][record_id] = {'name': name, 'status': self._PENDING}
+
+        self._update_state(mutate)
+        return DispatchRecord(self, record_id, name)
+
+    def claim(self, record_id):
+        def mutate(state):
+            record = state['records'].get(record_id)
+            if record is None:
+                raise RuntimeError('unknown dispatch record %r' % record_id)
+            label = record['name'] or record_id
+            if record['status'] == self._CANCELLED:
+                raise RuntimeError(
+                    'dispatch record %r has been cancelled and can no longer be claimed' % label)
+            if record['status'] != self._PENDING:
+                raise RuntimeError('dispatch record %r has already been claimed' % label)
+            record['status'] = self._CLAIMED
+            state['readers'] += 1
+
+        self._update_state(mutate)
+        reader = SqliteDict(
+            filename=self.snapshot_filename, tablename=self.tablename, flag='r',
+            autocommit=True, decode=self.decode,
+            encode_key=self.encode_key, decode_key=self.decode_key,
+        )
+        reader._on_close = lambda: self._release_reader(record_id)
+        return reader
+
+    def _release_reader(self, record_id):
+        def mutate(state):
+            record = state['records'].get(record_id)
+            if record is not None and record['status'] == self._CLAIMED:
+                record['status'] = self._RELEASED
+                state['readers'] -= 1
+
+        try:
+            self._update_state(mutate)
+        except RuntimeError:
+            pass  # batch already released
+
+    def cancel(self, record_id):
+        def mutate(state):
+            record = state['records'].get(record_id)
+            if record is None:
+                raise RuntimeError('unknown dispatch record %r' % record_id)
+            if record['status'] == self._CLAIMED:
+                # The worker that claimed this record is gone (the scheduler
+                # confirmed its exit): drop its read on its behalf.
+                state['readers'] -= 1
+            record['status'] = self._CANCELLED
+
+        self._update_state(mutate)
 
 
 class SqliteMultithread(threading.Thread):

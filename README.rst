@@ -161,6 +161,44 @@ More
 
 Functions are well documented, see docstrings directly in ``sqlitedict.py`` or call ``help(sqlitedict)``.
 
+Fork dispatch
+-------------
+
+A ``SqliteDict`` belongs to the process that opened it: a forked child that
+touches the inherited dict gets a process-ownership error, and closing the
+inherited object in the child leaves the parent's database untouched.  To hand
+reference content to forked workers, register dispatches in the parent and let
+each worker claim its own record:
+
+.. code-block:: python
+
+    >>> from sqlitedict import SqliteDict
+    >>> db = SqliteDict()
+    >>> db["HZ"] = "3301"
+    >>> db.commit()
+    >>>
+    >>> # Pin the committed content; records registered before the next
+    >>> # commit() share a single on-disk snapshot (one copy per batch).
+    >>> record = db.register_dispatch("partition-1")
+    >>>
+    >>> # In the forked worker: view = record.claim()  (read-only SqliteDict)
+    >>> view = record.claim()
+    >>> view["HZ"]
+    '3301'
+    >>>
+    >>> # Queued workers see the pinned content however long they wait;
+    >>> # later commits only affect records registered afterwards.
+    >>> db["HZ"] = "330100"
+    >>> db.commit()
+    >>> view["HZ"]
+    '3301'
+    >>>
+    >>> view.close()  # last reader of a batch releases its snapshot
+    >>> db.terminate()
+
+The scheduler may call ``record.cancel()`` once it has confirmed a worker
+exited (e.g. after a timeout); claiming a cancelled record fails loudly.
+
 **Beware**: because of Python semantics, ``sqlitedict`` cannot know when a mutable
 SqliteDict-backed entry was modified in RAM. You'll need to
 explicitly assign the mutated object back to SqliteDict:
