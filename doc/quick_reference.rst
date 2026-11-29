@@ -14,6 +14,7 @@ The main classes are:
 * :ref:`bitarray_quick_reference` -- A mutable version of ``Bits`` that can be changed after creation.
 * :ref:`reader_quick_reference` -- Wraps a ``Bits`` or ``BitArray`` with a bit position, for sequential reading and parsing.
 * :ref:`array_quick_reference` -- A mutable, list-like container whose items all share the same fixed-length binary format.
+* :doc:`temperature` -- Bit-level delta/absolute temperature logs with read-only legacy queries and mapped corrections.
 * :ref:`dtype_quick_reference` -- A data type describing how to pack, unpack and present a bit interpretation.
 
 ----

@@ -71,7 +71,7 @@ class TestModuleData:
         # Only the public API and genuine submodules should be visible on the package.
         submodules = {'array_', 'bitarray_', 'bits', 'bitstore', 'bitstore_helpers',
                       'colour', 'dtypes', 'exceptions', 'helpers', 'methods',
-                      'reader', 'utils'}
+                      'reader', 'temperature', 'utils'}
         public = {n for n in dir(bitstring) if not n.startswith('_')}
         unexpected = public - set(bitstring.__all__) - submodules
         assert unexpected == set()

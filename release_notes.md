@@ -73,6 +73,23 @@ This is a bug fix release, with several minor edge cases fixed.
   the pieces still to come.
 * `startswith()` and `endswith()` without a `start` or `end` are around 5 times faster.
 
+#### New features
+
+* Added the `bitstring.temperature` module for bit-level temperature logs. Records are delta
+  samples encoded as unsigned exponential-Golomb codes (`ue`), interspersed with fixed-width
+  absolute reports that reset the running cumulative value, plus configurable alignment
+  padding (after every delta, periodically, or only at absolute reports). `TemperatureVolume`
+  parses or builds a volume and addresses every record by its original record number and bit
+  position. `correct()` applies a `CorrectionOrder` to one delta without modifying the old
+  volume, returning a separately readable new volume, an old/new bit-position mapping, the
+  absolute reports crossed and the exact records whose readings or positions change. Because a
+  position shift can be absorbed by an alignment before the cumulative value is reset, a suffix
+  is copied verbatim only once its position, format and cumulative state have all re-converged,
+  so a local correction in a long volume never re-decodes the confirmed tail. Queries opened
+  before a correction keep the original record number, bit section and reading, and an
+  incomplete code at the tail is kept as an un-numbered fragment rather than treated as a
+  reopenable record.
+
 ## October 2026: version 5.0.0 released
 
 A major release which completes the move to using the `tibs` Rust library as the core.
