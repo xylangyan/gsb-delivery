@@ -513,6 +513,41 @@ This should be set once, at program start-up. With it enabled:
 * `Zip::OutputStream#put_next_entry` allows writing more than one entry with the same name instead of raising.
 * The `Zip::FileSystem` adapter (`zip.file`/`zip.dir`) always sees only the first matching entry for a given path, since it mimics Ruby's `::File`/ `::Dir` APIs, which have no way to represent more than one file per path.
 
+### Delivery Packages
+
+`Zip::Package` builds one archive that satisfies several claim-card lookup rules at once. A card has exact content bytes and one or more approved `(primary_name, b_path)` options with a rename cost. The builder picks one option per card with the lowest total cost, then orders the central directory so the lookup rules hold:
+
+* The A machine scans local headers in delivery order, decodes each main name as CP437, applies Unicode case folding, and takes the first match. It never reads extra fields.
+* The B machine scans central-directory records case-sensitively and takes the last match. A central record's 0x7075 Unicode Path field is used when its version is 1, its CRC32 matches the main-name bytes, and the path is valid UTF-8; otherwise the CP437 main name is used.
+
+Names are written as CP437 bytes in both the local and central main name, the EFS flag is cleared, and every entry is STORED with sizes and CRC in the local header.
+
+```ruby
+require 'zip'
+
+spec = Zip::Package::Specification.new(
+  cards: [
+    { key: 'P', content: 'p', options: [
+      { primary_name: 'ÉTAT.TXT', b_path: 'signed/daily.txt' }
+    ] },
+    { key: 'Q', content: 'q', options: [
+      { primary_name: 'etat-q.txt', b_path: 'signed/daily.txt', cost: 1 },
+      { primary_name: 'etat-r.txt', b_path: 'current/q.txt', cost: 2 }
+    ] }
+  ],
+  lookups: [
+    { machine: :a, name: 'ÉTAT.TXT', card_key: 'P' },
+    { machine: :a, name: :self, card_key: 'Q' },
+    { machine: :b, name: 'signed/daily.txt', card_key: 'P' }
+  ],
+  order: [{ before: 'P', after: 'Q' }]
+)
+
+Zip::Package.write('delivery.zip', specification: spec)
+```
+
+Use `name: :self` for "the card's own selected name". `Zip::Package::Builder#acceptance_report` re-runs the A/B rules over the written bytes and reports each hit's card key and local-header offset. If no selection can satisfy the requirements, `Zip::Package::InfeasibleError#report` lists a minimal set of conflicting requirements, the records that preempt each, and every blocked card option.
+
 ### Block Form
 
 You can set multiple settings at the same time by using a block:
