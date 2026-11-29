@@ -3,6 +3,13 @@
 from .datasets import pw_constant, pw_linear, pw_normal, pw_wavy
 from .detection import Binseg, BottomUp, Dynp, KernelCPD, L1Potts, Pelt, Window
 from .exceptions import NotEnoughPoints
+from .shiftreport import (
+    CalibrationGear,
+    CalibrationSheet,
+    OffsetEffect,
+    ShiftReport,
+    analyze_shift,
+)
 from .show import display
 
 # Convenient access to the version number
