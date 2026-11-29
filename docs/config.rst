@@ -197,6 +197,22 @@ Default
 Options
    Any floating-point number
 
+.. _claim_owner:
+
+claim_owner
+~~~~~~~~~~~
+
+The identity recorded on jobs that this Scrapyd instance takes from shared spider queues.  After a
+restart, the instance recovers the claims that carry its own identity; another live instance's
+claims are left alone.
+
+Default
+  The host name
+Options
+  Any string.  Set this when several Scrapyd instances share a host and a spider queue.
+
+See :ref:`status.json` and :ref:`cancel.json` for the claim tokens that identify an individual submission.
+
 .. _config-launcher:
 
 Launcher options

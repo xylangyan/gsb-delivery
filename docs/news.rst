@@ -10,6 +10,16 @@ Added
 ~~~~~
 
 - Add DEBUG-level messages to the :ref:`schedule.json` and :ref:`cancel.json` webservices.
+- Add ``claim`` tokens to :ref:`schedule.json`, :ref:`status.json` and :ref:`cancel.json`, and persist them with the spider queue, so that a cancel or completion cannot be confused with a later submission that reuses the same job ID on another Scrapyd instance.
+- Add the :ref:`claim_owner` option.
+
+Fixed
+~~~~~
+
+- Don't report "not found" for a job that is between leaving the persistent spider queue and registering its process, and don't start it after the cancel.
+- Don't let a late process-completion callback release a slot that a newer job now occupies.
+- Don't consume capacity when a queue row was claimed by another Scrapyd instance before this instance could pop it.
+- Recover queued and started claims after a restart, leaving a claim uncertain instead of starting it again when start evidence is missing.
 
 Changed
 ~~~~~~~

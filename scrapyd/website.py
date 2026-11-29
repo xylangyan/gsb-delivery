@@ -278,12 +278,14 @@ class Jobs(PrefixHeaderMixin, resource.Resource):
         if b"cancel.json" in self.root.children:
             self.headers.append("Cancel")
 
-    def cancel_button(self, project, job):
+    def cancel_button(self, project, job, claim=None):
+        claim_input = f'<input type="hidden" name="claim" value="{escape(claim)}">' if claim else ""
         return dedent(
             f"""
             <form method="post" onsubmit="return confirm('Are you sure?');" action="{self.base_path}/cancel.json">
             <input type="hidden" name="project" value="{escape(project)}">
             <input type="hidden" name="job" value="{escape(job)}">
+            {claim_input}
             <input type="submit" style="float: left;" value="Cancel">
             </form>
             """
@@ -314,12 +316,16 @@ class Jobs(PrefixHeaderMixin, resource.Resource):
                     "Project": escape(project),
                     "Spider": escape(message["name"]),
                     "Job": escape(message["_job"]),
-                    "Cancel": self.cancel_button(project, message["_job"]),
+                    "Cancel": self.cancel_button(project, message["_job"], self.claim_token(project, message)),
                 }
             )
             for project, queue in self.root.poller.queues.items()
             for message in queue.list()
         )
+
+    @staticmethod
+    def claim_token(project, message):
+        return getattr(message, "claim_id", None) or message.get("_claim")
 
     def prepare_running(self):
         return "\n".join(
@@ -333,7 +339,9 @@ class Jobs(PrefixHeaderMixin, resource.Resource):
                     "Runtime": no_microseconds(datetime.now() - process.start_time),
                     "Log": self.html_log_url(process),
                     "Items": self.html_item_url(process),
-                    "Cancel": self.cancel_button(process.project, process.job),
+                    "Cancel": self.cancel_button(
+                        process.project, process.job, getattr(process, "claim_id", None)
+                    ),
                 }
             )
             for process in self.root.launcher.processes.values()

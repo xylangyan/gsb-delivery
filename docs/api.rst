@@ -118,7 +118,9 @@ Example:
 .. code-block:: shell-session
 
    $ curl http://localhost:6800/schedule.json -d project=myproject -d spider=somespider
-   {"node_name": "mynodename", "status": "ok", "jobid": "6487ec79947edab326d6db28a2d86511e8247444"}
+   {"node_name": "mynodename", "status": "ok", "jobid": "6487ec79947edab326d6db28a2d86511e8247444", "claim": "2d1b1a6d6f111e0be5c001e648c57f8"}
+
+The ``claim`` value identifies this submission, as opposed to the business ``jobid``, which can be reused by another round.  Pass it to :ref:`status.json` or :ref:`cancel.json` to query or cancel precisely this submission.  The parameter is optional: clients that omit it keep the previous behavior.
 
 .. _status.json:
 
@@ -137,7 +139,7 @@ Parameters
   ``project``
     the project name
 
-The job's status is indicated by the ``currstate`` key whose value is one of ``'pending'``, ``'running'`` or ``'finished'`` – or ``None`` if the job is not found.
+The job's status is indicated by the ``currstate`` key whose value is one of ``'pending'``, ``'running'``, ``'finished'`` or ``'canceled'`` – or ``None`` if the job is not found.  When a ``claim`` token is also given, only that submission is considered, so a later submission that reuses the same job ID is not confused with it.
 
 Example:
 
@@ -145,6 +147,9 @@ Example:
 
    $ curl http://localhost:6800/status.json?job=6487ec79947edab326d6db28a2d86511e8247444
    {"node_name": "mynodename", "status": "ok", "currstate": "running"}
+
+   $ curl http://localhost:6800/status.json?job=6487ec79947edab326d6db28a2d86511e8247444&claim=8f14e45fceea167a5a36dedd4bea2543
+   {"node_name": "mynodename", "status": "ok", "currstate": "canceled", "claim": "8f14e45fceea167a5a36dedd4bea2543"}
 
 .. _cancel.json:
 
@@ -163,6 +168,8 @@ Parameters
     the project name
   ``job`` (required)
     the job ID
+  ``claim``
+    the claim token returned by :ref:`schedule.json`.  When given, the cancel applies to that submission only, even if the same job ID was submitted again in another round.  A submission without a claim token keeps the legacy behavior: the job ID alone is used.
   ``signal``
     the `signal <https://docs.python.org/3/library/signal.html#module-contents>`__ to send to the Scrapy process (``BREAK`` by default on Windows and ``INT`` by default, otherwise), one of:
 
@@ -179,6 +186,10 @@ Example:
 
    $ curl http://localhost:6800/cancel.json -d project=myproject -d job=6487ec79947edab326d6db28a2d86511e8247444
    {"node_name": "mynodename", "status": "ok", "prevstate": "running"}
+
+If the job was between leaving the persistent spider queue and registering its process, a cancel by job ID still finds it and returns ``prevstate: "pending"``.  A cancel with a ``claim`` token also returns the token, the resulting ``state`` and the cancellation time, for example ``{"prevstate": "pending", "claim": "...", "state": "canceled"}``.  A canceled claim that had not started is not started afterwards; ``status.json`` reports it as ``canceled``.
+
+A claim that was already started records the cancel request and remains ``running`` only while its own process is still alive; when that process ends, the claim becomes ``canceled`` with its own ``start_time`` and ``end_time``.  A late completion callback from an earlier job does not release the slot or change the state of a newer job that now occupies that slot.
 
 .. _listprojects.json:
 
