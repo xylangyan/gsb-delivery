@@ -372,3 +372,6 @@ module Kafka
 end
 
 require "kafka/client"
+require "kafka/fetch_receipt"
+require "kafka/fetch_byte_budget"
+require "kafka/archive_fetch_scheduler"
