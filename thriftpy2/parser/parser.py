@@ -6,6 +6,7 @@ IDL Ref:
 from __future__ import annotations
 
 import collections
+import hashlib
 import itertools
 import os
 import threading
@@ -455,19 +456,42 @@ class CurrentIncompleteType(dict):
         return self.index + 1
 
 
-# Memoization of parsed modules, keyed by module name / normalized path. It
-# persists across `parse`/`load` calls so repeated loads of the same file
-# return the same module object (and therefore the same generated classes,
-# keeping ``isinstance`` checks working). Sharing it process-wide is safe
-# because every access happens under `_parse_lock`.
-_thrift_cache = {}
-
 # Serializes parsing across threads. PLY's `lex.lex()` / `yacc.yacc()` and
 # `parser.parse()` mutate module-global state and are not concurrency-safe, and
 # the cache lookup/build/write must be atomic so two threads can't each miss
 # the cache and build divergent modules for the same key. A re-entrant lock is
 # required because `include` handling re-enters `parse` on the same thread.
 _parse_lock = threading.RLock()
+
+
+def _content_key(data: str | bytes) -> str:
+    """Stable hash of a thrift document's bytes, used as the content-
+    addressed cache key. Byte-identical documents always map to the same key,
+    while same-named files from different vendors or revisions that differ by
+    even one enum value map to different keys."""
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    return hashlib.sha256(data).hexdigest()
+
+
+# Legacy memoization of parsed modules, keyed by module name / normalized
+# path. It preserves the historical process-wide behaviour of `load`/`parse`:
+# repeated loads of the same name return the same module object (and therefore
+# the same generated classes, keeping ``isinstance`` checks working). Entries
+# are never replaced or mutated, so a module handed out earlier keeps the
+# defaults and class identities it was built with.
+_thrift_cache: dict[str, types.ModuleType] = {}
+
+# Content-addressed store used by document locks (multi-vendor / archived
+# revisions). Keyed by a *closure hash*: the sha256 of the document's bytes
+# combined with the closure hashes of every document it includes, in include
+# order. Byte-identical leaf documents -- e.g. a shared attachment library
+# with no divergent transitive dependencies -- resolve to one module object,
+# while same-named documents whose include chains differ (even only two
+# levels down, such as a changed enum) get distinct modules. Entries are
+# immutable: a corrected file hashes differently and creates a new entry,
+# leaving archived snapshots intact.
+_thrift_content_cache: dict[str, types.ModuleType] = {}
 
 
 class ParseContext:
@@ -479,13 +503,23 @@ class ParseContext:
     invocations (including across threads and asyncio coroutines). Note the
     parsing itself is still serialized by ``_parse_lock`` because PLY is not
     concurrency-safe.
+
+    When ``document_lock`` is set, include resolution still happens through
+    this context but cache lookups switch from name-based to content-based,
+    allowing several same-named document sets to coexist in one process.
     """
 
-    def __init__(self):
+    def __init__(self, document_lock=None):
         self.thrift_stack = []
         self.include_dirs = ['.']
         self.incomplete_type = CurrentIncompleteType()
         self.field_seq_implicit_id = itertools.count(start=-1, step=-1)
+        self.document_lock = document_lock
+        # (resolved path, returned module) for every document parsed in this
+        # tree, in include-discovery order. The path is the one requested for
+        # this load, which matters on a content-cache hit: the shared module
+        # may have been built originally from a different document root.
+        self.resolved = []
 
 
 def p_ref_type(p):
@@ -611,6 +645,27 @@ def p_type_annotation(p):
         p[0] = p[1], None  # Without Value
 
 
+def _read_thrift_source(path, encoding='utf-8'):
+    """Read a thrift document from a local path, a ``file://`` URL or an
+    ``http(s)://`` URL, returning decoded text."""
+    url_scheme = urlparse(path).scheme
+    if url_scheme == 'file':
+        with open(urlparse(path).netloc + urlparse(path).path) as fh:
+            data = fh.read()
+    elif len(url_scheme) <= 1:
+        with open(path, encoding=encoding) as fh:
+            data = fh.read()
+    elif url_scheme in ('http', 'https'):
+        data = urlopen(path).read()
+    else:
+        raise ThriftParserError(
+            'thriftpy2 does not support generating module with path in '
+            f"protocol '{url_scheme}'")
+    if isinstance(data, bytes):
+        data = data.decode(encoding)
+    return data
+
+
 def parse(path, module_name=None, include_dirs=None, include_dir=None,
           lexer=None, parser=None, enable_cache=True, encoding='utf-8',
           _context=None):
@@ -634,6 +689,9 @@ def parse(path, module_name=None, include_dirs=None, include_dir=None,
     :param enable_cache: if this is set to be `True`, parsed module will be
                          cached, this is enabled by default. If `module_name`
                          is provided, use it as cache key, else use the `path`.
+                         Ignored for document-lock loads, which always use the
+                         content-addressed cache so byte-identical documents
+                         share one module.
     """
     # `_context` is shared across recursive `include` parsing; a top-level
     # call creates a fresh one so no state leaks between parse invocations.
@@ -645,9 +703,14 @@ def parse(path, module_name=None, include_dirs=None, include_dir=None,
                 os.path.samefile(path, thrift.__thrift_file__):
             raise ThriftParserError(f'Dead including on {path}')
 
-    cache_key = module_name or os.path.normpath(path)
-
     with _parse_lock:
+        document_lock = context.document_lock
+        if document_lock is not None:
+            return _parse_locked(path, module_name, context, lexer, parser,
+                                 encoding)
+
+        cache_key = module_name or os.path.normpath(path)
+
         if enable_cache and cache_key in _thrift_cache:
             return _thrift_cache[cache_key]
 
@@ -659,22 +722,7 @@ def parse(path, module_name=None, include_dirs=None, include_dir=None,
         if not path.endswith('.thrift'):
             raise ThriftParserError('Path should end with .thrift')
 
-        url_scheme = urlparse(path).scheme
-        if url_scheme == 'file':
-            with open(urlparse(path).netloc + urlparse(path).path) as fh:
-                data = fh.read()
-        elif len(url_scheme) <= 1:
-            with open(path, encoding=encoding) as fh:
-                data = fh.read()
-        elif url_scheme in ('http', 'https'):
-            data = urlopen(path).read()
-        else:
-            raise ThriftParserError(
-                'thriftpy2 does not support generating module with path in '
-                f"protocol '{url_scheme}'")
-
-        if isinstance(data, bytes):
-            data = data.decode(encoding)
+        data = _read_thrift_source(path, encoding)
 
         if module_name is not None and not module_name.endswith('_thrift'):
             raise ThriftParserError('thriftpy2 can only generate module with '
@@ -693,6 +741,72 @@ def parse(path, module_name=None, include_dirs=None, include_dir=None,
         if enable_cache:
             _thrift_cache[cache_key] = thrift
         return thrift
+
+
+def _module_closure_hash(thrift, byte_hash):
+    """Merkle identity of a parsed module: hash its own bytes together with
+    the closure hashes of every module it includes, in include order.
+
+    Two documents share an identity -- and therefore the exact same module
+    object and generated classes -- only when their bytes *and* the complete
+    transitive include chains match. A shared attachment library with no
+    divergent dependencies keeps one identity across vendors; a same-named
+    declaration that pulls in a changed enum two levels down gets its own.
+    """
+    digest = hashlib.sha256()
+    digest.update(b'v1\n')
+    digest.update(byte_hash.encode('ascii'))
+    includes = getattr(thrift, '__thrift_meta__', {}).get('includes', [])
+    for child in includes:
+        digest.update(b'\ninclude\n')
+        digest.update(child.__thrift_closure_hash__.encode('ascii'))
+    return digest.hexdigest()
+
+
+def _parse_locked(path, module_name, context, lexer, parser, encoding):
+    """Parse within a document-lock context.
+
+    The module is built first (recursively building its includes), then its
+    merkle closure hash is computed. That hash -- not the file name or the
+    file's byte hash alone -- is the cache key. Same-named vendor files whose
+    include chains differ get distinct modules; byte-identical documents with
+    identical dependencies resolve to one shared module object. Caller must
+    hold ``_parse_lock``.
+    """
+    if not path.endswith('.thrift'):
+        raise ThriftParserError('Path should end with .thrift')
+
+    data = _read_thrift_source(path, encoding)
+    byte_hash = _content_key(data)
+
+    if module_name is None:
+        basename = os.path.basename(path)
+        module_name = os.path.splitext(basename)[0]
+
+    thrift = types.ModuleType(module_name)
+    setattr(thrift, '__thrift_file__', path)
+    setattr(thrift, '__thrift_namespaces__', {})
+    # Includes are parsed first; once _parse_data returns, every included
+    # module already carries its own closure hash.
+    _parse_data(data, thrift, context, lexer, parser,
+                is_root=not context.thrift_stack)
+
+    closure_hash = _module_closure_hash(thrift, byte_hash)
+
+    cached = _thrift_content_cache.get(closure_hash)
+    if cached is not None:
+        # The freshly built module is discarded in favour of the shared one.
+        # Its included children were themselves cache hits, so the cached
+        # module references the exact same child classes. Record the path
+        # requested by *this* load, not the shared module's original file.
+        context.resolved.append((path, cached))
+        return cached
+
+    setattr(thrift, '__thrift_content_hash__', byte_hash)
+    setattr(thrift, '__thrift_closure_hash__', closure_hash)
+    _thrift_content_cache[closure_hash] = thrift
+    context.resolved.append((path, thrift))
+    return thrift
 
 
 def parse_fp(source, module_name, lexer=None, parser=None, enable_cache=True,

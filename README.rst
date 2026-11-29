@@ -143,6 +143,54 @@ Async Client
     if __name__ == '__main__':
         asyncio.run(main())
 
+
+Multiple protocol revisions with DocumentLock
+---------------------------------------------
+
+The regular :func:`thriftpy2.load` memoizes modules by module name/path in a
+single process-wide cache, which assumes one protocol revision per process.
+When two vendors ship a same-named ``shipment.thrift`` (or an archived
+revision must coexist with a corrected one), use
+:class:`thriftpy2.DocumentLock`. It keys parsed modules by a *closure hash*:
+the document's own bytes combined with the closure hashes of everything it
+includes.
+
+* byte-identical documents with identical include chains resolve to the same
+  module object and the same generated classes, even across document roots;
+* same-named documents whose transitive dependencies differ (for example an
+  enum changed two include levels down) get distinct modules, so each batch's
+  parsed defaults follow its own bytes;
+* parsed modules are never replaced, so a package built before a correction
+  keeps the exact dependencies it was parsed with;
+* locks never touch ``sys.modules``, so the regular single-protocol
+  :func:`thriftpy2.load` workflow is unaffected.
+
+.. code:: python
+
+    import thriftpy2
+
+    lock = thriftpy2.DocumentLock(name='shipments')
+    vendor_a = lock.load('/roots/a/shipment.thrift')
+    vendor_b = lock.load('/roots/b/shipment.thrift')
+
+    # A shared, byte-identical attachment library keeps one class identity:
+    assert vendor_a.common.Money is vendor_b.common.Money
+    # Same-named declarations over a changed enum stay distinct:
+    assert vendor_a.Shipment is not vendor_b.Shipment
+
+The lock records every document, both hashes and the real include edges.
+Hand the JSON manifest to a registration service, or reload an archived
+revision from it. A file whose bytes no longer match the manifest raises
+``ThriftParserError`` instead of being silently reinterpreted:
+
+.. code:: python
+
+    lock.write_manifest('shipments.lock.json')
+    restored = thriftpy2.DocumentLock.from_manifest(
+        'shipments.lock.json',
+        path_resolver=lambda p: archived_path_for(p),
+    )
+
 Gunicorn
 --------
 

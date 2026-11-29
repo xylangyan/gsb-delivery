@@ -16,6 +16,7 @@ from typing import TextIO
 from .parser import parse, parse_fp
 from .exc import ThriftModuleNameConflict
 from .exc import ThriftParserError  # noqa: F401, re-exported for compat
+from .lock import DocumentLock, DocumentEntry, MANIFEST_VERSION  # noqa: F401
 
 
 def load(
