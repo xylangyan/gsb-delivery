@@ -98,6 +98,7 @@ API Reference
    api/lazy
    api/debugging
    api/adapters
+   api/evidence
 
    api/core
    api/lib

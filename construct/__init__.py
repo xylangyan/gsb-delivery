@@ -24,6 +24,11 @@ from construct.expr import *
 from construct.debug import *
 from construct.version import *
 from construct import lib
+from construct.evidence import (
+    ColdStorage, EvidenceError, EvidenceField, EvidenceFormat,
+    EvidenceRecord, EvidenceRelation, EvidenceStore, EvidenceVariant,
+    FetchPlanner, Signoff, SignoffAudit, StorageBlock, VariantVerdict,
+)
 
 
 #===============================================================================
@@ -213,3 +218,18 @@ __all__ = [
 ]
 __all__ += ["Int%s%s%s" % (n,us,bln) for n in (8,16,24,32,64) for us in "us" for bln in "bln"]
 __all__ += ["Float%s%s" % (n,bln) for n in (16,32,64) for bln in "bln"]
+__all__ += [
+    'ColdStorage',
+    'EvidenceError',
+    'EvidenceField',
+    'EvidenceFormat',
+    'EvidenceRecord',
+    'EvidenceRelation',
+    'EvidenceStore',
+    'EvidenceVariant',
+    'FetchPlanner',
+    'Signoff',
+    'SignoffAudit',
+    'StorageBlock',
+    'VariantVerdict',
+]
