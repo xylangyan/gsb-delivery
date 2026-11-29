@@ -5,6 +5,17 @@
 - ❎ Breaking Changes:
   - Drop support for Python 3.8 and below
 
+- New:
+
+  - Add a lazy preview facility: `yaml_include.Preview` resolves dotted output
+    paths (mapping keys and zero-based list indices) in a manifest loaded with
+    `autoload=False`, reading only the bodies needed to locate the requested
+    paths from a frozen directory table (`yaml_include.BodyStore`). Bodies are
+    addressed by immutable `(path, version)` pairs, parsed at most once, and
+    missing bodies report a pending status instead of failing. Output locations
+    can be overridden wholesale (`Preview.set`) or field-by-field
+    (`Preview.set_field`) without affecting YAML-alias siblings.
+
 ## 2.2
 
 > 📅 **Date** 2024-11-9
