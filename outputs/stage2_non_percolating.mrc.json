@@ -1,0 +1,105 @@
+{
+  "case": "non_percolating",
+  "lab_shape": [
+    4,
+    2,
+    1
+  ],
+  "face_axis": 0,
+  "bbox_origin": [
+    1,
+    0,
+    0
+  ],
+  "bbox_shape": [
+    2,
+    2,
+    1
+  ],
+  "mrc_axis_order": "mrc data axes (z, y, x) = lab axes (x, y, z) transposed",
+  "free_value": 0,
+  "fills": [
+    {
+      "voxel": [
+        1,
+        0,
+        0
+      ],
+      "value": 1,
+      "constrained_by": [
+        "main-coarse"
+      ]
+    },
+    {
+      "voxel": [
+        1,
+        1,
+        0
+      ],
+      "value": 0,
+      "constrained_by": [
+        "main-coarse"
+      ]
+    },
+    {
+      "voxel": [
+        2,
+        0,
+        0
+      ],
+      "value": 0,
+      "constrained_by": [
+        "main-coarse"
+      ]
+    },
+    {
+      "voxel": [
+        2,
+        1,
+        0
+      ],
+      "value": 1,
+      "constrained_by": [
+        "main-coarse"
+      ]
+    }
+  ],
+  "determined_cells": [
+    {
+      "voxel": [
+        0,
+        0,
+        0
+      ],
+      "value": 1,
+      "source": "side-fine-left"
+    },
+    {
+      "voxel": [
+        0,
+        1,
+        0
+      ],
+      "value": 1,
+      "source": "side-fine-left"
+    },
+    {
+      "voxel": [
+        3,
+        0,
+        0
+      ],
+      "value": 1,
+      "source": "side-fine-right"
+    },
+    {
+      "voxel": [
+        3,
+        1,
+        0
+      ],
+      "value": 1,
+      "source": "side-fine-right"
+    }
+  ]
+}
