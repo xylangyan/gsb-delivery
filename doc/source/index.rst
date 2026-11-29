@@ -35,6 +35,23 @@ And for online state estimation::
     ...     filtered_state_means[t], filtered_state_covariances[t] = \
     ...         kf.filter_update(filtered_state_means[t-1], filtered_state_covariances[t-1], measurements[t])
 
+And for revisable, sealable multi-probe level readings::
+
+    >>> from pykalman import LevelWarehouse, Report
+    >>> warehouse = LevelWarehouse(n_samples=100)
+    >>> warehouse.set_sample(0, wiring={"A": "source-old"})
+    >>> warehouse.add_report(Report(0, "A", revision=1, value=2.0, variance=1.0))
+    AffectedInterval(start=0, end=99)
+    >>> warehouse.query(0).as_tuple()        # doctest: +SKIP
+    (0.666..., 0.666...)
+    >>> warehouse.seal(0)
+    0
+
+Higher revisions replace earlier reports, identical replays are ignored, and
+every correction returns the sample interval whose reading may change.
+Sealing freezes readings while dropping the sealed raw reports; the sealed
+warehouse can be saved and reopened with ``save`` / ``load``.
+
 And for numerically robust "square root" filters::
 
     >>> from pykalman.sqrt import CholeskyKalmanFilter, AdditiveUnscentedKalmanFilter

@@ -24,3 +24,21 @@
     :members:
 
 .. autoclass:: pykalman.sqrt.AdditiveUnscentedKalmanFilter
+
+:class:`LevelWarehouse`
+=======================
+
+.. autoclass:: pykalman.LevelWarehouse
+    :members: set_sample, add_report, add_reports, remove_report, query,
+        query_many, filtered_history, seal, retire_source, keep_source,
+        save, load
+
+.. autoclass:: pykalman.Report
+
+.. autoclass:: pykalman.SampleSpec
+
+.. autoclass:: pykalman.Reading
+
+.. autoclass:: pykalman.AffectedInterval
+
+.. autoclass:: pykalman.ConflictError
