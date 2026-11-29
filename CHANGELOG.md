@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Add the `proofread` module for whole-batch verification of CoNLL-U corpora whose ordinary tokens have missing basic HEAD values. It loads the exporter's proofreading table, enforces one marker version per batch, confirms or leaves open each slot, provides per-candidate whole-batch witnesses on demand, and reports deletion-minimal conflicts that point back to the original sentence and table rows.
+- Add `ProofreadError`, `TableError`, `UnsatisfiableError`, `AmbiguousError`, and `CandidateError` exceptions.
+
 ## [4.1.1] - 2026-07-04
 ### Changed
 - More accurate type hints on write_sentence and write_corpus.

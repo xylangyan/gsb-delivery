@@ -14,3 +14,23 @@ class FormatError(ValueError):
 
 class SchemaError(ValueError):
     """Error that results from an invalid schema being compiled."""
+
+
+class ProofreadError(ValueError):
+    """Base error for proofreading table and batch verification problems."""
+
+
+class TableError(ProofreadError):
+    """Error that results from an invalid or incomplete proofreading table."""
+
+
+class UnsatisfiableError(ProofreadError):
+    """Error raised when an operation requires a batch with at least one completion."""
+
+
+class AmbiguousError(ProofreadError):
+    """Error raised when a slot has more than one possible HEAD."""
+
+
+class CandidateError(ProofreadError):
+    """Error raised when a requested HEAD is not a candidate for a slot."""
