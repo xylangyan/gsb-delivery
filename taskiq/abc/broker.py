@@ -21,6 +21,7 @@ from uuid import uuid4
 from taskiq.abc.middleware import TaskiqMiddleware
 from taskiq.abc.serializer import TaskiqSerializer
 from taskiq.acks import AckableMessage
+from taskiq.connections import SourceConnectionLeases
 from taskiq.decor import AsyncTaskiqDecoratedTask
 from taskiq.events import TaskiqEvents
 from taskiq.exceptions import TaskBrokerMismatchError
@@ -114,6 +115,8 @@ class AsyncBroker(ABC):
         self.state = TaskiqState()
         self.custom_dependency_context: dict[Any, Any] = {}
         self.dependency_overrides: dict[Any, Any] = {}
+        # Per-source shared connections for opted-in tasks.
+        self.connection_leases: SourceConnectionLeases | None = None
         # True only if broker runs in worker process.
         self.is_worker_process = False
         # True only if broker runs in scheduler process.
@@ -164,6 +167,42 @@ class AsyncBroker(ABC):
         :param new_ctx: Additional context values for dependency injection.
         """
         self.custom_dependency_context.update(new_ctx)
+
+    def with_connection_leases(
+        self,
+        provider: Any,
+        version_provider: Any | None = None,
+    ) -> "Self":
+        """
+        Enable connection sharing for tasks that opt in with a label.
+
+        :param provider: object with open and close (and optionally version)
+            methods for collection-source connections.
+        :param version_provider: object that returns the effective version,
+            defaults to ``provider`` itself.
+        :return: self.
+        """
+        self.connection_leases = SourceConnectionLeases(
+            provider,
+            version_provider=version_provider,
+        )
+        return self
+
+    def with_connection_provider(
+        self,
+        provider: Any,
+        version_provider: Any | None = None,
+    ) -> "Self":
+        """Alias for :meth:`with_connection_leases`."""
+        return self.with_connection_leases(provider, version_provider)
+
+    def with_connections(
+        self,
+        provider: Any,
+        version_provider: Any | None = None,
+    ) -> "Self":
+        """Alias for :meth:`with_connection_leases`."""
+        return self.with_connection_leases(provider, version_provider)
 
     def add_middlewares(self, *middlewares: "TaskiqMiddleware") -> None:
         """
@@ -217,6 +256,9 @@ class AsyncBroker(ABC):
         for middleware in self.middlewares:
             if middleware.__class__.shutdown != TaskiqMiddleware.shutdown:
                 await maybe_awaitable(middleware.shutdown())
+
+        if self.connection_leases is not None:
+            await self.connection_leases.close_all()
 
         await self.result_backend.shutdown()
 

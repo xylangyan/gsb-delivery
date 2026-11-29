@@ -19,6 +19,17 @@ from taskiq_dependencies import DependencyGraph
 from taskiq.abc.broker import AckableMessage, AsyncBroker
 from taskiq.abc.middleware import TaskiqMiddleware
 from taskiq.acks import AckController, AcknowledgeType, parse_acknowledge_type
+from taskiq.connections import (
+    CollectionSource,
+    ConnectionBatch,
+    ConnectionLease,
+    ConnectionRequest,
+    ConnectionVersion,
+    PinnedConnectionLease,
+    SourceConnectionLeases,
+    _DeliveryBinding,
+    parse_connection_request,
+)
 from taskiq.context import Context
 from taskiq.exceptions import NoResultError
 from taskiq.message import TaskiqMessage
@@ -29,6 +40,10 @@ from taskiq.utils import maybe_awaitable
 
 logger = getLogger(__name__)
 PY_VERSION = sys.version_info
+
+_current_connection_lease: contextvars.ContextVar[ConnectionLease | None] = (
+    contextvars.ContextVar("taskiq_current_connection_lease", default=None)
+)
 
 
 class _QueueSignal(Enum):
@@ -97,6 +112,8 @@ class Receiver:
         on_exit: Callable[["Receiver"], None] | None = None,
         max_tasks_to_execute: int | None = None,
         wait_tasks_timeout: float | None = None,
+        connection_provider: Any | None = None,
+        connection_leases: SourceConnectionLeases | None = None,
     ) -> None:
         self.broker = broker
         self.executor = executor
@@ -108,6 +125,9 @@ class Receiver:
         self.propagate_exceptions = propagate_exceptions
         self.on_exit = on_exit
         self.ack_time = ack_type or AcknowledgeType.WHEN_SAVED
+        if connection_leases is None and connection_provider is not None:
+            connection_leases = SourceConnectionLeases(connection_provider)
+        self.connection_leases = connection_leases
         self.known_tasks: set[str] = set()
         self.max_tasks_to_execute = max_tasks_to_execute
         self.wait_tasks_timeout = wait_tasks_timeout
@@ -138,7 +158,7 @@ class Receiver:
         self.sem_prefetch = asyncio.Semaphore(delivery_capacity)
         self.is_process_pool = isinstance(executor, ProcessPoolExecutor)
 
-    async def callback(  # noqa: C901, PLR0912
+    async def callback(
         self,
         message: bytes | AckableMessage,
         raise_err: bool = False,
@@ -194,6 +214,67 @@ class Receiver:
                     ),
                 )
 
+        binding: _DeliveryBinding | None = None
+        connection_token: contextvars.Token[ConnectionLease | None] | None = None
+        leases = self._connection_leases()
+        connection_request = parse_connection_request(taskiq_msg.labels)
+        if connection_request is not None and leases is not None:
+            binding = await self._bind_connections(
+                taskiq_msg,
+                connection_request,
+                leases,
+            )
+            connection_token = _current_connection_lease.set(
+                taskiq_msg.connection_lease,
+            )
+
+        try:
+            await self._execute_delivery(
+                task,
+                taskiq_msg,
+                ack_controller,
+                raise_err=raise_err,
+            )
+        finally:
+            if connection_token is not None:
+                _current_connection_lease.reset(connection_token)
+            if binding is not None:
+                with anyio.CancelScope(shield=True):
+                    await binding.release()
+
+    async def _bind_connections(
+        self,
+        message: TaskiqMessage,
+        request: ConnectionRequest,
+        leases: SourceConnectionLeases,
+    ) -> "_DeliveryBinding":
+        """Acquire leases for one delivery and bind them to its message."""
+        binding = _DeliveryBinding(leases)
+        try:
+            for source in request.sources:
+                binding.add(await leases.lease(source))
+        except BaseException:
+            with anyio.CancelScope(shield=True):
+                await binding.release()
+            raise
+
+        message.connection_leases = binding.leased
+        primary = binding.primary
+        if primary is not None:
+            message.connection_lease = primary
+            message.connection_source = primary.source
+            message.connection_version = primary.version
+            message.connection_batch = primary.batch
+        return binding
+
+    async def _execute_delivery(  # noqa: C901
+        self,
+        task: Any,
+        taskiq_msg: TaskiqMessage,
+        ack_controller: AckController,
+        raise_err: bool,
+    ) -> None:
+        """Execute one delivery after its connections, if any, are bound."""
         ack_time = self._get_ack_time(taskiq_msg)
         logger.info(
             "Executing task %s with ID: %s",
@@ -249,6 +330,31 @@ class Receiver:
                 f"Invalid ack_type label {ack_type!r} for task {message.task_name}.",
             ) from exc
 
+    def _connection_leases(self) -> SourceConnectionLeases | None:
+        """Return the lease manager used by this receiver."""
+        return self.connection_leases or self.broker.connection_leases
+
+    def _connection_context(self, message: TaskiqMessage) -> dict[Any, Any]:
+        """Return delivery-bound connection values for dependency injection."""
+        lease = message.connection_lease
+        if lease is None:
+            return {}
+        values: dict[Any, Any] = {
+            ConnectionLease: lease,
+            ConnectionVersion: ConnectionVersion(lease.version),
+            CollectionSource: CollectionSource(lease.source),
+            PinnedConnectionLease: PinnedConnectionLease(lease),
+        }
+        if lease.batch is not None:
+            values[ConnectionBatch] = ConnectionBatch(lease.batch)
+        leases = message.connection_leases
+        if len(leases) > 1:
+            values[dict[str, ConnectionLease]] = dict(leases)
+        manager = self._connection_leases()
+        if manager is not None:
+            values[SourceConnectionLeases] = manager
+        return values
+
     async def run_task(  # noqa: C901, PLR0912, PLR0915
         self,
         target: Callable[..., Any],
@@ -298,8 +404,11 @@ class Receiver:
                     TaskiqState: self.broker.state,
                 },
             )
+            # Bind delivery connections to dependency resolution.
+            delivery_ctx = dict(broker_ctx)
+            delivery_ctx.update(self._connection_context(message))
             dep_ctx = dependency_graph.async_ctx(
-                broker_ctx,
+                delivery_ctx,
                 self.broker.dependency_overrides or None,
             )
             # Resolve all function's dependencies.

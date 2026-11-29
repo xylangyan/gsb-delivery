@@ -14,6 +14,14 @@ from taskiq.brokers.inmemory_broker import InMemoryBroker
 from taskiq.brokers.multi_broker import MultiBroker
 from taskiq.brokers.shared_broker import async_shared_broker
 from taskiq.brokers.zmq_broker import ZeroMQBroker
+from taskiq.connections import (
+    CollectionSource,
+    ConnectionBatch,
+    ConnectionLease,
+    ConnectionProvider,
+    ConnectionVersion,
+    SourceConnectionLeases,
+)
 from taskiq.context import Context
 from taskiq.events import TaskiqEvents
 from taskiq.exceptions import (
@@ -48,6 +56,11 @@ __all__ = [
     "AsyncTaskiqDecoratedTask",
     "AsyncTaskiqTask",
     "BrokerMessage",
+    "CollectionSource",
+    "ConnectionBatch",
+    "ConnectionLease",
+    "ConnectionProvider",
+    "ConnectionVersion",
     "Context",
     "InMemoryBroker",
     "MultiBroker",
@@ -61,6 +74,7 @@ __all__ = [
     "SendTaskError",
     "SimpleRetryMiddleware",
     "SmartRetryMiddleware",
+    "SourceConnectionLeases",
     "TaskiqDepends",
     "TaskiqError",
     "TaskiqEvents",
