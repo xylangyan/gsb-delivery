@@ -1,0 +1,27 @@
+{
+  "version": "v2",
+  "windows": {
+    "w1": {
+      "adopted_sources": [
+        "A[0:4]#08825f2ed3f2",
+        "B[2:4]#c31789646c4c"
+      ],
+      "used_cache": false,
+      "result": 139
+    },
+    "w2": {
+      "adopted_sources": [
+        "B[0:4]#2ad00babb352"
+      ],
+      "used_cache": false,
+      "result": 159
+    },
+    "w3": {
+      "adopted_sources": [
+        "A[0:2]#9eeca87a69ac"
+      ],
+      "used_cache": true,
+      "result": 3
+    }
+  }
+}

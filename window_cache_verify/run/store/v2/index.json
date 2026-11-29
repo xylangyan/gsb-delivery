@@ -1,0 +1,1 @@
+{"w1": [{"chunk": "A", "slice": "0:4"}, {"chunk": "B", "slice": "2:4"}], "w2": [{"chunk": "B", "slice": "0:4"}], "w3": [{"chunk": "A", "slice": "0:2"}]}
