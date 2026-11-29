@@ -130,6 +130,36 @@ You can even do this using a bash one-liner:
     [####################################]  100%
     ...
 
+## Refreshing a SQLite stocktaking file
+
+When both the source connection and the target `PATH` are SQLite databases,
+exporting an `inventory` table with `--table inventory` refreshes the existing
+file instead of replacing it, so printed stocktaking labels and local staff
+notes keep working:
+
+- Empty source tables are now created with the source primary key, NOT NULL
+  constraints and column order intact (for example `PRIMARY KEY (depot,
+  item_no)`), still with zero rows. A source table without a primary key is
+  exported without one, exactly as before.
+- The rebuilt `inventory` stays a normal rowid table with the source composite
+  primary key. Rows referenced by label tables keep their original `rowid`, and
+  local columns such as `note` are preserved.
+- For a business key present in the source, the source quantity wins. If the
+  old file has several rows for the same key, the row carrying a label or a
+  note is the one kept; if neither row has local data the smaller `rowid` is
+  used. If two rows both carry labels or notes, the command reports the
+  business key and both rowids and leaves the file untouched so the store can
+  resolve it first. Rows the source no longer reports stay in the file.
+- Quantity changes are applied with `UPDATE` after the rows are re-inserted at
+  their old `rowid`, so a store-owned update trigger records exactly one audit
+  row per row whose quantity actually changed. Re-running with an unchanged
+  source adds no audit rows.
+
+The whole refresh runs in one transaction and works on WAL databases: local
+writes committed from another connection while the source is being read remain
+visible, and readers that already opened a transaction keep their old
+snapshot.
+
 ## Related projects
 
 * [Datasette](https://github.com/simonw/datasette): A tool for exploring and publishing data. Works great with SQLite files generated using `db-to-sqlite`.
