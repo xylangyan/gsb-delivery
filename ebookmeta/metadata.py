@@ -23,12 +23,21 @@ class PublishInfo:
         return '[' + ', '.join(result) + ']'
 
 class Metadata:
+    _tracked_fields = frozenset([
+        'title', 'author_list', 'series', 'series_index', 'lang',
+        'tag_list', 'translator_list',
+        'cover_image_data', 'cover_file_name', 'cover_media_type',
+    ])
+
     def __init__(self):
+        self.__dict__['_changed_fields'] = set()
         self.identifier = None
         self.title = None
         self.author_list = []
+        self.author_id_list = []
         self.author_sort_list = []
         self.translator_list = []
+        self.translator_id_list = []
         self.series = None
         self.series_index = None
         self.tag_list = []
@@ -43,6 +52,21 @@ class Metadata:
         self.publish_info = PublishInfo()
         self.file_created = None
         self.file_modified = None
+        self.reset_changed()
+
+    def __setattr__(self, name, value):
+        object.__setattr__(self, name, value)
+        if name in Metadata._tracked_fields:
+            changed = self.__dict__.get('_changed_fields')
+            if changed is not None:
+                changed.add(name)
+
+    @property
+    def changed_fields(self):
+        return set(self.__dict__.get('_changed_fields', set()))
+
+    def reset_changed(self):
+        self.__dict__['_changed_fields'] = set()
 
     def author_list_to_string(self):
         return ', '.join(self.author_list) if self.author_list else []

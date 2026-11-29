@@ -44,18 +44,37 @@ meta.set_author_list_from_string('Isaac Azimov, Arthur Charles Clarke')
 ebookmeta.set_metadata('test.epub', meta)  # Set epub metadata from Metadata class
 ```
 
+Only the fields you actually modified after `get_metadata` are written back,
+so two editors working on separate copies of the metadata (e.g. one edits the
+title, another edits the translator list) do not overwrite each other's changes.
+
+For epub3 files, entries of `author_list`/`translator_list` may also be
+`(person_id, name)` tuples to keep a specific existing person when names are
+ambiguous:
+```python
+meta.translator_list = [('p2', 'Lin Cheng'), ('p1', 'Cen Ning'), 'Zhou Xing']
+ebookmeta.set_metadata('test.epub', meta)
+```
+If a plain string name matches more than one existing person, `set_metadata`
+raises `ebookmeta.exceptions.AmbiguousPersonException` and the file is left
+untouched. Existing person ids, role entries and their refinement chains are
+preserved; new persons get fresh ids that do not collide with any id already
+used in the package.
+
 ## Metadata class
 
 ### Attributes
 * identifier - book unique identifier
 * title - book title
 * author_list - list of book authors
+* author_id_list - list of person ids for authors, aligned with author_list (epub3 only, None where unknown)
 * series - book series title
 * series_index - book series index
 * tag_list - book tag list
 * lang - book language
 * description - book description
 * translators - book translators (if exists)
+* translator_id_list - list of person ids for translators, aligned with translator_list (epub3 only, None where unknown)
 * format - file format (epub or fb2)
 * format_version - format specification version 
 * cover_image_data - cover image byte array

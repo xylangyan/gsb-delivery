@@ -31,3 +31,11 @@ class UnknownFormatException(Error):
 
 class BadEpubVersionException(Error):
     pass
+
+
+class AmbiguousPersonException(Error):
+    def __init__(self, name, candidate_ids):
+        self.name = name
+        self.candidate_ids = list(candidate_ids)
+        Error.__init__(self, "Ambiguous person '{0}': matches existing person ids: {1}. "
+                             "Specify the person id to keep.".format(name, ', '.join(self.candidate_ids)))

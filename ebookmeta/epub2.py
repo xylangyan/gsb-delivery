@@ -47,6 +47,12 @@ class Epub2():
         node_list = self._get_all('opf:metadata/dc:creator[@opf:role="aut" or not(@opf:role)]')
         for node in node_list: result.append(xstr(node.text))
         return result
+
+    def get_author_id_list(self):
+        return [None] * len(self.get_author_list())
+
+    def get_translator_id_list(self):
+        return [None] * len(self.get_translator_list())
    
     def get_series(self):
         node = self._get('opf:metadata/opf:meta[@name="calibre:series"]')
