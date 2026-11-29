@@ -7,6 +7,7 @@ Makes http fun again!
 - [File Uploads (Multipart)](#file-uploads-multipart)
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
+- [Shared Per-Site Request Scheduling](#shared-per-site-request-scheduling)
 
 ## Parsing JSON
 If the response Content Type is `application/json`, HTTParty will parse the response and return Ruby objects such as a hash or array. The default behavior for parsing JSON will return keys as strings. This can be suppressed with the `format` option. To get hash keys as symbols:
@@ -255,3 +256,23 @@ class Client
   default_options[:max_retries] = 0
 end
 ```
+
+## Shared Per-Site Request Scheduling
+
+When many collector threads hit the same set of sites, share one `HTTParty::RequestScheduler` so each site (scheme, host and port) only handles a fixed number of requests at once. Sites are independent: a site that is slow or throttling you never blocks requests bound for other sites. Requests without a scheduler keep working exactly as before.
+
+```ruby
+SCHEDULER = HTTParty::RequestScheduler.new
+
+class CatalogClient
+  include HTTParty
+  request_scheduler SCHEDULER, concurrency: 2, queue_timeout: 5
+end
+```
+
+`concurrency` is the per-site in-flight cap and `queue_timeout` is the maximum seconds a whole GET may spend waiting for slots, across every redirect hop and its one retry. Both can be overridden per request with the `:site_concurrency` and `:queue_timeout` options, and a request may pass its own `:scheduler`.
+
+- A request waits FIFO per site. If it is still queued when its deadline passes, it raises `HTTParty::QueueTimeout` without ever opening a connection; requests already sent keep using their ordinary network timeouts.
+- On a redirect the origin site's slot is released once the redirect response is fully read, and the next hop queues on the destination site.
+- A GET whose connection drops before response headers arrive is re-queued and retried once for the whole GET. A disconnect after headers arrive is not retried.
+- A `429` with a numeric `Retry-After` is returned to the caller as a normal response and starts (or extends) a cooldown on that site: no new requests are sent to it until the window passes, while other sites and other slots keep working. An HTTP-date `Retry-After` is ignored.

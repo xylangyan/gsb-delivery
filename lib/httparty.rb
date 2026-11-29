@@ -9,6 +9,7 @@ require 'httparty/cookie_hash'
 require 'httparty/net_digest_auth'
 require 'httparty/version'
 require 'httparty/connection_adapter'
+require 'httparty/request_scheduler'
 require 'httparty/logger/logger'
 require 'httparty/request/body'
 require 'httparty/response_fragment'
@@ -47,6 +48,9 @@ module HTTParty
   # [:+body_stream+:] Allow streaming to a REST server to specify a body_stream.
   # [:+stream_body+:] When downloading with a block, avoids accumulating the response in memory. When uploading files, streams the request body to reduce memory usage (opt-in).
   # [:+multipart+:] Force content-type to be multipart
+  # [:+scheduler+:] A shared HTTParty::RequestScheduler that caps how many requests each site (scheme, host and port) handles at once and queues the rest. Requests without a scheduler behave exactly as before.
+  # [:+site_concurrency+:] Maximum number of requests at once to a single site when :+scheduler+ is set. Must be a positive Integer; defaults to 1.
+  # [:+queue_timeout+:] Maximum seconds a GET may spend waiting for site slots across all of its hops and its one retry. A wait past this raises HTTParty::QueueTimeout; requests already sent keep using their network timeouts.
   #
   # There are also another set of options with names corresponding to various class methods. The methods in question are those that let you set a class-wide default, and the options override the defaults on a request-by-request basis. Those options are:
   # * :+base_uri+: see HTTParty::ClassMethods.base_uri.
@@ -518,6 +522,28 @@ module HTTParty
       else
         default_options[:connection_adapter] = custom_adapter
         default_options[:connection_adapter_options] = options
+      end
+    end
+
+    # Shares a RequestScheduler across this class's requests and sets the
+    # per-site concurrency limit and per-GET queue deadline used when a
+    # request doesn't override them.
+    #
+    #   class CatalogClient
+    #     include HTTParty
+    #     request_scheduler HTTParty::RequestScheduler.new, concurrency: 2, queue_timeout: 5
+    #   end
+    #
+    # Passing nil turns shared scheduling back off for the class.
+    def request_scheduler(scheduler, concurrency: nil, queue_timeout: nil)
+      if scheduler.nil?
+        default_options.delete(:scheduler)
+      else
+        raise ArgumentError, 'scheduler must be an HTTParty::RequestScheduler' unless scheduler.is_a?(RequestScheduler)
+
+        default_options[:scheduler] = scheduler
+        default_options[:site_concurrency] = concurrency unless concurrency.nil?
+        default_options[:queue_timeout] = queue_timeout unless queue_timeout.nil?
       end
     end
 

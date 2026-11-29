@@ -65,6 +65,8 @@ module HTTParty
       @changed_hosts = false
       @cross_origin_redirect = false
       @credentials_sent = false
+      @scheduler_retried = false
+      @queue_deadline = nil
 
       self.http_method = http_method
       self.options = {
@@ -163,30 +165,54 @@ module HTTParty
 
     def perform(&block)
       validate
-      setup_raw_request
-      chunked_body = nil
-      current_http = http
 
       begin
-        self.last_response = current_http.request(@raw_request) do |http_response|
-          if block
-            chunks = []
+        setup_raw_request
+        chunked_body = nil
+        headers_received = false
+        current_http = http
 
-            http_response.read_body do |fragment|
-              encoded_fragment = encode_text(fragment, http_response['content-type'])
-              chunks << encoded_fragment if !options[:stream_body]
-              block.call ResponseFragment.new(encoded_fragment, http_response, current_http)
+        # Only wrap the call when scheduling is on (to track header arrival)
+        # or when the caller gave a chunk block. Without either, the request
+        # is made with no block exactly as before so Net::HTTP keeps its own
+        # idempotent retry behavior.
+        response_block =
+          if scheduler_enabled? || block
+            proc do |http_response|
+              # Net::HTTP only invokes this block once the response headers
+              # have been read, so a network error before this point is a
+              # header-less disconnect that the scheduler may retry once.
+              headers_received = true
+
+              if block
+                chunks = []
+
+                http_response.read_body do |fragment|
+                  encoded_fragment = encode_text(fragment, http_response['content-type'])
+                  chunks << encoded_fragment if !options[:stream_body]
+                  block.call ResponseFragment.new(encoded_fragment, http_response, current_http)
+                end
+
+                chunked_body = chunks.join
+              end
             end
-
-            chunked_body = chunks.join
           end
-        end
+
+        self.last_response = perform_net_request(current_http, &response_block)
 
         handle_host_redirection if response_redirects?
+        handle_rate_limit_cooldown
         result = handle_unauthorized(&block)
         result ||= handle_response(chunked_body, &block)
         result
       rescue *COMMON_NETWORK_ERRORS => e
+        if scheduler_enabled? && http_method == Net::HTTP::Get && !headers_received && !@scheduler_retried
+          # Re-queue the current hop once for the whole GET, rebuilding the
+          # request and connection; the queue deadline is the original one.
+          @scheduler_retried = true
+          retry
+        end
+
         raise options[:foul] ? HTTParty::NetworkError.new("#{e.class}: #{e.message}") : e
       end
     end
@@ -203,7 +229,9 @@ module HTTParty
     end
 
     def _dump(_level)
-      opts = options.reject { |key, value| value.is_a?(Proc) || %i[logger debug_output].include?(key) }
+      opts = options.reject do |key, value|
+        value.is_a?(Proc) || %i[logger debug_output scheduler].include?(key)
+      end
       Marshal.dump([http_method, path, opts, last_response, @last_uri, @raw_request])
     end
 
@@ -211,6 +239,57 @@ module HTTParty
 
     def http
       connection_adapter.call(uri, options)
+    end
+
+    def scheduler
+      options[:scheduler]
+    end
+
+    def scheduler_enabled?
+      scheduler.is_a?(RequestScheduler)
+    end
+
+    # The queue budget is shared by every hop and retry of a whole GET: it is
+    # computed once on the first hop and inherited through redirects.
+    def queue_deadline
+      @queue_deadline ||= Time.now + options[:queue_timeout].to_f
+    end
+
+    def site_concurrency_limit
+      limit = options[:site_concurrency]
+      limit.is_a?(Integer) && limit.positive? ? limit : 1
+    end
+
+    # Runs one Net::HTTP request, either directly as before or inside the
+    # shared scheduler's per-site slot when scheduling is enabled.
+    def perform_net_request(current_http, &response_block)
+      if scheduler_enabled?
+        scheduler.schedule(uri, site_concurrency_limit, queue_deadline) do
+          current_http.request(@raw_request, &response_block)
+        end
+      else
+        current_http.request(@raw_request, &response_block)
+      end
+    end
+
+    # A 429 carrying a Retry-After in whole (or fractional) seconds is handed
+    # back to the caller unchanged; the site merely stops issuing new requests
+    # from the moment the response finished being read.
+    def handle_rate_limit_cooldown
+      return unless scheduler_enabled? && last_response.is_a?(Net::HTTPTooManyRequests)
+
+      retry_after = last_response['retry-after']
+      return if retry_after.nil?
+
+      delay = retry_after_delay(retry_after)
+      scheduler.cooldown!(uri, delay) if delay
+    end
+
+    def retry_after_delay(value)
+      Float(value)
+    rescue ArgumentError, TypeError
+      # HTTP-date form (RFC 9110) is not supported as a cooldown delay.
+      nil
     end
 
     def credentials
@@ -473,6 +552,14 @@ module HTTParty
       raise ArgumentError, ':basic_auth must be a hash' if options[:basic_auth] && !options[:basic_auth].respond_to?(:to_hash)
       raise ArgumentError, ':digest_auth must be a hash' if options[:digest_auth] && !options[:digest_auth].respond_to?(:to_hash)
       raise ArgumentError, ':query must be hash if using HTTP Post' if post? && !options[:query].nil? && !options[:query].respond_to?(:to_hash)
+      if scheduler_enabled?
+        unless options[:site_concurrency].is_a?(Integer) && options[:site_concurrency].positive?
+          raise ArgumentError, ':site_concurrency must be a positive Integer when :scheduler is set'
+        end
+        unless options[:queue_timeout].is_a?(Numeric) && options[:queue_timeout].positive?
+          raise ArgumentError, ':queue_timeout must be a positive number when :scheduler is set'
+        end
+      end
     end
 
     def post?

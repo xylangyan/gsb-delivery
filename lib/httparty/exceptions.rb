@@ -60,6 +60,11 @@ module HTTParty
   # Exception that is raised when common network errors occur.
   class NetworkError < Foul; end
 
+  # Exception raised when a request using a shared RequestScheduler is still
+  # waiting for a site slot when its queue deadline passes. Requests already
+  # sent over the network instead honor their ordinary read/open timeouts.
+  class QueueTimeout < Foul; end
+
   # Exception that is raised when an absolute URI is used that doesn't match
   # the configured base_uri, which could indicate an SSRF attempt.
   class UnsafeURIError < Foul; end
