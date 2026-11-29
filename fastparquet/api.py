@@ -403,6 +403,40 @@ class ParquetFile(object):
         if ret:
             return df
 
+    def reconcile(self, other, criteria=None, *, columns=None, closed=None,
+                  footer_only=None, authorize=None):
+        """Reconcile this archive against a second archive.
+
+        This archive is the "left" side; ``other`` is the "right" side.  See
+        :mod:`fastparquet.reconcile` for the comparison rules, footer-first
+        behaviour and evidence format.
+
+        Parameters
+        ----------
+        other: path or ParquetFile
+            The right-hand archive.
+        criteria: Criterion, dict, list or None
+            One or more reconciliation criteria.  Each may limit the UTC
+            window and whether only released rows are kept.
+        columns: dict or None
+            Override the default column names.
+        closed, footer_only: mapping or iterable of (side, row_group)
+            Row groups whose column chunks are not yet authorised.
+        authorize: mapping or iterable of (side, row_group)
+            Row groups to authorise before the first evaluation.
+
+        Returns
+        -------
+        list[ReconcileResult], one per criterion.
+        """
+        from fastparquet.reconcile import Reconciler
+        session = Reconciler(self, other, columns=columns, closed=closed,
+                             footer_only=footer_only)
+        if authorize is not None:
+            for side, rg in Reconciler._iter_blocked(authorize):
+                session.authorize(side, rg)
+        return session.run(criteria)
+
     def iter_row_groups(self, filters=None, **kwargs):
         """
         Iterate a dataset by row-groups

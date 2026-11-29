@@ -10,6 +10,7 @@ API
     ParquetFile.info
     ParquetFile.head
     ParquetFile.count
+    ParquetFile.reconcile
     ParquetFile.__getitem__
     write
 
@@ -19,6 +20,15 @@ API
 .. automethod:: ParquetFile.to_pandas
 
 .. automethod:: ParquetFile.iter_row_groups
+
+.. automethod:: ParquetFile.reconcile
+
+.. autofunction:: fastparquet.reconcile.reconcile
+
+.. autoclass:: fastparquet.reconcile.Criterion
+
+.. autoclass:: fastparquet.reconcile.Reconciler
+    :members: run, authorize
 
 .. autofunction:: write
 
