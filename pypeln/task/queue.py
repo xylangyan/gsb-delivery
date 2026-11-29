@@ -25,6 +25,41 @@ class IterableQueue(asyncio.Queue, tp.Generic[T], tp.Iterable[T]):
             maxsize=1
         )
 
+    def _wakeup_next(self, waiters):
+        # `asyncio.Queue` wakes waiters with `future.set_result(...)` which is
+        # not thread safe: when the queue is drained from a consumer thread
+        # (e.g. via `__iter__`/`_get_nowait`) the wakeup is scheduled with
+        # `call_soon` instead of `call_soon_threadsafe`, so it does not
+        # interrupt the loop's `select` and can get lost once the loop is
+        # idle, leaving producers blocked on `put` forever. Schedule the
+        # wakeup on the queue's loop instead when called from another thread.
+        loop = getattr(self, "_loop", None)
+
+        try:
+            running_loop = asyncio.get_running_loop()
+        except RuntimeError:
+            running_loop = None
+
+        if loop is None or running_loop is loop:
+            return super()._wakeup_next(waiters)
+
+        while waiters:
+            waiter = waiters.popleft()
+
+            if not waiter.done():
+                try:
+                    loop.call_soon_threadsafe(self._set_result_if_pending, waiter)
+                except RuntimeError:
+                    # loop is already closed, wake it directly as a fallback
+                    self._set_result_if_pending(waiter)
+
+                return
+
+    @staticmethod
+    def _set_result_if_pending(waiter):
+        if not waiter.done():
+            waiter.set_result(None)
+
     async def get(self) -> tp.Awaitable[T]:
         while True:
             # with self.namespace:
@@ -95,8 +130,11 @@ class IterableQueue(asyncio.Queue, tp.Generic[T], tp.Iterable[T]):
             yield x
 
     def is_done(self):
-        return self.namespace.force_stop or (
-            self.namespace.remaining <= 0 and self.empty()
+        # an excepted queue is never done: consumers must still call `get`
+        # so the exception is raised to them instead of being swallowed
+        return not self.namespace.exception and (
+            self.namespace.force_stop
+            or (self.namespace.remaining <= 0 and self.empty())
         )
 
     async def worker_done(self):
@@ -111,6 +149,30 @@ class IterableQueue(asyncio.Queue, tp.Generic[T], tp.Iterable[T]):
 
     def stop_nowait(self):
         self.namespace.remaining = 0
+        self.put_nowait(pypeln_utils.CONTINUE)
+
+    def release(self):
+        """
+        Detaches the queue from its producers when its consumer is cancelled: the buffered but unused data is discarded and any producer blocked on `put` (or putting later on through an already taken snapshot of the queue list) is released as if the put had succeeded, since the data can no longer be confirmed anyway.
+        """
+        self.namespace.force_stop = True
+        self.namespace.remaining = 0
+
+        # puts on a released queue never block again, they are absorbed
+        self._maxsize = 0
+
+        # discard this queue's own buffered data, waking one putter per slot
+        while True:
+            try:
+                self.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+
+        # wake any remaining putters so their puts complete on the dead queue
+        while self._putters:
+            self._wakeup_next(self._putters)
+
+        # wake getters, the queue can no longer be full
         self.put_nowait(pypeln_utils.CONTINUE)
 
     async def kill(self):
@@ -150,34 +212,38 @@ class IterableQueue(asyncio.Queue, tp.Generic[T], tp.Iterable[T]):
 
 
 class OutputQueues(tp.List[IterableQueue[T]], tp.Generic[T]):
+    """
+    List of queues that broadcast incoming elements to all of them. Iteration is done over a snapshot of the list so that queues can be safely detached (e.g. by `pypeln.task.fork` when one of its consumers is cancelled) while a broadcast is in progress without making the remaining queues skip elements.
+    """
+
     async def put(self, x: T):
-        for queue in self:
+        for queue in list(self):
             await queue.put(x)
 
     def put_nowait(self, x: T):
-        for queue in self:
+        for queue in list(self):
             queue.put_nowait(x)
 
     async def worker_done(self):
-        for queue in self:
+        for queue in list(self):
             await queue.worker_done()
 
     def worker_done_nowait(self):
-        for queue in self:
+        for queue in list(self):
             queue.worker_done_nowait()
 
     async def stop(self):
-        for queue in self:
+        for queue in list(self):
             await queue.stop()
 
     def stop_nowait(self):
-        for queue in self:
+        for queue in list(self):
             queue.stop_nowait()
 
     async def kill(self):
-        for queue in self:
+        for queue in list(self):
             await queue.kill()
 
     def kill_nowait(self):
-        for queue in self:
+        for queue in list(self):
             queue.kill_nowait()

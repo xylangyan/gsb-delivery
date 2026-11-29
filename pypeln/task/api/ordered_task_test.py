@@ -36,3 +36,40 @@ async def test_map_square_workers_sorted_2(nums: tp.List[int]):
     nums_pl = await nums_pl
 
     assert nums_pl == nums_py
+
+
+def test_ordered_stream_yields_missing_placeholders():
+    def f(x):
+        if x == 1:
+            return []
+        return [x, x + 10]
+
+    stage = pl.task.flat_map(f, [0, 1, 2], workers=1)
+    stage = pl.task.ordered(stage, stream=True)
+
+    assert list(stage) == [0, 10, pl.task.Missing(index=(1,)), 2, 12]
+
+
+@pl.task.utils.run_test_async
+async def test_ordered_stream_yields_missing_placeholders_async():
+    def f(x):
+        if x == 1:
+            return []
+        return [x, x + 10]
+
+    stage = pl.task.flat_map(f, [0, 1, 2], workers=1)
+    stage = pl.task.ordered(stage, stream=True)
+
+    assert await stage == [0, 10, pl.task.Missing(index=(1,)), 2, 12]
+
+
+def test_ordered_default_mode_has_no_placeholders():
+    def f(x):
+        if x == 1:
+            return []
+        return [x, x + 10]
+
+    stage = pl.task.flat_map(f, [0, 1, 2], workers=1)
+    stage = pl.task.ordered(stage)
+
+    assert list(stage) == [0, 10, 2, 12]
