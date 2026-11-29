@@ -38,6 +38,7 @@ Table of Contents
     schemas
     validation-rules
     normalization-rules
+    Batch adjudication <adjudication>
     errors
     Extending <customize>
     Contributing <contribute>

@@ -1050,6 +1050,28 @@ class BareValidator(object):
 
     __call__ = validate
 
+    def adjudicate(self, records, permits=None, **kwargs):
+        """Run an optional offline batch adjudication against this schema.
+
+        This method is opt-in and does not alter the behaviour of
+        :meth:`validate`: invalid records still fail regular validation.  The
+        records of a batch are validated with Cerberus, and leaf errors are
+        matched against the pre-approved permits.  The whole batch is
+        allocated together.
+
+        :param records: A sequence of records or a mapping keyed by record id.
+        :param permits: Permits as a sequence or a mapping keyed by permit id.
+        :return: An :class:`~cerberus.adjudication.AdjudicationReceipt`.
+        """
+        from cerberus.adjudication import BatchAdjudicator
+
+        kwargs.setdefault('allow_unknown', self.allow_unknown)
+        kwargs.setdefault('validator', self)
+        adjudicator = BatchAdjudicator(
+            schema=self.schema, permits=permits, **kwargs
+        )
+        return adjudicator.adjudicate(records, permits=permits)
+
     def validated(self, *args, **kwargs):
         """
         Wrapper around :meth:`~cerberus.Validator.validate` that returns the normalized

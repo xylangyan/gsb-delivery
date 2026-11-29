@@ -1,6 +1,20 @@
 Cerberus Changelog
 ==================
 
+Unreleased
+----------
+
+New
+~~~
+
+- Optional offline batch adjudication (``cerberus.adjudication`` and
+  ``Validator.adjudicate``) that admits each record only when every leaf
+  violation is covered by pre-approved permits.  Allocations are optimised
+  over the whole batch for the largest number of accepted records, then for
+  the fewest permit uses, with deterministic record-id and permit-id tie
+  breaking.
+
+
 Version 1.3.8
 -------------
 

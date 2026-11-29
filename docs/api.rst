@@ -5,7 +5,7 @@ Validator Class
 ---------------
 
 .. autoclass:: cerberus.Validator
-  :members: allow_unknown, clear_caches, document, document_error_tree,
+  :members: adjudicate, allow_unknown, clear_caches, document, document_error_tree,
             document_path, _drop_remaining_rules, _error, error_handler,
             _errors, errors, _get_child_validator, ignore_none_values,
             is_child, _lookup_field, mandatory_validations, normalized,
@@ -14,6 +14,26 @@ Validator Class
             root_require_all, root_schema, rules_set_registry, schema,
             schema_error_tree, schema_path, schema_registry, types,
             types_mapping, _valid_schemas, validate, validated
+
+
+Batch Adjudication
+------------------
+
+.. autoclass:: cerberus.adjudication.BatchAdjudicator
+  :members:
+
+.. autofunction:: cerberus.adjudication.adjudicate_batch
+
+.. autoclass:: cerberus.adjudication.Permit
+  :members:
+
+.. autoclass:: cerberus.adjudication.Approval
+
+.. autoclass:: cerberus.adjudication.Rejection
+
+.. autoclass:: cerberus.adjudication.AdjudicationReceipt
+
+.. autoexception:: cerberus.adjudication.AdjudicationError
 
 
 Rules Set & Schema Registry
