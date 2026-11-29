@@ -1,6 +1,21 @@
 Babel Changelog
 ===============
 
+Unreleased
+----------
+
+Features
+~~~~~~~~
+
+* Numbers: Add a ``rounding_mode`` parameter to ``format_compact_decimal`` to
+  control how values are rounded when scaling to the compact magnitude.
+* Numbers: Add the ``babel.reconcile`` module for batch reconciliation of
+  legacy compact-number displays against exact counts: it reconciles whole
+  ledgers against candidate legacy display settings and paper subtotals,
+  answers per-row count queries (including sets with gaps) and reports
+  shared new-table display buckets for pairs of rows, all without
+  formatting individual integers inside wide ranges.
+
 Version 2.18.0
 --------------
 

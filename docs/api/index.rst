@@ -14,5 +14,6 @@ public API of Babel.
    messages/index
    numbers
    plural
+   reconcile
    support
    units

@@ -612,6 +612,7 @@ def format_compact_decimal(
     locale: Locale | str | None = None,
     fraction_digits: int = 0,
     numbering_system: Literal["default"] | str = "latn",
+    rounding_mode: str | None = None,
 ) -> str:
     """Return the given decimal number formatted for a specific locale in compact form.
 
@@ -630,17 +631,30 @@ def format_compact_decimal(
     >>> format_compact_decimal(12345, format_type="short", locale='ar_EG', fraction_digits=2, numbering_system='default')
     '12٫34\\xa0ألف'
 
+    The rounding mode used when scaling the number to the compact magnitude
+    can be overridden with `rounding_mode`:
+
+    >>> format_compact_decimal(2500, format_type="short", locale='en_US')
+    '2K'
+    >>> format_compact_decimal(2500, format_type="short", locale='en_US', rounding_mode="ROUND_HALF_UP")
+    '3K'
+
     :param number: the number to format
     :param format_type: Compact format to use ("short" or "long")
     :param locale: the `Locale` object or locale identifier. Defaults to the system numeric locale.
     :param fraction_digits: Number of digits after the decimal point to use. Defaults to `0`.
     :param numbering_system: The numbering system used for formatting number symbols. Defaults to "latn".
                              The special value "default" will use the default numbering system of the locale.
+    :param rounding_mode: The rounding mode to use when scaling the number to the compact
+                          magnitude. One of the ``decimal.ROUND_*`` constants. Defaults to
+                          `None`, which uses the historical behavior of rounding half to even.
     :raise `UnsupportedNumberingSystemError`: If the numbering system is not supported by the locale.
     """
     locale = Locale.parse(locale or LC_NUMERIC)
     compact_format = locale.compact_decimal_formats[format_type]
-    number, format = _get_compact_format(number, compact_format, locale, fraction_digits)
+    number, format = _get_compact_format(
+        number, compact_format, locale, fraction_digits, rounding_mode,
+    )
     # Did not find a format, fall back.
     if format is None:
         format = locale.decimal_formats[None]
@@ -658,6 +672,7 @@ def _get_compact_format(
     compact_format: LocaleDataDict,
     locale: Locale,
     fraction_digits: int,
+    rounding_mode: str | None = None,
 ) -> tuple[decimal.Decimal, NumberPattern | None]:
     """Returns the number after dividing by the unit and the format pattern to use.
     The algorithm is described here:
@@ -684,14 +699,22 @@ def _get_compact_format(
         divisor = magnitude // (10 ** (pattern.count("0") - 1))
         scaled = cast(decimal.Decimal, number / divisor)
         # round to the number of fraction digits requested
-        rounded = round(scaled, fraction_digits)
+        if rounding_mode is None:
+            rounded = round(scaled, fraction_digits)
+        else:
+            rounded = scaled.quantize(
+                decimal.Decimal(1).scaleb(-fraction_digits),
+                rounding=rounding_mode,
+            )
         # Rounding can carry the value up into the next magnitude, e.g.
         # 999_999 would otherwise render as "1000K". The CLDR algorithm
         # selects the pattern from the rounded value, so redo the lookup
         # one magnitude up to get "1M" instead.
         if index > 0 and abs(rounded) * divisor >= magnitudes[index - 1]:
             bumped = decimal.Decimal(magnitudes[index - 1]).copy_sign(number)
-            return _get_compact_format(bumped, compact_format, locale, fraction_digits)
+            return _get_compact_format(
+                bumped, compact_format, locale, fraction_digits, rounding_mode,
+            )
         # if the remaining number is singular, use the singular format
         plural_form = locale.plural_form(abs(scaled))
         if plural_form not in compact_format:
