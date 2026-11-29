@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `HTTP::Features::Caching` now accepts `coalesce:` and `wait:` options. With
+  `coalesce: true`, concurrent reads that revalidate the same stale
+  representation share a single upstream request while each read keeps its own
+  waiting deadline (per-read `X-Cache-Wait-Seconds` request header, or the
+  feature-level `wait:` default) and its own permission to fall back to a
+  stale response (`Cache-Control: max-stale`). A reader that gives up early
+  never cancels a refresh other readers still need. When a response changes
+  which request headers distinguish versions (`Vary`), readers that cannot use
+  the shared representation coalesce their own fetch; otherwise they share the
+  fully read body and each consumes it independently. Coalescing is off by
+  default, preserving the previous whole-file caching behavior.
 - `HTTP.nodelay` (and `HTTP::Session#nodelay`) now accepts an optional boolean,
   so `HTTP.nodelay(false)` disables `TCP_NODELAY` for a session. ([#863])
 

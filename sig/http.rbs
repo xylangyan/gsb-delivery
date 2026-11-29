@@ -420,15 +420,24 @@ module HTTP
 
     class Caching < Feature
       CACHEABLE_METHODS: Set[Symbol]
+      WAIT_HEADER: String
+
+      @coalescer: Coalescer?
+
+      module CacheSourced
+      end
 
       attr_reader store: untyped
+      attr_reader wait: Numeric?
 
-      def initialize: (?store: untyped) -> void
+      def initialize: (?store: untyped, ?coalesce: bool, ?wait: Numeric?) -> void
+      def coalesce?: () -> bool
       def around_request: (Request request) { (Request) -> Response } -> Response
       def wrap_response: (Response response) -> Response
 
       private
 
+      def legacy_revalidate: (Entry entry, Request request) { (Request) -> Response } -> Response
       def revalidate_entry: (Entry entry, Response response, Request request) -> Response
       def store_and_freeze_response: (Response response) -> Response
       def build_entry: (Response response, String body_string) -> Entry
@@ -437,12 +446,58 @@ module HTTP
       def freshness_info?: (Response response, Array[String] directives) -> bool
       def parse_cache_control: (Headers headers) -> Array[String]
       def add_conditional_headers: (Request request, Entry entry) -> Request
+      def sanitize: (Request request) -> Request
       def build_cached_response: (Entry entry, Request request) -> Response
       def now: () -> Time
 
       public
 
+      class Coalescer
+        def initialize: (store: untyped, wait: Numeric?, conditional_builder: ^(Request, Entry) -> Request, sanitizer: ^(Request) -> Request) -> void
+        def revalidate: (Entry entry, Request request, ^(Request) -> Response exchange) -> Response
+
+        private
+
+        def acquire: (String key, ^(Request) -> Response exchange) { -> Request } -> SharedRefresh
+        def serve_revalidated: (Entry entry, Response response, Request request, Integer sequence) -> Response
+        def serve_or_fetch: (Response response, SharedRefresh refresh, Request request, ^(Request) -> Response exchange) -> Response
+        def fetch_missing: (Request request, Array[String] names, ^(Request) -> Response exchange) -> Response
+        def cache_shared: (Response response, Integer sequence) -> void
+        def handle_failure: (Entry? entry, Request request, Exception error) -> Response
+        def same_headers?: (Request leader_request, Request request, Array[String] names) -> bool
+        def vary_header_names: (Response response) -> Array[String]
+        def allows_stale?: (Request request) -> bool
+        def wait_for: (Request request) -> Numeric?
+        def next_sequence: () -> Integer
+        def unregister: (String key) -> void
+        def revalidation_key: (Entry entry) -> String
+        def representation_key: (Request request, Array[String] names) -> String
+        def build_entry: (Response response, String body_string) -> Entry
+        def cacheable_response?: (Response response) -> bool
+        def cached_response: (Entry entry, Request request) -> Response
+        def shared_response: (Response shared, Request request) -> Response
+      end
+
+      class SharedRefresh
+        class Outcome
+          attr_reader response: Response?
+          attr_reader error: Exception?
+
+          def initialize: (?response: Response?, ?error: Exception?) -> void
+          def failed?: () -> bool
+        end
+
+        attr_reader key: untyped
+        attr_reader request: Request
+        attr_reader sequence: Integer
+
+        def initialize: (key: untyped, request: Request, sequence: Integer, exchange: ^(Request) -> Response, ?on_response: ^(Response) -> void?, ?on_complete: ^() -> void?) -> void
+        def wait: (Numeric? timeout_seconds) -> Outcome
+      end
+
       class Entry
+        WILDCARD: String
+
         attr_reader status: Integer
         attr_reader version: String
         attr_reader headers: Headers
@@ -450,11 +505,16 @@ module HTTP
         attr_reader body: String
         attr_reader request_uri: URI
         attr_reader stored_at: Time
+        attr_reader request_headers: Headers
+        attr_accessor sequence: Integer
 
-        def initialize: (status: Integer, version: String, headers: Headers, proxy_headers: Headers, body: String, request_uri: URI, stored_at: Time) -> void
+        def initialize: (status: Integer, version: String, headers: Headers, proxy_headers: Headers, body: String, request_uri: URI, stored_at: Time, ?request_headers: Headers?, ?sequence: Integer) -> void
         def fresh?: () -> bool
         def revalidate!: () -> Time
         def update_headers!: (Headers response_headers) -> void
+        def vary_headers: () -> Array[String]
+        def matches_request?: (Request request) -> bool
+        def selection_fingerprint: (Array[String] names) -> Hash[String, String?]
 
         private
 
@@ -465,7 +525,8 @@ module HTTP
       end
 
       class InMemoryStore
-        @cache: Hash[String, Entry]
+        @cache: Hash[String, Array[Entry]]
+        @monitor: Monitor
 
         def initialize: () -> void
         def lookup: (Request request) -> Entry?
@@ -473,7 +534,8 @@ module HTTP
 
         private
 
-        def cache_key: (Request request) -> String
+        def resource_key: (Request request) -> String
+        def same_selection?: (Entry first, Entry second) -> bool
       end
     end
 

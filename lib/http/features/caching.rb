@@ -4,6 +4,8 @@ require "time"
 
 require "http/features/caching/entry"
 require "http/features/caching/in_memory_store"
+require "http/features/caching/shared_refresh"
+require "http/features/caching/coalescer"
 
 module HTTP
   module Features
@@ -11,6 +13,12 @@ module HTTP
     # RFC 7234. Only GET and HEAD responses are cached. Supports
     # `Cache-Control`, `Expires`, `ETag`, and `Last-Modified` for freshness
     # checks and conditional revalidation.
+    #
+    # When `coalesce:` is enabled, concurrent reads that need the same cached
+    # representation share a single upstream refresh. Each read keeps its own
+    # waiting deadline and its own permission to fall back to a stale entry;
+    # those never leak between reads. A refresh is never cancelled just
+    # because one reader stops waiting early.
     #
     # @example Basic usage with in-memory cache
     #   HTTP.use(:caching).get("https://example.com/")
@@ -20,9 +28,22 @@ module HTTP
     #   client = HTTP.use(caching: { store: store })
     #   client.get("https://example.com/")
     #
+    # @example Coalescing concurrent refreshes
+    #   HTTP.use(caching: { coalesce: true }).get("https://example.com/")
+    #
     class Caching < Feature
       CACHEABLE_METHODS = Set.new(%i[get head]).freeze
       private_constant :CACHEABLE_METHODS
+
+      # Per-request header carrying that read's maximum refresh wait (seconds).
+      # It is consumed by the cache and never sent upstream.
+      WAIT_HEADER = "X-Cache-Wait-Seconds"
+
+      # Marker extended onto responses synthesized from the cache (cache hits
+      # and shared refresh bodies), so {#wrap_response} stores only responses
+      # that genuinely came from upstream.
+      module CacheSourced
+      end
 
       # The cache store instance
       #
@@ -33,23 +54,58 @@ module HTTP
       # @api public
       attr_reader :store
 
+      # Default maximum time a joined reader waits for a shared refresh
+      #
+      # @example
+      #   feature.wait # => 5
+      #
+      # @return [Numeric, nil]
+      # @api public
+      attr_reader :wait
+
       # Initializes the Caching feature
       #
       # @example
       #   Caching.new(store: InMemoryStore.new)
       #
+      # @example Coalescing concurrent refreshes
+      #   Caching.new(coalesce: true, wait: 5)
+      #
       # @param store [#lookup, #store] cache store instance
+      # @param coalesce [Boolean] share one refresh between compatible reads
+      # @param wait [Numeric, nil] default per-read refresh deadline in seconds
       # @return [Caching]
       # @api public
-      def initialize(store: InMemoryStore.new)
+      def initialize(store: InMemoryStore.new, coalesce: false, wait: nil)
         @store = store
+        @coalesce = coalesce
+        @wait = wait
+        @coalescer =
+          Coalescer.new(
+            store:               store,
+            wait:                wait,
+            conditional_builder: method(:add_conditional_headers),
+            sanitizer:           method(:sanitize)
+          ) if coalesce
+      end
+
+      # Whether concurrent compatible refreshes are coalesced
+      #
+      # @example
+      #   feature.coalesce? # => true
+      #
+      # @return [Boolean]
+      # @api public
+      def coalesce?
+        @coalesce
       end
 
       # Wraps the HTTP exchange with caching logic
       #
       # Checks the cache before making a request. Returns a cached response
-      # if fresh; otherwise adds conditional headers and revalidates. Stores
-      # cacheable responses for future use.
+      # if fresh; otherwise adds conditional headers and revalidates. With
+      # coalescing enabled, compatible concurrent revalidations share a single
+      # upstream request.
       #
       # @example
       #   feature.around_request(request) { |req| perform_exchange(req) }
@@ -64,15 +120,13 @@ module HTTP
 
         entry = store.lookup(request)
 
-        return yield(request) unless entry
+        return yield(sanitize(request)) unless entry
 
         return build_cached_response(entry, request) if entry.fresh?
 
-        response = yield(add_conditional_headers(request, entry))
+        return legacy_revalidate(entry, request) { |conditional| yield(conditional) } unless coalesce?
 
-        return revalidate_entry(entry, response, request) if response.status.not_modified?
-
-        response
+        @coalescer.revalidate(entry, request, ->(req) { yield(req) })
       end
 
       # Stores cacheable responses in the cache
@@ -85,12 +139,24 @@ module HTTP
       # @api public
       def wrap_response(response)
         return response unless cacheable_request?(response.request)
+        return response if response.is_a?(CacheSourced)
         return response unless cacheable_response?(response)
 
         store_and_freeze_response(response)
       end
 
       private
+
+      # Revalidate without coalescing, preserving the original whole-file behavior
+      # @return [HTTP::Response]
+      # @api private
+      def legacy_revalidate(entry, request)
+        response = yield(add_conditional_headers(request, entry))
+
+        return revalidate_entry(entry, response, request) if response.status.not_modified?
+
+        response
+      end
 
       # Revalidate a cached entry with a 304 response
       # @return [HTTP::Response]
@@ -123,13 +189,14 @@ module HTTP
       # @api private
       def build_entry(response, body_string)
         Entry.new(
-          status:        response.code,
-          version:       response.version,
-          headers:       response.headers.dup,
-          proxy_headers: response.proxy_headers,
-          body:          body_string,
-          request_uri:   response.uri,
-          stored_at:     now
+          status:          response.code,
+          version:         response.version,
+          headers:         response.headers.dup,
+          proxy_headers:   response.proxy_headers,
+          body:            body_string,
+          request_uri:     response.uri,
+          stored_at:       now,
+          request_headers: response.request.headers.dup
         )
       end
 
@@ -176,9 +243,28 @@ module HTTP
       # @api private
       def add_conditional_headers(request, entry)
         headers = request.headers.dup
+        headers.delete(WAIT_HEADER)
         headers[Headers::IF_NONE_MATCH] = entry.headers[Headers::ETAG] # steep:ignore
         headers[Headers::IF_MODIFIED_SINCE] = entry.headers[Headers::LAST_MODIFIED] # steep:ignore
 
+        Request.new(
+          verb:    request.verb,
+          uri:     request.uri,
+          headers: headers,
+          proxy:   request.proxy,
+          body:    request.body,
+          version: request.version
+        )
+      end
+
+      # Strip cache-private request headers before contacting the origin
+      # @return [HTTP::Request]
+      # @api private
+      def sanitize(request)
+        return request unless request.headers.include?(WAIT_HEADER)
+
+        headers = request.headers.dup
+        headers.delete(WAIT_HEADER)
         Request.new(
           verb:    request.verb,
           uri:     request.uri,
@@ -200,7 +286,7 @@ module HTTP
           proxy_headers: entry.proxy_headers,
           body:          entry.body,
           request:       request
-        )
+        ).extend(CacheSourced)
       end
 
       # Current time (extracted for testability)

@@ -70,6 +70,31 @@ module HTTP
         # @api public
         attr_reader :stored_at
 
+        # The request headers that selected this representation
+        #
+        # @example
+        #   entry.request_headers["Accept-Language"]
+        #
+        # @return [HTTP::Headers]
+        # @api public
+        attr_reader :request_headers
+
+        # Ordering token of the refresh that confirmed this entry.
+        #
+        # A higher value means a more recently initiated refresh, so a late
+        # response from an older refresh can never replace a newer confirmed
+        # representation.
+        #
+        # @example
+        #   entry.sequence # => 2
+        #
+        # @return [Integer]
+        # @api public
+        attr_accessor :sequence
+
+        # The Vary wildcard: a response that varies on every request
+        WILDCARD = "*"
+
         # Create a new cache entry
         #
         # @example
@@ -84,16 +109,21 @@ module HTTP
         # @param body [String]
         # @param request_uri [HTTP::URI]
         # @param stored_at [Time]
+        # @param request_headers [HTTP::Headers, nil] headers that selected this entry
+        # @param sequence [Integer] refresh ordering token
         # @return [Entry]
         # @api public
-        def initialize(status:, version:, headers:, proxy_headers:, body:, request_uri:, stored_at:)
-          @status        = status
-          @version       = version
-          @headers       = headers
-          @proxy_headers = proxy_headers
-          @body          = body
-          @request_uri   = request_uri
-          @stored_at     = stored_at
+        def initialize(status:, version:, headers:, proxy_headers:, body:, request_uri:, stored_at:,
+                       request_headers: nil, sequence: 0)
+          @status          = status
+          @version         = version
+          @headers         = headers
+          @proxy_headers   = proxy_headers
+          @body            = body
+          @request_uri     = request_uri
+          @stored_at       = stored_at
+          @request_headers = request_headers || Headers.new
+          @sequence        = sequence
         end
 
         # Whether the cached response is still fresh
@@ -136,6 +166,47 @@ module HTTP
         # @api public
         def update_headers!(response_headers)
           response_headers.each { |name, value| @headers[name] = value }
+        end
+
+        # The request header names this representation varies on
+        #
+        # @example
+        #   entry.vary_headers # => ["Accept-Language", "Accept-Encoding"]
+        #
+        # @return [Array<String>] canonical header names
+        # @api public
+        def vary_headers
+          values = headers.get(Headers::VARY).flat_map { |value| value.split(",") }
+          values.map(&:strip).reject(&:empty?).map { |name| Headers.normalizer.call(name) }
+        end
+
+        # Whether the given request selects this same representation
+        #
+        # A wildcard Vary never matches; otherwise every header listed by Vary
+        # must have the same value as the one that originally selected this
+        # entry.
+        #
+        # @example
+        #   entry.matches_request?(request)
+        #
+        # @param request [HTTP::Request]
+        # @return [Boolean]
+        # @api public
+        def matches_request?(request)
+          names = vary_headers
+          return false if names.include?(WILDCARD)
+
+          names.all? { |name| request.headers[name] == @request_headers[name] }
+        end
+
+        # Fingerprint of the request headers this entry was selected with, over
+        # the supplied (possibly newly learned) Vary header names
+        #
+        # @param names [Array<String>] canonical header names
+        # @return [Hash{String => String, nil}]
+        # @api public
+        def selection_fingerprint(names)
+          names.each_with_object({}) { |name, key| key[name] = @request_headers[name] }
         end
 
         private
