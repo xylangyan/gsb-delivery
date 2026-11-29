@@ -105,6 +105,80 @@ json.dumps(digest, default=encoder)
  - `centroids_to_list()`: return a Python list of the TDigest object's internal Centroid values.
  - `update_centroids_from_list(list_values)`: update Centroids from a python list.
 
+### Reconciling old integer-valued reports
+
+After the raw observations age out, the warehouse only keeps each collection
+group's `TDigest.to_dict()` dictionary and a per-centroid ledger recorded when
+the digest was built. The `tdigest.reconcile` channel answers, with exact
+integer arithmetic, whether several old reports (counts of observations in
+inclusive integer ranges over subsets of groups) could have come from the same
+batch of observations.
+
+The ledger is a list aligned positionally with the dictionary's `centroids`;
+each row holds the exact observation `count`, integer `sum`, and the actually
+measured `minimum` and `maximum`. The channel first verifies that ledger counts
+match the centroid weights and total weight, and that the ledger mean (cast to
+double) matches the dictionary mean; afterwards the ledger integers are the
+source of truth.
+
+```python
+from tdigest.reconcile import reconcile, range_extrema
+
+digests = {"east": {"n": 4.0, "delta": 0.01, "K": 25,
+                    "centroids": [{"m": 5.0, "c": 4.0}]}}
+ledgers = {"east": [{"count": 4, "sum": 20, "minimum": 0, "maximum": 10}]}
+
+# Each report names the groups it covers, an inclusive [lo, hi] range and a count.
+result = reconcile(digests, ledgers, [
+    {"groups": ("east",), "lo": 0, "hi": 4, "count": 1},
+])
+result.compatible        # True
+result.witness           # {"east": {0: {0: 1, 5: 2, 10: 1}}}
+
+# Submitting two reports that no single batch can satisfy is reported as
+# incompatible, while each report may still be feasible on its own.
+joint = reconcile(digests, ledgers, [
+    {"groups": ("east",), "lo": 0, "hi": 4, "count": 1},
+    {"groups": ("east",), "lo": 0, "hi": 6, "count": 2},
+])
+joint.compatible                       # False
+joint.standalone                       # [True, True]
+joint.incompatible_reports             # []
+
+# On a compatible submission, an extra range can be queried for its minimum and
+# maximum possible count, each with a witness attaining the bound.
+query = range_extrema(
+    digests, ledgers,
+    [{"groups": ("east",), "lo": 0, "hi": 4, "count": 1}],
+    lo=0, hi=6)
+query.minimum, query.maximum           # (3, 3)
+query.min_witness                      # {"east": {0: {0: 1, 5: 2, 10: 1}}}
+```
+
+Witnesses always use `{sampled_value: multiplicity}` dictionaries: observations
+are never expanded and the integer range between minimum and maximum is never
+walked one value at a time, so billion-observation groups with values up to
+10^12 stay cheap. A group shared by several reports always uses the same batch
+of observations, and a report covering only some groups ignores the other
+groups' observations. If the archives themselves do not line up, an
+`ArchiveError` pinpoints the group, centroid position and ledger field. The
+solver is exact; only the NP-hard worst case (extremely wide value ranges
+combined with near-linearly-dependent constraints and huge counts) is bounded
+by a deterministic budget that raises `ReconciliationLimitError` rather than
+returning an approximation. The original dictionary still loads via
+`TDigest.from_dict` for approximate quantile dashboards.
+
+`tdigest.reconcile.`
+
+ - `reconcile(digests, ledgers, reports)`: return a `ReconciliationResult` with
+   a joint witness when all reports can hold simultaneously.
+ - `range_extrema(digests, ledgers, reports, lo, hi, groups=None)`: on a
+   compatible submission, return a `RangeQueryResult` with the minimum and
+   maximum count in `[lo, hi]` and one witness per bound.
+ - `ArchiveError`: raised when a dictionary and its ledger contradict each
+   other; carries `group`, `centroid` (or `None`) and `field`.
+
+
  
 
 

@@ -1,5 +1,22 @@
 ## Changelog
 
+### 0.6.0.1
+ - added the `tdigest.reconcile` channel for exact reconciliation of old
+   integer-valued range reports against `TDigest.to_dict()` dictionaries and
+   per-centroid ledgers:
+   - `reconcile()` checks whether a batch of reports can share one batch of
+     observations and returns a `{value: multiplicity}` witness when they can.
+   - `range_extrema()` returns the minimum and maximum possible count in an
+     extra inclusive range, each with an attaining witness.
+   - dictionary/ledger contradictions raise `ArchiveError` located by group,
+     centroid position and ledger field.
+   - exact big-integer solving via integer slabs, interval propagation and
+     branch-and-bound; observations are never expanded and value ranges are
+     never enumerated.
+   - `ReconciliationLimitError` is raised with a deterministic node/pass
+     budget when an instance hits the NP-hard worst case, instead of hanging;
+     all returned results remain exact.
+
 ### 0.5.2.1
  - Fixes pickling error when using PySpark.
 
