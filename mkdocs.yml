@@ -56,6 +56,8 @@ nav:
       - bigtree/tree/search.md
       - bigtree/tree/studio.md
       - bigtree/tree/query.md
+    - 📦 Stocktake:
+      - bigtree/stocktake.md
     - 🔧 Utils:
         - bigtree/utils/iterators.md
         - bigtree/utils/plot.md

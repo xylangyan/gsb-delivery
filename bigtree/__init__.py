@@ -11,6 +11,17 @@ from bigtree.node.basenode import BaseNode
 from bigtree.node.binarynode import BinaryNode
 from bigtree.node.dagnode import DAGNode
 from bigtree.node.node import Node
+from bigtree.stocktake import (
+    Change,
+    Conflict,
+    PathResult,
+    Stocktake,
+    dataframe_to_stocktake,
+    stocktake_to_dataframe,
+)
+from bigtree.stocktake import (
+    Result as StocktakeResult,
+)
 from bigtree.tree.construct import (
     add_dataframe_to_tree_by_name,
     add_dataframe_to_tree_by_path,
@@ -153,6 +164,8 @@ __all__ = [
     "BinaryTree",
     "BorderStyle",
     "Calendar",
+    "Change",
+    "Conflict",
     "ConstBoldBorderStyle",
     "ConstBoldHPrintStyle",
     "ConstBoldPrintStyle",
@@ -169,11 +182,14 @@ __all__ = [
     "DoubleVPrintStyle",
     "Globals",
     "Node",
+    "PathResult",
     "RoundedBorderStyle",
     "RoundedHPrintStyle",
     "RoundedPrintStyle",
     "RoundedVPrintStyle",
     "Tree",
+    "Stocktake",
+    "StocktakeResult",
     "add_dataframe_to_tree_by_name",
     "add_dataframe_to_tree_by_path",
     "add_dict_to_tree_by_name",
@@ -194,6 +210,7 @@ __all__ = [
     "dataframe_to_dag",
     "dataframe_to_tree",
     "dataframe_to_tree_by_relation",
+    "dataframe_to_stocktake",
     "dict_to_dag",
     "dict_to_tree",
     "find",
@@ -246,6 +263,7 @@ __all__ = [
     "shift_nodes",
     "speak_like_groot",
     "str_to_tree",
+    "stocktake_to_dataframe",
     "tree_to_dataframe",
     "tree_to_dict",
     "tree_to_dot",
