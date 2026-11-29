@@ -212,6 +212,64 @@ at installation:
 
     $ python3 -m pip install cantools[plot]
 
+Resuming volumes with checksum recovery
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When a bench recorder drops sampled frames from a ``candump`` volume, the
+checksum frames in the same log can still pin down the missing readings.
+:class:`cantools.resume.Warehouse` decodes the selected sample and
+checksum signals from an existing DBC, and treats every checksum as the
+bitwise XOR of the raw readings of the samples it covers. A sample which
+the direct readings and checksums determine uniquely is delivered even
+though its own frame is absent.
+
+.. code-block:: python
+
+    import cantools
+    from cantools import resume
+
+    dbase = cantools.database.load_file('tests/files/dbc/resume.dbc')
+    sample_message = dbase.get_message_by_name('Sample')
+    checksum_message = dbase.get_message_by_name('Checksum')
+
+    def sample(data):
+        return sample_message.encode({'Reading': data}, scaling=False)
+
+    def checksum(value):
+        return checksum_message.encode({'Check': value}, scaling=False)
+
+    warehouse = resume.Warehouse(dbase,
+                                 'Sample', 'Reading',
+                                 'Checksum', 'Check',
+                                 path='bench.resume.json')
+
+    warehouse.submit(resume.Volume('bench', 1, [
+        resume.FrameRecord.checksum(10, checksum(0x03), [1, 2]),
+        resume.FrameRecord.checksum(11, checksum(0x06), [2, 3]),
+        resume.FrameRecord.checksum(12, checksum(0x09), [1, 4]),
+    ]))
+    warehouse.seal('bench', 2)          # samples 1 and 2 are now missing
+
+    result = warehouse.submit(resume.Volume('bench', 2, [
+        resume.FrameRecord.sample(13, 4, sample(0x08)),
+    ]))
+
+    for entry in result.changed:
+        print(entry.sample_number, entry.status, entry.value,
+              entry.provenance)
+
+Each sample is reported as directly read, recovered from checksums, or
+still missing at the time it was sealed. ``provenance`` holds the
+original log line numbers sufficient to re-check a recovered value.
+
+Deliveries of a capture arrive in increasing delivery number order, and a
+retry of an accepted delivery number changes nothing. A ``ConflictError``
+names the original lines which together witness a contradiction; the
+whole submission is then rejected, leaving the resume progress and all
+delivered results unchanged. Sealing makes the samples up to the given
+number final, and only the constraints which still affect open samples
+(plus the sealed results) are kept in the resume file.
+
 The dump subcommand
 ^^^^^^^^^^^^^^^^^^^
 

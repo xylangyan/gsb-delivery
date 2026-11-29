@@ -117,6 +117,36 @@ Functions and classes
 .. autoclass:: cantools.typechecking.Codec
     :members:
 
+Resumable candump ingestion
+===========================
+
+.. autoclass:: cantools.resume.Warehouse
+    :members:
+
+.. autoclass:: cantools.resume.Volume
+    :members:
+
+.. autoclass:: cantools.resume.FrameRecord
+    :members:
+
+.. autoclass:: cantools.resume.IngestResult
+    :members:
+
+.. autoclass:: cantools.resume.SampleResult
+    :members:
+
+.. autoclass:: cantools.resume.SealedSample
+    :members:
+
+.. autoclass:: cantools.resume.RecoveredValue
+    :members:
+
+.. autoclass:: cantools.resume.Status
+    :members:
+
+.. autoclass:: cantools.resume.ConflictError
+    :members:
+
 Coding style
 ============
 
