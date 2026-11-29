@@ -45,6 +45,21 @@ from singer.messages import (
     write_version,
 )
 
+from singer.dualforward import (
+    INBOX_EFFECTIVE,
+    INBOX_SKIPPED,
+    INBOX_STAGED,
+    INBOX_SUPERSEDED,
+    Ack,
+    BillingSink,
+    DualForwarder,
+    InboxEntry,
+    MessageStore,
+    RegistrySink,
+    Sink,
+    StreamRouter,
+)
+
 from singer.transform import (
     NO_INTEGER_DATETIME_PARSING,
     UNIX_SECONDS_INTEGER_DATETIME_PARSING,
