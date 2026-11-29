@@ -241,6 +241,66 @@ are sorted. This recipe is for loaded books, not the string or item-object spine
 entries used when creating a book; it does not sort by filenames or NCX play order.
 
 
+Shared on-demand reading
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``read_epub()`` reads every manifest member at once. When several work orders
+excerpt the same book at the same time, open it with ``open_epub()`` instead: the
+call returns an :class:`ebooklib.epub.EpubReadingSession` that shows the table of
+contents and the manifest (the resource list) without decompressing any member
+body except the navigation document::
+
+    from ebooklib import epub
+
+    session = epub.open_epub("book.epub")
+    for entry in session.manifest():
+        print(entry.id, entry.href, entry.media_type)
+
+Each work order is approved for manifest IDs and then claims them::
+
+    order = session.order("excerpt-1")
+    order.approve(["chapter-1", "style"])
+    receipt = order.claim("chapter-1")
+    print(receipt.outcome)  # "read", "reused", "waiting", ...
+    print(receipt.content)
+
+All work orders share the bytes already read from the book, but each claim is
+delivered under its own approvals. When two work orders claim the same archive
+member, the first one reads it and the others wait for that same read; a second
+manifest ID for the same member (for example two entries pointing at the same
+XHTML file) does not read the member again. A failed read is not cached, so the
+next claim reads the member again.
+
+``claim()`` waits for the result. ``request()`` returns immediately with a
+receipt that is still ``"reading"`` or ``"waiting"``; call ``receipt.wait()`` for
+the final state. ``cancel(order_id, manifest_id)`` cancels a pending claim of one
+work order without interrupting a read that other work orders are waiting for.
+
+The receipt ``outcome`` distinguishes what happened:
+
+=================   ==========================================================
+``not_approved``    the manifest ID is outside the work order's approvals
+``waiting``         another work order is already reading the same member
+``reading``         this work order started the read; it has not finished yet
+``reused``          the bytes were already read in this session
+``read``            this claim performed a new read
+``cancelled``       the work order cancelled this pending claim
+``read_failed``     the read raised an I/O error; nothing was cached
+=================   ==========================================================
+
+A successful receipt also carries ``attempt`` (which read of the member this
+was), ``leader`` (the work order that started the read) and ``dependencies``:
+the receipts of local resources the content refers to, such as the stylesheets
+of an XHTML document and the fonts of a stylesheet. Dependencies are delivered
+under the receiving work order's approvals, so an unapproved stylesheet appears
+in the receipt as a ``not_approved`` dependency rather than blocking the chapter.
+``session.reads()`` lists the actual reads, which is useful to check that a
+shared member was read only once.
+
+Close the session (or use it as a context manager) when done. ``read_epub()`` is
+unchanged and still reads the whole book in one call for the existing plugins.
+
+
 Creating EPUB
 -------------
 

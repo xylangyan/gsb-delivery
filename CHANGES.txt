@@ -25,6 +25,10 @@ Upgrade notes
 
 Added
 ~~~~~
+* ``open_epub()`` opens a local EPUB for shared, on-demand reading: the table of contents and manifest are
+  available without decompressing member bodies, work orders claim manifest IDs under their own approvals,
+  concurrent claims for the same archive member share one read, and receipts report whether a claim was
+  unapproved, waited, reused already-read bytes or performed a new read. ``read_epub()`` is unchanged
 * Python 3.15 is tested in CI and listed in the package classifiers
 * EpubWriter uses the mtime option as the timestamp of the files in the ZIP archive too, so writing the same book
   with the same mtime gives identical files (reproducible builds) (#340)

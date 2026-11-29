@@ -163,7 +163,95 @@ class EpubReader:
             if others.get("id") == self.book.IDENTIFIER_ID:
                 self.book.uid = value
 
-    def _load_manifest(self) -> None:
+    def _make_manifest_item(self, r, read_content: bool = True) -> EpubItem:
+        """Build the item described by one manifest ``item`` element.
+
+        With ``read_content=False`` the item keeps its manifest identity but its content is
+        left empty, so a caller can decide later which archive members to read.
+        """
+        uid = r.get("id")
+        href = unquote(r.get("href") or "")
+        media_type = r.get("media-type") or ""
+        _properties = r.get("properties", "")
+
+        if _properties:
+            properties = _properties.split(" ")
+        else:
+            properties = []
+
+        # people use wrong content types
+        if media_type == "image/jpg":
+            media_type = "image/jpeg"
+
+        ei: EpubItem
+
+        match media_type:
+            case "application/x-dtbncx+xml":
+                ei = EpubNcx(uid=uid, file_name=href)
+
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
+            case "application/smil+xml":
+                ei = EpubSMIL(uid=uid, file_name=href)
+
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
+            case "application/xhtml+xml" if "nav" in properties:
+                ei = EpubNav(uid=uid, file_name=href)
+
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
+            case "application/xhtml+xml" if "cover" in properties:
+                ei = EpubCoverHtml(uid=uid or "cover", file_name=href)
+
+                ei.media_type = media_type
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, href))
+            case "application/xhtml+xml":
+                ei = EpubHtml()
+
+                ei.id = uid
+                ei.file_name = href
+                ei.media_type = media_type
+                ei.media_overlay = r.get("media-overlay", None)
+                ei.media_duration = r.get("duration", None)
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
+                ei.properties = properties
+            case _ if media_type in IMAGE_MEDIA_TYPES and "cover-image" in properties:
+                ei = EpubCover(uid=uid, file_name=href)
+
+                ei.media_type = media_type
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
+            case _ if media_type in IMAGE_MEDIA_TYPES:
+                ei = EpubImage()
+
+                ei.id = uid
+                ei.file_name = href
+                ei.media_type = media_type
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
+            case _:
+                # different types
+                ei = EpubItem()
+
+                ei.id = uid
+                ei.file_name = href
+                ei.media_type = media_type
+
+                if read_content:
+                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
+
+        return ei
+
+    def _load_manifest(self, read_content: bool = True) -> None:
+        """Load the package manifest.
+
+        ``read_content=False`` leaves item content empty. That is used by
+        :func:`ebooklib.session.open_epub` to show the resource list without
+        decompressing manifest members.
+        """
         manifest = self.container.find(f"{{{NAMESPACES['OPF']}}}manifest")
         if manifest is None:
             raise EpubException(-1, "Can not find manifest element")
@@ -172,73 +260,11 @@ class EpubReader:
             if r is not None and r.tag != f"{{{NAMESPACES['OPF']}}}item":
                 continue
 
-            uid = r.get("id")
-            href = unquote(r.get("href") or "")
-            media_type = r.get("media-type") or ""
-            _properties = r.get("properties", "")
+            self.book.add_item(self._make_manifest_item(r, read_content=read_content))
 
-            if _properties:
-                properties = _properties.split(" ")
-            else:
-                properties = []
-
-            # people use wrong content types
-            if media_type == "image/jpg":
-                media_type = "image/jpeg"
-
-            ei: EpubItem
-
-            match media_type:
-                case "application/x-dtbncx+xml":
-                    ei = EpubNcx(uid=uid, file_name=href)
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
-                case "application/smil+xml":
-                    ei = EpubSMIL(uid=uid, file_name=href)
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
-                case "application/xhtml+xml" if "nav" in properties:
-                    ei = EpubNav(uid=uid, file_name=href)
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.file_name))
-                case "application/xhtml+xml" if "cover" in properties:
-                    ei = EpubCoverHtml(uid=uid or "cover", file_name=href)
-
-                    ei.media_type = media_type
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, href))
-                case "application/xhtml+xml":
-                    ei = EpubHtml()
-
-                    ei.id = uid
-                    ei.file_name = href
-                    ei.media_type = media_type
-                    ei.media_overlay = r.get("media-overlay", None)
-                    ei.media_duration = r.get("duration", None)
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
-                    ei.properties = properties
-                case _ if media_type in IMAGE_MEDIA_TYPES and "cover-image" in properties:
-                    ei = EpubCover(uid=uid, file_name=href)
-
-                    ei.media_type = media_type
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
-                case _ if media_type in IMAGE_MEDIA_TYPES:
-                    ei = EpubImage()
-
-                    ei.id = uid
-                    ei.file_name = href
-                    ei.media_type = media_type
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
-                case _:
-                    # different types
-                    ei = EpubItem()
-
-                    ei.id = uid
-                    ei.file_name = href
-                    ei.media_type = media_type
-
-                    ei.content = self.read_file(zip_path.join(self.opf_dir, ei.get_name()))
-
-            self.book.add_item(ei)
+    def member_name(self, item: EpubItem) -> str:
+        """Return the archive member path for a manifest item."""
+        return zip_path.normpath(zip_path.join(self.opf_dir, item.get_name()))
 
     def _parse_ncx(self, data: bytes) -> None:
         """Parse an NCX (EPUB 2 table of contents) into ``self.book.toc``.
@@ -404,7 +430,7 @@ class EpubReader:
                 if filename in htmlfiles:
                     htmlfiles[filename].pages.append(page)
 
-    def _load_spine(self) -> None:
+    def _load_spine(self, read_content: bool = True) -> None:
         spine = self.container.find(f"{{{NAMESPACES['OPF']}}}spine")
         if spine is None:
             raise EpubException(-1, "Can not find spine element")
@@ -413,6 +439,10 @@ class EpubReader:
 
         toc = spine.get("toc", "")
         self.book.set_direction(spine.get("page-progression-direction", None))
+
+        if not read_content:
+            # The package is opened without member content, so the NCX is not read now.
+            return
 
         # should read ncx or nav file
         nav_item = next((item for item in self.book.items if isinstance(item, EpubNav)), None)
@@ -435,7 +465,7 @@ class EpubReader:
         if guide is not None:
             self.book.guide = [{"href": t.get("href"), "title": t.get("title"), "type": t.get("type")} for t in guide]
 
-    def _load_opf_file(self) -> None:
+    def _load_opf_file(self, read_content: bool = True) -> None:
         try:
             s = self.read_file(self.opf_file)
         except KeyError:
@@ -443,11 +473,27 @@ class EpubReader:
 
         self.container = parse_string(s)
 
+        self._load_package(read_content=read_content)
+
+    def _load_package(self, read_content: bool = True) -> None:
+        """Load metadata, manifest, spine and guide from the parsed package document.
+
+        ``read_content=False`` builds the same book structure while leaving every
+        manifest member content empty; navigation files needed for the TOC are read on
+        demand only when they are part of what the caller allows.
+        """
         self._load_metadata()
-        self._load_manifest()
-        self._load_spine()
+        self._load_manifest(read_content=read_content)
+        self._load_spine(read_content=read_content)
         self._load_guide()
 
+        if not read_content:
+            return
+
+        self._load_navigation()
+
+    def _load_navigation(self) -> None:
+        """Parse the table of contents and page list from the already loaded navigation items."""
         # read nav file if found
         nav_item = next((item for item in self.book.items if isinstance(item, EpubNav)), None)
         if nav_item:
@@ -455,7 +501,8 @@ class EpubReader:
                 self._parse_nav(nav_item.content, zip_path.dirname(nav_item.file_name), navtype="toc")
             self._parse_nav(nav_item.content, zip_path.dirname(nav_item.file_name), navtype="pages")
 
-    def _load(self) -> None:
+    def _open_source(self) -> None:
+        """Open the underlying archive or directory, without reading the package."""
         self.zf = None
 
         file_name = self.file_name
@@ -475,11 +522,18 @@ class EpubReader:
             except zipfile.LargeZipFile:
                 raise EpubException(1, "Large Zip file") from None
 
+    def _close_source(self) -> None:
+        if self.zf is not None:
+            self.zf.close()
+
+    def _load(self) -> None:
+        self._open_source()
+
         # 1st check metadata
         self._load_container()
         self._load_opf_file()
 
-        self.zf.close()
+        self._close_source()
 
 
 def read_epub(name, options: dict[str, Any] | None = None) -> EpubBook:

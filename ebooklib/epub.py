@@ -49,6 +49,21 @@ from ebooklib.items import (
     EpubSMIL,
 )
 from ebooklib.reader import EpubReader, read_epub
+from ebooklib.session import (
+    CANCELLED,
+    NOT_APPROVED,
+    READ,
+    READ_FAILED,
+    READING,
+    REUSED,
+    WAITING,
+    ClaimReceipt,
+    EpubReadingSession,
+    ManifestEntry,
+    MemberRead,
+    WorkOrder,
+    open_epub,
+)
 from ebooklib.toc import Link, Section
 from ebooklib.writer import EpubWriter, write_epub
 
@@ -84,4 +99,18 @@ __all__ = [
     "write_epub",
     "EpubReader",
     "read_epub",
+    # shared reading session
+    "EpubReadingSession",
+    "open_epub",
+    "WorkOrder",
+    "ManifestEntry",
+    "MemberRead",
+    "ClaimReceipt",
+    "NOT_APPROVED",
+    "WAITING",
+    "REUSED",
+    "READ",
+    "READING",
+    "CANCELLED",
+    "READ_FAILED",
 ]
