@@ -609,6 +609,88 @@ class PStore
     value
   end
 
+  # Selectively receives candidate deliveries into the store, choosing the
+  # combination with the highest total score whose resulting store file
+  # stays within +byte_limit+ bytes, and returns a receipt for the
+  # received deliveries.
+  #
+  # Argument +deliveries+ is an array of at most ten candidate deliveries.
+  # Each delivery is a hash with:
+  #
+  # - +:score+: the integer priority score of the delivery.
+  # - +:entries+: a hash of new root keys and their values to store.
+  #   The root keys of all deliveries must be new and must not conflict
+  #   with each other; the current content of the store is kept as-is.
+  #
+  # The whole current content of the store is examined inside a single
+  # transaction (holding the store lock), and every candidate combination
+  # is measured by the actual bytes that storing it would generate, so a
+  # symbol shared by several deliveries (or already present in the store)
+  # is never charged twice.  The combination with the highest total score
+  # wins; ties are broken in favor of lower delivery numbers (zero-based
+  # indexes into +deliveries+).  The chosen entries are written by the
+  # same transaction, so later ordinary transactions read old and new
+  # data as usual.
+  #
+  # On success, returns a hash with:
+  #
+  # - +:selected+: the numbers of the actually received deliveries.
+  # - +:bytes+: the byte size of the generated store data.
+  #
+  # Returns +nil+ (and stores nothing) if the current store content
+  # already exceeds +byte_limit+.  If the write itself fails, the
+  # exception is propagated and no receipt is returned.
+  #
+  #   store.receive_deliveries(4096, [
+  #     {score: 5, entries: {slip_a: [:batch_0001, "alpha", 1]}},
+  #     {score: 9, entries: {slip_note: "recount requested"}},
+  #   ])
+  #   # => {selected: [0, 1], bytes: 2130}
+  #
+  # Raises PStore::Error if more than ten candidate deliveries are given.
+  def receive_deliveries(byte_limit, deliveries)
+    deliveries = deliveries.to_a
+    if deliveries.size > 10
+      raise PStore::Error, "too many candidate deliveries (maximum 10)"
+    end
+    transaction do
+      base_bytes = dump(@table).bytesize
+      if base_bytes > byte_limit
+        nil
+      else
+        best_score = 0
+        best_picked = []
+        best_bytes = base_bytes
+        best_entries = nil
+        count = deliveries.size
+        (1 << count).times do |mask|
+          next if mask.zero?
+          picked = []
+          score = 0
+          merged = @table.dup
+          count.times do |index|
+            next if mask.nobits?(1 << index)
+            delivery = deliveries[index]
+            delivery.fetch(:entries).each { |key, value| merged[key] = value }
+            score += delivery.fetch(:score)
+            picked << index
+          end
+          bytes = dump(merged).bytesize
+          next if bytes > byte_limit
+          if score > best_score ||
+             (score == best_score && (picked <=> best_picked) < 0)
+            best_score = score
+            best_picked = picked
+            best_bytes = bytes
+            best_entries = merged
+          end
+        end
+        best_entries&.each { |key, value| @table[key] = value }
+        {selected: best_picked, bytes: best_bytes}
+      end
+    end
+  end
+
   private
   # :stopdoc:
 
