@@ -22,11 +22,12 @@ import warnings
 from owslib.etree import etree
 from owslib.util import (openURL, testXMLValue, extract_xml_list,
                          xmltag_split, OrderedDict, ServiceException,
-                         bind_url, nspath_eval, Authentication)
+                         bind_url, nspath_eval, Authentication, str2bool)
 from owslib.fgdc import Metadata
 from owslib.iso import MD_Metadata
 from owslib.iso3 import MD_Metadata as MD_Metadata3  # ISO 19115 Part 3 XML
 from owslib.map.common import WMSCapabilitiesReader, AbstractContentMetadata
+from owslib.map.timeutil import TimeDeclaration, get_shared_time
 from owslib.namespaces import Namespaces
 
 n = Namespaces()
@@ -351,6 +352,21 @@ class WebMapService_1_1_1(object):
                 return item
         raise KeyError("No operation named %s" % name)
 
+    def get_shared_time(self, layers, target):
+        """Resolve a time value declared by every layer in ``layers``.
+
+        Use this before GetMap when several layers (for example a base map
+        and a survey layer) must be archived at the same day.  Only values
+        actually advertised in the GetCapabilities time extents are
+        considered; layer defaults and nearest-value approximations never
+        replace the shared value.  The result exposes which layer element
+        supplied each declaration, including inherited parent extents.
+
+        :raises owslib.map.timeutil.SharedTimeError: if no common value
+            exists on or before ``target``
+        """
+        return get_shared_time(self.contents, layers, target)
+
 
 class ServiceIdentification(object):
     ''' Implements IServiceIdentificationMetadata '''
@@ -554,11 +570,17 @@ class ContentMetadata(AbstractContentMetadata):
         # timepositions - times for which data is available.
         self.timepositions = None
         self.defaulttimeposition = None
+        self.time_declaration = None
         for extent in elem.findall('Extent'):
             if extent.attrib.get("name").lower() == 'time':
                 if extent.text:
                     self.timepositions = extent.text.split(',')
                     self.defaulttimeposition = extent.attrib.get("default")
+                    self.time_declaration = TimeDeclaration(
+                        self.timepositions,
+                        default=self.defaulttimeposition,
+                        nearest_value=str2bool(extent.attrib.get('nearestValue', '0')),
+                        layer_id=self.id, layer_index=self.index)
                     break
 
         # Elevations - available vertical levels
@@ -636,6 +658,20 @@ class ContentMetadata(AbstractContentMetadata):
             self._children = value
         else:
             self._children.extend(value)
+
+    def effective_time_declaration(self):
+        """Return the time dimension applying to this layer.
+
+        An Extent declared on the layer itself overrides any inherited
+        one; otherwise the parent chain is walked, mirroring WMS layer
+        inheritance.  The returned declaration keeps the id and index of
+        the layer element that actually made the declaration.
+        """
+        if self.time_declaration is not None:
+            return self.time_declaration
+        if self.parent is not None:
+            return self.parent.effective_time_declaration()
+        return None
 
     def __str__(self):
         return 'Layer Name: %s Title: %s' % (self.name, self.title)

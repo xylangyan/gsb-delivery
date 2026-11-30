@@ -76,6 +76,9 @@ class IWebMapService(IService):
     def getfeatureinfo(**kw):
         """Make a request to the WMS, returns data."""
 
+    def get_shared_time(layers, target):
+        """Resolve one time value declared by every named layer."""
+
 
 class IWebFeatureService(IService):
     """Abstraction for an OGC Web Feature Service (WFS).
@@ -172,6 +175,10 @@ class IContentMetadata:
     styles = property("""List of style dicts (list).""")
     timepositions = property("""List of times for which data is available""")
     defaulttimeposition = property("""Default time position""")
+    time_declaration = property("""TimeDeclaration of the layer's own time dimension""")
+
+    def effective_time_declaration():
+        """TimeDeclaration applying to the layer, including inherited ones."""
 
 
 class iSensorObservationServiceContentMetadata(IContentMetadata):

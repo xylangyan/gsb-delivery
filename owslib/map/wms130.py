@@ -29,6 +29,7 @@ from owslib.iso3 import MD_Metadata as MD_Metadata3  # ISO 19115 Part 3 XML
 from owslib.crs import Crs
 from owslib.namespaces import Namespaces
 from owslib.map.common import WMSCapabilitiesReader, AbstractContentMetadata
+from owslib.map.timeutil import TimeDeclaration, get_shared_time
 
 n = Namespaces()
 WMS_NAMESPACE = n.get_namespace("wms")
@@ -151,6 +152,21 @@ class WebMapService_1_3_0(object):
             if item.name == name:
                 return item
         raise KeyError("No operation named %s" % name)
+
+    def get_shared_time(self, layers, target):
+        """Resolve a time value declared by every layer in ``layers``.
+
+        Use this before GetMap when several layers (for example a base map
+        and a survey layer) must be archived at the same day.  Only values
+        actually advertised in the GetCapabilities time dimensions are
+        considered; layer defaults and nearest-value approximations never
+        replace the shared value.  The result exposes which layer element
+        supplied each declaration, including inherited parent dimensions.
+
+        :raises owslib.map.timeutil.SharedTimeError: if no common value
+            exists on or before ``target``
+        """
+        return get_shared_time(self.contents, layers, target)
 
     def __build_getmap_request(self, layers=None, styles=None, srs=None, bbox=None,
                                format=None, size=None, time=None, dimensions={},
@@ -617,6 +633,7 @@ class ContentMetadata(AbstractContentMetadata):
 
         self.timepositions = None
         self.defaulttimeposition = None
+        self.time_declaration = None
         time_dimension = None
 
         for dim in elem.findall(nspath('Dimension', WMS_NAMESPACE)):
@@ -626,6 +643,12 @@ class ContentMetadata(AbstractContentMetadata):
         if time_dimension is not None:
             self.timepositions = time_dimension.text.split(',') if time_dimension.text else None
             self.defaulttimeposition = time_dimension.attrib.get('default', None)
+            if self.timepositions:
+                self.time_declaration = TimeDeclaration(
+                    self.timepositions,
+                    default=self.defaulttimeposition,
+                    nearest_value=str2bool(time_dimension.attrib.get('nearestValue', '0')),
+                    layer_id=self.id, layer_index=self.index)
 
         # Elevations - available vertical levels
         self.elevations = None
@@ -733,6 +756,20 @@ class ContentMetadata(AbstractContentMetadata):
             self._children = value
         else:
             self._children.extend(value)
+
+    def effective_time_declaration(self):
+        """Return the time dimension applying to this layer.
+
+        A Dimension declared on the layer itself overrides any inherited
+        one; otherwise the parent chain is walked, mirroring WMS layer
+        inheritance.  The returned declaration keeps the id and index of
+        the layer element that actually made the declaration.
+        """
+        if self.time_declaration is not None:
+            return self.time_declaration
+        if self.parent is not None:
+            return self.parent.effective_time_declaration()
+        return None
 
     def __str__(self):
         return 'Layer Name: %s Title: %s' % (self.name, self.title)

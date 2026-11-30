@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities
+  xmlns="http://www.opengis.net/wms"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  version="1.3.0"
+  xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd">
+  <Service>
+    <Name>WMS</Name>
+    <Title>Shared time interval fixture service</Title>
+    <OnlineResource xlink:href="http://example.org/wms" xlink:type="simple"/>
+  </Service>
+  <Capability>
+    <Request>
+      <GetCapabilities>
+        <Format>text/xml</Format>
+        <DCPType>
+          <HTTP>
+            <Get>
+              <OnlineResource xlink:href="http://example.org/wms" xlink:type="simple"/>
+            </Get>
+          </HTTP>
+        </DCPType>
+      </GetCapabilities>
+      <GetMap>
+        <Format>image/png</Format>
+        <DCPType>
+          <HTTP>
+            <Get>
+              <OnlineResource xlink:href="http://example.org/wms" xlink:type="simple"/>
+            </Get>
+          </HTTP>
+        </DCPType>
+      </GetMap>
+      <GetFeatureInfo>
+        <Format>text/plain</Format>
+        <DCPType>
+          <HTTP>
+            <Get>
+              <OnlineResource xlink:href="http://example.org/wms" xlink:type="simple"/>
+            </Get>
+          </HTTP>
+        </DCPType>
+      </GetFeatureInfo>
+    </Request>
+    <Exception>
+      <Format>XML</Format>
+    </Exception>
+    <Layer opaque="0" queryable="1">
+      <Title>Archive layers</Title>
+      <CRS>EPSG:4326</CRS>
+      <Layer queryable="1">
+        <Name>base_map</Name>
+        <Title>Base map (layer A): equivalent interval 2000-01-01/2000-01-05/P2D</Title>
+        <CRS>EPSG:4326</CRS>
+        <EX_GeographicBoundingBox>
+          <westBoundLongitude>-1</westBoundLongitude>
+          <eastBoundLongitude>1</eastBoundLongitude>
+          <southBoundLatitude>-1</southBoundLatitude>
+          <northBoundLatitude>1</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:4326" minx="-1" miny="-1" maxx="1" maxy="1"/>
+        <Dimension name="time" units="ISO8601" default="2000-01-05" nearestValue="1">2000-01-01/2000-01-05/P2D</Dimension>
+      </Layer>
+      <Layer queryable="1">
+        <Name>survey</Name>
+        <Title>Survey layer (layer B): days 2, 3, 4, default day 4</Title>
+        <CRS>EPSG:4326</CRS>
+        <EX_GeographicBoundingBox>
+          <westBoundLongitude>-1</westBoundLongitude>
+          <eastBoundLongitude>1</eastBoundLongitude>
+          <southBoundLatitude>-1</southBoundLatitude>
+          <northBoundLatitude>1</northBoundLatitude>
+        </EX_GeographicBoundingBox>
+        <BoundingBox CRS="EPSG:4326" minx="-1" miny="-1" maxx="1" maxy="1"/>
+        <Dimension name="time" units="ISO8601" default="2000-01-04" nearestValue="0">2000-01-02,2000-01-03,2000-01-04</Dimension>
+      </Layer>
+    </Layer>
+  </Capability>
+</WMS_Capabilities>
