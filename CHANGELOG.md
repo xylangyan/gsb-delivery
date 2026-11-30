@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Multi-version Define-XML inventories
+
+- **`DefineFlattener.flatten_versions()` / `DefineBuilder.build_versions()`** keep one
+  inventory per metadata version instead of merging them. A project can hold two metadata
+  versions that reuse an OID — the second changing its type and one column's condition —
+  and rebuild each from its own tables, so a reused `ItemDef` keeps each version's
+  `DataType` and a reused `WhereClauseDef` keeps each version's conditions. Labels default
+  to `MetaDataVersion.OID`; duplicates raise rather than silently overwrite.
+- **`item_ref_where_clauses` extension table.** The `variables` and `value_level` tables key
+  on OID and keep only the first `WhereClauseRef`, so the full set of `ItemRef` conditions
+  was lost. The new table records every `(ParentType, ParentOID, ItemOID, order,
+  WhereClauseOID)` edge for both dataset and value-list `ItemRef`s. It is optional on read,
+  so the existing 11-table files still rebuild.
+- **`VersionedInventory` / `VersionedBuildResult`.** `flatten_versions()` returns
+  `{label: {table: DatasetJSON}}` with `orders` and `issues_for()`; `build_versions()`
+  returns `{label: ODM}` with `issues` per version.
+- **`write_versions()` / `read_versions()`** write one directory per version plus a
+  `manifest.json` recording the exact label, so labels with `/` (URL OIDs) round-trip.
+- **`WhereClauseReferenceIssue` and `scan_where_clause_refs()`** report a `WhereClauseRef`
+  whose target is absent *in its own version* at the referencing location only. The target
+  is never borrowed from another version and never synthesized.
+- **Define-XML `ItemGroupDef.ItemRef` now uses the Define `ItemRef`** (2.0 and 2.1), so a
+  dataset `ItemRef`'s `def:WhereClauseRef` children load and serialize instead of being
+  dropped. The base ODM `ItemRef` had no slot for them.
+
+The single-version API — `flatten_all()`, `write_all()`, `read_all()`, `build()` — is
+unchanged.
+
 ## [0.2.1] - 2026-08-27
 
 ### Added — Claude Code skill

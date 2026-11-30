@@ -108,7 +108,7 @@ for analysis or round-tripping:
     odm = loader.root()
 
     flattener = DefineFlattener(odm)
-    datasets = flattener.flatten_all()  # dict of 11 metadata tables
+    datasets = flattener.flatten_all()  # dict of the metadata tables
 
     # Write all to individual JSON files
     flattener.write_all('/output/dir')
@@ -130,6 +130,50 @@ The flattener produces 11 metadata tables:
 - **documents** — External document references
 - **codelists** — CodeList definitions
 - **codelist_terms** — Individual coded values
+
+The flattener also emits three optional round-trip extension tables —
+**aliases**, **origins**, and **item_ref_where_clauses** — which
+``DefineBuilder`` reads when present and skips when absent.
+
+Multiple Metadata Versions
+---------------------------
+
+A project may keep more than one metadata version. Flattening them into one
+set of tables loses information that the tables key on OID alone: the same
+OID can be reused with a different type, and a ``WhereClauseDef`` OID can
+mean different conditions in each version. Use the version-scoped API to
+keep one inventory per metadata version:
+
+.. code-block:: python
+
+    from odmlib.dataset_json_1_1 import DefineFlattener, DefineBuilder
+
+    inventory = DefineFlattener.flatten_versions(
+        {"v1": odm_v1, "v2": odm_v2})        # or [(label, root), ...]
+    inventory["v1"]["variables"].records     # each version is independent
+    inventory.issues_for("v2")               # unresolved WhereClauseRefs
+
+    DefineFlattener.write_versions(
+        {"v1": odm_v1, "v2": odm_v2}, "/output/dir")
+
+    rebuilt = DefineBuilder.read_versions("/output/dir")
+    roots = DefineBuilder(rebuilt).build_versions()
+    roots["v1"]                              # ODM root for version 1
+    roots.issues["v2"]                       # diagnostics for version 2
+
+Each rebuilt version is assembled from its own tables only. A reused
+``ItemDef`` keeps each version's ``DataType``; a reused ``WhereClauseDef``
+keeps each version's conditions; and the same item may be shared by two
+datasets while each dataset's ``ItemRef`` carries its own condition. A
+``WhereClauseRef`` whose target is missing in its version is reported at
+the referencing location and is **not** filled in from another version.
+
+Writing with ``write_versions`` lays out one directory per version plus a
+``manifest.json`` that records the exact label, so labels such as a URL OID
+round-trip through ``read_versions``.
+
+The original single-version calls — ``flatten_all()``, ``write_all()``,
+``read_all()``, and ``build()`` — are unchanged.
 
 Pandas Integration
 -------------------
@@ -155,7 +199,7 @@ Convert between DataFrames and Dataset-JSON (requires pandas):
     ds = dataframe_to_dataset_json(df, "DM", "Demographics", "IG.DM")
     ds.write_json("dm.json")
 
-    # Define-XML → DataFrames (11 metadata tables)
+    # Define-XML → DataFrames (one per metadata table)
     import odmlib.define_loader as DL
     import odmlib.loader as LD
     loader = LD.ODMLoader(DL.XMLDefineLoader(model_package='define_2_1'))

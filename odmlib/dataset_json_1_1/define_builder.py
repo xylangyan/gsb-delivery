@@ -1,26 +1,43 @@
 """Reconstruct Define-XML v2.1 from flattened Dataset-JSON v1.1 datasets.
 
 This module is the inverse of :mod:`~odmlib.dataset_json_1_1.define_flattener`.
-It takes the 11 tabular Dataset-JSON datasets produced by
+It takes the tabular Dataset-JSON datasets produced by
 :class:`DefineFlattener` and reconstructs a full odmlib Define-XML v2.1
 object tree that can be written to XML.
+
+Multiple metadata versions:
+    Pass ``{label: {table: DatasetJSON}}`` to :meth:`DefineBuilder.build_versions`
+    to rebuild each version independently.  A reused OID keeps each version's
+    definition, and an unresolved WhereClauseRef is reported per version
+    rather than filled in from another.
 
 Classes:
     :class:`DefineBuilder` -- reconstructs Define-XML v2.1 from Dataset-JSON tables
 
-Target datasets consumed (11 total):
+Target datasets consumed (11 core):
     study, standards, datasets, variables, value_level, where_clauses,
     methods, comments, documents, codelists, codelist_terms
+
+Optional extension datasets:
+    aliases, origins, item_ref_where_clauses
 """
 from __future__ import annotations
 
 import os
+import json
 from collections import defaultdict
 from typing import Any, Optional
 
 import odmlib.define_2_1.model as DEF
 from odmlib import mode as _mode
 from odmlib.dataset_json_1_1.model import DatasetJSON
+from odmlib.dataset_json_1_1.define_inventory import (
+    ITEM_REF_WHERE_CLAUSE_TABLE,
+    VersionedBuildResult,
+    find_unresolved_where_clause_refs,
+    iter_where_clause_refs,
+    safe_directory_name,
+)
 from odmlib.exceptions import OdmlibTypeError
 
 
@@ -137,7 +154,7 @@ class DefineBuilder:
     ]
 
     # Optional lossless-roundtrip extension datasets
-    EXTRA_TABLE_NAMES = ["aliases", "origins"]
+    EXTRA_TABLE_NAMES = ["aliases", "origins", ITEM_REF_WHERE_CLAUSE_TABLE]
 
     def __init__(self, datasets: dict[str, DatasetJSON]):
         self.datasets = datasets
@@ -226,6 +243,97 @@ class DefineBuilder:
             if os.path.exists(path):
                 result[name] = DatasetJSON.read_json(path)
         return result
+
+    # ------------------------------------------------------------------ #
+    # Multi-version inventories
+    # ------------------------------------------------------------------ #
+
+    @classmethod
+    def read_versions(cls, input_dir: str) -> dict[str, dict[str, DatasetJSON]]:
+        """Load one inventory per metadata version written by ``write_versions``.
+
+        Two layouts are accepted:
+
+        * the directory layout from
+          :meth:`~odmlib.dataset_json_1_1.define_flattener.DefineFlattener.write_versions`
+          (``manifest.json`` plus one subdirectory per version);
+        * a mapping form: pass ``{label: version_dir}`` instead of a parent
+          directory to read explicit directories.
+
+        Args:
+            input_dir: Parent directory written by ``write_versions``, or a
+                mapping of ``label -> directory``.
+
+        Returns:
+            dict: ``{label: {table_name: DatasetJSON}}`` in manifest order.
+
+        Raises:
+            FileNotFoundError: If no manifest and no per-version snapshot
+                files are present.
+        """
+        if isinstance(input_dir, dict):
+            return {label: cls.read_all(path) for label, path in input_dir.items()}
+
+        manifest_path = os.path.join(input_dir, "manifest.json")
+        if os.path.exists(manifest_path):
+            with open(manifest_path, encoding="utf-8") as handle:
+                manifest = json.load(handle)
+            result = {}
+            for entry in manifest.get("versions", []):
+                directory = os.path.join(input_dir, entry["directory"])
+                result[entry["label"]] = cls.read_all(directory)
+            return result
+
+        # No manifest: a single version's files may sit directly in input_dir.
+        if os.path.exists(os.path.join(input_dir, "study.json")):
+            return {os.path.basename(os.path.normpath(input_dir)):
+                    cls.read_all(input_dir)}
+
+        raise FileNotFoundError(
+            f"no metadata version manifest or dataset files found in {input_dir!r}"
+        )
+
+    def build_versions(self) -> VersionedBuildResult:
+        """Rebuild every version in a multi-version ``datasets`` mapping.
+
+        Each version is built from its own tables only, so a reused OID keeps
+        that version's definition and a reused WhereClauseDef keeps that
+        version's conditions.  The result is a ``dict`` of
+        ``label -> ODM``; ``result.issues[label]`` lists the WhereClauseRefs
+        that could not be resolved *in that version*.
+
+        Returns:
+            VersionedBuildResult: ``{label: ODM}`` with per-version issues.
+        """
+        issues: dict[str, list] = {}
+        odms: dict[str, Any] = {}
+        for label, datasets in self.datasets.items():
+            scoped = DefineBuilder(datasets)
+            odms[label] = scoped.build()
+            issues[label] = find_unresolved_where_clause_refs(datasets, scope=label)
+        return VersionedBuildResult(odms, issues)
+
+    @classmethod
+    def write_versions(cls, datasets: dict[str, dict[str, DatasetJSON]],
+                       output_dir: str, indent: int = 2) -> list:
+        """Write a multi-version mapping in the same layout ``read_versions`` reads."""
+        os.makedirs(output_dir, exist_ok=True)
+        used: set[str] = set()
+        manifest = {"versions": []}
+        paths = []
+        for label, version_datasets in datasets.items():
+            directory = safe_directory_name(label, used)
+            version_dir = os.path.join(output_dir, directory)
+            os.makedirs(version_dir, exist_ok=True)
+            for name, ds in version_datasets.items():
+                path = os.path.join(version_dir, f"{name}.json")
+                ds.write_json(path, indent=indent)
+                paths.append(path)
+            manifest["versions"].append({"label": label, "directory": directory})
+        with open(os.path.join(output_dir, "manifest.json"), "w",
+                  encoding="utf-8") as handle:
+            json.dump(manifest, handle, indent=indent)
+        return paths
 
     # ------------------------------------------------------------------ #
     # Row access
@@ -477,6 +585,13 @@ class DefineBuilder:
         """Build ValueListDef elements from the value_level dataset."""
         rows = self._rows_as_dicts("value_level")
 
+        # ValueListDef ItemRef conditions: (ValueListOID, ItemOID) -> [OID].
+        # The extension table carries every reference in order; the legacy
+        # single WhereClauseOID column is the fallback for inventories that
+        # predate it.  References are preserved even when unresolved in this
+        # version; build_versions() reports those without filling them in.
+        wc_by_ref = self._value_level_where_clause_refs()
+
         grouped = defaultdict(list)
         for row in rows:
             grouped[row["ValueListOID"]].append(row)
@@ -491,13 +606,30 @@ class DefineBuilder:
                 }
                 _optional(ir_kwargs, "OrderNumber", _int_or_none(r["OrderNumber"], "OrderNumber"))
                 _optional(ir_kwargs, "MethodOID", r["MethodOID"])
-                if r.get("WhereClauseOID"):
+                wc_oids = wc_by_ref.get((vl_oid, r["ItemOID"]))
+                if not wc_oids:
+                    wc_oids = [r["WhereClauseOID"]] if r.get("WhereClauseOID") else []
+                if wc_oids:
                     ir_kwargs["WhereClauseRef"] = [
-                        DEF.WhereClauseRef(WhereClauseOID=r["WhereClauseOID"])
+                        DEF.WhereClauseRef(WhereClauseOID=oid) for oid in wc_oids
                     ]
                 item_refs.append(DEF.ItemRef(**ir_kwargs))
             result.append(DEF.ValueListDef(OID=vl_oid, ItemRef=item_refs))
         return result
+
+    def _value_level_where_clause_refs(
+            self) -> dict[tuple[str, str], list[str]]:
+        """Return ordered WhereClauseRefs per ``(ValueListOID, ItemOID)``."""
+        grouped: dict[tuple[str, str], list[tuple[int, str]]] = defaultdict(list)
+        for _table, parent_type, owner_oid, item_oid, order, wc_oid in \
+                iter_where_clause_refs(self.datasets):
+            if parent_type != "ValueListDef":
+                continue
+            grouped[(owner_oid, item_oid)].append((order, wc_oid))
+        return {
+            key: [oid for _order, oid in sorted(entries, key=lambda t: t[0])]
+            for key, entries in grouped.items()
+        }
 
     def _build_item_group_defs(self) -> list:
         """Build ItemGroupDef elements from datasets + variables."""
@@ -508,6 +640,12 @@ class DefineBuilder:
         vars_by_ds = defaultdict(list)
         for v in var_rows:
             vars_by_ds[v["DatasetOID"]].append(v)
+
+        # Dataset ItemRef conditions: (DatasetOID, ItemOID) -> [WhereClauseOID]
+        # in document order.  Every reference is rebuilt as-is; a target that
+        # is missing from this version is reported by the scan API rather
+        # than dropped or filled in from another version.
+        ds_where = self._item_group_where_clause_refs()
 
         result = []
         for ds in ds_rows:
@@ -562,12 +700,38 @@ class DefineBuilder:
                 _optional(ir_kwargs, "RoleCodeListOID", v["RoleCodeListOID"])
                 _optional(ir_kwargs, "IsNonStandard", v["IsNonStandard"])
                 _optional(ir_kwargs, "HasNoData", v["HasNoData"])
+                wc_oids = ds_where.get((ds["OID"], v["ItemOID"]))
+                if wc_oids:
+                    ir_kwargs["WhereClauseRef"] = [
+                        DEF.WhereClauseRef(WhereClauseOID=oid) for oid in wc_oids
+                    ]
                 item_refs.append(DEF.ItemRef(**ir_kwargs))
             if item_refs:
                 kwargs["ItemRef"] = item_refs
 
             result.append(DEF.ItemGroupDef(**kwargs))
         return result
+
+    def _item_group_where_clause_refs(self) -> dict[tuple[str, str], list[str]]:
+        """Map ``(DatasetOID, ItemOID)`` to its WhereClauseRefs in order.
+
+        Reads the ``item_ref_where_clauses`` extension table.  References are
+        returned whether or not their target is defined here: rebuilding must
+        preserve the reference, and a missing target is a reported diagnostic
+        (see :meth:`build_versions` and
+        :func:`~odmlib.dataset_json_1_1.define_inventory.find_unresolved_where_clause_refs`),
+        not a reason to drop it.
+        """
+        grouped: dict[tuple[str, str], list[tuple[int, str]]] = defaultdict(list)
+        for _table, parent_type, owner_oid, item_oid, order, wc_oid in \
+                iter_where_clause_refs(self.datasets):
+            if parent_type != "ItemGroupDef":
+                continue
+            grouped[(owner_oid, item_oid)].append((order, wc_oid))
+        return {
+            key: [oid for _order, oid in sorted(entries, key=lambda t: t[0])]
+            for key, entries in grouped.items()
+        }
 
     def _build_standards(self) -> Optional[DEF.Standards]:
         """Build Standards element from the standards dataset."""

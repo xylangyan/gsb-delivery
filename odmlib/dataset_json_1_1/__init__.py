@@ -7,7 +7,14 @@ Define-XML metadata into tabular Dataset-JSON datasets, and converters
 between Dataset-XML 1.0.1 and Dataset-JSON v1.1.
 """
 from odmlib.dataset_json_1_1.model import DatasetJSON, Column, SourceSystem
-from odmlib.dataset_json_1_1.define_flattener import DefineFlattener
+from odmlib.dataset_json_1_1.define_flattener import (
+    DefineFlattener,
+    VersionedInventory,
+)
+from odmlib.dataset_json_1_1.define_inventory import (
+    WhereClauseReferenceIssue,
+    VersionedBuildResult,
+)
 from odmlib.dataset_json_1_1.converter import (
     dataset_xml_to_dataset_json,
     dataset_json_to_dataset_xml,
@@ -26,6 +33,7 @@ def __getattr__(name):
 
 __all__ = [
     "DatasetJSON", "Column", "SourceSystem",
-    "DefineFlattener", "DefineBuilder",
+    "DefineFlattener", "DefineBuilder", "VersionedInventory",
+    "VersionedBuildResult", "WhereClauseReferenceIssue",
     "dataset_xml_to_dataset_json", "dataset_json_to_dataset_xml",
 ]

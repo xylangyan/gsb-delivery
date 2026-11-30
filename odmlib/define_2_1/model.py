@@ -258,7 +258,11 @@ class ItemGroupDef(ODM.ItemGroupDef):
     StandardOID = T.OIDRef(namespace="def")
     HasNoData = T.ValueSetString(namespace="def")
     Description = ODM.ItemGroupDef.Description
-    ItemRef = ODM.ItemGroupDef.ItemRef
+    # Rebind to the Define-XML ItemRef: a dataset ItemRef may carry its own
+    # def:WhereClauseRef qualification, which the base ODM ItemRef has no slot
+    # for.  Without this, per-dataset conditions were dropped on load.  ItemRef
+    # itself stays in the ODM namespace; only its child WhereClauseRef is def:.
+    ItemRef = T.ODMListObject(element_class=ItemRef)
     Alias = ODM.ItemGroupDef.Alias
     Class = T.ODMObject(element_class=Class, namespace="def")
     leaf = T.ODMObject(required=True, element_class=leaf, namespace="def")

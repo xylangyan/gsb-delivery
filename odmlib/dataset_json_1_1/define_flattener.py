@@ -13,15 +13,30 @@ Target datasets (11 core):
     methods, comments, documents, codelists, codelist_terms
 
 Additional datasets (lossless-roundtrip extensions, optional on read):
-    aliases, origins
+    aliases, origins, item_ref_where_clauses
+
+Multiple metadata versions:
+    :meth:`DefineFlattener.flatten_versions` returns one independent
+    inventory per metadata version (see :class:`VersionedInventory`), so a
+    reused OID keeps each version's definition.  :meth:`flatten_all` remains
+    the single-version API.
 """
 from __future__ import annotations
 
 import datetime
+import json
 import os
 from typing import Any, Optional
 
 from odmlib.dataset_json_1_1.model import DatasetJSON, Column
+from odmlib.dataset_json_1_1.define_inventory import (
+    ITEM_REF_WHERE_CLAUSE_TABLE,
+    WhereClauseReferenceIssue,
+    find_unresolved_where_clause_refs,
+    normalize_version_sources,
+    safe_directory_name,
+    unique_scope_labels,
+)
 
 
 def _safe_get(element: Any, *attrs, default=None) -> Any:
@@ -81,6 +96,65 @@ def _str_or_none(value: Any) -> Optional[str]:
     return str(value)
 
 
+def _metadata_version_oid(odm_root: Any) -> str:
+    """Return a root's ``MetaDataVersion.OID`` for use as an inventory label.
+
+    Raises:
+        ValueError: If the root has no usable metadata-version OID.
+    """
+    study = getattr(odm_root, "Study", None)
+    mdv = getattr(study, "MetaDataVersion", None)
+    if isinstance(mdv, list):
+        mdv = mdv[0] if mdv else None
+    oid = getattr(mdv, "OID", None) if mdv is not None else None
+    if not oid:
+        raise ValueError(
+            "could not derive a metadata version label: the ODM root has no "
+            "Study.MetaDataVersion.OID; pass an explicit label mapping instead"
+        )
+    return str(oid)
+
+
+class VersionedInventory(dict):
+    """``{metadata_version_label: {table_name: DatasetJSON}}``.
+
+    Behaves as a plain dict for lookups while exposing:
+
+    Attributes:
+        orders: Metadata-version labels in the order they were given.
+        issues: Cached ``{label: [WhereClauseReferenceIssue]}``; filled by
+            :meth:`scan_issues`.
+    """
+
+    def __init__(self, inventories: Optional[dict] = None,
+                 orders: Optional[list] = None):
+        super().__init__(inventories or {})
+        self.orders = list(orders if orders is not None else self.keys())
+        self.issues: dict[str, list] = {}
+
+    def scan_issues(self) -> dict[str, list]:
+        """Locate unresolved WhereClauseRefs in every version, independently.
+
+        Each version is checked against its own ``where_clauses`` table only;
+        a definition in one version never satisfies a reference in another.
+
+        Returns:
+            dict: ``{label: [WhereClauseReferenceIssue, ...]}`` in version
+            order.
+        """
+        self.issues = {
+            label: find_unresolved_where_clause_refs(self[label], scope=label)
+            for label in self.orders
+        }
+        return self.issues
+
+    def issues_for(self, label: str) -> list:
+        """Return diagnostics for *label* (scanning on first use)."""
+        if not self.issues:
+            self.scan_issues()
+        return list(self.issues.get(label, []))
+
+
 class DefineFlattener:
     """Convert Define-XML v2.1 metadata into tabular Dataset-JSON datasets.
 
@@ -91,7 +165,9 @@ class DefineFlattener:
     Args:
         odm_root: A loaded Define-XML v2.1 ODM root object (from odmlib loader).
         study_idx: Index of the Study element to use (default: 0). For
-            Define-XML, there is always exactly one Study.
+            Define-XML, there is always exactly one Study. When the Study's
+            ``MetaDataVersion`` is a list (ODM-shaped input), this also
+            selects which metadata version to flatten.
 
     Example::
 
@@ -119,19 +195,41 @@ class DefineFlattener:
     ]
 
     # Lossless-roundtrip extension datasets (optional when reading back)
-    EXTRA_TABLE_NAMES = ["aliases", "origins"]
+    EXTRA_TABLE_NAMES = ["aliases", "origins", ITEM_REF_WHERE_CLAUSE_TABLE]
 
+    # Opt-in per-inventory reference diagnostics (see scan_where_clause_refs)
     def __init__(self, odm_root: Any, study_idx: int = 0):
         self._odm = odm_root
         self._study = odm_root.Study
         self._gv = self._study.GlobalVariables
-        self._mdv = self._study.MetaDataVersion
+        self._mdv = self._select_metadata_version(study_idx)
         self._creation_dt = datetime.datetime.now(
             datetime.timezone.utc
         ).isoformat()
         # Build lookup indexes for O(1) access
         self._item_def_index = self._build_item_def_index()
         self._where_clause_index = self._build_where_clause_index()
+
+    def _select_metadata_version(self, study_idx: int) -> Any:
+        """Return one MetaDataVersion from a Study.
+
+        Define-XML ``Study.MetaDataVersion`` is a single object in the model,
+        but a caller may hand in an ODM-shaped Study whose MetaDataVersion is
+        a list (or a plain object with an ``idx`` selector).  Keeping the
+        historical default at index 0 preserves single-version behaviour.
+        """
+        if hasattr(self._study, "MetaDataVersion"):
+            mdv = self._study.MetaDataVersion
+        else:
+            mdv = self._study[study_idx].MetaDataVersion
+        if isinstance(mdv, list):
+            if study_idx >= len(mdv):
+                raise IndexError(
+                    f"Study has {len(mdv)} MetaDataVersion element(s); "
+                    f"index {study_idx} is out of range"
+                )
+            return mdv[study_idx]
+        return mdv
 
     def _build_item_def_index(self) -> dict:
         """Build OID -> ItemDef lookup from MetaDataVersion.ItemDef."""
@@ -171,7 +269,7 @@ class DefineFlattener:
 
         Returns:
             dict[str, DatasetJSON]: Mapping of dataset name to DatasetJSON
-                for all 11 metadata tables.
+                for the 11 core tables plus the optional extension tables.
         """
         return {
             "study": self.flatten_study(),
@@ -187,6 +285,7 @@ class DefineFlattener:
             "codelist_terms": self.flatten_codelist_terms(),
             "aliases": self.flatten_aliases(),
             "origins": self.flatten_origins(),
+            ITEM_REF_WHERE_CLAUSE_TABLE: self.flatten_item_ref_where_clauses(),
         }
 
     def write_all(self, output_dir: str, indent: int = 2) -> list:
@@ -207,6 +306,108 @@ class DefineFlattener:
             path = os.path.join(output_dir, f"{name}.json")
             ds.write_json(path, indent=indent)
             paths.append(path)
+        return paths
+
+    # ------------------------------------------------------------------ #
+    # Multi-version inventories
+    # ------------------------------------------------------------------ #
+
+    @classmethod
+    def flatten_versions(cls, versions: Any) -> "VersionedInventory":
+        """Flatten each metadata version into its own independent inventory.
+
+        This is the multi-version counterpart of :meth:`flatten_all`.  Each
+        input root contributes exactly one inventory, keyed by its metadata
+        version.  Nothing is merged across versions, so a reused OID keeps
+        each version's type, and a reused ``WhereClauseDef`` keeps each
+        version's conditions.
+
+        Accepted *versions* (see
+        :func:`~odmlib.dataset_json_1_1.define_inventory.normalize_version_sources`):
+
+        * a mapping ``{label: odm_root}`` -- labels are used as given;
+        * a sequence of ``(label, odm_root)`` pairs;
+        * a sequence of ``odm_root`` objects -- each is labelled with its
+          ``MetaDataVersion.OID``.
+
+        A label left as ``None`` falls back to ``MetaDataVersion.OID``.
+        Labels must be unique: two versions sharing a label would overwrite
+        each other, so that raises ``ValueError`` instead.
+
+        Args:
+            versions: The metadata versions to flatten.
+
+        Returns:
+            VersionedInventory: ``{label: {table_name: DatasetJSON}}`` plus
+            ``orders``, the input order of the labels.
+
+        Raises:
+            ValueError: On a duplicate or underivable label.
+            TypeError: If *versions* is not a mapping or sequence.
+
+        Example::
+
+            inventory = DefineFlattener.flatten_versions(
+                {"v1": odm_v1, "v2": odm_v2})
+            inventory["v1"]["variables"].records
+            inventory.issues_for("v2")
+        """
+        pairs = normalize_version_sources(versions)
+        labelled = [
+            (label if label is not None else _metadata_version_oid(source), source)
+            for label, source in pairs
+        ]
+        labelled = unique_scope_labels(labelled)
+
+        inventories = {}
+        orders = []
+        for label, source in labelled:
+            inventories[label] = cls(source).flatten_all()
+            orders.append(label)
+        return VersionedInventory(inventories, orders)
+
+    @classmethod
+    def write_versions(cls, versions: Any, output_dir: str, indent: int = 2) -> list:
+        """Flatten every metadata version and write one directory per version.
+
+        Layout::
+
+            output_dir/
+                manifest.json          # {"versions": [{"label", "directory"}, ...]}
+                <dir-for-label>/
+                    study.json ... item_ref_where_clauses.json
+
+        ``manifest.json`` records the exact label for each directory, so a
+        label containing characters that are not filesystem-safe (a URL OID,
+        for example) round-trips through
+        :meth:`~odmlib.dataset_json_1_1.define_builder.DefineBuilder.read_versions`.
+
+        Args:
+            versions: Same forms as :meth:`flatten_versions`.
+            output_dir: Parent directory. Created if it does not exist.
+            indent: JSON indentation level (default: 2).
+
+        Returns:
+            list[str]: Paths of the written dataset files, in version order.
+        """
+        inventory = cls.flatten_versions(versions)
+        os.makedirs(output_dir, exist_ok=True)
+        used: set[str] = set()
+        manifest = {"datasetJSONVersion": cls.DATASET_JSON_VERSION,
+                    "versions": []}
+        paths = []
+        for label in inventory.orders:
+            directory = safe_directory_name(label, used)
+            version_dir = os.path.join(output_dir, directory)
+            os.makedirs(version_dir, exist_ok=True)
+            for name, ds in inventory[label].items():
+                path = os.path.join(version_dir, f"{name}.json")
+                ds.write_json(path, indent=indent)
+                paths.append(path)
+            manifest["versions"].append({"label": label, "directory": directory})
+        with open(os.path.join(output_dir, "manifest.json"), "w",
+                  encoding="utf-8") as handle:
+            json.dump(manifest, handle, indent=indent)
         return paths
 
     # ------------------------------------------------------------------ #
@@ -492,7 +693,8 @@ class DefineFlattener:
                 item_oid = item_ref.ItemOID
                 item_def = self._item_def_index.get(item_oid)
 
-                # Get first WhereClauseRef OID
+                # The legacy table keeps the first WhereClauseRef only; every
+                # reference (including the rest) goes to the extension table.
                 wc_oid = _safe_get(item_ref, "WhereClauseRef", 0,
                                    "WhereClauseOID")
 
@@ -881,3 +1083,104 @@ class DefineFlattener:
 
         return self._make_dataset("origins", "Origin Definitions",
                                   columns, rows)
+
+    def flatten_item_ref_where_clauses(self) -> DatasetJSON:
+        """Flatten every ItemRef -> WhereClauseRef edge, in document order.
+
+        The ``value_level`` table keeps only the first ``WhereClauseRef`` of
+        each ItemRef, and the ``variables`` table carries none, so an
+        ItemRef's full set of conditions is otherwise lost.  This extension
+        table records each edge once, for both ``ValueListDef`` and
+        ``ItemGroupDef`` ItemRefs, with the position needed to rebuild the
+        exact order.
+
+        ``ParentType`` disambiguates the owner: a ``ValueListOID`` and a
+        dataset ``OID`` live in different namespaces, and the same ``ItemOID``
+        may appear in both.  This is what keeps a value-level condition from
+        being applied to a dataset's ItemRef, and vice versa.
+
+        Returns:
+            DatasetJSON: One row per WhereClauseRef.
+        """
+        columns = [
+            _make_column("DEFINE.IRWC.PARENTTYPE", "ParentType",
+                         "Parent Element Type", key_seq=1),
+            _make_column("DEFINE.IRWC.PARENTOID", "ParentOID",
+                         "Parent OID", key_seq=2),
+            _make_column("DEFINE.IRWC.ITEMOID", "ItemOID", "Item OID",
+                         key_seq=3),
+            _make_column("DEFINE.IRWC.WHERECLAUSEREFORDER", "WhereClauseRefOrder",
+                         "Where Clause Ref Order", "integer", key_seq=4),
+            _make_column("DEFINE.IRWC.WHERECLAUSEOID", "WhereClauseOID",
+                         "WhereClause OID"),
+        ]
+
+        rows = []
+
+        def _emit(parent_type, parent_oid, item_ref):
+            item_oid = _safe_get(item_ref, "ItemOID")
+            for pos, wc in enumerate(
+                    getattr(item_ref, "WhereClauseRef", None) or [], start=1):
+                wc_oid = _safe_get(wc, "WhereClauseOID")
+                if wc_oid is not None:
+                    rows.append([parent_type, parent_oid, item_oid, pos, wc_oid])
+
+        for vld in getattr(self._mdv, "ValueListDef", None) or []:
+            for item_ref in getattr(vld, "ItemRef", None) or []:
+                _emit("ValueListDef", vld.OID, item_ref)
+        for igd in getattr(self._mdv, "ItemGroupDef", None) or []:
+            for item_ref in getattr(igd, "ItemRef", None) or []:
+                _emit("ItemGroupDef", igd.OID, item_ref)
+
+        return self._make_dataset(ITEM_REF_WHERE_CLAUSE_TABLE,
+                                  "ItemRef WhereClause References",
+                                  columns, rows)
+
+    def scan_where_clause_refs(self) -> list:
+        """Report WhereClauseRefs that do not resolve in this metadata version.
+
+        The reference target is looked up only in this version's
+        ``WhereClauseDef`` list.  A definition with the same OID in another
+        version is not used, and no definition is synthesized: a missing
+        target is reported at each referencing location, which is the only
+        place that actually exists in the document.
+
+        Returns:
+            list[WhereClauseReferenceIssue]: One issue per distinct
+            referencing location, in reference order.
+        """
+        defined = set(self._where_clause_index)
+        issues = []
+        seen = set()
+
+        def _check(parent_type, owner_oid, item_ref, wc_oids):
+            item_oid = _safe_get(item_ref, "ItemOID")
+            for wc_oid in wc_oids:
+                key = (parent_type, owner_oid, item_oid, wc_oid)
+                if wc_oid in defined or key in seen:
+                    continue
+                seen.add(key)
+                issues.append(WhereClauseReferenceIssue(
+                    scope=_safe_get(self._mdv, "OID"),
+                    table=ITEM_REF_WHERE_CLAUSE_TABLE,
+                    parent_type=parent_type,
+                    owner_oid=owner_oid,
+                    item_oid=item_oid,
+                    where_clause_oid=wc_oid,
+                ))
+
+        for vld in getattr(self._mdv, "ValueListDef", None) or []:
+            for item_ref in getattr(vld, "ItemRef", None) or []:
+                _check("ValueListDef", vld.OID, item_ref, [
+                    wc.WhereClauseOID
+                    for wc in (getattr(item_ref, "WhereClauseRef", None) or [])
+                    if _safe_get(wc, "WhereClauseOID") is not None
+                ])
+        for igd in getattr(self._mdv, "ItemGroupDef", None) or []:
+            for item_ref in getattr(igd, "ItemRef", None) or []:
+                _check("ItemGroupDef", igd.OID, item_ref, [
+                    wc.WhereClauseOID
+                    for wc in (getattr(item_ref, "WhereClauseRef", None) or [])
+                    if _safe_get(wc, "WhereClauseOID") is not None
+                ])
+        return issues

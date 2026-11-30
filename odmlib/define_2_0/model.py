@@ -216,7 +216,9 @@ class ItemGroupDef(ODM.ItemGroupDef):
     ArchiveLocationID = T.String(required=True, namespace="def")
     CommentOID = T.OIDRef(namespace="def")
     Description = ODM.ItemGroupDef.Description
-    ItemRef = ODM.ItemGroupDef.ItemRef
+    # Rebind to the Define-XML ItemRef so a dataset ItemRef's own
+    # def:WhereClauseRef children survive the load instead of being dropped.
+    ItemRef = T.ODMListObject(element_class=ItemRef)
     Alias = ODM.ItemGroupDef.Alias
     leaf = T.ODMObject(required=True, element_class=leaf, namespace="def")
 

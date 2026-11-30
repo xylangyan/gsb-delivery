@@ -37,6 +37,9 @@ _LAZY = {
     "SourceSystem": "odmlib.dataset_json_1_1.model",
     "DefineFlattener": "odmlib.dataset_json_1_1.define_flattener",
     "DefineBuilder": "odmlib.dataset_json_1_1.define_builder",
+    "VersionedInventory": "odmlib.dataset_json_1_1.define_flattener",
+    "VersionedBuildResult": "odmlib.dataset_json_1_1.define_inventory",
+    "WhereClauseReferenceIssue": "odmlib.dataset_json_1_1.define_inventory",
     "dataset_xml_to_dataset_json": "odmlib.dataset_json_1_1.converter",
     "dataset_json_to_dataset_xml": "odmlib.dataset_json_1_1.converter",
 }
