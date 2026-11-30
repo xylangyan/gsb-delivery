@@ -114,12 +114,14 @@ module OpenTelemetry
               @registered_views.each do |view, data_points|
                 resolved_cardinality_limit = resolve_cardinality_limit(view)
                 @mutex.synchronize do
-                  attributes ||= {}
-                  attributes.merge!(view.attribute_keys)
+                  # Start from a copy of this observation's attributes so each
+                  # view applies its own overrides without mutating the caller's
+                  # hash or leaking keys into the other registered views.
+                  view_attributes = (attributes || {}).merge(view.attribute_keys)
 
                   if view.valid_aggregation?
-                    exemplar_offer = should_offer_exemplar?(value, attributes)
-                    view.aggregation.update(value, attributes, data_points, resolved_cardinality_limit, exemplar_offer: exemplar_offer)
+                    exemplar_offer = should_offer_exemplar?(value, view_attributes)
+                    view.aggregation.update(value, view_attributes, data_points, resolved_cardinality_limit, exemplar_offer: exemplar_offer)
                   end
                 end
               end

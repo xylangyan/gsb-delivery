@@ -75,12 +75,13 @@ module OpenTelemetry
                     value = safe_guard_callback(cb, timeout: timeout)
                     next unless value.is_a?(Numeric) # ignore if value is not valid number
 
-                    merged_attributes = attributes || {}
-                    merged_attributes.merge!(view.attribute_keys)
+                    # Each callback and view starts from a copy of the observed
+                    # attributes so view overrides never reach the caller's hash.
+                    view_attributes = (attributes || {}).merge(view.attribute_keys)
 
                     if view.valid_aggregation?
-                      exemplar_offer = should_offer_exemplar?(value, merged_attributes)
-                      view.aggregation.update(value, attributes, data_points, resolved_cardinality_limit, exemplar_offer: exemplar_offer)
+                      exemplar_offer = should_offer_exemplar?(value, view_attributes)
+                      view.aggregation.update(value, view_attributes, data_points, resolved_cardinality_limit, exemplar_offer: exemplar_offer)
                     end
                   end
                 end
