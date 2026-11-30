@@ -4,6 +4,7 @@ from warnings import warn
 
 from edi_835_parser.transaction_set.transaction_set import TransactionSet
 from edi_835_parser.transaction_set.transaction_sets import TransactionSets
+from edi_835_parser.reconciliation import reconcile
 
 
 def parse(path: str, debug: bool = False) -> TransactionSets:
