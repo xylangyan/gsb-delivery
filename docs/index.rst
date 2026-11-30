@@ -15,6 +15,8 @@ Welcome to pyluach's documentation!
    dates
    hebrewcal
    parshios
+   annual
+   inventory
    changelog
 
 Indices and tables

@@ -5,6 +5,13 @@ Changelog
 This document records all notable changes to `pyluach <https://github.com/simlist/pyluach>`_.
 This project adheres to `Semantic Versioning <https://semver.org/>`_.
 
+`2.4.0`_ (unreleased)
+=====================
+* Added the ``annual`` module for interpreting and querying yearly
+  recurring rules without losing the original Adar or missing-day choice.
+* Added rules, schedules, occurrences, reverse lookup, and confirmation
+  against a later verified date.
+
 `2.3.0`_ (2025-09-08)
 =====================
 * Created ``get_four_parshios`` function in parshios module.
@@ -100,6 +107,7 @@ This project adheres to `Semantic Versioning <https://semver.org/>`_.
 * Initial public release
 
 
+.. _`2.4.0`: https://github.com/simlist/pyluach/compare/v2.3.0...v2.4.0
 .. _`2.3.0`: https://github.com/simlist/pyluach/compare/v2.2.0...v2.3.0
 .. _`2.2.0`: https://github.com/simlist/pyluach/compare/v2.1.0...v2.2.0
 .. _`2.1.0`: https://github.com/simlist/pyluach/compare/v2.0.2...v2.1.0
