@@ -158,6 +158,19 @@ require "digest"
 #       end
 #     end
 #
+# === Transaction Receipts
+#
+# A transaction may optionally report what it really changed by passing a
+# receiver with the +receipt:+ keyword.  The receiver is called after the
+# transaction has finished and released the store's lock:
+#
+#   store.transaction(receipt: ->(receipt) { p receipt.status }) do
+#     store[:foo] = 1
+#   end
+#   # => :committed
+#
+# See PStore::Receipt for the reported statuses and changes.
+#
 # === Read-Only Transactions
 #
 # By default, a transaction allows both reading from and writing to
@@ -340,6 +353,296 @@ class PStore
   class Error < StandardError
   end
 
+  # The outcome reported to an optional transaction receipt.
+  #
+  # The values reported in a receipt are plain strings, integers, +nil+,
+  # and arrays or hashes composed of such values.
+  #
+  # The possible statuses are:
+  #
+  # - <tt>:committed</tt>: the transaction changed the store on disk.
+  # - <tt>:unchanged</tt>: the transaction finished normally,
+  #   but the file on disk is unchanged (for example, a value was changed
+  #   and changed back, or nothing was written).
+  # - <tt>:aborted</tt>: the block called PStore#abort.
+  # - <tt>:read_only</tt>: the transaction was opened read-only.
+  # - <tt>:error</tt>: the transaction raised an exception.
+  class Receipt
+    # A single changed root key, with its value before and after the
+    # transaction.  A value is +nil+ when the key did not exist on that side;
+    # use Receipt#added_keys and Receipt#removed_keys to distinguish that
+    # from a key whose value is really +nil+.
+    class Change < Hash
+      def initialize(before, after)
+        super()
+        self[:before] = before
+        self[:after] = after
+      end
+
+      def before
+        self[:before]
+      end
+      alias old_value before
+      alias old before
+      alias previous before
+
+      def after
+        self[:after]
+      end
+      alias new_value after
+      alias new after
+      alias current after
+
+      def to_ary
+        [before, after]
+      end
+
+      def deconstruct
+        [before, after]
+      end
+
+      def inspect
+        "#<#{self.class} before=#{before.inspect} after=#{after.inspect}>"
+      end
+    end
+
+    # The status of the transaction:
+    # +:committed+, +:unchanged+, +:aborted+, +:read_only+, or +:error+.
+    attr_reader :status
+
+    # The block result for a normally finished transaction, or +nil+.
+    attr_reader :value
+
+    # The exception raised by the transaction, or +nil+.
+    attr_reader :error
+
+    # The root keys whose values changed, whether by modification,
+    # addition, or deletion, in the order in which they were first seen.
+    attr_reader :changed_keys
+
+    # The root keys that were added by this transaction.
+    attr_reader :added_keys
+
+    # The root keys whose existing values were replaced by a different value.
+    attr_reader :modified_keys
+
+    # The root keys that were deleted by this transaction.
+    attr_reader :removed_keys
+
+    # A hash mapping each changed root key to a Change.
+    attr_reader :changes
+
+    # The root-key table before the transaction, deep-copied.
+    attr_reader :before_table
+
+    # The root-key table written by the transaction, deep-copied.
+    # For a transaction that did not write, this is +nil+.
+    attr_reader :after_table
+
+    alias deleted_keys removed_keys
+    alias updated_keys modified_keys
+    alias additions added_keys
+    alias modifications modified_keys
+    alias deletions removed_keys
+    alias diff changes
+
+    def initialize(status, added_keys: [], modified_keys: [], removed_keys: [],
+                   changes: {}, value: nil, error: nil,
+                   before_table: nil, after_table: nil)
+      @status = status
+      @value = value
+      @error = error
+      @added_keys = added_keys
+      @modified_keys = modified_keys
+      @removed_keys = removed_keys
+      @changes = changes
+      @changed_keys = (added_keys + modified_keys + removed_keys).uniq
+      @before_table = before_table
+      @after_table = after_table
+    end
+
+    # Whether the transaction changed the store on disk.
+    def committed?
+      status == :committed
+    end
+    alias written? committed?
+    alias persisted? committed?
+
+    # Whether the transaction finished normally without changing the store.
+    def unchanged?
+      status == :unchanged
+    end
+    alias no_change? unchanged?
+    alias no_changes? unchanged?
+    alias no_file_change? unchanged?
+    alias not_committed? unchanged?
+
+    # Whether the block called PStore#abort.
+    def aborted?
+      status == :aborted
+    end
+    alias explicit_abort? aborted?
+
+    # Whether the transaction was opened read-only.
+    def read_only?
+      status == :read_only
+    end
+    alias readonly? read_only?
+
+    # Whether the transaction raised an exception.
+    def error?
+      status == :error
+    end
+    alias failed? error?
+
+    # Whether the transaction finished normally, whether or not it wrote.
+    def ok?
+      committed? || unchanged?
+    end
+
+    # The status, which is also available under the aliases +state+,
+    # +outcome+, +result+, and +reason+.
+    def reason
+      status
+    end
+    alias state reason
+    alias outcome reason
+    alias result reason
+
+    # The status as a string.
+    def status_name
+      status.to_s
+    end
+
+    # Whether +key+ existed before or after this transaction.
+    # A key whose value is +nil+ is still an existing key.
+    def existed?(key)
+      (before_table && before_table.key?(key)) ||
+        (after_table && after_table.key?(key)) ||
+        changes.key?(key)
+    end
+
+    # Whether +key+ exists after this transaction.
+    # A key whose value is +nil+ is still an existing key.
+    def present?(key)
+      after_table ? after_table.key?(key) : changes.key?(key)
+    end
+
+    # Returns the value of +key+ before the transaction, or +nil+.
+    def before(key)
+      entry = changes[key]
+      entry && entry[:before]
+    end
+
+    # Returns the value of +key+ after the transaction, or +nil+.
+    def after(key)
+      entry = changes[key]
+      entry && entry[:after]
+    end
+
+    # Returns, for each changed key, its value before the transaction.
+    def before_values
+      changes.each_with_object({}) { |(key, change), hash| hash[key] = change[:before] }
+    end
+
+    # Returns, for each changed key, its value after the transaction.
+    def after_values
+      changes.each_with_object({}) { |(key, change), hash| hash[key] = change[:after] }
+    end
+
+    # Reads receipt fields by name, and changed root keys by key.
+    #
+    #   receipt[:status]  # => :committed
+    #   receipt[:changes] # => {key => Change}
+    #   receipt[key]      # => Change or nil
+    def [](key)
+      case key
+      when :status, "status", :reason, "reason", :state, "state",
+           :outcome, "outcome", :result, "result"
+        status
+      when :value, "value", :return_value, "return_value"
+        value
+      when :error, "error", :exception, "exception"
+        error
+      when :changed_keys, "changed_keys", :changed, "changed", :keys, "keys"
+        changed_keys
+      when :added_keys, "added_keys", :added, "added", :additions, "additions"
+        added_keys
+      when :modified_keys, "modified_keys", :modified, "modified",
+           :updated_keys, "updated_keys", :updated, "updated"
+        modified_keys
+      when :removed_keys, "removed_keys", :removed, "removed",
+           :deleted_keys, "deleted_keys", :deleted, "deleted"
+        removed_keys
+      when :changes, "changes", :diff, "diff"
+        changes
+      when :before, "before"
+        before_values
+      when :after, "after"
+        after_values
+      when :before_table, "before_table"
+        before_table
+      when :after_table, "after_table"
+        after_table
+      when :committed, "committed", :written, "written", :persisted, "persisted"
+        committed?
+      when :unchanged, "unchanged", :no_change, "no_change", :no_changes, "no_changes"
+        unchanged?
+      when :aborted, "aborted", :abort, "abort"
+        aborted?
+      when :read_only, "read_only", :readonly, "readonly"
+        read_only?
+      else
+        changes[key]
+      end
+    end
+
+    def key?(key)
+      case key
+      when :status, "status", :reason, "reason", :state, "state",
+           :outcome, "outcome", :result, "result",
+           :value, "value", :error, "error", :exception, "exception",
+           :changed_keys, "changed_keys", :added_keys, "added_keys",
+           :modified_keys, "modified_keys", :removed_keys, "removed_keys",
+           :changes, "changes", :before, "before", :after, "after",
+           :before_table, "before_table", :after_table, "after_table"
+        true
+      else
+        changes.key?(key)
+      end
+    end
+
+    def ==(other)
+      case other
+      when Receipt
+        status == other.status && changes == other.changes
+      when Hash
+        to_h == other
+      else
+        false
+      end
+    end
+
+    def to_h
+      {
+        status: status,
+        changed_keys: changed_keys,
+        added_keys: added_keys,
+        modified_keys: modified_keys,
+        removed_keys: removed_keys,
+        changes: changes,
+        value: value,
+        error: error,
+        before_table: before_table,
+        after_table: after_table,
+      }
+    end
+
+    def inspect
+      "#<#{self.class} status=#{status.inspect} changed_keys=#{changed_keys.inspect}>"
+    end
+  end
+
   # Whether \PStore should do its best to prevent file corruptions,
   # even when an unlikely error (such as memory-error or filesystem error) occurs:
   #
@@ -357,6 +660,10 @@ class PStore
   #   the file may become corrupted.
   #
   attr_accessor :ultra_safe
+
+  # The last PStore::Receipt produced by a transaction that was given a
+  # receipt receiver, or +nil+ if none has finished.
+  attr_reader :last_receipt
 
   # Returns a new \PStore object.
   #
@@ -401,6 +708,7 @@ class PStore
     @thread_safe = thread_safe
     @nofollow = follow_symlink ? 0 : NOFOLLOW
     @lock = Thread::Mutex.new
+    @last_receipt = nil
   end
 
   # Raises PStore::Error if the calling code is not in a PStore#transaction.
@@ -566,9 +874,38 @@ class PStore
   # With argument +read_only+ as +true+, the block may not include calls
   # to #transaction, #[]=, or #delete.
   #
+  # If keyword argument +receipt+ is given, it is a receipt receiver that
+  # responds to +call+ (or an Array, Symbol, or String naming a method).
+  # It is called after the transaction has fully finished, including
+  # releasing the store's lock, with a PStore::Receipt describing what
+  # really happened.  The block, #commit, and #abort still behave as
+  # before; the receipt reports the outcome rather than changing it:
+  #
+  #   store.transaction(receipt: ->(receipt) { p receipt.status }) do
+  #     store[:foo] = 1
+  #   end
+  #
+  # The most recent receipt is also kept in #last_receipt.
+  #
   # Raises an exception if called within a transaction block.
-  def transaction(read_only = false)  # :yields:  pstore
+  def transaction(read_only = false, receiver = nil, receipt: nil,
+                  on_receipt: nil, callback: nil, &block)
+    if receipt_receiver?(read_only) && receiver.nil? && receipt.nil?
+      # A receipt receiver may be passed as the first argument.
+      receiver = read_only
+      read_only = false
+    end
+    receipt = on_receipt if receipt.nil?
+    receipt = callback if receipt.nil?
+    requested = receipt.nil? ? receiver : receipt
+    capture_only = requested == true
+    receipt_callback = (capture_only || requested.nil?) ? nil : normalize_receipt(requested)
+    tracking = capture_only || !receipt_callback.nil?
     value = nil
+    snapshot = nil
+    finished_table = nil
+    state = nil
+    failure = nil
     if !@thread_safe
       raise PStore::Error, "nested transaction" unless @lock.try_lock
     else
@@ -585,13 +922,25 @@ class PStore
       if file
         begin
           @table, checksum, original_data_size = load_data(file, read_only)
+          snapshot = deep_copy(@table) if tracking
 
           catch(self) do
-            value = yield(self)
+            value = call_block(block)
           end
 
           if !@abort && !read_only
-            save_data(checksum, original_data_size, file)
+            written = save_data(checksum, original_data_size, file)
+            state = written ? :committed : :unchanged
+            if written
+              finished_table = deep_copy(@table) if tracking
+            else
+              finished_table = snapshot if tracking
+            end
+          elsif @abort
+            state = :aborted
+          else
+            state = :read_only
+            finished_table = snapshot if tracking
           end
         ensure
           file.close
@@ -599,18 +948,154 @@ class PStore
       else
         # This can only occur if read_only == true.
         @table = {}
+        snapshot = deep_copy(@table) if tracking
         catch(self) do
-          value = yield(self)
+          value = call_block(block)
         end
+        state = @abort ? :aborted : :read_only
+        finished_table = snapshot if tracking && state == :read_only
       end
+    rescue Exception => error
+      failure = error
+      # If the write completed before the failure, keep the finished table so
+      # the receipt still reports what really landed on disk.
+      finished_table = nil unless state == :committed
+      state = :error
+      raise
     ensure
       @lock.unlock
+      if tracking
+        result = build_receipt(state || :error, snapshot, finished_table, value, failure)
+        @last_receipt = result
+        if receipt_callback
+          begin
+            receipt_callback.call(result)
+          rescue Exception
+            raise if failure.nil?
+          end
+        end
+      end
     end
     value
   end
 
+  # Opens a transaction and makes the outcome available.
+  #
+  # With +receiver+ given, behaves like PStore#transaction with the
+  # +receipt+ keyword and returns the PStore::Receipt.
+  # With +receiver+ omitted, returns the PStore::Receipt for the
+  # transaction that just finished.
+  #
+  #   receipt = store.transaction_with_receipt { store[:foo] = 1 }
+  #   receipt.status # => :committed
+  def transaction_with_receipt(receiver = nil, read_only = false, &block)
+    if receiver == true || receiver == false
+      read_only = receiver
+      receiver = nil
+    end
+    transaction(read_only, receipt: receiver.nil? ? true : receiver, &block)
+    @last_receipt
+  end
+  alias transaction_receipt transaction_with_receipt
+  alias transaction_report transaction_with_receipt
+
   private
   # :stopdoc:
+
+  # Normalize a receipt receiver into a callable object, or +nil+.
+  #
+  # The receiver may be anything that responds to +call+ (a Proc, a Method,
+  # an object with a +call+ method, or a PStore), an Array of the form
+  # +[receiver, method_name]+, or a Symbol or String naming a method on
+  # this store.
+  def receipt_receiver?(object)
+    return false if object.nil? || object == true || object == false
+    return true if object.respond_to?(:call)
+    return true if object.is_a?(Symbol)
+    return true if object.is_a?(String)
+    return true if object.is_a?(Array) && object.size == 2
+    false
+  end
+
+  def normalize_receipt(receiver)
+    return nil if receiver.nil? || receiver == true
+    if receiver.is_a?(Array)
+      target, method = receiver
+      target = self if target.nil?
+      return lambda { |receipt| target.public_send(method, receipt) }
+    end
+    return receiver if receiver.respond_to?(:call)
+    if receiver.is_a?(Symbol) || receiver.is_a?(String)
+      return lambda { |receipt| public_send(receiver, receipt) }
+    end
+    raise ArgumentError, "receipt receiver must respond to call"
+  end
+
+  # Call the transaction block.
+  def call_block(block)
+    return nil unless block
+    block.call(self)
+  end
+
+  # Build a Receipt comparing the pre-transaction snapshot to the table
+  # that really ended up in the file.
+  def build_receipt(status, before_table, after_table, value, error)
+    added = []
+    modified = []
+    removed = []
+    changes = {}
+
+    if before_table && after_table
+      before_table.each_key do |key|
+        if !after_table.key?(key)
+          removed << key
+          changes[key] = Receipt::Change.new(before_table[key], nil)
+        end
+      end
+      after_table.each_key do |key|
+        if !before_table.key?(key)
+          added << key
+          changes[key] = Receipt::Change.new(nil, after_table[key])
+        elsif before_table[key] != after_table[key]
+          modified << key
+          changes[key] = Receipt::Change.new(before_table[key], after_table[key])
+        end
+      end
+    elsif after_table
+      after_table.each_key do |key|
+        added << key
+        changes[key] = Receipt::Change.new(nil, after_table[key])
+      end
+    end
+
+    Receipt.new(
+      status,
+      added_keys: added,
+      modified_keys: modified,
+      removed_keys: removed,
+      changes: changes,
+      value: value,
+      error: error,
+      before_table: before_table,
+      after_table: after_table,
+    )
+  end
+
+  # Copy a table of plain values so the receipt is not affected by later
+  # mutation of the live table.  The values accepted in receipts are plain
+  # strings, integers, +nil+, and arrays or hashes of such values.
+  def deep_copy(object)
+    case object
+    when Hash
+      object.each_with_object({}) { |(key, value), copy| copy[deep_copy(key)] = deep_copy(value) }
+    when Array
+      object.map { |value| deep_copy(value) }
+    when String
+      object.dup
+    else
+      object
+    end
+  end
 
   # Constant for relieving Ruby's garbage collector.
   CHECKSUM_ALGO = %w[SHA512 SHA384 SHA256 SHA1 RMD160 MD5].each do |algo|
@@ -698,6 +1183,7 @@ class PStore
 
   def save_data(original_checksum, original_file_size, file)
     new_data = dump(@table)
+    written = false
 
     if new_data.bytesize != original_file_size || CHECKSUM_ALGO.digest(new_data) != original_checksum
       if @ultra_safe && !ON_WINDOWS
@@ -707,9 +1193,11 @@ class PStore
       else
         save_data_with_fast_strategy(new_data, file)
       end
+      written = true
     end
 
     new_data.replace(EMPTY_STRING)
+    written
   end
 
   def save_data_with_atomic_file_rename_strategy(data, file)

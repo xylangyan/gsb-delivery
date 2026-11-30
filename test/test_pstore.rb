@@ -387,4 +387,202 @@ class PStoreTest < Test::Unit::TestCase
     assert_equal(@pstore_file, store.path)
     assert_equal("bar", store.transaction(true) { store[:foo] })
   end
+
+  def test_receipt_reports_committed_changes
+    @pstore.transaction { @pstore[:kept] = nil; @pstore[:changed] = "old"; @pstore[:gone] = 1 }
+
+    receipt = nil
+    result = @pstore.transaction(receipt: ->(r) { receipt = r }) do
+      @pstore[:kept] = 2
+      @pstore[:changed] = "new"
+      @pstore[:added] = ["x", { "n" => nil }]
+      @pstore.delete(:gone)
+      :block_value
+    end
+
+    assert_equal(:block_value, result)
+    assert_equal(:committed, receipt.status)
+    assert_true(receipt.committed?)
+    assert_equal([:added], receipt.added_keys)
+    assert_equal([:kept, :changed], receipt.modified_keys)
+    assert_equal([:gone], receipt.removed_keys)
+    assert_equal([:added, :kept, :changed, :gone], receipt.changed_keys)
+    assert_equal([nil, 2], receipt.changes[:kept].to_ary)
+    assert_equal(["old", "new"], receipt.changes[:changed].to_ary)
+    assert_equal([nil, ["x", { "n" => nil }]], receipt.changes[:added].to_ary)
+    assert_equal([1, nil], receipt.changes[:gone].to_ary)
+  end
+
+  def test_receipt_reports_cleanup_written_by_ensure_after_commit
+    @pstore.transaction { @pstore[:value] = "old" }
+
+    receipt = nil
+    @pstore.transaction(receipt: ->(r) { receipt = r }) do
+      @pstore[:value] = "new"
+      begin
+        @pstore.commit
+      ensure
+        @pstore[:cleanup] = true
+      end
+    end
+
+    assert_equal(:committed, receipt.status)
+    assert_equal([:cleanup, :value], receipt.changed_keys)
+    assert_true(reading_native_table.key?(:cleanup))
+    assert_equal(true, reading_native_table[:cleanup])
+  end
+
+  def test_receipt_reports_error_from_ensure_and_keeps_original_exception
+    @pstore.transaction { @pstore[:value] = "old" }
+    original_data = File.binread(@pstore_file)
+    error = Class.new(StandardError)
+
+    receipt = nil
+    raised = assert_raise(error) do
+      @pstore.transaction(receipt: ->(r) { receipt = r }) do
+        @pstore[:value] = "new"
+        begin
+          @pstore.commit
+        ensure
+          raise error, "from ensure"
+        end
+      end
+    end
+
+    assert_equal("from ensure", raised.message)
+    assert_equal(:error, receipt.status)
+    assert_same(raised, receipt.error)
+    assert_equal([], receipt.changed_keys)
+    assert_equal(original_data, File.binread(@pstore_file))
+  end
+
+  def test_receipt_does_not_count_cleanup_written_after_abort
+    @pstore.transaction { @pstore[:value] = "old" }
+    original_data = File.binread(@pstore_file)
+
+    receipt = nil
+    @pstore.transaction(receipt: ->(r) { receipt = r }) do
+      @pstore[:value] = "new"
+      begin
+        @pstore.abort
+      ensure
+        @pstore[:cleanup] = true
+      end
+    end
+
+    assert_equal(:aborted, receipt.status)
+    assert_true(receipt.aborted?)
+    assert_equal([], receipt.changed_keys)
+    assert_equal(original_data, File.binread(@pstore_file))
+  end
+
+  def test_receipt_distinguishes_unchanged_and_read_only
+    @pstore.transaction { @pstore[:value] = 1 }
+
+    unchanged = nil
+    @pstore.transaction(receipt: ->(r) { unchanged = r }) do
+      @pstore[:value] = 2
+      @pstore[:value] = 1
+    end
+    read_only = nil
+    @pstore.transaction(true, receipt: ->(r) { read_only = r }) do
+      @pstore[:value]
+    end
+
+    assert_equal(:unchanged, unchanged.status)
+    assert_true(unchanged.unchanged?)
+    assert_equal([], unchanged.changed_keys)
+    assert_equal(:read_only, read_only.status)
+    assert_true(read_only.read_only?)
+    assert_equal([], read_only.changed_keys)
+  end
+
+  def test_receipt_reports_no_commit_when_temporary_file_write_fails
+    return if /mswin|mingw|bccwin|wince/ =~ RUBY_PLATFORM
+
+    @pstore.transaction { @pstore[:foo] = "old" }
+    @pstore.ultra_safe = true
+    original_data = File.binread(@pstore_file)
+    original_new = File.method(:new)
+    store_path = @pstore_file
+    EnvUtil.suppress_warning do
+      File.define_singleton_method(:new) do |path, **options|
+        file = original_new.call(path, **options)
+        if path.to_s.start_with?("#{store_path}.tmp.")
+          file.define_singleton_method(:write) { |_data| raise Interrupt }
+        end
+        file
+      end
+    end
+
+    receipt = nil
+    assert_raise(Interrupt) do
+      @pstore.transaction(receipt: ->(r) { receipt = r }) { @pstore[:foo] = "new" }
+    end
+
+    assert_equal(:error, receipt.status)
+    assert_equal([], receipt.changed_keys)
+    assert_equal(original_data, File.binread(@pstore_file))
+  ensure
+    EnvUtil.suppress_warning do
+      File.define_singleton_method(:new, original_new) if original_new
+    end
+    Dir.glob("#{@pstore_file}.tmp.*").each { |path| File.unlink(path) rescue nil }
+  end
+
+  def test_receipt_callback_can_commit_through_another_store
+    @pstore.transaction { @pstore[:counter] = 1 }
+    other = PStore.new(second_file)
+
+    receipt = nil
+    @pstore.transaction(receipt: ->(r) {
+      receipt = r
+      other.transaction { |store| store[:other] = 2 }
+    }) do
+      @pstore[:counter] = 2
+    end
+
+    assert_equal(:committed, receipt.status)
+    assert_equal([:counter], receipt.changed_keys)
+    assert_equal(2, other.transaction(true) { |store| store[:other] })
+    assert_equal({ counter: 2 }, reading_native_table)
+  ensure
+    File.unlink(second_file) rescue nil
+  end
+
+  def test_receipt_through_separate_store_can_commit_immediately
+    @pstore.transaction { @pstore[:outer] = 1 }
+    other = PStore.new(@pstore_file)
+
+    receipt = nil
+    @pstore.transaction(receipt: ->(r) {
+      receipt = r
+      other.transaction { |store| store[:inner] = 2 }
+    }) do
+      @pstore[:outer] = 3
+    end
+
+    assert_equal(:committed, receipt.status)
+    assert_equal([:outer], receipt.changed_keys)
+    assert_equal({ outer: 3, inner: 2 }, reading_native_table)
+  end
+
+  def test_receipt_value_limited_to_plain_values
+    original = [1, "two", nil, { "three" => [4] }]
+    @pstore.transaction { @pstore[:list] = original }
+
+    receipt = nil
+    @pstore.transaction(receipt: ->(r) { receipt = r }) do
+      @pstore[:list] = [1, "two", nil, { "three" => [4] }, 5]
+    end
+
+    assert_equal(:committed, receipt.status)
+    assert_equal([:list], receipt.modified_keys)
+    assert_equal([original, [1, "two", nil, { "three" => [4] }, 5]],
+                 receipt.changes[:list].to_ary)
+  end
+
+  def reading_native_table
+    Marshal.load(File.binread(@pstore_file))
+  end
 end

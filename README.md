@@ -84,6 +84,43 @@ wiki.transaction(true) do  # begin read-only transaction, no changes allowed
 end
 ```
 
+## Transaction Receipts
+
+A transaction may optionally report what it really changed.  Pass a
+receiver that responds to `call` with the `receipt:` keyword; it is called
+after the transaction has finished and released the store's lock:
+
+```ruby
+store.transaction(receipt: ->(receipt) {
+  case receipt.status
+  when :committed
+    p receipt.changed_keys   # root keys that really changed on disk
+    p receipt.added_keys
+    p receipt.modified_keys
+    p receipt.removed_keys
+    p receipt.changes        # {key => Change(before:, after:)}
+  when :unchanged
+    # Finished normally, but the file did not change.
+  when :aborted
+    # The block called #abort.
+  when :read_only
+    # Opened read-only; nothing is written.
+  when :error
+    p receipt.error         # the exception that was raised
+  end
+}) do
+  store[:page] = "new contents"
+end
+```
+
+The receipt only reports after the transaction has ended, so the receiver
+may immediately open another transaction (even through another `PStore`
+object for the same file) without hitting the finished transaction's lock.
+A key whose value is `nil` is still a present key: use
+`receipt.removed_keys` and `receipt.added_keys` to tell deletion and
+creation apart from `nil` values.  `#transaction_with_receipt` returns the
+receipt directly, and `#last_receipt` holds the most recent one.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
