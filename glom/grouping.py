@@ -314,3 +314,409 @@ class Limit:
 
     def __repr__(self):
         return f'{self.__class__.__name__}({self.n!r}, {self.subspec!r})'
+
+
+MISSING_READING = make_sentinel('MISSING_READING')
+MISSING_READING.__doc__ = """
+sentinel returned by a value spec to mark an explicit missing
+measurement; unlike a normal reading, a missing reading terminates
+the station's open segment but never starts a new one
+"""
+
+
+def _better_best(best_len, best_start, run_len, run_start):
+    # longest run wins; on a tie, the earliest start wins
+    if run_len is None:
+        return best_len, best_start
+    if (best_len is None or run_len > best_len
+            or (run_len == best_len
+                and (best_start is None or run_start < best_start))):
+        return run_len, run_start
+    return best_len, best_start
+
+
+class SegStatsResult:
+    """Constant-size, mergeable per-station result of :class:`SegStats`.
+
+    A result holds only head/tail candidates, the open segment (if
+    any), the segment straddling the first row (if any), and a fixed
+    set of completed-segment statistics. It never retains the raw
+    rows, so a month's worth of shards can be merged without
+    buffering the month's data.
+
+    Summary attributes:
+
+    - ``segment_count``: number of *completed* segments (the open
+      segment is not counted until something terminates it)
+    - ``longest_length``: sample count of the longest completed
+      segment, or ``0`` when none completed
+    - ``longest_start``: start timestamp of the longest segment;
+      ties resolve to the earliest start
+    - ``segment_max_average``: mean of each completed segment's
+      maximum value, or ``None`` when none completed
+    - ``open_length`` / ``open_max`` / ``open_start``: the still-open
+      segment (``0`` / ``None`` when no segment is open)
+    - ``first`` / ``last``: ``(timestamp, value)`` candidates for the
+      first and last row seen for the station
+    """
+    __slots__ = ('max_interval', 'has_rows',
+                 'first_ts', 'first_value', 'last_ts', 'last_value',
+                 'head_run', 'head_closed', 'tail_run',
+                 'seg_count', 'seg_sum_max', 'best_len', 'best_start')
+
+    def __init__(self, max_interval=None):
+        self.max_interval = max_interval
+        self.has_rows = False
+        self.first_ts = self.first_value = None
+        self.last_ts = self.last_value = None
+        # head_run: the segment containing this shard's first row,
+        # frozen to a (length, max_value, start) tuple once it closes;
+        # tail_run: the currently open segment, or None
+        self.head_run = None
+        self.head_closed = False
+        self.tail_run = None
+        # completed segments other than a (possibly frozen) head_run
+        self.seg_count = 0
+        self.seg_sum_max = 0.0
+        self.best_len = None
+        self.best_start = None
+
+    @classmethod
+    def empty(cls, max_interval=None):
+        return cls(max_interval=max_interval)
+
+    def _fold(self, run):
+        run_len, run_max, run_start = run
+        self.seg_count += 1
+        self.seg_sum_max += run_max
+        self.best_len, self.best_start = _better_best(
+            self.best_len, self.best_start, run_len, run_start)
+
+    def add_row(self, ts, value, is_missing, is_anomalous):
+        """Fold one row already classified for this station."""
+        first_row = self.last_ts is None
+        if first_row:
+            self.has_rows = True
+            self.first_ts, self.first_value = ts, value
+        gap = (not first_row and self.max_interval is not None
+               and (ts - self.last_ts) > self.max_interval)
+
+        run = self.tail_run
+        if run is not None and (gap or is_missing or not is_anomalous):
+            # a normal reading, an explicit missing reading, or an
+            # exceeded interval terminates the open segment; rows from
+            # other stations never reach this station's accumulator
+            if run is self.head_run:
+                self.head_run, self.head_closed = run, True
+            else:
+                self._fold(run)
+            self.tail_run = run = None
+
+        if is_anomalous:
+            if run is None:
+                run = (1, value, ts)
+                self.tail_run = run
+                if first_row:
+                    self.head_run, self.head_closed = run, False
+            else:
+                run = (run[0] + 1,
+                       value if value > run[1] else run[1],
+                       run[2])
+                self.tail_run = run
+                if self.head_run is not None and not self.head_closed:
+                    self.head_run = run
+
+        self.last_ts, self.last_value = ts, value
+        return self
+
+    @property
+    def first(self):
+        if not self.has_rows:
+            return None
+        return (self.first_ts, self.first_value)
+
+    @property
+    def last(self):
+        if not self.has_rows:
+            return None
+        return (self.last_ts, self.last_value)
+
+    @property
+    def open_length(self):
+        return self.tail_run[0] if self.tail_run is not None else 0
+
+    @property
+    def open_max(self):
+        return self.tail_run[1] if self.tail_run is not None else None
+
+    @property
+    def open_start(self):
+        return self.tail_run[2] if self.tail_run is not None else None
+
+    @property
+    def segment_count(self):
+        return self.seg_count + (1 if self.head_closed else 0)
+
+    @property
+    def segment_max_sum(self):
+        return self.seg_sum_max + (self.head_run[1] if self.head_closed else 0.0)
+
+    @property
+    def segment_max_average(self):
+        count = self.segment_count
+        if not count:
+            return None
+        return self.segment_max_sum / count
+
+    @property
+    def longest_length(self):
+        length, _ = self._longest()
+        return length or 0
+
+    @property
+    def longest_start(self):
+        _, start = self._longest()
+        return start
+
+    def _longest(self):
+        best_len, best_start = self.best_len, self.best_start
+        if self.head_closed:
+            best_len, best_start = _better_best(
+                best_len, best_start, self.head_run[0], self.head_run[2])
+        return best_len, best_start
+
+    def finalize(self):
+        """Return a copy with the open segment (if any) closed.
+
+        Shard results keep their trailing segment open so it can join
+        the next shard; call this once, after every shard has been
+        merged, to count the final segment as completed.
+        """
+        finalized = self.__class__(max_interval=self.max_interval)
+        finalized.has_rows = self.has_rows
+        finalized.first_ts, finalized.first_value = self.first_ts, self.first_value
+        finalized.last_ts, finalized.last_value = self.last_ts, self.last_value
+        finalized.head_run, finalized.head_closed = self.head_run, self.head_closed
+        finalized.seg_count = self.seg_count
+        finalized.seg_sum_max = self.seg_sum_max
+        finalized.best_len, finalized.best_start = self.best_len, self.best_start
+        finalized.tail_run = None
+        if self.tail_run is not None:
+            if self.head_run is not None and not self.head_closed:
+                finalized.head_run, finalized.head_closed = self.tail_run, True
+            else:
+                finalized._fold(self.tail_run)
+        return finalized
+
+    @classmethod
+    def merge(cls, left, right):
+        """Merge two adjacent shard results in time order (left first).
+
+        A shard with no rows for a station (``has_rows`` false) is the
+        identity: it never fabricates a missing reading, so an open
+        segment survives it untouched. The merge is associative --
+        folding shards left or right yields exactly the result of one
+        pass over the rows in original order.
+        """
+        if left is None or not left.has_rows:
+            return right if right is not None else cls()
+        if right is None or not right.has_rows:
+            return left
+
+        merged = cls(max_interval=left.max_interval)
+        merged.has_rows = True
+        merged.first_ts, merged.first_value = left.first_ts, left.first_value
+        merged.last_ts, merged.last_value = right.last_ts, right.last_value
+
+        # the first row of the combined stream is left's first row;
+        # its head segment status carries over until boundary logic
+        # freezes an still-open head below
+        merged.head_run, merged.head_closed = left.head_run, left.head_closed
+
+        merged.seg_count = left.seg_count + right.seg_count
+        merged.seg_sum_max = left.seg_sum_max + right.seg_sum_max
+        merged.best_len, merged.best_start = _better_best(
+            left.best_len, left.best_start,
+            right.best_len, right.best_start)
+
+        left_tail = left.tail_run
+        right_head = right.head_run
+        gap = (left.max_interval is not None
+               and (right.first_ts - left.last_ts) > left.max_interval)
+        # right's head segment is bridgeable only when it actually
+        # starts on right's first row; a shard that opened on a
+        # normal/missing row has already terminated left's segment
+        right_opens_anomalous = (
+            right_head is not None and right_head[2] == right.first_ts)
+
+        left_head_open = (left.head_run is not None and not left.head_closed
+                          and left_tail is left.head_run)
+
+        if (left_tail is not None and right_opens_anomalous and not gap):
+            # the boundary rows are contiguous anomalous readings, so
+            # the two segments join into one
+            joined = (left_tail[0] + right_head[0],
+                      max(left_tail[1], right_head[1]),
+                      left_tail[2])
+            if right.head_closed:
+                if left_head_open:
+                    merged.head_run, merged.head_closed = joined, True
+                else:
+                    merged._fold(joined)
+                merged.tail_run = right.tail_run
+            else:
+                merged.tail_run = joined
+                if left_head_open:
+                    merged.head_run, merged.head_closed = joined, False
+        else:
+            # gap, a normal/missing boundary row, or no segment to join
+            if left_tail is not None:
+                if left_head_open:
+                    merged.head_run, merged.head_closed = left_tail, True
+                else:
+                    merged._fold(left_tail)
+            if right.head_closed:
+                merged._fold(right.head_run)
+            merged.tail_run = right.tail_run
+
+        return merged
+
+    def __add__(self, other):
+        if not isinstance(other, SegStatsResult):
+            return NotImplemented
+        return self.merge(self, other)
+
+    def _state(self):
+        return (self.max_interval, self.has_rows, self.first_ts,
+                self.first_value, self.last_ts, self.last_value,
+                self.head_run, self.head_closed, self.tail_run,
+                self.seg_count, self.seg_sum_max,
+                self.best_len, self.best_start)
+
+    def __eq__(self, other):
+        if not isinstance(other, SegStatsResult):
+            return NotImplemented
+        return self._state() == other._state()
+
+    def __repr__(self):
+        return ('SegStatsResult(segment_count=%r, longest_length=%r, '
+                'longest_start=%r, segment_max_average=%r, '
+                'open_length=%r)' % (self.segment_count, self.longest_length,
+                                     self.longest_start,
+                                     self.segment_max_average,
+                                     self.open_length))
+
+
+class SegStats:
+    """Group-mode aggregator tracking runs of over-threshold readings
+    per station, with mergeable per-shard state.
+
+    A *segment* is a run of consecutive anomalous readings for one
+    station. The next reading for the same station extends the run
+    when it is still over *threshold* and no more than *max_interval*
+    after the station's previous reading. A normal reading, an
+    explicit missing reading (:data:`MISSING_READING`), or an
+    exceeded interval terminates the station's open segment; rows
+    from other stations have no effect on it.
+
+    Args:
+
+       threshold: value a reading must exceed to be anomalous; a
+          constant number, or a glom spec evaluated per row.
+       max_interval: maximum allowed timestamp delta between two of
+          the station's readings; a larger delta breaks the segment.
+       ts: spec for the row timestamp (defaults to ``T['ts']``).
+       value: spec for the reading (defaults to ``T['temp']``);
+          return :data:`MISSING_READING` to mark an explicit miss.
+       missing: marker treated as an explicit missing reading.
+
+    Each segment records its sample count and maximum value. The
+    per-station :class:`SegStatsResult` summarizes completed segments
+    and can be merged across shards with
+    :meth:`SegStatsResult.merge` or :func:`merge_seg_shards`::
+
+        >>> spec = Group({T['station']: SegStats(30, 10)})
+        >>> rows = [{'station': 'A', 'ts': 0, 'temp': 35},
+        ...         {'station': 'A', 'ts': 1, 'temp': 31},
+        ...         {'station': 'A', 'ts': 2, 'temp': MISSING_READING},
+        ...         {'station': 'A', 'ts': 3, 'temp': 40},
+        ...         {'station': 'A', 'ts': 4, 'temp': 37}]
+        >>> res = glom(rows, spec)['A'].finalize()
+        >>> res.segment_count, res.longest_length, res.longest_start
+        (2, 2, 0)
+        >>> res.segment_max_average
+        37.5
+    """
+    __slots__ = ('threshold', 'max_interval', 'ts', 'value', 'missing',
+                 '_const_threshold')
+
+    def __init__(self, threshold, max_interval, ts=None, value=None,
+                 missing=MISSING_READING):
+        if ts is None:
+            ts = T['ts']
+        if value is None:
+            value = T['temp']
+        self.threshold = threshold
+        self.max_interval = max_interval
+        self.ts = ts
+        self.value = value
+        self.missing = missing
+        self._const_threshold = (
+            isinstance(threshold, (int, float)) and not isinstance(threshold, bool))
+
+    def glomit(self, target, scope):
+        if scope[MODE] is not GROUP:
+            raise BadSpec("SegStats() only valid in Group mode")
+        tree = scope[ACC_TREE]
+        acc = tree.get(self)
+        if acc is None:
+            acc = tree[self] = SegStatsResult.empty(self.max_interval)
+
+        ts = scope[glom](target, self.ts, scope)
+        raw_value = scope[glom](target, self.value, scope)
+        if raw_value is self.missing:
+            is_missing, is_anomalous = True, False
+        else:
+            is_missing = False
+            if self._const_threshold:
+                threshold = self.threshold
+            else:
+                threshold = scope[glom](target, self.threshold, scope)
+            is_anomalous = raw_value > threshold
+        acc.add_row(ts, raw_value, is_missing, is_anomalous)
+        return acc
+
+    def __repr__(self):
+        cn = self.__class__.__name__
+        return f'{cn}({self.threshold!r}, {self.max_interval!r})'
+
+
+def merge_seg_shards(left, right):
+    """Merge two station-keyed maps of :class:`SegStatsResult` shards.
+
+    Stations absent from one side contribute an empty result rather
+    than a fabricated missing reading, and the union of station keys
+    is returned. Associative with :class:`SegStatsResult` semantics,
+    so shard files can be folded in any parenthesization::
+
+        >>> spec = Group({T['station']: SegStats(30, 10)})
+        >>> shard_one = glom([{'station': 'A', 'ts': 0, 'temp': 35}], spec)
+        >>> shard_two = glom([{'station': 'B', 'ts': 0, 'temp': 32}], spec)
+        >>> sorted(merge_seg_shards(shard_one, shard_two))
+        ['A', 'B']
+    """
+    left = left or {}
+    right = right or {}
+    merged = {}
+    for station in set(left) | set(right):
+        merged[station] = SegStatsResult.merge(
+            left.get(station), right.get(station))
+    return merged
+
+
+def finalize_seg_shards(shards):
+    """Finalize every station's :class:`SegStatsResult` in a shard map,
+    closing each station's still-open segment at end of stream.
+    """
+    return {station: result.finalize()
+            for station, result in (shards or {}).items()}

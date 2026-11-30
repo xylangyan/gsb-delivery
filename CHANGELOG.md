@@ -12,6 +12,13 @@ The glom team's approach to updates can be summed up as:
 Check this page when upgrading, we strive to keep the updates
 summarized and well-linked.
 
+## 25.12.1 (unreleased)
+
+- Add `SegStats`, a Group-mode aggregator for per-station runs of
+  over-threshold readings, with constant-size, mergeable
+  `SegStatsResult` shard state (`merge_seg_shards`,
+  `finalize_seg_shards`). Existing `Group` behavior is unchanged.
+
 ## 25.12.0
 
 _(December 28, 2025)_
