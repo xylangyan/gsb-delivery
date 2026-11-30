@@ -89,6 +89,8 @@ if TYPE_CHECKING:
     unpack_into: Callable[[npt.NDArray[np.integer], AResult, AResult], AResult] | None
     step_count: Callable[[npt.NDArray[np.integer]], int] | None
     step_indices: Callable[[npt.NDArray[np.integer]], npt.NDArray[np.intp]] | None
+    first_warning: Callable[..., Any] | None
+    summarize_shards: Callable[..., Any] | None
     multi_arange: Callable[[npt.NDArray[np.integer]], npt.NDArray[np.intp]] | None
     label_contiguous_1d: Callable[[npt.NDArray[np.number]], npt.NDArray[np.intp]] | None
     relabel_groups_unique: Callable[[npt.NDArray[np.integer]], npt.NDArray[np.intp]] | None
@@ -130,6 +132,7 @@ except ImportError:
     relabel_groups_masked = relabel_groups_unique = None
     default_fill_value = None
     step_count = step_indices = None
+    first_warning = summarize_shards = None
 
     # pure python is the only backend: it answers with a list and gathers a list
     aggregate = cast("Aggregate", aggregate_py)
@@ -137,7 +140,7 @@ except ImportError:
 else:
     # importing the module also sets it as the package attribute
     from numpy_groupies import npg_numpy
-    from numpy_groupies.npg_numpy import aggregate, step_count, step_indices, unpack
+    from numpy_groupies.npg_numpy import aggregate, first_warning, step_count, step_indices, summarize_shards, unpack
 
     aggregate_np = aggregate
     aggregate_numpy = npg_numpy

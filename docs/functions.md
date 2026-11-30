@@ -275,6 +275,8 @@ Small tools around `aggregate`, all exported from the package root. They need Nu
 | `unpack_into(group_idx, ret, out)` *(Numba only)* | Same, but gathered into a caller-provided `out`, which has to match the shape of `ret[group_idx]` and the dtype of `ret`. A jitted loop, noticeably faster than fancy indexing for large contiguous 1-D inputs. |
 | `step_count(group_idx)`                       | Number of runs of equal, contiguous labels in `group_idx`. |
 | `step_indices(group_idx)`                     | The edges of those runs, `step_count(group_idx) + 1` values including the start and the end. |
+| `summarize_shards(group_idx, deltas, shard_edges, *, shard_ids=None, size=None)` | One `ShardSummary(net, max_prefix, min_prefix, count)` per shard, in original shard order: the per-bin net change, highest and lowest running prefix, and row count — enough to rule a shard out of a warning query without reading its rows again. |
+| `first_warning(group_idx, deltas, threshold, shard_edges, *, initial=0, shard_ids=None, summaries=None, location=None)` | The first original order that brings a bin's running stock to `threshold`: a `WarningHit(shard_id, index, group, balance)`, or `None` if none reaches it. |
 | `multi_arange(n)`                            | The concatenation of `arange(k)` for every `k` in `n` — a vectorised `np.hstack([np.arange(k) for k in n])`. |
 | `label_contiguous_1d(X)`                     | Labels consecutive blocks 1, 2, 3, …, leaving `0` or `False` as 0. |
 | `relabel_groups_unique(group_idx)`           | Closes gaps in sparse labels while keeping their order. |
@@ -313,6 +315,33 @@ npg.step_indices(gi)            # array([ 0,  3,  5,  9, 10])
 edges = npg.step_indices(gi)
 [gi[i:j] for i, j in zip(edges[:-1], edges[1:])]      # the four runs
 ```
+
+### Sharded ledgers and the first warning
+
+`summarize_shards` and `first_warning` answer a question the per-row cumulative array cannot name on its own: which *original order* first lifts a bin's running stock to a warning line, when the ledger is stored in shards that arrive out of order. The flat ledger is split by `shard_edges` (the `[lo, hi)` edges of every physical shard, starting at 0 and ending at the ledger length), and `shard_ids` gives the original sequence number of each physical shard; omit it when the physical order already is the original one. Each shard mixes receipts (positive) and returns (negative).
+
+`summarize_shards` reads every shard once and returns, in original shard order, a `ShardSummary(net, max_prefix, min_prefix, count)` per shard with one value per bin. The balance a bin reaches inside a shard is its balance at the shard's start plus `max_prefix`; `count` is zero for a bin the shard does not contain, so an absent bin cannot falsely look reachable. A query uses these to prove a shard stays below the line at every row without reading the rows again.
+
+`first_warning` walks the shards in original order, carries every bin's balance from the shard `net`s, and opens only the first shard whose summary shows `start_balance + max_prefix >= threshold` for the queried `location` (or any bin when `location` is `None`). It returns a `WarningHit(shard_id, index, group, balance)` — the original shard id, the row's position in the flat ledger, the bin and the actual stock — or `None`. Reuse summaries across queries by passing them in; reaching the line exactly counts as a crossing.
+
+```python
+# bin A starts at 5, the warning line is 10
+# the later shard (one receipt of 8) is stored first; the earlier shard
+# receives 6 then returns 7, ending at 4 but having stood at 11 first
+group_idx = np.array([0, 0, 0])
+deltas    = np.array([8, 6, -7])
+edges     = np.array([0, 1, 3])     # physical shards: rows [0,1), [1,3)
+shard_ids = np.array([1, 0])        # physical block 0 is the later shard
+
+summaries = npg.summarize_shards(group_idx, deltas, edges, shard_ids=shard_ids)
+summaries[0].net            # array([-1])  - the earlier shard's net
+summaries[0].max_prefix     # array([6])   - its highest prefix, 5 + 6 = 11
+
+npg.first_warning(group_idx, deltas, 10, edges, initial=5, shard_ids=shard_ids, location=0)
+# WarningHit(shard_id=0, index=1, group=0, balance=11)
+```
+
+These two helpers live on the NumPy backend (`numpy_groupies.npg_numpy`); the ordinary row-by-row running stock stays `aggregate(..., func="cumsum")`.
 
 `label_contiguous_1d` labels the runs of a boolean array, where every block of `True` is one run, or of an array where every block of identical non-zero values is one. The result is a ready-made `group_idx` for "aggregate over each run of …" questions:
 

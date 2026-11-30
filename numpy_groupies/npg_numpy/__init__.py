@@ -15,6 +15,7 @@ from numpy_groupies.functions import (
 )
 from numpy_groupies.npg_numpy.collect import blocks_to_object_array
 from numpy_groupies.npg_numpy.gather import unpack
+from numpy_groupies.npg_numpy.inventory import ShardSummary, WarningHit, first_warning, summarize_shards
 from numpy_groupies.npg_numpy.ops import _dispatch
 from numpy_groupies.npg_numpy.steps import step_count, step_indices
 from numpy_groupies.registry import (
@@ -23,7 +24,17 @@ from numpy_groupies.registry import (
 )
 from numpy_groupies.typing import AFillValue, AResult, AScalar, AValue, RavelOrder
 
-__all__ = ["aggregate", "blocks_to_object_array", "step_count", "step_indices", "unpack"]
+__all__ = [
+    "aggregate",
+    "blocks_to_object_array",
+    "first_warning",
+    "step_count",
+    "step_indices",
+    "summarize_shards",
+    "ShardSummary",
+    "unpack",
+    "WarningHit",
+]
 
 
 def aggregate(

@@ -216,7 +216,26 @@ npg.uaggregate(group_idx, a, func="mean")
 a - npg.uaggregate(group_idx, a, func="mean")  # demean within each group
 ```
 
-The rest of the exports are small and situational: `unpack` (broadcast a per-group result back) and `unpack_into` (the same, into a preallocated array — Numba only), `step_count` and `step_indices` (runs of equal labels), `multi_arange`, `label_contiguous_1d`, `relabel_groups_unique` and `relabel_groups_masked` (close gaps in sparse labels), `default_fill_value` and `purge_cache` (remove the cached compiles of the Numba backend, see below). All of them are described in the [reference](https://github.com/ml31415/numpy-groupies/blob/master/docs/functions.md#helper-functions).
+The rest of the exports are small and situational: `unpack` (broadcast a per-group result back) and `unpack_into` (the same, into a preallocated array — Numba only), `step_count` and `step_indices` (runs of equal labels), `multi_arange`, `label_contiguous_1d`, `relabel_groups_unique` and `relabel_groups_masked` (close gaps in sparse labels), `summarize_shards` and `first_warning` (the first order that reaches a stock warning line over a sharded ledger, see below), `default_fill_value` and `purge_cache` (remove the cached compiles of the Numba backend, see below). All of them are described in the [reference](https://github.com/ml31415/numpy-groupies/blob/master/docs/functions.md#helper-functions).
+
+### First warning over a sharded ledger
+
+A location ledger is sharded by the original order number, and the shards can arrive out of order. `summarize_shards` reduces each shard to the net change and the highest prefix of every bin, so a query can rule out shards from the summary alone without reading their rows again. `first_warning` then walks the shards in their original order, carries every bin's running balance from the shard nets, and opens only the first shard whose summary says the warning line is reached. It returns the original order (shard id, row index, bin and the actual stock) or `None`:
+
+```python
+# bin A starts at 5, the warning line is 10.
+# the later shard (one receipt of 8) is stored first; the earlier shard
+# receives 6 and then returns 7, so it ends at 4 but first stood at 11
+group_idx = np.array([0, 0, 0])
+deltas    = np.array([8, 6, -7])
+edges     = np.array([0, 1, 3])     # physical shards: rows [0,1), [1,3)
+shard_ids = np.array([1, 0])        # physical block 0 is the later shard
+
+npg.first_warning(group_idx, deltas, 10, edges, initial=5, shard_ids=shard_ids, location=0)
+# WarningHit(shard_id=0, index=1, group=0, balance=11)
+```
+
+The row-by-row running stock is still `aggregate(..., func="cumsum")`; these helpers answer the order-level "which original order crossed first" question across shards. They are part of the NumPy backend (`numpy_groupies.npg_numpy`).
 
 ### The cache of the compiled kernels
 
