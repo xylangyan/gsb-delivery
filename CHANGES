@@ -1,6 +1,14 @@
 Changes
 =======
 
+Unreleased
+----------
+- Add `geobuf.filter` / `geobuf.remove_features` and `geobuf filter`, which
+  select features by occurrence index directly on the Geobuf message without
+  re-encoding GeoJSON. Duplicate ids keep their last occurrence, unused global
+  keys are compacted in original order, key indexes are renumbered, and invalid
+  references fail atomically with their source and original key index.
+
 2.0.1 (2026-01-20)
 ------------------
 - Fix decoding of geobuf data encoded by the JS library where dimensions field is unset (#59)

@@ -69,6 +69,47 @@ Both `encode.py` and `geobuf.encode` accept two optional arguments:
 - **precision** &mdash; max number of digits after the decimal point in coordinates, `6` by default.
 - **dimensions** &mdash; number of dimensions in coordinates, `2` by default.
 
+### Filtering features
+
+`geobuf.filter` selects features inside an encoded Geobuf `FeatureCollection`
+without decoding or re-encoding the GeoJSON. The roster is a list of
+**occurrence** indexes in the collection, so it refers to the actual order in
+the encoded file even when feature ids repeat.
+
+```python
+import geobuf
+
+smaller = geobuf.filter(pbf, [0, 4, 7])          # keep occurrences 0, 4, 7
+smaller = geobuf.filter(pbf, keep=[0, 4, 7])     # same selection
+smaller = geobuf.filter(pbf, drop=[1, 2, 3])     # keep the rest
+smaller = geobuf.remove_features(pbf, [1, 2, 3]) # same as drop
+```
+
+The result has the same type as the input: bytes in, bytes out; a
+`geobuf_pb2.Data` message in, a new message out. Behavior:
+
+- Duplicate ids among the selection keep the **last** occurrence; surviving
+  features retain their original order.
+- The global key table keeps only keys referenced by the remaining collection,
+  features and geometries (including `GeometryCollection` children), in their
+  original key-table order, and every property/custom-property key index is
+  renumbered to match. Unreferenced keys are removed.
+- Geometries, coordinates, `values` messages, precision, dimensions, real
+  protobuf value types (`bool_value` stays `false`, `pos_int_value` stays `0`)
+  and unknown wire fields are preserved untouched.
+- Every key and value reference is validated before anything is modified. An
+  out-of-range index raises `geobuf.FilterError` naming the reference source
+  (for example `features[2].properties`) and the original key index; no partial
+  result is produced and the input value is not modified.
+
+Command line:
+
+```bash
+geobuf filter 0,4,7 < example.pbf > smaller.pbf
+geobuf filter --drop 1,2,3 < example.pbf > smaller.pbf
+geobuf inspect < example.pbf   # list feature ids and key indexes
+```
+
 ### Tests
 
 ```bash
