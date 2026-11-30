@@ -21,6 +21,82 @@ def label_connected(data, thres, structure):
     return ndimage.label(data > thres, structure)
 
 
+def peak_positions(data, labels, num_features, find_max=True):
+    """
+    Find the first extreme position in each labeled region.
+
+    Ties are resolved by the first point in C-order (row, then column for
+    two-dimensional data).
+
+    Parameters
+    ----------
+    data : ndarray
+        Array containing the values used to select the extreme point.
+    labels : ndarray
+        Integer labels with values from 1 to num_features.
+    num_features : int
+        Number of labeled regions.
+    find_max : bool, optional
+        True to find maxima, False to find minima.
+
+    Returns
+    -------
+    locations : list of tuples
+        Extreme position for each region, in label order.
+
+    """
+    if num_features == 0:
+        return []
+
+    flat_labels = labels.ravel()
+    flat_data = data.ravel()
+    idx = np.flatnonzero(flat_labels)
+    lab = flat_labels[idx]
+    vals = flat_data[idx]
+
+    # Retain only the extreme value for each region.  Integer data is kept in
+    # its native type so that large integer values are compared exactly.
+    kind = flat_data.dtype.kind
+    if kind in 'iu':
+        info = np.iinfo(flat_data.dtype)
+        init = info.min if find_max else info.max
+        ext = np.full(num_features + 1, init, dtype=flat_data.dtype)
+    elif kind == 'b':
+        ext = np.full(num_features + 1, not find_max, dtype=flat_data.dtype)
+    elif kind == 'c':
+        # numpy orders complex values by real part and then imaginary part.
+        # Negating the imaginary component turns the minimum into a standard
+        # ordered maximum as well.
+        sign = 1.0 if find_max else -1.0
+        key = sign * np.real(vals) + 1j * sign * np.imag(vals)
+        ext = np.full(num_features + 1, -np.inf + 0j, dtype=np.complex128)
+        np.maximum.at(ext, lab, key)
+        hit = key == ext[lab]
+        first = np.full(num_features + 1, flat_data.size, dtype=np.intp)
+        np.minimum.at(first, lab[hit], idx[hit])
+        shape = data.shape
+        return [tuple(int(i) for i in np.unravel_index(first[n], shape))
+                for n in range(1, num_features + 1)]
+    else:
+        init = -np.inf if find_max else np.inf
+        ext = np.full(num_features + 1, init, dtype=np.float64)
+
+    if find_max:
+        np.maximum.at(ext, lab, vals)
+    else:
+        np.minimum.at(ext, lab, vals)
+
+    # Select the first point in C-order among all points with the extreme
+    # value.  This makes ties resolve to the lexicographically first index.
+    first = np.full(num_features + 1, flat_data.size, dtype=np.intp)
+    hit = vals == ext[lab]
+    np.minimum.at(first, lab[hit], idx[hit])
+
+    shape = data.shape
+    return [tuple(int(i) for i in np.unravel_index(first[n], shape))
+            for n in range(1, num_features + 1)]
+
+
 def find_all_connected(data, thres, find_segs=False, diag=False):
     """
     Find all connected segments.
@@ -55,9 +131,9 @@ def find_all_connected(data, thres, find_segs=False, diag=False):
     # determine labeled array of segments
     labels, num_features = label_connected(data, thres, structure)
 
-    # determine locations of segment maxima
-    locations = ndimage.maximum_position(data, labels, range(1, num_features +
-                                                             1))
+    # determine locations of segment maxima.  Ties are broken by the first
+    # point in C-order rather than by the order returned by scipy.
+    locations = peak_positions(data, labels, num_features, find_max=True)
     # find segment slices if requested and return
     if find_segs is True:
         seg_slices = ndimage.find_objects(labels)
@@ -112,9 +188,9 @@ def find_all_nconnected(data, thres, find_segs=False, diag=False):
     # determine labeled array of segments
     labels, num_features = label_nconnected(data, thres, structure)
 
-    # determine locations of segment maxima
-    locations = ndimage.minimum_position(data, labels, range(1,
-                                         num_features + 1))
+    # determine locations of segment minima.  Ties are broken by the first
+    # point in C-order rather than by the order returned by scipy.
+    locations = peak_positions(data, labels, num_features, find_max=False)
     # find segment slices if requested and return
     if find_segs is True:
         seg_slices = ndimage.find_objects(labels)
@@ -238,9 +314,9 @@ def find_all_downward(data, thres, find_segs=False, diag=False):
     # determine labeled array of segments
     labels, num_features = label_downward(data, thres, structure)
 
-    # determine locations of segment maxima
-    locations = ndimage.maximum_position(data, labels, range(1,
-                                         num_features + 1))
+    # determine locations of segment maxima.  Ties are broken by the first
+    # point in C-order rather than by the order returned by scipy.
+    locations = peak_positions(data, labels, num_features, find_max=True)
 
     # find segment slices if requested and return
     if find_segs is True:

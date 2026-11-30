@@ -12,6 +12,8 @@ User Functions
     :toctree: generated/
 
     pick
+    pick_chunks
+    ChunkPicker
 
 
 Developer Functions
