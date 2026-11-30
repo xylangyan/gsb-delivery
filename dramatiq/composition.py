@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Iterable
 from uuid import uuid4
 
 from .broker import get_broker
+from .group_runs import GroupReceipt, message_descriptor
 from .rate_limits import Barrier
 from .results import ResultMissing
 
@@ -192,6 +193,7 @@ class group:
         self.children = list(children)
         self.broker = broker or get_broker()
         self.completion_callbacks = []
+        self.receipts: list[GroupReceipt] = []
 
     def __len__(self):
         """Returns the size of the group."""
@@ -199,6 +201,16 @@ class group:
 
     def __str__(self):  # pragma: no cover
         return "group([%s])" % ", ".join(str(c) for c in self.children)
+
+    @property
+    def latest_receipt(self):
+        """The receipt for the most recent run, if there is one."""
+        return self.receipts[-1] if self.receipts else None
+
+    @property
+    def receipt(self):
+        """An alias for :attr:`latest_receipt`."""
+        return self.latest_receipt
 
     def add_completion_callback(self, message):
         """Adds a completion callback to run once every job in this
@@ -219,6 +231,82 @@ class group:
         """
         self.completion_callbacks.append(message.asdict())
 
+    def add_completion_callback_with_receipt(self, message):
+        """Add a completion callback that receives this run's receipt.
+
+        The callback actor may declare a ``receipt`` parameter; it is
+        then called with the :class:`GroupReceipt` for the run.  The
+        receipt is also available as the ``group_receipt`` message
+        option on the callback message.
+        """
+        self.add_completion_callback(message)
+
+    def get_receipt(self, run=-1):
+        """Return a run's receipt.
+
+        Parameters:
+          run(int|str): An index into this process's run history, or a
+            run id.  Defaults to the latest run.
+        """
+        if isinstance(run, str):
+            for receipt in self.receipts:
+                if receipt.run_id == run:
+                    return receipt
+            return None
+
+        if not self.receipts:
+            return None
+        return self.receipts[run]
+
+    @property
+    def completed_positions(self):
+        """The completed positions of the most recent run."""
+        if self.receipts:
+            return self.latest_receipt.completed_positions
+        return []
+
+    @property
+    def completed_indices(self):
+        """An alias for :attr:`completed_positions`."""
+        return self.completed_positions
+
+    @property
+    def pending_positions(self):
+        """The pending positions of the most recent run."""
+        if self.receipts:
+            return self.latest_receipt.pending_positions
+        return list(range(len(self.children)))
+
+    def get_completed_positions(self):
+        """Return the completed positions of the most recent run."""
+        return self.completed_positions
+
+    def get_result(self, position=0, *, receipt=None, block=False, timeout=None):
+        """Get a run's result by original position.
+
+        Parameters:
+          receipt(GroupReceipt): The run to query.  Defaults to the
+            latest run.  When there has been no run yet, falls back to
+            the group's original children.
+        """
+        receipt = receipt or self.latest_receipt
+        if receipt is None:
+            return self.children[position].get_result(block=block, timeout=timeout)
+        return receipt.get_result(position, block=block, timeout=timeout)
+
+    def get_results_for(self, receipt, *, block=False, timeout=None, skip_pending=False):
+        """Yield a run's results in original group order.
+
+        With ``skip_pending=True``, pending positions are omitted so the
+        completed positions that follow them can still be read.
+        """
+        return receipt.get_results(block=block, timeout=timeout, skip_pending=skip_pending)
+
+    @property
+    def run_count(self):
+        """The number of times this group has been run."""
+        return len(self.receipts)
+
     @property
     def completed(self):
         """Returns True when all the jobs in the group have been
@@ -235,6 +323,10 @@ class group:
     @property
     def completed_count(self):
         """Returns the total number of jobs that have been completed.
+
+        When this group has been run with completion callbacks, this
+        reports the count for the most recent run.
+
         Actors that don't store results are not counted, meaning this
         may be inaccurate if all or some of your actors don't store
         results.
@@ -246,6 +338,9 @@ class group:
         Returns:
           int: The total number of results.
         """
+        if self.receipts:
+            return self.latest_receipt.completed_count
+
         count = 0
         for child in self.children:
             try:
@@ -266,9 +361,18 @@ class group:
           delay(int): The minimum amount of time, in milliseconds,
             each message in the group should be delayed by.
 
+        Receipts are only created for groups that have completion
+        callbacks, because those are the runs whose identity must be
+        tracked across separate enqueues and callbacks.  Groups without
+        callbacks keep their original, stateless behaviour.
+
         Returns:
-          group: This same group.
+          GroupReceipt when the group has completion callbacks, else
+          this same group.
         """
+        children = self.children
+        receipt = None
+
         if self.completion_callbacks:
             from .middleware.group_callbacks import GroupCallbacks
 
@@ -292,32 +396,59 @@ class group:
             completion_barrier.create(len(self.children))
 
             children = []
-            for child in self.children:
+            for position, child in enumerate(self.children):
                 if isinstance(child, group):
                     raise NotImplementedError
 
                 elif isinstance(child, pipeline):
-                    pipeline_children = child.messages[:]
-                    pipeline_children[-1] = pipeline_children[-1].copy(
-                        options={
-                            "group_completion_uuid": completion_uuid,
-                            "group_completion_callbacks": self.completion_callbacks,
-                        }
-                    )
+                    pipeline_length = len(child.messages)
+                    pipeline_children = []
+                    for step, message in enumerate(child.messages):
+                        step_options = None
+                        if step == pipeline_length - 1:
+                            step_options = {
+                                "group_completion_uuid": completion_uuid,
+                                "group_completion_callbacks": self.completion_callbacks,
+                            }
+                        pipeline_children.append(
+                            self._rebind_message(
+                                message,
+                                completion_uuid,
+                                position,
+                                step,
+                                pipeline_length,
+                                options=step_options,
+                            )
+                        )
 
                     children.append(pipeline(pipeline_children, broker=child.broker))
 
                 else:
                     children.append(
-                        child.copy(
+                        self._rebind_message(
+                            child,
+                            completion_uuid,
+                            position,
+                            0,
+                            1,
                             options={
                                 "group_completion_uuid": completion_uuid,
                                 "group_completion_callbacks": self.completion_callbacks,
-                            }
+                            },
                         )
                     )
-        else:
-            children = self.children
+
+            receipt = GroupReceipt(
+                completion_uuid,
+                [message_descriptor(self._final_message(child)) for child in children],
+                broker=self.broker,
+                group=self,
+                position_messages=[
+                    [message_descriptor(message) for message in self._child_messages(child)] for child in children
+                ],
+            )
+            for child in children:
+                self._attach_receipt(child, receipt)
 
         for child in children:
             if isinstance(child, (group, pipeline)):
@@ -325,9 +456,77 @@ class group:
             else:
                 self.broker.enqueue(child, delay=delay)
 
+        if receipt is not None:
+            self.receipts.append(receipt)
+            return receipt
+
         return self
 
-    def get_results(self, *, block=False, timeout=None):
+    @staticmethod
+    def _rebind_message(message, run_id, position, step, length, *, options=None):
+        """Clone a message for a new run with a fresh message id.
+
+        Results are keyed by message id, so every run (and every
+        redelivery that is supposed to be independent of earlier runs)
+        must use its own id.  The pipeline target, if any, is replaced
+        by the caller when constructing the new pipeline.
+        """
+        from .message import generate_unique_id
+
+        extra_options = dict(options or {})
+        extra_options.update(
+            {
+                "group_run_id": run_id,
+                "group_run_position": position,
+                "group_run_step": step,
+                "group_run_length": length,
+            }
+        )
+        copied = message.copy(message_id=generate_unique_id(), options=extra_options)
+        pipe_target = copied.options.get("pipe_target")
+        if pipe_target is not None:
+            target_options = dict(pipe_target.get("options") or {})
+            target_options.update(
+                {
+                    "group_run_id": run_id,
+                    "group_run_position": position,
+                    "group_run_step": step + 1,
+                    "group_run_length": length,
+                }
+            )
+            copied = copied.copy(
+                options={
+                    "pipe_target": {
+                        **pipe_target,
+                        "message_id": generate_unique_id(),
+                        "options": target_options,
+                    }
+                }
+            )
+        return copied
+
+    @staticmethod
+    def _child_messages(child):
+        if isinstance(child, pipeline):
+            return child.messages
+        return [child]
+
+    @classmethod
+    def _final_message(cls, child):
+        if isinstance(child, pipeline):
+            return child.messages[-1]
+        return child
+
+    def _attach_receipt(self, child, receipt):
+        messages = child.messages if isinstance(child, pipeline) else [child]
+        receipt_data = receipt.asdict()
+        for message in messages:
+            message.options["group_run_receipt"] = receipt_data
+            pipe_target = message.options.get("pipe_target")
+            if pipe_target is not None:
+                pipe_target.setdefault("options", {})["group_run_receipt"] = receipt_data
+
+    def get_results(self, *, block=False, timeout=None, skip_pending=False):
         """Get the results of each job in the group.
 
         Parameters:
@@ -335,6 +534,8 @@ class group:
           timeout(int): The maximum amount of time, in milliseconds,
             to wait for results when block is True.  Defaults to 10
             seconds.
+          skip_pending(bool): When True, pending positions of a tracked
+            run are omitted instead of raising.
 
         Raises:
           ResultMissing: When block is False and the results aren't set.
@@ -343,6 +544,14 @@ class group:
         Returns:
           A result generator.
         """
+        if self.receipts:
+            yield from self.latest_receipt.get_results(
+                block=block,
+                timeout=timeout,
+                skip_pending=skip_pending,
+            )
+            return
+
         deadline = None
         if timeout:
             deadline = time.monotonic() + timeout / 1000
@@ -362,6 +571,9 @@ class group:
     def wait(self, *, timeout=None):
         """Block until all the jobs in the group have finished or
         until the timeout expires.
+
+        For groups whose runs are tracked, this waits on the most recent
+        receipt.
 
         Parameters:
           timeout(int): The maximum amount of time, in ms, to wait.

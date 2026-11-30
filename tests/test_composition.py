@@ -6,8 +6,9 @@ from threading import Condition, Event
 import pytest
 
 import dramatiq
-from dramatiq import group, middleware, pipeline
-from dramatiq.middleware import GroupCallbacks
+from dramatiq import Retry, group, middleware, pipeline
+from dramatiq.group_runs import GroupReceipt, is_receipt
+from dramatiq.middleware import CurrentMessage, GroupCallbacks
 from dramatiq.results import Results, ResultTimeout
 
 
@@ -507,3 +508,208 @@ def test_groups_of_pipelines_can_have_completion_callbacks(stub_broker, stub_wor
 
     # And the callback should run after all the messages
     assert sorted(do_nothing_times)[-1] <= finalize_times[0]
+
+
+def test_group_receipts_are_independent_for_concurrent_runs(
+    stub_broker, stub_worker, result_backend, rate_limiter_backend
+):
+    # Given a broker with results, current message and group callback middleware
+    stub_broker.add_middleware(Results(backend=result_backend))
+    stub_broker.add_middleware(CurrentMessage())
+    stub_broker.add_middleware(GroupCallbacks(rate_limiter_backend, barrier_ttl=60_000))
+
+    # And gates that let us control the order in which positions finish
+    a1_gate = Event()
+    a1_started = Event()
+    b_positions_reversed = Event()
+    duplicates_done = Condition()
+    callback_condition = Condition()
+    callbacks = []
+    callback_options = []
+    deliveries = {}
+    samples = {}
+    runs = {}
+
+    def run_name(message):
+        return "A" if message.options["group_run_id"] == runs["A"] else "B"
+
+    @dramatiq.actor(store_results=True, max_retries=3, min_backoff=100, max_backoff=100)
+    def sample(position):
+        message = CurrentMessage.get_current_message()
+        key = message.message_id
+        deliveries[key] = deliveries.get(key, 0) + 1
+        run = run_name(message)
+
+        if run == "A" and position == 0:
+            if deliveries[key] == 1:
+                raise Retry("temporary", delay=100)
+            a1_started.set()
+            a1_gate.wait(30)
+            return 12
+
+        if run == "A" and position == 1:
+            samples["A2"] = message.copy()
+            if deliveries[key] > 1:
+                with duplicates_done:
+                    duplicates_done.notify_all()
+                return 99
+            return 17
+
+        if run == "B" and position == 0:
+            b_positions_reversed.wait(10)
+            return 41
+
+        if run == "B" and position == 1:
+            b_positions_reversed.set()
+            return 42
+
+        raise AssertionError((run, position))
+
+    @dramatiq.actor(store_results=True)
+    def accept(position, value):
+        message = CurrentMessage.get_current_message()
+        key = message.message_id
+        deliveries[key] = deliveries.get(key, 0) + 1
+        run = run_name(message)
+
+        if run == "A" and position == 1 and deliveries[key] == 1:
+            samples["A2_accept"] = message.copy()
+        if run == "A" and position == 1 and deliveries[key] > 1:
+            with duplicates_done:
+                duplicates_done.notify_all()
+            return 98
+        return value if deliveries[key] == 1 else 98
+
+    @dramatiq.actor
+    def on_complete(receipt=None):
+        message = CurrentMessage.get_current_message()
+        with callback_condition:
+            callbacks.append(receipt)
+            callback_options.append(is_receipt(message.options.get("group_receipt")))
+            callback_condition.notify_all()
+
+    g = group([sample.message(0) | accept.message(0), sample.message(1) | accept.message(1)])
+    g.add_completion_callback(on_complete.message())
+
+    # When I run the group and its first position fails and waits to retry
+    a_receipt = g.run()
+    runs["A"] = a_receipt.run_id
+    assert a1_started.wait(10)
+
+    # Then only the second position should be completed
+    assert a_receipt.get_result(1, block=True, timeout=5000) == 17
+    assert a_receipt.completed_count == 1
+    assert a_receipt.completed_positions == [1]
+    assert a_receipt.completed_indices == [1]
+    assert a_receipt.pending_positions == [0]
+    assert a_receipt.get_completed_results() == {1: 17}
+    assert a_receipt.results == [17]
+    assert list(a_receipt.get_results(skip_pending=True)) == [17]
+    assert a_receipt[1] == 17
+    assert a_receipt.is_completed(1)
+    assert not a_receipt.is_completed(0)
+    assert g.completed_count == 1
+    assert g.completed_positions == [1]
+    assert g.pending_positions == [0]
+    assert isinstance(a_receipt, GroupReceipt)
+    assert callbacks == []
+
+    # When I start a second run of the same group while the first is in progress
+    b_receipt = g.run()
+    runs["B"] = b_receipt.run_id
+
+    # Then the second run finishes in reverse order and its callback sees
+    # both of its results as soon as it is delivered
+    b_receipt.wait(timeout=10_000)
+    assert [b_receipt.get_result(p) for p in range(2)] == [41, 42]
+    with callback_condition:
+        callback_condition.wait_for(lambda: len(callbacks) == 1, timeout=5)
+    assert len(callbacks) == 1
+    assert callbacks[0].run_id == b_receipt.run_id
+    assert isinstance(callbacks[0], GroupReceipt)
+    assert callback_options == [True]
+    assert [callbacks[0].get_result(p) for p in range(2)] == [41, 42]
+    assert g.get_result(0) == 41
+    assert g.get_receipt(b_receipt.run_id) is b_receipt
+    assert g.get_receipt("missing-run") is None
+
+    # When the first run's second position is redelivered after the second run
+    # and both duplicates return before the original delivery's result
+    a2_sample_key = samples["A2"].message_id
+    a2_accept_key = samples["A2_accept"].message_id
+    stub_broker.enqueue(samples["A2"])  # sample retry, would return 99
+    stub_broker.enqueue(samples["A2_accept"])  # accept redelivery, would return 98
+    with duplicates_done:
+        assert duplicates_done.wait_for(
+            lambda: deliveries.get(a2_sample_key, 0) == 2 and deliveries.get(a2_accept_key, 0) == 2,
+            timeout=5,
+        )
+    time.sleep(0.2)
+
+    # Then the original result is kept, no extra acceptance runs for 99,
+    # and the first run's callback still has not fired
+    assert a_receipt.get_result(1) == 17
+    assert a_receipt.completed_count == 1
+    assert deliveries[a2_sample_key] == 2
+    assert deliveries[a2_accept_key] == 2
+    assert len(callbacks) == 1
+
+    # When the first position finally retries successfully
+    a1_gate.set()
+    a_receipt.wait(timeout=10_000)
+    with callback_condition:
+        callback_condition.wait_for(lambda: len(callbacks) == 2, timeout=5)
+
+    # Then the first run fires exactly one callback with results in original order
+    assert [a_receipt.get_result(p) for p in range(2)] == [12, 17]
+    assert len(callbacks) == 2
+    assert callbacks[1].run_id == a_receipt.run_id
+    assert [callbacks[1].get_result(p) for p in range(2)] == [12, 17]
+
+    # And the second run's receipt is unchanged
+    assert [b_receipt.get_result(p) for p in range(2)] == [41, 42]
+    assert callback_options == [True, True]
+
+
+def test_group_callback_can_receive_receipt_as_required_argument(
+    stub_broker, stub_worker, result_backend, rate_limiter_backend
+):
+    # Given a broker with results and group callback middleware
+    stub_broker.add_middleware(Results(backend=result_backend))
+    stub_broker.add_middleware(CurrentMessage())
+    stub_broker.add_middleware(GroupCallbacks(rate_limiter_backend))
+
+    received = Event()
+    receipts = []
+
+    @dramatiq.actor(store_results=True)
+    def add(x, y):
+        return x + y
+
+    @dramatiq.actor
+    def finish(receipt):
+        receipts.append(receipt)
+        received.set()
+
+    # When I group two additions with a callback that requires a receipt
+    g = group([add.message(1, 2), add.message(3, 4)])
+    g.add_completion_callback(finish.message())
+    receipt = g.run()
+
+    # Then the callback receives that run's receipt and can read both results
+    assert received.wait(10)
+    assert receipts == [receipt]
+    assert [receipt.get_result(p) for p in range(2)] == [3, 7]
+
+
+def test_groups_without_callbacks_keep_returning_the_group(stub_broker):
+    # Given an actor
+    @dramatiq.actor
+    def do_nothing():
+        pass
+
+    # When I run a group without completion callbacks
+    g = group([do_nothing.message()])
+
+    # Then run returns the group itself, as before
+    assert g.run() is g

@@ -92,15 +92,56 @@ class Results(Middleware):
             return False, 0
 
     def after_process_message(self, broker, message, *, result=None, exception=None):
-        store_results, result_ttl = self._lookup_options(broker, message)
-        if store_results and exception is None:
-            self.backend.store_result(message, result, result_ttl)
+        if exception is None:
+            self.store_message_result(broker, message, result)
+
+        store_results, _ = self._lookup_options(broker, message)
         if not store_results and result is not None and message.options.get("pipe_target") is None:
             self.logger.warning(
                 "Actor '%s' returned a value that is not None, but you "
                 "haven't set its `store_results' option to `True' so "
                 "the value has been discarded." % message.actor_name
             )
+
+    def store_message_result(self, broker, message, result):
+        """Store a successful message's result.
+
+        This is also called by |GroupCallbacks| before it signals a
+        completion barrier, so completion callbacks can immediately
+        read every result of their run.
+        """
+        store_results, result_ttl = self._lookup_options(broker, message)
+        if not store_results:
+            return False
+
+        if not self._claim_group_result(broker, message):
+            return False
+
+        self.backend.store_result(message, result, result_ttl)
+        return True
+
+    def _claim_group_result(self, broker, message):
+        """Allow only the first successful delivery to store a group result."""
+        from ..group_runs import claim_execution, get_run_id
+
+        run_id = get_run_id(message)
+        if run_id is None:
+            return True
+
+        if message.options.get("group_run_callback"):
+            return claim_execution(broker, run_id, "callback-result", token=message.message_id)
+
+        position = message.options.get("group_run_position")
+        if position is None:
+            return True
+
+        return claim_execution(
+            broker,
+            run_id,
+            "result",
+            position=position,
+            step=message.options.get("group_run_step", 0),
+        )
 
     def after_skip_message(self, broker, message):
         """If the message was skipped but not failed, then store None.

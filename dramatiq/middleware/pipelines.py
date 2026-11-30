@@ -47,6 +47,21 @@ class Pipelines(Middleware):
         if exception is not None or message.failed:
             return
 
+        # A duplicate delivery of a pipeline step must not continue the
+        # pipeline (and thus run the remaining steps) a second time.
+        from ..group_runs import claim_execution, get_run_id
+
+        run_id = get_run_id(message)
+        position = message.options.get("group_run_position")
+        if run_id is not None and position is not None and not claim_execution(
+            broker,
+            run_id,
+            "pipe",
+            position=position,
+            step=message.options.get("group_run_step", 0),
+        ):
+            return
+
         actor = broker.get_actor(message.actor_name)
         message_data = message.options.get("pipe_target")
         if message_data is not None:

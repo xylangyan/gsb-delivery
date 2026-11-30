@@ -552,6 +552,11 @@ class WorkerThread(Thread):
         actor = None
         try:
             self.logger.debug("Received message %s with id %r.", message, message.message_id)
+            if has_group_receipt(message):
+                from .group_runs import convert_receipt_arguments
+
+                convert_receipt_arguments(message, broker=self.broker)
+
             self.broker.emit_before("process_message", message)
 
             res = None
@@ -635,6 +640,14 @@ class WorkerThread(Thread):
 @lru_cache(maxsize=128)
 def has_results_middleware(broker: Broker) -> bool:
     return any(type(m) is Results for m in broker.middleware)
+
+
+def has_group_receipt(message: MessageProxy) -> bool:
+    from .group_runs import is_receipt
+
+    return any(is_receipt(arg) for arg in message.args) or any(
+        is_receipt(value) for value in message.kwargs.values()
+    )
 
 
 _ConsumerThread = ConsumerThread

@@ -8,6 +8,21 @@ All notable changes to this project will be documented in this file.
 `Unreleased`_
 -------------
 
+Added
+^^^^^
+
+* Groups with completion callbacks can now be run again while an earlier
+  run is still in progress.  Each run gets an independent
+  ``GroupReceipt`` returned from ``group.run()``, with results queryable
+  by original position (``get_result(position)``,
+  ``completed_positions``, ``pending_positions``, ``completed_count``).
+  Completion callbacks receive the receipt for their own run, so they can
+  read that run's results as soon as they are delivered.
+* Duplicate deliveries of group children are made idempotent for these
+  runs: a position stores its acceptance result once, pipeline steps are
+  continued once, and a run's completion callback is enqueued once.
+  Groups that do not use completion callbacks are unchanged.
+
 Fixed
 ^^^^^
 

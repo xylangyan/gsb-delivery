@@ -87,6 +87,64 @@ Or you can iterate over the results::
 Results are returned in the same order that the messages were added to
 the group.
 
+Group runs and receipts
+^^^^^^^^^^^^^^^^^^^^^^^
+
+A group can be run more than once, including while an earlier run is
+still in progress.  Runs with completion callbacks are tracked
+independently: every call to :meth:`group.run` uses fresh message ids
+and its own barrier, so results from one run never overwrite another.
+Calling ``run`` on such a group returns a
+:class:`~dramatiq.group_runs.GroupReceipt` for that call::
+
+  g = group([fetch.message(1) | check.message(), fetch.message(2) | check.message()])
+  g.add_completion_callback(report.message())
+  receipt_a = g.run()
+
+  # Start a second run of the same group while the first is in progress.
+  receipt_b = g.run()
+
+Results are queried by original position, in the order the children
+were added, and a position only becomes complete once the final actor
+in that position (the last step of a pipeline) has stored its result.
+A partially complete run can still be queried position by position::
+
+  receipt_a.get_result(1)              # result of the second position
+  receipt_a.completed_positions       # positions that have completed
+  receipt_a.pending_positions         # positions still in progress
+  receipt_a.completed_count           # how many positions have completed
+
+Iterating over ``get_results()`` yields results in original order, so a
+pending position appears before completed positions that follow it;
+use ``get_result(position)`` to read any completed position directly.
+
+Completion callbacks receive the receipt for their own run.  An actor
+with a ``receipt`` parameter is passed the receipt, and it is also
+available on the callback message as the ``group_receipt`` option::
+
+  @dramatiq.actor
+  def report(receipt=None):
+      for position in range(len(receipt)):
+          print(position, receipt.get_result(position))
+
+The receipt does not copy results: it reads them from the configured
+result backend, so it stays valid for as long as the backend retains
+them.
+
+Duplicate deliveries are safe for runs started this way.  An actor may
+execute more than once (for example after a redelivery), but a
+position stores at most one acceptance result, a pipeline step is
+continued at most once, and a run's completion barrier is reached at
+most once.  Consequences:
+
+* a duplicate sample value does not trigger another acceptance step,
+* a duplicate acceptance value does not overwrite the existing result,
+* a run's callback is only sent after every position in that run has
+  completed, and only once.
+
+Groups without completion callbacks behave exactly as before:
+``run()`` returns the group, and no receipt or run tracking is created.
+
 Pipelines
 ^^^^^^^^^
 

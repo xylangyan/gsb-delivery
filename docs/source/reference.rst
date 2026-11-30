@@ -37,6 +37,8 @@ Message Composition
    :members:
 .. autoclass:: pipeline
    :members:
+.. autoclass:: dramatiq.group_runs.GroupReceipt
+   :members:
 
 Message Encoders
 ^^^^^^^^^^^^^^^^

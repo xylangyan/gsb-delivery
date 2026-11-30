@@ -37,6 +37,7 @@ from .errors import (
     Retry,
 )
 from .generic import GenericActor
+from .group_runs import GroupReceipt
 from .logging import get_logger
 from .message import Message, get_encoder, set_encoder
 from .middleware import Middleware
@@ -56,6 +57,7 @@ __all__ = [
     # Composition
     "group",
     "pipeline",
+    "GroupReceipt",
     # Encoding
     "Encoder",
     "JSONEncoder",
