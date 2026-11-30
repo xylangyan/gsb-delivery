@@ -11,6 +11,7 @@ from . import (
 )
 from . import csv, ini, json, plist, toml, xml, yaml
 
+import importlib
 import inspect
 
 # All of the classes in SUBMODULES_TO_SUBSUME should really be in the top-level `graphtage` module.
@@ -22,5 +23,21 @@ for module_to_subsume in SUBMODULES_TO_SUBSUME:
         if hasattr(obj, '__module__') and obj.__module__ == module_to_subsume.__name__:
             obj.__module__ = 'graphtage'
     del module_to_subsume
+
+# The provenance-aware report is an optional companion to the ordinary diff, not a node or edit type, so it is not
+# folded into the top-level namespace. Import it lazily so that `python -m graphtage.lineage` does not find the module
+# already loaded, and so that callers that never ask for a report pay nothing for it.
+_provenance_module = None
+
+
+def __getattr__(name):
+    global _provenance_module
+    if name in ("lineage", "lineage_report"):
+        if _provenance_module is None:
+            _provenance_module = importlib.import_module(".lineage", __name__)
+        if name == "lineage":
+            return _provenance_module
+        return _provenance_module.lineage_report
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 del inspect, SUBMODULES_TO_SUBSUME

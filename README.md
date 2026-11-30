@@ -122,6 +122,28 @@ The `--only-edits` or `-e` option will print out a list of edits rather than app
 The `--edit-digest` or `-d` option is like `--only-edits` but prints a more concise context for each edit that is more
 human-readable.
 
+### Provenance and Scope Reports
+A rendered diff says what changed, but two identical rules are indistinguishable to a content matcher: a rule moved
+from a shared section into a month-specific section can render as an unrelated removal and insertion. The
+`graphtage-lineage` command reports the same change by stable rule identity instead:
+```console
+$ graphtage-lineage original.yaml modified.yaml
+```
+It separates three questions: which rule fields really changed (`content`), which rule moved between sections, and
+which source partitions (months) each rule now reads. Each finding carries the paths of the actual rule nodes on both
+sides. A section named `default`, `shared`, `common`, or `base` is read for every month in the document; a section
+named for a month, or one carrying a `months`/`partitions`/`scope` field, is read for those months. `--json` emits the
+report in machine-readable form, and `--identity` names the field that carries a stable identity (default: `id`,
+`rule_id`, `source_id`, `source`, `key`). When two identical rules cannot be told apart by an identity, the report does
+not guess: it reports no relocation, but still states the definite month-range difference under
+`ambiguous_scope_changes`. The ordinary `graphtage` diff is unaffected, and `graphtage-lineage` exits `1` when it
+recorded a finding and `0` when it did not. The same report is available from the main command with `--lineage`, or as
+JSON with `--lineage-json`:
+```console
+$ graphtage --lineage original.yaml modified.yaml
+$ graphtage --lineage-json original.yaml modified.yaml
+```
+
 ### Matching Options
 By default, Graphtage matches the values of key/value pairs that share a key, and tries to match all possible
 pairs of the remaining elements.

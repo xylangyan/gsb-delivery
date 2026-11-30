@@ -351,6 +351,73 @@ In particular, ``inserted`` alone does not encode insertion positions; consult t
 when order matters. ``Insert.from_node`` is the node being inserted and ``Insert.to_node`` is the container;
 ``Remove.to_node`` is also the container, not a replacement value.
 
+Provenance-Aware Reports
+~~~~~~~~~~~~~~~~~~~~~~~~
+A rendered diff answers "what changed?"; sometimes the question is "did the rule move, and which partitions does it
+read now?" A rule set where identical rules live in a default section and in month-specific sections makes those two
+questions different. :func:`graphtage.lineage.lineage_report` produces a report that keeps the ordinary diff
+untouched::
+
+    >>> from graphtage.lineage import lineage_report
+    >>> before = {
+    ...     "default": {"rules": [
+    ...         {"id": "R1", "condition": "drop blank lines", "action": "drop"},
+    ...         {"id": "R2", "condition": "drop blank lines", "action": "drop"},
+    ...     ]},
+    ...     "2026-01": {"months": ["2026-01"], "rules": []},
+    ...     "2026-02": {"months": ["2026-02"], "rules": []},
+    ... }
+    >>> after = {
+    ...     "default": {"rules": [
+    ...         {"id": "R2", "condition": "drop blank lines", "action": "drop"},
+    ...     ]},
+    ...     "2026-01": {"months": ["2026-01"], "rules": [
+    ...         {"id": "R1", "condition": "drop blank lines and comments", "action": "drop"},
+    ...     ]},
+    ...     "2026-02": {"months": ["2026-02"], "rules": []},
+    ... }
+    >>> report = lineage_report(before, after)
+    >>> [(move.rule_id, move.removed_months) for move in report.relocations]
+    [('R1', ('2026-02',))]
+    >>> [(change.rule_id, change.field) for change in report.content_changes]
+    [('R1', 'condition')]
+    >>> [(record.identity, record.from_sections, record.to_sections) for record in report.provenance]
+    [('R1', ('default',), ('2026-01',)), ('R2', ('default',), ('default',))]
+
+Each rule is paired by a stable identity field (``id``, ``rule_id``, ``source_id``, ``source``, or ``key`` by
+default). A section named ``default``, ``shared``, ``common``, or ``base`` is read for every month in either document;
+another section inherits its parent's months unless it declares ``months``/``partitions``/``scope`` or is itself named
+for a month or range, as in ``"2026-01": {"rules": [...]}``. Each finding retains the source and destination nodes,
+so a reviewer can open the exact rule rather than re-locating it by similarity.
+
+When no identity distinguishes two identical rules, the report does not invent one. More than one pairing is equally
+consistent with the evidence, so :attr:`LineageReport.relocations` stays empty and
+:attr:`LineageReport.ambiguous_scope_changes` states only the months that are definitely added or removed::
+
+    >>> from graphtage.lineage import LineageOptions
+    >>> anonymous_before = {
+    ...     "default": {"rules": [{"condition": "drop blank lines"}, {"condition": "drop blank lines"}]},
+    ...     "2026-01": {"months": ["2026-01"], "rules": []},
+    ...     "2026-02": {"months": ["2026-02"], "rules": []},
+    ... }
+    >>> anonymous_after = {
+    ...     "default": {"rules": []},
+    ...     "2026-01": {"months": ["2026-01"], "rules": [
+    ...         {"condition": "drop blank lines"}, {"condition": "drop blank lines"},
+    ...     ]},
+    ...     "2026-02": {"months": ["2026-02"], "rules": []},
+    ... }
+    >>> ambiguous = lineage_report(anonymous_before, anonymous_after)
+    >>> (ambiguous.relocations,
+    ...  [(change.removed_months, change.added_months) for change in ambiguous.ambiguous_scope_changes])
+    ([], [(('2026-02',), ())])
+
+:meth:`LineageReport.to_dict` and :meth:`LineageReport.to_json` produce a machine-readable report;
+:meth:`LineageReport.render` produces the same information as text. :class:`LineageOptions` configures other identity
+and scope field names, custom rule detection, and whether an exact-content pair without an identity may count as a
+relocation. The same report is available from the ``graphtage-lineage`` command; ``--json`` selects the
+machine-readable form and ``--identity`` overrides the identity field.
+
 Diffing Python Source Code
 --------------------------
 

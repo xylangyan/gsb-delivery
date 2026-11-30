@@ -154,6 +154,12 @@ def main(argv=None) -> int:
                              help='only print the edits rather than a full diff')
     edit_output.add_argument('--edit-digest', '-d', action='store_true',
                              help='similar to `--only-edits`, but prints a more concise context for edits')
+    edit_output.add_argument('--lineage', action='store_true',
+                             help='instead of a diff, report rule content changes, relocations between sections, and '
+                                  'changes to the source partitions each rule reads; this is the report produced by '
+                                  '`graphtage-lineage`')
+    edit_output.add_argument('--lineage-json', action='store_true',
+                             help='like `--lineage`, but emits the report as JSON')
     formatting = parser.add_argument_group(title='output formatting')
     formatting.add_argument('--format', '-f', choices=graphtage.FILETYPES_BY_TYPENAME.keys(), default=None,
                             help='output format for the diff (default is to use the format of FROM_PATH)')
@@ -375,7 +381,21 @@ def main(argv=None) -> int:
                         if match_unless is not None:
                             MatchUnless.apply(node, match_unless)
                 had_edits = False
-                if args.only_edits:
+                if args.lineage or args.lineage_json:
+                    from .lineage import lineage_report
+                    report = lineage_report(
+                        from_tree,
+                        to_tree,
+                        from_source=args.FROM_PATH,
+                        to_source=args.TO_PATH,
+                    )
+                    if args.lineage_json:
+                        printer.write(report.to_json())
+                        printer.newline()
+                    else:
+                        report.print(printer)
+                    had_edits = report.has_changes
+                elif args.only_edits:
                     for edit in from_tree.get_all_edits(to_tree):
                         printer.write(str(edit))
                         printer.newline()
