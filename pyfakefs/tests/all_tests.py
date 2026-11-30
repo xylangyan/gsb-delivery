@@ -20,6 +20,7 @@ import unittest
 from pyfakefs.tests import (
     dynamic_patch_test,
     example_test,
+    fake_archive_quota_test,
     fake_filesystem_glob_test,
     fake_filesystem_shutil_test,
     fake_filesystem_test,
@@ -44,6 +45,7 @@ class AllTests(unittest.TestSuite):
         self.addTests(
             [
                 loader.loadTestsFromModule(fake_filesystem_test),
+                loader.loadTestsFromModule(fake_archive_quota_test),
                 loader.loadTestsFromModule(fake_filesystem_glob_test),
                 loader.loadTestsFromModule(fake_filesystem_shutil_test),
                 loader.loadTestsFromModule(fake_os_test),
