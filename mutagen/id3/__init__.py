@@ -41,6 +41,22 @@ from ._util import ID3NoHeaderError as ID3NoHeaderError, error as error, \
     ID3UnsupportedVersionError as ID3UnsupportedVersionError
 from ._id3v1 import ParseID3v1 as ParseID3v1, MakeID3v1 as MakeID3v1
 from ._tags import ID3Tags as ID3Tags
+from ._pictures import PictureCorrection as PictureCorrection, \
+    PictureCorrectionResult as PictureCorrectionResult, \
+    PictureManifest as PictureManifest, \
+    PictureOccurrence as PictureOccurrence, \
+    PictureCorrectionSet as PictureCorrectionSet, \
+    ImageManifest as ImageManifest, \
+    ImageOccurrence as ImageOccurrence, \
+    ImageCorrection as ImageCorrection, \
+    ImageCorrectionResult as ImageCorrectionResult, \
+    PictureError as PictureError, \
+    PictureSelectionError as PictureSelectionError, \
+    PictureCorrectionError as PictureCorrectionError, \
+    PictureCorrectionMismatch as PictureCorrectionMismatch, \
+    PictureCorrectionSourceMismatch as PictureCorrectionSourceMismatch, \
+    PictureCorrectionAmbiguous as PictureCorrectionAmbiguous, \
+    apply_picture_correction as apply_picture_correction
 from ._frames import AENC as AENC, APIC as APIC, ASPI as ASPI, BUF as BUF, \
     CHAP as CHAP, CNT as CNT, COM as COM, COMM as COMM, COMR as COMR, \
     CRA as CRA, CRM as CRM, CTOC as CTOC, ENCR as ENCR, EQU2 as EQU2, \
@@ -92,4 +108,11 @@ EncodedTextSpec = MultiSpec = _DummySpecForPicard
 BitPaddedInt = _BitPaddedIntForPicard
 
 
-__all__ = ['ID3', 'ID3FileType', 'Frames', 'Open', 'delete']
+__all__ = ['ID3', 'ID3FileType', 'Frames', 'Open', 'delete',
+           'PictureManifest', 'PictureOccurrence', 'PictureCorrection',
+           'PictureCorrectionSet', 'ImageManifest', 'ImageOccurrence',
+           'ImageCorrection', 'ImageCorrectionResult',
+           'PictureCorrectionResult', 'PictureError', 'PictureSelectionError',
+           'PictureCorrectionError', 'PictureCorrectionMismatch',
+           'PictureCorrectionSourceMismatch',
+           'PictureCorrectionAmbiguous', 'apply_picture_correction']

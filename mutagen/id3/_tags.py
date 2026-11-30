@@ -8,6 +8,7 @@
 
 import re
 import struct
+import uuid
 from itertools import zip_longest
 
 from mutagen._tags import Tags
@@ -18,6 +19,9 @@ from ._util import BitPaddedInt, unsynch, ID3JunkFrameError, \
     ID3NoHeaderError, ID3UnsupportedVersionError, ID3SaveConfig
 from ._frames import TDRC, APIC, TDOR, TIME, TIPL, TORY, TDAT, Frames_2_2, \
     TextFrame, TYER, Frame, IPLS, Frames
+from ._pictures import PictureCorrection, PictureManifest, \
+    PictureSelectionError, PictureCorrectionResult, \
+    apply_picture_correction
 
 
 class ID3Header(object):
@@ -172,6 +176,8 @@ class ID3Tags(DictProxy, Tags):
     def __init__(self, *args, **kwargs):
         self.unknown_frames = []
         self._unknown_v2_version = 4
+        self._picture_labels = {}
+        self._picture_tag_token = uuid.uuid4().hex
         super(ID3Tags, self).__init__(*args, **kwargs)
 
     def _read(self, header, data):
@@ -267,6 +273,10 @@ class ID3Tags(DictProxy, Tags):
 
         Args:
             key (text): key for frames to delete
+
+        For APIC frames this removes every picture occurrence, even when
+        several occurrences share the same image data.  Use
+        :meth:`remove_picture` or the picture manifest for selective edits.
         """
 
         if key in self:
@@ -276,6 +286,176 @@ class ID3Tags(DictProxy, Tags):
             for k in list(self.keys()):
                 if k.startswith(key):
                     del self[k]
+
+    @property
+    def picture_manifest(self):
+        """An ordered manifest of all APIC occurrences in this tag.
+
+        The manifest records each occurrence separately, including its
+        position, frame key and image digest.  Two occurrences can share the
+        same image data (and therefore the same digest) while being used for
+        different purposes.
+        """
+
+        return PictureManifest.from_tag(self)
+
+    def get_picture_manifest(self):
+        """Return :attr:`picture_manifest` as a method."""
+
+        return self.picture_manifest
+
+    get_image_manifest = get_picture_manifest
+    get_apic_manifest = get_picture_manifest
+    pictures_manifest = picture_manifest
+    image_manifest = picture_manifest
+    apic_manifest = picture_manifest
+
+    def get_pictures(self):
+        """Return the APIC frames in their storage order."""
+
+        return self.getall("APIC")
+
+    pictures = property(get_pictures)
+
+    @property
+    def picture_occurrences(self):
+        """Return all picture occurrences, including their positions."""
+
+        return self.picture_manifest.entries
+
+    def picture_at(self, index):
+        """Return the picture occurrence at a manifest position."""
+
+        return self.picture_manifest.select(index)
+
+    def remove_picture_at(self, index, *, strict=False):
+        return self.remove_picture(index, strict=strict)
+
+    def replace_picture_at(self, index, replacement, *, strict=False):
+        return self.replace_picture(index, replacement, strict=strict)
+
+    def get_picture(self, selector=None, **kwargs):
+        """Return one picture occurrence by index, key, usage or digest.
+
+        Raises :class:`mutagen.id3.PictureSelectionError` listing all
+        candidates if more than one occurrence matches.
+        """
+
+        return self.picture_manifest.select(selector, **kwargs)
+
+    select_picture = get_picture
+
+    def add_picture(self, picture, usage=None, *, source=None):
+        """Append a picture occurrence without replacing an existing one.
+
+        APIC descriptions are not unique in practice; many files use
+        ``"cover"`` for every picture.  The new frame is given a salt until
+        its ``HashKey`` is unique, so identical bytes and descriptions can
+        still be kept as separate occurrences.
+        """
+
+        if not isinstance(picture, APIC):
+            raise TypeError("%r is not an APIC frame" % (picture,))
+        frame = APIC(
+            encoding=picture.encoding, mime=picture.mime, type=picture.type,
+            desc=picture.desc, data=picture.data)
+        salt = ""
+        while True:
+            frame.salt = salt
+            if frame.HashKey not in self:
+                break
+            salt += " "
+        self[frame.HashKey] = frame
+        manifest = self.picture_manifest
+        entry = manifest.select(frame.HashKey)
+        entry.manifest_id = manifest.manifest_id
+        entry.tag_id = manifest.tag_id
+        if usage is not None:
+            manifest.register(entry.index, usage, source=source)
+        return entry
+
+    add_image = add_picture
+    add_apic = add_picture
+
+    def register_picture(self, selector, usage, *, source=None,
+                         replace=False):
+        """Register a purpose for one picture occurrence.
+
+        This is the selective entry point for recording how a picture was
+        used (for example ``"poster"`` or ``"cover"``).  Registering does not
+        change image data and is not keyed on the digest: the same image can
+        be registered for more than one occurrence.
+        """
+
+        manifest = self.picture_manifest
+        return manifest.register(selector, usage, source=source,
+                                 replace=replace)
+
+    def remove_picture(self, selector=None, *, strict=False, **kwargs):
+        """Remove exactly one picture occurrence.
+
+        Returns a :class:`PictureCorrectionResult`.  When the selector is
+        ambiguous all pictures are kept and the candidates are reported.
+        """
+
+        manifest = self.picture_manifest
+        try:
+            correction = manifest.remove(selector, **kwargs)
+        except PictureSelectionError as exc:
+            if strict:
+                raise
+            return PictureCorrectionResult(
+                correction=None, applied=False,
+                reason=PictureCorrectionResult.AMBIGUOUS,
+                candidates=exc.candidates,
+                target_fingerprint=manifest.fingerprint,
+                target_source=manifest.source, message=str(exc))
+        return apply_picture_correction(self, correction, strict=strict)
+
+    def replace_picture(self, selector, replacement, *, strict=False,
+                        **kwargs):
+        """Replace exactly one picture occurrence and keep all others."""
+
+        manifest = self.picture_manifest
+        try:
+            correction = manifest.replace(selector, replacement, **kwargs)
+        except PictureSelectionError as exc:
+            if strict:
+                raise
+            return PictureCorrectionResult(
+                correction=None, applied=False,
+                reason=PictureCorrectionResult.AMBIGUOUS,
+                candidates=exc.candidates,
+                target_fingerprint=manifest.fingerprint,
+                target_source=manifest.source, message=str(exc))
+        return apply_picture_correction(self, correction, strict=strict)
+
+    delete_picture = remove_picture
+    update_picture = replace_picture
+    remove_image = remove_picture
+    replace_image = replace_picture
+
+    def modify_picture(self, selector, action="remove", replacement=None,
+                       *, strict=False, **kwargs):
+        """Selectively remove or replace one picture occurrence."""
+
+        if action in ("remove", "delete"):
+            return self.remove_picture(selector, strict=strict, **kwargs)
+        if action in ("replace", "update", "set"):
+            return self.replace_picture(selector, replacement,
+                                        strict=strict, **kwargs)
+        raise ValueError("action must be 'remove' or 'replace'")
+
+    def apply_picture_corrections(self, corrections, *, strict=False):
+        return self.picture_manifest.apply_corrections(
+            corrections, strict=strict)
+
+    def apply_picture_correction(self, correction, *, allow_rebind=False,
+                                 strict=False):
+        """Apply a :class:`PictureCorrection` created from a manifest."""
+
+        return apply_picture_correction(
+            self, correction, allow_rebind=allow_rebind, strict=strict)
 
     def pprint(self):
         """

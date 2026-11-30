@@ -249,6 +249,41 @@ existing frame.
         new.desc += u"x"
     tag.add(new)
 
+When several pictures intentionally use the same description (or even the
+same image data), use :attr:`ID3Tags.picture_manifest`.  It lists every APIC
+occurrence in storage order and makes it possible to remove or replace just
+one of them:
+
+.. code:: python
+
+    from mutagen.id3 import APIC
+
+    tag = ID3("lecture.mp3")
+    tag.add_picture(APIC(mime="image/png", desc="cover", data=poster_data))
+    tag.add_picture(APIC(mime="image/png", desc="cover", data=poster_data))
+    tag.add_picture(APIC(mime="image/png", desc="cover", data=handout_data))
+
+    manifest = tag.picture_manifest
+    correction = manifest[0].remove()
+    result = tag.apply_picture_correction(correction)
+    tag.save()
+
+A manifest entry records the position, the frame key, and the image digest.
+The digest and the source filename are investigation aids only; they do not
+identify which occurrence should change.  When identical image bytes occur
+more than once, selecting by digest is ambiguous and
+:class:`PictureSelectionError` reports all candidates.  The same applies to
+corrections moved to another file: they are not applied until the caller has
+enough occurrence evidence to rebind them explicitly.
+
+.. code:: python
+
+    # Inspect first: the report names the image version that was selected.
+    report = correction.check(other_tag)
+    print(report.original_selection)
+
+    # Only rebind when the matching occurrence is unique.
+    result = correction.apply(other_tag, allow_rebind=True)
 
 Compatibility / Bugs
 ^^^^^^^^^^^^^^^^^^^^

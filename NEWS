@@ -1,3 +1,12 @@
+Unreleased
+----------
+
+* ID3: Add ``picture_manifest`` and selective picture corrections so APIC
+  occurrences with identical descriptions or image data can be listed and
+  edited one at a time.  Corrections record the selected occurrence and its
+  image version, and report all candidates instead of guessing when they
+  are moved to another file.
+
 .. _release-1.48.1:
 
 1.48.1 - 2026-06-25

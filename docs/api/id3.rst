@@ -41,6 +41,34 @@ ID3
     :show-inheritance:
     :members:
 
+.. autoclass:: mutagen.id3.PictureManifest
+    :show-inheritance:
+    :members:
+
+.. autoclass:: mutagen.id3.PictureOccurrence
+    :show-inheritance:
+    :members:
+
+.. autoclass:: mutagen.id3.PictureCorrection
+    :show-inheritance:
+    :members:
+
+.. autoclass:: mutagen.id3.PictureCorrectionResult
+    :show-inheritance:
+    :members:
+
+.. autoclass:: mutagen.id3.PictureSelectionError
+    :show-inheritance:
+    :members:
+
+.. autoclass:: mutagen.id3.PictureCorrectionMismatch
+    :show-inheritance:
+    :members:
+
+.. autoclass:: mutagen.id3.PictureCorrectionAmbiguous
+    :show-inheritance:
+    :members:
+
 .. autoclass:: mutagen.id3.ID3FileType
     :members:
     :exclude-members: ID3
