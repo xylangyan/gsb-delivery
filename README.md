@@ -349,6 +349,40 @@ from pymap3d.ellipsoid import clear_ellipsoid_caches
 clear_ellipsoid_caches()
 ```
 
+### Line-of-sight visibility windows
+
+`lookAtSpheroid()` answers for one pose at a time. When the attitude file only
+carries the observer geocentric position and line-of-sight vector at the two
+ends of an acquisition segment, `visibility_windows()` finds every time window
+whose forward ray actually reaches the ellipsoid. Position and direction are
+linearly interpolated inside each segment; direction length is irrelevant,
+only orientation matters. A grazing ray is reported as a single-point contact,
+never as an image interval, and segments with no continuous attitude between
+them are reported as gaps instead of being joined.
+
+```python
+import pymap3d as pm
+
+ell = pm.Ellipsoid(1.0, 1.0)  # unit sphere, or e.g. Ellipsoid.from_name("wgs84")
+segment = pm.AttitudeSegment(
+    t0=0.0, t1=1.0,
+    position0=(2, 0, 0), position1=(2, 0, 0),
+    direction0=(-1, -1, 0), direction1=(-1, 1, 0),
+)
+result = pm.visibility_windows([segment], ell, endpoint_tolerance=1e-9)
+for window in result.windows:
+    print(window.kind, window.start, window.end)  # "interval" 0.2113... 0.7887...
+    print(window.start_witness.point, window.start_witness.residual)
+print(result.gaps, result.unknown_intervals)
+
+# Map the windows back onto the original archive sample times.
+archive_frames = [i / 10.0 for i in range(11)]
+keep = result.visible_mask(archive_frames)
+
+# Single-pose query is still supported: nearest forward hit, or None.
+point = pm.point_visibility((3, 0, 0), (-1, 0, 0), ell)
+```
+
 ### array vs scalar
 
 Use of pymap3d on embedded systems or other streaming data applications often deal with scalar position data.

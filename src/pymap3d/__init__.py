@@ -127,6 +127,15 @@ from .sez import (
 from .sidereal import datetime2sidereal, greenwichsrt
 from .spherical import geodetic2spherical, spherical2geodetic
 from .timeconv import str2dt
+from .visibility import (
+    AttitudeSegment,
+    BoundaryWitness,
+    VisibilityResult,
+    VisibilityWindow,
+    line_ellipsoid_intersection,
+    point_visibility,
+    visibility_windows,
+)
 
 from .latitude import (
     geodetic2isometric,
@@ -277,6 +286,13 @@ __all__ = [
     "nvector_mean",
     "nvector_cross_track_distance",
     "nvector_intersection",
+    "AttitudeSegment",
+    "BoundaryWitness",
+    "VisibilityWindow",
+    "VisibilityResult",
+    "line_ellipsoid_intersection",
+    "point_visibility",
+    "visibility_windows",
 ]
 
 
