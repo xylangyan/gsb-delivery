@@ -183,6 +183,36 @@ class Hold:
         self.level += 1
         return AcquireReturnProxy(lock=lock)
 
+    def promote(self, lock: SoftReadWriteLock, holder: int) -> bool:
+        # One participant record backs the whole hold, so only a read the caller owns with no other local reader can
+        # become the exclusive writer without stranding a borrowed window.
+        if self.mode != "read":
+            msg = (
+                f"Cannot upgrade lock on {lock.lock_file} (lock id: {id(lock)}): "
+                "only a held read lock can be upgraded to a write lock"
+            )
+            raise RuntimeError(msg)
+        if holder not in self.read_depths:
+            msg = (
+                f"Cannot upgrade read lock on {lock.lock_file} (lock id: {id(lock)}) "
+                f"from thread {holder}, which does not hold it"
+            )
+            raise RuntimeError(msg)
+        if any(owner != holder for owner in self.read_depths):
+            msg = (
+                f"Cannot upgrade read lock on {lock.lock_file} (lock id: {id(lock)}): "
+                "another thread still holds a read level, release it before upgrading"
+            )
+            raise RuntimeError(msg)
+        if not self.participant.attempt_upgrade():
+            return False
+        # The participant token is now the writer. Drop the read depth and keep its count in ``level`` so the nested
+        # read windows unwind one release at a time exactly like a reentrant write hold.
+        self.read_depths.pop(holder)
+        self.mode = "write"
+        self.write_thread_id = holder
+        return True
+
     def leave_one_level(self, lock: SoftReadWriteLock, thread_id: int) -> None:
         self._check_owner(lock, thread_id)
         self.level -= 1

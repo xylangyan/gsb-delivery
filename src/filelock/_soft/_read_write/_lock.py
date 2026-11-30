@@ -55,7 +55,7 @@ from filelock._core import (
 
 from ._generations import GenerationLog
 from ._heartbeat import lease_clock, validate_intervals
-from ._hold import HoldLifecycle, Locks, Losses
+from ._hold import HoldLifecycle, Locks, Losses, lost_hold_error
 from ._participant import Mode, Participant
 from ._storage import OsFiles
 from ._sweep import Ledger
@@ -445,6 +445,76 @@ class SoftReadWriteLock(HoldLifecycle, ReadWriteBackend, ForkResettable, ForkCla
         :raises SoftFileLockProtocolError: the snapshot is unreadable or the filesystem refuses hard links
         """
         return self._acquire("write", timeout, blocking=blocking)
+
+    def try_upgrade_to_write(self, timeout: float | None = None, *, blocking: bool | None = None) -> bool:
+        """
+        Convert the current thread's read lock into a write lock without first releasing the read.
+
+        The holder's existing reader claim is promoted in a single generation-log update, so a failed attempt never
+        opens a window in which another writer can change the snapshot this thread has been reading. On contention the
+        call returns ``False`` (or, when *blocking* is true, keeps retrying until *timeout*) while the read lock stays
+        held; retry after the other holders leave.
+
+        :param timeout: seconds to keep retrying, ``-1`` to wait indefinitely, or ``None`` for the instance default.
+            Ignored when *blocking* is false.
+        :param blocking: when false, make exactly one non-blocking attempt; when true, retry until *timeout*
+        :returns: ``True`` if the thread now holds the write lock, ``False`` if another holder still blocks it
+        :raises RuntimeError: the instance is closed or fork-inherited, the hold was lost, or the thread does not hold
+            a read lock (including holding a write lock, or sharing the read with another thread of this instance)
+        :raises TypeError: invalid *blocking* or *timeout* type, including boolean timeouts
+        :raises ValueError: a blocking timeout is NaN or negative other than ``-1``
+        """
+        ensure_current_process()
+        if self._creator_pid != os.getpid():  # pragma: forked child
+            msg = f"SoftReadWriteLock on {self.lock_file} was invalidated by fork(); construct a new instance"
+            raise RuntimeError(msg)
+        timeout = self.timeout if timeout is None else timeout
+        blocking = self.blocking if blocking is None else blocking
+        return self._try_upgrade(threading.get_ident(), timeout, blocking=blocking, cancel_check=None)
+
+    def _try_upgrade(
+        self,
+        holder: int,
+        timeout: float,
+        *,
+        blocking: bool,
+        cancel_check: Callable[[], bool] | None,
+    ) -> bool:
+        with self._locks.internal:
+            if self._closed:
+                raise self._closed_error()
+            timeout = resolve_read_write_timeout(timeout, blocking=blocking)
+            hold = self._hold
+            if hold is None:
+                msg = f"Cannot upgrade a lock on {self.lock_file} (lock id: {id(self)}) that is not held for reading"
+                raise RuntimeError(msg)
+            if (compromise := self._losses.latest) is not None:
+                raise lost_hold_error(self.lock_file, "write", compromise)
+
+        deadline = None if timeout == -1 else time.perf_counter() + timeout
+        while True:
+            # Each attempt is a single log update and never sleeps, so the internal lock is released between retries
+            # and other threads can still release their own read windows.
+            with self._locks.internal:
+                if self._closed:
+                    raise self._closed_error()
+                if self._hold is not hold:
+                    msg = f"Cannot upgrade a lock on {self.lock_file} (lock id: {id(self)}) that is no longer held"
+                    raise RuntimeError(msg)
+                if (compromise := self._losses.latest) is not None:
+                    raise lost_hold_error(self.lock_file, "write", compromise)
+                upgraded = hold.promote(self, holder)
+            if upgraded:
+                return True
+            if not blocking:
+                return False
+            now = time.perf_counter()
+            if (deadline is not None and now >= deadline) or (cancel_check is not None and cancel_check()):
+                return False
+            sleep_for = self.poll_interval
+            if deadline is not None:
+                sleep_for = min(sleep_for, max(deadline - now, 0.0))
+            time.sleep(sleep_for)
 
     @override
     def close(self) -> None:

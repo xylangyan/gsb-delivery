@@ -75,7 +75,7 @@ a build without ``fcntl``. The shared ``acquire`` / ``release`` / ``timeout`` in
         Whether acquisition waits when another holder owns the lock.
 
 .. autoclass:: filelock.SoftReadWriteLock
-    :members: get_lock, generation, compromise, read_lock, acquire_read, release, write_lock, acquire_write, close
+    :members: get_lock, generation, compromise, read_lock, acquire_read, release, write_lock, acquire_write, try_upgrade_to_write, close
 
     .. py:attribute:: lock_file
 

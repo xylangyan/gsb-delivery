@@ -195,6 +195,37 @@ class _TaskOwners:
                     self._holds.setdefault(task, _TaskHold(depths={})).depths.update(hold.depths)
             self._notify()
 
+    def begin_upgrade(self, lock_file: str) -> None:
+        task = _current_task()
+        with self._lock:
+            hold = self._holds.get(task)
+            if hold is None:
+                msg = f"Cannot upgrade a lock on {lock_file} that is not held by this task"
+                raise RuntimeError(msg)
+            if self._mode != "read":
+                msg = f"Cannot upgrade lock on {lock_file}: only a held read lock can be upgraded to a write lock"
+                raise RuntimeError(msg)
+            # Another task sharing the backend read must leave first, or its window would turn exclusive under it.
+            if len(self._holds) != 1:
+                msg = (
+                    f"Cannot upgrade read lock on {lock_file}: another task still holds a read level, "
+                    "release it before upgrading"
+                )
+                raise RuntimeError(msg)
+            # Block every other task from joining the read while the backend promotes this hold.
+            self._transitioning = True
+
+    def commit_upgrade(self) -> None:
+        with self._lock:
+            self._transitioning = False
+            self._mode = "write"
+            self._notify()
+
+    def abort_upgrade(self) -> None:
+        with self._lock:
+            self._transitioning = False
+            self._notify()
+
     def wake_via(self, via: Hashable) -> None:
         with self._lock:
             for ticket, waiting_via in tuple(self._read_waiters.items()):

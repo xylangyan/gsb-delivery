@@ -9,14 +9,26 @@ if TYPE_CHECKING:
 
 __spec__ = cast("ModuleSpec", __spec__)
 
-__lazy_modules__ = ["concurrent.futures", f"{__spec__.parent}._hold"]
+__lazy_modules__ = [
+    "asyncio",
+    "concurrent.futures",
+    "filelock._async_lock._executor",
+    "functools",
+    "threading",
+    f"{__spec__.parent}._hold",
+    f"{__spec__.parent}._lock",
+]
 
+import asyncio
+import functools
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
-from filelock._async_lock import AsyncReadWriteBase, AsyncReadWriteProxy
-from filelock._core import ensure_current_process, override, register_fork_object
+from filelock._async_lock import TASKS_THREAD_ID, AsyncReadWriteBase, AsyncReadWriteProxy
+from filelock._async_lock._executor import drain_future, future_result, raise_cancelled_error, wait_until_done
+from filelock._core import Timeout, ensure_current_process, override, register_fork_object
 
 from ._hold import lost_hold_error
 from ._lock import SoftReadWriteLock
@@ -172,6 +184,60 @@ class AsyncSoftReadWriteLock(AsyncReadWriteBase[SoftReadWriteLock]):
         self._raise_if_unusable()
         await self._acquire("write", timeout, blocking=blocking)
         return AsyncAcquireSoftReadWriteReturnProxy(lock=self)
+
+    async def try_upgrade_to_write(
+        self, timeout: float | None = None, *, blocking: bool | None = None
+    ) -> bool:
+        """
+        Promote this task's read lock to a write lock without releasing the read first.
+
+        A failed promotion leaves the task holding its read lock, so the snapshot it has been reading stays valid and
+        the call may be retried after the other holders leave.
+
+        :param timeout: seconds to keep retrying, ``-1`` for unbounded, or ``None`` for the instance default. Ignored
+            when *blocking* is false.
+        :param blocking: when false, make a single non-blocking attempt; when true, retry until *timeout*
+        :returns: ``True`` if the task now holds the write lock, ``False`` if another holder still blocks it
+        :raises RuntimeError: the wrapper is closed or fork-inherited, the hold was lost, or the task does not hold a
+            read lock (including a write lock, or sharing the backend read with another task)
+        :raises TypeError: *blocking* or *timeout* has an invalid type, including a boolean timeout
+        :raises ValueError: a blocking timeout is NaN or negative other than ``-1``
+        """
+        self._raise_if_unusable()
+        timeout = self._lock.timeout if timeout is None else timeout
+        blocking = self._lock.blocking if blocking is None else blocking
+        self._owners.begin_upgrade(self.lock_file)
+        upgraded = False
+        try:
+            abandoned = threading.Event()
+            future = self._submit(
+                functools.partial(
+                    self._lock._try_upgrade,  # ruff:ignore[private-member-access]  # wrapper-owned backend hold
+                    TASKS_THREAD_ID,
+                    timeout,
+                    blocking=blocking,
+                ),
+                cancel_check=lambda: abandoned.is_set() or self._closed,
+            )
+            try:
+                await wait_until_done(future)
+            except asyncio.CancelledError as cancellation:
+                # A blocked worker must observe cancellation before the task table moves on.
+                abandoned.set()
+                try:
+                    upgraded = await drain_future(future)
+                except Timeout:
+                    raise cancellation from None
+                except BaseException as error:  # ruff:ignore[blind-except]  # reported with the cancellation below
+                    raise_cancelled_error(cancellation, error)
+                raise
+            upgraded = future_result(future)
+            return upgraded
+        finally:
+            if upgraded:
+                self._owners.commit_upgrade()
+            else:
+                self._owners.abort_upgrade()
 
     @override
     def _joinable(self, mode: Literal["read", "write"], /) -> bool:

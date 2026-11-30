@@ -702,6 +702,34 @@ If peers keep winning generation updates until this holder reaches ``stale_thres
 :class:`SoftFileLockProtocolError <filelock.SoftFileLockProtocolError>`. Its holder record is removed, but the generation
 log may still name it; a later contender waits for stale-holder eviction.
 
+A reconciliation pass often holds a read while it decides whether one entry needs correcting. Releasing the read and
+then calling :meth:`acquire_write <filelock.SoftReadWriteLock.acquire_write>` opens a window in which another holder can
+publish a newer snapshot. :meth:`try_upgrade_to_write <filelock.SoftReadWriteLock.try_upgrade_to_write>` instead promotes
+the existing reader claim to the writer slot in one log update. A non-blocking attempt returns ``False`` while another
+live reader or writer stands, and the read lock (and the ``generation`` it has been reading) stays held, so the same
+version can keep being inspected and the call retried later:
+
+.. code-block:: python
+
+    rw.acquire_read()
+    try:
+        snapshot = read_table()
+        if needs_one_correction(snapshot):
+            # Never releases the read first, so no writer can swap the table underneath this audit.
+            if not rw.try_upgrade_to_write(blocking=False):
+                schedule_reconciliation_later()  # the read window is still held; retry after the other holders leave
+            else:
+                write_correction(fence=rw.generation)  # the write is fenced against the version just read
+    finally:
+        rw.release()
+
+Pass ``blocking=True`` with a ``timeout`` (or ``-1`` to wait) to keep retrying until the other holders leave; the method
+still returns ``False`` rather than raising when the deadline passes. A read reentered more than once keeps every level:
+after the upgrade each ``release()`` unwinds one level, and the lock stays exclusive until the last one. Upgrading is
+refused while another thread of the same instance (or another asyncio task of the same wrapper) still holds a read
+level, because its shared window cannot become exclusive underneath it; :class:`AsyncSoftReadWriteLock
+<filelock.AsyncSoftReadWriteLock>` exposes the same ``await try_upgrade_to_write(...)`` coroutine.
+
 ``timeout`` and ``blocking`` set instance-wide defaults that each acquisition inherits. Passing ``None`` per call means
 "use the instance default", which is not the same as ``-1``:
 

@@ -13,6 +13,7 @@ __lazy_modules__ = [
     "contextlib",
     "filelock",
     "pathlib",
+    "threading",
     f"{__spec__.parent}._generations",
     f"{__spec__.parent}._storage",
     f"{__spec__.parent}._sweep",
@@ -21,8 +22,9 @@ __lazy_modules__ = [
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 from time import sleep
-from typing import TYPE_CHECKING, Final, Literal
+from typing import TYPE_CHECKING, Literal
 
 from filelock import SoftFileLockProtocolError
 
@@ -51,7 +53,7 @@ class Participant:
         log: GenerationLog,
     ) -> None:
         self.token = new_token()
-        self.mode: Final[Mode] = mode
+        self.mode: Mode = mode
         self.generation: int | None = None
         self._files = files
         self._root = root
@@ -62,6 +64,8 @@ class Participant:
         self._holder: _HolderRecord | None = None
         self._entered = False
         self._cleanup = Sweep(files, root, stale_threshold, clock, ledger)
+        # The heartbeat thread and an upgrading caller both rewrite this participant's record and read its log.
+        self._guard = Lock()
 
     def publish(self) -> None:
         # The record must be visible before the token enters a snapshot.
@@ -123,6 +127,56 @@ class Participant:
         if granted:
             self.generation = generation
         return granted
+
+    def attempt_upgrade(self) -> bool:
+        """
+        Try once to turn this held reader into the writer without giving up its read claim.
+
+        The same holder token moves from the reader set to the writer slot in a single successor commit. A lost
+        race leaves the token among the readers, so the read hold and its heartbeat stay intact and the caller may
+        try again later. A successful commit changes this participant's mode to ``write``.
+
+        :returns: ``True`` once this participant is the writer, ``False`` when another holder blocks the upgrade
+        """
+        with self._guard:
+            if self.mode != "read":
+                msg = "only a held read lock can be upgraded to a write lock"
+                raise RuntimeError(msg)
+            try:
+                latest = self._log.latest()
+            except GenerationListingOverflowError:
+                self._cleanup.run(None, self.token)
+                raise
+            # This participant is already bound to a live hold, so refresh its nonce without ever rotating its token.
+            # A lapsed or evicted claim is surfaced through the heartbeat/compromise machinery, not by mutating the
+            # hold underneath its reader; either way the promotion simply does not happen.
+            holder = self._holder
+            if not self._refresh_nonce():
+                # The bound record was replaced or removed; the heartbeat reports the loss and the read must stay put.
+                return False
+            if self._outlived_its_lease(holder) or self.token not in latest.readers:
+                return False
+            self._cleanup.run(latest, self.token)
+            stale = frozenset(
+                token
+                for token in latest.members - {self.token}
+                if self._cleanup.is_stale(token, self._holder_path(token))
+            )
+            writer = None if latest.writer in stale else latest.writer
+            if writer is not None:
+                # A live writer already excludes this reader.
+                return False
+            if latest.readers - {self.token} - stale:
+                # Another live reader keeps the lock shared.
+                return False
+            if (generation := self._commit(latest, self.token, frozenset(), stale)) is None:
+                return False
+            # The commit genuinely made this token the writer. A later eviction is the heartbeat/compromise path's job,
+            # exactly as for any granted write hold, and the fencing generation protects the resource.
+            self.mode = "write"
+            self._entered = True
+            self.generation = generation
+            return True
 
     def _keep_claim_fresh(self, latest: Snapshot) -> bool:
         # An NFS retry can report a committed link as lost. A peer can also evict a waiting writer.
@@ -192,6 +246,10 @@ class Participant:
                 self._files.unlink(self._holder_path(self.token))
 
     def heartbeat(self) -> tuple[HeartbeatOutcome, OSError | None]:
+        with self._guard:
+            return self._heartbeat_locked()
+
+    def _heartbeat_locked(self) -> tuple[HeartbeatOutcome, OSError | None]:
         # Only a failed nonce refresh counts against liveness. A failed scan says nothing about this holder.
         try:
             if not self._refresh_nonce():
