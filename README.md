@@ -32,6 +32,56 @@ is based on two different sources:
 
 Wikipedia also maintains an index of [types of business entity](https://en.wikipedia.org/wiki/Types_of_business_entity).
 
+## Registration reconciliation
+
+`fingerprints.generate` is a loose match: words are sorted and de-duplicated, so it
+recalls candidate registrations but cannot decide whether a recalled registration
+number may be written back. `fingerprints.reconcile` performs that second, strict
+step for a batch of supplier roster rows.
+
+Brands are compared on the original wording: case and surplus whitespace are
+ignored while word order and repeated words are kept. A trailing word is treated
+as a registered form only when the chosen template reading recognises it (or when
+the row explicitly annotates its form tokens), and only those form tokens are run
+through the caller-supplied alias table. Each supplier template may have several
+readings, but all rows of one template in a batch must use the same reading. One
+legal-entity number always resolves to one registration number, two different
+legal-entity numbers may never share one registration number, and a number is
+written only when every simultaneously satisfiable interpretation points at it.
+
+```python
+from fingerprints.reconcile import (
+    RegistryEntry, RosterRow, Template, TemplateReading, reconcile, WRITE,
+)
+
+limited_in_brand = TemplateReading("limited_in_brand", "Limited stays in brand", ())
+limited_as_form = TemplateReading("limited_as_form", "Limited equals Ltd", (("limited",),))
+templates = [Template("tpl", [limited_in_brand, limited_as_form])]
+aliases = {"limited": "ltd"}  # applied to confirmed form tokens only
+
+registry = [
+    RegistryEntry("R1", "Nova Nova Ltd", [2]),
+    RegistryEntry("R2", "Nova Nova Limited Ltd", [3]),
+]
+rows = [RosterRow("S17", "E_NOVA", "tpl", "Nova Nova Limited")]
+
+result = reconcile(rows, registry, templates, aliases)
+for decision in result.decisions:
+    if decision.status == WRITE:
+        print(decision.row_id, "->", decision.reg_id)
+    else:
+        # Every possible registration is listed with its own satisfiable
+        # evidence: reading, rows, and the exact brand/form spans.
+        print(decision.row_id, [d.reg_id for d in decision.destinations])
+```
+
+Decisions are `write`, `review` (several possible registrations remain) or
+`blocked` (no interpretation satisfies the constraints); blocked rows carry the
+specific constraint clashes. Results are independent of row submission order, and
+unconnected records are still written when another component blocks. This module
+uses only the standard library and is importable even when the native
+dependencies required for fingerprint generation are unavailable.
+
 ## See also
 
 * [Clustering in Depth](https://github.com/OpenRefine/OpenRefine/wiki/Clustering-In-Depth), part of the OpenRefine documentation discussing how to create collisions in data clustering.
