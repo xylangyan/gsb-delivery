@@ -8,6 +8,7 @@ import tempfile
 import textwrap
 from pathlib import Path
 from .utils import RESERVED_SET, fix_reserved_columns, jsonify_if_needed
+from .lines import catalog
 
 
 def is_repo_url(repo):
@@ -57,6 +58,9 @@ def iterate_file_versions(
 @click.version_option()
 def cli():
     "Tools for analyzing Git history using SQLite"
+
+
+cli.add_command(catalog)
 
 
 @cli.command()

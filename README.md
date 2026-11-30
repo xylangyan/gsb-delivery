@@ -403,6 +403,104 @@ This conversion function expects data that looks like this:
 }
 ```
 
+## Multiple release lines with `catalog`
+
+The `file` command follows a single branch. When you keep parallel release
+pointers (for example a trial line and an official line) that all write the
+same catalog path in Git, use the `catalog` command instead. It pins each ref
+to the commit it points at during ingestion, then walks each line's
+[first-parent](https://git-scm.com/docs/git-log#Documentation/git-log.txt---first-parent)
+history so every line answers for itself.
+
+### `catalog ingest`
+
+Given a local repository, a catalog path that holds a JSON array of objects,
+the columns that uniquely identify a product, and one or more refs:
+
+    git-history catalog catalog.db catalog.json \
+      --repo /path/to/repo \
+      --id sku \
+      --ref main \
+      --ref trial
+
+For every ref the command first records the exact commit hash the ref points
+to (its *pinned head*). It then walks that head's first-parent chain from the
+oldest commit to the newest and records a catalog change only when the blob at
+the catalog path actually changes. A merge commit is judged purely on its own
+tree: changes that exist only on the merged-in parent are recorded on this
+line only if the merge tree actually brings them in.
+
+Three catalog states are kept distinct so they cannot be confused:
+
+- `missing` - the path does not exist in that commit's tree. After a deletion
+  the old products are no longer returned as on sale.
+- `empty` - the path exists but converts to an empty list (an explicit `[]`).
+- `present` - the path exists with one or more products.
+
+Any commit on the pinned first-parent chain can be used as a query point,
+including commits that never touched the catalog. Such a commit inherits the
+catalog from the most recent change on or before it.
+
+The repository is read through Git object lookups, not the working tree, so
+you can ingest a ref even while the checked-out branch has no catalog path.
+
+### `catalog at`
+
+Ask which products a release line really carried at a given commit:
+
+    git-history catalog at catalog.db --ref main --commit <hash>
+
+The output is JSON that echoes the pinned head and the queried commit, plus
+the catalog `state`, the `items` on sale (empty unless `present`), and the
+`catalog_change_commit` whose snapshot is being used:
+
+```json
+{
+  "ref": "main",
+  "path": "catalog.json",
+  "head": "7b039dfbb1f8275cb525a6a44201a35e29c93975",
+  "commit": "484df4d0b0b245958c39bf4c632d45954f4a3f01",
+  "commit_at": "2026-12-01T00:00:00+00:00",
+  "catalog_change_commit": "484df4d0b0b245958c39bf4c632d45954f4a3f01",
+  "state": "present",
+  "items": [
+    {"sku": "A", "name": "alpha"},
+    {"sku": "C", "name": "charlie"}
+  ]
+}
+```
+
+Refs move, but pins do not. Each ingestion stores a new `(ref, path, head)`
+pin and never rewrites an old one. If `main` is re-signed onto a different
+line, a plain query follows the newest pin and can no longer see commits that
+only existed on the removed chain. Pass `--head` with the old head hash to
+re-read the result that was signed earlier:
+
+    git-history catalog at catalog.db --ref main --head <old-head> --commit <hash>
+
+Re-ingesting the same ref at the same head is idempotent. The catalog blobs
+themselves are stored once and keyed by Git blob hash, so a blob shared by
+two release lines is converted a single time, and a newly added ref whose
+history only contains blobs already in the database reuses those stored
+snapshots without converting anything again.
+
+The command creates six `catalog_*` tables:
+
+- `catalog_refs` - one row per `(ref, path, pinned head)` signing.
+- `catalog_commits` - every commit seen on any first-parent chain.
+- `catalog_snapshots` - one row per distinct catalog blob, with its state and
+  item count; the missing-path state is a single shared row.
+- `catalog_line_commits` - the ordered first-parent chain of every pin.
+- `catalog_changes` - only the commits on each line where the catalog snapshot
+  changed.
+- `catalog_items` - the products of every `present` snapshot, keyed by the
+  `--id` columns.
+
+`catalog ingest` supports `--convert` (with `--import`) for files that are not
+a plain JSON array, and `--wal` for concurrent reads. The `catalog_*` tables
+use separate names from the `file` command's tables, so both can share one
+database.
+
 ## Development
 
 To contribute to this tool, first checkout the code. You can run the tests using `uv run`:
