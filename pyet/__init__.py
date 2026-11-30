@@ -49,3 +49,4 @@ from .rad_utils import (
 )
 from .version import __version__
 from .utils import show_versions
+from . import irrigation_report

@@ -18,3 +18,4 @@ left-hand menu you will find the different categories of the API documentation.
     meteo_utils
     rad_utils
     utils
+    irrigation_report
