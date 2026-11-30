@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`odmlib.codelist_delivery`** — generates per-client codelist delivery
+  tables from a Define-XML file. For each data-entry client (declared with an
+  ordered language chain such as `fr-CA, fr, <no-language>`) it writes a load
+  table keyed by coded value, a separate reject table, and a JSON manifest
+  carrying the upstream `def:DefineVersion`/MetaDataVersion OID and external
+  dictionary versions. Resolution rules: a chain layer is consulted only when
+  earlier layers provide no text; an explicitly empty `TranslatedText` forbids
+  display with no fallback; same-code/same-language text differences are
+  rejected as source definition conflicts; display texts shared by multiple
+  codes stay loadable forward but are rejected for reverse lookup with all
+  candidate codes listed; external codelists without a version mark the whole
+  table not loadable with the reason; codelists not referenced by any ItemDef
+  are ignored and reported in the manifest. Runnable as
+  `python -m odmlib.codelist_delivery define.xml --out DIR`.
+
 ## [0.2.1] - 2026-08-27
 
 ### Added — Claude Code skill
