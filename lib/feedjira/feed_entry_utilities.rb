@@ -18,10 +18,11 @@ module Feedjira
 
     ##
     # Returns the id of the entry or its url if not id is present, as some
-    # formats don't support it
-    # rubocop:disable-next Naming/MemoizedInstanceVariableName
+    # formats don't support it. This must not store the url in entry_id: an
+    # entry's real publisher identity is independent of whether it has been
+    # displayed.
     def id
-      @entry_id ||= @url
+      @entry_id || @url
     end
 
     ##

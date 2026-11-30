@@ -255,56 +255,64 @@ describe Feedjira::FeedUtilities do
         let(:recent_entry_id) { nil }
         let(:old_entry_id) { nil }
 
-        it "puts the complete feed into new_entries" do
+        it "keeps the unmatched entry out of new_entries until it has a publisher id" do
           @feed.update_from_feed(@updated_feed)
-          expect(@feed.new_entries).to include(@entry_changed_url)
-          expect(@feed.new_entries).to include(@old_entry)
-          expect(@feed.new_entries.size).to eq 2
-          expect(@feed.new_entries.size).not_to eq 0
+          expect(@feed.new_entries).not_to include(@entry_changed_url)
+          expect(@feed.new_entries).not_to include(@old_entry)
+          expect(@feed.new_entries.size).to eq 0
         end
       end
     end
 
     describe "updating with a feed" do
-      let(:id_one) { "1" }
-      let(:id_two) { "2" }
-
-      let(:url_one) { "http://example.com/post_one.html" }
-      let(:url_two) { "http://example.com/post_two.html" }
-
-      let(:entry_one) { object_double(Feedjira::Parser::AtomEntry.new, entry_id: id_one, url: url_one) }
-
-      let(:entry_two) { object_double(Feedjira::Parser::AtomEntry.new, entry_id: id_two, url: url_two) }
-
-      let(:feed_one) { Feedjira::Parser::Atom.new }
-      let(:feed_two) { object_double(Feedjira::Parser::Atom.new, entries: [entry_two]) }
+      let(:feed_one) { Feedjira::Parser::RSS.new }
+      let(:feed_two) { Feedjira::Parser::RSS.new }
 
       before do
         stub_const("Feedjira::FeedUtilities::UPDATABLE_ATTRIBUTES", [])
-        feed_one.entries << entry_one
       end
 
       it "finds entries with unique ids and urls" do
+        entry_one = rss_entry("1", "http://example.com/post_one.html")
+        entry_two = rss_entry("2", "http://example.com/post_two.html")
+        feed_one.entries << entry_one
+        feed_two.entries << entry_two
+
         feed_one.update_from_feed feed_two
         expect(feed_one.new_entries).to eq [entry_two]
       end
 
-      context "when the entries have the same id" do
-        let(:id_two) { id_one }
+      it "does not find a new entry when the entries have the same id" do
+        entry_two = rss_entry("1", "http://example.com/post_two.html")
+        feed_one.entries << rss_entry("1", "http://example.com/post_one.html")
+        feed_two.entries << entry_two
 
-        it "does not find a new entry" do
-          feed_one.update_from_feed feed_two
-          expect(feed_one.new_entries).to eq []
-        end
+        feed_one.update_from_feed feed_two
+        expect(feed_one.new_entries).to eq []
       end
 
-      context "when the entries have the same url" do
-        let(:url_two) { url_one }
+      it "does not find a new entry when the entries have the same url" do
+        entry_two = rss_entry("2", "http://example.com/post_one.html")
+        feed_one.entries << rss_entry("1", "http://example.com/post_one.html")
+        feed_two.entries << entry_two
 
-        it "does not find a new entry" do
-          feed_one.update_from_feed feed_two
-          expect(feed_one.new_entries).to eq []
-        end
+        feed_one.update_from_feed feed_two
+        expect(feed_one.new_entries).to eq []
+      end
+
+      it "adds every entry to an empty feed" do
+        entry_two = rss_entry("2", "http://example.com/post_two.html")
+        feed_two.entries << entry_two
+
+        feed_one.update_from_feed feed_two
+        expect(feed_one.new_entries).to eq [entry_two]
+      end
+
+      def rss_entry(id, url)
+        entry = Feedjira::Parser::RSSEntry.new
+        entry.entry_id = Feedjira::Parser::GloballyUniqueIdentifier.new.tap { |guid| guid.guid = id }
+        entry.url = url
+        entry
       end
     end
   end

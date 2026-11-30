@@ -57,8 +57,14 @@ module Feedjira
     end
 
     def update_from_feed(feed)
-      self.new_entries += find_new_entries_for(feed)
-      entries.unshift(*new_entries)
+      if respond_to?(:atom_feed?) && atom_feed?
+        new_feed_entries = AtomFeedReconciler.new(entries.dup, feed.entries).call[:new_entries]
+        self.new_entries += new_feed_entries
+        entries.unshift(*new_feed_entries)
+      else
+        self.new_entries += find_new_entries_for(feed)
+        entries.unshift(*new_entries)
+      end
 
       @updated = false
 

@@ -6,6 +6,7 @@ module Feedjira
     class AtomYoutube
       include SAXMachine
       include FeedUtilities
+      include AtomFeed
 
       element :title
       element :link, as: :url, value: :href, with: { rel: "alternate" }

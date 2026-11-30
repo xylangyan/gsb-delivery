@@ -6,6 +6,7 @@ module Feedjira
     class AtomFeedBurner
       include SAXMachine
       include FeedUtilities
+      include AtomFeed
 
       element :title
       element :subtitle, as: :description

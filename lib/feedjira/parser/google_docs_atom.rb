@@ -6,6 +6,7 @@ module Feedjira
     class GoogleDocsAtom
       include SAXMachine
       include FeedUtilities
+      include AtomFeed
 
       element :title
       element :subtitle, as: :description
