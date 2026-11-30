@@ -3,6 +3,8 @@
 """
 from .alarm import *
 from .alarm import __all__ as all_alarms
+from .attendance import *
+from .attendance import __all__ as all_attendance
 from .attendee import Attendee, Organizer
 from .component import Component
 from .contentline import Container, ContentLine
@@ -69,6 +71,7 @@ def dump_converters():
 
 __all__ = [
     *all_alarms,
+    *all_attendance,
     "Attendee",
     "Calendar",
     "Component",

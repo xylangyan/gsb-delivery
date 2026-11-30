@@ -24,6 +24,17 @@ Thank you @N-Coder for the huge work you put in this!
 What's new in 0.8?
 ------------------
 
+**Attendance reconciliation**
+
+The new ``Timeline.attendance(start, stop, person=...)`` (and the standalone
+``ics.attendance.attendance_report``) reconstructs the actual on-site presence per
+attendee from a calendar mixing confirmed shifts, tentative holds and approved
+leaves. Confirmed events prove presence, tentative events are only listed for
+review, and a leave only retracts the coverage of the confirmed events it refers to
+through ``RELATED-TO;RELTYPE=LEAVE``. The returned segments are split at the real
+overlap boundaries and carry their evidence, while every applied deduction and every
+relation lacking evidence (missing or non-intersecting target) is reported.
+
 **Lists instead of sets**
 
 `Calendar.events`, `Calendar.todos`, `Event.attendees` and `Event.alarms` are now all instances of `list` instead

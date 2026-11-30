@@ -55,3 +55,28 @@ Timeline
 .. autoclass:: ics.timeline.Timeline
     :members:
     :special-members:
+
+Attendance reconciliation
+-------------------------
+
+.. autofunction:: ics.attendance.attendance_report
+
+.. autoclass:: ics.attendance.AttendanceReport
+    :members:
+
+.. autoclass:: ics.attendance.PersonAttendance
+    :members:
+
+.. autoclass:: ics.attendance.AttendanceSegment
+    :members:
+
+.. autoclass:: ics.attendance.Deduction
+    :members:
+
+.. autoclass:: ics.attendance.TentativeSlot
+    :members:
+
+.. autoclass:: ics.attendance.MissingRelation
+    :members:
+
+.. autofunction:: ics.attendance.add_leave_relation

@@ -4,6 +4,11 @@ from typing import TYPE_CHECKING, Iterable, Iterator, Optional, Tuple
 
 import attr
 
+from ics.attendance import (
+    DEFAULT_LEAVE_RELATION_TYPES,
+    DEFAULT_TENTATIVE_STATUSES,
+    attendance_report,
+)
 from ics.event import Event
 from ics.timespan import Normalization, Timespan
 from ics.types import DatetimeLike, OptionalDatetimeLike, TimespanOrBegin
@@ -153,3 +158,32 @@ class Timeline:
         Iterates (in chronological order) over all events that occur right now.
         """
         return self.at(datetime.utcnow())
+
+    def attendance(
+        self,
+        start: DatetimeLike,
+        stop: DatetimeLike,
+        person: Optional[str] = None,
+        leave_relation_types=DEFAULT_LEAVE_RELATION_TYPES,
+        tentative_statuses=DEFAULT_TENTATIVE_STATUSES,
+    ):
+        """
+        Reconstruct the actual on-site attendance worksheet for the half-open window
+        between `start` and `stop`, per person (calendar attendee).
+
+        Confirmed events prove presence, tentative events are only listed for review
+        and approved leaves (events with a ``RELATED-TO;RELTYPE=LEAVE`` reference)
+        retract the coverage of the confirmed events they point at. See
+        :func:`ics.attendance.attendance_report` for the full semantics and the
+        structure of the returned report, including deductions and relations that
+        lack evidence.
+        """
+        return attendance_report(
+            self._calendar.events,
+            self.__normalize_datetime(start),
+            self.__normalize_datetime(stop),
+            person=person,
+            normalization=self._normalization,
+            leave_relation_types=leave_relation_types,
+            tentative_statuses=tentative_statuses,
+        )
