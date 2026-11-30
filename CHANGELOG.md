@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- ``pyconll.ingest`` builds verifiable ingestion records from parsed sentences. Records keep the
+  original ``text`` bytes, expose one shared surface span per multiword token, leave empty nodes
+  without surface text, map normalized search offsets back to exact original UTF-8 ranges, and
+  report explicit conflicts instead of reconstructing text from token forms.
+- ``Sentence.to_ingest`` and ``Sentence.ingest`` convenience methods.
+- ``pyconll.alignment`` provides compatibility names for the ingestion API.
+
 ## [4.1.1] - 2026-07-04
 ### Changed
 - More accurate type hints on write_sentence and write_corpus.

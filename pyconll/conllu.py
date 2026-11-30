@@ -6,7 +6,7 @@ data and parsing in this module is central to the CoNLL-U format.
 import functools
 import math
 import sys
-from typing import Optional
+from typing import Callable, Optional, TYPE_CHECKING
 
 from pyconll import shared, tree
 from pyconll.format import Format
@@ -21,6 +21,9 @@ from pyconll.schema import (
     via,
 )
 from pyconll.tree import Tree
+
+if TYPE_CHECKING:
+    from pyconll.ingest import SentenceIngest
 
 
 @functools.total_ordering
@@ -300,6 +303,31 @@ class Sentence(shared.Sentence[Token]):
     """
 
     __slots__ = ()
+
+    def ingest(self, normalizer: str | Callable[[str], str] = "NFC") -> "SentenceIngest":
+        """
+        Create a verifiable ingestion record for this sentence.
+
+        This is an alias for :meth:`to_ingest`.
+        """
+        return self.to_ingest(normalizer)
+
+    def to_ingest(self, normalizer: str | Callable[[str], str] = "NFC") -> "SentenceIngest":
+        """
+        Create a verifiable ingestion record for this sentence.
+
+        The record aligns token annotations to the original ``text`` metadata without rebuilding
+        the text from token forms. See :mod:`pyconll.ingest` for the record semantics.
+
+        Args:
+            normalizer: The Unicode normalization form or callable used for the search string.
+
+        Returns:
+            The ingestion record for this sentence.
+        """
+        from pyconll.ingest import ingest_sentence
+
+        return ingest_sentence(self, normalizer)
 
     def to_tree(self) -> Tree[Token]:
         """
