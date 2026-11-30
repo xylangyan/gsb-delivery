@@ -632,6 +632,133 @@ def upgrade_cmd(digit):
     return processor
 
 
+@cli.command(
+    "intake",
+    context_settings=dict(ignore_unknown_options=False, allow_extra_args=False),
+)
+@click.argument("order", type=str)
+@click.option(
+    "--lod",
+    default=None,
+    type=str,
+    help="LoD to process; defaults to the LoD stored in the order.",
+)
+@click.option(
+    "--unlock",
+    default=None,
+    type=str,
+    help="Face reference to unlock before applying the order, e.g. object:geometry:shell:face.",
+)
+@click.option("--report", "show_report", is_flag=True, help="Print the intake report as JSON.")
+def intake_cmd(order, lod, unlock, show_report):
+    """
+    Triangulate selected faces along straight seams from an intake order.
+
+    The order is a JSON file (or a JSON string) that gives the LoD, the faces
+    to process, the seams that cut them and, optionally, faces that a previous
+    delivery had locked.
+
+    A face is addressed by object, geometry, shell and face position.  Seams
+    are given in model coordinates.  Only the solid part of a face is cut: the
+    part of a seam that crosses a hole is ignored.  New points on a shared edge
+    are propagated to the face that topologically shares that edge in the same
+    LoD.
+
+    
+        cjio in.city.json intake order.json save out.city.json
+        cjio in.city.json intake order.json --unlock building-1:0:0:3 save out.city.json
+
+    The result keeps the intake ledger in the ``+intake`` member, so an output
+    can be reopened and the same order submitted again.  See also
+    ``intake_status`` and ``intake_lookup`` in the Python API.
+    """
+    from cjio import intake as intake_module
+
+    def processor(cm):
+        print_cmd_status("Apply the intake order (LoD %s)" % (lod or "from order"))
+        parsed = intake_module.IntakeOrder(order, lod)
+        if unlock:
+            for reference in unlock.split(","):
+                intake_module.unlock_face(cm, reference)
+        result = intake_module.run_intake(cm, parsed)
+        if show_report:
+            print_cmd_info(
+                json.dumps(
+                    {
+                        "lod": result["lod"],
+                        "processed": [list(key) for key in result["processed"]],
+                        "skipped": [list(key) for key in result["skipped"]],
+                        "pending": result["pending"],
+                    },
+                    indent=2,
+                )
+            )
+        else:
+            print_cmd_info(
+                "Processed %d face(s), %d pending."
+                % (len(result["processed"]), len(result["pending"]))
+            )
+        return cm
+
+    return processor
+
+
+@cli.command("intake_status")
+def intake_status_cmd():
+    """
+    Print the intake ledger stored in the file: completed faces, pending faces
+    and the edges that wait for an unlock.
+    """
+    from cjio import intake as intake_module
+
+    def processor(cm):
+        status = intake_module.intake_status(cm)
+        payload = {
+            "lod": status["lod"],
+            "deliveries": status["deliveries"],
+            "faces": status["faces"],
+            "pending": intake_module.pending_faces(cm),
+        }
+        print_cmd_info(json.dumps(payload, indent=2, default=str))
+        return cm
+
+    return processor
+
+
+@cli.command("intake_lookup")
+@click.argument("x", type=float)
+@click.argument("y", type=float)
+@click.argument("z", type=float)
+def intake_lookup_cmd(x, y, z):
+    """
+    Print the triangles at a point: their source face and the texture origin of
+    each corner.
+    """
+    from cjio import intake as intake_module
+
+    def processor(cm):
+        found = intake_module.intake_lookup(cm, (x, y, z))
+        payload = []
+        for item in found:
+            payload.append(
+                {
+                    "face": {
+                        "object": item["face"][0],
+                        "geometry": item["face"][1],
+                        "shell": item["face"][2],
+                        "face": item["face"][3],
+                    },
+                    "triangle": item["triangle"],
+                    "uv": item.get("uv"),
+                    "sources": item.get("sources"),
+                }
+            )
+        print_cmd_info(json.dumps(payload, indent=2, default=str))
+        return cm
+
+    return processor
+
+
 @cli.command("textures_locate")
 def textures_locate_cmd():
     """

@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- New `intake` operator and `cjio.intake` module: triangle selected faces of an
+  ingest order along straight seams. Only solid parts are cut (holes are
+  respected), new points on a shared edge are propagated to the topological
+  neighbour in the same LoD, and triangles keep their source semantics,
+  materials and interpolated texture coordinates.
+- `intake_status`, `intake_lookup` and `intake --unlock` for the resumable
+  delivery ledger stored in the top-level `+intake` member.
+
 ## [0.10.1] – 2025-05-08
 ### Changed
 - The command `medata_remove` was renamed to `metadata_extended_remove` and can be used to remove the deprecated extended metadata from older files

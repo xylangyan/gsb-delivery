@@ -12,6 +12,7 @@ Welcome to cjio's documentation!
 
    includeme
    tutorials
+   intake
    api
 
 

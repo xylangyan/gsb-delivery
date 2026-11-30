@@ -1497,6 +1497,10 @@ class CityJSON:
             j2["geometry-templates"] = self.j["geometry-templates"]
         if "extensions" in self.j:
             j2["extensions"] = self.j["extensions"]
+        if "appearance" in self.j:
+            j2["appearance"] = self.j["appearance"]
+        if "+intake" in self.j:
+            j2["+intake"] = self.j["+intake"]
         return json.dumps(j2, separators=(",", ":"))
 
     def generate_features(self):
@@ -2217,6 +2221,44 @@ class CityJSON:
                         for j, item in enumerate(texture.items()):
                             item[1][list(item[1].keys())[0]] = texlist[j]
                         geom["texture"] = texture
+
+    def intake(self, order, lod=None, unlock=None):
+        """Triangulate faces along the seams of an intake order.
+
+        :param order: order dict, JSON string or file name
+        :param lod: optional LoD override (defaults to the order's LoD)
+        :param unlock: optional face reference (or list) to unlock first
+        :returns: a report dict with processed, skipped and pending faces
+        """
+        from cjio import intake as intake_module
+
+        for reference in intake_module.IntakeOrder._references(unlock):
+            intake_module.unlock_face(self, reference)
+        return intake_module.run_intake(self, order, lod)
+
+    def intake_status(self):
+        """Return the intake ledger stored in the model."""
+        from cjio import intake as intake_module
+
+        return intake_module.intake_status(self)
+
+    def intake_pending(self):
+        """Return the pending faces and the edges waiting for an unlock."""
+        from cjio import intake as intake_module
+
+        return intake_module.pending_faces(self)
+
+    def intake_lookup(self, point):
+        """Return the triangles at ``point`` and their source face/corners."""
+        from cjio import intake as intake_module
+
+        return intake_module.intake_lookup(self, point)
+
+    def unlock_intake_face(self, reference):
+        """Unlock a face that an earlier intake delivery had locked."""
+        from cjio import intake as intake_module
+
+        return intake_module.unlock_face(self, reference)
 
     def is_triangulated(self):
         """
