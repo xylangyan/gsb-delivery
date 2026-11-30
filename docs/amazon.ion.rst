@@ -4,6 +4,14 @@ amazon.ion package
 Submodules
 ----------
 
+amazon.ion.archive module
+-------------------------
+
+.. automodule:: amazon.ion.archive
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 amazon.ion.core module
 ----------------------
 
