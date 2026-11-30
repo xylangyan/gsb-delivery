@@ -206,6 +206,61 @@ Obvious, you could do both at the same time:
    >>> os.unlink("huge_file.xlsx")
 
 
+Offline intake checks
+********************************************************************************
+
+``get_data`` returns cell values only, so a value pasted into a column can
+slip past a drop-down that Excel shows to a human.  ``check_intake`` reads
+the workbook again, resolves the list validations that cover a named
+detail range, and reports one verdict per covered cell:
+
+.. code-block:: python
+
+    >>> from pyexcel_xlsx import check_intake
+    >>> report = check_intake(
+    ...     "inspection.xlsx",
+    ...     {"甲页": "D2:D10", "乙页": "D2:D10"},
+    ...     skip_hidden_rows=True,
+    ... )
+    >>> for item in report.rejected:
+    ...     print(item.sheet, item.cell, item.value)
+    ...     print(item.reasons)
+    甲页 D2 返工
+    ["甲页!D2:D10 does not allow '返工'"]
+
+Each feedback item carries the worksheet, the original A1 coordinate and
+value, a status (``accepted``, ``rejected`` or ``needs_review``), and the
+declarations that took part.  ``item.sources`` keeps the declaration
+position such as ``甲页!D2:D10`` together with its formula, kind and, for
+names, the resolved scope and target range.
+
+Supported list sources are an inline formula such as ``"通过,返工"``, a
+single range such as ``Words!$A$1:$A$2``, and a workbook or worksheet
+scoped name that points to such a range.  Candidate cells are compared by
+their original text and may live on a hidden worksheet.  A worksheet
+scoped name wins over a workbook scoped name with the same name.
+When several declarations cover one cell, all of them must accept the
+value; a blank cell is accepted only when every declaration allows it.
+
+A declaration that cannot be read - another validation type, an external
+or multi-area target, or a candidate range containing a formula - marks
+only the cells it covers as ``needs_review`` and names the declaration in
+``item.sources`` and ``item.reasons``.  Other cells are still checked.
+
+``skip_hidden_rows`` only affects the output: hidden rows are omitted and
+recorded in ``report.skipped_rows``, while the remaining feedback keeps
+its original coordinates and rule coverage.  ``get_data`` keeps returning
+plain worksheet values as before.
+
+The same check is also available from ``pyexcel_xlsx.validation``, and as
+a command that prints JSON and exits with a non-zero status when a cell is
+rejected or needs review:
+
+.. code-block:: bash
+
+    $ python -m pyexcel_xlsx inspection.xlsx '甲页!D2:D10' --only-problems
+
+
 As a pyexcel plugin
 --------------------------------------------------------------------------------
 

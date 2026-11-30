@@ -1,6 +1,15 @@
 Change log
 ================================================================================
 
+0.8.0 - 01.12.2026
+--------------------------------------------------------------------------------
+
+**Added**
+
+#. ``check_intake``: optional offline intake checks for list data validations
+   over a named detail range. Each feedback item reports the worksheet, the
+   original coordinate, the original value and the rule sources involved.
+
 0.7.0 - 10.05.2025
 --------------------------------------------------------------------------------
 

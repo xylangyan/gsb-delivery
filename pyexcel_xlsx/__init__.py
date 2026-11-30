@@ -13,6 +13,25 @@ from pyexcel_io.io import isstream
 from pyexcel_io.io import save_data as write_data
 from pyexcel_io.plugins import IOPluginInfoChainV2
 
+from .intake import (  # noqa: F401
+    STATUS_ACCEPTED,
+    STATUS_NEEDS_REVIEW,
+    STATUS_REJECTED,
+    Feedback,
+    IntakeReport,
+    RuleSource,
+    check_intake,
+    validate_intake,
+)
+from .intake import (  # noqa: F401
+    check_data_validations,
+    check_list_validations,
+    check_workbook_intake,
+    intake_check,
+    intake_report,
+    report_intake,
+)
+
 __FILE_TYPE__ = "xlsx"
 
 IOPluginInfoChainV2(__name__).add_a_reader(

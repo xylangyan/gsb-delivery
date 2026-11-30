@@ -2,6 +2,14 @@ name: pyexcel-xlsx
 organisation: pyexcel
 releases:
 - changes:
+  - action: Added
+    details:
+    - '`check_intake`: optional offline intake checks for list data validations
+      over a named detail range, reporting worksheet, original coordinate,
+      original value and the rule sources involved'
+  date: 01.12.2026
+  version: 0.8.0
+- changes:
   - action: Updated
     details:
     - '`#56`: to add a csv file as sheet to a xlsx file'
