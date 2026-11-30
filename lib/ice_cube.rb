@@ -12,6 +12,7 @@ module IceCube
   autoload :Rule, "ice_cube/rule"
   autoload :Schedule, "ice_cube/schedule"
   autoload :Occurrence, "ice_cube/occurrence"
+  autoload :ScheduleDiff, "ice_cube/schedule_diff"
 
   autoload :IcalBuilder, "ice_cube/builders/ical_builder"
   autoload :HashBuilder, "ice_cube/builders/hash_builder"

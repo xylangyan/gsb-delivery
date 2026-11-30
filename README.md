@@ -120,6 +120,46 @@ To limit schedules use `count` or `until` on the recurrence rules. Setting `end_
 
 ---
 
+## Comparing two editions of a rota
+
+`IceCube::ScheduleDiff.compare` takes the calendars of an old and a new rota
+plus a finite checking window, and reports what coverage genuinely changed.
+Every occurrence is treated as the half-open interval `[start_time, end_time)`,
+sized by the duration of its own calendar. A point counts as covered when at
+least one calendar in the edition is running there, so overlapping shifts
+inside one edition never count twice. All comparisons use absolute time, which
+means calendars labelled in different local time zones but covering the same
+actual period produce no change order.
+
+```ruby
+window_start = Time.utc(2026, 12, 1, 8, 0)
+window_end   = Time.utc(2026, 12, 1, 9, 0)
+old_schedules = [
+  IceCube::Schedule.new(Time.utc(2026, 12, 1, 7, 50), duration: 25 * 60),
+  IceCube::Schedule.new(Time.utc(2026, 12, 1, 8, 10), duration: 20 * 60)
+]
+new_schedules = [
+  IceCube::Schedule.new(Time.utc(2026, 12, 1, 8, 0), duration: 20 * 60),
+  IceCube::Schedule.new(Time.utc(2026, 12, 1, 8, 20), duration: 15 * 60)
+]
+
+result = IceCube::ScheduleDiff.compare(old_schedules, new_schedules,
+                                       window_start, window_end)
+result.added_segments        # [08:30-08:35], abutting changes stay merged
+result.removed_segments      # []
+result.old_total_duration    # 1800 seconds (overlaps counted once)
+result.new_total_duration    # 2100 seconds
+```
+
+Shifts spanning the window start are clipped rather than dropped, while shifts
+starting exactly at the exclusive window end contribute nothing. The
+comparison is event driven from the enumerated occurrences, so its cost
+follows the number of boundary events instead of scanning the window one
+second at a time and never depends on the current wall clock. The input
+schedules are not modified.
+
+---
+
 ## Time Zones and ActiveSupport vs. Standard Ruby Time Classes
 
 ice_cube works great without ActiveSupport but only supports the environment's
