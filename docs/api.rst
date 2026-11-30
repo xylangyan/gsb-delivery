@@ -54,6 +54,88 @@ Other functions
 
 .. autoclass:: ValidationError
 
+Cell provenance and output reuse
+--------------------------------
+
+.. module:: nbformat.provenance
+
+Monthly or otherwise repeated notebooks are often copied and then edited.
+This module keeps the cell identity evidence needed to decide which stored
+outputs may be carried forward, without executing any code.
+
+A cell records where its input came from in ``metadata.provenance``.  The
+record contains a stable identity (for example ``source_id`` or
+``dataset_id``) plus whatever revision fields the workflow needs.  Identity
+fields win over display labels when cells are matched:
+
+.. code-block:: json
+
+    {
+        "cell_type": "code",
+        "id": "cell-x",
+        "metadata": {
+            "provenance": {
+                "source_id": "X",
+                "revision": "2026-10",
+                "checksum": "x-10"
+            }
+        },
+        "source": "rows = load_current_source()",
+        "outputs": []
+    }
+
+``normalize_with_lineage`` wraps :func:`nbformat.validator.normalize` and
+preserves the original id of every cell, including duplicate and missing ids,
+in ``metadata.nbformat_lineage``.  ``analyze_reuse`` compares an old and a new
+notebook and returns a :class:`ReuseReport`.  Each cell is marked
+``retained``, ``recompute``, ``no_outputs``, ``unmatched``, or ``rejected``,
+and each stored output receives an explicit ``retain``, ``recompute``, or
+``reject`` decision with reasons.
+
+The rules are intentionally conservative:
+
+* A cell is matched only by a unique provenance identity or by a cell id that
+  is unique in both notebooks.  Identical source text is reported as a
+  candidate, but never used by itself to claim a stored output.
+* Duplicate or missing old ids are not accepted as identity evidence.
+* When the code and provenance are unchanged, stored outputs are retained.
+  A changed provenance record, a changed source, or newly added provenance
+  makes the cell's outputs recompute.
+* Markdown and raw cells have no stored outputs, so text reflow does not
+  invalidate unrelated results.  Notebook-level metadata such as the
+  ``nbformat`` minor version or language version is not part of cell identity.
+
+.. autofunction:: normalize_with_lineage
+
+.. autofunction:: analyze_reuse
+
+.. autofunction:: apply_reuse
+
+.. autoclass:: ReuseReport
+
+.. autoclass:: CellMapping
+
+.. autoclass:: OutputDecision
+
+.. autofunction:: provenance_record
+
+.. autofunction:: provenance_identity
+
+.. autofunction:: read_notebook
+
+.. autofunction:: write_notebook
+
+Command line usage
+******************
+
+The module can be run directly to produce JSON and Markdown reports::
+
+    python -m nbformat.provenance old.ipynb new.ipynb \
+        --json report.json --markdown report.md
+
+Add ``--write-reused reused.ipynb`` to write a copy of the new notebook with
+retained outputs carried over.  Nothing is executed.
+
 Constructing notebooks programmatically
 ---------------------------------------
 

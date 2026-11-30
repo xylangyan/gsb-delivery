@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "old": {
+    "path": "examples/provenance/notebooks/ambiguous_old.ipynb",
+    "cell_count": 2,
+    "normalization": {
+      "changes": 1,
+      "lineage": [
+        {
+          "index": 0,
+          "cell_type": "code",
+          "origin_id": "copied",
+          "origin_id_unique": false,
+          "id_repaired": false,
+          "source_digest": "sha256:3696a93c6cbc4ea1066cc3f7338888b256efa71883f38f582d978ac4cd4b0916",
+          "provenance_identity": null
+        },
+        {
+          "index": 1,
+          "cell_type": "code",
+          "origin_id": "copied",
+          "origin_id_unique": false,
+          "id_repaired": true,
+          "source_digest": "sha256:3696a93c6cbc4ea1066cc3f7338888b256efa71883f38f582d978ac4cd4b0916",
+          "provenance_identity": null
+        }
+      ],
+      "duplicate_groups": [
+        {
+          "id": "copied",
+          "indices": [
+            0,
+            1
+          ],
+          "repaired_indices": [
+            1
+          ]
+        }
+      ],
+      "missing_id_indices": [],
+      "warnings": [
+        "Non-unique cell id 'copied' detected. Corrected to '20696491'."
+      ]
+    }
+  },
+  "new": {
+    "path": "examples/provenance/notebooks/ambiguous_new.ipynb",
+    "cell_count": 2,
+    "normalization": {
+      "changes": 0,
+      "lineage": [
+        {
+          "index": 0,
+          "cell_type": "code",
+          "origin_id": "new-a",
+          "origin_id_unique": true,
+          "id_repaired": false,
+          "source_digest": "sha256:3696a93c6cbc4ea1066cc3f7338888b256efa71883f38f582d978ac4cd4b0916",
+          "provenance_identity": null
+        },
+        {
+          "index": 1,
+          "cell_type": "code",
+          "origin_id": "new-b",
+          "origin_id_unique": true,
+          "id_repaired": false,
+          "source_digest": "sha256:3696a93c6cbc4ea1066cc3f7338888b256efa71883f38f582d978ac4cd4b0916",
+          "provenance_identity": null
+        }
+      ],
+      "duplicate_groups": [],
+      "missing_id_indices": [],
+      "warnings": []
+    }
+  },
+  "summary": {
+    "old_cells": 2,
+    "new_cells": 2,
+    "retained_cells": 0,
+    "recompute_cells": 0,
+    "rejected_cells": 2,
+    "no_output_cells": 0,
+    "unmatched_cells": 2,
+    "outputs_retained": 0,
+    "outputs_recompute": 0,
+    "outputs_rejected": 2
+  },
+  "content_groups": [
+    {
+      "cell_type": "code",
+      "source_digest": "sha256:3696a93c6cbc4ea1066cc3f7338888b256efa71883f38f582d978ac4cd4b0916",
+      "old_indices": [
+        0,
+        1
+      ],
+      "new_indices": [
+        0,
+        1
+      ],
+      "status": "ambiguous",
+      "reason": "ambiguous_identical_content"
+    }
+  ],
+  "mappings": [
+    {
+      "old_index": 0,
+      "old_id": "copied",
+      "old_normalized_id": "copied",
+      "old_cell_type": "code",
+      "new_index": null,
+      "new_id": null,
+      "new_normalized_id": null,
+      "new_cell_type": null,
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "rejected",
+      "reasons": [
+        "ambiguous_identical_content",
+        "old_cell_id_duplicate",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence",
+      "old_source_preview": "rows = load_current_source()",
+      "new_source_preview": null,
+      "old_provenance": {},
+      "new_provenance": null,
+      "provenance_changes": [],
+      "old_output_types": [
+        "execute_result"
+      ],
+      "new_output_types": [],
+      "outputs": [
+        {
+          "old_output_index": 0,
+          "output_type": "execute_result",
+          "action": "reject",
+          "reasons": [
+            "stored_output_rejected",
+            "ambiguous_identical_content",
+            "old_cell_id_duplicate",
+            "no_provenance_evidence"
+          ],
+          "explanation": "stored output cannot be carried over; several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence"
+        }
+      ]
+    },
+    {
+      "old_index": 1,
+      "old_id": "copied",
+      "old_normalized_id": "20696491",
+      "old_cell_type": "code",
+      "new_index": null,
+      "new_id": null,
+      "new_normalized_id": null,
+      "new_cell_type": null,
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "rejected",
+      "reasons": [
+        "ambiguous_identical_content",
+        "old_cell_id_duplicate",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence",
+      "old_source_preview": "rows = load_current_source()",
+      "new_source_preview": null,
+      "old_provenance": {},
+      "new_provenance": null,
+      "provenance_changes": [],
+      "old_output_types": [
+        "execute_result"
+      ],
+      "new_output_types": [],
+      "outputs": [
+        {
+          "old_output_index": 0,
+          "output_type": "execute_result",
+          "action": "reject",
+          "reasons": [
+            "stored_output_rejected",
+            "ambiguous_identical_content",
+            "old_cell_id_duplicate",
+            "no_provenance_evidence"
+          ],
+          "explanation": "stored output cannot be carried over; several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence"
+        }
+      ]
+    },
+    {
+      "old_index": null,
+      "old_id": null,
+      "old_normalized_id": null,
+      "old_cell_type": null,
+      "new_index": 0,
+      "new_id": "new-a",
+      "new_normalized_id": "new-a",
+      "new_cell_type": "code",
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "unmatched",
+      "reasons": [
+        "ambiguous_identical_content",
+        "new_cell_only",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; new cell has no old counterpart; there is no provenance evidence",
+      "old_source_preview": null,
+      "new_source_preview": "rows = load_current_source()",
+      "old_provenance": null,
+      "new_provenance": {},
+      "provenance_changes": [],
+      "old_output_types": [],
+      "new_output_types": [],
+      "outputs": []
+    },
+    {
+      "old_index": null,
+      "old_id": null,
+      "old_normalized_id": null,
+      "old_cell_type": null,
+      "new_index": 1,
+      "new_id": "new-b",
+      "new_normalized_id": "new-b",
+      "new_cell_type": "code",
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "unmatched",
+      "reasons": [
+        "ambiguous_identical_content",
+        "new_cell_only",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; new cell has no old counterpart; there is no provenance evidence",
+      "old_source_preview": null,
+      "new_source_preview": "rows = load_current_source()",
+      "old_provenance": null,
+      "new_provenance": {},
+      "provenance_changes": [],
+      "old_output_types": [],
+      "new_output_types": [],
+      "outputs": []
+    }
+  ],
+  "unmatched_old": [
+    {
+      "old_index": 0,
+      "old_id": "copied",
+      "old_normalized_id": "copied",
+      "old_cell_type": "code",
+      "new_index": null,
+      "new_id": null,
+      "new_normalized_id": null,
+      "new_cell_type": null,
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "rejected",
+      "reasons": [
+        "ambiguous_identical_content",
+        "old_cell_id_duplicate",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence",
+      "old_source_preview": "rows = load_current_source()",
+      "new_source_preview": null,
+      "old_provenance": {},
+      "new_provenance": null,
+      "provenance_changes": [],
+      "old_output_types": [
+        "execute_result"
+      ],
+      "new_output_types": [],
+      "outputs": [
+        {
+          "old_output_index": 0,
+          "output_type": "execute_result",
+          "action": "reject",
+          "reasons": [
+            "stored_output_rejected",
+            "ambiguous_identical_content",
+            "old_cell_id_duplicate",
+            "no_provenance_evidence"
+          ],
+          "explanation": "stored output cannot be carried over; several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence"
+        }
+      ]
+    },
+    {
+      "old_index": 1,
+      "old_id": "copied",
+      "old_normalized_id": "20696491",
+      "old_cell_type": "code",
+      "new_index": null,
+      "new_id": null,
+      "new_normalized_id": null,
+      "new_cell_type": null,
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "rejected",
+      "reasons": [
+        "ambiguous_identical_content",
+        "old_cell_id_duplicate",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence",
+      "old_source_preview": "rows = load_current_source()",
+      "new_source_preview": null,
+      "old_provenance": {},
+      "new_provenance": null,
+      "provenance_changes": [],
+      "old_output_types": [
+        "execute_result"
+      ],
+      "new_output_types": [],
+      "outputs": [
+        {
+          "old_output_index": 0,
+          "output_type": "execute_result",
+          "action": "reject",
+          "reasons": [
+            "stored_output_rejected",
+            "ambiguous_identical_content",
+            "old_cell_id_duplicate",
+            "no_provenance_evidence"
+          ],
+          "explanation": "stored output cannot be carried over; several cells share the same source and there is no identity evidence; the old cell id is not unique; there is no provenance evidence"
+        }
+      ]
+    }
+  ],
+  "unmatched_new": [
+    {
+      "old_index": null,
+      "old_id": null,
+      "old_normalized_id": null,
+      "old_cell_type": null,
+      "new_index": 0,
+      "new_id": "new-a",
+      "new_normalized_id": "new-a",
+      "new_cell_type": "code",
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "unmatched",
+      "reasons": [
+        "ambiguous_identical_content",
+        "new_cell_only",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; new cell has no old counterpart; there is no provenance evidence",
+      "old_source_preview": null,
+      "new_source_preview": "rows = load_current_source()",
+      "old_provenance": null,
+      "new_provenance": {},
+      "provenance_changes": [],
+      "old_output_types": [],
+      "new_output_types": [],
+      "outputs": []
+    },
+    {
+      "old_index": null,
+      "old_id": null,
+      "old_normalized_id": null,
+      "old_cell_type": null,
+      "new_index": 1,
+      "new_id": "new-b",
+      "new_normalized_id": "new-b",
+      "new_cell_type": "code",
+      "cell_type": "code",
+      "match_basis": null,
+      "status": "unmatched",
+      "reasons": [
+        "ambiguous_identical_content",
+        "new_cell_only",
+        "no_provenance_evidence"
+      ],
+      "explanation": "several cells share the same source and there is no identity evidence; new cell has no old counterpart; there is no provenance evidence",
+      "old_source_preview": null,
+      "new_source_preview": "rows = load_current_source()",
+      "old_provenance": null,
+      "new_provenance": {},
+      "provenance_changes": [],
+      "old_output_types": [],
+      "new_output_types": [],
+      "outputs": []
+    }
+  ]
+}
