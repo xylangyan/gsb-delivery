@@ -340,6 +340,32 @@ class PStore
   class Error < StandardError
   end
 
+  # Raised when a #transaction is confirmed with an out-of-date
+  # PStore::Preview.  The data seen in the preview is no longer the
+  # data currently stored, so the confirmation is rejected without
+  # modifying the store.
+  #
+  # The offending preview is available from #preview, and the entries
+  # that now differ from the preview are available from #changes as
+  # an array of three-element arrays, each containing a key, the value
+  # captured by the preview (or +nil+ if the key did not match the
+  # preview's filter at that time), and the value currently matching
+  # the filter (or +nil+ if it no longer matches).
+  class StalePreviewError < Error
+    # The PStore::Preview that had gone out of date.
+    attr_reader :preview
+
+    # The differing entries; see PStore::StalePreviewError.
+    attr_reader :changes
+
+    def initialize(preview, changes) # :nodoc:
+      @preview = preview
+      @changes = changes
+      keys = changes.map { |key, _old_value, _new_value| key }
+      super("store has changed since preview; affected keys: #{keys.inspect}")
+    end
+  end
+
   # Whether \PStore should do its best to prevent file corruptions,
   # even when an unlikely error (such as memory-error or filesystem error) occurs:
   #
@@ -557,6 +583,50 @@ class PStore
     throw self
   end
 
+  # Creates a lock-free, read-only PStore::Preview of the entries that
+  # match the given filter.
+  #
+  # The filter block is called with each entry's key and value and
+  # should return true for the entries the caller wants to review;
+  # without a block every entry is included:
+  #
+  #   preview = store.preview { |key, order| order[:shelf] == "X" && order[:pending] }
+  #   preview.data # => {A: ..., B: ...}
+  #
+  # Unlike #transaction, a preview does not hold the store's lock
+  # while it is being inspected: the underlying file is opened,
+  # read, and closed again immediately, so other processes and threads
+  # remain free to update the store while the returned preview is kept
+  # around (for example, while a human reviews a list of pending
+  # entries).
+  #
+  # Pass the preview to #transaction when the reviewed changes are to
+  # be confirmed.  The transaction then re-applies the filter and
+  # verifies that the reviewed entries are unchanged and that no entry
+  # has newly started (or stopped) matching:
+  #
+  # - Entries outside the filter may change freely and do not affect
+  #   confirmation.
+  # - If a filtered entry was added, removed, or modified, or an entry
+  #   newly matches the filter, PStore::StalePreviewError is raised and
+  #   nothing is written; the error's +changes+ identifies every
+  #   offending entry.
+  #
+  #   store.transaction(preview: preview) do
+  #     preview.data.each_key { |key| store[key][:pending] = false }
+  #   end
+  #
+  # A preview cannot be confirmed more than once: repeat the
+  # #preview/confirm cycle instead of reusing a consumed preview.
+  def preview(&filter)
+    raise PStore::Error, "preview is not allowed inside a transaction" if @lock.owned?
+
+    filter ||= ->(_key, _value) { true }
+    with_locked_store(read_only: true) do |table|
+      Preview.new(self, table, filter)
+    end
+  end
+
   # Opens a transaction block for the store.
   # See {Transactions}[rdoc-ref:PStore@Transactions].
   #
@@ -566,9 +636,35 @@ class PStore
   # With argument +read_only+ as +true+, the block may not include calls
   # to #transaction, #[]=, or #delete.
   #
+  # If keyword argument +preview+ is given a PStore::Preview previously
+  # produced by #preview, the block runs as an optimistic confirmation
+  # of that preview:
+  #
+  # - The store is not locked while the preview is held, but just before
+  #   the block runs the preview's filter is re-applied to the current
+  #   data and the result is compared with the snapshot.
+  # - If a reviewed entry changed, an entry matching the filter was
+  #   deleted, or an entry newly matches the filter,
+  #   PStore::StalePreviewError is raised and the block is not run;
+  #   the error's +changes+ identifies every offending entry.
+  # - Entries that do not match the preview's filter are ignored.
+  # - Otherwise the block runs in an ordinary read-write transaction,
+  #   and the preview is consumed so that it cannot be confirmed again.
+  #
+  # A +preview+ may not be combined with a read-only transaction.
+  #
   # Raises an exception if called within a transaction block.
-  def transaction(read_only = false)  # :yields:  pstore
+  def transaction(read_only = false, preview: nil)  # :yields:  pstore
     value = nil
+    if preview
+      if read_only
+        raise PStore::Error, "a preview cannot be used with a read-only transaction"
+      end
+      unless preview.is_a?(Preview) && preview.store.equal?(self)
+        raise PStore::Error, "preview was not created by this store"
+      end
+      raise PStore::Error, "preview has already been confirmed" unless preview.usable?
+    end
     if !@thread_safe
       raise PStore::Error, "nested transaction" unless @lock.try_lock
     else
@@ -586,12 +682,15 @@ class PStore
         begin
           @table, checksum, original_data_size = load_data(file, read_only)
 
+          preview.validate!(@table) if preview
+
           catch(self) do
             value = yield(self)
           end
 
           if !@abort && !read_only
             save_data(checksum, original_data_size, file)
+            preview.consume! if preview
           end
         ensure
           file.close
@@ -610,6 +709,95 @@ class PStore
   end
 
   private
+
+  # Runs the given block against the current store contents, taking the
+  # file lock only for the duration of the read and releasing it (and
+  # closing the file) before returning.  Used by #preview so that a
+  # snapshot can be kept without holding the store lock.
+  def with_locked_store(read_only:)
+    @lock.synchronize do
+      file = open_and_lock_file(@filename, read_only)
+      begin
+        if file
+          table = load_data(file, true)
+          yield table
+        else
+          # A read-only open of a not-yet-created store.
+          yield({})
+        end
+      ensure
+        file.close if file
+      end
+    end
+  end
+
+  # A lock-free, immutable snapshot returned by PStore#preview.
+  #
+  # The snapshot is only meant to be inspected and then handed back to
+  # PStore#transaction for confirmation; it never holds a lock itself.
+  class Preview
+    # The PStore that created this preview.
+    attr_reader :store
+
+    # A deep, independent copy of the entries that matched the preview's
+    # filter when the preview was created, keyed as in the store.
+    # Modifying it has no effect on the store.
+    attr_reader :data
+
+    def initialize(store, table, filter) # :nodoc:
+      @store = store
+      @filter = filter
+      selected = table.select { |key, value| filter.call(key, value) }
+      @snapshot = Marshal.load(Marshal.dump(selected))
+      @data = Marshal.load(Marshal.dump(selected))
+      @consumed = false
+    end
+
+    # Whether the preview may still be passed to PStore#transaction.
+    def usable?
+      !@consumed
+    end
+
+    # Re-applies the preview's filter to +table+ and raises
+    # PStore::StalePreviewError unless the result is identical to the
+    # snapshot.  Entries outside the filter are not considered.
+    def validate!(table)
+      current = table.select { |key, value| @filter.call(key, value) }
+      return if entries_equal?(@snapshot, current)
+
+      raise PStore::StalePreviewError.new(self, diff(current))
+    end
+
+    # Marks the preview as confirmed so it cannot be submitted again.
+    def consume!
+      @consumed = true
+    end
+
+    private
+
+    def entries_equal?(snapshot, current)
+      return false unless snapshot.size == current.size
+
+      snapshot.all? { |key, value| current.key?(key) && current[key] == value }
+    end
+
+    # Returns [key, preview_value, current_value] triples for every key
+    # that matched the filter in the snapshot or matches it now, using
+    # nil for values that are absent on one side.
+    def diff(current)
+      changes = []
+      (@snapshot.keys | current.keys).each do |key|
+        old_existed = @snapshot.key?(key)
+        new_existed = current.key?(key)
+        next if old_existed && new_existed && @snapshot[key] == current[key]
+
+        changes << [key, old_existed ? @snapshot[key] : nil,
+                    new_existed ? current[key] : nil]
+      end
+      changes
+    end
+  end
+
   # :stopdoc:
 
   # Constant for relieving Ruby's garbage collector.
