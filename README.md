@@ -30,3 +30,28 @@ needed by `PhoneNumber` or `PhoneNumberValidator`:
 ```bash
 pip install -U "pydantic-extra-types[phonenumberslite]"
 ```
+
+## Language and script alignment
+
+`pydantic_extra_types.language_script` combines the existing ISO 639 language types with ISO 15924 script codes.
+It is aimed at subtitle manifests where legacy orders use language names or codes and newer orders also provide a
+script:
+
+```py
+from pydantic_extra_types.language_script import AlignmentReceipt, SubtitleCatalog, SubtitleTrack
+
+catalog = SubtitleCatalog(refinements={'zho': ['cmn', 'yue']})
+catalog.register(SubtitleTrack('A', 1, 'Mandarin Chinese', 'Hans'))
+catalog.register(SubtitleTrack('B', 1, 'Mandarin Chinese', 'Hant'))
+catalog.register(SubtitleTrack('C', 1, 'Chinese'))
+
+catalog.apply_receipt(AlignmentReceipt(track=('C', 1), language='cmn', script='Hant', shares_with=('B', 1)))
+
+assert catalog.entry(('C', 1)).tag == 'cmn-Hant'
+assert catalog.declared_tag(('C', 1)) == 'zho'
+```
+
+Tracks are identified by source and track number; a track number on its own is never enough. A broad label with an
+unknown script stays in its own entry until a receipt proves otherwise, and the original declaration remains
+available. Entries expose `language`, `script`, `status`, `broad_label`, `unknown_script` and `missing_source`, so a
+directory export can keep different scripts apart and still report a subtitle item whose original was not preserved.

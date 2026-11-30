@@ -68,7 +68,32 @@ def _index_by_name() -> dict[str, LanguageInfo]:
     return {language.name: language for language in _languages()}
 
 
-class LanguageAlpha2(str):
+class _LanguageAlignmentMixin:
+    """Alignment helpers shared by the scalar language types."""
+
+    def align(self, script: Any = None) -> Any:
+        """Align this legacy language label with an optional ISO 15924 script.
+
+        Args:
+            script: The script code to align with, or ``None`` when unknown.
+
+        Returns:
+            A :class:`~pydantic_extra_types.language_script.LanguageScript` tag.
+        """
+        from pydantic_extra_types.language_script import LanguageScript
+
+        return LanguageScript(self, script)
+
+    def with_script(self, script: Any = None) -> Any:
+        """Alias of :meth:`align`."""
+        return self.align(script)
+
+    def language_script(self, script: Any = None) -> Any:
+        """Alias of :meth:`align`."""
+        return self.align(script)
+
+
+class LanguageAlpha2(_LanguageAlignmentMixin, str):
     """LanguageAlpha2 parses languages codes in the [ISO 639-1 alpha-2](https://en.wikipedia.org/wiki/ISO_639-1)
     format.
 
@@ -150,7 +175,7 @@ class LanguageAlpha2(str):
         return _index_by_alpha2()[self].name
 
 
-class LanguageName(str):
+class LanguageName(_LanguageAlignmentMixin, str):
     """LanguageName parses languages names listed in the [ISO 639-3 standard](https://en.wikipedia.org/wiki/ISO_639-3)
     format.
 
@@ -216,7 +241,7 @@ class LanguageName(str):
         return _index_by_name()[self].alpha3
 
 
-class ISO639_3(str):
+class ISO639_3(_LanguageAlignmentMixin, str):
     """ISO639_3 parses Language in the [ISO 639-3 alpha-3](https://en.wikipedia.org/wiki/ISO_639-3_alpha-3)
     format.
 
@@ -307,7 +332,7 @@ class ISO639_3(str):
         return _index_by_alpha3()[self].name
 
 
-class ISO639_5(str):
+class ISO639_5(_LanguageAlignmentMixin, str):
     """ISO639_5 parses Language in the [ISO 639-5 alpha-3](https://en.wikipedia.org/wiki/ISO_639-5_alpha-3)
     format.
 
@@ -387,3 +412,23 @@ class ISO639_5(str):
         json_schema = handler(schema)
         json_schema.update({'enum': cls.allowed_values_list})
         return json_schema
+
+
+def __getattr__(name: str) -> Any:
+    """Expose the language/script alignment entry points lazily.
+
+    Keeping this import lazy avoids a circular import at module load time and
+    does not change the behaviour of the existing language types.
+    """
+    if name in {
+        'LanguageScript',
+        'SubtitleTrack',
+        'AlignmentReceipt',
+        'SubtitleCatalog',
+        'align_language_script',
+        'align_tracks',
+    }:
+        from pydantic_extra_types import language_script
+
+        return getattr(language_script, name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')

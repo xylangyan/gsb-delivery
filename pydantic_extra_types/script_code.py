@@ -16,7 +16,32 @@ except ModuleNotFoundError as e:  # pragma: no cover
     ) from e
 
 
-class ISO_15924(str):
+class _ScriptAlignmentMixin:
+    """Alignment helpers shared by the script code type."""
+
+    def align(self, language: Any) -> Any:
+        """Align this script with an ISO 639 language label.
+
+        Args:
+            language: The language code or name to align with.
+
+        Returns:
+            A :class:`~pydantic_extra_types.language_script.LanguageScript` tag.
+        """
+        from pydantic_extra_types.language_script import LanguageScript
+
+        return LanguageScript(language, self)
+
+    def with_language(self, language: Any) -> Any:
+        """Alias of :meth:`align`."""
+        return self.align(language)
+
+    def language_script(self, language: Any) -> Any:
+        """Alias of :meth:`align`."""
+        return self.align(language)
+
+
+class ISO_15924(_ScriptAlignmentMixin, str):
     """ISO_15924 parses script in the [ISO 15924](https://en.wikipedia.org/wiki/ISO_15924)
     format.
 
@@ -98,3 +123,12 @@ class ISO_15924(str):
         json_schema = handler(schema)
         json_schema.update({'enum': cls.allowed_values_list})
         return json_schema
+
+
+def __getattr__(name: str) -> Any:
+    """Expose the language/script alignment entry points lazily."""
+    if name in {'LanguageScript', 'align_language_script', 'SubtitleTrack', 'SubtitleCatalog'}:
+        from pydantic_extra_types import language_script
+
+        return getattr(language_script, name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
