@@ -10,6 +10,8 @@ module OpenTelemetry
       module TraceContext
         # Propagates trace context using the W3C Trace Context format
         class TextMapPropagator
+          prepend Context::Propagation::ReusableInjection
+
           TRACEPARENT_KEY = 'traceparent'
           TRACESTATE_KEY = 'tracestate'
           FIELDS = [TRACEPARENT_KEY, TRACESTATE_KEY].freeze

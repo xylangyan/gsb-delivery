@@ -4,9 +4,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-require 'opentelemetry/context/propagation/composite_text_map_propagator'
 require 'opentelemetry/context/propagation/noop_text_map_propagator'
 require 'opentelemetry/context/propagation/rack_env_getter'
+require 'opentelemetry/context/propagation/reusable_envelope_injector'
+require 'opentelemetry/context/propagation/composite_text_map_propagator'
 require 'opentelemetry/context/propagation/text_map_getter'
 require 'opentelemetry/context/propagation/text_map_propagator'
 require 'opentelemetry/context/propagation/text_map_setter'
@@ -46,6 +47,12 @@ module OpenTelemetry
     #   propagators or a list of Injectors and a list of Extractors. Its
     #   +fields+ method returns the union of fields returned by the Injectors
     #   it wraps.
+    #
+    # For carriers that are reused across messages, use
+    # {ReusableEnvelopeInjector} explicitly. It stages writes, removes stale
+    # trace headers from a declared scope, and leaves the carrier unchanged
+    # unless the whole envelope is deliverable. Plain +inject+ calls keep their
+    # additive behavior.
     module Propagation
       extend self
 

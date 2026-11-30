@@ -13,6 +13,8 @@ module OpenTelemetry
       # the order of the injectors and extractors (or propagators) passed in during
       # initialization.
       class CompositeTextMapPropagator
+        prepend ReusableInjection
+
         class << self
           private :new
 

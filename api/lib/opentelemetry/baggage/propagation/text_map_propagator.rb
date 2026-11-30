@@ -11,6 +11,8 @@ module OpenTelemetry
     module Propagation
       # Propagates baggage using the W3C Baggage format
       class TextMapPropagator
+        prepend Context::Propagation::ReusableInjection
+
         # Maximums according to W3C Baggage spec
         MAX_ENTRIES = 180
         MAX_ENTRY_LENGTH = 4096

@@ -20,6 +20,7 @@ module OpenTelemetry
         # Propagates trace context using the b3 single header format
         class TextMapPropagator
           include TextMapExtractor
+          prepend Context::Propagation::ReusableInjection
 
           FIELDS = [B3_CONTEXT_KEY].freeze
 

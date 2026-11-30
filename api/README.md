@@ -48,6 +48,33 @@ end
 
 For additional examples, see the [examples on github][examples-github].
 
+### Reusing an envelope for several messages
+
+`inject` only adds headers, which is fine for a fresh carrier. When the same
+header object is reused for several outgoing messages, stale trace headers from
+the previous message can be mistaken for current trace context. Use
+`ReusableEnvelopeInjector` explicitly for those carriers:
+
+```ruby
+injector = OpenTelemetry::Context::Propagation::ReusableEnvelopeInjector.new(
+  propagators: [OpenTelemetry::Propagator::B3::Single.text_map_propagator],
+  fields: %w[traceparent tracestate baggage], # fields the envelope was used for
+  protected_headers: %w[x-batch-id]          # business headers that must not change
+)
+
+result = injector.inject(envelope, context: OpenTelemetry::Context.current)
+envelope if result.sendable?
+```
+
+Writes are staged and the envelope is changed only once the whole message is
+deliverable. Trace headers in the declared scope that the current context does
+not produce are removed; business headers are preserved. Header names compare
+case-insensitively. When two propagators write different values to the same
+normalized header, `result.conflicts` reports the field and both sources. If a
+propagator raises or a protected header would change, `result.sendable?` is
+false, no credential is exposed, and the original carrier remains available for
+inspection. Plain `inject` calls keep their existing behavior.
+
 ## How can I get involved?
 
 The `opentelemetry-api` gem source is [on github][repo-github], along with related gems including `opentelemetry-sdk`.
