@@ -206,6 +206,58 @@ Obvious, you could do both at the same time:
    >>> os.unlink("huge_file.xlsx")
 
 
+Long notes that do not fit in one cell
+--------------------------------------------------------------------------------
+
+An xlsx cell stores at most 32767 UTF-16 code units.  The optional
+``pyexcel_xlsx.long_notes`` API stores longer text losslessly.  It is
+explicitly enabled; ``save_data`` and ``get_data`` keep their normal
+behaviour.
+
+.. code-block:: python
+
+    >>> from pyexcel_xlsx.long_notes import LongNoteWriter, read_long_notes
+    >>> records = [
+    ...     {"id": "R-1", "row": 101, "asset": "pump",
+    ...      "remark": "seal ok; " * 4000},
+    ... ]
+    >>> writer = LongNoteWriter("handover.xlsx")
+    >>> writer.add_sheet("Inspection", records, ["remark"],
+    ...                  columns=[("id", "id"), ("business_row", "row"),
+    ...                           ("asset", "asset"), ("remark", "remark")],
+    ...                  business_row_key="row")
+    >>> continuation = writer.close()
+    >>> report = read_long_notes("handover.xlsx")
+    >>> report.ok
+    True
+    >>> note = report.note("Inspection", 101, "remark")
+    >>> len(note.value) > 32767
+    True
+
+The first chunk stays in the original cell as a continuation marker.  All
+chunks are also written, in order, to a separate continuation sheet whose
+name never shadows an existing sheet.  Every chunk row records the original
+sheet, business row, column, chunk index, UTF-16 length and SHA-256 digest,
+so physical row order is irrelevant and a chunk from another cell can never
+be substituted.
+
+Use ``cell_limit=`` to validate against a smaller limit (2 to 32767).  Text
+is split only at code-point boundaries; newlines, leading and trailing
+spaces, and a leading ``=`` are preserved.  ``write_long_note_stream`` accepts
+one generator whose records each name their own worksheet.
+
+Reading returns a :class:`LongNoteReport`.  Complete notes are substituted
+back into ``report[sheet].rows``; a damaged note keeps its marker and gets
+precise ``missing``, ``duplicate``, ``misplaced`` or ``integrity`` issues,
+while every other cell and sheet is still delivered.  Use
+``describe_issue(issue)`` for a readable report.
+
+.. testcode::
+   :hide:
+
+   >>> os.unlink("handover.xlsx")
+
+
 As a pyexcel plugin
 --------------------------------------------------------------------------------
 

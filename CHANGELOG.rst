@@ -4,6 +4,16 @@ Change log
 0.7.0 - 10.05.2025
 --------------------------------------------------------------------------------
 
+**Added**
+
+#. ``pyexcel_xlsx.long_notes`` provides an explicit opt-in API for text
+   longer than one xlsx cell. Long notes are split on code-point boundaries
+   into a dedicated continuation sheet, with per-cell identity, UTF-16
+   lengths and SHA-256 integrity checks. Reordering, missing, duplicated or
+   misplaced continuation chunks are reported against the original cell
+   without blocking the rest of the handover. Existing ``save_data`` and
+   ``get_data`` behaviour, and old workbooks, are unchanged.
+
 **Updated**
 
 #. `#56 <https://github.com/pyexcel/pyexcel-xlsx/issues/56>`_: to add a csv file
