@@ -4,6 +4,8 @@ import os
 import tempfile
 import glob
 
+import numpy as np
+import pytest
 from numpy.testing import assert_array_equal
 import nmrglue as ng
 
@@ -609,3 +611,199 @@ def test_write_table():
         assert ref_tbl_format == tbl_format
     finally:
         os.remove(tbl_fname)
+
+
+def _complex_3d_dic():
+    """ Create a dictionary for a 2 x 3 x 4 complex 3D data set. """
+    udic = ng.fileiobase.create_blank_udic(3)
+    udic[0]['size'] = 2
+    udic[1]['size'] = 3
+    udic[2]['size'] = 4
+    udic[2]['complex'] = True
+    return ng.pipe.create_dic(udic)
+
+
+def _assert_slice_matches(dic, data, filename, record_shape):
+    """ Check normal and low memory reads of a data set agree. """
+    rdic, rdata = ng.pipe.read(filename)
+    ldic, ldata = ng.pipe.read_lowmem(filename)
+    assert rdata.shape == record_shape
+    assert_array_equal(np.asarray(rdata), np.asarray(ldata))
+    return rdata
+
+
+def test_write_slice_3D_creates_complex_plane():
+    """ write_slice_3D creates a correctly sized plane when none exists. """
+    dic = _complex_3d_dic()
+    patch = np.zeros((1, 1, 2), dtype='complex64')
+    patch[0, 0, 0] = 2 - 3j
+    patch[0, 0, 1] = 4 + 5j
+    try:
+        base_fname = tempfile.mktemp(prefix='nmrgluetest', dir='.')
+        fname = base_fname + '_%03d.ft3'
+        ng.pipe.write(fname, dic, np.zeros((2, 3, 4), dtype='complex64'),
+                      overwrite=True)
+        # remove the target plane so that it must be created from scratch
+        os.remove(fname % (2))
+        ng.pipe.write_slice_3D(fname, dic, patch, (2, 3, 4),
+                               (slice(1, 2), slice(0, 1), slice(1, 4, 2)))
+
+        # the missing plane is zero filled rather than being written with
+        # the size of the patch
+        assert os.path.getsize(fname % (2)) == 2048 + 3 * 8 * 4
+        data = _assert_slice_matches(dic, patch, fname, (2, 3, 4))
+        assert data[1, 0, 1] == 2 - 3j
+        assert data[1, 0, 3] == 4 + 5j
+        assert_array_equal(data[0], np.zeros((3, 4), dtype='complex64'))
+        assert_array_equal(data[1, 1:], np.zeros((2, 4), dtype='complex64'))
+
+        # the on disk format stores real and imaginary values as separate
+        # partitions of each trace, in the order real..., imag...
+        raw = np.fromfile(fname % (2), dtype='float32')
+        assert_array_equal(raw[512:520], [0., 2., 0., 4., 0., -3., 0., 5.])
+    finally:
+        for f in glob.glob(base_fname + '*'):
+            os.remove(f)
+
+
+def test_write_slice_3D_preserves_byteswapped_plane():
+    """ write_slice_3D updates a big endian plane without changing its header. """
+    dic = _complex_3d_dic()
+    base_fname = tempfile.mktemp(prefix='nmrgluetest', dir='.')
+    fname = base_fname + '_%03d.ft3'
+    try:
+        zeros = np.zeros((2, 3, 4), dtype='complex64')
+        ng.pipe.write(fname, dic, zeros, overwrite=True)
+
+        first = np.zeros((1, 1, 2), dtype='complex64')
+        first[0, 0, 0] = 1 + 2j
+        first[0, 0, 1] = 3 - 4j
+        ng.pipe.write_slice_3D(fname, dic, first, (2, 3, 4),
+                               (slice(0, 1), slice(2, 3), slice(0, 4, 3)))
+
+        # rewrite the first plane as big endian with a byte-swapped header
+        plane_fname = fname % 1
+        _, plane = ng.pipe.read(plane_fname)
+        header = np.fromfile(plane_fname, dtype='<f4', count=512)
+        packed = np.concatenate((plane.real, plane.imag), axis=-1)
+        with open(plane_fname, 'wb') as f:
+            f.write(header.astype('>f4').tobytes())
+            f.write(packed.astype('>f4').tobytes())
+        old_header = open(plane_fname, 'rb').read(2048)
+        assert ng.pipe._is_byteswapped(plane_fname) is True
+
+        second = np.zeros((1, 1, 2), dtype='complex64')
+        second[0, 0, 0] = 5 - 6j
+        second[0, 0, 1] = 7 + 8j
+        ng.pipe.write_slice_3D(fname, dic, second, (2, 3, 4),
+                               (slice(0, 1), slice(1, 2), slice(1, 4, 2)))
+
+        assert open(plane_fname, 'rb').read(2048) == old_header
+        assert ng.pipe._is_byteswapped(plane_fname) is True
+
+        data = _assert_slice_matches(dic, second, fname, (2, 3, 4))
+        assert data[0, 2, 0] == 1 + 2j
+        assert data[0, 2, 3] == 3 - 4j
+        assert data[0, 1, 1] == 5 - 6j
+        assert data[0, 1, 3] == 7 + 8j
+        assert_array_equal(data[1], np.zeros((3, 4), dtype='complex64'))
+
+        raw = np.fromfile(plane_fname, dtype='>f4')[512 + 8:512 + 16]
+        assert_array_equal(raw, [0., 5., 0., 7., 0., -6., 0., 8.])
+    finally:
+        for f in glob.glob(base_fname + '*'):
+            os.remove(f)
+
+
+def test_write_slice_3D_failure_keeps_old_plane():
+    """ a failed complex update leaves the previous plane unchanged. """
+    dic = _complex_3d_dic()
+    base_fname = tempfile.mktemp(prefix='nmrgluetest', dir='.')
+    fname = base_fname + '_%03d.ft3'
+    try:
+        data = np.zeros((2, 3, 4), dtype='complex64')
+        data[0, 1, 2] = 1 + 2j
+        ng.pipe.write(fname, dic, data, overwrite=True)
+        plane_fname = fname % 1
+        original = open(plane_fname, 'rb').read()
+
+        patch = np.zeros((1, 1, 2), dtype='complex64')
+        patch[0, 0, 0] = 5 - 6j
+        patch[0, 0, 1] = 7 + 8j
+
+        real_memmap = np.memmap
+        state = {'flushes': 0}
+
+        def failing_memmap(*args, **kwargs):
+            mmap = real_memmap(*args, **kwargs)
+            real_flush = mmap.flush
+
+            def flush(*a, **k):
+                state['flushes'] += 1
+                result = real_flush(*a, **k)
+                if state['flushes'] == 1:  # fail after the real part
+                    raise RuntimeError("injected failure")
+                return result
+
+            mmap.flush = flush
+            return mmap
+
+        ng.pipe.np.memmap = failing_memmap
+        try:
+            with pytest.raises(RuntimeError):
+                ng.pipe.write_slice_3D(fname, dic, patch, (2, 3, 4),
+                                       (slice(0, 1), slice(0, 1),
+                                        slice(0, 4, 3)))
+        finally:
+            ng.pipe.np.memmap = real_memmap
+
+        assert open(plane_fname, 'rb').read() == original
+        rdic, rdata = ng.pipe.read(fname)
+        assert rdata[0, 1, 2] == 1 + 2j
+        assert rdata[0, 0, 0] == 0j
+        assert rdata[0, 0, 3] == 0j
+    finally:
+        for f in glob.glob(base_fname + '*'):
+            os.remove(f)
+
+
+def test_iter3D_complex_roundtrip():
+    """ iter3D writes complex planes with matching normal and lowmem reads. """
+    base_fname = tempfile.mktemp(prefix='nmrgluetest', dir='.')
+    fname = base_fname + '_%03d.fid'
+    try:
+        dic, data = ng.pipe.read(NMRPIPE_3D_TIME)
+        xiter = ng.pipe.iter3D(NMRPIPE_3D_TIME, 'x', 'x')
+        for pdic, plane in xiter:
+            xiter.write(fname, plane, pdic)
+        rdic, rdata = ng.pipe.read(fname)
+        assert_array_equal(data, rdata)
+        ldic, ldata = ng.pipe.read_lowmem(fname)
+        assert_array_equal(np.asarray(rdata), np.asarray(ldata))
+    finally:
+        for f in glob.glob(base_fname + '*'):
+            os.remove(f)
+
+
+def test_lowmem_mixed_endian_planes():
+    """ low memory reads honor the byte order of each plane file. """
+    base_fname = tempfile.mktemp(prefix='nmrgluetest', dir='.')
+    fname = base_fname + '_%03d.fid'
+    try:
+        dic, data = ng.pipe.read(NMRPIPE_3D_TIME)
+        ng.pipe.write(fname, dic, data, overwrite=True)
+
+        # byte swap a single plane, header and data together
+        plane_fname = fname % 2
+        raw = np.fromfile(plane_fname, dtype='<f4')
+        with open(plane_fname, 'wb') as f:
+            f.write(raw.astype('>f4').tobytes())
+        assert ng.pipe._is_byteswapped(plane_fname) is True
+
+        rdic, rdata = ng.pipe.read(fname)
+        assert_array_equal(data, rdata)
+        ldic, ldata = ng.pipe.read_lowmem(fname)
+        assert_array_equal(np.asarray(rdata), np.asarray(ldata))
+    finally:
+        for f in glob.glob(base_fname + '*'):
+            os.remove(f)

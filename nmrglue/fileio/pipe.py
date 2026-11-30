@@ -9,6 +9,8 @@ NMRPipe file structure is described in the NMRPipe man pages and fdatap.h
 import struct
 import datetime
 import os
+import shutil
+import tempfile
 
 try:
     from StringIO import StringIO
@@ -1087,7 +1089,15 @@ def write_slice_3D(filemask, dic, data, shape, slices):
     -----
     This function memmaps 2D NMRPipe files for speed. It only writes
     dictionaries to file when created, leaving them unmodified if the file
-    exists. Only error checking is that data is 3D.
+    exists. The data shape must agree with the target shape, either for a
+    complete plane or for the selected region.
+
+    When the target file does not exist a full size plane filled with zeros
+    is created before the requested points are written.  Existing files are
+    copied to a temporary file which is updated and then atomically moved
+    into place.  A failure while updating therefore leaves the original file
+    (and its header) unchanged and never exposes a partially written plane.
+    The byte order of an existing file is honored when it is updated.
 
     See Also
     --------
@@ -1104,40 +1114,177 @@ def write_slice_3D(filemask, dic, data, shape, slices):
     # create list of file names
     fnames = [filemask % i for i in range(1, dz + 1)]
 
+    zch = list(range(dz))[sz]
+    if data.shape[0] == len(zch):
+        # data holds only the selected planes
+        zindices = list(range(len(zch)))
+    elif data.shape[0] == dz:
+        # data holds all planes, select the matching ones
+        zindices = zch
+    else:
+        raise ValueError(
+            "data has %d planes, expected %d (all planes) or %d (selected)"
+            % (data.shape[0], dz, len(zch)))
+
     # loop over the requested z-slice
-    for i, f in enumerate(fnames[sz]):
+    for z, zi in zip(zch, zindices):
+        _write_slice_3D_plane(fnames[z], dic, data, zi, (sy, sx), (dy, dx))
 
-        # print("i:",i,"f:",f)
-        if os.path.isfile(f) is False:
-            # file doesn't exist, create a empty one
-            ndata = np.zeros((dy, dx), dtype=data.dtype)
-            write_single(f, dic, data, False)
-            del ndata
 
-        # mmap the [new] file
-        mdata = np.memmap(f, dtype='float32', offset=512 * 4, mode='r+')
-        # reshape
-        mdata = mdata.reshape((dy, dx))
+def _extract_plane_region(data, zi, slices, shape):
+    """
+    Return the (y, x) region of plane zi which should be written.
+
+    data may either contain only the selected region or a complete plane.
+    """
+    sy, sx = slices
+    dy, dx = shape
+    region_shape = (len(range(dy)[sy]), len(range(dx)[sx]))
+
+    if data.shape[1:] == (dy, dx):
+        return data[zi][sy, sx]
+    if data.shape[1:] == region_shape:
+        return data[zi]
+    raise ValueError(
+        "data plane shape %s does not match the target shape %s or the "
+        "selected region %s" % (data.shape[1:], (dy, dx), region_shape))
+
+
+def _plane_fdata(dic, fshape, cplex):
+    """
+    Return a fdata array describing a single plane.
+
+    The supplied dictionary normally already describes a plane of the
+    correct size, in which case it is used unchanged.  If not, the
+    quadrature flags and size fields are adjusted so that the header
+    describes exactly this plane.
+    """
+    fdata = dic2fdata(dic)
+    if tuple(find_shape(fdata2dic(fdata))) == tuple(fshape):
+        return fdata
+
+    # make the quadrature flags describe the data being written
+    if fdata[int(fdata_dic["FDTRANSPOSED"])] == 1:
+        direct, indirect = "FDF1QUADFLAG", "FDF2QUADFLAG"
+    else:
+        direct, indirect = "FDF2QUADFLAG", "FDF1QUADFLAG"
+    fdata[int(fdata_dic[direct])] = 0.0 if cplex else 1.0
+    fdata[int(fdata_dic[indirect])] = 1.0
+    fdata[int(fdata_dic["FDQUADFLAG"])] = 0.0 if cplex else 1.0
+
+    dx = fshape[1]
+    fdata[int(fdata_dic["FDSIZE"])] = dx / 2. if cplex else dx
+    fdata[int(fdata_dic["FDREALSIZE"])] = dx / 2. if cplex else dx
+    fdata[int(fdata_dic["FDSPECNUM"])] = fshape[0]
+
+    if tuple(find_shape(fdata2dic(fdata))) == tuple(fshape):
+        return fdata
+
+    # a complex indirect dimension stores half the traces in FDSPECNUM
+    fdata[int(fdata_dic["FDSPECNUM"])] = fshape[0] / 2.
+    if tuple(find_shape(fdata2dic(fdata))) == tuple(fshape):
+        return fdata
+
+    raise ValueError(
+        "unable to describe a %s plane with the supplied dictionary"
+        % (tuple(fshape),))
+
+
+def _write_slice_3D_plane(filename, dic, data, plane_index, slices, shape):
+    """
+    Write a single plane of a 3D data set, atomically updating the file.
+
+    The plane is updated in a temporary copy which only replaces filename
+    after real and imaginary values have both been completely written.  A
+    failure therefore leaves any existing plane untouched.
+    """
+    dy, dx = shape
+
+    directory = os.path.dirname(os.path.abspath(filename))
+    if not os.path.exists(directory):
+        os.makedirs(directory)
+
+    data_cplex = data.dtype == 'complex64'
+    if data.dtype != 'complex64' and data.dtype != 'float32':
+        raise TypeError("data.dtype must be float32 or complex64")
+
+    exists = os.path.isfile(filename)
+    if exists:
+        # the header, byte order and layout of an existing plane are kept
+        bswap = _is_byteswapped(filename)
+        fdic = fdata2dic(get_fdata(filename))
+        fshape = tuple(find_shape(fdic))
+        if fshape == (dy, dx):
+            file_cplex = False
+        elif fshape == (dy, 2 * dx):
+            file_cplex = True
+        else:
+            raise ValueError(
+                "existing file %s has shape %s, expected a plane of %s"
+                % (filename, fshape, (dy, dx)))
+        if file_cplex != data_cplex:
+            raise ValueError(
+                "data dtype %s does not match the quadrature of %s"
+                % (data.dtype, filename))
+    else:
+        bswap = False
+        file_cplex = data_cplex
+        fshape = (dy, 2 * dx) if file_cplex else (dy, dx)
+
+    region = _extract_plane_region(data, plane_index, slices, (dy, dx))
+
+    fd, tmpname = tempfile.mkstemp(prefix='.nmrpipe-slice-', dir=directory)
+    os.close(fd)
+    try:
+        if exists:
+            if os.path.getsize(filename) != 512 * 4 + fshape[0] * fshape[1] * 4:
+                raise ValueError(
+                    "existing file %s does not match the expected plane size"
+                    % filename)
+            shutil.copyfile(filename, tmpname)
+        else:
+            # create a complete, zero filled plane using the supplied header
+            fdata = _plane_fdata(dic, fshape, file_cplex)
+            with open(tmpname, 'wb') as fh:
+                put_fdata(fh, fdata)
+                fh.write(np.zeros(fshape, dtype='float32').tobytes())
+
+        dtype = np.dtype('float32')
+        if bswap:
+            dtype = dtype.newbyteorder()
+
+        mdata = np.memmap(tmpname, dtype=dtype, offset=512 * 4, mode='r+')
+        if mdata.size != fshape[0] * fshape[1]:
+            raise ValueError(
+                "existing file %s does not match the expected plane size"
+                % filename)
+        mdata = mdata.reshape(fshape)
 
         # unpack into rdata,[idata] depending on quadrature
-        if data.dtype == 'complex64':
-            h = mdata.shape[-1] // 2.0
-            rdata = mdata[..., :h]
-            idata = mdata[..., h:]
+        if file_cplex:
+            rdata = mdata[..., :dx]
+            idata = mdata[..., dx:]
         else:
             rdata = mdata
+            idata = None
 
-        # write the data out, flush and close
-        rdata[sy, sx] = data.real[i]
+        # real and imaginary parts are written to the same traces
+        rdata[slices] = region.real
         rdata.flush()
-        if data.dtype == 'complex64':
-            idata[sy, sx] = data.imag[i]
+        if idata is not None:
+            idata[slices] = region.imag
             idata.flush()
             del idata
 
         # clean up
         del rdata
         del mdata
+
+        # only expose the updated plane once it is complete
+        os.replace(tmpname, filename)
+    finally:
+        if os.path.exists(tmpname):
+            os.remove(tmpname)
 
 # iter3D tools (xyz2pipe and pipe2xyz replacements)
 # Notes for iter3D implementation
@@ -1605,6 +1752,18 @@ def get_fdata(filename):
     return fdata
 
 
+def _is_byteswapped(filename):
+    """
+    Return True if the NMRPipe file at filename is byte-swapped.
+
+    This uses the same test as :py:func:`get_fdata`: FDFLTORDER is read as a
+    native float and a value much larger than 2.345 means the file stores
+    its numbers in the opposite byte order.
+    """
+    fdata = np.fromfile(filename, 'float32', 512)
+    return bool(fdata[2] - 2.345 > 1e-6)
+
+
 def get_data(filename):
     """
     Get array of data
@@ -1698,10 +1857,9 @@ class pipe_2d(fileiobase.data_nd):
         """
         # read and parse the NMRPipe header
         fdata = get_fdata(filename)  # get the header data
-        if fdata[2] - 2.345 > 1e-6:  # check if byteswapping will be necessary
-            self.bswap = True
-        else:
-            self.bswap = False
+        # check if byteswapping is necessary, get_fdata has already
+        # converted the header so the raw header must be inspected
+        self.bswap = _is_byteswapped(filename)
 
         dic = fdata2dic(fdata)  # create the dictionary
         fshape = list(find_shape(dic))
@@ -1795,10 +1953,9 @@ class pipe_3d(fileiobase.data_nd):
 
         # read and parse the NMRPipe header in the first file of the 3D
         fdata = get_fdata(filename)  # get the header data
-        if fdata[2] - 2.345 > 1e-6:  # check if byteswapping will be necessary
-            self.bswap = True
-        else:
-            self.bswap = False
+        # check if byteswapping is necessary, get_fdata has already
+        # converted the header so the raw header must be inspected
+        self.bswap = _is_byteswapped(filename)
 
         # find the shape of the first two dimensions
         dic = fdata2dic(fdata)  # create the dictionary
@@ -1873,11 +2030,13 @@ class pipe_3d(fileiobase.data_nd):
 
         # read in the data file by file and trace by trace
         for zi, z in enumerate(zch):
-            # open the Z axis file
-            f = open(self.filemask % (z + 1), 'rb')
+            # open the Z axis file, each plane may have its own byte order
+            fname = self.filemask % (z + 1)
+            bswap = _is_byteswapped(fname)
+            f = open(fname, 'rb')
             for yi, y in enumerate(ych):
                 ntrace = y
-                trace = get_trace(f, ntrace, lenX, self.bswap, self.cplex)
+                trace = get_trace(f, ntrace, lenX, bswap, self.cplex)
                 out[zi, yi] = trace[sX]
             f.close()
         return out
@@ -1909,10 +2068,9 @@ class pipestream_3d(fileiobase.data_nd):
         """
         # read and parse the NMRPipe header
         fdata = get_fdata(filename)  # get the header data
-        if fdata[2] - 2.345 > 1e-6:  # check if byteswapping will be necessary
-            self.bswap = True
-        else:
-            self.bswap = False
+        # check if byteswapping is necessary, get_fdata has already
+        # converted the header so the raw header must be inspected
+        self.bswap = _is_byteswapped(filename)
 
         dic = fdata2dic(fdata)  # create the dictionary
         fshape = list(find_shape(dic))
@@ -2014,10 +2172,9 @@ class pipe_4d(fileiobase.data_nd):
 
         # read and parse the NMRPipe header in the first file of the 3D
         fdata = get_fdata(filename)  # get the header data
-        if fdata[2] - 2.345 > 1e-6:  # check if byteswapping will be necessary
-            self.bswap = True
-        else:
-            self.bswap = False
+        # check if byteswapping is necessary, get_fdata has already
+        # converted the header so the raw header must be inspected
+        self.bswap = _is_byteswapped(filename)
 
         # find the shape of the first two dimensions
         dic = fdata2dic(fdata)  # create the dictionary
@@ -2098,12 +2255,15 @@ class pipe_4d(fileiobase.data_nd):
         for ai, a in enumerate(ach):
             for zi, z in enumerate(zch):
                 if self.singleindex:   # single index
-                    f = open(self.filemask % (a * lenZ + z + 1), 'rb')
+                    fname = self.filemask % (a * lenZ + z + 1)
                 else:   # two index
-                    f = open(self.filemask % (a + 1, z + 1), 'rb')
+                    fname = self.filemask % (a + 1, z + 1)
+                # each plane file may have its own byte order
+                bswap = _is_byteswapped(fname)
+                f = open(fname, 'rb')
                 for yi, y in enumerate(ych):
                     ntrace = y
-                    trace = get_trace(f, ntrace, lenX, self.bswap, self.cplex)
+                    trace = get_trace(f, ntrace, lenX, bswap, self.cplex)
                     out[ai, zi, yi] = trace[sX]
                 f.close()
         return out
@@ -2135,10 +2295,9 @@ class pipestream_4d(fileiobase.data_nd):
         """
         # read and parse the NMRPipe header
         fdata = get_fdata(filename)  # get the header data
-        if fdata[2] - 2.345 > 1e-6:  # check if byteswapping will be necessary
-            self.bswap = True
-        else:
-            self.bswap = False
+        # check if byteswapping is necessary, get_fdata has already
+        # converted the header so the raw header must be inspected
+        self.bswap = _is_byteswapped(filename)
 
         dic = fdata2dic(fdata)  # create the dictionary
         fshape = list(find_shape(dic))
