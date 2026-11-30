@@ -3,7 +3,6 @@ from typing import Any, Optional
 
 from normality.cleaning import squash_spaces, category_replace
 from normality.constants import SLUG_CATEGORIES, WS
-from normality.transliteration import ascii_text
 from normality.stringify import stringify
 
 VALID_CHARS = string.ascii_lowercase + string.digits + WS
@@ -30,6 +29,8 @@ def slugify_text(text: str, sep: str = "-") -> Optional[str]:
     # run this first because it'll give better results on special
     # characters.
     replaced = category_replace(text, SLUG_CATEGORIES)
+    from normality.transliteration import ascii_text
+
     text = ascii_text(replaced)
     text = squash_spaces(text)
     text = "".join([c for c in text if c in VALID_CHARS])

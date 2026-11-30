@@ -10,14 +10,27 @@ from typing import Any, Optional
 
 from normality.cleaning import collapse_spaces, squash_spaces, category_replace
 from normality.constants import UNICODE_CATEGORIES, WS
-from normality.transliteration import latinize_text, ascii_text
 from normality.encoding import guess_encoding, guess_file_encoding
 from normality.encoding import predict_encoding, predict_file_encoding
 from normality.encoding import DEFAULT_ENCODING
 from normality.stringify import stringify
 from normality.paths import safe_filename
 from normality.slugify import slugify, slugify_text
+from normality.script_audit import audit_scripts
+from normality.script_audit import ScriptAuditResult, ProfileAudit
+from normality.script_audit import WordAudit, WordChoice, ScriptViolation, ScriptError
 from normality.util import Categories, Encoding
+
+
+def __getattr__(name: str) -> Any:
+    # Transliteration pulls in pyicu.  Keeping it lazy lets the pre-
+    # transliteration script audit be imported (and used) without ICU.
+    if name in ("latinize_text", "ascii_text"):
+        from normality.transliteration import latinize_text, ascii_text
+
+        return {"latinize_text": latinize_text, "ascii_text": ascii_text}[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __version__ = "3.1.0"
 __all__ = [
@@ -35,6 +48,13 @@ __all__ = [
     "predict_file_encoding",
     "latinize_text",
     "ascii_text",
+    "audit_scripts",
+    "ScriptAuditResult",
+    "ProfileAudit",
+    "WordAudit",
+    "WordChoice",
+    "ScriptViolation",
+    "ScriptError",
     "WS",
     "UNICODE_CATEGORIES",
     "DEFAULT_ENCODING",
@@ -78,10 +98,14 @@ def normalize(
     if ascii:
         # A stricter form of transliteration that leaves only ASCII
         # characters.
+        from normality.transliteration import ascii_text
+
         text = ascii_text(text)
     elif latinize:
         # Perform unicode-based transliteration, e.g. of cyricllic
         # or CJK scripts into latin.
+        from normality.transliteration import latinize_text
+
         text = latinize_text(text)
 
     # Perform unicode category-based character replacement. This is

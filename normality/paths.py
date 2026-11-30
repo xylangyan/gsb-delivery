@@ -4,7 +4,6 @@ from banal import decode_path
 from normality.stringify import stringify
 from normality.cleaning import squash_spaces, category_replace
 from normality.constants import UNICODE_CATEGORIES, WS
-from normality.transliteration import ascii_text
 
 MAX_LENGTH = 254
 
@@ -14,6 +13,8 @@ def _safe_name(file_name: Optional[str], sep: str) -> Optional[str]:
     file_name = stringify(file_name)
     if file_name is None:
         return None
+    from normality.transliteration import ascii_text
+
     file_name = ascii_text(file_name)
     file_name = category_replace(file_name, UNICODE_CATEGORIES)
     file_name = squash_spaces(file_name)
