@@ -90,6 +90,9 @@ Utilities
     kerchunk.utils.do_inline
     kerchunk.utils.inline_array
     kerchunk.df.refs_to_dataframe
+    kerchunk.migrate.load_migration_map
+    kerchunk.migrate.inventory
+    kerchunk.migrate.migrate_refs
 
 .. autofunction:: kerchunk.utils.rename_target
 
@@ -108,6 +111,12 @@ Utilities
 .. autofunction:: kerchunk.utils.inline_array
 
 .. autofunction:: kerchunk.df.refs_to_dataframe
+
+.. autofunction:: kerchunk.migrate.load_migration_map
+
+.. autofunction:: kerchunk.migrate.inventory
+
+.. autofunction:: kerchunk.migrate.migrate_refs
 
 .. raw:: html
 
