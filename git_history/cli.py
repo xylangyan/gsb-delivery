@@ -1,13 +1,19 @@
 import click
 import git
-import hashlib
 import json
 import re
 import sqlite_utils
 import tempfile
 import textwrap
 from pathlib import Path
-from .utils import RESERVED_SET, fix_reserved_columns, jsonify_if_needed
+from .utils import (
+    RESERVED_SET,
+    create_views,
+    fix_reserved_columns,
+    hash_record,
+    jsonify_if_needed,
+)
+from .shards import parse_shard_specs, process_shards
 
 
 def is_repo_url(repo):
@@ -458,11 +464,7 @@ def file(
 
 
 def _hash(record):
-    return hashlib.sha1(
-        json.dumps(record, separators=(",", ":"), sort_keys=True, default=repr).encode(
-            "utf8"
-        )
-    ).hexdigest()
+    return hash_record(record)
 
 
 def jsonify_all(item):
@@ -536,34 +538,6 @@ def remove_ignore_columns(items, ignore):
         return items
 
 
-def create_views(db, namespace):
-    if db["{}_version".format(namespace)].exists():
-        sql = textwrap.dedent(
-            """
-            select
-              commits.commit_at as _commit_at,
-              commits.hash as _commit_hash,
-              {namespace}_version.*,
-              (
-                select json_group_array(name) from columns
-                where id in (
-                  select column from {namespace}_changed
-                  where item_version = {namespace}_version._id
-                )
-            ) as _changed_columns
-            from {namespace}_version
-              join commits on commits.id = {namespace}_version._commit
-            """.format(
-                namespace=namespace
-            )
-        ).strip()
-        db.create_view(
-            "{namespace}_version_detail".format(namespace=namespace),
-            sql,
-            ignore=True,
-        )
-
-
 def get_commit_hashes(db, namespace):
     return (
         set(
@@ -634,3 +608,112 @@ class DuplicateIdsException(click.ClickException):
             ),
         )
         super().__init__(message)
+
+
+@cli.command()
+@click.argument(
+    "database",
+    type=click.Path(file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+)
+@click.option(
+    "--repo",
+    default=".",
+    help="Path to Git repo, or a URL to clone (e.g. https://github.com/user/repo or git@github.com:user/repo)",
+)
+@click.option("--branch", default="main", help="Git branch to use (defaults to main)")
+@click.option(
+    "-n",
+    "--namespace",
+    default="item",
+    help="Used as part of the table names - defaults to item",
+)
+@click.option(
+    "ids",
+    "--id",
+    multiple=True,
+    required=True,
+    help="Columns (can be multiple) that together form the unique composite key",
+)
+@click.option(
+    "shards",
+    "--shard",
+    multiple=True,
+    required=True,
+    help=(
+        "A split table given as PATH:MODE where PATH is the file in the repo and "
+        "MODE is 'required' (error if the path is missing in a commit) or "
+        "'optional' (treat a missing path as zero rows). Can be passed multiple times."
+    ),
+)
+@click.option(
+    "--start-at", help="Skip commits prior to this one"
+)
+@click.option(
+    "--start-after", help="Skip commits up to this one, then start at the next one"
+)
+@click.option(
+    "skip_hashes", "--skip", multiple=True, help="Skip specific commit hashes"
+)
+@click.option(
+    "--full-versions",
+    is_flag=True,
+    help="Record full copies in the item_version table, not just the columns that changed",
+)
+@click.option(
+    "--wal",
+    is_flag=True,
+    help="Enable WAL mode on the created database file",
+)
+@click.option(
+    "--silent",
+    is_flag=True,
+    help="Don't show progress bar",
+)
+@click.version_option()
+def shards(
+    database,
+    repo,
+    branch,
+    namespace,
+    ids,
+    shards,
+    start_at,
+    start_after,
+    skip_hashes,
+    full_versions,
+    wal,
+    silent,
+):
+    "Merge several split CSV tables into one snapshot per commit on a release line"
+    if start_at and start_after:
+        raise click.ClickException(
+            "Cannot use --start-at and --start-after at the same time"
+        )
+
+    specs = parse_shard_specs(shards)
+
+    db = sqlite_utils.Database(database)
+    if wal:
+        db.enable_wal()
+
+    if is_repo_url(repo):
+        if not silent:
+            click.echo(f"Cloning {repo}...")
+        resolved_repo = clone_repo_url(repo)
+    else:
+        resolved_repo = str(Path(repo).resolve())
+
+    process_shards(
+        db,
+        repo_path=resolved_repo,
+        branch=branch,
+        specs=specs,
+        ids=list(ids),
+        namespace=namespace,
+        full_versions=full_versions,
+        start_at=start_at,
+        start_after=start_after,
+        skip_hashes=skip_hashes,
+        show_progress=not silent,
+    )

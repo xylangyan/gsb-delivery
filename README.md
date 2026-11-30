@@ -403,6 +403,33 @@ This conversion function expects data that looks like this:
 }
 ```
 
+### Split tables: the `shards` command
+
+Some repositories keep one logical table split across several CSV files - for example an east-zone and a west-zone table, where a transferred product moves from one file to the other. The `shards` command reads the split tables straight from each Git tree and merges them into one snapshot per commit along the first-parent chain. The physical working tree is never consulted, so files can be missing or modified on disk without affecting the result.
+
+Each split table is configured with `--shard PATH:MODE`. `PATH` is the file's location in the repository and `MODE` is one of:
+
+- `required` - if the path does not exist in a commit's tree, the command errors and that commit is not accepted.
+- `optional` - a missing path is treated as zero rows for that commit.
+
+A shard that contains a header but no data rows is always treated as zero rows. All shards share the same fixed business columns. The unique composite key is declared with one or more `--id` options, and must be unique within each merged snapshot: if the same key appears twice (even with identical business values) the command errors, naming the commit, both shard paths and both data row numbers.
+
+    git-history shards warehouse.db \
+      --repo warehouse-repo \
+      --id sku \
+      --shard warehouse/east.csv:required \
+      --shard warehouse/west.csv:required \
+      --shard warehouse/returns.csv:optional
+
+The command reuses the `item`, `item_version`, `item_changed`, `columns`, `commits` and `namespaces` tables described above, with these rules:
+
+- A product that moves between shards while its business values are unchanged only gets a new provenance record - no new item version.
+- A transfer that also changes a business value produces a single new version, recording just the changed columns.
+- A key that disappears from a whole snapshot is recorded once as a withdrawal. If it later reappears it reattaches to the same item identity and continues its existing version history.
+- The extra `item_origin` table records, per accepted commit, the source shard `path` and original CSV `source_row` (excluding the header) for every item, letting you reconstruct the full contents and provenance of any accepted commit. Withdrawal rows store `NULL` for both columns.
+
+Each commit is written inside a single transaction, so a failure (a missing required shard, a duplicate key, or any write error) leaves no accepted-commit marker, item version or provenance row behind. Re-running the same command processes the failed commit and any later commits in one pass and is safe to resume incrementally.
+
 ## Development
 
 To contribute to this tool, first checkout the code. You can run the tests using `uv run`:
