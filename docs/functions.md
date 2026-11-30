@@ -330,6 +330,62 @@ npg.multi_arange(np.bincount(np.array([0, 0, 0, 1, 1, 2])))
 # array([0, 1, 2, 0, 1, 0])
 ```
 
+## Versioned group-peak audit
+
+`GroupPeakAudit` is a stateful, signable book for inspection readings that arrive in shards. It lives on the NumPy backend:
+
+```python
+from numpy_groupies.npg_numpy import GroupPeakAudit
+```
+
+Every reading is ingested with its original row number (unique across the whole batch), its storage bin and its original value; an optional material separates the orders of one row, and an optional shard label records provenance. Shards may overlap: the same material of the same row redelivered with the same value is counted once.
+
+```python
+audit = GroupPeakAudit()
+audit.ingest(
+    rows=np.array([7, 88, 5]),
+    bins=np.array([0, 0, 0]),
+    values=np.array([9007199254740993, 9007199254740993, 9007199254740987], dtype=np.uint64),
+    shards="shard-1",
+)
+audit.ingest(rows=np.array([88]), bins=np.array([0]),
+             values=np.array([9007199254740993], dtype=np.uint64), shards="shard-2")
+audit.sign()                       # -> 1, the first signed version
+audit.query(0)
+# BinAudit(bin_id=0, status='valid', peak=9007199254740993,
+#          distinct_orders=2, representative_row=7, evidence=None)
+```
+
+`query(bin_id, version=None)` returns a frozen `BinAudit` per bin:
+
+- `status` is `'valid'`, `'empty'` (no valid reading is left in the bin) or `'suspended'` (an unresolved conflict);
+- `peak` is the peak value, kept in the input dtype - uint64 readings that float64 cannot tell apart stay ordered, and the reported value is an exact Python int;
+- `distinct_orders` counts the distinct `(row, material)` pairs at the peak;
+- `representative_row` is the earliest original row among the tied peak holders (then the smallest material), independent of input order;
+- `evidence` is `None` except for a suspended bin, where it carries one `ConflictEvidence` per claimed value, each listing the actual `Observation` occurrences (with their shards) behind it.
+
+A conflict is raised the moment one `(row, material)` is seen with two values (or in two bins) without a credential - even when the conflicting value is not the maximum of its shard. The two affected bins stay suspended with their two pieces of evidence until an approved credential settles the row.
+
+`sign()` freezes the current entries as a new version. Before the first signing nothing is final; after it, raw shards can no longer change a settled row, and an unapproved shard cannot restore a revoked row - both raise instead. Approved per-row credentials are:
+
+- `correct(row, value=None, bin_id=None, material=0)` - correct the value, move the bin, or both; on a revoked row it restores it;
+- `revoke(row, material=0)` - revoke the row; replaying the same revocation is a no-op returning `False`.
+
+Credentials are pending until the next `sign()`, which redoes only the affected bins: the row state is materialized inside the audit, so settling one order never rescans the warehouse and never re-reads every raw reading of a large bin. Every signed version stays reopenable:
+
+```python
+audit.correct(7, bin_id=1)        # move row 7 to bin 1
+audit.revoke(88)                  # revoke row 88
+audit.sign()                       # -> 2
+audit.query(0).peak               # 9007199254740987 - bin A fell back
+audit.query(1).representative_row # 7 - bin B points back at row 7
+audit.query(0, version=1).peak    # 9007199254740993 - the old peak is frozen
+audit.report(1).find_row(88)      # (88, 0, 0, 9007199254740993)
+audit.report(2).find_row(88)      # None - revoked in version 2
+```
+
+`report(version=None)` materializes the live `(row, material, bin, value)` rows of any signed version from the row-level journals, touching only the rows that changed after it; `query` reads the frozen verdicts directly and never recomputes them.
+
 ## More examples
 
 Sums and products of consecutive integers:
