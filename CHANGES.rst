@@ -8,6 +8,12 @@ CHANGES
 * Dropped Python 3.9 support (#145).
 * Added Python 3.15 support (#145).
 * Preserve embedded NUL keys across trie queries (#144).
+* Added ``marisa_catalog``: a versioned, mmap-backed prefix catalog that keeps
+  old dictionary versions readable after a rebuild. Approvals persist the
+  version, matched prefix and internal id together; read windows pin one
+  dictionary so in-flight batches keep their mapping across publishes, paused
+  prefixes block without falling through to shorter rules, and every result
+  reports its version, prefix and miss reason.
 
 1.4.1 (2026-04-08)
 ------------------
