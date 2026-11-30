@@ -452,6 +452,100 @@ creating your own stores and run them in your particular runtime environment to 
 this provides adequate performance.
 
 
+### Worker hand-over for `DirectFileStore` (opt-in)
+
+Some collection sources can be handed over from one worker process to another (for
+example, when a worker is replaced). During that overlap, the same observation can be
+present in both process files. Normally each process file is summed, which would count
+that shared observation twice. The opt-in **hand-over** machinery stamps each
+observation with its source and a monotonic sequence number, and de-duplicates the files
+on export so each observation is counted exactly once.
+
+This is fully opt-in. Metrics that don't enable it, and any store built without a
+`Handover`, keep their historical behavior unchanged.
+
+**1. Enable it on the store and register the source.** Build the `DirectFileStore` with a
+`Handover`, and register each collection source with its bucket layout:
+
+```ruby
+handover = Prometheus::Client::DataStores::Handover.new(dir: "/tmp/prometheus")
+handover.register(:sentinel, buckets: [5, 10])
+
+Prometheus::Client.config.data_store =
+  Prometheus::Client::DataStores::DirectFileStore.new(dir: "/tmp/prometheus",
+                                                      handover: handover)
+```
+
+**2. Opt a metric in and wrap each observation.** A metric joins by setting
+`handover: true` in its `store_settings`. Wrap each observation so all of its internal
+counters (each bucket and the sum/count) share one sequence number:
+
+```ruby
+histogram = Prometheus::Client::Histogram.new(
+  :scrape_duration, docstring: "...", buckets: [5, 10],
+  store_settings: { handover: true },
+)
+
+# A fresh observation gets the next monotonic sequence number for the source.
+sequence = histogram.observe_observation(:sentinel) { |seq| histogram.observe(7) }
+
+# Once both sides have acknowledged it, confirm it. This advances the last
+# confirmed observation without starting a new hand-over generation.
+histogram.confirm_observation(:sentinel, sequence)
+```
+
+**3. Perform the handshake when a worker is replaced.** The handshake bumps the
+hand-over generation and records the last observation both sides confirmed:
+
+```ruby
+handover.handover(:sentinel, last_observation: sequence)
+```
+
+The incoming worker can re-persist a handed observation under its *original* sequence, so
+the two on-disk copies de-duplicate instead of being added twice:
+
+```ruby
+histogram.observe_observation(:sentinel, sequence) { histogram.observe(7) }
+```
+
+**4. Read continuously, or explicitly wait for an unfinished hand-over.** Exports keep
+working while observations are pending. To block until the current hand-over has no
+pending observations instead, use the explicit aggregation entry:
+
+```ruby
+histogram.values                                   # continuous, may include pending
+histogram.values(wait_for_pending: true)          # wait for the hand-over to complete
+```
+
+Independent sources are confirmed independently; confirming one source never waits for a
+different source's worker to finish.
+
+**5. Inspect what was verified.** `#handover_report` states, per source, which hand-over
+generation was read, which old bucket layout is still reusable for the confirmed segment,
+and which observation sequences still need a real confirmation:
+
+```ruby
+histogram.handover_report
+# {
+#   sentinel: {
+#     generation: 1,
+#     last_observation: 3,
+#     buckets: [5.0, 10.0],
+#     reusable_buckets: [5.0, 10.0],
+#     confirmed_observations: [1, 2, 3],
+#     pending_observations: [],
+#   }
+# }
+```
+
+**Restarting under a new bucket layout.** When the same process restarts with new
+boundaries, call `Handover#rotate`. It starts a new generation and bucket layout but keeps
+the confirmed boundary fixed. Observations recorded under the old layout that were never
+fully handed over are *not* re-bucketed into the new boundaries: there is no way to know
+which new bucket an unknown historical segment belongs to, so that segment stays pending.
+The previous layout remains available in the report as `reusable_buckets`.
+
+
 ### Building your own store, and stores other than the built-in ones.
 
 If none of these stores is suitable for your requirements, you can easily make your own.

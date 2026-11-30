@@ -40,8 +40,8 @@ module Prometheus
       end
 
       # Returns all label sets with their values expressed as hashes with their sum/count
-      def values
-        values = @store.all_values
+      def values(wait_for_pending: false, timeout: 5.0)
+        values = read_store_values(wait_for_pending, timeout)
 
         values.each_with_object({}) do |(label_set, v), acc|
           actual_label_set = label_set.reject{|l| l == :quantile }

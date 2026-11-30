@@ -75,12 +75,76 @@ module Prometheus
         @store.set(labels: label_set_for(labels), val: 0)
       end
 
-      # Returns all label sets with their values
-      def values
-        @store.all_values
+      # Returns all label sets with their values.
+      #
+      # For a handover metric, pass `wait_for_pending: true` to block until every
+      # in-progress hand-over has finished confirming its observations instead of
+      # reading the continuously-updated view immediately. `timeout` bounds that
+      # wait, after which a Handover::HandoverError is raised.
+      def values(wait_for_pending: false, timeout: 5.0)
+        read_store_values(wait_for_pending, timeout)
       end
 
+      # Runs the given block as one handover-tracked observation of `source`.
+      # Without a `sequence`, the store reserves the source's next monotonic
+      # observation number and stamps every counter update made inside the block
+      # with the source and sequence, so the observation keeps a single identity
+      # across the worker hand-over. Pass the original `sequence` when the
+      # incoming worker re-persists an observation handed over from the outgoing
+      # worker, so the two on-disk copies dedupe. Returns the sequence number,
+      # which can later be passed to `confirm_observation`.
+      #
+      # Only available for metrics whose DirectFileStore was configured with an
+      # explicitly-enabled Handover and whose store settings opt in with
+      # `handover: true`.
+      def observe_observation(source, sequence = nil)
+        unless handover_store?
+          raise InvalidHandoverError,
+                "observe_observation requires a DirectFileStore metric with handover: true"
+        end
+
+        @store.observation(source, sequence) { |seq| yield seq }
+      end
+
+      # Confirms that observation `sequence` of `source` has been acknowledged by
+      # both sides of the hand-over.
+      def confirm_observation(source, sequence)
+        unless handover_store?
+          raise InvalidHandoverError,
+                "confirm_observation requires a DirectFileStore metric with handover: true"
+        end
+
+        @store.confirm_observation(source, sequence)
+      end
+
+      # Returns the verification provenance for the current attested view, keyed
+      # by collection source: which handover generation was read, which old
+      # bucket layout remains reusable, and which observation sequences still
+      # need a real confirmation.
+      def handover_report
+        unless handover_store?
+          raise InvalidHandoverError,
+                "handover_report requires a DirectFileStore metric with handover: true"
+        end
+
+        @store.handover_report
+      end
+
+      class InvalidHandoverError < StandardError; end
+
       private
+
+      def handover_store?
+        @store.respond_to?(:handover_enabled?) && @store.handover_enabled?
+      end
+
+      def read_store_values(wait_for_pending, timeout)
+        if wait_for_pending && handover_store?
+          @store.all_values(wait_for_pending: true, timeout: timeout)
+        else
+          @store.all_values
+        end
+      end
 
       def reserved_labels
         []

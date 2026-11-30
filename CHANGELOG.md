@@ -2,7 +2,18 @@
 
 # Unreleased changes
 
-_None outstanding_
+## New features
+
+- Add opt-in worker hand-over support for `DirectFileStore` via a new
+    `Prometheus::Client::DataStores::Handover`. A metric can enable it with
+    `handover: true` in its store settings; observations are then stamped with
+    their collection source and a monotonic sequence number, and exports
+    de-duplicate overlapping process files so an observation handed from one
+    worker to another is counted exactly once. New entry points:
+    `Handover#register` / `#confirm` / `#handover` / `#rotate`, and on metrics
+    `#observe_observation`, `#confirm_observation`, `#handover_report`, plus
+    `#values(wait_for_pending: true)`. Metrics and stores that don't opt in keep
+    their existing behavior.
 
 # 5.0.0 / 2026-08-30
 
