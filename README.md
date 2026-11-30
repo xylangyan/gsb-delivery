@@ -30,3 +30,34 @@ needed by `PhoneNumber` or `PhoneNumberValidator`:
 ```bash
 pip install -U "pydantic-extra-types[phonenumberslite]"
 ```
+
+## S3 receipt reconciliation
+
+`S3Path` keeps keys exactly as written by default. For attachment ingestion where a
+supplier manifest writes keys verbatim and upload events URL-form escape them, declare
+the encoding per source:
+
+```python
+from pydantic_extra_types.s3 import S3Receipt, merge_receipts
+
+receipts = [
+    S3Receipt.from_manifest('s3://bucket//票据+a', version='v1'),
+    S3Receipt.from_event('s3://bucket/%2F%E7%A5%A8%E6%8D%AE%2Ba', version='v1'),
+]
+result = merge_receipts(
+    receipts,
+    lookup=lambda bucket, key: {'versions': ['v1']},  # a local lookup, never the object service
+)
+assert result.confirmed[0].key == '/票据+a'
+assert result.confirmed[0].description.readback().key == '/票据+a'
+```
+
+Form decoding happens exactly once: `+` stays `+` (never a space), and a literal `%`
+arrives as `%25`. A versionless receipt with more than one witnessed version is left in
+`result.pending`; blank witnesses and invalid escapes are reported under distinct issue
+kinds.
+
+To attach the mode to a Pydantic type, use `S3FormPath` or
+`Annotated[S3Path, S3PathValidator(key_encoding='form')]`. Without such an
+annotation, `S3Path`, `key`, and `last_key` keep their existing behavior.
+
