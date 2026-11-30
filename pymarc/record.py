@@ -32,6 +32,7 @@ from pymarc.field import (
 )
 from pymarc.leader import Leader
 from pymarc.marc8 import marc8_to_unicode
+from pymarc.sorttitle import ORIGINAL_POLICY, sort_titles_for_field
 
 
 isbn_regex = re.compile(r"([0-9\-xX]+)")
@@ -462,6 +463,52 @@ class Record:
             except TypeError:
                 pass
         return title
+
+    def sort_titles(self, nonfiling_count=None, count_policy=ORIGINAL_POLICY):
+        """Return the candidate sort titles for every 245 field.
+
+        The non-filing character count from each 245's second indicator
+        is applied to the title's original recorded characters, while the
+        returned sort key is Unicode normalized (NFC). Each result is a
+        :class:`~pymarc.sorttitle.SortTitle` carrying the normalized sort
+        key plus the original text and positions that were skipped and
+        kept, so it is possible to see exactly which characters were not
+        counted as part of the title.
+
+        When a record contains repeated 245 fields the candidates are
+        returned in field order and each one records its 245 field index.
+        With ``count_policy=None`` both the original-character and
+        normalized-character interpretations of the count are returned as
+        ambiguous candidates instead of choosing one. See
+        :func:`pymarc.sorttitle.sort_titles_for_field` for the full
+        semantics. An empty list is returned when the record has no 245.
+        """
+        results = []
+        for field_index, field in enumerate(self.get_fields("245")):
+            results.extend(
+                sort_titles_for_field(
+                    field,
+                    field_index=field_index,
+                    nonfiling_count=nonfiling_count,
+                    count_policy=count_policy,
+                )
+            )
+        return results
+
+    def sort_title(self, nonfiling_count=None, count_policy=ORIGINAL_POLICY):
+        """Return the first candidate sort key, or None.
+
+        Convenience wrapper around :meth:`sort_titles` that returns only
+        the normalized sort key of the first candidate, or None when the
+        record has no 245. Use :meth:`sort_titles` when you need the
+        skipped text, positions or all ambiguous candidates.
+        """
+        candidates = self.sort_titles(
+            nonfiling_count=nonfiling_count, count_policy=count_policy
+        )
+        if not candidates:
+            return None
+        return candidates[0].sort_key
 
     def issn_title(self):
         """Returns the key title of the record (222 $a and $b)."""

@@ -78,6 +78,35 @@ from the 245 field, subfields a and b. You can access
 
     print(record['245']['a'])
 
+Sort titles and non-filing characters
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The 245 field's second indicator records how many leading characters do
+not participate in sorting, for example the 4 characters of "The ". That
+count refers to the title *as originally recorded*: a sort key is built
+from a Unicode normalized (NFC) copy of the title, but normalizing first
+can move character boundaries when the title contains combining marks,
+so the count must be applied to the original characters first.
+
+``sort_titles`` keeps the two steps apart. It returns one
+:class:`~pymarc.sorttitle.SortTitle` per candidate, carrying the
+normalized sort key together with the original skipped text and the
+field positions of every skipped and kept character:
+
+.. code-block:: python
+
+    # 245 13 $a É Livre  (E, combining accent, space, then the body)
+    for candidate in record.sort_titles():
+        print(candidate.sort_key)           # "Livre"
+        print(candidate.skipped_text)       # "É "
+        print(candidate.skipped_positions)  # positions inside the original 245
+
+For legacy records where it is unknown whether the count was measured in
+the original or in the normalized characters, pass ``count_policy=None``
+to get both interpretations as ambiguous candidates instead of a single
+guess. Repeated 245 fields are all returned; each candidate records the
+index of the 245 field it came from.
+
 Some fields like subjects can repeat. In cases like that you will want
 to use get_fields to get all of them as pymarc.Field objects,
 which you can then interact with further:
@@ -174,6 +203,14 @@ Field
 -----
 
 .. automodule:: pymarc.field
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+Sort titles
+-----------
+
+.. automodule:: pymarc.sorttitle
     :members:
     :undoc-members:
     :show-inheritance:

@@ -6,6 +6,7 @@
 
 from .record import *
 from .field import *
+from .sorttitle import *
 from .exceptions import *
 from .reader import *
 from .writer import *
