@@ -43,9 +43,10 @@ module IceCube
     end
 
     # Add a recurrence time to the schedule
-    def add_recurrence_time(time)
+    def add_recurrence_time(time, id: nil, rule_id: nil)
       return if time.nil?
       rule = SingleOccurrenceRule.new(time)
+      rule.id = id || rule_id if rule.respond_to?(:id=)
       add_recurrence_rule rule
       time
     end
@@ -54,9 +55,10 @@ module IceCube
     deprecated_alias :add_recurrence_date, :add_recurrence_time
 
     # Add an exception time to the schedule
-    def add_exception_time(time)
+    def add_exception_time(time, id: nil, rule_id: nil)
       return if time.nil?
       rule = SingleOccurrenceRule.new(time)
+      rule.id = id || rule_id if rule.respond_to?(:id=)
       add_exception_rule rule
       time
     end
@@ -65,8 +67,9 @@ module IceCube
     deprecated_alias :add_exception_date, :add_exception_time
 
     # Add a recurrence rule to the schedule
-    def add_recurrence_rule(rule)
+    def add_recurrence_rule(rule, id: nil, rule_id: nil)
       return if rule.nil?
+      rule.id = id || rule_id || rule.id if rule.respond_to?(:id=)
       @all_recurrence_rules << rule unless @all_recurrence_rules.include?(rule)
     end
     alias_method :rrule, :add_recurrence_rule
@@ -78,8 +81,9 @@ module IceCube
     end
 
     # Add an exception rule to the schedule
-    def add_exception_rule(rule)
+    def add_exception_rule(rule, id: nil, rule_id: nil)
       return if rule.nil?
+      rule.id = id || rule_id || rule.id if rule.respond_to?(:id=)
       @all_exception_rules << rule unless @all_exception_rules.include?(rule)
     end
     alias_method :exrule, :add_exception_rule
@@ -209,8 +213,108 @@ module IceCube
 
     # Occurrences between two times
     def occurrences_between(begin_time, closing_time, options = {})
+      return audit_occurrences_between(begin_time, closing_time, options) if audit_requested?(options)
+
       enumerate_occurrences(begin_time, closing_time, options).to_a
     end
+
+    # Audited, source-aware page of occurrences.
+    #
+    # Every row is one actual instant. Recurrence rules' IDs, recurrence
+    # times' IDs, and exception IDs that hit that instant are reported
+    # together. Exclusions that never hit an occurrence are omitted. An
+    # excluded occurrence is still returned, with +departing?+ false, so that
+    # it can be reconciled before paging forward.
+    #
+    # The first request returns exactly one page. Pass the page's
+    # +next_cursor+ to request the following page. A cursor is bound to the
+    # rule IDs and configuration that produced it; if those rules change, a
+    # StaleCursorError is raised rather than silently mixing revisions.
+    def audit_occurrences_between(begin_time, closing_time, options = {})
+      require "ice_cube/audit"
+
+      opening_time = normalize_audit_window_time(begin_time)
+      closing_time = normalize_audit_window_time(closing_time)
+      if closing_time.nil? || opening_time.nil?
+        raise ArgumentError, "An audited window requires both a begin time and an end time"
+      end
+      if closing_time < opening_time
+        raise ArgumentError, "The audited window end must not be before its begin"
+      end
+      if closing_time < start_time
+        return Audit::Page.new(
+          schedule: self,
+          rows: [],
+          next_cursor: nil,
+          window: closing_time..closing_time,
+          snapshot: Audit::Snapshot.new(self),
+          page_size: Audit::DEFAULT_PAGE_SIZE
+        )
+      end
+      opening_time = start_time if opening_time < start_time
+
+      snapshot = Audit::Snapshot.new(self)
+      token = options[:cursor] || options[:page] || options[:page_token]
+      explicit_page_size = options[:per_page] || options[:limit] || options[:page_size]
+      page_size = audit_page_size(options, token)
+      after = nil
+      cursor = nil
+
+      if token
+        cursor = Audit::Cursor.coerce(token)
+        verify_audit_cursor!(cursor, snapshot, opening_time, closing_time)
+        page_size = cursor.page_size unless explicit_page_size
+        after = cursor.after
+      end
+
+      rows = []
+      next_row = nil
+      last_state = nil
+      scanner = Audit::Scanner.new(
+        snapshot,
+        opening_time,
+        closing_time,
+        after: after,
+        state: cursor && cursor.state
+      )
+      scanner.each_row do |row|
+        if rows.length < page_size
+          rows << row
+          last_state = snapshot.capture_serializable_state
+        else
+          next_row = row
+          break
+        end
+      end
+
+      next_cursor = if next_row && !rows.empty?
+        Audit::Cursor.new(
+          revision: snapshot.revision,
+          after: rows.last.time,
+          window_start: opening_time,
+          window_end: closing_time,
+          page_size: page_size,
+          state: last_state
+        )
+      end
+
+      Audit::Page.new(
+        schedule: self,
+        rows: rows,
+        next_cursor: next_cursor,
+        window: opening_time..closing_time,
+        snapshot: snapshot,
+        page_size: page_size
+      )
+    end
+    alias_method :audited_occurrences_between, :audit_occurrences_between
+    alias_method :occurrences_page, :audit_occurrences_between
+    alias_method :audit_page, :audit_occurrences_between
+    alias_method :occurrence_page, :audit_occurrences_between
+    alias_method :page_occurrences_between, :audit_occurrences_between
+    alias_method :occurrences_between_with_provenance, :audit_occurrences_between
+    alias_method :audit_occurrences, :audit_occurrences_between
+    alias_method :audit_between, :audit_occurrences_between
 
     # Return a boolean indicating if an occurrence falls between two times
     def occurs_between?(begin_time, closing_time, options = {})
@@ -407,6 +511,60 @@ module IceCube
     end
 
     private
+
+    # Treat explicit audit flags as opting into the paged API, while leaving
+    # every existing occurrences_between call returning a plain Array.
+    def audit_requested?(options)
+      return false unless options.is_a?(Hash)
+      options[:audit] == true ||
+        options.key?(:cursor) || options.key?(:page) || options.key?(:page_token) ||
+        options.key?(:per_page) || options.key?(:page_size)
+    end
+
+    def normalize_audit_window_time(time)
+      case time
+      when nil
+        nil
+      when Date
+        TimeUtil.ensure_time(time, start_time)
+      else
+        TimeUtil.match_zone(time, start_time)
+      end
+    end
+
+    def audit_page_size(options, token)
+      raw = options[:per_page] || options[:limit] || options[:page_size]
+      if raw.nil? && token
+        cursor_value = token[:page_size] if token.is_a?(Hash)
+        cursor_value = Audit::Cursor.coerce(token).page_size if token.is_a?(String)
+        raw = cursor_value
+      end
+      return Audit::DEFAULT_PAGE_SIZE if raw.nil?
+
+      size = Integer(raw)
+      raise ArgumentError, "per_page must be a positive integer" unless size > 0
+      size
+    rescue ArgumentError, TypeError
+      raise ArgumentError, "per_page must be a positive integer"
+    end
+
+    def verify_audit_cursor!(cursor, snapshot, opening_time, closing_time)
+      unless cursor.is_a?(Audit::Cursor)
+        cursor = Audit::Cursor.coerce(cursor)
+      end
+      if cursor.revision != snapshot.revision
+        raise Audit::StaleCursorError,
+          "continuation cursor is stale: the ruleset has changed since the cursor was issued"
+      end
+      unless cursor.window_start == opening_time && cursor.window_end == closing_time
+        raise Audit::InvalidCursorError,
+          "continuation cursor belongs to a different window"
+      end
+      unless cursor.after >= opening_time && cursor.after <= closing_time
+        raise Audit::InvalidCursorError,
+          "continuation cursor's last row is outside the requested window"
+      end
+    end
 
     # Reset all rules for another run
     def reset

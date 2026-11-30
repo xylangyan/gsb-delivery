@@ -7,6 +7,13 @@ module IceCube
       :daily, :weekly, :monthly, :yearly
     ]
 
+    # A stable, caller-assigned identifier for audit rows. It is not part of
+    # the rule's recurrence configuration, so it does not affect the ordinary
+    # occurrence APIs or serialization.
+    attr_accessor :id
+    alias_method :rule_id, :id
+    alias_method :rule_id=, :id=
+
     attr_reader :uses
 
     def reset

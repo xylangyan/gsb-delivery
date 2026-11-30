@@ -120,6 +120,52 @@ To limit schedules use `count` or `until` on the recurrence rules. Setting `end_
 
 ---
 
+## Audited pages and provenance
+
+When you need to reconcile a window of occurrences back to the rules that
+produced them, use `audit_occurrences_between`. Assign stable IDs to rules and
+recurrence times once; the schedule is then frozen for the lifetime of a page
+token. Ordinary `occurrences_between` remains unchanged and still returns a
+plain Array.
+
+```ruby
+start = Time.utc(2026, 12, 1)
+schedule = IceCube::Schedule.new(start)
+shift = IceCube::Rule.hourly(2)
+shift.id = "shift-17"
+overtime = IceCube::Rule.minutely(90)
+overtime.id = "overtime-3"
+schedule.add_recurrence_rule(shift)
+schedule.add_recurrence_rule(overtime)
+schedule.add_recurrence_time(start + 2 * 3600)
+# one-off times get positional IDs unless you track them yourself
+schedule.add_exception_time(start + 4 * 3600)
+
+page = schedule.audit_occurrences_between(start, start + 12 * 3600, per_page: 5)
+page.each do |row|
+  row.time                # actual instant; rows are merged by this, not by wall clock
+  row.rule_ids            # recurrence rule IDs at this instant
+  row.recurrence_time_ids # one-off / overtime IDs at this instant
+  row.exception_ids       # exclusion IDs that canceled it (may be empty)
+  row.departing?          # false when a recurrence hit but an exclusion canceled it
+end
+
+# Ask for the continuation only after consuming the page.
+next_page = schedule.audit_occurrences_between(
+  start, start + 12 * 3600, cursor: page.next_cursor
+)
+```
+
+The endpoint is inclusive, matching `occurrences_between`. Excluded
+occurrences stay in the audit so they can be reconciled; exclusions that never
+match an occurrence are not emitted as rows. Continuing uses the last delivered
+row's actual instant (even if canceled) and never re-delivers it. A token is
+bound to the rule IDs, rule configuration, and window. If a rule is edited or
+re-added between pages, the continuation raises
+`IceCube::Audit::StaleCursorError`; restart from the first page.
+
+---
+
 ## Time Zones and ActiveSupport vs. Standard Ruby Time Classes
 
 ice_cube works great without ActiveSupport but only supports the environment's

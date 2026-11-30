@@ -12,6 +12,13 @@ module IceCube
   autoload :Rule, "ice_cube/rule"
   autoload :Schedule, "ice_cube/schedule"
   autoload :Occurrence, "ice_cube/occurrence"
+  autoload :Audit, "ice_cube/audit"
+  autoload :AuditPage, "ice_cube/audit"
+  autoload :AuditRow, "ice_cube/audit"
+  autoload :AuditCursor, "ice_cube/audit"
+  autoload :AuditSnapshot, "ice_cube/audit"
+  autoload :StaleCursorError, "ice_cube/audit"
+  autoload :InvalidCursorError, "ice_cube/audit"
 
   autoload :IcalBuilder, "ice_cube/builders/ical_builder"
   autoload :HashBuilder, "ice_cube/builders/hash_builder"
