@@ -13,6 +13,8 @@ Pyluach is a Python package for dealing with Hebrew (Jewish) calendar dates.
 Features
 ---------
 * Conversion between Hebrew and Gregorian dates
+* Offline reconciliation of interval meter readings to civil-day and
+  sunset-based Hebrew-day reports
 * Finding the difference between two dates
 * Finding a date at a given duration from the given date
 * Rich comparisons between dates

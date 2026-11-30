@@ -5,6 +5,15 @@ Changelog
 This document records all notable changes to `pyluach <https://github.com/simlist/pyluach>`_.
 This project adheres to `Semantic Versioning <https://semver.org/>`_.
 
+Unreleased
+==========
+* Added ``reconcile`` module for offline reconciliation of interval meter
+  readings to civil-day and sunset-based Hebrew-day reports.  It keeps one
+  shared allocation, reports exact attainable ranges without an implicit
+  uniform split, handles DST transitions on the UTC timeline, and refuses to
+  guess a missing sunset boundary.
+* Added ``reconcile`` documentation page.
+
 `2.3.0`_ (2025-09-08)
 =====================
 * Created ``get_four_parshios`` function in parshios module.

@@ -15,6 +15,7 @@ Welcome to pyluach's documentation!
    dates
    hebrewcal
    parshios
+   reconcile
    changelog
 
 Indices and tables
