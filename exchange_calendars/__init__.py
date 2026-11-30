@@ -26,15 +26,35 @@ from .calendar_utils import (
     aliases_to_names,
 )
 from .exchange_calendar import ExchangeCalendar
+from .reconciliation import (
+    ConfirmationFinding,
+    ConfirmationRecord,
+    PinConflict,
+    ReconciliationConflictError,
+    ReconciliationResult,
+    ReconciliationStatus,
+    RequestFinding,
+    RequestRecord,
+    reconcile,
+)
 
 __all__ = [
+    "ConfirmationFinding",
+    "ConfirmationRecord",
     "ExchangeCalendar",
+    "PinConflict",
+    "ReconciliationConflictError",
+    "ReconciliationResult",
+    "ReconciliationStatus",
+    "RequestFinding",
+    "RequestRecord",
     "aliases_to_names",
     "clear_calendars",
     "deregister_calendar",
     "get_calendar",
     "get_calendar_names",
     "names_to_aliases",
+    "reconcile",
     "register_calendar",
     "register_calendar_alias",
     "register_calendar_type",
