@@ -54,6 +54,7 @@ Contents
    exporting_data
    dbf_objects
    field_types
+   redaction
    api_changes
    resources
    license
