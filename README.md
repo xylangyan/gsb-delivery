@@ -35,6 +35,55 @@ consistent with Numpy.
 
 NpyAppendArray can be used in multithreaded environments.
 
+## Lossless batch append
+
+`NpyAppendArray` can also ingest arrays whose dtype differs from the file's
+dtype, as long as every *value* survives conversion unchanged.  This is useful
+when a newer producer sends e.g. `float64` readings to a file that stores
+`int16`: an array dtype alone cannot decide this, because `4.0` is fine but
+`4.5` is not.
+
+```python
+with NpyAppendArray(filename, lossless=True) as npaa:
+    interval = npaa.append_batch(shards)
+```
+
+`shards` is any iterable of array-like objects and is consumed exactly once.
+Shards may use any byte order and any strides; only the values matter.  The
+whole batch is validated and staged in a temporary file first.  If any value
+is not exactly representable, `LosslessAppendError` is raised and the target
+file is left byte-for-byte unchanged (shape, contents, and trailing bytes).
+The error reports the offending value's whole-batch logical coordinate:
+
+```python
+try:
+    npaa.append_batch([first_shard, second_shard])
+except LosslessAppendError as error:
+    error.value               # e.g. 4.5
+    error.coordinate          # e.g. (2, 1) in the concatenated batch
+    error.file_coordinate     # e.g. (4, 1) in the destination file
+    error.flat_index          # C- (or F-) order flat index in the batch
+    error.shard_index         # which shard contained it
+    error.shard_coordinate    # coordinate inside that shard
+```
+
+On success, `append_batch` returns the half-open `RowInterval` occupied on
+the growth axis, which is also stored as `last_append_interval`.  Use
+`npaa.row_slice()` to turn it into an index that can be passed to
+`numpy.load(..., mmap_mode="r")`.
+
+Commit is crash-safe.  If the new header fits into the reserved header area,
+rows are appended first and the header is rewritten afterwards.  If the header
+must grow (for example a legal old `.npy` without spare padding), a complete
+replacement file is written and atomically renamed into place.  Either way, if
+the process exits before the commit completes, reopening the old file with
+plain `numpy.load` still yields the entire old array.
+
+`append(..., lossless=True)` provides the same check for a single array.
+Constructing `NpyAppendArray` without `lossless=True` keeps the historical
+behaviour; passing `lossless=False` to `append_batch` appends shards one by
+one with the regular (non-checking) `append` path.
+
 ## Installation
 ```bash
 conda install -c conda-forge npy-append-array
