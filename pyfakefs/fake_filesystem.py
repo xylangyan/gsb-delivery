@@ -86,6 +86,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import errno
+import hashlib
 import heapq
 import os
 import random
@@ -289,6 +290,42 @@ class OpenFileTable:
     @staticmethod
     def _raise_bad_file_descriptor(file_des: int) -> NoReturn:
         raise OSError(errno.EBADF, os.strerror(errno.EBADF), str(file_des))
+
+
+class RealFileBatchError(OSError):
+    """Raised when a real file batch cannot be published.
+
+    The fake filesystem is left unchanged in this case.
+    `filename` contains the path of the real file or the fake target path
+    that caused the failure.
+    """
+
+
+@dataclasses.dataclass
+class RealFileBatchEntry:
+    """Describes a single file in a batch of real files to be published
+    into the fake filesystem using
+    :py:meth:`FakeFilesystem.publish_real_file_batch`.
+
+    Attributes:
+        source_path: Path to an existing file in the real file system.
+        target_path: Path of the file in the fake file system.
+        digest: Expected hex digest of the real file contents, as returned
+            by ``hashlib``'s ``hexdigest()`` for the hash algorithm used
+            in the publish call. The batch is only published if the digests
+            of all entries match.
+        link_group: Number identifying the hard link group of this file
+            for the published version. Entries with the same group number
+            must be hard links to the same real file and will share one
+            fake file object; entries with different group numbers must be
+            different real files and stay independent in the fake
+            filesystem, even if their contents are identical.
+    """
+
+    source_path: AnyPath
+    target_path: AnyPath
+    digest: str
+    link_group: int = 0
 
 
 class FakeFilesystem:
@@ -2739,6 +2776,176 @@ class FakeFilesystem:
                 self.add_real_directory(path, read_only, lazy_dir_read)
             else:
                 self.add_real_file(path, read_only)
+
+    def publish_real_file_batch(
+        self,
+        entries: list[RealFileBatchEntry],
+        hash_algorithm: str = "sha256",
+    ) -> list[FakeFile]:
+        """Publish a batch of real files into the fake filesystem atomically.
+
+        This is an explicitly caller-driven alternative to
+        :py:meth:`add_real_file` for tests that swap a whole set of real
+        fixture files at the same fake paths between versions.
+        All real files in the batch are read and verified first; only if
+        every entry matches its expected digest and the hard link groups
+        are consistent with the real files, the fake filesystem is updated.
+        In that case, the fake files at the target paths are replaced as a
+        whole by new fake files holding a snapshot of the current real
+        contents, and the previously published version is discarded.
+        If any check fails, a :py:class:`RealFileBatchError` is raised
+        naming the offending real file, and the previously published
+        version remains in place unchanged.
+
+        Files that have already been opened from the fake filesystem keep
+        referring to the version that was current when they were opened.
+
+        Entries sharing the same ``link_group`` must be hard links to the
+        same real file; they are mapped to the same fake file object, so
+        that writing via one fake path is visible via the others.
+        Entries with different group numbers must be different real files
+        and stay independent in the fake filesystem, even if their
+        contents are identical.
+
+        The published fake files are writable snapshots - writing to them
+        never changes the real source files.
+
+        Args:
+            entries: List of :py:class:`RealFileBatchEntry` describing the
+                real source files, their fake target paths, the expected
+                content digests and the hard link group numbers.
+            hash_algorithm: Name of the ``hashlib`` algorithm the entry
+                digests have been created with (default: ``"sha256"``).
+
+        Returns:
+            The list of created :py:class:`FakeFile` objects, in the order
+            of `entries`. Entries in the same link group appear as the same
+            object.
+
+        Raises:
+            RealFileBatchError: if a real file is missing or unreadable,
+                its contents do not match the expected digest, the hard
+                link groups do not match the real file identities, or a
+                target path is not usable. The fake filesystem is not
+                modified in any of these cases.
+            ValueError: if `entries` is empty.
+        """
+        if not entries:
+            raise ValueError("entries shall not be empty")
+
+        # phase 1: read and verify everything without touching the fake fs
+        staged: list[tuple[str, str, bytes, int, int, int]] = []
+        seen_targets: set[str] = set()
+        for entry in entries:
+            source_path_str = make_string_path(entry.source_path)
+            target_path_str = to_string(
+                self.absnormpath(self.make_string_path(entry.target_path))
+            )
+            if target_path_str in seen_targets:
+                raise RealFileBatchError(
+                    errno.EEXIST, "Duplicate target path in batch", target_path_str
+                )
+            seen_targets.add(target_path_str)
+            try:
+                real_stat = os.stat(source_path_str)
+            except OSError as exc:
+                raise RealFileBatchError(
+                    exc.errno,
+                    "Cannot stat real file for batch publish",
+                    source_path_str,
+                ) from exc
+            if not S_ISREG(real_stat.st_mode):
+                raise RealFileBatchError(
+                    errno.EINVAL,
+                    "Batch source is not a regular file",
+                    source_path_str,
+                )
+            try:
+                with open(source_path_str, "rb") as source_file:
+                    data = source_file.read()
+            except OSError as exc:
+                raise RealFileBatchError(
+                    exc.errno,
+                    "Cannot read real file for batch publish",
+                    source_path_str,
+                ) from exc
+            actual_digest = hashlib.new(hash_algorithm, data).hexdigest()
+            if actual_digest != entry.digest.lower():
+                raise RealFileBatchError(
+                    errno.EIO,
+                    f"Content digest mismatch: expected {entry.digest.lower()}, "
+                    f"got {actual_digest}",
+                    source_path_str,
+                )
+            staged.append(
+                (
+                    source_path_str,
+                    target_path_str,
+                    data,
+                    real_stat.st_dev,
+                    real_stat.st_ino,
+                    entry.link_group,
+                )
+            )
+
+        # verify that the link groups match the real file identities
+        group_identities: dict[int, tuple[int, int]] = {}
+        for source_path_str, _, _, st_dev, st_ino, link_group in staged:
+            identity = (st_dev, st_ino)
+            if link_group in group_identities:
+                if group_identities[link_group] != identity:
+                    raise RealFileBatchError(
+                        errno.EINVAL,
+                        "Real files in the same link group are not hard links "
+                        "to the same file",
+                        source_path_str,
+                    )
+            else:
+                if identity in group_identities.values():
+                    raise RealFileBatchError(
+                        errno.EINVAL,
+                        "Real files in different link groups are hard links "
+                        "to the same file",
+                        source_path_str,
+                    )
+                group_identities[link_group] = identity
+
+        # pre-validate the target paths to keep the swap below atomic
+        for _, target_path_str, _, _, _, _ in staged:
+            if self.exists(target_path_str, check_link=True) and self.isdir(
+                target_path_str
+            ):
+                raise RealFileBatchError(
+                    errno.EISDIR, "Batch target is a directory", target_path_str
+                )
+            parent_path = to_string(self.splitpath(target_path_str)[0])
+            while parent_path and not self.exists(parent_path):
+                parent_path = to_string(self.splitpath(parent_path)[0])
+            if parent_path and not self.isdir(parent_path):
+                raise RealFileBatchError(
+                    errno.ENOTDIR,
+                    "Batch target parent is not a directory",
+                    target_path_str,
+                )
+
+        # phase 2: all checks passed - swap in the new version as a whole
+        group_files: dict[int, tuple[FakeFile, str]] = {}
+        result: list[FakeFile] = []
+        for _, target_path_str, data, _, _, link_group in staged:
+            if link_group in group_files:
+                file_object, first_target = group_files[link_group]
+                if self.exists(target_path_str, check_link=True):
+                    self.remove_object(target_path_str)
+                self.create_link(first_target, target_path_str)
+            else:
+                if self.exists(target_path_str, check_link=True):
+                    self.remove_object(target_path_str)
+                file_object = self.create_file_internally(
+                    target_path_str, contents=data
+                )
+                group_files[link_group] = (file_object, target_path_str)
+            result.append(file_object)
+        return result
 
     def add_package_metadata(self, package_name: str) -> None:
         """Convenience function to add all metadata distribution files of the package

@@ -16,6 +16,7 @@
 
 import contextlib
 import errno
+import hashlib
 import os
 import pathlib
 import shutil
@@ -2880,6 +2881,262 @@ class RealFileSystemAccessTest(RealFsTestCase):
         self.filesystem.add_package_metadata("pytest")
         assert self.filesystem.exists(pytest_dist_path)
         assert self.filesystem.exists(pytest_dist_path / "METADATA")
+
+
+class RealFileBatchPublishTest(RealFsTestCase):
+    """Tests for FakeFilesystem.publish_real_file_batch using replaceable
+    real file fixtures in a temporary directory."""
+
+    def setUp(self):
+        # use the real path separator to work with the real file system
+        self.filesystem = fake_filesystem.FakeFilesystem()
+        self.fake_open = fake_filesystem.FakeFileOpen(self.filesystem)
+        self.temp_dir = tempfile.mkdtemp()
+        self.real_dir = os.path.join(self.temp_dir, "fixtures")
+        os.makedirs(self.real_dir)
+
+    def tearDown(self):
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    @staticmethod
+    def digest(contents):
+        return hashlib.sha256(contents).hexdigest()
+
+    def write_real(self, name, contents):
+        path = os.path.join(self.real_dir, name)
+        with open(path, "wb") as f:
+            f.write(contents)
+        return path
+
+    def replace_real(self, name, contents):
+        path = os.path.join(self.real_dir, name)
+        os.remove(path)
+        return self.write_real(name, contents)
+
+    def real_path(self, name):
+        return os.path.join(self.real_dir, name)
+
+    def entry(self, name, contents, link_group, target_dir="/fake"):
+        return fake_filesystem.RealFileBatchEntry(
+            source_path=self.real_path(name),
+            target_path=os.path.join(target_dir, name),
+            digest=self.digest(contents),
+            link_group=link_group,
+        )
+
+    def fake_contents(self, path):
+        with self.fake_open(path, "rb") as f:
+            return f.read()
+
+    def fake_ino(self, path):
+        return self.filesystem.resolve(path).st_ino
+
+    def publish_version_a(self):
+        # x and y are hard links to the same real file,
+        # z only happens to have the same contents
+        contents = b"version-a"
+        real_x = self.write_real("x", contents)
+        os.link(real_x, self.real_path("y"))
+        self.write_real("z", contents)
+        self.filesystem.publish_real_file_batch(
+            [
+                self.entry("x", contents, 1),
+                self.entry("y", contents, 1),
+                self.entry("z", contents, 2),
+            ]
+        )
+        return contents
+
+    def test_publish_first_version(self):
+        contents = self.publish_version_a()
+        real_x_stat = os.stat(self.real_path("x"))
+        real_y_stat = os.stat(self.real_path("y"))
+        real_z_stat = os.stat(self.real_path("z"))
+        self.assertEqual(real_x_stat.st_ino, real_y_stat.st_ino)
+        self.assertNotEqual(real_x_stat.st_ino, real_z_stat.st_ino)
+
+        for name in ("x", "y", "z"):
+            self.assertEqual(contents, self.fake_contents(os.path.join("/fake", name)))
+        # the hard link relation is preserved in the fake filesystem
+        self.assertEqual(self.fake_ino("/fake/x"), self.fake_ino("/fake/y"))
+        # same contents, but independent real file: stays independent
+        self.assertNotEqual(self.fake_ino("/fake/x"), self.fake_ino("/fake/z"))
+
+    def test_failed_batch_keeps_previous_version(self):
+        contents_a = self.publish_version_a()
+        # replace real x only - y still has the old contents
+        self.replace_real("x", b"version-bx")
+        # the fixture may be moved away and back between the two reads
+        moved_dir = self.real_dir + "_moved"
+        os.rename(self.real_dir, moved_dir)
+        os.rename(moved_dir, self.real_dir)
+
+        with self.assertRaises(fake_filesystem.RealFileBatchError) as cm:
+            self.filesystem.publish_real_file_batch(
+                [
+                    self.entry("x", b"version-bx", 1),
+                    self.entry("y", b"version-by", 2),
+                    self.entry("z", b"version-by", 2),
+                ]
+            )
+        # the error points out the real file that did not match
+        self.assertEqual(self.real_path("y"), cm.exception.filename)
+        # the previously published version is still fully usable
+        for name in ("x", "y", "z"):
+            self.assertEqual(
+                contents_a, self.fake_contents(os.path.join("/fake", name))
+            )
+
+    def test_missing_real_file_keeps_previous_version(self):
+        contents_a = self.publish_version_a()
+        os.remove(self.real_path("z"))
+        with self.assertRaises(fake_filesystem.RealFileBatchError) as cm:
+            self.filesystem.publish_real_file_batch(
+                [
+                    self.entry("x", contents_a, 1),
+                    self.entry("y", contents_a, 1),
+                    self.entry("z", contents_a, 2),
+                ]
+            )
+        self.assertEqual(errno.ENOENT, cm.exception.errno)
+        self.assertEqual(self.real_path("z"), cm.exception.filename)
+        # the original directory version is retained as a whole
+        for name in ("x", "y", "z"):
+            self.assertEqual(
+                contents_a, self.fake_contents(os.path.join("/fake", name))
+            )
+        self.assertEqual(self.fake_ino("/fake/x"), self.fake_ino("/fake/y"))
+
+    def test_version_swap_with_open_file_and_hardlinks(self):
+        contents_a = self.publish_version_a()
+
+        # open fake x without reading it yet
+        old_file = self.fake_open("/fake/x", "rb")
+
+        # prepare version B: replace x first, then y;
+        # z becomes a hard link of the new y
+        self.replace_real("x", b"version-bx")
+        moved_dir = self.real_dir + "_moved"
+        os.rename(self.real_dir, moved_dir)
+        os.rename(moved_dir, self.real_dir)
+
+        # first attempt: y still has the old contents - the batch fails
+        with self.assertRaises(fake_filesystem.RealFileBatchError) as cm:
+            self.filesystem.publish_real_file_batch(
+                [
+                    self.entry("x", b"version-bx", 1),
+                    self.entry("y", b"version-by", 2),
+                    self.entry("z", b"version-by", 2),
+                ]
+            )
+        self.assertEqual(self.real_path("y"), cm.exception.filename)
+        # version A is still in place, the open file is untouched
+        self.assertEqual(contents_a, self.fake_contents("/fake/x"))
+        self.assertEqual(contents_a, old_file.read())
+        old_file.seek(0)
+
+        # complete version B: replace y and re-link z to the new y
+        real_y = self.replace_real("y", b"version-by")
+        os.remove(self.real_path("z"))
+        os.link(real_y, self.real_path("z"))
+        real_x_stat = os.stat(self.real_path("x"))
+        real_y_stat = os.stat(self.real_path("y"))
+        real_z_stat = os.stat(self.real_path("z"))
+        # x and y are now separated, z shares the real file with y
+        self.assertNotEqual(real_x_stat.st_ino, real_y_stat.st_ino)
+        self.assertEqual(real_y_stat.st_ino, real_z_stat.st_ino)
+
+        self.filesystem.publish_real_file_batch(
+            [
+                self.entry("x", b"version-bx", 1),
+                self.entry("y", b"version-by", 2),
+                self.entry("z", b"version-by", 2),
+            ]
+        )
+
+        # the fake paths now serve version B
+        self.assertEqual(b"version-bx", self.fake_contents("/fake/x"))
+        self.assertEqual(b"version-by", self.fake_contents("/fake/y"))
+        self.assertEqual(b"version-by", self.fake_contents("/fake/z"))
+        # the fake inode relations mirror the real ones of version B
+        self.assertNotEqual(self.fake_ino("/fake/x"), self.fake_ino("/fake/y"))
+        self.assertEqual(self.fake_ino("/fake/y"), self.fake_ino("/fake/z"))
+        # the old descriptor still reads version A
+        self.assertEqual(contents_a, old_file.read())
+
+        # appending via fake y is visible via fake z, everything else
+        # (version B x, the old descriptor, the real sources) is unchanged
+        with self.fake_open("/fake/y", "ab") as f:
+            f.write(b"+appended")
+        self.assertEqual(b"version-by+appended", self.fake_contents("/fake/z"))
+        self.assertEqual(b"version-by+appended", self.fake_contents("/fake/y"))
+        self.assertEqual(b"version-bx", self.fake_contents("/fake/x"))
+        old_file.seek(0)
+        self.assertEqual(contents_a, old_file.read())
+        old_file.close()
+        with open(self.real_path("y"), "rb") as f:
+            self.assertEqual(b"version-by", f.read())
+        with open(self.real_path("x"), "rb") as f:
+            self.assertEqual(b"version-bx", f.read())
+
+        # retrying with a version missing a manifest file keeps version B
+        os.remove(self.real_path("z"))
+        with self.assertRaises(fake_filesystem.RealFileBatchError):
+            self.filesystem.publish_real_file_batch(
+                [
+                    self.entry("x", b"version-bx", 1),
+                    self.entry("y", b"version-by", 2),
+                    self.entry("z", b"version-by", 2),
+                ]
+            )
+        self.assertEqual(b"version-bx", self.fake_contents("/fake/x"))
+        self.assertEqual(b"version-by+appended", self.fake_contents("/fake/y"))
+        self.assertEqual(b"version-by+appended", self.fake_contents("/fake/z"))
+
+    def test_same_group_with_different_real_files_raises(self):
+        contents = b"same-contents"
+        self.write_real("x", contents)
+        self.write_real("y", contents)
+        with self.assertRaises(fake_filesystem.RealFileBatchError) as cm:
+            self.filesystem.publish_real_file_batch(
+                [self.entry("x", contents, 1), self.entry("y", contents, 1)]
+            )
+        self.assertEqual(self.real_path("y"), cm.exception.filename)
+        self.assertFalse(self.filesystem.exists("/fake/x"))
+        self.assertFalse(self.filesystem.exists("/fake/y"))
+
+    def test_different_groups_with_same_real_file_raises(self):
+        contents = b"same-file"
+        real_x = self.write_real("x", contents)
+        os.link(real_x, self.real_path("y"))
+        with self.assertRaises(fake_filesystem.RealFileBatchError) as cm:
+            self.filesystem.publish_real_file_batch(
+                [self.entry("x", contents, 1), self.entry("y", contents, 2)]
+            )
+        self.assertEqual(self.real_path("y"), cm.exception.filename)
+        self.assertFalse(self.filesystem.exists("/fake/x"))
+        self.assertFalse(self.filesystem.exists("/fake/y"))
+
+    def test_empty_batch_raises(self):
+        with self.assertRaises(ValueError):
+            self.filesystem.publish_real_file_batch([])
+
+    def test_duplicate_target_raises(self):
+        contents = b"contents"
+        self.write_real("x", contents)
+        self.write_real("y", contents)
+        entry_x = self.entry("x", contents, 1)
+        entry_y = self.entry("y", contents, 2)
+        entry_y.target_path = entry_x.target_path
+        with self.assertRaises(fake_filesystem.RealFileBatchError):
+            self.filesystem.publish_real_file_batch([entry_x, entry_y])
+        self.assertFalse(self.filesystem.exists("/fake/x"))
+
+    def test_add_real_file_still_reads_lazily(self):
+        # the normal add_real_file behavior is unchanged
+        real_path = self.write_real("x", b"lazy")
+        self.filesystem.add_real_file(real_path, target_path="/real/x")
+        self.assertEqual(b"lazy", self.fake_contents("/real/x"))
 
 
 class FileSideEffectTests(TestCase):

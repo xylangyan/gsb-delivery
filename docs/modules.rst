@@ -15,8 +15,13 @@ Fake filesystem classes
     :members: add_mount_point,
         get_disk_usage, set_disk_usage, change_disk_usage,
         add_real_directory, add_real_file, add_real_symlink, add_real_paths, add_package_metadata,
+        publish_real_file_batch,
         create_dir, create_file, create_symlink, create_link,
         get_object, pause, resume
+
+.. autoclass:: pyfakefs.fake_filesystem.RealFileBatchEntry
+
+.. autoclass:: pyfakefs.fake_filesystem.RealFileBatchError
 
 .. autoclass:: pyfakefs.fake_file.FakeFile
     :members: byte_contents, contents, set_contents,

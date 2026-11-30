@@ -117,6 +117,54 @@ You can do the same using ``pytest`` by using a fixture for test setup:
   `@pytest.mark.usefixtures`_ instead of passing the fixture as an argument.
   This avoids warnings about unused arguments from linters.
 
+Publishing a batch of real files atomically
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+If a test swaps a whole set of real fixture files at the same fake paths
+between versions, the lazy reading of ``add_real_file()`` may mix contents
+from different versions. Instead, you can publish an explicitly defined
+batch of real files using
+:py:meth:`publish_real_file_batch()<pyfakefs.fake_filesystem.FakeFilesystem.publish_real_file_batch>`.
+Each entry in the batch defines the real source file, the target path in the
+fake filesystem, the expected content digest, and a hard link group number.
+The batch is only published if all files have been read with the expected
+contents and the link groups match the real file identities - in this case,
+the new version replaces the previously published version as a whole.
+Otherwise, a ``RealFileBatchError`` is raised naming the offending real
+file, and the fake filesystem is left unchanged. Files that have already
+been opened keep referring to the version that was current when they were
+opened. Entries in the same hard link group share one fake file object,
+while entries in different groups stay independent, even if their contents
+are identical.
+
+.. code:: python
+
+    import hashlib
+    from pyfakefs.fake_filesystem import RealFileBatchEntry
+
+
+    def digest(path):
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+
+
+    def publish_fixture_version(fs, fixture_path):
+        fs.publish_real_file_batch(
+            [
+                RealFileBatchEntry(
+                    source_path=os.path.join(fixture_path, "x.txt"),
+                    target_path="/fixtures/x.txt",
+                    digest=digest(os.path.join(fixture_path, "x.txt")),
+                    link_group=1,
+                ),
+                RealFileBatchEntry(
+                    source_path=os.path.join(fixture_path, "y.txt"),
+                    target_path="/fixtures/y.txt",
+                    digest=digest(os.path.join(fixture_path, "y.txt")),
+                    link_group=1,
+                ),
+            ]
+        )
+
 When using ``pytest`` another option is to load the contents of the real file
 in a fixture and pass this fixture to the test function **before** passing
 the ``fs`` fixture.

@@ -5,6 +5,13 @@ The released versions correspond to PyPI releases.
 
 ## Unreleased
 
+### Features
+
+* added `FakeFilesystem.publish_real_file_batch` to atomically publish an
+  explicitly defined batch of real files (with expected content digests and
+  hard link groups) into the fake filesystem, replacing the previously
+  published version as a whole only if all files match
+
 ### Fixes
 
 * path operations on paths with too long path components now correctly raise
