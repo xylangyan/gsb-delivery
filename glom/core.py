@@ -39,6 +39,7 @@ from boltons.iterutils import is_iterable
 basestring = str
 _AbstractIterableBase = ABCMeta('_AbstractIterableBase', (object,), {})
 from collections import ChainMap
+from itertools import chain
 from reprlib import Repr, recursive_repr
 
 GLOM_DEBUG = os.getenv('GLOM_DEBUG', '').strip().lower()
@@ -826,6 +827,244 @@ class Spec:
         return f'{cn}({bbrepr(self.spec)})'
 
 
+class PeekError(CoalesceError):
+    """Raised when a prefix-bounded :class:`Coalesce` cannot select a
+    subspec before its peek budget is exhausted.
+
+    Unlike a regular :exc:`CoalesceError`, this error knows exactly how
+    much of the source was consumed, and retains the consumed items so
+    that the caller can resume from the point where the trial stopped.
+    No source items beyond the declared *peek* budget are read while
+    trying to select a subspec.
+
+    Args:
+       coal_obj (Coalesce): The original failing spec.
+       skipped (list): Per-subspec skip values or exceptions, in the
+          order the subspecs were tried.
+       path: The glom path at which the failure occurred.
+       budget (int): The declared peek budget.
+       consumed (int): Number of items read from the source.
+       buffered (list): The consumed items, in original order.
+       reason (str): A human-readable reason for the rejection.
+       undecided (list): Indices of subspecs which needed more than
+          *budget* items before they could decide.
+       accepted (list): Indices of subspecs which accepted the prefix.
+
+    """
+    def __init__(self, coal_obj, skipped, path, budget=None, consumed=0,
+                 buffered=(), reason='prefix exhausted', undecided=(),
+                 accepted=(), source_reads=None):
+        super().__init__(coal_obj, skipped, path)
+        if budget is None:
+            budget = getattr(coal_obj, 'peek', None)
+        self.budget = self.limit = self.peek = self.prefix_length = budget
+        self.consumed = self.position = consumed
+        self.offset = self.index = self.read_count = self.reads = consumed
+        self.source_reads = consumed if source_reads is None else source_reads
+        self.buffered = self.buffer = self.consumed_items = list(buffered)
+        self.prefix = self.buffered
+        self.resume_position = self.checkpoint = consumed
+        self.reason = reason
+        self.undecided = list(undecided)
+        self.accepted = list(accepted)
+        self._source = self._stream = None
+
+    def __copy__(self):
+        # glom copies GlomErrors as part of raising them. Preserve the
+        # diagnostic fields and the source handle so peeking errors
+        # remain resumable after the copy.
+        new = self.__class__.__new__(self.__class__)
+        new.__dict__.update(self.__dict__)
+        return new
+
+    def resume(self):
+        """Return an iterator which replays the consumed prefix (in
+        original order) and then continues with the untouched tail of
+        the source, lazily.
+
+        The prefix is repeatable: calling ``resume()`` again yields the
+        same buffered items without touching the source.  The tail is
+        the live remainder, so consuming it advances the source once.
+        Raises :exc:`RuntimeError` if the source is no longer
+        available."""
+        stream = self._source or self._stream
+        if stream is None:
+            raise RuntimeError('source is no longer available')
+        return chain(list(self.buffered), stream.tail())
+
+    remaining = resume
+
+    def get_message(self):
+        msg = (f'{self.reason}: consumed {self.consumed} of '
+               f'{self.budget} item(s) before a version could be selected')
+        if self.skipped:
+            detail = ', '.join(
+                v.__class__.__name__
+                if isinstance(v, self.coal_obj.skip_exc)
+                else '<skipped %s>' % v.__class__.__name__
+                for v in self.skipped)
+            msg += f'; tried {tuple(self.coal_obj.subspecs)!r} and got ({detail})'
+        if self.undecided:
+            msg += f'; undecided subspec index(es): {self.undecided!r}'
+        if self.accepted:
+            msg += f'; accepted subspec index(es): {self.accepted!r}'
+        msg += f' (in {self.coal_obj!r})'
+        if self.path is not None:
+            msg += f' (at path {self.path!r})'
+        return msg
+
+    def __repr__(self):
+        cn = self.__class__.__name__
+        return (f'{cn}({self.coal_obj!r}, {self.skipped!r}, {self.path!r}, '
+                f'budget={self.budget!r}, consumed={self.consumed!r}, '
+                f'reason={self.reason!r})')
+
+
+PeekBudgetError = PeekError
+PrefixCoalesceError = PeekError
+
+
+class _PeekBudgetExhausted(Exception):
+    """Internal signal: a trial wanted an item past the peek budget."""
+    def __init__(self, stream, index):
+        self.stream = stream
+        self.index = index
+
+    def __str__(self):
+        return (f'peek budget of {self.stream.limit} item(s) exhausted '
+                f'while trying to read item {self.index}')
+
+
+class _PeekEnd(Exception):
+    """Internal signal: the source ended while a view was reading."""
+
+
+class _PeekView:
+    """A cursor over a shared :class:`_PeekStream`.
+
+    Views are one-shot iterators, but independent views can be created
+    from the same stream.  A bounded view raises
+    :class:`_PeekBudgetExhausted` instead of pulling a new source item
+    once the stream's peek budget has been reached.  This makes
+    "wanted more than the declared prefix" a distinguishable outcome:
+    it is not a rejection, and it is not an acceptance on a truncated
+    prefix.
+    """
+    __slots__ = ('_stream', '_cursor', '_bounded')
+
+    def __init__(self, stream, bounded=True):
+        self._stream = stream
+        self._cursor = 0
+        self._bounded = bounded
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        index = self._cursor
+        try:
+            item = self._stream._get(index, bounded=self._bounded)
+        except _PeekEnd:
+            raise StopIteration
+        self._cursor += 1
+        return item
+
+    @property
+    def position(self):
+        return self._cursor
+
+    def rewind(self):
+        self._cursor = 0
+        return self
+
+    def __repr__(self):
+        return (f'{self.__class__.__name__}(position={self._cursor}, '
+                f'bound={self._stream.limit!r})')
+
+
+class _PeekStream:
+    """Shared, append-only buffer in front of a one-shot iterator.
+
+    Every source item is pulled at most once.  During bounded trial
+    reads, at most *limit* items may be pulled; thereafter reads raise
+    :class:`_PeekBudgetExhausted`.  After selection, the buffer is
+    handed off to ``replay_and_tail()``, which replays it once and
+    then passes the live tail through lazily.
+    """
+    def __init__(self, iterator, limit):
+        self._iterator = iterator
+        self.limit = limit
+        self._buffer = []
+        self._exhausted = False
+        self.reads = 0
+        self._handed_off = False
+
+    def view(self, bounded=True):
+        return _PeekView(self, bounded=bounded)
+
+    def _get(self, index, bounded=True):
+        if self._handed_off:
+            raise RuntimeError('trial buffer was already handed off')
+        while index >= len(self._buffer):
+            if self._exhausted:
+                raise _PeekEnd
+            if bounded and self.reads >= self.limit:
+                raise _PeekBudgetExhausted(self, index)
+            try:
+                item = next(self._iterator)
+            except StopIteration:
+                self._exhausted = True
+                raise _PeekEnd
+            self._buffer.append(item)
+            self.reads += 1
+        return self._buffer[index]
+
+    @property
+    def buffered(self):
+        return list(self._buffer)
+
+    def replay_and_tail(self):
+        """Return an iterator over the buffered prefix followed by the
+        live tail of the source.
+
+        Buffering stops here: the tail is passed through lazily, so a
+        long stream behind the prefix is never accumulated in memory.
+        """
+        prefix = list(self._buffer)
+        self._buffer = []
+        self._handed_off = True
+        return chain(prefix, self.tail())
+
+    def tail(self):
+        """The live, unconsumed remainder of the source, passed
+        through without further buffering.  Callers which have
+        buffered their own copy of the prefix can use this to resume
+        without re-reading anything."""
+        self._buffer = []
+        self._handed_off = True
+        return self._iterator
+
+    def __repr__(self):
+        return (f'{self.__class__.__name__}(reads={self.reads!r}, '
+                f'limit={self.limit!r}, buffered={len(self._buffer)!r})')
+
+
+def _is_one_shot(target):
+    """True for iterators which yield their items once and cannot be
+    rewound: generators, iterators, cursors, and similar sources.
+
+    Strings, bytes, and mappings are excluded even though iterating
+    them yields items, because they are cheaply re-iterable and glom
+    treats them as mappings/strings rather than streams.
+    """
+    if isinstance(target, (str, bytes, bytearray, dict)):
+        return False
+    try:
+        return iter(target) is target
+    except TypeError:
+        return False
+
+
 class Coalesce:
     """Coalesce objects specify fallback behavior for a list of
     subspecs.
@@ -834,6 +1073,35 @@ class Coalesce:
     control defaults. Each subspec is evaluated in turn, and if none
     match, a :exc:`CoalesceError` is raised, or a default is returned,
     depending on the options used.
+
+    For one-shot iterable targets (iterators, generators, cursors, and
+    other sources which cannot be rewound), pass *peek* to enable
+    prefix-bounded trials.  Each subspec is tried against the same
+    short, buffered prefix of the source.  If a subspec accepts, it is
+    re-evaluated over a replay of the buffered prefix followed by the
+    untouched tail, so results are emitted in the original source
+    order and no source item is read more than once.  If no subspec
+    can decide within *peek* items, a :exc:`PeekError` is raised with
+    the consumed position and buffered items preserved; the source is
+    never read past the declared budget to gather more evidence.
+
+    >>> from itertools import chain
+    >>> from glom import MatchError
+    >>> def old_version(items):
+    ...     first = next(items)
+    ...     return chain([first], items)
+    >>> def new_version(items):
+    ...     first = next(items)
+    ...     second = next(items)  # confirmation line
+    ...     if second.get('confirm') is not True:
+    ...         raise MatchError('not the new version')
+    ...     return items
+    >>> target = [{'note': 'handoff'}, {'material': 'm2'}, {'material': 'm3'}]
+    >>> list(glom(iter(target), Coalesce(new_version, old_version, peek=2)))
+    [{'note': 'handoff'}, {'material': 'm2'}, {'material': 'm3'}]
+
+    Regular re-iterable targets (lists, tuples, dicts) retain their
+    original Coalesce behavior, with or without *peek*.
 
     .. note::
 
@@ -890,6 +1158,11 @@ class Coalesce:
        skip_exc: An exception or tuple of exception types to catch and
          move on to the next subspec. Defaults to :exc:`GlomError`, the
          parent type of all glom runtime exceptions.
+       peek: A non-negative int, the maximum number of items to read
+         from a one-shot source while selecting a subspec. When set on
+         a non-rewindable target, selection never reads past this
+         prefix, and an undecided trial raises :exc:`PeekError` rather
+         than pulling more evidence. Ignored for re-iterable targets.
 
     If all subspecs produce skipped values or exceptions, a
     :exc:`CoalesceError` will be raised. For more examples, check out
@@ -916,10 +1189,25 @@ class Coalesce:
         else:
             self.skip_func = lambda v: v == self.skip
         self.skip_exc = kwargs.pop('skip_exc', GlomError)
+        peek_keys = ('peek', 'prefix', 'lookahead')
+        peek_vals = [(k, kwargs.pop(k)) for k in peek_keys if k in kwargs]
+        if len(peek_vals) > 1:
+            raise TypeError('expected at most one peek-budget argument, got: %r'
+                            % [k for k, _ in peek_vals])
+        self.peek = peek_vals[0][1] if peek_vals else None
+        if self.peek is not None:
+            if isinstance(self.peek, bool) or not isinstance(self.peek, int):
+                raise TypeError('expected "peek" to be a non-negative int,'
+                                f' not {self.peek!r}')
+            if self.peek < 0:
+                raise ValueError('expected "peek" to be non-negative,'
+                                 f' not {self.peek!r}')
         if kwargs:
             raise TypeError(f'unexpected keyword args: {sorted(kwargs.keys())!r}')
 
     def glomit(self, target, scope):
+        if self.peek is not None and _is_one_shot(target):
+            return self._glomit_peek(target, scope)
         skipped = []
         for subspec in self.subspecs:
             try:
@@ -938,6 +1226,74 @@ class Coalesce:
             else:
                 raise CoalesceError(self, skipped, scope[Path])
         return ret
+
+    def _glomit_peek(self, target, scope):
+        budget = self.peek
+        stream = _PeekStream(iter(target), budget)
+        skipped = []
+        undecided = []
+        accepted = []
+
+        def raise_peek(reason):
+            err = PeekError(self, skipped, scope[Path], budget,
+                            consumed=stream.reads,
+                            buffered=stream.buffered,
+                            reason=reason,
+                            undecided=undecided,
+                            accepted=accepted)
+            err._source = err._stream = stream
+            raise err
+
+        for index, subspec in enumerate(self.subspecs):
+            view = stream.view(bounded=True)
+            try:
+                ret = scope[glom](view, subspec, scope)
+            except _PeekBudgetExhausted:
+                undecided.append(index)
+                skipped.append(_PeekBudgetExhausted(stream, stream.limit))
+                continue
+            except PeekError as pe:
+                # A nested prefix-bounded Coalesce ran out of budget.
+                # That is "not enough evidence", not a rejection.
+                undecided.append(index)
+                skipped.append(pe)
+                continue
+            except StopIteration:
+                # Source ended inside the trial budget: this candidate
+                # has seen all the evidence there is, so it is a
+                # definitive rejection, not an undecided case.
+                skipped.append(StopIteration())
+                continue
+            except self.skip_exc as e:
+                skipped.append(e)
+                continue
+            if self.skip_func(ret):
+                skipped.append(ret)
+                continue
+            if undecided:
+                # A previous candidate has not seen enough of the
+                # prefix to reject. Accepting this one could silently
+                # pick the wrong version, so this is not a conclusion.
+                accepted.append(index)
+                raise_peek('earlier subspec undecided within peek budget')
+            accepted.append(index)
+            break
+        else:
+            if undecided:
+                raise_peek('prefix exhausted')
+            if self.default is not _MISSING:
+                return arg_val(target, self.default, scope)
+            if self.default_factory is not _MISSING:
+                return self.default_factory()
+            raise CoalesceError(self, skipped, scope[Path])
+
+        # Selection is complete. Re-evaluate only the selected subspec,
+        # this time over the buffered prefix followed by the live tail.
+        # Output order matches the source, every source item is read
+        # exactly once, and the tail passes through lazily rather than
+        # being accumulated, so a long following volume is not
+        # swallowed by the trial machinery.
+        return scope[glom](stream.replay_and_tail(), self.subspecs[index], scope)
 
     def __repr__(self):
         cn = self.__class__.__name__

@@ -24,6 +24,9 @@ from glom.core import (glom,
                        PathAccessError,
                        PathAssignError,
                        CoalesceError,
+                       PeekError,
+                       PeekBudgetError,
+                       PrefixCoalesceError,
                        UnregisteredTarget,
                        T, S, A)
 
@@ -46,6 +49,6 @@ from glom.mutation import Assign, Delete, assign, delete, PathDeleteError
 # there's no -ion word that really fits what "streaming" means.
 # generation, production, iteration, all have more relevant meanings
 # elsewhere. (maybe procrastination :P)
-from glom.streaming import Iter
+from glom.streaming import Iter, CountedSource
 
 from glom._version import __version__

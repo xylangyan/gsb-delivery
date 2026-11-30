@@ -495,6 +495,9 @@ def test_all_public_errors():
 
     _test_exc(glom.CoalesceError, {}, glom.Coalesce('a', 'b'))
 
+    _test_exc(glom.PeekError, iter([1]), glom.Coalesce(
+        lambda t: next(t), peek=0))
+
     _test_exc(glom.PathAssignError, object(), glom.Assign('a', 'b'))
 
     _test_exc(glom.PathDeleteError, object(), glom.Delete('a'))

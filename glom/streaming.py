@@ -24,6 +24,67 @@ from boltons.funcutils import FunctionBuilder
 from .core import glom, T, STOP, SKIP, _MISSING, Path, TargetRegistry, Call, Spec, Pipe, S, bbrepr, format_invocation
 from .matching import Check
 
+
+class CountedSource:
+    """A local, one-shot source which yields one item per read and
+    counts every read.
+
+    Useful for exercising and verifying specs which must not rewind
+    their source, such as :class:`~glom.Coalesce` with a *peek*
+    budget.  Items are yielded in the order given, and each source
+    item is delivered at most once.
+
+    >>> src = CountedSource(['a', 'b'])
+    >>> next(src), next(src), src.reads
+    ('a', 'b', 2)
+    >>> list(src)
+    []
+
+    Args:
+       items (iterable): The items to yield, in order.
+       name (str): Optional label, included in the repr.
+
+    """
+    __slots__ = ('_items', '_index', 'reads', 'name')
+
+    def __init__(self, items=(), name=None):
+        self._items = list(items)
+        self._index = 0
+        self.reads = 0
+        self.name = name
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self._index >= len(self._items):
+            raise StopIteration
+        item = self._items[self._index]
+        self._index += 1
+        self.reads += 1
+        return item
+
+    @property
+    def remaining(self):
+        """Number of items not yet read."""
+        return len(self._items) - self._index
+
+    @property
+    def exhausted(self):
+        return self._index >= len(self._items)
+
+    def __len__(self):
+        return len(self._items)
+
+    def __repr__(self):
+        parts = []
+        if self.name is not None:
+            parts.append(f'name={self.name!r}')
+        parts.append(f'reads={self.reads!r}')
+        parts.append(f'remaining={self.remaining!r}')
+        return f'{self.__class__.__name__}({", ".join(parts)})'
+
+
 class Iter:
     """``Iter()`` is glom's counterpart to Python's built-in :func:`iter()`
     function. Given an iterable target, ``Iter()`` yields the result

@@ -83,6 +83,44 @@ specifiers to declare away overly branchy procedural code.
 
 .. autoclass:: glom.Coalesce
 
+Prefix-bounded trials on one-shot sources
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. _prefix-bounded-trials:
+
+Some sources deliver items one at a time and cannot be rewound, such
+as cursors, socket streams, and generators.  For those, ``Coalesce``
+accepts a *peek* budget.  Each candidate subspec is tried against the
+same buffered prefix of at most *peek* items.  Once a candidate is
+selected, it is re-run over that prefix followed by the live tail, so
+items come out in the source's original order and none is read twice.
+
+  >>> from itertools import chain
+  >>> from glom import glom, Coalesce, MatchError
+  >>> def new_layout(items):
+  ...     next(items)  # note
+  ...     if next(items).get('confirm') is not True:
+  ...         raise MatchError('not the new layout')
+  ...     return items
+  >>> def old_layout(items):
+  ...     first = next(items)
+  ...     return chain([first], items)
+  >>> src = iter([{'material': 1}, {'material': 2}])
+  >>> list(glom(src, Coalesce(new_layout, old_layout, peek=2)))
+  [{'material': 1}, {'material': 2}]
+
+If no candidate can decide within the declared prefix, no further
+items are read.  Instead, a :exc:`~glom.PeekError` is raised; its
+``consumed``/``position``, ``budget``, and ``buffered`` attributes
+locate the stop, and :meth:`PeekError.resume` returns the consumed
+prefix in original order followed by the untouched tail.  A subsequent
+volume is never pulled in to settle a prefix failure.
+
+.. autoclass:: glom.PeekError
+   :members:
+
+.. autoclass:: glom.CountedSource
+
 .. autodata:: glom.SKIP
 .. autodata:: glom.STOP
 
