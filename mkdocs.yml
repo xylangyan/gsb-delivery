@@ -10,5 +10,6 @@ nav:
   - Home: index.md
   - Layout Format: layout-format.md
   - Python API: python-api.md
+  - Offline Audit: audit.md
   - CLI: cli.md
   - Cookbook: cookbook.md

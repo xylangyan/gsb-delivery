@@ -93,6 +93,8 @@ For most code, these are the main entry points:
 * `parse_lines(lines, spec=...)` parses an iterable of binary lines.
 * `DictReader(fileobj, fieldinfo=...)` provides a `csv.DictReader`-like
   iterator for binary file objects.
+* `audit_records(data, spec, start, end, expected, skips)` reconciles raw
+  bytes against an ordered ledger without relying on physical lines.
 * `register_type(name)` lets you add custom converters.
 
 ### Parse a Layout and a Data File
@@ -141,6 +143,31 @@ with open('example/data1.txt', 'rb') as fh:
     reader = fixwidth.DictReader(fh, layout)
     print(next(reader))
 ```
+
+## Offline Record Audit
+
+Some old fixed-width volumes omit line breaks between records, and a
+negative-width skip field may contain LF or CRLF bytes. `audit_records()`
+works on raw bytes instead of physical lines:
+
+```python
+from fixwidth import audit_records
+
+layout = [(-1, 'str', 'padding'), (2, 'int', 'row_id')]
+
+result = audit_records(
+    b'X24Y24', layout, 0, 6, ['24'], skips=[(0, 3), (3, 6)]
+)
+
+for record in result.suspicious:
+    print(record.expected, record.possible_ranges)
+```
+
+A record is posted only when every complete reading gives it the same raw
+range and field values. Records with more than one real range are listed as
+suspicious. If no reading explains the window, `result.failure` names the
+blocking record number or approved skip segment. See
+[`docs/audit.md`](docs/audit.md) for details.
 
 ## Custom Converters
 

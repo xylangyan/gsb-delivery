@@ -62,11 +62,71 @@ def main(schema, files, output=None, delimiter='\t', ignore_type_errors=False,
     return spec
 
 
+def audit_main(output, data_file, schema, start, end, expected, skips):
+    """Audit one raw byte window and write a JSON report."""
+
+    import json
+
+    from .audit import audit_file
+
+    result = audit_file(
+        data_file, schema, start, end, expected, skips
+    )
+    json.dump(result.to_dict(), output, indent=2, default=str)
+    output.write('\n')
+    return 0 if result.ok else 1
+
+
+def audit_cli(argv=None):
+    """Run the offline audit command without changing the normal CLI."""
+
+    import argparse
+
+    def skip_range(text):
+        try:
+            start, end = text.split(':', 1)
+        except ValueError:
+            start, end = text.split('-', 1)
+        return (int(start), int(end))
+
+    argp = argparse.ArgumentParser(
+        prog='pyfixwidth audit',
+        description='Audit fixed-width records in a raw byte window'
+    )
+    argp.add_argument('schema', help='Path to file describing record layout')
+    argp.add_argument('data', help='Path to the raw data file')
+    argp.add_argument('--start', type=int, required=True,
+                     help='First approved byte offset (inclusive)')
+    argp.add_argument('--end', type=int, required=True,
+                     help='Last approved byte offset (exclusive)')
+    argp.add_argument('--expected', required=True,
+                     help='Comma-separated record numbers in ledger order')
+    argp.add_argument('--skip', action='append', default=[], type=skip_range,
+                     metavar='START:END',
+                     help='Approved whole-segment byte range; repeatable')
+    argp.add_argument('-o', '--output', type=argparse.FileType('w'),
+                     default=sys.stdout, help='Report file (default stdout)')
+
+    opts = argp.parse_args(argv)
+    expected = [x.strip() for x in opts.expected.split(',') if x.strip()]
+    return audit_main(
+        opts.output, opts.data, opts.schema, opts.start, opts.end,
+        expected, opts.skip
+    )
+
+
 def cli(argv=None):
     """Parse command-line arguments and run the CLI entry point."""
 
     import atexit
     import argparse
+
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == 'audit' and any(
+            a.startswith('--start') or a.startswith('--end')
+            for a in argv[1:]):
+        return audit_cli(argv[1:])
 
     argp = argparse.ArgumentParser(
         prog='pyfixwidth',

@@ -12,6 +12,22 @@ FieldInfo = namedtuple('FieldInfo', ['width', 'datatype', 'name'])
 logger = logging.getLogger('fixwidth')
 
 
+def __getattr__(name):
+    """Expose the audit API from this module for convenient imports."""
+
+    if name in (
+        'audit', 'audit_bytes', 'audit_file', 'audit_records', 'audit_window',
+        'reconcile', 'reconcile_bytes', 'reconcile_records', 'verify_records',
+        'AuditFailure', 'AuditResult', 'AuditedRecord', 'RecordCandidate',
+    ):
+        import importlib
+        module = importlib.import_module('.audit', __package__)
+        return getattr(module, name)
+    raise AttributeError(
+        'module {!r} has no attribute {!r}'.format(__name__, name)
+    )
+
+
 def read_file_format(fpath):
     """Load a tab-delimited layout description from disk.
 

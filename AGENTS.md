@@ -10,6 +10,8 @@ surface is deliberately small:
 * `parse_lines(lines, spec, ...)` parses an iterable of binary lines.
 * `DictReader(fileobj, fieldinfo, ...)` provides a `csv.DictReader`-like
   iterator for binary streams.
+* `audit_records(data, spec, start, end, expected, skips)` reconciles raw
+  bytes against an ordered ledger without physical-line assumptions.
 * `register_type(name)` registers custom converters globally.
 
 ## Layout grammar
@@ -39,6 +41,10 @@ bytes in the input and do not appear in the yielded rows.
   characters. Lines containing only spaces still yield a row of `None` values.
 * `bool` uses Python truthiness because the converter is `bool()`. Prefer
   `yesno` when the source data literally contains yes/no tokens.
+* `audit_records()` is separate from the line parsers: a record is exactly
+  the layout width plus an optional LF or CRLF, and only whole approved skip
+  ranges may be skipped. Records are posted only when every complete reading
+  agrees on both raw range and field values.
 
 ## Typical usage
 

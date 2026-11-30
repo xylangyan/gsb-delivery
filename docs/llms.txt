@@ -10,6 +10,7 @@ Canonical documentation sources:
 - Docs home source: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/docs/index.md
 - Layout format source: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/docs/layout-format.md
 - Python API source: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/docs/python-api.md
+- Offline audit source: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/docs/audit.md
 - CLI source: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/docs/cli.md
 - Cookbook source: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/docs/cookbook.md
 - Agent notes: https://raw.githubusercontent.com/poliquin/pyfixwidth/master/AGENTS.md
