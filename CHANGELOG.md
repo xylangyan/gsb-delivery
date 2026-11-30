@@ -1,3 +1,7 @@
+## Unreleased
+
+- Added `identity_email`, `identity_phone`, and `identity_name` data rules that derive consistent test values from an authoritative identity table
+
 ## 0.8.1 (2025-09-12)
 
 - Fixed local destination detection when no host present with pg 1.6+

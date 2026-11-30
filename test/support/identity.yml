@@ -1,0 +1,20 @@
+from: $(echo "pgsync_test1")
+to: pgsync_test2
+# the identity table is only read to establish who is who; its real PII is
+# never copied to the test database
+exclude:
+  - person_identities
+identity:
+  table: person_identities
+  key: person_id
+  scopes:
+    - deliveries
+    - after_sales
+data_rules:
+  recipient_email: identity_email
+  recipient_name: identity_name
+  contact_email: identity_email
+  contact_name: identity_name
+  # the external questionnaire is not part of any identity scope and has no
+  # person_id, so its rows can never be joined to a delivery or after-sale
+  survey_responses.email: unique_email

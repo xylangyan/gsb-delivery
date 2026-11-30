@@ -70,6 +70,35 @@ CREATE TABLE other.pets (
   id SERIAL PRIMARY KEY
 );
 
+-- authoritative identity table: same real person can use different addresses
+CREATE TABLE person_identities (
+  id SERIAL PRIMARY KEY,
+  person_id INTEGER NOT NULL UNIQUE,
+  full_name TEXT NOT NULL,
+  primary_email TEXT NOT NULL
+);
+
+CREATE TABLE deliveries (
+  id SERIAL PRIMARY KEY,
+  person_id INTEGER,
+  recipient_name TEXT,
+  recipient_email TEXT
+);
+
+CREATE TABLE after_sales (
+  id SERIAL PRIMARY KEY,
+  person_id INTEGER,
+  contact_name TEXT,
+  contact_email TEXT
+);
+
+-- external questionnaire: deliberately has no person_id, cannot be linked
+CREATE TABLE survey_responses (
+  id SERIAL PRIMARY KEY,
+  respondent_ref TEXT,
+  email TEXT
+);
+
 INSERT INTO other.pets
 VALUES
   (1),

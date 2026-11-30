@@ -2,15 +2,16 @@ module PgSync
   class Task
     include Utils
 
-    attr_reader :source, :destination, :config, :table, :opts
+    attr_reader :source, :destination, :config, :table, :opts, :identity_map
     attr_accessor :from_columns, :to_columns, :from_sequences, :to_sequences, :to_primary_key
 
-    def initialize(source:, destination:, config:, table:, opts:)
+    def initialize(source:, destination:, config:, table:, opts:, identity_map: nil)
       @source = source
       @destination = destination
       @config = config
       @table = table
       @opts = opts
+      @identity_map = identity_map
       @from_sequences = []
       @to_sequences = []
     end
@@ -235,6 +236,11 @@ module PgSync
 
     # TODO wildcard rules
     def apply_strategy(rule, table, column, primary_key)
+      if IdentityMap.rule?(rule)
+        raise Error, "Identity data rules require an `identity` section in the config" unless identity_map
+        return identity_map.expression(rule, table, column)
+      end
+
       if rule.is_a?(Hash)
         if rule.key?("value")
           escape(rule["value"])

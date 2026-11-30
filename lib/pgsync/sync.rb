@@ -42,9 +42,10 @@ module PgSync
       end
 
       resolver = TaskResolver.new(args: args, opts: opts, source: source, destination: destination, config: config, first_schema: first_schema)
+      identity_map = IdentityMap.new(source, config)
       tasks =
         resolver.tasks.map do |task|
-          Task.new(source: source, destination: destination, config: config, table: task[:table], opts: opts.merge(sql: task[:sql]))
+          Task.new(source: source, destination: destination, config: config, table: task[:table], opts: opts.merge(sql: task[:sql]), identity_map: identity_map)
         end
 
       if opts[:in_batches] && tasks.size > 1

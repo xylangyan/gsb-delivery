@@ -190,6 +190,9 @@ Options for replacement are:
 - `unique_email`
 - `unique_phone`
 - `unique_secret`
+- `identity_email`
+- `identity_phone`
+- `identity_name`
 - `random_letter`
 - `random_int`
 - `random_date`
@@ -201,6 +204,43 @@ Options for replacement are:
 - `untouched`
 
 Rules starting with `unique_` require the table to have a single column primary key. `unique_phone` requires a numeric primary key.
+
+## Consistent Identities
+
+A single real person can appear in several tables under different contact
+details, like an old email on a delivery and another one on an after-sale
+record. The `unique_` rules derive values from each row's primary key, so they
+cannot recognize that two rows describe the same person.
+
+The `identity_` rules instead derive the test value from an authoritative
+identity table, linking rows through a shared identity key rather than the
+contact values themselves. Two different people who happen to share an email
+address therefore get different values, and a table outside the configured
+scope (such as an external questionnaire with no identity key) can never be
+joined back to a customer.
+
+```yml
+identity:
+  table: person_identities
+  key: person_id
+  scopes:
+    - deliveries
+    - after_sales
+data_rules:
+  recipient_email: identity_email
+  recipient_name: identity_name
+  contact_email: identity_email
+  contact_name: identity_name
+  survey_responses.email: unique_email
+```
+
+The identity table is read from the source to establish who is who; add it to
+`exclude` if its own columns contain real personal data and should not be
+copied. Values are deterministic, so a later partial sync of one scoped table
+still lines up with the values produced by an earlier run. A row whose
+identity key does not appear in the identity table is replaced with `NULL` —
+the identity is never guessed from the contact column.
+
 
 ## Foreign Keys
 
