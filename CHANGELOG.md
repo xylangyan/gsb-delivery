@@ -1,3 +1,7 @@
+## 6.9.0 (unreleased)
+
+- Added dual business-week summaries for arrays and hashes, with per-station and headquarters calendars, DST-aware week boundaries, offset receipts for repeated wall clocks, and explicit reconciliation output
+
 ## 6.8.0 (2026-04-04)
 
 - Dropped support for Ruby < 3.3 and Active Record < 7.2

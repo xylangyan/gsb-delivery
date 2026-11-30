@@ -248,6 +248,45 @@ Count
 users.group_by_day { |u| u.created_at }.to_h { |k, v| [k, v.count] }
 ```
 
+## Dual Business Week Summary
+
+Arrays and hashes can be summarized under two business-week calendars at once: one for each station and one for headquarters. This also handles daylight saving time correctly, including repeated and skipped wall-clock times.
+
+```ruby
+observations = [
+  {row_id: 101, station: "NYC", reading: 10, observed_at: "2026-11-01 01:45:00 -04:00"},
+  {row_id: 102, station: "NYC", reading: 20, observed_at: "2026-11-01 01:45:00 -05:00"},
+  {row_id: 103, station: "NYC", reading: 30, observed_at: "2026-11-01 01:45:00"},
+  {row_id: 104, station: "NYC", reading: 40, observed_at: "2026-11-01 01:10:00"}
+]
+
+summary = observations.group_by_business_week(
+  stations: {
+    "NYC" => {time_zone: "America/New_York", week_start: :sunday, shift_start: "01:30", occurrence: :second}
+  },
+  headquarters: {time_zone: "Etc/UTC", week_start: :monday}
+)
+
+summary[:station_totals]
+summary[:headquarters_totals]
+summary[:reconciliation_by_week] # shared row IDs by week
+summary[:differences]           # rows whose two weeks differ
+summary[:pending]               # rows waiting for an offset receipt
+summary[:skipped]               # local times that do not exist
+```
+
+`occurrence: :second` means a repeated week-boundary wall clock resolves to its second instant, matching the station's "second 01:30" rule. Explicit offsets on observations are always authoritative. When a local wall clock is repeated and there is no receipt, a row is counted only when both possible instants fall in the same week under both calendars; otherwise it stays pending with its exact week assignments listed.
+
+Supply an original offset receipt later, or up front:
+
+```ruby
+summary.resolve(103, "-05:00")
+# or
+observations.group_by_business_week(..., receipts: {103 => "-05:00"})
+```
+
+Use `group_by_dual_week` or `dual_week_summary` as aliases. A plain `group_by_week` without dual calendar options continues to work as before.
+
 ## Additional Instructions
 
 <a name="for-mysql"></a>
