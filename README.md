@@ -197,6 +197,15 @@ there is a risk of a hash DoS.
 If you need to support other types for map keys, use `strict_map_key=False`.
 
 
+### Byte-preserving report archive
+
+`msgpack.archive` merges observation reports from several stations into
+immutable volumes without re-encoding members.  It preserves non-shortest
+integer encodings and map key order, handles batches split at arbitrary byte
+boundaries, and records both the original and volume byte range of every item.
+See `docs/archive.rst` for the report format and sealing rules.
+
+
 ### Performance tips
 
 CPython's GC starts when the number of allocated objects grows.
