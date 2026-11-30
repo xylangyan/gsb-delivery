@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "per_hoop": {
+    "small_frame": {
+      "reread_penetrations": 12,
+      "reread_commands": 14
+    },
+    "large_frame": {
+      "reread_penetrations": 5,
+      "reread_commands": 8
+    }
+  }
+}

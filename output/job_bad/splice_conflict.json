@@ -1,0 +1,87 @@
+{
+  "ok": false,
+  "message": "design cannot continue within the permitted hoop positions and machine grids",
+  "conflicts": [
+    {
+      "kind": "back_hoop_infeasible",
+      "diagnostics": [
+        {
+          "hoop": "cramped_frame",
+          "datum": [
+            0.0,
+            0.0
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            140.0,
+            150.0
+          ],
+          "failing_points": [
+            {
+              "source_index": 14,
+              "x": 160.0,
+              "y": 70.0,
+              "inside_rect": false,
+              "on_grid": true,
+              "grid_residual": [
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "source_index": 15,
+              "x": 170.0,
+              "y": 90.0,
+              "inside_rect": false,
+              "on_grid": true,
+              "grid_residual": [
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "anchor_checked": false
+        },
+        {
+          "hoop": "cramped_frame",
+          "datum": [
+            20.0,
+            0.0
+          ],
+          "rect": [
+            20.0,
+            0.0,
+            160.0,
+            150.0
+          ],
+          "failing_points": [
+            {
+              "source_index": 15,
+              "x": 170.0,
+              "y": 90.0,
+              "inside_rect": false,
+              "on_grid": true,
+              "grid_residual": [
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "anchor_checked": false
+        }
+      ],
+      "conflict_stitch_indices": [
+        14,
+        15
+      ],
+      "conflict_jump_indices": [],
+      "minimal_resew_ranges": [
+        [
+          14,
+          15
+        ]
+      ]
+    }
+  ]
+}

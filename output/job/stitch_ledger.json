@@ -1,0 +1,292 @@
+{
+  "source_command_count": 19,
+  "completed_up_to_index": 12,
+  "hoops": [
+    {
+      "name": "small_frame",
+      "format": "dst",
+      "local_rect": [
+        0.0,
+        0.0,
+        100.0,
+        120.0
+      ],
+      "allowed_datums": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "selected_datum": [
+        0.0,
+        0.0
+      ],
+      "global_rect": [
+        0.0,
+        0.0,
+        100.0,
+        120.0
+      ],
+      "grid": {
+        "step": 1.0,
+        "origin_x": 0.0,
+        "origin_y": 0.0
+      }
+    },
+    {
+      "name": "large_frame",
+      "format": "exp",
+      "local_rect": [
+        0.0,
+        0.0,
+        200.0,
+        150.0
+      ],
+      "allowed_datums": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -20.0,
+          -20.0
+        ],
+        [
+          40.0,
+          0.0
+        ]
+      ],
+      "selected_datum": [
+        0.0,
+        0.0
+      ],
+      "global_rect": [
+        0.0,
+        0.0,
+        200.0,
+        150.0
+      ],
+      "grid": {
+        "step": 1.0,
+        "origin_x": 0.0,
+        "origin_y": 0.0
+      }
+    }
+  ],
+  "splice": {
+    "anchor_source_index": 12,
+    "anchor_original_global_point": [
+      92.0,
+      45.0
+    ],
+    "anchor_emitted_global_point": [
+      92.0,
+      45.0
+    ],
+    "anchor_adjusted": [
+      0.0,
+      0.0
+    ],
+    "first_pending_index": 13,
+    "datum": [
+      0.0,
+      0.0
+    ]
+  },
+  "anchor_candidates": [
+    {
+      "source_index": 12,
+      "x": 92.0,
+      "y": 45.0,
+      "inside_rect": true,
+      "on_grid": true,
+      "grid_residual": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "emissions": [
+    {
+      "source_index": 0,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 10.0,
+      "global_y": 10.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 1,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 20.0,
+      "global_y": 10.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 2,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 30.0,
+      "global_y": 20.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 3,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 40.0,
+      "global_y": 20.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 4,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 50.0,
+      "global_y": 30.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 5,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 60.0,
+      "global_y": 30.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 6,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 70.0,
+      "global_y": 40.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 7,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 80.0,
+      "global_y": 40.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 8,
+      "hoop": "small_frame",
+      "emitted_command": "JUMP",
+      "global_x": 90.0,
+      "global_y": 30.0,
+      "penetration": false,
+      "reason": "empty_move"
+    },
+    {
+      "source_index": 9,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 90.0,
+      "global_y": 30.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 10,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 95.0,
+      "global_y": 35.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 11,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 98.0,
+      "global_y": 40.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 12,
+      "hoop": "small_frame",
+      "emitted_command": "STITCH",
+      "global_x": 92.0,
+      "global_y": 45.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 12,
+      "hoop": "large_frame",
+      "emitted_command": "JUMP",
+      "global_x": 92.0,
+      "global_y": 45.0,
+      "penetration": false,
+      "reason": "splice_anchor_already_completed"
+    },
+    {
+      "source_index": 13,
+      "hoop": "large_frame",
+      "emitted_command": "STITCH",
+      "global_x": 80.0,
+      "global_y": 60.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 14,
+      "hoop": "large_frame",
+      "emitted_command": "STITCH",
+      "global_x": 160.0,
+      "global_y": 70.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 15,
+      "hoop": "large_frame",
+      "emitted_command": "STITCH",
+      "global_x": 170.0,
+      "global_y": 90.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 16,
+      "hoop": "large_frame",
+      "emitted_command": "STITCH",
+      "global_x": 70.0,
+      "global_y": 80.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 17,
+      "hoop": "large_frame",
+      "emitted_command": "STITCH",
+      "global_x": 60.0,
+      "global_y": 100.0,
+      "penetration": true,
+      "reason": ""
+    },
+    {
+      "source_index": 18,
+      "hoop": "large_frame",
+      "emitted_command": "END",
+      "global_x": 60.0,
+      "global_y": 100.0,
+      "penetration": false,
+      "reason": "control"
+    }
+  ],
+  "conflicts": []
+}

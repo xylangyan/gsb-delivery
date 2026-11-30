@@ -1,0 +1,56 @@
+{
+    "threadlist": [
+        {
+            "color": "#000000",
+            "description": null,
+            "catalog_number": null,
+            "details": null,
+            "brand": null,
+            "chart": null,
+            "weight": null
+        }
+    ],
+    "stitches": [
+        [
+            92.0,
+            45.0,
+            "TRIM"
+        ],
+        [
+            92.0,
+            45.0,
+            "JUMP"
+        ],
+        [
+            80.0,
+            60.0,
+            "STITCH"
+        ],
+        [
+            160.0,
+            70.0,
+            "STITCH"
+        ],
+        [
+            170.0,
+            90.0,
+            "STITCH"
+        ],
+        [
+            70.0,
+            80.0,
+            "STITCH"
+        ],
+        [
+            60.0,
+            100.0,
+            "STITCH"
+        ],
+        [
+            60.0,
+            100.0,
+            "END"
+        ]
+    ],
+    "extras": {}
+}

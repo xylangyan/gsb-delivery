@@ -1,0 +1,17 @@
+{
+  "completed_up_to": 12,
+  "old_hoop": {
+    "name": "small_frame",
+    "format": "dst",
+    "local_rect": [0, 0, 100, 120],
+    "allowed_datums": [[0, 0]],
+    "grid": {"step": 1.0}
+  },
+  "new_hoop": {
+    "name": "cramped_frame",
+    "format": "exp",
+    "local_rect": [0, 0, 140, 150],
+    "allowed_datums": [[0, 0], [20, 0]],
+    "grid": {"step": 1.0}
+  }
+}

@@ -1,0 +1,81 @@
+{
+    "threadlist": [
+        {
+            "color": "#000000",
+            "description": null,
+            "catalog_number": null,
+            "details": null,
+            "brand": null,
+            "chart": null,
+            "weight": null
+        }
+    ],
+    "stitches": [
+        [
+            10.0,
+            10.0,
+            "STITCH"
+        ],
+        [
+            20.0,
+            10.0,
+            "STITCH"
+        ],
+        [
+            30.0,
+            20.0,
+            "STITCH"
+        ],
+        [
+            40.0,
+            20.0,
+            "STITCH"
+        ],
+        [
+            50.0,
+            30.0,
+            "STITCH"
+        ],
+        [
+            60.0,
+            30.0,
+            "STITCH"
+        ],
+        [
+            70.0,
+            40.0,
+            "STITCH"
+        ],
+        [
+            80.0,
+            40.0,
+            "STITCH"
+        ],
+        [
+            90.0,
+            30.0,
+            "JUMP"
+        ],
+        [
+            90.0,
+            30.0,
+            "STITCH"
+        ],
+        [
+            95.0,
+            35.0,
+            "STITCH"
+        ],
+        [
+            98.0,
+            40.0,
+            "STITCH"
+        ],
+        [
+            92.0,
+            45.0,
+            "STITCH"
+        ]
+    ],
+    "extras": {}
+}
