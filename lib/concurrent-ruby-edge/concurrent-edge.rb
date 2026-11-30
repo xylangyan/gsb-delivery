@@ -14,6 +14,7 @@ require 'concurrent/edge/lock_free_queue'
 require 'concurrent/edge/cancellation'
 require 'concurrent/edge/throttle'
 require 'concurrent/edge/channel'
+require 'concurrent/promises/batch_reconciler'
 
 require 'concurrent/edge/processing_actor'
 require 'concurrent/edge/erlang_actor'

@@ -99,6 +99,11 @@ We also have a [IRC (gitter)](https://gitter.im/ruby-concurrency/concurrent-ruby
     framework. It extensively uses the new synchronization layer to make all the features 
     **non-blocking** and **lock-free**, with the exception of obviously blocking operations like 
     `#wait`, `#value`. It also offers better performance.    
+*   [BatchReconciler](http://ruby-concurrency.github.io/concurrent-ruby/master/Concurrent/Promises/BatchReconciler.html):
+    Reconciles the manifests of batches which are still being collected. Reads shared by
+    mirror, path and file revision are started once and reused across manifest corrections.
+    Each batch keeps the result future it was registered with, and settles on the primary
+    A+D route before falling back to the B+C+D route.
 
 #### Thread-safe Value Objects, Structures, and Collections
 
