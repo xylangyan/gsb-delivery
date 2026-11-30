@@ -127,6 +127,12 @@ from .sez import (
 from .sidereal import datetime2sidereal, greenwichsrt
 from .spherical import geodetic2spherical, spherical2geodetic
 from .timeconv import str2dt
+from .trilateration import (
+    StationObservation,
+    StationResidual,
+    FusionResult,
+    fuse_los_observations,
+)
 
 from .latitude import (
     geodetic2isometric,
@@ -277,6 +283,10 @@ __all__ = [
     "nvector_mean",
     "nvector_cross_track_distance",
     "nvector_intersection",
+    "StationObservation",
+    "StationResidual",
+    "FusionResult",
+    "fuse_los_observations",
 ]
 
 

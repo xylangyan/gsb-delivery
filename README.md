@@ -287,6 +287,38 @@ r_ecef_to_enu = pm.ecef2enu_matrix(lat0, lon0)
 r_enu_to_ecef = pm.enu2ecef_matrix(lat0, lon0)
 ```
 
+### Multi-Station Line-of-Sight Fusion
+
+Several ranging stations can observe the same beacon in one sampling period.
+Each `StationObservation` carries a local azimuth/elevation line of sight, a
+permitted slant-range interval `[rmin, rmax]`, the station origin and ellipsoid,
+and a quality weight. `fuse_los_observations` returns the ECEF position that
+minimizes the weighted sum of squared distances to all bounded lines of sight.
+
+```python
+import pymap3d as pm
+
+observations = [
+    pm.StationObservation(az=az1, el=el1, rmin=rmin1, rmax=rmax1,
+                          lat0=lat1, lon0=lon1, h0=h1, weight=1.0,
+                          ell=pm.Ellipsoid.from_name("wgs84_mean"), station_id="A"),
+    pm.StationObservation(az=az2, el=el2, rmin=rmin2, rmax=rmax2,
+                          lat0=lat2, lon0=lon2, h0=h2, weight=2.0,
+                          ell=pm.Ellipsoid.from_name("wgs84_mean"), station_id="B"),
+]
+result = pm.fuse_los_observations(observations)
+```
+
+Every station report gives the nearest in-interval range, the residual distance,
+and, when a bound is exceeded, the violated endpoint (`"rmin"`/`"rmax"`) together
+with its ECEF limit point. When the constraints leave a continuum of minimizers
+(e.g. parallel equal-weight lines with overlapping projections), `result.unique`
+is `False`, `result.position` is `None`, and `result.minimum_objective` together
+with `result.non_unique_direction` describe the ambiguity instead of asserting a
+single exact coordinate. Observations with a missing (NaN) positioning component
+are dropped and counted in `result.dropped`; missing data are never treated as
+zero azimuth.
+
 ### Body Frame
 
 PyMap3D also includes an aerospace body frame:
