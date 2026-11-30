@@ -5,6 +5,13 @@ from .EmbConstant import *
 from .EmbFunctions import *
 from .EmbMatrix import EmbMatrix
 from .EmbPattern import EmbPattern
+from .EmbSegment import (
+    SegmentThreadAccountant,
+    SegmentThreadEstimate,
+    estimate_segment_thread,
+    SEGMENT_MEASURE_DIRECT,
+    SEGMENT_MEASURE_ROUTED,
+)
 from .EmbThread import EmbThread
 from .EmbCompress import compress, expand
 import pyembroidery.GenericWriter as GenericWriter

@@ -356,6 +356,26 @@ You can get a particular stitch of the pattern using `pattern[0]`. You can set s
 
 If you wish to merely edit the thread colors these are located in the `.threadlist` attribute and you can call set a new `.color` or `.set_hex_color("#RRGGBB")`. You may also modify the various thread related metadata. This will be used for those embroidery types which preserve this thread information.
 
+### Segmented Thread Estimation
+
+When a machine runs one design as several consecutive program segments, `estimate_segment_thread()` reassembles their reports offline to estimate the thread consumed by each material slot. Each segment carries `(original_number, x, y, command)` records with their already-verified original command numbers; identical overlapping records merge, and disagreeing records for the same number become conflicts.
+
+The station registers the slot on the first needle and the slot reached by every color/needle change -- slots are never inferred from colors. Two needle stitches form one line only while the slot stays the same, no verified trim sits between them and every command between them was reported. A missing or conflicting command only puts the crossing line and its original positions up for verification; confirmed lines before and after it still contribute their length.
+
+```python
+from pyembroidery import (STITCH, JUMP, estimate_segment_thread,
+                          SEGMENT_MEASURE_DIRECT, SEGMENT_MEASURE_ROUTED)
+
+first_segment = [(10, 0, 0, STITCH), (11, 0, 4, JUMP)]
+next_segment = [(11, 0, 4, JUMP), (12, 3, 4, STITCH)]  # 11 re-sent
+estimate = estimate_segment_thread(
+    [first_segment, next_segment], initial_slot=1)
+estimate.get_confirmed_length(SEGMENT_MEASURE_DIRECT)  # 5.0
+estimate.get_confirmed_length(SEGMENT_MEASURE_ROUTED)  # 7.0
+```
+
+The returned `SegmentThreadEstimate` exposes `confirmed_length`, per-spool `slot_lengths` / `get_slot_length()`, `pending_commands` and `pending_segments`, and one entry per line in `lines` with its start/end command numbers, slot, adopted `moves` and both lengths. Late records can be fed incrementally with `SegmentThreadAccountant.add_segment()` (or `register_change_slot()`) and re-estimated; the same method is also available on a pattern as `EmbPattern.estimate_segment_thread()`.
+
 ## Conversion
 
 As pyembroidery is a fully fleshed out reader/writer within the mandate, it also does conversion.

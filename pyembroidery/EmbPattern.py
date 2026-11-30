@@ -72,6 +72,13 @@ import pyembroidery.ZxyReader as ZxyReader
 
 from .EmbEncoder import Transcoder as Normalizer
 from .EmbFunctions import *
+from .EmbSegment import (
+    SegmentThreadAccountant,
+    SegmentThreadEstimate,
+    estimate_segment_thread,
+    SEGMENT_MEASURE_DIRECT,
+    SEGMENT_MEASURE_ROUTED,
+)
 from .EmbThread import EmbThread
 
 
@@ -870,6 +877,23 @@ class EmbPattern:
         transcoder = Normalizer(encode_settings)
         transcoder.transcode(self, normal_pattern)
         return normal_pattern
+
+    def estimate_segment_thread(self, segments, initial_slot=None,
+                                change_slots=None,
+                                measure=SEGMENT_MEASURE_DIRECT):
+        """Estimate offline thread usage from station segment reports.
+
+        ``segments`` are the consecutive program segments reported for this
+        design, each an iterable of ``(original_number, x, y, command)``
+        records with verified original command numbers. ``initial_slot`` is
+        the station-registered slot of the first needle and ``change_slots``
+        maps each thread change's original command number to the slot it
+        actually reached. ``measure`` selects SEGMENT_MEASURE_DIRECT or
+        SEGMENT_MEASURE_ROUTED. Returns a SegmentThreadEstimate.
+        """
+        accountant = SegmentThreadAccountant(
+            segments, initial_slot=initial_slot, change_slots=change_slots)
+        return accountant.estimate(measure)
 
     def append_translation(self, x, y):
         """Appends translation to the pattern.
