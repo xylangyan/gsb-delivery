@@ -82,6 +82,7 @@ possibilities:
         crs_assign                Assign a (new) CRS (an EPSG).
         crs_reproject             Reproject to a new EPSG.
         crs_translate             Translate the coordinates.
+        dispatch                  Plan work orders over receivers and write offline packages.
         export                    Export to another format.
         info                      Output information about the dataset.
         lod_filter                Filter only one LoD for a dataset.
@@ -132,6 +133,43 @@ Or see the command-specific help by calling ``--help`` after a command:
       --exclude          Excludes the selection, thus delete the selected
                          object(s).
       --help             Show this message and exit.
+
+
+Dispatching work orders to offline receivers
+---------------------------------------------
+
+``dispatch`` takes a JSON manifest and writes one independent package per
+receiver.  A receiver always gets its mandatory base objects; every work order
+is delivered to exactly one of its allowed receivers.  The manifest looks like
+this:
+
+.. code:: json
+
+    {
+      "receivers": {
+        "A": {"quota": "10 KiB", "base": ["BASE-A"]},
+        "B": {"quota": "10 KiB", "base": ["BASE-B"]}
+      },
+      "orders": [
+        {"id": "J", "receivers": ["A", "B"],
+         "required": ["CANOPY"], "context": ["STREET"]}
+      ]
+    }
+
+Attachment quotas count the byte size of the local image files that are
+actually used.  The CityJSON file itself is accounted separately (see
+``package.json``).  Identical bytes are shipped once per receiver, while the
+same content is never shared between receivers.  When several assignments have
+the same minimum total attachment size, receivers are compared in order-id and
+then receiver-id order and the lexicographically smallest assignment wins.
+
+.. code:: console
+
+    cjio city.json dispatch --json orders.json packages/
+
+If not every order can be delivered, nothing is written.  The JSON report names
+the blocking orders and receivers, and lists objects/themes whose images are
+missing.
 
 
 Pipelines of operators

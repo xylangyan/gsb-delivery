@@ -1,0 +1,366 @@
+{
+ "type": "CityJSON",
+ "version": "2.0",
+ "metadata": {
+  "geographicalExtent": [
+   0,
+   0,
+   0,
+   1000,
+   1000,
+   0
+  ]
+ },
+ "CityObjects": {
+  "B-Q": {
+   "type": "GenericCityObject",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "2",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "texture": {
+      "facade": {
+       "values": [
+        [
+         [
+          1,
+          0,
+          1,
+          2,
+          3
+         ]
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "P-BASE": {
+   "type": "GenericCityObject",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "2",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "texture": {
+      "facade": {
+       "values": [
+        [
+         [
+          4,
+          0,
+          1,
+          2,
+          3
+         ]
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "CTX": {
+   "type": "GenericCityObject",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "2",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "J": {
+   "type": "GenericCityObject",
+   "geometry": [
+    {
+     "type": "GeometryInstance",
+     "template": 0,
+     "boundaries": [
+      0
+     ],
+     "transformationMatrix": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      5000,
+      6000,
+      700,
+      1
+     ]
+    }
+   ]
+  },
+  "K": {
+   "type": "GenericCityObject",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "2",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "texture": {
+      "facade": {
+       "values": [
+        [
+         [
+          2,
+          0,
+          1,
+          2,
+          3
+         ]
+        ]
+       ]
+      },
+      "detail": {
+       "values": [
+        [
+         [
+          3,
+          4,
+          5,
+          6,
+          7
+         ]
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "L": {
+   "type": "GenericCityObject",
+   "geometry": [
+    {
+     "type": "MultiSurface",
+     "lod": "2",
+     "boundaries": [
+      [
+       [
+        0,
+        1,
+        2,
+        3
+       ]
+      ]
+     ],
+     "texture": {
+      "facade": {
+       "values": [
+        [
+         [
+          4,
+          0,
+          1,
+          2,
+          3
+         ]
+        ]
+       ]
+      },
+      "roof": {
+       "values": [
+        [
+         [
+          5,
+          4,
+          5,
+          6,
+          7
+         ]
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "vertices": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   1000,
+   0,
+   0
+  ],
+  [
+   1000,
+   1000,
+   0
+  ],
+  [
+   0,
+   1000,
+   0
+  ]
+ ],
+ "geometry-templates": {
+  "templates": [
+   {
+    "type": "MultiSurface",
+    "lod": "2",
+    "boundaries": [
+     [
+      [
+       0,
+       1,
+       2,
+       3
+      ]
+     ]
+    ],
+    "texture": {
+     "facade": {
+      "values": [
+       [
+        [
+         0,
+         0,
+         1,
+         2,
+         3
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "vertices-templates": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    100,
+    0,
+    0
+   ],
+   [
+    100,
+    100,
+    0
+   ],
+   [
+    0,
+    100,
+    0
+   ]
+  ]
+ },
+ "appearance": {
+  "textures": [
+   {
+    "type": "PNG",
+    "image": "tex_a/wall.png"
+   },
+   {
+    "type": "PNG",
+    "image": "tex_b/wall.png"
+   },
+   {
+    "type": "PNG",
+    "image": "tex_c/renamed_wall.png"
+   },
+   {
+    "type": "PNG",
+    "image": "tex_c/Y.png"
+   },
+   {
+    "type": "PNG",
+    "image": "tex_d/P.png"
+   },
+   {
+    "type": "PNG",
+    "image": "tex_d/Z.png"
+   }
+  ],
+  "vertices-texture": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0.25,
+    0.25
+   ],
+   [
+    0.75,
+    0.25
+   ],
+   [
+    0.75,
+    0.75
+   ],
+   [
+    0.25,
+    0.75
+   ]
+  ]
+ }
+}

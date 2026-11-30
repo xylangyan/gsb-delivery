@@ -12,6 +12,7 @@ import click
 import cjio
 from cjio import (
     cityjson,
+    dispatch,
     errors,
     utils,
     MODULE_TRIANGLE_AVAILABLE,
@@ -84,6 +85,8 @@ def cli(context, input, ignore_duplicate_keys, suppress_msg):
 @cli.result_callback()
 def process_pipeline(processors, input, ignore_duplicate_keys, suppress_msg):
     extensions = [".json", ".jsonl", ".off", ".poly"]  # -- input allowed
+    # -- a machine-readable report must not be preceded by status banners
+    json_stdout = any(getattr(processor, "as_json", False) for processor in processors)
     try:
         if input == "stdin":
             cm = cityjson.read_stdin()
@@ -104,7 +107,8 @@ def process_pipeline(processors, input, ignore_duplicate_keys, suppress_msg):
                 cm = cityjson.poly2cj(f)
             # -- CityJSON file
             else:
-                print_cmd_status("Parsing %s" % (input))
+                if not json_stdout:
+                    print_cmd_status("Parsing %s" % (input))
                 cm = cityjson.reader(
                     file=f, ignore_duplicate_keys=ignore_duplicate_keys
                 )
@@ -653,6 +657,94 @@ def textures_locate_cmd():
         return cm
 
     return processor
+
+
+@cli.command("dispatch")
+@click.argument("manifest", type=str)
+@click.argument("output_dir", type=str)
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print the dispatch report as JSON.",
+)
+def dispatch_cmd(manifest, output_dir, as_json):
+    """Plan work orders over receivers and write offline packages.
+
+    The manifest describes the receivers (attachment quota + mandatory base
+    objects) and the work orders (allowed receivers, required objects and
+    context objects). Every work order is assigned to exactly one receiver.
+    Only the final, independent packages are written; evaluating candidate
+    assignments never writes files.
+
+    Attachment accounting is by the byte size of the local image files actually
+    used. Within one receiver identical file contents are shipped once; the same
+    content is never shared between receivers.
+
+        $ cjio city.json dispatch --json orders.json out/
+    """
+
+    def processor(cm):
+        with click.open_file(manifest, mode="r", encoding="utf-8-sig") as handle:
+            try:
+                spec = json.load(handle)
+            except json.JSONDecodeError as e:
+                raise click.ClickException("Invalid manifest: %s" % e)
+        try:
+            report = dispatch.run(cm, spec, output_dir)
+        except ValueError as e:
+            raise click.ClickException(str(e))
+        if as_json:
+            # -- keep machine-readable output free of the parser banner
+            click.echo(json.dumps(report, indent=2, ensure_ascii=False))
+        else:
+            _print_dispatch_report(report)
+        if report.get("status") != "ok":
+            raise click.ClickException(
+                "No deliverable dispatch"
+                + (
+                    " - %s" % report["detail"].split(": ", 1)[-1]
+                    if report.get("detail")
+                    else ""
+                )
+            )
+        return cm
+
+    processor.as_json = as_json
+    return processor
+
+
+def _print_dispatch_report(report):
+    if report.get("status") == "ok":
+        print_cmd_status(
+            "Dispatch complete: %d attachment bytes"
+            % report.get("total_attachment_bytes", 0)
+        )
+        for rid, package in sorted(report.get("packages", {}).items()):
+            print_cmd_info(
+                "%s: orders %s; attachments %d/%d bytes"
+                % (
+                    rid,
+                    ", ".join(package.get("orders", [])),
+                    package.get("attachment_bytes", 0),
+                    package.get("quota", 0),
+                )
+            )
+        return
+    print_cmd_alert("No deliverable dispatch")
+    if report.get("blocking_orders"):
+        print_cmd_warning(
+            "Quota blocked by orders: %s (receivers: %s)"
+            % (
+                ", ".join(report["blocking_orders"]),
+                ", ".join(report.get("blocking_receivers", [])),
+            )
+        )
+    for entry in report.get("missing_objects", []):
+        print_cmd_warning(
+            "Missing images for object %s, theme(s): %s"
+            % (entry.get("object"), ", ".join(entry.get("themes", [])) or "-")
+        )
 
 
 @cli.command("textures_update")

@@ -1,0 +1,11 @@
+{
+  "receivers": {
+    "甲": {"quota": "10 KiB", "base": ["P-BASE"]},
+    "乙": {"quota": "10 KiB", "base": ["B-Q"]}
+  },
+  "orders": [
+    {"id": "J", "receivers": ["甲", "乙"], "required": ["J"], "context": ["CTX"]},
+    {"id": "K", "receivers": ["甲", "乙"], "required": ["K"], "context": ["CTX"]},
+    {"id": "L", "receivers": ["甲", "乙"], "required": ["L"], "context": ["CTX"]}
+  ]
+}

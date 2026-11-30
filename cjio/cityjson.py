@@ -553,18 +553,12 @@ class CityJSON:
     def is_co_toplevel(self, co):
         return "parents" not in co
 
-    def subset(self, lsIDs, exclude=False):
-        # -- copy selected CO to the j2
-        re = subset.select_co_ids(self.j, lsIDs)
-        # -- exclude
-        if exclude:
-            sallkeys = set(self.j["CityObjects"].keys())
-            re = sallkeys - re
-        re = list(re)
+    def _subset_from_selection(self, re):
         # -- new sliced CityJSON object
         cm2 = CityJSON()
         cm2.j["version"] = copy.deepcopy(self.j["version"])
         cm2.path = copy.deepcopy(self.path)
+        cm2.reference_date = self.reference_date
         if "extensions" in self.j:
             cm2.j["extensions"] = copy.deepcopy(self.j["extensions"])
         if "transform" in self.j:
@@ -580,6 +574,9 @@ class CityJSON:
         if "appearance" in self.j:
             cm2.j["appearance"] = {}
             subset.process_appearance(self.j, cm2.j)
+            subset.dedupe_texture_references(cm2.j)
+        # -- only keep relations between objects that are actually in the subset
+        subset.prune_relationships(cm2.j)
         # -- copy all other non mandatory properties
         for p in self.j:
             if p not in CITYJSON_PROPERTIES:
@@ -589,6 +586,25 @@ class CityJSON:
             cm2.j["metadata"] = copy.deepcopy(self.j["metadata"])
             cm2.update_metadata()
         return cm2
+
+    def subset(self, lsIDs, exclude=False):
+        # -- copy selected CO to the j2
+        re = subset.select_co_ids(self.j, lsIDs)
+        # -- exclude
+        if exclude:
+            sallkeys = set(self.j["CityObjects"].keys())
+            re = sallkeys - re
+        return self._subset_from_selection(list(re))
+
+    def get_subset_ids_exact(self, lsIDs):
+        """Return a subset containing exactly the requested CityObjects.
+
+        Unlike :meth:`get_subset_ids`, no children or CityObjectGroup members are
+        added automatically.  Parent/children/member relations are only kept when
+        both endpoints are part of the selection.
+        """
+        re = [theid for theid in lsIDs if theid in self.j["CityObjects"]]
+        return self._subset_from_selection(re)
 
     def get_subset_random(self, number=1, exclude=False):
         """Get a random sample of CityObjects without replacement."""
