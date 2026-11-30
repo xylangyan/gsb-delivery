@@ -120,3 +120,47 @@ a few heartbeats is similar to another sequence of heartbeats.
 .. figure:: https://people.cs.kuleuven.be/wannes.meert/dtw/localconcurrences.png?v=1
    :alt: Local concurrences
 
+
+
+Joint subsequence alignment
+============================
+
+A single equipment run can contain several ordered templates that each appear
+once as a fragment (for example an开机 and a升温 phase).
+:meth:`dtaidistance.subsequence.joint_subsequence_alignment` finds one
+non-overlapping measured interval per template, all within the same equipment
+run, while respecting a per-template maximal accumulated squared difference
+and a shared budget on the reported data gaps that are crossed.
+
+Each template is matched head-to-tail against the observed readings using the
+regular DTW steps with the penalty set to zero and squared differences as the
+inner distance; only actually observed points are used. A reported gap is a
+record ``(sample_id_before, sample_id_after, kind)`` where ``kind`` is
+``'running'`` (or ``True``) for a confirmed-running interruption and
+``'stop'`` (or ``False``) for an actual stop. The number of missing points is
+derived from the original sample numbers. A confirmed-running gap is crossed
+only when its missing count is at most ``max_gap``; a stop ends the run.
+
+::
+
+    from dtaidistance.subsequence import joint_subsequence_alignment
+
+    sample_ids = [101, 104, 105, 106, 109, 110]
+    values = [0., 8., 10., 20., 29., 30.]
+    gaps = [(101, 104, "running"), (106, 109, "running")]
+    templates = [[0., 10.], [20., 30.]]
+
+    match = joint_subsequence_alignment(
+        templates, values, sample_ids, gaps,
+        max_values=[80., 70.], max_gap=2, gap_budget=4)
+    for segment in match:
+        print(segment.segment, segment.value, segment.gap, segment.path)
+
+If no placement exists in a single run,
+:class:`~dtaidistance.subsequence.JointSubsequenceNoMatch` is raised. If
+placements exist but every one needs more missing points than ``gap_budget``,
+:class:`~dtaidistance.subsequence.JointSubsequenceGapBudgetExceeded` is raised
+and carries the minimal required budget in ``min_budget``.
+
+The single-template behaviour of
+:meth:`dtaidistance.subsequence.subsequence_alignment` is unchanged.

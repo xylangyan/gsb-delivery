@@ -13,3 +13,9 @@ Subsequence search
 """
 
 from .dtw import SubsequenceAlignment, subsequence_alignment
+from .jointsubsequence import (joint_subsequence_alignment,
+                               JointSubsequenceAlignment,
+                               JointSubsequenceMatch,
+                               JointSubsequenceSegment,
+                               JointSubsequenceNoMatch,
+                               JointSubsequenceGapBudgetExceeded)
