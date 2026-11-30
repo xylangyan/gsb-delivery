@@ -1,3 +1,17 @@
+Version 24.0.0
+--------------
+
+* Added :class:`~mimesis.replay.ReplaySchema` for deterministic, field-isolated
+  replay. Values are keyed by caller-supplied table, version, seed, row and
+  field identifiers, so field order, sharding, resuming and unrelated fields do
+  not change existing values.
+* Added explicit derived-field dependencies with
+  :class:`~mimesis.replay.ReplayContext`, cycle validation via
+  :class:`~mimesis.exceptions.ReplayCycleError`, and duplicate display columns
+  keyed by field identity.
+* Replay does not touch the global provider seed; existing ``Schema`` and
+  ``SchemaBuilder`` generation order is unchanged.
+
 Version 21.0.0
 --------------
 

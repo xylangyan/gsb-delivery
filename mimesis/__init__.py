@@ -69,10 +69,21 @@ from .providers import (
     Text,
     Transport,
 )
+from .replay import (
+    Replay,
+    ReplayColumnGroup,
+    ReplayContext,
+    ReplayField,
+    ReplayPage,
+    ReplayRow,
+    ReplaySchema,
+    ReplayTable,
+    SchemaReplay,
+)
 from .schema import Field, Fieldset, Schema
 
 
-__all__ = [
+__all__ = [  # noqa: RUF022 - grouped by category, not alphabetically
     # Providers:
     "Address",
     # Enums:
@@ -124,6 +135,15 @@ __all__ = [
     "Payment",
     "Person",
     "PortRange",
+    "Replay",
+    "ReplayColumnGroup",
+    "ReplayContext",
+    "ReplayField",
+    "ReplayPage",
+    "ReplayRow",
+    "ReplaySchema",
+    "ReplayTable",
+    "SchemaReplay",
     "Schema",
     # Schema:
     "SchemaBuilder",

@@ -258,6 +258,42 @@ SchemaRef
    :special-members: __init__, __call__
 
 
+Replay
+======
+
+ReplaySchema
+------------
+
+.. autoclass:: mimesis.replay.ReplaySchema
+   :members:
+   :special-members: __init__
+
+ReplayField
+-----------
+
+.. autoclass:: mimesis.replay.ReplayField
+   :members:
+   :special-members: __init__
+
+ReplayContext
+-------------
+
+.. autoclass:: mimesis.replay.ReplayContext
+   :members:
+
+ReplayRow
+---------
+
+.. autoclass:: mimesis.replay.ReplayRow
+   :members:
+
+ReplayPage
+----------
+
+.. autoclass:: mimesis.replay.ReplayPage
+   :members:
+
+
 Enums
 =====
 

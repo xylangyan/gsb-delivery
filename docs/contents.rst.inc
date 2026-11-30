@@ -15,6 +15,7 @@ documentation explains the different parts of Mimesis and how they can be used, 
    providers
    schema
    relational
+   replay
    random_and_seed
    factory_plugin
 
