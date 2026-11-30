@@ -1,6 +1,17 @@
 Change Log
 ----------
 
+Unreleased:
+
+- Add ``h5netcdf.enumconv`` for controlled-vocabulary conversion of enum
+  variables.  Conversions are selected per source group and committed enum
+  type name so equally named types in different groups never share a table,
+  explicit missing values stay missing while a legal zero stays valid, and
+  unapproved symbols are reported with their group, variable and first cell
+  without blocking other variables.  Target codes must fit a supported
+  integer dtype and must not clash with the missing code, otherwise the run
+  is rejected before anything is written.
+
 Version 1.8.3 (November 11th, 2026):
 
 - Fix HDF 1.10 compatibility CI run, which broke with ubuntu-26.04, use GCC 13 in CI (:pull:`336`) by `Kai Mühlbauer <https://github.com/kmuehlbauer>`_
