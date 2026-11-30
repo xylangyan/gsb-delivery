@@ -58,7 +58,7 @@ def _is_actual_number(x):
 
 class Options(object):
     """Options to control how a JMESPath function is evaluated."""
-    def __init__(self, dict_cls=None, custom_functions=None):
+    def __init__(self, dict_cls=None, custom_functions=None, session=None):
         #: The class to use when creating a dict.  The interpreter
         #  may create dictionaries during the evaluation of a JMESPath
         #  expression.  For example, a multi-select hash will
@@ -69,6 +69,11 @@ class Options(object):
         #  have predictable key ordering.
         self.dict_cls = dict_cls
         self.custom_functions = custom_functions
+        #: An optional jmespath.session.QuerySession.  When provided,
+        #  the search pins one vocabulary generation for its whole
+        #  duration and functions declared reusable on the session may
+        #  have their results reused across searches.
+        self.session = session
 
 
 class _Expression(object):
@@ -121,6 +126,11 @@ class TreeInterpreter(Visitor):
             self._functions = self._options.custom_functions
         else:
             self._functions = functions.Functions()
+        self._session = getattr(options, 'session', None)
+
+    @property
+    def session(self):
+        return self._session
 
     def default_visit(self, node, *args, **kwargs):
         raise NotImplementedError(node['type'])
@@ -168,6 +178,9 @@ class TreeInterpreter(Visitor):
         for child in node['children']:
             current = self.visit(child, value)
             resolved_args.append(current)
+        if self._session is not None:
+            return self._session.call_function(
+                self._functions, node['value'], resolved_args)
         return self._functions.call_function(node['value'], resolved_args)
 
     def visit_filter_projection(self, node, value):

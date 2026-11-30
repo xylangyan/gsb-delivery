@@ -1,5 +1,6 @@
 from jmespath import parser
 from jmespath.visitor import Options
+from jmespath.session import QuerySession
 
 __version__ = '1.1.0'
 

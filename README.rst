@@ -180,6 +180,64 @@ JMESPath libraries, not just python), please let us know at
 `jmespath.site <https://github.com/jmespath/jmespath.site/issues>`__.
 
 
+Query Sessions
+~~~~~~~~~~~~~~
+
+If your custom functions read from an external read-only vocabulary
+that is updated periodically (for example a category word list that
+gains a few entries every night), you can share an optional
+``jmespath.QuerySession`` across searches.  A session:
+
+* Provides versioned, read-only vocabularies through a read port
+  (``session.reader``).  Each search pins exactly one generation of
+  the vocabularies for its entire duration, including any nested
+  searches it triggers, even if another thread publishes an update
+  concurrently.
+* Memoizes the functions you explicitly declare as reusable.  A
+  cached result is reused only when every entry it actually read
+  while being computed -- including keys that were missing at the
+  time -- is identical in the generation pinned by the current
+  search.  Adding an unrelated entry therefore does not invalidate
+  anything, while adding a previously missing key does.
+* Never caches a result whose evaluation called a non-reusable
+  function (for example one that writes an audit record), so real
+  calls of those functions are never swallowed.
+
+.. code:: python
+
+    import jmespath
+    from jmespath import functions
+
+    session = jmespath.QuerySession(reusable_functions=['lookup'])
+    session.set_vocabulary({'widget': 'W-1'})
+
+    class VocabFunctions(functions.Functions):
+        @functions.signature({'types': ['string']})
+        def _func_lookup(self, name):
+            # Reads go through the session's read port so they are
+            # served from the pinned generation and recorded.
+            return session.reader.get(name)
+
+    options = jmespath.Options(custom_functions=VocabFunctions(),
+                               session=session)
+    jmespath.search("lookup('widget')", {}, options)   # evaluates
+    jmespath.search("lookup('widget')", {}, options)   # cache hit
+
+    # Nightly update: publishes a new generation.  Cached results are
+    # transparently revalidated against the entries they actually read.
+    session.update_vocabulary({'gadget': 'G-1'})
+
+    # Per-session statistics: real read keys, participating versions,
+    # and real function evaluation counts.
+    session.access_log
+    session.call_counts
+
+Functions that are not declared reusable always run per actual
+evaluation, and existing short-circuit behavior is unchanged.  The
+session is entirely optional: ``jmespath.search`` and compiled
+expressions behave exactly as before when no session is provided.
+
+
 Specification
 =============
 

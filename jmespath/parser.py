@@ -513,6 +513,11 @@ class ParsedResult(object):
 
     def search(self, value, options=None):
         interpreter = visitor.TreeInterpreter(options)
+        if interpreter.session is not None:
+            # Pin a single vocabulary generation for the whole search,
+            # including any nested searches it may trigger.
+            with interpreter.session.search_context():
+                return interpreter.visit(self.parsed, value)
         result = interpreter.visit(self.parsed, value)
         return result
 

@@ -1,7 +1,15 @@
 Next Release (TBD)
 ==================
 
-* No changes yet.
+* Add optional ``jmespath.QuerySession`` that can be shared across
+  searches via ``jmespath.Options(session=...)``.  A session provides
+  versioned, read-only vocabularies through a read port
+  (``session.reader``), pins one vocabulary generation per search
+  (including nested searches), and memoizes explicitly declared
+  reusable functions.  Cached results are reused only when every
+  vocabulary entry actually read while computing them (including
+  keys that were missing at the time) is unchanged in the generation
+  pinned by the current search.
 
 
 1.1.0
