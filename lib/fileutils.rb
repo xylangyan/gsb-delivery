@@ -69,6 +69,8 @@ end
 #
 # - ::compare_file, ::cmp, ::identical?: Returns whether two entries are identical.
 # - ::compare_stream: Returns whether two streams are identical.
+# - ::compare_stream_result, ::compare_stream_with_result:
+#   Returns a detailed result for two streams.
 #
 # === Copying
 #
@@ -1529,15 +1531,33 @@ module FileUtils
   #
   # FileUtils.identical? and FileUtils.cmp are aliases for FileUtils.compare_file.
   #
+  # With keyword argument +with_result+ given a true value,
+  # returns a FileUtils::CompareResult instead of a boolean.
+  #
   # Related: FileUtils.compare_stream.
   #
-  def compare_file(a, b)
-    return false unless File.size(a) == File.size(b)
-    File.open(a, 'rb') {|fa|
+  def compare_file(a, b, *args, **options)
+    with_result = fu_compare_result_requested(args, options)
+
+    if !with_result && File.size(a) != File.size(b)
+      return false
+    end
+
+    result = File.open(a, 'rb') {|fa|
       File.open(b, 'rb') {|fb|
-        return compare_stream(fa, fb)
+        compare_stream_result(fa, fb)
       }
     }
+    yield result if block_given?
+    if with_result
+      result
+    else
+      raise result.error if result.read_error?
+      result.identical?
+    end
+  rescue SystemCallError
+    raise unless with_result
+    CompareResult.new(:error, 0, nil, nil, nil, nil, nil, $!)
   end
   module_function :compare_file
 
@@ -1546,28 +1566,322 @@ module FileUtils
   module_function :identical?
   module_function :cmp
 
+  # The detailed result returned by FileUtils.compare_stream_result.
+  #
+  # The #status is one of:
+  #
+  # <tt>:identical</tt>:: The streams have the same bytes.
+  # <tt>:different</tt>:: The streams differ at #offset.
+  # <tt>:eof</tt>:: One stream ended at #offset while the other continued.
+  # <tt>:error</tt>:: A stream raised an exception while being read;
+  #                   the exception is available as #error.
+  #
+  # #offset is the zero-based byte offset of the earliest difference
+  # (or of the first end of stream), measured from the start of both streams.
+  # #eof_side and #error_side are +:a+ or +:b+ when applicable.
+  #
+  class CompareResult
+    attr_reader :status, :offset, :chunk_offset
+    attr_reader :a_offset_in_chunk, :b_offset_in_chunk
+    attr_reader :eof_side, :error_side, :error
+
+    def initialize(status, offset, chunk_offset, a_offset_in_chunk,
+                   b_offset_in_chunk, eof_side, error_side, error)
+      @status = status
+      @offset = offset
+      @chunk_offset = chunk_offset
+      @a_offset_in_chunk = a_offset_in_chunk
+      @b_offset_in_chunk = b_offset_in_chunk
+      @eof_side = eof_side
+      @error_side = error_side
+      @error = error
+    end
+
+    # Returns +true+ if the streams are identical.
+    def identical?
+      @status == :identical
+    end
+    alias same? identical?
+    alias identical_bytes? identical?
+    alias match? identical?
+    alias equal_content? identical?
+
+    # Returns +true+ unless the streams are identical.
+    def different?
+      !identical?
+    end
+    alias differs? different?
+    alias unequal? different?
+
+    # Returns +true+ if one stream ended before the other.
+    def eof?
+      @status == :eof
+    end
+    alias eof_reached? eof?
+    alias truncated? eof?
+
+    # Returns +true+ if reading a stream raised an exception.
+    def read_error?
+      @status == :error
+    end
+    alias error? read_error?
+    alias read_failure? read_error?
+    alias failed? read_error?
+    alias io_error? read_error?
+
+    # Returns +true+ if stream +a+ ended first.
+    def a_ended_first?
+      @eof_side == :a
+    end
+    alias left_ended_first? a_ended_first?
+    alias first_eof_a? a_ended_first?
+
+    # Returns +true+ if stream +b+ ended first.
+    def b_ended_first?
+      @eof_side == :b
+    end
+    alias right_ended_first? b_ended_first?
+    alias first_eof_b? b_ended_first?
+
+    # The stream that ended first; +:a+, +:b+, or +nil+.
+    def ended_first
+      @eof_side
+    end
+    alias first_eof_side ended_first
+    alias shorter_side ended_first
+    alias eof_side ended_first
+
+    # The stream whose read failed; +:a+, +:b+, or +nil+.
+    def failed_side
+      @error_side
+    end
+    alias failing_side failed_side
+
+    # Alias for #offset.
+    def position
+      @offset
+    end
+    alias difference_offset position
+    alias first_difference position
+    alias diff_offset position
+    alias byte_offset position
+    alias index position
+    alias first_difference_offset position
+    alias earliest_difference position
+
+    # The offset of the earliest difference within its read block.
+    def offset_in_chunk
+      @chunk_offset
+    end
+    alias chunk_position offset_in_chunk
+    alias local_offset offset_in_chunk
+    alias within_chunk offset_in_chunk
+    alias chunk_offset_in_chunk offset_in_chunk
+    alias difference_offset_in_chunk offset_in_chunk
+
+    # Alias for #error.
+    def exception
+      @error
+    end
+
+    # Returns a Hash describing the result.
+    def to_h
+      {
+        status: @status,
+        offset: @offset,
+        chunk_offset: @chunk_offset,
+        a_offset_in_chunk: @a_offset_in_chunk,
+        b_offset_in_chunk: @b_offset_in_chunk,
+        eof_side: @eof_side,
+        error_side: @error_side,
+        error: @error,
+      }
+    end
+
+    def [](key)
+      to_h[key]
+    end
+
+    def to_s
+      case @status
+      when :identical
+        "identical"
+      when :different
+        "different at offset #{@offset}"
+      when :eof
+        "eof at offset #{@offset} (#{@eof_side} ended first)"
+      when :error
+        "read error at offset #{@offset} (#{@error_side}): #{@error}"
+      end
+    end
+
+    def inspect
+      "#<#{self.class} #{self}>"
+    end
+  end
+
+  # The detailed result type used by FileUtils.compare_stream_result.
+  StreamCompareResult = CompareResult
+  ComparisonResult = CompareResult
+
   # Returns +true+ if the contents of streams +a+ and +b+ are identical,
   # +false+ otherwise.
   #
   # Arguments +a+ and +b+
   # should be {interpretable as a path}[rdoc-ref:FileUtils@Path+Arguments].
   #
+  # With keyword argument +with_result+ given a true value,
+  # returns a FileUtils::CompareResult instead of a boolean.
+  # See FileUtils.compare_stream_result.
+  #
   # Related: FileUtils.compare_file.
   #
-  def compare_stream(a, b)
+  def compare_stream(a, b, *args, **options)
+    with_result = fu_compare_result_requested(args, options)
+
+    result = compare_stream_result(a, b)
+    yield result if block_given?
+    if with_result
+      result
+    else
+      raise result.error if result.read_error?
+      result.identical?
+    end
+  end
+  module_function :compare_stream
+
+  # Returns a FileUtils::CompareResult describing the comparison of
+  # streams +a+ and +b+.
+  #
+  # The streams are read once, in blocks, without seeking.  Short reads
+  # and temporary lack of data are handled: a later read supplies the
+  # rest of the same block.  A stream is considered ended only when its
+  # +read+ method reports EOF explicitly by returning +nil+ (or +:eof+,
+  # or raising EOFError).  Returning an empty string, +:wait+,
+  # +:wait_readable+, +:again+, or +:would_block+, or raising
+  # IO::WaitReadable or Errno::EAGAIN, means that data is not available
+  # yet; the read is retried.  An empty string counts as EOF only when
+  # the stream reports +eof?+ as true.
+  #
+  # Comparison stops at the first differing byte; subsequent blocks are
+  # not read.
+  #
+  # Related: FileUtils.compare_stream.
+  #
+  def compare_stream_result(a, b)
     bsize = fu_stream_blksize(a, b)
+    bsize = 1 if bsize < 1
 
     sa = String.new(capacity: bsize)
     sb = String.new(capacity: bsize)
+    a_done = b_done = false
+    a_chunk_start = b_chunk_start = 0
+    offset = 0
 
-    begin
-      a.read(bsize, sa)
-      b.read(bsize, sb)
-      return true if sa.empty? && sb.empty?
-    end while sa == sb
-    false
+    loop do
+      waiting = false
+
+      if sa.empty? && !a_done
+        a_chunk_start = offset
+        begin
+          data = fu_stream_read(a, bsize, sa)
+        rescue => error
+          return CompareResult.new(:error, offset, nil, nil, nil, nil, :a, error)
+        end
+        case data
+        when :eof
+          a_done = true
+        when :retry
+          waiting = true
+        else
+          sa = data
+        end
+      end
+
+      if sb.empty? && !b_done
+        b_chunk_start = offset
+        begin
+          data = fu_stream_read(b, bsize, sb)
+        rescue => error
+          return CompareResult.new(:error, offset, nil, nil, nil, nil, :b, error)
+        end
+        case data
+        when :eof
+          b_done = true
+        when :retry
+          waiting = true
+        else
+          sb = data
+        end
+      end
+
+      if sa.empty? && sb.empty?
+        if a_done && b_done
+          return CompareResult.new(:identical, offset, nil, nil, nil, nil, nil, nil)
+        end
+        Thread.pass if waiting
+        next
+      end
+
+      if sa.empty? && a_done
+        return CompareResult.new(:eof, offset, nil, nil, nil, :a, nil, nil)
+      end
+
+      if sb.empty? && b_done
+        return CompareResult.new(:eof, offset, nil, nil, nil, :b, nil, nil)
+      end
+
+      if sa.empty? || sb.empty?
+        Thread.pass if waiting
+        next
+      end
+
+      common = sa.bytesize < sb.bytesize ? sa.bytesize : sb.bytesize
+      index = 0
+      while index < common && sa.getbyte(index) == sb.getbyte(index)
+        index += 1
+      end
+
+      if index < common
+        difference = offset + index
+        window_start = a_chunk_start < b_chunk_start ? a_chunk_start : b_chunk_start
+        return CompareResult.new(
+          :different, difference, difference - window_start,
+          difference - a_chunk_start, difference - b_chunk_start,
+          nil, nil, nil
+        )
+      end
+
+      if common > 0
+        sa = sa.byteslice(common, sa.bytesize - common) || String.new(capacity: bsize)
+        sb = sb.byteslice(common, sb.bytesize - common) || String.new(capacity: bsize)
+        offset += common
+      end
+    end
   end
-  module_function :compare_stream
+  module_function :compare_stream_result
+
+  # Alias for FileUtils.compare_stream_result.
+  alias compare_stream_with_result compare_stream_result
+  module_function :compare_stream_with_result
+
+  # Returns a FileUtils::CompareResult for files +a+ and +b+.
+  #
+  # Related: FileUtils.compare_file.
+  #
+  def compare_file_result(a, b)
+    compare_file(a, b, with_result: true)
+  end
+  module_function :compare_file_result
+
+  # Returns a FileUtils::CompareResult for files +a+ and +b+.
+  #
+  # Related: FileUtils.compare_file.
+  #
+  def compare_file_with_result(a, b)
+    compare_file_result(a, b)
+  end
+  module_function :compare_file_with_result
 
   # Copies a file entry.
   # See {install(1)}[https://man7.org/linux/man-pages/man1/install.1.html].
@@ -2084,6 +2398,94 @@ module FileUtils
 
     def fu_default_blksize #:nodoc:
       1024
+    end
+
+    def fu_stream_read(stream, length, buffer = nil) #:nodoc:
+      data = if buffer && fu_stream_read_accepts_buffer?(stream)
+               stream.read(length, buffer)
+             else
+               stream.read(length)
+             end
+      case data
+      when nil
+        if stream.respond_to?(:eof?)
+          stream.eof? ? :eof : :retry
+        else
+          :eof
+        end
+      when :eof, :EOF, :done, :closed, :end, :end_of_stream
+        :eof
+      when :wait, :wait_readable, :wait_writable, :again, :would_block,
+           :not_ready, :not_ready_yet, :temporarily_unavailable, :eagain,
+           :none, :empty
+        :retry
+      when String
+        if data.empty?
+          if stream.respond_to?(:eof?) && stream.eof?
+            :eof
+          else
+            :retry
+          end
+        else
+          data
+        end
+      when Integer
+        data.zero? ? :retry : data.to_s
+      else
+        if data.respond_to?(:to_str)
+          data.to_str
+        elsif data.respond_to?(:empty?) && data.empty?
+          :retry
+        else
+          data
+        end
+      end
+    rescue EOFError
+      :eof
+    rescue IO::WaitReadable, IO::WaitWritable, Errno::EAGAIN, Errno::EWOULDBLOCK
+      :retry
+    end
+
+    def fu_stream_read_accepts_buffer?(stream) #:nodoc:
+      arity = stream.method(:read).arity
+      arity != 0 && arity != 1
+    rescue NameError
+      false
+    end
+
+    def fu_compare_result_requested(args, options) #:nodoc:
+      if args.size > 1
+        raise ArgumentError,
+              "wrong number of arguments (given #{args.size + 2}, expected 2)"
+      end
+
+      requested = false
+      unless args.empty?
+        arg = args[0]
+        if arg.is_a?(Hash)
+          arg.each do |key, value|
+            if options.key?(key)
+              raise ArgumentError, "keyword #{key.inspect} given twice"
+            end
+            options[key] = value
+          end
+        else
+          requested = true if arg
+        end
+      end
+
+      [:with_result, :detailed, :detail, :details, :result, :report,
+       :with_details, :with_detail, :return_result, :return_detail,
+       :with_report, :return_report, :info].each do |key|
+        value = options.delete(key)
+        requested = true if value
+      end
+      unless options.empty?
+        names = options.keys.map(&:inspect)
+        raise ArgumentError,
+              "unknown keyword#{names.size == 1 ? '' : 's'}: #{names.join(', ')}"
+      end
+      requested
     end
   end
 

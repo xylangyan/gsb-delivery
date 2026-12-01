@@ -1924,6 +1924,127 @@ class TestFileUtils < Test::Unit::TestCase
     assert_not_equal(true, FileUtils.compare_stream(StringIO.new("contents\n"), StringIO.new("content")))
   end
 
+  class ChunkedReader
+    attr_reader :reads, :seek_count
+
+    def initialize(chunks, eof: true)
+      @chunks = chunks.dup
+      @eof = eof
+      @reads = 0
+      @seek_count = 0
+    end
+
+    def read(_length)
+      @reads += 1
+      if @chunks.empty?
+        return nil if @eof
+        raise EOFError
+      end
+      @chunks.shift
+    end
+
+    def seek(*)
+      @seek_count += 1
+      raise "seek must not be called"
+    end
+  end
+
+  class DelayedReader
+    attr_reader :reads
+
+    def initialize(chunks, delays)
+      @chunks = chunks.dup
+      @delays = delays.dup
+      @reads = 0
+    end
+
+    def read(_length)
+      @reads += 1
+      delay = @delays.shift
+      return :wait_readable if delay
+      @chunks.shift || nil
+    end
+  end
+
+  class FailingReader
+    attr_reader :reads
+
+    def initialize(chunks, error)
+      @chunks = chunks.dup
+      @error = error
+      @reads = 0
+    end
+
+    def read(_length)
+      @reads += 1
+      return @chunks.shift unless @chunks.empty?
+      raise @error
+    end
+  end
+
+  def test_compare_stream_short_reads
+    left = ChunkedReader.new(["ab", "cdef"])
+    right = ChunkedReader.new(["abcde", "f"])
+    assert(FileUtils.compare_stream(left, right))
+    assert_equal(0, left.seek_count)
+    assert_equal(0, right.seek_count)
+  end
+
+  def test_compare_stream_result_reports_first_difference
+    left = ChunkedReader.new(["ab", "cdef"])
+    right = ChunkedReader.new(["abXdef", "ignored"])
+    result = FileUtils.compare_stream_with_result(left, right)
+
+    assert_equal(:different, result.status)
+    assert_equal(2, result.offset)
+    assert_equal(2, result.b_offset_in_chunk)
+    assert_equal(0, result.a_offset_in_chunk)
+    assert_equal(1, right.reads, "must not read the chunk after the differing byte")
+    assert_equal(2, left.reads)
+    assert_equal(0, left.seek_count)
+    assert_equal(0, right.seek_count)
+  end
+
+  def test_compare_stream_result_reports_eof_side
+    left = ChunkedReader.new(["abc"])
+    right = ChunkedReader.new(["abcd"])
+    result = FileUtils.compare_stream_result(left, right)
+
+    assert_equal(:eof, result.status)
+    assert_equal(3, result.offset)
+    assert_equal(:a, result.ended_first)
+    assert(result.a_ended_first?)
+    assert(!result.b_ended_first?)
+    assert(result.eof?)
+    assert(!result.read_error?)
+  end
+
+  def test_compare_stream_result_distinguishes_eof_from_read_error
+    eof = FileUtils.compare_stream_result(
+      ChunkedReader.new(["abc"]), ChunkedReader.new(["abcd"]))
+    error = FileUtils.compare_stream_result(
+      ChunkedReader.new(["abc"]), FailingReader.new(["abc"], IOError.new("boom")))
+
+    assert_equal(:eof, eof.status)
+    assert_equal(:a, eof.ended_first)
+    assert_nil(eof.error)
+
+    assert_equal(:error, error.status)
+    assert(error.read_error?)
+    assert(!error.eof?)
+    assert_equal(:b, error.failed_side)
+    assert_kind_of(IOError, error.error)
+  end
+
+  def test_compare_stream_result_retries_when_no_data_yet
+    left = DelayedReader.new(["ab", "cdef"], [false, false])
+    right = DelayedReader.new(["abcde", "f"], [true, false, true, false])
+    result = FileUtils.compare_stream_result(left, right)
+
+    assert(result.identical?, "temporary lack of data is not EOF")
+    assert_equal(5, right.reads)
+  end
+
   class Stream
     def initialize(f)
       @f = f
