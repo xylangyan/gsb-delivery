@@ -1,0 +1,75 @@
+{
+  "schema": "gsb-reconcile/topology-v1",
+  "topology_source": "广播出的实际拓扑声明（exchange/queue/bind/unbind 声明记录）与连接回执（*-ok 帧摘录）",
+  "method_note": "同一小窗内哪些绑定同时有效，只能由下列声明、回执与先后约束整体决定；禁止按每件工单分别挑选恰好能解释它的拓扑版本",
+  "exchanges": [
+    { "id": "EX-ENTRY", "label": "入口交换机", "role": "entry" },
+    { "id": "EX-BACKUP", "label": "备用交换机", "role": "backup" }
+  ],
+  "queues": [
+    { "id": "Q-A", "warehouse": "A", "label": "A仓归档队列" },
+    { "id": "Q-B", "warehouse": "B", "label": "B仓归档队列" }
+  ],
+  "routes": [
+    {
+      "id": "MAIN-1", "group": "main_a", "kind": "main",
+      "exchange_id": "EX-ENTRY", "queue_id": "Q-A", "routing_key": "order.main.1",
+      "delivery_semantics": "两条主路是到同一 A 队列的冗余路；主路组任一有效时，一次发件对 Q-A 只计一份"
+    },
+    {
+      "id": "MAIN-2", "group": "main_a", "kind": "main",
+      "exchange_id": "EX-ENTRY", "queue_id": "Q-A", "routing_key": "order.main.2",
+      "delivery_semantics": "同上，冗余主路，不重复计料"
+    },
+    {
+      "id": "BACKUP-1", "group": "backup_b", "kind": "backup",
+      "exchange_id": "EX-BACKUP", "queue_id": "Q-B", "routing_key": "order.backup",
+      "delivery_semantics": "仅当 main_a 组全部失效时才承接发件，投递到 Q-B"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "STEP-BIND-M1", "op": "bind", "route_id": "MAIN-1",
+      "declared_at": "2026-12-01T09:01:00+08:00",
+      "declaration_evidence_id": "DECL-BIND-M1",
+      "receipt": { "evidence_id": "RCPT-BIND-M1", "kind": "queue.bind-ok", "at": "2026-12-01T09:01:01+08:00" }
+    },
+    {
+      "step_id": "STEP-BIND-M2", "op": "bind", "route_id": "MAIN-2",
+      "declared_at": "2026-12-01T09:02:00+08:00",
+      "declaration_evidence_id": "DECL-BIND-M2",
+      "receipt": { "evidence_id": "RCPT-BIND-M2", "kind": "queue.bind-ok", "at": "2026-12-01T09:02:01+08:00" }
+    },
+    {
+      "step_id": "STEP-UNBIND-M1", "op": "unbind", "route_id": "MAIN-1",
+      "declared_at": "2026-12-01T09:07:00+08:00",
+      "declaration_evidence_id": "DECL-UNBIND-M1",
+      "receipt": { "evidence_id": "RCPT-UNBIND-M1", "kind": "queue.unbind-ok", "at": "2026-12-01T09:07:01+08:00" }
+    },
+    {
+      "step_id": "STEP-UNBIND-M2", "op": "unbind", "route_id": "MAIN-2",
+      "declared_at": "2026-12-01T09:07:30+08:00",
+      "declaration_evidence_id": "DECL-UNBIND-M2",
+      "receipt": { "evidence_id": "RCPT-UNBIND-M2", "kind": "queue.unbind-ok", "at": "2026-12-01T09:07:31+08:00" }
+    },
+    {
+      "step_id": "STEP-BIND-BACKUP", "op": "bind", "route_id": "BACKUP-1",
+      "declared_at": "2026-12-01T09:08:00+08:00",
+      "declaration_evidence_id": "DECL-BIND-BACKUP",
+      "receipt": null,
+      "evidence_gap": "queue.bind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定"
+    },
+    {
+      "step_id": "STEP-UNBIND-BACKUP", "op": "unbind", "route_id": "BACKUP-1",
+      "declared_at": "2026-12-01T09:12:00+08:00",
+      "declaration_evidence_id": "DECL-UNBIND-BACKUP",
+      "receipt": null,
+      "evidence_gap": "queue.unbind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定"
+    }
+  ],
+  "ordering_constraints": [
+    { "constraint_id": "C1", "earlier_step": "STEP-UNBIND-M1", "later_step": "STEP-UNBIND-M2", "basis": "切换操作先后约束：先撤主路 1 再撤主路 2" },
+    { "constraint_id": "C2", "earlier_step": "STEP-UNBIND-M2", "later_step": "STEP-BIND-BACKUP", "basis": "切换操作先后约束：两条主路都撤后才启用备用绑定" },
+    { "constraint_id": "C3", "earlier_step": "STEP-BIND-BACKUP", "later_step": "STEP-UNBIND-BACKUP", "basis": "绑定备用之后才允许解绑备用" }
+  ]
+}

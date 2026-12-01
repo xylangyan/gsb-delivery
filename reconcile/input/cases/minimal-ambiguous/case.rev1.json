@@ -1,0 +1,20 @@
+{
+  "schema": "gsb-reconcile/case-v1",
+  "case_id": "GSB1109-PERSONAL-43866/minimal-ambiguous",
+  "title": "班中路由切换最小样：拓扑回执缺一截（审阅第 1 轮，仅第一交接包）",
+  "timezone": "+08:00",
+  "windows": [
+    { "id": "W1", "start": "2026-12-01T09:00:00+08:00", "end": "2026-12-01T09:30:00+08:00", "label": "最小样短窗" },
+    { "id": "W-UNVERIFIED", "start": "2026-12-01T09:30:00+08:00", "end": "2026-12-01T10:00:00+08:00", "label": "另有归档账但未独立验过的窗" }
+  ],
+  "publisher_coverage_windows": ["W1"],
+  "routing_policy": {
+    "id": "main_redundant_then_backup",
+    "rule": "入口两条主路同归 A 仓同一队列；任一主路有效时一次发件只向该 A 队列计一份；两条主路均失效时才走备用交换机到 B 仓；都不通则不可路由，mandatory 发件产生 basic.return",
+    "main_group": "main_a",
+    "backup_group": "backup_b"
+  },
+  "handoffs": [
+    "handoffs/HO-001-shift-part1"
+  ]
+}

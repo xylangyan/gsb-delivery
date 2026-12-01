@@ -1,0 +1,14 @@
+{
+  "handoff_id": "HO-STRONG-001",
+  "schema": "gsb-reconcile/handoff-v1",
+  "kind": "complete-topology-evidence-control",
+  "handed_at": "2026-12-02T01:10:00+08:00",
+  "source": "对照交接包：与最小样相同的 Bunny 记录与 W1 队列账，但切换各步的连接回执完整在档",
+  "covers_windows": ["W1"],
+  "publisher_scope": "W1 内三份发件尝试完整摘录",
+  "files": [
+    "publisher.json",
+    "topology.json",
+    "queue_accounts.json"
+  ]
+}

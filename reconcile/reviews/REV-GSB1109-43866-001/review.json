@@ -1,0 +1,35 @@
+{
+  "schema": "gsb-reconcile/review-v1",
+  "review_id": "REV-GSB1109-43866-001",
+  "case_id": "GSB1109-PERSONAL-43866/minimal-ambiguous",
+  "title": "班中路由切换最小样：拓扑回执缺一截（审阅第 1 轮，仅第一交接包）",
+  "created_at": "2026-12-02T02:02:54+08:00",
+  "based_on": null,
+  "note": null,
+  "inputs": {
+    "case_path": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/case.rev1.json",
+    "case_file": "case.rev1.json",
+    "case_sha256": "49a8faf51e2c3d90a87ea29bebb4dd97665862c7983c6644584152b010c9bc92",
+    "fingerprint": "d0460b3be51b8fc2f9d02c67149839fac9921bccc1de896495a920b4c6201316",
+    "handoffs": [
+      {
+        "handoff_id": "HO-001",
+        "dir": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/handoffs/HO-001-shift-part1",
+        "kind": "shift-partial-evidence",
+        "handed_at": "2026-12-02T01:05:00+08:00",
+        "covers_windows": [
+          "W1",
+          "W-UNVERIFIED"
+        ],
+        "manifest_sha256": "b6cc3df0419d93b44f94e330ac1dd5bdfcbe2795ffb681c784aaa90a5c4a0f70",
+        "file_sha256": {
+          "publisher.json": "1ec90cda5fbb0f6259e3d6f0a4ef3d2adeb9cf980521c2931baad0b68230f0a9",
+          "topology.json": "7447bc11b74b493902457cf6495cd4fb58da6c3da273eb3f542b2714ee490abe",
+          "queue_accounts.json": "5707429e38da9260b7619aecff26141a5282568a2a6a4c778d8dbc3a33999796"
+        }
+      }
+    ]
+  },
+  "recheck_scope": null,
+  "result_digest": "ee89af52c3933e7d52e234d132fabb8099505145829a94d210279d40f3ceca67"
+}

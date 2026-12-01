@@ -1,0 +1,34 @@
+{
+  "schema": "gsb-reconcile/review-v1",
+  "review_id": "REV-STRONG-43866-001",
+  "case_id": "GSB1109-PERSONAL-43866/minimal-strong",
+  "title": "对照用例：拓扑回执完整，甲两次分别落在主路与备用（应确认甲 A/B 各一次）",
+  "created_at": "2026-12-02T02:02:54+08:00",
+  "based_on": null,
+  "note": null,
+  "inputs": {
+    "case_path": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-strong/case.json",
+    "case_file": "case.json",
+    "case_sha256": "bb79eb2fc484e34c61f84fc6afb6855a9efe8c9bca02b4ba1b7afadc9c5fafeb",
+    "fingerprint": "097f812892d9fe1fda5f814a274cb9e4b88d5c6f3aaede67993604f70567819e",
+    "handoffs": [
+      {
+        "handoff_id": "HO-STRONG-001",
+        "dir": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-strong/handoffs/HO-STRONG-001",
+        "kind": "complete-topology-evidence-control",
+        "handed_at": "2026-12-02T01:10:00+08:00",
+        "covers_windows": [
+          "W1"
+        ],
+        "manifest_sha256": "f6429c363da68ecd60d6d6dcc40aabef83a51659ea4feedfe156ec64d9b37931",
+        "file_sha256": {
+          "publisher.json": "1ec90cda5fbb0f6259e3d6f0a4ef3d2adeb9cf980521c2931baad0b68230f0a9",
+          "topology.json": "df5a32f87e2d8e2f127105362dcf1f5efdd4916c0a3d02f9d593a6d0287be20f",
+          "queue_accounts.json": "eafba4146e562377ee44833dfbaa30f5198d95e266a73508292cd96aac78af16"
+        }
+      }
+    ]
+  },
+  "recheck_scope": null,
+  "result_digest": "ce1d7ef08e5cabe46d794d788bf715a7c1c23bf092c4ab70aff345ac62137c2f"
+}

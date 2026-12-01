@@ -1,0 +1,37 @@
+{
+  "schema": "gsb-reconcile/queue-accounts-v1",
+  "source": "晚补的另一区间收件归档总量（10:00–10:30），只有聚合数，没有逐件清单，也没有随附发件尝试记录",
+  "accounting_rule": "队列账只对它实际覆盖且独立验过的窗口生效；本包无发件端覆盖，故只能登记为仓级总量，不能归到具体工单/尝试",
+  "accounts": [
+    {
+      "account_id": "QA-W2-A",
+      "window_id": "W2",
+      "warehouse": "A",
+      "queue_id": "Q-A",
+      "archived_count": 3,
+      "window_start": "2026-12-01T10:00:00+08:00",
+      "window_end": "2026-12-01T10:30:00+08:00",
+      "verified": true,
+      "verification": {
+        "method": "归档清单校验和 + 队列深度快照独立核对",
+        "evidence_id": "VERIFY-W2-A-02",
+        "verified_at": "2026-12-02T07:20:00+08:00"
+      }
+    },
+    {
+      "account_id": "QA-W2-B",
+      "window_id": "W2",
+      "warehouse": "B",
+      "queue_id": "Q-B",
+      "archived_count": 1,
+      "window_start": "2026-12-01T10:00:00+08:00",
+      "window_end": "2026-12-01T10:30:00+08:00",
+      "verified": true,
+      "verification": {
+        "method": "归档清单校验和 + 队列深度快照独立核对",
+        "evidence_id": "VERIFY-W2-B-02",
+        "verified_at": "2026-12-02T07:21:00+08:00"
+      }
+    }
+  ]
+}

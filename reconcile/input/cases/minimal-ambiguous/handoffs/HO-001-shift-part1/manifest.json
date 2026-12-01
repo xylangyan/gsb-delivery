@@ -1,0 +1,19 @@
+{
+  "handoff_id": "HO-001",
+  "schema": "gsb-reconcile/handoff-v1",
+  "kind": "shift-partial-evidence",
+  "handed_at": "2026-12-02T01:05:00+08:00",
+  "source": "当班交接包：Bunny 发件端确认/返回/尝试号摘录、RabbitMQ 广播拓扑声明与连接回执摘录、A/B 两仓短窗归档总量",
+  "covers_windows": ["W1", "W-UNVERIFIED"],
+  "publisher_scope": "W1 内三份发件尝试（甲工单两次、乙工单一次）为发件端完整摘录",
+  "files": [
+    "publisher.json",
+    "topology.json",
+    "queue_accounts.json"
+  ],
+  "not_handed": [
+    "W1 切换步骤 STEP-BIND-BACKUP / STEP-UNBIND-BACKUP 的 queue.*-ok 连接回执日志段",
+    "2026-12-01 10:00 之后区间的发件端与拓扑日志（未交接，不得扫描）",
+    "整月原始日志（未交接）"
+  ]
+}

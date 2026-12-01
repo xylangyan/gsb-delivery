@@ -1,0 +1,61 @@
+{
+  "schema": "gsb-reconcile/queue-accounts-v1",
+  "source": "A/B 两仓收件侧归档总量（只保留短时间窗聚合，无逐件清单）",
+  "accounting_rule": "队列账只对它实际覆盖且独立验过的窗口生效；未独立验证的归档总量不得作为归属约束",
+  "accounts": [
+    {
+      "account_id": "QA-W1-A",
+      "window_id": "W1",
+      "warehouse": "A",
+      "queue_id": "Q-A",
+      "archived_count": 1,
+      "window_start": "2026-12-01T09:00:00+08:00",
+      "window_end": "2026-12-01T09:30:00+08:00",
+      "verified": true,
+      "verification": {
+        "method": "归档清单校验和 + 队列深度快照 + 仓内签收回执三方核对",
+        "evidence_id": "VERIFY-W1-A-01",
+        "verified_at": "2026-12-01T09:35:00+08:00"
+      }
+    },
+    {
+      "account_id": "QA-W1-B",
+      "window_id": "W1",
+      "warehouse": "B",
+      "queue_id": "Q-B",
+      "archived_count": 1,
+      "window_start": "2026-12-01T09:00:00+08:00",
+      "window_end": "2026-12-01T09:30:00+08:00",
+      "verified": true,
+      "verification": {
+        "method": "归档清单校验和 + 队列深度快照 + 仓内签收回执三方核对",
+        "evidence_id": "VERIFY-W1-B-01",
+        "verified_at": "2026-12-01T09:36:00+08:00"
+      }
+    },
+    {
+      "account_id": "QA-WUV-A",
+      "window_id": "W-UNVERIFIED",
+      "warehouse": "A",
+      "queue_id": "Q-A",
+      "archived_count": 2,
+      "window_start": "2026-12-01T09:30:00+08:00",
+      "window_end": "2026-12-01T10:00:00+08:00",
+      "verified": false,
+      "verification": null,
+      "exclusion_reason": "归档文件校验和与队列快照不一致，且无独立签收回执；按规则不生效"
+    },
+    {
+      "account_id": "QA-WUV-B",
+      "window_id": "W-UNVERIFIED",
+      "warehouse": "B",
+      "queue_id": "Q-B",
+      "archived_count": 0,
+      "window_start": "2026-12-01T09:30:00+08:00",
+      "window_end": "2026-12-01T10:00:00+08:00",
+      "verified": false,
+      "verification": null,
+      "exclusion_reason": "同窗归档账未独立验过；按规则不生效"
+    }
+  ]
+}

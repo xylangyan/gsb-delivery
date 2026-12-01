@@ -1,0 +1,2696 @@
+{
+  "schema": "gsb-reconcile/result-v1",
+  "case_id": "GSB1109-PERSONAL-43866/minimal-ambiguous",
+  "title": "班中路由切换最小样：补入另一区间 W2 队列账后的重核（审阅第 2 轮）",
+  "generated_at": "2026-12-02T02:02:54+08:00",
+  "inputs": {
+    "case_path": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/case.rev2.json",
+    "case_file": "case.rev2.json",
+    "case_sha256": "030550fa7de0ca1058948f2641faafaf589ef338118c295f67eb284715ed98cf",
+    "fingerprint": "15308905781e43af12f215ca647c97503cb237de34975a2f83347c059b407d05",
+    "handoffs": [
+      {
+        "handoff_id": "HO-001",
+        "dir": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/handoffs/HO-001-shift-part1",
+        "kind": "shift-partial-evidence",
+        "handed_at": "2026-12-02T01:05:00+08:00",
+        "covers_windows": [
+          "W1",
+          "W-UNVERIFIED"
+        ],
+        "manifest_sha256": "b6cc3df0419d93b44f94e330ac1dd5bdfcbe2795ffb681c784aaa90a5c4a0f70",
+        "file_sha256": {
+          "publisher.json": "1ec90cda5fbb0f6259e3d6f0a4ef3d2adeb9cf980521c2931baad0b68230f0a9",
+          "topology.json": "7447bc11b74b493902457cf6495cd4fb58da6c3da273eb3f542b2714ee490abe",
+          "queue_accounts.json": "5707429e38da9260b7619aecff26141a5282568a2a6a4c778d8dbc3a33999796"
+        }
+      },
+      {
+        "handoff_id": "HO-002",
+        "dir": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/handoffs/HO-002-window-w2",
+        "kind": "supplement-queue-accounts-other-interval",
+        "handed_at": "2026-12-02T07:40:00+08:00",
+        "covers_windows": [
+          "W2"
+        ],
+        "manifest_sha256": "c5d858f93196fc82ea355903b45495e4414836468285994f22eea97df3e2ee56",
+        "file_sha256": {
+          "queue_accounts.json": "763670402d99a1173480fd334b9153fc5e8dbbdc29dd09ddd159a16da8981f48"
+        }
+      }
+    ]
+  },
+  "publisher_attempts": [
+    {
+      "attempt_id": "ATT-JIA-1",
+      "work_order_id": "WO-JIA",
+      "work_order_label": "甲",
+      "attempt_no": 1,
+      "attempt_label": "甲-重试1",
+      "published_at": "2026-12-01T09:05:00.000+08:00",
+      "publisher_sequence": 101,
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "mandatory": true,
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "confirm": {
+        "status": "ack",
+        "at": "2026-12-01T09:05:00.312+08:00",
+        "delivery_tag": 101
+      }
+    },
+    {
+      "attempt_id": "ATT-JIA-2",
+      "work_order_id": "WO-JIA",
+      "work_order_label": "甲",
+      "attempt_no": 2,
+      "attempt_label": "甲-重试2",
+      "published_at": "2026-12-01T09:10:00.000+08:00",
+      "publisher_sequence": 102,
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "mandatory": true,
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "confirm": {
+        "status": "ack",
+        "at": "2026-12-01T09:10:00.287+08:00",
+        "delivery_tag": 102
+      }
+    },
+    {
+      "attempt_id": "ATT-YI-1",
+      "work_order_id": "WO-YI",
+      "work_order_label": "乙",
+      "attempt_no": 1,
+      "attempt_label": "乙-重试1",
+      "published_at": "2026-12-01T09:15:00.000+08:00",
+      "publisher_sequence": 103,
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "mandatory": true,
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "confirm": {
+        "status": "ack",
+        "at": "2026-12-01T09:15:00.301+08:00",
+        "delivery_tag": 103
+      }
+    }
+  ],
+  "publisher_returns": [
+    {
+      "return_id": "RET-0001",
+      "occurred_at": "2026-12-01T09:10:01.104+08:00",
+      "reply_code": 313,
+      "reply_text": "NO_ROUTE",
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "matched_attempt_id": null,
+      "correlation": "unmatched_attempt_number",
+      "note": "Bunny 返回处理器只留了 basic.return 帧与正文摘要，帧上没有可关联到发布尝试号/sequence 的消息头；不能按时间就近指派给某次重试"
+    }
+  ],
+  "overview": {
+    "attempt_count": 3,
+    "work_order_count": 2,
+    "confirm_ack_count": 3,
+    "confirm_non_ack": [],
+    "returns_total": 1,
+    "returns_matched_attempt": 0,
+    "returns_unmatched_attempt": 1,
+    "identical_body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+    "body_distinct_count": 1,
+    "note": "确认成功只表示 Broker 受理发布；mandatory 消息不可路由时仍会先 ack 再回 basic.return，因此确认不能证明入队"
+  },
+  "windows": [
+    {
+      "id": "W1",
+      "start": "2026-12-01T09:00:00+08:00",
+      "end": "2026-12-01T09:30:00+08:00",
+      "label": "最小样短窗"
+    },
+    {
+      "id": "W-UNVERIFIED",
+      "start": "2026-12-01T09:30:00+08:00",
+      "end": "2026-12-01T10:00:00+08:00",
+      "label": "另有归档账但未独立验过的窗"
+    },
+    {
+      "id": "W2",
+      "start": "2026-12-01T10:00:00+08:00",
+      "end": "2026-12-01T10:30:00+08:00",
+      "label": "晚补的另一区间归档窗"
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "EX-ENTRY",
+      "label": "入口交换机",
+      "role": "entry"
+    },
+    {
+      "id": "EX-BACKUP",
+      "label": "备用交换机",
+      "role": "backup"
+    }
+  ],
+  "queues": [
+    {
+      "id": "Q-A",
+      "warehouse": "A",
+      "label": "A仓归档队列"
+    },
+    {
+      "id": "Q-B",
+      "warehouse": "B",
+      "label": "B仓归档队列"
+    }
+  ],
+  "routes": [
+    {
+      "id": "MAIN-1",
+      "group": "main_a",
+      "kind": "main",
+      "exchange_id": "EX-ENTRY",
+      "queue_id": "Q-A",
+      "routing_key": "order.main.1",
+      "delivery_semantics": "两条主路是到同一 A 队列的冗余路；主路组任一有效时，一次发件对 Q-A 只计一份"
+    },
+    {
+      "id": "MAIN-2",
+      "group": "main_a",
+      "kind": "main",
+      "exchange_id": "EX-ENTRY",
+      "queue_id": "Q-A",
+      "routing_key": "order.main.2",
+      "delivery_semantics": "同上，冗余主路，不重复计料"
+    },
+    {
+      "id": "BACKUP-1",
+      "group": "backup_b",
+      "kind": "backup",
+      "exchange_id": "EX-BACKUP",
+      "queue_id": "Q-B",
+      "routing_key": "order.backup",
+      "delivery_semantics": "仅当 main_a 组全部失效时才承接发件，投递到 Q-B"
+    }
+  ],
+  "topology_steps": [
+    {
+      "step_id": "STEP-BIND-M1",
+      "op": "bind",
+      "route_id": "MAIN-1",
+      "declared_at": "2026-12-01T09:01:00+08:00",
+      "declaration_evidence_id": "DECL-BIND-M1",
+      "receipt": {
+        "evidence_id": "RCPT-BIND-M1",
+        "kind": "queue.bind-ok",
+        "at": "2026-12-01T09:01:01+08:00"
+      }
+    },
+    {
+      "step_id": "STEP-BIND-M2",
+      "op": "bind",
+      "route_id": "MAIN-2",
+      "declared_at": "2026-12-01T09:02:00+08:00",
+      "declaration_evidence_id": "DECL-BIND-M2",
+      "receipt": {
+        "evidence_id": "RCPT-BIND-M2",
+        "kind": "queue.bind-ok",
+        "at": "2026-12-01T09:02:01+08:00"
+      }
+    },
+    {
+      "step_id": "STEP-UNBIND-M1",
+      "op": "unbind",
+      "route_id": "MAIN-1",
+      "declared_at": "2026-12-01T09:07:00+08:00",
+      "declaration_evidence_id": "DECL-UNBIND-M1",
+      "receipt": {
+        "evidence_id": "RCPT-UNBIND-M1",
+        "kind": "queue.unbind-ok",
+        "at": "2026-12-01T09:07:01+08:00"
+      }
+    },
+    {
+      "step_id": "STEP-UNBIND-M2",
+      "op": "unbind",
+      "route_id": "MAIN-2",
+      "declared_at": "2026-12-01T09:07:30+08:00",
+      "declaration_evidence_id": "DECL-UNBIND-M2",
+      "receipt": {
+        "evidence_id": "RCPT-UNBIND-M2",
+        "kind": "queue.unbind-ok",
+        "at": "2026-12-01T09:07:31+08:00"
+      }
+    },
+    {
+      "step_id": "STEP-BIND-BACKUP",
+      "op": "bind",
+      "route_id": "BACKUP-1",
+      "declared_at": "2026-12-01T09:08:00+08:00",
+      "declaration_evidence_id": "DECL-BIND-BACKUP",
+      "receipt": null,
+      "evidence_gap": "queue.bind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定"
+    },
+    {
+      "step_id": "STEP-UNBIND-BACKUP",
+      "op": "unbind",
+      "route_id": "BACKUP-1",
+      "declared_at": "2026-12-01T09:12:00+08:00",
+      "declaration_evidence_id": "DECL-UNBIND-BACKUP",
+      "receipt": null,
+      "evidence_gap": "queue.unbind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定"
+    }
+  ],
+  "ordering_constraints": [
+    {
+      "constraint_id": "C1",
+      "earlier_step": "STEP-UNBIND-M1",
+      "later_step": "STEP-UNBIND-M2",
+      "basis": "切换操作先后约束：先撤主路 1 再撤主路 2"
+    },
+    {
+      "constraint_id": "C2",
+      "earlier_step": "STEP-UNBIND-M2",
+      "later_step": "STEP-BIND-BACKUP",
+      "basis": "切换操作先后约束：两条主路都撤后才启用备用绑定"
+    },
+    {
+      "constraint_id": "C3",
+      "earlier_step": "STEP-BIND-BACKUP",
+      "later_step": "STEP-UNBIND-BACKUP",
+      "basis": "绑定备用之后才允许解绑备用"
+    }
+  ],
+  "topology_resolution": {
+    "domain_window_ids": [
+      "W1"
+    ],
+    "uncertain_step_ids": [
+      "STEP-BIND-BACKUP",
+      "STEP-UNBIND-BACKUP"
+    ],
+    "anchored_step_ids": [
+      "STEP-BIND-M1",
+      "STEP-BIND-M2",
+      "STEP-UNBIND-M1",
+      "STEP-UNBIND-M2"
+    ],
+    "worlds_total": 12,
+    "worlds": [
+      {
+        "world_id": "TW-001",
+        "signature": "A-B-N",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-10",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087340000,
+            "interval_from": "2026-12-01T09:08:00+08:00",
+            "interval_to": "2026-12-01T09:10:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-12",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087610000,
+            "interval_from": "2026-12-01T09:12:00+08:00",
+            "interval_to": "2026-12-01T09:15:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-002",
+        "signature": "A-B-B",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-10",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087340000,
+            "interval_from": "2026-12-01T09:08:00+08:00",
+            "interval_to": "2026-12-01T09:10:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-13",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796088150000,
+            "interval_from": "2026-12-01T09:15:00.000+08:00",
+            "interval_to": "2026-12-01T09:30:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-003",
+        "signature": "A-B-B",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-10",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087340000,
+            "interval_from": "2026-12-01T09:08:00+08:00",
+            "interval_to": "2026-12-01T09:10:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-after-last",
+            "slot_kind": "after",
+            "representative_at_ms": 1796088601000,
+            "interval_from": "2026-12-01T09:30:00+08:00",
+            "interval_to": null,
+            "outside_domain": true,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-004",
+        "signature": "A-N-N",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-11",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087460000,
+            "interval_from": "2026-12-01T09:10:00.000+08:00",
+            "interval_to": "2026-12-01T09:12:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-12",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087610000,
+            "interval_from": "2026-12-01T09:12:00+08:00",
+            "interval_to": "2026-12-01T09:15:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-005",
+        "signature": "A-N-B",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-11",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087460000,
+            "interval_from": "2026-12-01T09:10:00.000+08:00",
+            "interval_to": "2026-12-01T09:12:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-13",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796088150000,
+            "interval_from": "2026-12-01T09:15:00.000+08:00",
+            "interval_to": "2026-12-01T09:30:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-006",
+        "signature": "A-N-B",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-11",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087460000,
+            "interval_from": "2026-12-01T09:10:00.000+08:00",
+            "interval_to": "2026-12-01T09:12:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-after-last",
+            "slot_kind": "after",
+            "representative_at_ms": 1796088601000,
+            "interval_from": "2026-12-01T09:30:00+08:00",
+            "interval_to": null,
+            "outside_domain": true,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-007",
+        "signature": "A-N-N",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-12",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087610000,
+            "interval_from": "2026-12-01T09:12:00+08:00",
+            "interval_to": "2026-12-01T09:15:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-12",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087610000,
+            "interval_from": "2026-12-01T09:12:00+08:00",
+            "interval_to": "2026-12-01T09:15:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-008",
+        "signature": "A-N-B",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-12",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087610000,
+            "interval_from": "2026-12-01T09:12:00+08:00",
+            "interval_to": "2026-12-01T09:15:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-13",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796088150000,
+            "interval_from": "2026-12-01T09:15:00.000+08:00",
+            "interval_to": "2026-12-01T09:30:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-009",
+        "signature": "A-N-B",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-12",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796087610000,
+            "interval_from": "2026-12-01T09:12:00+08:00",
+            "interval_to": "2026-12-01T09:15:00.000+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-after-last",
+            "slot_kind": "after",
+            "representative_at_ms": 1796088601000,
+            "interval_from": "2026-12-01T09:30:00+08:00",
+            "interval_to": null,
+            "outside_domain": true,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": true
+            },
+            "outcome_code": "B",
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "via_routes": [
+              "BACKUP-1"
+            ],
+            "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-010",
+        "signature": "A-N-N",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-13",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796088150000,
+            "interval_from": "2026-12-01T09:15:00.000+08:00",
+            "interval_to": "2026-12-01T09:30:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-gap-13",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796088150000,
+            "interval_from": "2026-12-01T09:15:00.000+08:00",
+            "interval_to": "2026-12-01T09:30:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-011",
+        "signature": "A-N-N",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-gap-13",
+            "slot_kind": "gap",
+            "representative_at_ms": 1796088150000,
+            "interval_from": "2026-12-01T09:15:00.000+08:00",
+            "interval_to": "2026-12-01T09:30:00+08:00",
+            "outside_domain": false,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-after-last",
+            "slot_kind": "after",
+            "representative_at_ms": 1796088601000,
+            "interval_from": "2026-12-01T09:30:00+08:00",
+            "interval_to": null,
+            "outside_domain": true,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          }
+        ]
+      },
+      {
+        "world_id": "TW-012",
+        "signature": "A-N-N",
+        "placements": {
+          "STEP-BIND-BACKUP": {
+            "slot_id": "slot-after-last",
+            "slot_kind": "after",
+            "representative_at_ms": 1796088601000,
+            "interval_from": "2026-12-01T09:30:00+08:00",
+            "interval_to": null,
+            "outside_domain": true,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-UNBIND-BACKUP": {
+            "slot_id": "slot-after-last",
+            "slot_kind": "after",
+            "representative_at_ms": 1796088601000,
+            "interval_from": "2026-12-01T09:30:00+08:00",
+            "interval_to": null,
+            "outside_domain": true,
+            "anchored": false,
+            "note": "回执缺失：生效时刻只能定位到该相容槽位区间，槽位内具体时刻不可锚定"
+          },
+          "STEP-BIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086861000,
+            "interval_from": "2026-12-01T09:01:00+08:00",
+            "interval_to": "2026-12-01T09:01:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-BIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796086921000,
+            "interval_from": "2026-12-01T09:02:00+08:00",
+            "interval_to": "2026-12-01T09:02:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-BIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M1": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087221000,
+            "interval_from": "2026-12-01T09:07:00+08:00",
+            "interval_to": "2026-12-01T09:07:01+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M1",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          },
+          "STEP-UNBIND-M2": {
+            "slot_id": "receipt-anchored",
+            "slot_kind": "receipt",
+            "representative_at_ms": 1796087251000,
+            "interval_from": "2026-12-01T09:07:30+08:00",
+            "interval_to": "2026-12-01T09:07:31+08:00",
+            "outside_domain": false,
+            "anchored": true,
+            "receipt_evidence_id": "RCPT-UNBIND-M2",
+            "note": "以连接回执 *-ok 时刻锚定生效"
+          }
+        },
+        "attempt_states": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试1",
+            "published_at": "2026-12-01T09:05:00.000+08:00",
+            "at_ms": 1796087100000,
+            "route_effective": {
+              "MAIN-1": true,
+              "MAIN-2": true,
+              "BACKUP-1": false
+            },
+            "outcome_code": "A",
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "via_routes": [
+              "MAIN-1",
+              "MAIN-2"
+            ],
+            "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "work_order_id": "WO-JIA",
+            "work_order_label": "甲",
+            "attempt_label": "甲-重试2",
+            "published_at": "2026-12-01T09:10:00.000+08:00",
+            "at_ms": 1796087400000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          },
+          {
+            "attempt_id": "ATT-YI-1",
+            "work_order_id": "WO-YI",
+            "work_order_label": "乙",
+            "attempt_label": "乙-重试1",
+            "published_at": "2026-12-01T09:15:00.000+08:00",
+            "at_ms": 1796087700000,
+            "route_effective": {
+              "MAIN-1": false,
+              "MAIN-2": false,
+              "BACKUP-1": false
+            },
+            "outcome_code": "N",
+            "warehouse": null,
+            "queue_id": null,
+            "via_routes": [],
+            "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+          }
+        ]
+      }
+    ]
+  },
+  "accounts": {
+    "adopted_constraints": [
+      {
+        "account_id": "QA-W1-A",
+        "window_id": "W1",
+        "warehouse": "A",
+        "queue_id": "Q-A",
+        "archived_count": 1,
+        "window_start": "2026-12-01T09:00:00+08:00",
+        "window_end": "2026-12-01T09:30:00+08:00",
+        "verified": true,
+        "verification": {
+          "method": "归档清单校验和 + 队列深度快照 + 仓内签收回执三方核对",
+          "evidence_id": "VERIFY-W1-A-01",
+          "verified_at": "2026-12-01T09:35:00+08:00"
+        },
+        "handoff_id": null
+      },
+      {
+        "account_id": "QA-W1-B",
+        "window_id": "W1",
+        "warehouse": "B",
+        "queue_id": "Q-B",
+        "archived_count": 1,
+        "window_start": "2026-12-01T09:00:00+08:00",
+        "window_end": "2026-12-01T09:30:00+08:00",
+        "verified": true,
+        "verification": {
+          "method": "归档清单校验和 + 队列深度快照 + 仓内签收回执三方核对",
+          "evidence_id": "VERIFY-W1-B-01",
+          "verified_at": "2026-12-01T09:36:00+08:00"
+        },
+        "handoff_id": null
+      }
+    ],
+    "excluded_unverified": [
+      {
+        "account_id": "QA-WUV-A",
+        "window_id": "W-UNVERIFIED",
+        "warehouse": "A",
+        "queue_id": "Q-A",
+        "archived_count": 2,
+        "window_start": "2026-12-01T09:30:00+08:00",
+        "window_end": "2026-12-01T10:00:00+08:00",
+        "verified": false,
+        "verification": null,
+        "exclusion_reason": "归档文件校验和与队列快照不一致，且无独立签收回执；按规则不生效",
+        "handoff_id": null
+      },
+      {
+        "account_id": "QA-WUV-B",
+        "window_id": "W-UNVERIFIED",
+        "warehouse": "B",
+        "queue_id": "Q-B",
+        "archived_count": 0,
+        "window_start": "2026-12-01T09:30:00+08:00",
+        "window_end": "2026-12-01T10:00:00+08:00",
+        "verified": false,
+        "verification": null,
+        "exclusion_reason": "同窗归档账未独立验过；按规则不生效",
+        "handoff_id": null
+      }
+    ],
+    "aggregate_only_no_publisher_coverage": [
+      {
+        "account_id": "QA-W2-A",
+        "window_id": "W2",
+        "warehouse": "A",
+        "queue_id": "Q-A",
+        "archived_count": 3,
+        "window_start": "2026-12-01T10:00:00+08:00",
+        "window_end": "2026-12-01T10:30:00+08:00",
+        "verified": true,
+        "verification": {
+          "method": "归档清单校验和 + 队列深度快照独立核对",
+          "evidence_id": "VERIFY-W2-A-02",
+          "verified_at": "2026-12-02T07:20:00+08:00"
+        },
+        "handoff_id": null
+      },
+      {
+        "account_id": "QA-W2-B",
+        "window_id": "W2",
+        "warehouse": "B",
+        "queue_id": "Q-B",
+        "archived_count": 1,
+        "window_start": "2026-12-01T10:00:00+08:00",
+        "window_end": "2026-12-01T10:30:00+08:00",
+        "verified": true,
+        "verification": {
+          "method": "归档清单校验和 + 队列深度快照独立核对",
+          "evidence_id": "VERIFY-W2-B-02",
+          "verified_at": "2026-12-02T07:21:00+08:00"
+        },
+        "handoff_id": null
+      }
+    ],
+    "rule": "队列账只对实际覆盖且独立验过、且发件摘录覆盖该窗的窗口作为逐件归属约束；未验账不生效；已验但无发件摘录的区间只登记仓级总量"
+  },
+  "processes": [
+    {
+      "process_id": "P1",
+      "title": "甲（甲-重试1→A、甲-重试2→B）；乙（乙-重试1→无队列）",
+      "signature": "A-B-N",
+      "world_ids": [
+        "TW-001"
+      ],
+      "topology_world_count": 1,
+      "deliveries": [
+        {
+          "process_id": "P1",
+          "attempt_id": "ATT-JIA-1",
+          "work_order_id": "WO-JIA",
+          "work_order_label": "甲",
+          "attempt_label": "甲-重试1",
+          "published_at": "2026-12-01T09:05:00.000+08:00",
+          "outcome_code": "A",
+          "warehouse": "A",
+          "queue_id": "Q-A",
+          "via_routes": [
+            "MAIN-1",
+            "MAIN-2"
+          ],
+          "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+        },
+        {
+          "process_id": "P1",
+          "attempt_id": "ATT-JIA-2",
+          "work_order_id": "WO-JIA",
+          "work_order_label": "甲",
+          "attempt_label": "甲-重试2",
+          "published_at": "2026-12-01T09:10:00.000+08:00",
+          "outcome_code": "B",
+          "warehouse": "B",
+          "queue_id": "Q-B",
+          "via_routes": [
+            "BACKUP-1"
+          ],
+          "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+        },
+        {
+          "process_id": "P1",
+          "attempt_id": "ATT-YI-1",
+          "work_order_id": "WO-YI",
+          "work_order_label": "乙",
+          "attempt_label": "乙-重试1",
+          "published_at": "2026-12-01T09:15:00.000+08:00",
+          "outcome_code": "N",
+          "warehouse": null,
+          "queue_id": null,
+          "via_routes": [],
+          "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+        }
+      ],
+      "return_assignments": [
+        {
+          "return_id": "RET-0001",
+          "occurred_at": "2026-12-01T09:10:01.104+08:00",
+          "reply_text": "NO_ROUTE",
+          "attempt_id": "ATT-YI-1",
+          "correlation": "constraint_assigned_by_elimination",
+          "caveat": "原始返回帧无尝试号关联；此处是在本投递过程内由账量与返回计数约束消歧得到，不能当作发件端直接关联",
+          "routing_outcome": "N"
+        }
+      ],
+      "window_totals": [
+        {
+          "window_id": "W1",
+          "warehouse": "A",
+          "queue_id": "Q-A",
+          "account_count": 1,
+          "process_delivery_count": 1,
+          "matches_account": true
+        },
+        {
+          "window_id": "W1",
+          "warehouse": "B",
+          "queue_id": "Q-B",
+          "account_count": 1,
+          "process_delivery_count": 1,
+          "matches_account": true
+        }
+      ],
+      "observation_checks": [
+        {
+          "check_id": "ACCT-QA-W1-A",
+          "kind": "queue_account",
+          "severity": "hard",
+          "description": "已验队列账 QA-W1-A（窗口 W1，A 仓归档 1 件）",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "check_id": "ACCT-QA-W1-B",
+          "kind": "queue_account",
+          "severity": "hard",
+          "description": "已验队列账 QA-W1-B（窗口 W1，B 仓归档 1 件）",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "check_id": "RETURN-COUNT",
+          "kind": "return_count",
+          "severity": "hard",
+          "description": "mandatory 发件的不可路由次数必须等于返回记录数（含无尝试号关联的 1 条）",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "check_id": "CONFIRM-ACK",
+          "kind": "confirm",
+          "severity": "info",
+          "description": "当班发布确认全部为 ack（确认≠入队）",
+          "expected": 3,
+          "actual": 3,
+          "ok": true
+        },
+        {
+          "check_id": "BODY-IDENTITY",
+          "kind": "body",
+          "severity": "info",
+          "description": "三份尝试正文哈希完全相同，不能按正文把归档件区分到工单",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        }
+      ],
+      "timeline": [
+        {
+          "order_ms": 1796086861000,
+          "time_label": "2026-12-01T09:01:01+08:00",
+          "category": "topology",
+          "text": "绑定 MAIN-1→Q-A（A仓）：声明 2026-12-01T09:01:00+08:00，连接回执 RCPT-BIND-M1 于 2026-12-01T09:01:01+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796086921000,
+          "time_label": "2026-12-01T09:02:01+08:00",
+          "category": "topology",
+          "text": "绑定 MAIN-2→Q-A（A仓）：声明 2026-12-01T09:02:00+08:00，连接回执 RCPT-BIND-M2 于 2026-12-01T09:02:01+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796087100001,
+          "time_label": "2026-12-01T09:05:00.000+08:00",
+          "category": "attempt",
+          "text": "甲工单 甲-重试1（ATT-JIA-1）发布：进入 A 仓 Q-A（经 MAIN-1、MAIN-2；主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份）"
+        },
+        {
+          "order_ms": 1796087221000,
+          "time_label": "2026-12-01T09:07:01+08:00",
+          "category": "topology",
+          "text": "解绑 MAIN-1→Q-A（A仓）：声明 2026-12-01T09:07:00+08:00，连接回执 RCPT-UNBIND-M1 于 2026-12-01T09:07:01+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796087251000,
+          "time_label": "2026-12-01T09:07:31+08:00",
+          "category": "topology",
+          "text": "解绑 MAIN-2→Q-A（A仓）：声明 2026-12-01T09:07:30+08:00，连接回执 RCPT-UNBIND-M2 于 2026-12-01T09:07:31+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796087340000,
+          "time_label": "2026-12-01T09:08:00+08:00 ~ 2026-12-01T09:10:00.000+08:00",
+          "category": "topology_gap",
+          "text": "绑定 BACKUP-1→Q-B（B仓）：广播声明于 2026-12-01T09:08:00+08:00 在档；queue.bind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定；相容生效区间 2026-12-01T09:08:00+08:00 ~ 2026-12-01T09:10:00.000+08:00，代表落位 2026-12-01T09:09:00+08:00"
+        },
+        {
+          "order_ms": 1796087400001,
+          "time_label": "2026-12-01T09:10:00.000+08:00",
+          "category": "attempt",
+          "text": "甲工单 甲-重试2（ATT-JIA-2）发布：进入 B 仓 Q-B（经 BACKUP-1；两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓）"
+        },
+        {
+          "order_ms": 1796087610000,
+          "time_label": "2026-12-01T09:12:00+08:00 ~ 2026-12-01T09:15:00.000+08:00",
+          "category": "topology_gap",
+          "text": "解绑 BACKUP-1→Q-B（B仓）：广播声明于 2026-12-01T09:12:00+08:00 在档；queue.unbind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定；相容生效区间 2026-12-01T09:12:00+08:00 ~ 2026-12-01T09:15:00.000+08:00，代表落位 2026-12-01T09:13:30+08:00"
+        },
+        {
+          "order_ms": 1796087700001,
+          "time_label": "2026-12-01T09:15:00.000+08:00",
+          "category": "attempt",
+          "text": "乙工单 乙-重试1（ATT-YI-1）发布：未进入任何队列（不可路由，应产生返回）"
+        },
+        {
+          "order_ms": 1796087700002,
+          "time_label": "2026-12-01T09:10:01.104+08:00（返回帧记录时间）",
+          "category": "return",
+          "text": "返回 RET-0001（313 NO_ROUTE）在本过程中由约束消歧对应 ATT-YI-1（原始返回帧无尝试号，帧时间不用于指派）"
+        }
+      ]
+    },
+    {
+      "process_id": "P2",
+      "title": "甲（甲-重试1→A、甲-重试2→无队列）；乙（乙-重试1→B）",
+      "signature": "A-N-B",
+      "world_ids": [
+        "TW-005",
+        "TW-006",
+        "TW-008",
+        "TW-009"
+      ],
+      "topology_world_count": 4,
+      "deliveries": [
+        {
+          "process_id": "P2",
+          "attempt_id": "ATT-JIA-1",
+          "work_order_id": "WO-JIA",
+          "work_order_label": "甲",
+          "attempt_label": "甲-重试1",
+          "published_at": "2026-12-01T09:05:00.000+08:00",
+          "outcome_code": "A",
+          "warehouse": "A",
+          "queue_id": "Q-A",
+          "via_routes": [
+            "MAIN-1",
+            "MAIN-2"
+          ],
+          "routing_reason": "主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份"
+        },
+        {
+          "process_id": "P2",
+          "attempt_id": "ATT-JIA-2",
+          "work_order_id": "WO-JIA",
+          "work_order_label": "甲",
+          "attempt_label": "甲-重试2",
+          "published_at": "2026-12-01T09:10:00.000+08:00",
+          "outcome_code": "N",
+          "warehouse": null,
+          "queue_id": null,
+          "via_routes": [],
+          "routing_reason": "主路全断且备用绑定在该时刻未生效，无任何队列可路由；mandatory 发件应产生 basic.return"
+        },
+        {
+          "process_id": "P2",
+          "attempt_id": "ATT-YI-1",
+          "work_order_id": "WO-YI",
+          "work_order_label": "乙",
+          "attempt_label": "乙-重试1",
+          "published_at": "2026-12-01T09:15:00.000+08:00",
+          "outcome_code": "B",
+          "warehouse": "B",
+          "queue_id": "Q-B",
+          "via_routes": [
+            "BACKUP-1"
+          ],
+          "routing_reason": "两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓"
+        }
+      ],
+      "return_assignments": [
+        {
+          "return_id": "RET-0001",
+          "occurred_at": "2026-12-01T09:10:01.104+08:00",
+          "reply_text": "NO_ROUTE",
+          "attempt_id": "ATT-JIA-2",
+          "correlation": "constraint_assigned_by_elimination",
+          "caveat": "原始返回帧无尝试号关联；此处是在本投递过程内由账量与返回计数约束消歧得到，不能当作发件端直接关联",
+          "routing_outcome": "N"
+        }
+      ],
+      "window_totals": [
+        {
+          "window_id": "W1",
+          "warehouse": "A",
+          "queue_id": "Q-A",
+          "account_count": 1,
+          "process_delivery_count": 1,
+          "matches_account": true
+        },
+        {
+          "window_id": "W1",
+          "warehouse": "B",
+          "queue_id": "Q-B",
+          "account_count": 1,
+          "process_delivery_count": 1,
+          "matches_account": true
+        }
+      ],
+      "observation_checks": [
+        {
+          "check_id": "ACCT-QA-W1-A",
+          "kind": "queue_account",
+          "severity": "hard",
+          "description": "已验队列账 QA-W1-A（窗口 W1，A 仓归档 1 件）",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "check_id": "ACCT-QA-W1-B",
+          "kind": "queue_account",
+          "severity": "hard",
+          "description": "已验队列账 QA-W1-B（窗口 W1，B 仓归档 1 件）",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "check_id": "RETURN-COUNT",
+          "kind": "return_count",
+          "severity": "hard",
+          "description": "mandatory 发件的不可路由次数必须等于返回记录数（含无尝试号关联的 1 条）",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "check_id": "CONFIRM-ACK",
+          "kind": "confirm",
+          "severity": "info",
+          "description": "当班发布确认全部为 ack（确认≠入队）",
+          "expected": 3,
+          "actual": 3,
+          "ok": true
+        },
+        {
+          "check_id": "BODY-IDENTITY",
+          "kind": "body",
+          "severity": "info",
+          "description": "三份尝试正文哈希完全相同，不能按正文把归档件区分到工单",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        }
+      ],
+      "timeline": [
+        {
+          "order_ms": 1796086861000,
+          "time_label": "2026-12-01T09:01:01+08:00",
+          "category": "topology",
+          "text": "绑定 MAIN-1→Q-A（A仓）：声明 2026-12-01T09:01:00+08:00，连接回执 RCPT-BIND-M1 于 2026-12-01T09:01:01+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796086921000,
+          "time_label": "2026-12-01T09:02:01+08:00",
+          "category": "topology",
+          "text": "绑定 MAIN-2→Q-A（A仓）：声明 2026-12-01T09:02:00+08:00，连接回执 RCPT-BIND-M2 于 2026-12-01T09:02:01+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796087100001,
+          "time_label": "2026-12-01T09:05:00.000+08:00",
+          "category": "attempt",
+          "text": "甲工单 甲-重试1（ATT-JIA-1）发布：进入 A 仓 Q-A（经 MAIN-1、MAIN-2；主路组 MAIN-1、MAIN-2 有效；按冗余主路同一 A 队列只计一份）"
+        },
+        {
+          "order_ms": 1796087221000,
+          "time_label": "2026-12-01T09:07:01+08:00",
+          "category": "topology",
+          "text": "解绑 MAIN-1→Q-A（A仓）：声明 2026-12-01T09:07:00+08:00，连接回执 RCPT-UNBIND-M1 于 2026-12-01T09:07:01+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796087251000,
+          "time_label": "2026-12-01T09:07:31+08:00",
+          "category": "topology",
+          "text": "解绑 MAIN-2→Q-A（A仓）：声明 2026-12-01T09:07:30+08:00，连接回执 RCPT-UNBIND-M2 于 2026-12-01T09:07:31+08:00 锚定生效"
+        },
+        {
+          "order_ms": 1796087400001,
+          "time_label": "2026-12-01T09:10:00.000+08:00",
+          "category": "attempt",
+          "text": "甲工单 甲-重试2（ATT-JIA-2）发布：未进入任何队列（不可路由，应产生返回）"
+        },
+        {
+          "order_ms": 1796087400002,
+          "time_label": "2026-12-01T09:10:01.104+08:00（返回帧记录时间）",
+          "category": "return",
+          "text": "返回 RET-0001（313 NO_ROUTE）在本过程中由约束消歧对应 ATT-JIA-2（原始返回帧无尝试号，帧时间不用于指派）"
+        },
+        {
+          "order_ms": 1796087460000,
+          "time_label": "2026-12-01T09:10:00.000+08:00 ~ 2026-12-01T09:12:00+08:00",
+          "category": "topology_gap",
+          "text": "绑定 BACKUP-1→Q-B（B仓）：广播声明于 2026-12-01T09:08:00+08:00 在档；queue.bind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定；相容生效区间 2026-12-01T09:10:00.000+08:00 ~ 2026-12-01T09:12:00+08:00，代表落位 2026-12-01T09:11:00+08:00"
+        },
+        {
+          "order_ms": 1796087700001,
+          "time_label": "2026-12-01T09:15:00.000+08:00",
+          "category": "attempt",
+          "text": "乙工单 乙-重试1（ATT-YI-1）发布：进入 B 仓 Q-B（经 BACKUP-1；两条主路均失效，备用组 BACKUP-1 有效，投递到 B 仓）"
+        },
+        {
+          "order_ms": 1796088150000,
+          "time_label": "2026-12-01T09:15:00.000+08:00 ~ 2026-12-01T09:30:00+08:00",
+          "category": "topology_gap",
+          "text": "解绑 BACKUP-1→Q-B（B仓）：广播声明于 2026-12-01T09:12:00+08:00 在档；queue.unbind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定；相容生效区间 2026-12-01T09:15:00.000+08:00 ~ 2026-12-01T09:30:00+08:00，代表落位 2026-12-01T09:22:30+08:00"
+        }
+      ]
+    }
+  ],
+  "attribution": {
+    "work_orders": [
+      {
+        "work_order_id": "WO-JIA",
+        "work_order_label": "甲",
+        "attempt_ids": [
+          "ATT-JIA-1",
+          "ATT-JIA-2"
+        ],
+        "per_attempt": [
+          {
+            "attempt_id": "ATT-JIA-1",
+            "attempt_label": "甲-重试1",
+            "fixed": true,
+            "outcome_codes": [
+              "A"
+            ],
+            "outcomes_by_process": [
+              {
+                "process_id": "P1",
+                "outcome_code": "A",
+                "warehouse": "A",
+                "via_routes": [
+                  "MAIN-1",
+                  "MAIN-2"
+                ]
+              },
+              {
+                "process_id": "P2",
+                "outcome_code": "A",
+                "warehouse": "A",
+                "via_routes": [
+                  "MAIN-1",
+                  "MAIN-2"
+                ]
+              }
+            ]
+          },
+          {
+            "attempt_id": "ATT-JIA-2",
+            "attempt_label": "甲-重试2",
+            "fixed": false,
+            "outcome_codes": [
+              "B",
+              "N"
+            ],
+            "outcomes_by_process": [
+              {
+                "process_id": "P1",
+                "outcome_code": "B",
+                "warehouse": "B",
+                "via_routes": [
+                  "BACKUP-1"
+                ]
+              },
+              {
+                "process_id": "P2",
+                "outcome_code": "N",
+                "warehouse": null,
+                "via_routes": []
+              }
+            ]
+          }
+        ],
+        "confirmed_warehouses": [
+          "A"
+        ],
+        "possible_warehouses": [
+          "A",
+          "B"
+        ],
+        "confirmed_no_delivery": false,
+        "verdict": "可肯定 A 仓收到 1 件（甲-重试1，主路有效）；B 仓的 1 件存在歧义：在过程 P1 归本单 甲-重试2（备用），在过程 P2 归另一工单，本单该次为重试未入队"
+      },
+      {
+        "work_order_id": "WO-YI",
+        "work_order_label": "乙",
+        "attempt_ids": [
+          "ATT-YI-1"
+        ],
+        "per_attempt": [
+          {
+            "attempt_id": "ATT-YI-1",
+            "attempt_label": "乙-重试1",
+            "fixed": false,
+            "outcome_codes": [
+              "N",
+              "B"
+            ],
+            "outcomes_by_process": [
+              {
+                "process_id": "P1",
+                "outcome_code": "N",
+                "warehouse": null,
+                "via_routes": []
+              },
+              {
+                "process_id": "P2",
+                "outcome_code": "B",
+                "warehouse": "B",
+                "via_routes": [
+                  "BACKUP-1"
+                ]
+              }
+            ]
+          }
+        ],
+        "confirmed_warehouses": [],
+        "possible_warehouses": [
+          "B"
+        ],
+        "confirmed_no_delivery": false,
+        "verdict": "没有可肯定的仓归属：在 P1 中其尝试未入队（对应无主返回），在 P2 中经备用进 B 仓"
+      }
+    ],
+    "process_count": 2
+  },
+  "warehouse_reconciliation": [
+    {
+      "window_id": "W1",
+      "warehouse": "A",
+      "queue_id": "Q-A",
+      "account_count": 1,
+      "per_process_counts": [
+        {
+          "process_id": "P1",
+          "delivery_count": 1
+        },
+        {
+          "process_id": "P2",
+          "delivery_count": 1
+        }
+      ],
+      "confirmed_owner_labels": [
+        "甲"
+      ],
+      "ambiguous_owner_labels": [],
+      "attribution_state": "fully_attributed"
+    },
+    {
+      "window_id": "W1",
+      "warehouse": "B",
+      "queue_id": "Q-B",
+      "account_count": 1,
+      "per_process_counts": [
+        {
+          "process_id": "P1",
+          "delivery_count": 1
+        },
+        {
+          "process_id": "P2",
+          "delivery_count": 1
+        }
+      ],
+      "confirmed_owner_labels": [],
+      "ambiguous_owner_labels": [
+        "甲",
+        "乙"
+      ],
+      "attribution_state": "aggregate_only_or_ambiguous"
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "GAP-TOPO-RECEIPT-01",
+      "type": "topology_receipt_missing",
+      "severity": "blocking_attribution",
+      "window_ids": [
+        "W1"
+      ],
+      "missing_evidence": [
+        "STEP-BIND-BACKUP 的 queue.bind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定",
+        "STEP-UNBIND-BACKUP 的 queue.unbind-ok 连接回执所在日志段未随交接包给出，生效时刻无法锚定"
+      ],
+      "missing_step_ids": [
+        "STEP-BIND-BACKUP",
+        "STEP-UNBIND-BACKUP"
+      ],
+      "affected_attempt_ids": [
+        "ATT-JIA-2",
+        "ATT-YI-1"
+      ],
+      "affected_retry_labels": [
+        "甲-重试2",
+        "乙-重试1"
+      ],
+      "explanation": "广播声明在档但连接回执段未交接，备用绑定/解绑的生效时刻无法锚定；同一窗口的拓扑版本只能整体枚举，不能按件挑选。受影响重试的路由在两个相容过程间互换"
+    },
+    {
+      "gap_id": "GAP-RETURN-CORR-RET-0001",
+      "type": "return_without_attempt_correlation",
+      "severity": "blocking_attempt_mapping",
+      "window_ids": [
+        "W1"
+      ],
+      "return_id": "RET-0001",
+      "candidate_attempt_ids": [
+        "ATT-JIA-2",
+        "ATT-YI-1"
+      ],
+      "candidate_retry_labels": [
+        "甲-重试2",
+        "乙-重试1"
+      ],
+      "constraint_forced_unique": false,
+      "explanation": "该返回没有尝试号关联，只能证明三次发件中恰有一次未进任何队列；它与哪次重试对应在相容过程间不唯一"
+    },
+    {
+      "gap_id": "GAP-ACCOUNT-UNVERIFIED-W-UNVERIFIED",
+      "type": "queue_account_not_independently_verified",
+      "severity": "account_excluded",
+      "window_ids": [
+        "W-UNVERIFIED"
+      ],
+      "account_ids": [
+        "QA-WUV-A",
+        "QA-WUV-B"
+      ],
+      "affected_attempt_ids": [],
+      "affected_retry_labels": [],
+      "explanation": "该窗归档账未通过独立验证（归档文件校验和与队列快照不一致，且无独立签收回执；按规则不生效），按规则不生效、不参与归属；已交接发件摘录中没有落在该窗的重试"
+    }
+  ],
+  "coverage_notes": [
+    {
+      "note_id": "COVERAGE-W2",
+      "type": "aggregate_account_without_publisher_ledger",
+      "window_id": "W2",
+      "warehouses": [
+        {
+          "warehouse": "A",
+          "queue_id": "Q-A",
+          "count": 3,
+          "verified": true
+        },
+        {
+          "warehouse": "B",
+          "queue_id": "Q-B",
+          "count": 1,
+          "verified": true
+        }
+      ],
+      "explanation": "该区间队列账已独立验过，但未交接对应发件端逐次尝试记录；只能登记仓级归档总量，不能归到任何原工单或重试"
+    },
+    {
+      "note_id": "NOT-HANDED-HO-001-b6e2d3d7",
+      "type": "scope_boundary",
+      "handoff_id": "HO-001",
+      "explanation": "W1 切换步骤 STEP-BIND-BACKUP / STEP-UNBIND-BACKUP 的 queue.*-ok 连接回执日志段"
+    },
+    {
+      "note_id": "NOT-HANDED-HO-001-5ed98279",
+      "type": "scope_boundary",
+      "handoff_id": "HO-001",
+      "explanation": "2026-12-01 10:00 之后区间的发件端与拓扑日志（未交接，不得扫描）"
+    },
+    {
+      "note_id": "NOT-HANDED-HO-001-6126634c",
+      "type": "scope_boundary",
+      "handoff_id": "HO-001",
+      "explanation": "整月原始日志（未交接）"
+    }
+  ],
+  "incremental": {
+    "recheck_scope": {
+      "base_review_id": "REV-GSB1109-43866-001",
+      "added_handoff_ids": [
+        "HO-002"
+      ],
+      "removed_handoff_ids": [],
+      "changed_handoff_ids": [],
+      "unchanged_handoff_ids": [
+        "HO-001"
+      ],
+      "windows_added": [
+        "W2"
+      ],
+      "windows_rechecked": [
+        "W2"
+      ],
+      "windows_unchanged_carried": [
+        "W1",
+        "W-UNVERIFIED"
+      ],
+      "warehouses_affected": [
+        "A",
+        "B"
+      ],
+      "publisher_changed": false,
+      "topology_changed": false,
+      "read_scope": "仅读取案件登记的交接包文件；未交接的整月日志不扫描"
+    },
+    "carried_forward": [
+      {
+        "subject": "甲工单归属结论",
+        "carried_forward": true,
+        "summary": "可肯定 A 仓收到 1 件（甲-重试1，主路有效）；B 仓的 1 件存在歧义：在过程 P1 归本单 甲-重试2（备用），在过程 P2 归另一工单，本单该次为重试未入队",
+        "source_review_id": "REV-GSB1109-43866-001",
+        "conclusion_digest": "24dcdd115617a997db166814f7ee3ec0310ec847c2f9c99065a26ac055367b43"
+      },
+      {
+        "subject": "乙工单归属结论",
+        "carried_forward": true,
+        "summary": "没有可肯定的仓归属：在 P1 中其尝试未入队（对应无主返回），在 P2 中经备用进 B 仓",
+        "source_review_id": "REV-GSB1109-43866-001",
+        "conclusion_digest": "1d7e8f600441b3bdfd8e43d7c536bbb10cb4ffc3a7691ca41c102f9738e56438"
+      },
+      {
+        "subject": "W1 投递过程集合与缺口清单",
+        "carried_forward": true,
+        "summary": "旧审阅过程签名 A-B-N、A-N-B；新审阅 A-B-N、A-N-B",
+        "source_review_id": "REV-GSB1109-43866-001",
+        "conclusion_digest": "822d67ffbe96c75b33e808add668b9c0eb7279145f08701ffdc7f92ac49828b0"
+      }
+    ],
+    "new_window_results": [
+      {
+        "window_id": "W2",
+        "warehouses": [
+          {
+            "warehouse": "A",
+            "queue_id": "Q-A",
+            "count": 3,
+            "verified": true
+          },
+          {
+            "warehouse": "B",
+            "queue_id": "Q-B",
+            "count": 1,
+            "verified": true
+          }
+        ]
+      }
+    ]
+  },
+  "headline": "共枚举 12 个拓扑相容世界，2 个投递过程满足全部观测；甲工单可肯定归 A 仓；乙工单归属有歧义。"
+}

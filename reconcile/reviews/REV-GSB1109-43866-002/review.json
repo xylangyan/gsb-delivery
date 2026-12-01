@@ -1,0 +1,75 @@
+{
+  "schema": "gsb-reconcile/review-v1",
+  "review_id": "REV-GSB1109-43866-002",
+  "case_id": "GSB1109-PERSONAL-43866/minimal-ambiguous",
+  "title": "班中路由切换最小样：补入另一区间 W2 队列账后的重核（审阅第 2 轮）",
+  "created_at": "2026-12-02T02:02:54+08:00",
+  "based_on": "REV-GSB1109-43866-001",
+  "note": null,
+  "inputs": {
+    "case_path": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/case.rev2.json",
+    "case_file": "case.rev2.json",
+    "case_sha256": "030550fa7de0ca1058948f2641faafaf589ef338118c295f67eb284715ed98cf",
+    "fingerprint": "15308905781e43af12f215ca647c97503cb237de34975a2f83347c059b407d05",
+    "handoffs": [
+      {
+        "handoff_id": "HO-001",
+        "dir": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/handoffs/HO-001-shift-part1",
+        "kind": "shift-partial-evidence",
+        "handed_at": "2026-12-02T01:05:00+08:00",
+        "covers_windows": [
+          "W1",
+          "W-UNVERIFIED"
+        ],
+        "manifest_sha256": "b6cc3df0419d93b44f94e330ac1dd5bdfcbe2795ffb681c784aaa90a5c4a0f70",
+        "file_sha256": {
+          "publisher.json": "1ec90cda5fbb0f6259e3d6f0a4ef3d2adeb9cf980521c2931baad0b68230f0a9",
+          "topology.json": "7447bc11b74b493902457cf6495cd4fb58da6c3da273eb3f542b2714ee490abe",
+          "queue_accounts.json": "5707429e38da9260b7619aecff26141a5282568a2a6a4c778d8dbc3a33999796"
+        }
+      },
+      {
+        "handoff_id": "HO-002",
+        "dir": "/Users/guo/Documents/GSB/1109/batches/personal-110-20261202/control/questions/GSB1109-PERSONAL-43866/workspace/reconcile/input/cases/minimal-ambiguous/handoffs/HO-002-window-w2",
+        "kind": "supplement-queue-accounts-other-interval",
+        "handed_at": "2026-12-02T07:40:00+08:00",
+        "covers_windows": [
+          "W2"
+        ],
+        "manifest_sha256": "c5d858f93196fc82ea355903b45495e4414836468285994f22eea97df3e2ee56",
+        "file_sha256": {
+          "queue_accounts.json": "763670402d99a1173480fd334b9153fc5e8dbbdc29dd09ddd159a16da8981f48"
+        }
+      }
+    ]
+  },
+  "recheck_scope": {
+    "base_review_id": "REV-GSB1109-43866-001",
+    "added_handoff_ids": [
+      "HO-002"
+    ],
+    "removed_handoff_ids": [],
+    "changed_handoff_ids": [],
+    "unchanged_handoff_ids": [
+      "HO-001"
+    ],
+    "windows_added": [
+      "W2"
+    ],
+    "windows_rechecked": [
+      "W2"
+    ],
+    "windows_unchanged_carried": [
+      "W1",
+      "W-UNVERIFIED"
+    ],
+    "warehouses_affected": [
+      "A",
+      "B"
+    ],
+    "publisher_changed": false,
+    "topology_changed": false,
+    "read_scope": "仅读取案件登记的交接包文件；未交接的整月日志不扫描"
+  },
+  "result_digest": "a42d1a1af61e960cebdf8164eaedc7c6844fbb3585094b7ba42cc02506317ef3"
+}

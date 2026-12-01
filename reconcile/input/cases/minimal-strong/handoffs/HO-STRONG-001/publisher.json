@@ -1,0 +1,71 @@
+{
+  "schema": "gsb-reconcile/publisher-v1",
+  "publisher": {
+    "client": "Bunny",
+    "version": "3.7.0.pre",
+    "record_kind": "publisher_confirm_and_return_ledger",
+    "note": "尝试号为 Bunny 侧每份工单真实的发布尝试编号；三条尝试正文字节完全相同，正文哈希一致，不能凭内容区分工单"
+  },
+  "common_body": {
+    "sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+    "byte_length": 96
+  },
+  "attempts": [
+    {
+      "attempt_id": "ATT-JIA-1",
+      "work_order_id": "WO-JIA",
+      "work_order_label": "甲",
+      "attempt_no": 1,
+      "attempt_label": "甲-重试1",
+      "published_at": "2026-12-01T09:05:00.000+08:00",
+      "publisher_sequence": 101,
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "mandatory": true,
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "confirm": { "status": "ack", "at": "2026-12-01T09:05:00.312+08:00", "delivery_tag": 101 }
+    },
+    {
+      "attempt_id": "ATT-JIA-2",
+      "work_order_id": "WO-JIA",
+      "work_order_label": "甲",
+      "attempt_no": 2,
+      "attempt_label": "甲-重试2",
+      "published_at": "2026-12-01T09:10:00.000+08:00",
+      "publisher_sequence": 102,
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "mandatory": true,
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "confirm": { "status": "ack", "at": "2026-12-01T09:10:00.287+08:00", "delivery_tag": 102 }
+    },
+    {
+      "attempt_id": "ATT-YI-1",
+      "work_order_id": "WO-YI",
+      "work_order_label": "乙",
+      "attempt_no": 1,
+      "attempt_label": "乙-重试1",
+      "published_at": "2026-12-01T09:15:00.000+08:00",
+      "publisher_sequence": 103,
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "mandatory": true,
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "confirm": { "status": "ack", "at": "2026-12-01T09:15:00.301+08:00", "delivery_tag": 103 }
+    }
+  ],
+  "returns": [
+    {
+      "return_id": "RET-0001",
+      "occurred_at": "2026-12-01T09:10:01.104+08:00",
+      "reply_code": 313,
+      "reply_text": "NO_ROUTE",
+      "exchange_id": "EX-ENTRY",
+      "routing_key": "order.entry",
+      "body_sha256": "sha256:8b3f210c5652571fb227aa97f55c3d943f5d13a5c5be9f15168d376d16371876",
+      "matched_attempt_id": null,
+      "correlation": "unmatched_attempt_number",
+      "note": "Bunny 返回处理器只留了 basic.return 帧与正文摘要，帧上没有可关联到发布尝试号/sequence 的消息头；不能按时间就近指派给某次重试"
+    }
+  ]
+}

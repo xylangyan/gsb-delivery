@@ -1,0 +1,37 @@
+{
+  "schema": "gsb-reconcile/queue-accounts-v1",
+  "source": "A/B 两仓 W1 短窗归档总量（独立验过）",
+  "accounting_rule": "队列账只对它实际覆盖且独立验过的窗口生效",
+  "accounts": [
+    {
+      "account_id": "QA-W1-A",
+      "window_id": "W1",
+      "warehouse": "A",
+      "queue_id": "Q-A",
+      "archived_count": 1,
+      "window_start": "2026-12-01T09:00:00+08:00",
+      "window_end": "2026-12-01T09:30:00+08:00",
+      "verified": true,
+      "verification": {
+        "method": "归档清单校验和 + 队列深度快照 + 仓内签收回执三方核对",
+        "evidence_id": "VERIFY-W1-A-01",
+        "verified_at": "2026-12-01T09:35:00+08:00"
+      }
+    },
+    {
+      "account_id": "QA-W1-B",
+      "window_id": "W1",
+      "warehouse": "B",
+      "queue_id": "Q-B",
+      "archived_count": 1,
+      "window_start": "2026-12-01T09:00:00+08:00",
+      "window_end": "2026-12-01T09:30:00+08:00",
+      "verified": true,
+      "verification": {
+        "method": "归档清单校验和 + 队列深度快照 + 仓内签收回执三方核对",
+        "evidence_id": "VERIFY-W1-B-01",
+        "verified_at": "2026-12-01T09:36:00+08:00"
+      }
+    }
+  ]
+}

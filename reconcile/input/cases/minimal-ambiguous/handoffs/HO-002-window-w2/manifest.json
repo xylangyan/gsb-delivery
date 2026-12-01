@@ -1,0 +1,12 @@
+{
+  "handoff_id": "HO-002",
+  "schema": "gsb-reconcile/handoff-v1",
+  "kind": "supplement-queue-accounts-other-interval",
+  "handed_at": "2026-12-02T07:40:00+08:00",
+  "source": "晚补交接：仅 2026-12-01 10:00–10:30 另一区间 W2 的 A/B 两仓归档总量（已独立验过）；不含该区间发件端逐次记录与拓扑日志",
+  "covers_windows": ["W2"],
+  "files": [
+    "queue_accounts.json"
+  ],
+  "note": "增量补账只带来 W2 窗口的队列总量；审阅重核只能读取已交接的 HO-001/HO-002，不得扫描未交接的整月日志"
+}
