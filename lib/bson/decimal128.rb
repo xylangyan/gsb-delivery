@@ -270,3 +270,5 @@ module BSON
     end
   end
 end
+
+require 'bson/decimal128/column_acceptance'
