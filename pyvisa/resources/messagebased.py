@@ -92,6 +92,14 @@ class MessageBasedResource(Resource):
     #: Internal storage for the encoding
     _encoding: str = "ascii"
 
+    #: Bytes already fetched from the session but not consumed by the previous
+    #: read. A single low level read can return the end of one frame together
+    #: with the beginning of the next one. The surplus is retained here and
+    #: handed back before the session is read again, so consecutive frames
+    #: (e.g. a binary block followed by a textual diagnostic message) never
+    #: share each other's bytes.
+    _read_buffer: Optional[bytearray] = None
+
     @property
     def encoding(self) -> str:
         """Encoding used for read and write operations."""
@@ -339,6 +347,30 @@ class MessageBasedResource(Resource):
 
         return count
 
+    def _init_read_buffer(self) -> bytearray:
+        """Allocate the per-session surplus-byte buffer if needed."""
+        if self._read_buffer is None:
+            self._read_buffer = bytearray()
+        return self._read_buffer
+
+    def _drain_read_buffer(self, count: int) -> bytes:
+        """Return up to ``count`` bytes retained from a previous read."""
+        if not self._read_buffer:
+            return b""
+        chunk = bytes(self._read_buffer[:count])
+        del self._read_buffer[: len(chunk)]
+        return chunk
+
+    def _termchar_bytes(self) -> bytes:
+        """The single termination character the backend actually stops on.
+
+        Only the last character of a multi-character read termination is used
+        as the VISA termchar; matching the full sequence is handled by read().
+        """
+        if not self._read_termination:
+            return b""
+        return self._read_termination[-1:].encode(self._encoding)
+
     def read_bytes(
         self,
         count: int,
@@ -376,13 +408,43 @@ class MessageBasedResource(Resource):
         success = constants.StatusCode.success
         termchar_read = constants.StatusCode.success_termination_character_read
 
+        # Hand back bytes retained from a previous low level read before
+        # touching the session again.
+        retained = self._drain_read_buffer(count)
+        if retained:
+            logger.debug(
+                "%s - reusing %d bytes retained from a previous read",
+                self._resource_name,
+                len(retained),
+            )
+            if monitoring_interface:
+                monitoring_interface.update(len(retained))
+            ret.extend(retained)
+            left_to_read -= len(retained)
+
+        # When breaking on the termination character, a terminator already
+        # present in the retained bytes ends the message the same way the
+        # backend would have stopped the original read. Cut there and keep the
+        # surplus for the next read instead of issuing another session read.
+        termchar = self._termchar_bytes()
+        stopped_on_buffered_termchar = False
+        if break_on_termchar and termchar and retained:
+            index = retained.find(termchar)
+            if index >= 0:
+                end = index + len(termchar)
+                if end < len(ret):
+                    read_buffer = self._init_read_buffer()
+                    read_buffer[:0] = bytes(ret[end:])
+                    del ret[end:]
+                stopped_on_buffered_termchar = True
+
         with self.ignore_warning(
             constants.StatusCode.success_device_not_present,
             constants.StatusCode.success_max_count_read,
         ):
             try:
                 status = None
-                while len(ret) < count:
+                while not stopped_on_buffered_termchar and len(ret) < count:
                     size = min(chunk_size, left_to_read)
                     logger.debug(
                         "%s - reading %d bytes (last status %r)",
@@ -458,13 +520,44 @@ class MessageBasedResource(Resource):
         loop_status = constants.StatusCode.success_max_count_read
 
         ret = bytearray()
+
+        # Surface bytes retained from a previous read (for instance the start of
+        # a text message that had been fetched together with a binary block)
+        # before reading from the session.
+        retained = self._drain_read_buffer(size)
+        if retained:
+            logger.debug(
+                "%s - reusing %d bytes retained from a previous read",
+                self._resource_name,
+                len(retained),
+            )
+            if monitoring_interface:
+                monitoring_interface.update(len(retained))
+            ret.extend(retained)
+
+        # If the retained bytes already carry the read termination they form a
+        # complete message: a backend would have stopped on that terminator as
+        # well, so cut at the first one and keep any further message for the
+        # next read instead of issuing another session read.
+        termchar = self._termchar_bytes()
+        buffered_message_complete = False
+        if termchar and retained:
+            index = retained.find(termchar)
+            if index >= 0:
+                end = index + len(termchar)
+                if end < len(ret):
+                    read_buffer = self._init_read_buffer()
+                    read_buffer[:0] = bytes(ret[end:])
+                    del ret[end:]
+                buffered_message_complete = True
+
         with self.ignore_warning(
             constants.StatusCode.success_device_not_present,
             constants.StatusCode.success_max_count_read,
         ):
             try:
                 status = loop_status
-                while status == loop_status:
+                while not buffered_message_complete and status == loop_status:
                     logger.debug(
                         "%s - reading %d bytes (last status %r)",
                         self._resource_name,
@@ -612,6 +705,23 @@ class MessageBasedResource(Resource):
         Sequence[Union[int, float]]
             Data read from the device.
 
+        Raises
+        ------
+        errors.InvalidBinaryFormat
+            If the declared length cannot be filled because the connection was
+            lost; the message reports how many bytes are still missing and no
+            truncated record is returned.
+
+        Notes
+        -----
+        Only the bytes belonging to the binary frame are consumed. The frame
+        length follows the trusted ``expect_termination`` registration, so a
+        terminator is consumed solely for devices known to append one. Any byte
+        already fetched from the session but belonging to the next frame (for
+        example a textual diagnostic message) is retained on the resource and
+        returned by the next :meth:`read`, :meth:`read_raw` or
+        :meth:`read_bytes` call instead of being mixed into the binary data.
+
         """
         block = self._read_raw(chunk_size, monitoring_interface=monitoring_interface)
 
@@ -656,29 +766,74 @@ class MessageBasedResource(Resource):
             else data_points * util._element_size(datatype)
         )
 
-        expected_length = offset + data_length
-
-        if expect_termination and self._read_termination is not None:
-            expected_length += len(self._read_termination)
-
-        # Read all the data if we know what to expect.
-        if data_length > 0:
-            block.extend(
-                self.read_bytes(
-                    expected_length - len(block),
-                    chunk_size=chunk_size,
-                    monitoring_interface=monitoring_interface,
-                )
-            )
-        elif data_length == 0:
-            pass
-        else:
+        if data_length < 0:
             raise ValueError(
                 "The length of the data to receive could not be "
                 "determined. You should provide the number of "
                 "points you expect using the data_points keyword "
                 "argument."
             )
+
+        # The instrument registration tells whether a termination character is
+        # appended to the binary frame. Only when it is trusted do we count it
+        # as part of the frame, so the terminator of a frame-less device (whose
+        # first diagnostic byte may be the very same character) is never
+        # consumed here.
+        if expect_termination and self._read_termination is not None:
+            termination = self._read_termination.encode(self._encoding)
+        else:
+            termination = b""
+
+        frame_length = offset + data_length + len(termination)
+
+        if data_length == 0:
+            # An empty block is complete once its header is known; do not try
+            # to read its terminator or the following frame here.
+            missing = 0
+        else:
+            missing = frame_length - len(block)
+
+        # Read exactly the bytes that belong to this frame. A low level read
+        # may already have returned the beginning of the next frame together
+        # with this one; in that case nothing is read from the session here and
+        # the surplus is simply retained below.
+        if missing > 0:
+            try:
+                block.extend(
+                    self.read_bytes(
+                        missing,
+                        chunk_size=chunk_size,
+                        monitoring_interface=monitoring_interface,
+                    )
+                )
+            except errors.VisaIOError as e:
+                if e.error_code == constants.StatusCode.error_connection_lost:
+                    remaining = frame_length - len(block)
+                    raise errors.InvalidBinaryFormat(
+                        "Binary data is incomplete. The block header declares "
+                        "%d data bytes but the connection was lost with %d "
+                        "byte(s) still missing, so no truncated record is "
+                        "returned." % (data_length, remaining)
+                    )
+                raise
+
+        # Only consume the termination that actually belongs to this frame.
+        if termination and len(block) >= frame_length:
+            ending = bytes(block[frame_length - len(termination) : frame_length])
+            if ending != termination:
+                warnings.warn(
+                    "read binary block doesn't end with termination characters",
+                    stacklevel=2,
+                )
+
+        # Keep the bytes past the frame (e.g. the textual diagnostic the
+        # instrument sends right after the samples) for the next read instead
+        # of mixing them into the binary data.
+        surplus = len(block) - frame_length
+        if surplus > 0:
+            read_buffer = self._init_read_buffer()
+            read_buffer[:0] = bytes(block[frame_length:])
+            del block[frame_length:]
 
         try:
             # Do not reparse the headers since it was already done and since
@@ -870,6 +1025,21 @@ class MessageBasedResource(Resource):
 
         """
         self.visalib.flush(self.session, mask)
+        read_buffer_flags = (
+            constants.BufferOperation.discard_read_buffer
+            | constants.BufferOperation.discard_read_buffer_no_io
+            | constants.BufferOperation.discard_receive_buffer
+            | constants.BufferOperation.discard_receive_buffer2
+        )
+        if mask & read_buffer_flags:
+            # The retained bytes come from the same receive buffer, so they
+            # must be dropped together with the backend buffer.
+            self._read_buffer = None
+
+    def clear(self) -> None:
+        """Clear this resource and discard retained input bytes."""
+        super().clear()
+        self._read_buffer = None
 
 
 # Rohde and Schwarz Device via Passport. Not sure which Resource should be.

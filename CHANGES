@@ -13,6 +13,13 @@ PyVISA Changelog
   datatype elements
 - fix read_binary_values with header_fmt="hp" when a byte of the binary length
   is the termination character, which ended the read inside the header
+- keep binary frames and following messages apart in read_binary_values: bytes
+  of the next frame already fetched from the session are retained and returned
+  by the next read instead of being mixed into the binary data, the terminator
+  is consumed only for devices registered as appending one, and a declared
+  length that cannot be filled because the connection was lost raises an error
+  reporting the number of missing bytes rather than returning a truncated
+  record
 
 1.17.0 (06-07-2026)
 -------------------
