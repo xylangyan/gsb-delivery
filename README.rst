@@ -12,8 +12,10 @@ Parse strings using a specification based on the Python `format()`_ syntax.
 
    ``parse()`` is the opposite of ``format()``
 
-The module is set up to only export ``parse()``, ``search()``, ``findall()``,
-and ``with_pattern()`` when ``import *`` is used:
+The module exports ``parse()``, ``search()``, ``findall()`` and
+``with_pattern()`` when ``import *`` is used; the repeat-strategy
+selectors and diagnostic types (``RepeatMismatch``, ``ConversionError``,
+``Occurrence``, ...) are exported as well.
 
 >>> from parse import *
 
@@ -415,6 +417,132 @@ in the ``with_pattern()`` decorator:
     <Result (42, 43) {}>
 
 Otherwise, this may cause parsing problems with unnamed/fixed parameters.
+
+
+Repeat Fields: Value vs Original Characters
+-------------------------------------------
+
+When a named field appears more than once in a format the historical
+behaviour is a back-reference: every later occurrence must match the
+first capture's original text exactly.  That is the right rule for item
+codes (货号) such as ``01`` and ``1``, which are different characters,
+but quantities are often written with leading zeroes: ``01`` and ``1``
+convert to the same integer.
+
+Pass ``repeat_strategy`` to ``parse()``, ``search()``, ``findall()``,
+``compile()`` or ``Parser()`` to choose the collation explicitly:
+
+``repeat_strategy="value"`` (also accepted as ``"int"``, ``"integer"``,
+``"numeric"`` or ``"qty"``)
+   Repeated fields are matched independently and collated by their
+   *converted* values.  Every complete split of the record is tried
+   front-to-back (a free field such as ``note`` may contain ``|``
+   separators); the first split whose repeated converted values agree is
+   returned.
+
+``repeat_strategy="text"`` (also accepted as ``"raw"``, ``"chars"``,
+``"code"`` or ``"as_is"``)
+   Repeated fields are collated by their *original* captured characters,
+   so ``"01"`` and ``"1"`` do not match.
+
+When the argument is omitted the historical back-reference behaviour,
+including positions and match order, is unchanged.
+
+The bracket characters in the format mark the record boundary, so a
+search bounded by ``endpos`` never borrows characters from a neighbouring
+record.  Each returned ``Result`` exposes ``occurrences`` (an ordered
+tuple of ``Occurrence(name, value, raw, span, ordinal)``),
+``occurrences_of(name)`` and ``raw_texts``; for a repeated named field
+``result.spans[name]`` is the list of every occurrence's absolute
+``(start, end)`` range.
+
+.. code-block:: pycon
+
+    >>> fmt = "[{qty:d}|{note}|{qty:d}|{tail}]"
+    >>> record = "[01|复核|2|1|收口]"
+    >>> result = parse(fmt, record, repeat_strategy="value")
+    >>> result["note"]
+    '复核|2'
+    >>> result["qty"]
+    1
+    >>> result["tail"]
+    '收口'
+    >>> [(occ.raw, occ.span) for occ in result.occurrences_of("qty")]
+    [('01', (1, 3)), ('1', (9, 10))]
+    >>> result.spans["qty"]
+    [(1, 3), (9, 10)]
+
+The short-note split (``note="复核"``, second qty ``"2"``) is the first
+candidate the regex reaches, but its converted quantities ``1`` and
+``2`` disagree; the reader then selects the legal split with
+``note="复核|2"`` and second qty ``"1"``.
+
+If no candidate satisfies the strategy, ``parse()`` raises
+``RepeatMismatch``.  Its ``candidates`` list holds every complete split
+in front-to-back order and ``first_candidate`` is the first one, carrying
+the two offending occurrences' original texts and ranges:
+
+.. code-block:: pycon
+
+    >>> bad = "[01|复核|2|3|收口]"
+    >>> try:
+    ...     parse(fmt, bad, repeat_strategy="value")
+    ... except RepeatMismatch as mismatch:
+    ...     rejection = mismatch
+    ...
+    >>> report = [
+    ...     (occ.raw, occ.span)
+    ...     for occ in rejection.first_candidate.occurrences_of("qty")
+    ... ]
+    >>> report
+    [('01', (1, 3)), ('2', (7, 8))]
+    >>> [(occ.raw, occ.span) for cand in rejection.candidates
+    ...  for occ in cand.occurrences_of("qty")]
+    [('01', (1, 3)), ('2', (7, 8)), ('01', (1, 3)), ('3', (9, 10))]
+
+The ``"text"`` strategy reports the same kind of mismatch for item codes
+whose original characters differ (for example ``"01"`` versus ``"1"``).
+
+A custom quantity type registered with ``with_pattern`` participates in
+the same candidate enumeration.  If its converter raises, the failure is
+wrapped as ``ConversionError`` with the field's original text and span,
+which locates the offending character and is distinct from a
+``RepeatMismatch``:
+
+.. code-block:: pycon
+
+    >>> @with_pattern(r"[0-9x]+")
+    ... def parse_quantity(text):
+    ...     if "x" in text:
+    ...         raise ValueError("'x' is not a digit")
+    ...     return int(text)
+    ...
+    >>> qfmt = "[{qty:qx}|{note}|{qty:qx}|{tail}]"
+    >>> try:
+    ...     parse(qfmt, "[01|复核|x|收口]",
+    ...           extra_types={"qx": parse_quantity},
+    ...           repeat_strategy="value")
+    ... except ConversionError as error:
+    ...     print(error.raw, error.span, error.position)
+    x (7, 8) 7
+
+For a buffer containing several records, ``search`` and ``findall`` skip
+record regions whose candidates all fail collation and continue inside the
+given ``pos``/``endpos`` bounds:
+
+.. code-block:: pycon
+
+    >>> buffer = bad + "\n" + record
+    >>> found = search(fmt, buffer, pos=0, endpos=29, repeat_strategy="value")
+    >>> found.spans["qty"]
+    [(16, 18), (24, 25)]
+    >>> [r.spans["qty"] for r in findall(
+    ...     fmt, buffer, pos=0, endpos=29, repeat_strategy="value")]
+    [[(16, 18), (24, 25)]]
+    >>> search(fmt, buffer, pos=0, endpos=14, repeat_strategy="value") is None
+    True
+    >>> list(findall(fmt, buffer, pos=0, endpos=14, repeat_strategy="value"))
+    []
 
 
 Potential Gotchas

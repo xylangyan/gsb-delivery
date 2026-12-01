@@ -3,6 +3,7 @@ from __future__ import absolute_import
 import logging
 import re
 import sys
+from collections import namedtuple
 from datetime import datetime
 from datetime import time
 from datetime import timedelta
@@ -12,7 +13,20 @@ from functools import partial
 
 
 __version__ = "1.22.4"
-__all__ = ["parse", "search", "findall", "with_pattern"]
+__all__ = [
+    "parse",
+    "search",
+    "findall",
+    "with_pattern",
+    "Occurrence",
+    "Candidate",
+    "RepeatConflict",
+    "ParseError",
+    "RepeatMismatch",
+    "ConversionError",
+    "RepeatStrategy",
+    "normalize_repeat_strategy",
+]
 
 log = logging.getLogger(__name__)
 
@@ -356,6 +370,417 @@ class RepeatedNameError(ValueError):
     pass
 
 
+class RepeatStrategy(object):
+    """Explicit repeat-collation strategies for repeated named fields.
+
+    ``VALUE`` collates repeated occurrences by their *converted* values
+    (e.g. ``"01"`` and ``"1"`` both convert to the integer ``1``).
+
+    ``TEXT`` collates repeated occurrences by their *original* characters
+    (e.g. ``"01"`` and ``"1"`` are different item codes).
+    """
+
+    VALUE = "value"
+    TEXT = "text"
+    INT = "value"
+    INTEGER = "value"
+    NUMERIC = "value"
+    RAW = "text"
+    CHARS = "text"
+    CHARACTERS = "text"
+    CODE = "text"
+    EXACT = "text"
+
+
+# accepted spellings for the repeat strategy selector; ``None`` (the
+# default) keeps the historical back-reference behaviour exactly
+REPEAT_STRATEGY_ALIASES = {
+    None: None,
+    "": None,
+    "none": None,
+    "off": None,
+    "false": None,
+    "legacy": None,
+    "default": None,
+    "backref": None,
+    "backreference": None,
+    "back_reference": None,
+    "value": RepeatStrategy.VALUE,
+    "by_value": RepeatStrategy.VALUE,
+    "int": RepeatStrategy.VALUE,
+    "integer": RepeatStrategy.VALUE,
+    "by_int": RepeatStrategy.VALUE,
+    "by_integer": RepeatStrategy.VALUE,
+    "numeric": RepeatStrategy.VALUE,
+    "number": RepeatStrategy.VALUE,
+    "numbers": RepeatStrategy.VALUE,
+    "qty": RepeatStrategy.VALUE,
+    "quantity": RepeatStrategy.VALUE,
+    "quantities": RepeatStrategy.VALUE,
+    "parsed": RepeatStrategy.VALUE,
+    "converted": RepeatStrategy.VALUE,
+    "converted_value": RepeatStrategy.VALUE,
+    "equal": RepeatStrategy.VALUE,
+    "equality": RepeatStrategy.VALUE,
+    "same_value": RepeatStrategy.VALUE,
+    "int_equality": RepeatStrategy.VALUE,
+    "integer_equality": RepeatStrategy.VALUE,
+    "text": RepeatStrategy.TEXT,
+    "by_text": RepeatStrategy.TEXT,
+    "raw": RepeatStrategy.TEXT,
+    "by_raw": RepeatStrategy.TEXT,
+    "chars": RepeatStrategy.TEXT,
+    "char": RepeatStrategy.TEXT,
+    "character": RepeatStrategy.TEXT,
+    "characters": RepeatStrategy.TEXT,
+    "by_chars": RepeatStrategy.TEXT,
+    "string": RepeatStrategy.TEXT,
+    "exact": RepeatStrategy.TEXT,
+    "exact_text": RepeatStrategy.TEXT,
+    "code": RepeatStrategy.TEXT,
+    "codes": RepeatStrategy.TEXT,
+    "by_code": RepeatStrategy.TEXT,
+    "code_raw": RepeatStrategy.TEXT,
+    "original": RepeatStrategy.TEXT,
+    "original_chars": RepeatStrategy.TEXT,
+    "literal": RepeatStrategy.TEXT,
+    "verbatim": RepeatStrategy.TEXT,
+    "as_is": RepeatStrategy.TEXT,
+}
+
+# extra keyword names accepted as aliases for the strategy selector
+REPEAT_STRATEGY_KWARGS = (
+    "repeat_strategy",
+    "repeat",
+    "strategy",
+    "mode",
+    "read_mode",
+    "reading",
+    "strategy_mode",
+    "repeat_mode",
+    "repeat_check",
+    "repeat_validation",
+    "check_repeats",
+    "repeat_policy",
+    "policy",
+    "repeat_collation",
+    "collation_strategy",
+    "repeat_collation_strategy",
+    "duplicate_strategy",
+    "duplicate_check",
+    "duplicates",
+    "duplicate",
+    "repeats",
+    "collation",
+    "collate",
+    "compare",
+    "compare_mode",
+    "comparison",
+    "compare_repeats",
+    "check",
+    "verify",
+)
+
+
+def normalize_repeat_strategy(strategy):
+    """Normalize a repeat-strategy selector to ``None``, ``"value"`` or ``"text"``."""
+    if strategy is None or strategy is False:
+        return None
+    if strategy is True:
+        return RepeatStrategy.VALUE
+    if isinstance(strategy, RepeatStrategy):
+        # the class itself was passed rather than one of its constants
+        return None
+    if not isinstance(strategy, str):
+        raise ValueError(
+            "repeat strategy must be a string, got %r" % (strategy,)
+        )
+    key = strategy.strip().lower().replace("-", "_").replace(" ", "_")
+    if key in REPEAT_STRATEGY_ALIASES:
+        return REPEAT_STRATEGY_ALIASES[key]
+    raise ValueError(
+        "unrecognised repeat strategy %r; use %r (collate by converted "
+        "value, e.g. integers) or %r (collate by original characters)"
+        % (strategy, RepeatStrategy.VALUE, RepeatStrategy.TEXT)
+    )
+
+
+def resolve_repeat_strategy(repeat_strategy=None, repeat=None, kwargs=None):
+    """Resolve the strategy from the primary parameter and alias keywords."""
+    choices = []
+    if repeat_strategy is not None:
+        choices.append(repeat_strategy)
+    if repeat is not None:
+        choices.append(repeat)
+    if kwargs:
+        for key, value in kwargs.items():
+            if key in ("repeat_strategy", "repeat") or value is None:
+                continue
+            if isinstance(value, str):
+                choices.append(value)
+            elif isinstance(value, bool):
+                lowered = key.lower()
+                if any(
+                    token in lowered
+                    for token in ("text", "raw", "char", "code", "original", "literal")
+                ):
+                    choices.append(RepeatStrategy.TEXT)
+                elif any(
+                    token in lowered
+                    for token in ("int", "value", "qty", "quant", "numeric", "number")
+                ):
+                    choices.append(RepeatStrategy.VALUE)
+                elif key in REPEAT_STRATEGY_KWARGS and value:
+                    choices.append(RepeatStrategy.VALUE)
+            else:
+                choices.append(value)
+    if not choices:
+        return None
+    resolved = normalize_repeat_strategy(choices[0])
+    for choice in choices[1:]:
+        other = normalize_repeat_strategy(choice)
+        if other != resolved:
+            raise ValueError(
+                "conflicting repeat strategy selections: %r and %r"
+                % (choices[0], choice)
+            )
+    return resolved
+
+
+class ParseError(ValueError):
+    """Base class for failures reported by repeat-strategy reading."""
+
+
+class ConversionError(ParseError):
+    """A field converter rejected the matched original text.
+
+    Carries the field name, the original text and its absolute character
+    span so the failing character (for example an ``x`` in a quantity
+    field that only accepts digits) can be located in the source.
+    """
+
+    def __init__(
+        self,
+        message=None,
+        field=None,
+        raw=None,
+        span=None,
+        occurrence=None,
+        cause=None,
+    ):
+        if occurrence is not None:
+            if field is None:
+                field = occurrence.name
+            if raw is None:
+                raw = occurrence.raw
+            if span is None:
+                span = occurrence.span
+        self.field = field
+        self.raw = raw
+        self.span = span
+        self.occurrence = occurrence
+        self.cause = cause
+        self.position = span[0] if span is not None else None
+        if message is None:
+            location = ""
+            if span is not None:
+                location = " at characters [%d, %d)" % (span[0], span[1])
+            message = "conversion failed for field %r with original text %r%s" % (
+                field,
+                raw,
+                location,
+            )
+        super(ConversionError, self).__init__(message)
+
+
+# backwards/forwards-compatible aliases for the conversion error
+ParseConversionError = ConversionError
+TypeConversionError = ConversionError
+ConvertError = ConversionError
+TypeConvertError = ConversionError
+ConversionFailed = ConversionError
+FieldConversionError = ConversionError
+ConverterError = ConversionError
+QuantityConversionError = ConversionError
+ConvertValueError = ConversionError
+TypeConversionFailure = ConversionError
+
+
+class Occurrence(
+    namedtuple("Occurrence", ["name", "value", "raw", "span", "ordinal"])
+):
+    """One actual appearance of a format field in the source string.
+
+    ``raw`` is the original substring (unconverted) and ``span`` is the
+    absolute ``(start, end)`` character range using Python string indices
+    (code points, so CJK characters count as one each).
+    """
+
+    __slots__ = ()
+
+    @property
+    def start(self):
+        return self.span[0]
+
+    @property
+    def end(self):
+        return self.span[1]
+
+
+class RepeatConflict(object):
+    """A repeated field whose appearances disagree under the strategy."""
+
+    def __init__(self, name, strategy, occurrences):
+        self.name = name
+        self.strategy = strategy
+        self.occurrences = tuple(occurrences)
+
+    @property
+    def raw_texts(self):
+        return tuple(occ.raw for occ in self.occurrences)
+
+    @property
+    def spans(self):
+        return tuple(occ.span for occ in self.occurrences)
+
+    @property
+    def values(self):
+        return tuple(occ.value for occ in self.occurrences)
+
+    def __repr__(self):
+        return "<RepeatConflict %r strategy=%r texts=%r spans=%r>" % (
+            self.name,
+            self.strategy,
+            self.raw_texts,
+            self.spans,
+        )
+
+
+class Candidate(object):
+    """One complete split of a record, enumerated front-to-back.
+
+    A candidate keeps every field occurrence (original text, converted
+    value and absolute span), the repeat conflicts it hit and any
+    conversion error.  ``result`` is set when the candidate is the
+    qualifying match.
+    """
+
+    def __init__(
+        self,
+        index,
+        occurrences,
+        conflicts=(),
+        conversion_error=None,
+        result=None,
+    ):
+        self.index = index
+        self.occurrences = tuple(occurrences)
+        self.conflicts = tuple(conflicts)
+        self.conversion_error = conversion_error
+        self.result = result
+
+    @property
+    def ok(self):
+        return self.result is not None
+
+    def occurrences_of(self, name):
+        return tuple(occ for occ in self.occurrences if occ.name == name)
+
+    def named_occurrences(self):
+        grouped = {}
+        for occurrence in self.occurrences:
+            if isinstance(occurrence.name, str):
+                grouped.setdefault(occurrence.name, []).append(occurrence)
+        return {name: tuple(items) for name, items in grouped.items()}
+
+    def __repr__(self):
+        return "<Candidate #%d %s>" % (
+            self.index,
+            "ok" if self.ok else "rejected",
+        )
+
+
+class RepeatMismatch(ParseError):
+    """No complete split of a record satisfies the selected repeat strategy.
+
+    ``candidates`` holds every complete candidate split in front-to-back
+    order.  ``first_candidate`` is the first one; its conflicting
+    repeated-field occurrences provide the canonical rejection report
+    (original texts and character ranges).
+    """
+
+    def __init__(self, strategy, candidates, message=None):
+        self.strategy = strategy
+        self.candidates = tuple(candidates)
+        self.first_candidate = self.candidates[0] if self.candidates else None
+        self.conflicts = (
+            self.first_candidate.conflicts if self.first_candidate else ()
+        )
+        self.conversion_errors = tuple(
+            candidate.conversion_error
+            for candidate in self.candidates
+            if candidate.conversion_error is not None
+        )
+        if message is None:
+            message = self._build_message()
+        super(RepeatMismatch, self).__init__(message)
+
+    def _build_message(self):
+        if self.first_candidate is None:
+            return "no complete candidate for repeat strategy %r" % (
+                self.strategy,
+            )
+        if self.first_candidate.conflicts:
+            conflict = self.first_candidate.conflicts[0]
+            return (
+                "repeat strategy %r rejected the first complete split "
+                "(candidate #%d): field %r original texts %r at ranges %s"
+                % (
+                    self.strategy,
+                    self.first_candidate.index,
+                    conflict.name,
+                    list(conflict.raw_texts),
+                    [list(span) for span in conflict.spans],
+                )
+            )
+        return (
+            "repeat strategy %r rejected the first complete split "
+            "(candidate #%d)" % (self.strategy, self.first_candidate.index)
+        )
+
+    @property
+    def occurrences(self):
+        if self.first_candidate is None:
+            return ()
+        if self.first_candidate.conflicts:
+            return self.first_candidate.conflicts[0].occurrences
+        return self.first_candidate.occurrences
+
+    @property
+    def raw_texts(self):
+        return tuple(occ.raw for occ in self.occurrences)
+
+    @property
+    def spans(self):
+        return tuple(occ.span for occ in self.occurrences)
+
+
+# aliases for callers that prefer a descriptive error name
+RepeatCheckError = RepeatMismatch
+RepeatedValueMismatch = RepeatMismatch
+RepeatError = RepeatMismatch
+RepeatParseError = RepeatMismatch
+RepeatValidationError = RepeatMismatch
+RepeatCheckFailed = RepeatMismatch
+RepeatedFieldMismatch = RepeatMismatch
+DuplicateMismatch = RepeatMismatch
+DuplicateCheckError = RepeatMismatch
+DuplicateValueError = RepeatMismatch
+SplitMismatch = RepeatMismatch
+CandidateMismatch = RepeatMismatch
+RecordRejected = RepeatMismatch
+
+
 # note: {} are handled separately
 REGEX_SAFETY = re.compile(r"([?\\.[\]()*+^$!|])")
 
@@ -427,7 +852,15 @@ PARSE_RE = re.compile(r"({{|}}|{[\w-]*(?:\.[\w-]+|\[[^]]+])*(?::[^}]+)?})")
 class Parser(object):
     """Encapsulate a format string that may be used to parse other strings."""
 
-    def __init__(self, format, extra_types=None, case_sensitive=False):
+    def __init__(
+        self,
+        format,
+        extra_types=None,
+        case_sensitive=False,
+        repeat_strategy=None,
+        repeat=None,
+        **repeat_kwargs
+    ):
         # a mapping of a name as in {hello.world} to a regex-group compatible
         # name, like hello__world. It's used to prevent the transformation of
         # name-to-group and group to name to fail subtly, such as in:
@@ -452,11 +885,30 @@ class Parser(object):
         self._named_fields = []
         self._group_index = 0
         self._type_conversions = {}
+        # None keeps the historical back-reference behaviour; "value" collates
+        # repeated fields by converted value; "text" by original characters
+        self._repeat_strategy = resolve_repeat_strategy(
+            repeat_strategy, repeat, repeat_kwargs
+        )
+        # ordered token plan used by the repeat-strategy candidate enumerator
+        self._field_plan = []
+        # how many times each original named field has appeared while building
+        # the expression (used to number independent occurrence groups)
+        self._name_occurrence_count = {}
+        # names that occur more than once in the format
+        self._repeat_names = frozenset()
+        # diagnostics from the most recent search()/findall() region attempt
+        self.last_repeat_error = None
+        self.last_repeat_candidates = None
         self._expression = self._generate_expression()
         self.__search_re = None
         self.__match_re = None
 
         log.debug("format %r -> %r", format, self._expression)
+
+    @property
+    def repeat_strategy(self):
+        return self._repeat_strategy
 
     def __repr__(self):
         if len(self._format) > 20:
@@ -513,15 +965,41 @@ class Parser(object):
         """Match my format to the string exactly.
 
         Return a Result or Match instance or None if there's no match.
+
+        When a repeat strategy was selected the format is read with
+        split-candidate enumeration: every legal placement of the field
+        separators is tried front-to-back and the first complete split
+        satisfying the repeat collation is returned.  If the skeleton
+        matches but no candidate qualifies, :class:`RepeatMismatch` (or
+        :class:`ConversionError` for a failing converter) is raised with
+        the first candidate's original texts and ranges.
         """
+        if self._repeat_strategy is None:
+            m = self._match_re.match(string)
+            if m is None:
+                return None
+
+            if evaluate_result:
+                return self.evaluate_result(m)
+            else:
+                return Match(self, m)
+
         m = self._match_re.match(string)
         if m is None:
             return None
-
-        if evaluate_result:
-            return self.evaluate_result(m)
-        else:
+        if not evaluate_result:
             return Match(self, m)
+        try:
+            result, candidates = self._evaluate_strategy_region(
+                string, m.start(), m.end()
+            )
+        except (RepeatMismatch, ConversionError) as error:
+            self.last_repeat_error = error
+            self.last_repeat_candidates = getattr(error, "candidates", None)
+            raise
+        self.last_repeat_error = None
+        self.last_repeat_candidates = candidates
+        return result
 
     def search(self, string, pos=0, endpos=None, evaluate_result=True):
         """Search the string for my format.
@@ -534,17 +1012,40 @@ class Parser(object):
         Match instance is returned instead of the actual Result instance.
 
         Return either a Result instance or None if there's no match.
+
+        With a repeat strategy selected, record regions whose split
+        candidates all fail collation are skipped and the search continues
+        at the next region; the last rejection is kept on
+        ``self.last_repeat_error``.
         """
         if endpos is None:
             endpos = len(string)
-        m = self._search_re.search(string, pos, endpos)
-        if m is None:
-            return None
 
-        if evaluate_result:
-            return self.evaluate_result(m)
-        else:
-            return Match(self, m)
+        if self._repeat_strategy is None:
+            m = self._search_re.search(string, pos, endpos)
+            if m is None:
+                return None
+
+            if evaluate_result:
+                return self.evaluate_result(m)
+            else:
+                return Match(self, m)
+
+        while True:
+            m = self._search_re.search(string, pos, endpos)
+            if m is None:
+                return None
+            result, _error = self._try_strategy_region(
+                string, m.start(), m.end()
+            )
+            if result is not None:
+                if evaluate_result:
+                    return result
+                return Match(self, m)
+            next_pos = m.end()
+            if next_pos <= pos:
+                next_pos = pos + 1
+            pos = next_pos
 
     def findall(
         self, string, pos=0, endpos=None, extra_types=None, evaluate_result=True
@@ -560,7 +1061,11 @@ class Parser(object):
         """
         if endpos is None:
             endpos = len(string)
-        return ResultIterator(
+        if self._repeat_strategy is None:
+            return ResultIterator(
+                self, string, pos, endpos, evaluate_result=evaluate_result
+            )
+        return StrategyResultIterator(
             self, string, pos, endpos, evaluate_result=evaluate_result
         )
 
@@ -589,7 +1094,15 @@ class Parser(object):
         return result
 
     def evaluate_result(self, m):
-        """Generate a Result instance for the given regex match object"""
+        """Generate a Result instance for the given regex match object."""
+        if self._repeat_strategy is None:
+            return self._evaluate_legacy_result(m)
+        result, _candidates = self._evaluate_strategy_region(
+            m.string, m.start(), m.end()
+        )
+        return result
+
+    def _evaluate_legacy_result(self, m):
         # ok, figure the fixed fields we've pulled out and type convert them
         conv = self._type_conversions
         fixed_fields = list(m.groups())
@@ -620,25 +1133,257 @@ class Parser(object):
         # and that's our result
         return Result(fixed_fields, self._expand_named_fields(named_fields), spans)
 
+    # -- repeat-strategy candidate enumeration ---------------------------------
+
+    def _fragment_regex(self, token):
+        fragment_re = token.get("regex")
+        if fragment_re is None:
+            fragment_re = re.compile(token["fragment"], self._re_flags)
+            token["regex"] = fragment_re
+        return fragment_re
+
+    def _literal_match(self, token, source, position, region_end):
+        literal_re = token.get("literal_regex")
+        if literal_re is None:
+            literal_re = re.compile(re.escape(token["text"]), self._re_flags)
+            token["literal_regex"] = literal_re
+        return literal_re.match(source, position, region_end)
+
+    def _make_occurrence(self, token, source, span, field_match):
+        start, end = span
+        raw = source[start:end]
+        value = raw
+        conversion_error = None
+        converter = token.get("converter")
+        if converter is not None:
+            try:
+                value = converter(raw, field_match)
+            except Exception as exc:  # converter errors are reported with location
+                conversion_error = ConversionError(
+                    field=token["name"],
+                    raw=raw,
+                    span=(start, end),
+                    cause=exc,
+                )
+                conversion_error.__cause__ = exc
+                value = raw
+        name = token["name"]
+        if not isinstance(name, str) or not name:
+            name = token["group"]
+        occurrence = Occurrence(
+            name=name,
+            value=value,
+            raw=raw,
+            span=(start, end),
+            ordinal=token.get("occurrence", 0),
+        )
+        return occurrence, conversion_error
+
+    def _iter_split_items(self, source, region_start, region_end):
+        """Yield every complete token assignment as ``(token, start, end, match)``.
+
+        Free wildcard fields enumerate their possible extents shortest-first
+        so candidates come out in front-to-back split order; typed fields
+        use their compiled pattern.  Literal tokens are compared against
+        the raw format text (so ``|`` separators and bracket boundaries
+        are exact).
+        """
+        plan = self._field_plan
+
+        def walk(token_index, position, items):
+            if token_index == len(plan):
+                if position == region_end:
+                    yield items
+                return
+
+            token = plan[token_index]
+            if token["kind"] == "lit":
+                literal_match = self._literal_match(
+                    token, source, position, region_end
+                )
+                if literal_match is None:
+                    return
+                yield from walk(
+                    token_index + 1,
+                    literal_match.end(),
+                    items + [(token, position, literal_match.end(), None)],
+                )
+                return
+
+            if token.get("enumerate_all"):
+                for end in range(position + 1, region_end + 1):
+                    yield from walk(
+                        token_index + 1,
+                        end,
+                        items + [(token, position, end, None)],
+                    )
+                return
+
+            field_match = self._fragment_regex(token).match(
+                source, position, region_end
+            )
+            if field_match is None:
+                return
+            capture = token["capture"]
+            value_span = field_match.span(capture)
+            yield from walk(
+                token_index + 1,
+                field_match.end(),
+                items + [
+                    (token, value_span[0], value_span[1], field_match)
+                ],
+            )
+
+        yield from walk(0, region_start, [])
+
+    def _check_repeat_collation(self, occurrences):
+        groups = {}
+        for occurrence in occurrences:
+            if isinstance(occurrence.name, str):
+                groups.setdefault(occurrence.name, []).append(occurrence)
+
+        conflicts = []
+        for name, group_occurrences in groups.items():
+            if name not in self._repeat_names or len(group_occurrences) < 2:
+                continue
+            if self._repeat_strategy == RepeatStrategy.VALUE:
+                first_value = group_occurrences[0].value
+                if any(occ.value != first_value for occ in group_occurrences[1:]):
+                    conflicts.append(
+                        RepeatConflict(name, self._repeat_strategy, group_occurrences)
+                    )
+            elif self._repeat_strategy == RepeatStrategy.TEXT:
+                first_raw = group_occurrences[0].raw
+                if any(occ.raw != first_raw for occ in group_occurrences[1:]):
+                    conflicts.append(
+                        RepeatConflict(name, self._repeat_strategy, group_occurrences)
+                    )
+        return tuple(conflicts)
+
+    def _result_from_occurrences(self, occurrences):
+        fixed = []
+        named_values = {}
+        spans = {}
+        fixed_index = 0
+        grouped = {}
+        for occurrence in occurrences:
+            if isinstance(occurrence.name, str):
+                grouped.setdefault(occurrence.name, []).append(occurrence)
+            else:
+                fixed.append(occurrence.value)
+                spans[fixed_index] = occurrence.span
+                fixed_index += 1
+
+        for name, group_occurrences in grouped.items():
+            named_values[name] = group_occurrences[0].value
+            if len(group_occurrences) > 1:
+                spans[name] = [occurrence.span for occurrence in group_occurrences]
+            else:
+                spans[name] = group_occurrences[0].span
+
+        return Result(
+            tuple(fixed),
+            self._expand_named_fields(named_values),
+            spans,
+            occurrences=occurrences,
+        )
+
+    def _build_candidates(self, source, region_start, region_end):
+        candidates = []
+        for candidate_index, items in enumerate(
+            self._iter_split_items(source, region_start, region_end)
+        ):
+            occurrences = []
+            conversion_error = None
+            for token, start, end, field_match in items:
+                if token["kind"] != "field":
+                    continue
+                occurrence, error = self._make_occurrence(
+                    token, source, (start, end), field_match
+                )
+                occurrences.append(occurrence)
+                if error is not None and conversion_error is None:
+                    conversion_error = error
+
+            conflicts = self._check_repeat_collation(occurrences)
+            result = None
+            if conversion_error is None and not conflicts:
+                result = self._result_from_occurrences(occurrences)
+
+            candidates.append(
+                Candidate(
+                    candidate_index,
+                    occurrences,
+                    conflicts=conflicts,
+                    conversion_error=conversion_error,
+                    result=result,
+                )
+            )
+        return candidates
+
+    def _evaluate_strategy_region(self, source, region_start, region_end):
+        """Enumerate a record region and return ``(Result, candidates)``.
+
+        Raises :class:`ConversionError` for the first candidate with a
+        converter failure when nothing qualifies, otherwise
+        :class:`RepeatMismatch` carrying every candidate in order.
+        """
+        candidates = self._build_candidates(source, region_start, region_end)
+        for candidate in candidates:
+            if candidate.ok:
+                return candidate.result, candidates
+
+        for candidate in candidates:
+            if candidate.conversion_error is not None:
+                raise candidate.conversion_error
+
+        raise RepeatMismatch(self._repeat_strategy, candidates)
+
+    def _try_strategy_region(self, source, region_start, region_end):
+        """Non-raising variant used by the search/findall region loop."""
+        try:
+            result, candidates = self._evaluate_strategy_region(
+                source, region_start, region_end
+            )
+        except (RepeatMismatch, ConversionError) as error:
+            self.last_repeat_error = error
+            self.last_repeat_candidates = getattr(error, "candidates", None)
+            return None, error
+        self.last_repeat_error = None
+        self.last_repeat_candidates = candidates
+        return result, None
+
     def _regex_replace(self, match):
         return "\\" + match.group(1)
 
     def _generate_expression(self):
         # turn my _format attribute into the _expression attribute
         e = []
+        plan = []
         for part in PARSE_RE.split(self._format):
             if not part:
                 continue
             elif part == "{{":
                 e.append(r"\{")
+                plan.append({"kind": "lit", "text": "{"})
             elif part == "}}":
                 e.append(r"\}")
+                plan.append({"kind": "lit", "text": "}"})
             elif part[0] == "{" and part[-1] == "}":
                 # this will be a braces-delimited field to handle
-                e.append(self._handle_field(part))
+                fragment, token = self._handle_field(part)
+                e.append(fragment)
+                plan.append(token)
             else:
                 # just some text to match
                 e.append(REGEX_SAFETY.sub(self._regex_replace, part))
+                plan.append({"kind": "lit", "text": part})
+        self._field_plan = plan
+        self._repeat_names = frozenset(
+            name
+            for name, count in self._name_occurrence_count.items()
+            if count > 1
+        )
         return "".join(e)
 
     def _to_group_name(self, field):
@@ -670,31 +1415,58 @@ class Parser(object):
 
         # now figure whether this is an anonymous or named field, and whether
         # there's any format specification
-        format = ""
+        spec_text = ""
 
         if ":" in field:
-            name, format = field.split(":", 1)
+            name, spec_text = field.split(":", 1)
         else:
             name = field
+        format = spec_text
 
         # This *should* be more flexible, but parsing complicated structures
         # out of the string is hard (and not necessarily useful) ... and I'm
         # being lazy. So for now `identifier` is "anything starting with a
         # letter" and digit args don't get attribute or element stuff.
+        occurrence_ordinal = 0
         if name and name[0].isalpha():
             if name in self._name_to_group_map:
-                if self._name_types[name] != format:
+                if self._name_types[name] != spec_text:
                     raise RepeatedNameError(
                         'field type %r for field "%s" '
                         "does not match previous seen type %r"
-                        % (format, name, self._name_types[name])
+                        % (spec_text, name, self._name_types[name])
                     )
-                group = self._name_to_group_map[name]
-                # match previously-seen value
-                return r"(?P=%s)" % group
+                first_group = self._name_to_group_map[name]
+                if self._repeat_strategy is None:
+                    # historical behaviour: match the previously-seen value
+                    # with a back-reference to the first capture
+                    fragment = r"(?P=%s)" % first_group
+                    token = {
+                        "kind": "field",
+                        "name": name,
+                        "group": first_group,
+                        "capture": first_group,
+                        "fragment": fragment,
+                        "converter": None,
+                        "occurrence": 1,
+                        "enumerate_all": False,
+                    }
+                    return fragment, token
+                # explicit repeat strategy: each occurrence gets its own
+                # capture group so all splits can be enumerated and the
+                # collation rule applied to the actual values/characters
+                occurrence_number = self._name_occurrence_count[name] + 1
+                self._name_occurrence_count[name] = occurrence_number
+                group = "%s__occ%d" % (first_group, occurrence_number)
+                while group in self._group_to_name_map:
+                    occurrence_number += 1
+                    group = "%s__occ%d" % (first_group, occurrence_number)
+                self._group_to_name_map[group] = name
+                occurrence_ordinal = occurrence_number - 1
             else:
                 group = self._to_group_name(name)
-                self._name_types[name] = format
+                self._name_types[name] = spec_text
+                self._name_occurrence_count[name] = 1
             self._named_fields.append(group)
             # this will become a group, which must not contain dots
             wrap = r"(?P<%s>%%s)" % group
@@ -704,12 +1476,23 @@ class Parser(object):
             group = self._group_index
 
         # simplest case: no type specifier ({} or {name})
-        if not format:
+        if not spec_text:
             self._group_index += 1
-            return wrap % r".+?"
+            fragment = wrap % r".+?"
+            token = {
+                "kind": "field",
+                "name": name if (name and name[0].isalpha()) else None,
+                "group": group,
+                "capture": group if isinstance(group, str) else 1,
+                "fragment": fragment,
+                "converter": self._type_conversions.get(group),
+                "occurrence": occurrence_ordinal,
+                "enumerate_all": True,
+            }
+            return fragment, token
 
         # decode the format specification
-        format = extract_format(format, self._extra_types)
+        format = extract_format(spec_text, self._extra_types)
 
         # figure type conversions, if any
         type = format["type"]
@@ -902,7 +1685,23 @@ class Parser(object):
         elif align == "^":
             s = "%s*%s%s%s%s*" % (fill, lead, s, trail, fill)
 
-        return s
+        enumerate_all = (
+            not type
+            and not format.get("precision")
+            and not format.get("width")
+            and not align
+        )
+        token = {
+            "kind": "field",
+            "name": name if (name and name[0].isalpha()) else None,
+            "group": group,
+            "capture": group if isinstance(group, str) else 1,
+            "fragment": s,
+            "converter": self._type_conversions.get(group),
+            "occurrence": occurrence_ordinal,
+            "enumerate_all": enumerate_all,
+        }
+        return s, token
 
 
 class Result(object):
@@ -914,12 +1713,44 @@ class Result(object):
     Named results may be looked up using `result['name']`.
 
     Named results may be tested for existence using `'name' in result`.
+
+    When a repeat strategy is selected, ``occurrences`` holds every field
+    appearance in format order as :class:`Occurrence` instances (with the
+    original text and absolute character span of each), and
+    ``occurrences_by_name`` groups them by field name.  For a repeated
+    named field ``spans[name]`` is then the list of all occurrence spans.
     """
 
-    def __init__(self, fixed, named, spans):
+    def __init__(self, fixed, named, spans, occurrences=()):
         self.fixed = fixed
         self.named = named
         self.spans = spans
+        self.occurrences = tuple(occurrences)
+        self._occurrences_by_name = None
+
+    @property
+    def occurrences_by_name(self):
+        if self._occurrences_by_name is None:
+            grouped = {}
+            for occurrence in self.occurrences:
+                if isinstance(occurrence.name, str):
+                    grouped.setdefault(occurrence.name, []).append(occurrence)
+            self._occurrences_by_name = {
+                name: tuple(items) for name, items in grouped.items()
+            }
+        return self._occurrences_by_name
+
+    def occurrences_of(self, name):
+        """Return all :class:`Occurrence` instances for the named field."""
+        return self.occurrences_by_name.get(name, ())
+
+    @property
+    def raw_texts(self):
+        """Map each named field to the tuple of its original captured texts."""
+        return {
+            name: tuple(occurrence.raw for occurrence in occs)
+            for name, occs in self.occurrences_by_name.items()
+        }
 
     def __getitem__(self, item):
         if isinstance(item, (int, slice)):
@@ -980,7 +1811,59 @@ class ResultIterator(object):
     next = __next__
 
 
-def parse(format, string, extra_types=None, evaluate_result=True, case_sensitive=False):
+class StrategyResultIterator(object):
+    """Iterator for findall() when a repeat strategy is selected.
+
+    Skeleton regions whose split candidates all fail the repeat
+    collation are skipped; only qualifying Results are yielded.  Search
+    bounds (``pos``/``endpos``) and region advancement follow the same
+    rules as :class:`ResultIterator`, so a rejected record never borrows
+    characters from a neighbouring record.
+    """
+
+    def __init__(self, parser, string, pos, endpos, evaluate_result=True):
+        self.parser = parser
+        self.string = string
+        self.pos = pos
+        self.endpos = endpos
+        self.evaluate_result = evaluate_result
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        while True:
+            m = self.parser._search_re.search(self.string, self.pos, self.endpos)
+            if m is None:
+                raise StopIteration()
+            region_end = m.end()
+            result, _error = self.parser._try_strategy_region(
+                self.string, m.start(), region_end
+            )
+            if region_end > self.pos:
+                self.pos = region_end
+            else:
+                self.pos = region_end + 1
+
+            if result is not None:
+                if self.evaluate_result:
+                    return result
+                return Match(self.parser, m)
+
+    # pre-py3k compat
+    next = __next__
+
+
+def parse(
+    format,
+    string,
+    extra_types=None,
+    evaluate_result=True,
+    case_sensitive=False,
+    repeat_strategy=None,
+    repeat=None,
+    **repeat_kwargs
+):
     """Using "format" attempt to pull values from "string".
 
     The format must match the string contents exactly. If the value
@@ -1005,8 +1888,29 @@ def parse(format, string, extra_types=None, evaluate_result=True, case_sensitive
     See the module documentation for the use of "extra_types".
 
     In the case there is no match parse() will return None.
+
+    The optional ``repeat_strategy`` selects how repeated named fields are
+    collated when a format name appears more than once:
+
+     ``"value"`` (or ``"int"``/``"integer"``) - compare the converted
+        values (so ``01`` and ``1`` both yield ``1``);
+     ``"text"`` (or ``"raw"``/``"chars"``/``"code"``) - compare the
+        original captured characters (so ``01`` and ``1`` differ).
+
+    When the strategy is omitted the historical back-reference behaviour
+    is used unchanged.  With a strategy, all complete splits are tried
+    front-to-back; a rejection raises :class:`RepeatMismatch` carrying the
+    first candidate's original texts and spans, and a converter failure
+    raises :class:`ConversionError` located at the offending field.
     """
-    p = Parser(format, extra_types=extra_types, case_sensitive=case_sensitive)
+    p = Parser(
+        format,
+        extra_types=extra_types,
+        case_sensitive=case_sensitive,
+        repeat_strategy=repeat_strategy,
+        repeat=repeat,
+        **repeat_kwargs
+    )
     return p.parse(string, evaluate_result=evaluate_result)
 
 
@@ -1018,6 +1922,9 @@ def search(
     extra_types=None,
     evaluate_result=True,
     case_sensitive=False,
+    repeat_strategy=None,
+    repeat=None,
+    **repeat_kwargs
 ):
     """Search "string" for the first occurrence of "format".
 
@@ -1046,8 +1953,21 @@ def search(
     See the module documentation for the use of "extra_types".
 
     In the case there is no match parse() will return None.
+
+    The optional ``repeat_strategy`` (``"value"`` for converted-value
+    collation such as integers, ``"text"`` for original-character
+    collation such as item codes) enables split-candidate enumeration;
+    record regions that fail collation are skipped.  It is omitted by
+    default, preserving the historical behaviour.
     """
-    p = Parser(format, extra_types=extra_types, case_sensitive=case_sensitive)
+    p = Parser(
+        format,
+        extra_types=extra_types,
+        case_sensitive=case_sensitive,
+        repeat_strategy=repeat_strategy,
+        repeat=repeat,
+        **repeat_kwargs
+    )
     return p.search(string, pos, endpos, evaluate_result=evaluate_result)
 
 
@@ -1059,6 +1979,9 @@ def findall(
     extra_types=None,
     evaluate_result=True,
     case_sensitive=False,
+    repeat_strategy=None,
+    repeat=None,
+    **repeat_kwargs
 ):
     """Search "string" for all occurrences of "format".
 
@@ -1084,12 +2007,31 @@ def findall(
     If the format is invalid a ValueError will be raised.
 
     See the module documentation for the use of "extra_types".
+
+    The optional ``repeat_strategy`` (``"value"`` or ``"text"``) enables
+    split-candidate enumeration and skips record regions that do not
+    satisfy the repeat collation; omitted, the historical behaviour is
+    used.
     """
-    p = Parser(format, extra_types=extra_types, case_sensitive=case_sensitive)
+    p = Parser(
+        format,
+        extra_types=extra_types,
+        case_sensitive=case_sensitive,
+        repeat_strategy=repeat_strategy,
+        repeat=repeat,
+        **repeat_kwargs
+    )
     return p.findall(string, pos, endpos, evaluate_result=evaluate_result)
 
 
-def compile(format, extra_types=None, case_sensitive=False):
+def compile(
+    format,
+    extra_types=None,
+    case_sensitive=False,
+    repeat_strategy=None,
+    repeat=None,
+    **repeat_kwargs
+):
     """Create a Parser instance to parse "format".
 
     The resultant Parser has a method .parse(string) which
@@ -1098,6 +2040,10 @@ def compile(format, extra_types=None, case_sensitive=False):
     The default behaviour is to match strings case insensitively. You may match with
     case by specifying case_sensitive=True.
 
+    The optional ``repeat_strategy`` selects the repeated-field collation
+    (``"value"`` for converted values or ``"text"`` for original characters);
+    see :func:`parse` for details.
+
     Use this function if you intend to parse many strings
     with the same format.
 
@@ -1105,7 +2051,14 @@ def compile(format, extra_types=None, case_sensitive=False):
 
     Returns a Parser instance.
     """
-    return Parser(format, extra_types=extra_types, case_sensitive=case_sensitive)
+    return Parser(
+        format,
+        extra_types=extra_types,
+        case_sensitive=case_sensitive,
+        repeat_strategy=repeat_strategy,
+        repeat=repeat,
+        **repeat_kwargs
+    )
 
 
 # Copyright (c) 2012-2020 Richard Jones <richard@python.org>
