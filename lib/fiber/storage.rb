@@ -87,3 +87,5 @@ class Fiber
 		end
 	end
 end
+
+require_relative "storage/snapshot"
