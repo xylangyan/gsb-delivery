@@ -10,7 +10,7 @@ that you can set version constraints properly.
 
 #### [Unreleased](https://github.com/exAspArk/batch-loader/compare/v2.0.6...HEAD)
 
-* WIP
+* `Added`: `BatchLoader::Trace` for batched, hop-limited device redirect tracing scoped by site and version.
 
 #### [v2.0.6](https://github.com/exAspArk/batch-loader/compare/v2.0.5...v2.0.6) - 2025-12-09
 

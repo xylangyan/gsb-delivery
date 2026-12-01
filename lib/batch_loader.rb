@@ -4,6 +4,7 @@ require "set"
 
 require_relative "./batch_loader/version"
 require_relative "./batch_loader/executor_proxy"
+require_relative "./batch_loader/trace"
 require_relative "./batch_loader/middleware"
 require_relative "./batch_loader/graphql"
 
@@ -16,6 +17,20 @@ class BatchLoader
 
   def self.for(item)
     new(item: item)
+  end
+
+  def self.trace(site:, version:, device:, max_hops:, &reader)
+    Trace.for(site: site, version: version, device: device, max_hops: max_hops, &reader)
+  end
+  class << self
+    alias_method :follow, :trace
+  end
+
+  def self.traces(*requests, &reader)
+    Trace::TraceBatches.with(requests, &reader)
+  end
+  class << self
+    alias_method :follow_all, :traces
   end
 
   def initialize(item:, executor_proxy: nil)

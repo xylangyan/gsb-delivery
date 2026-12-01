@@ -32,6 +32,7 @@ Developers from these companies use `BatchLoader`:
   * [GraphQL example](#graphql-example)
   * [Loading multiple items](#loading-multiple-items)
   * [Batch key](#batch-key)
+  * [Tracing redirected device IDs](#tracing-redirected-device-ids)
   * [Caching](#caching)
   * [Replacing methods](#replacing-methods)
 * [Installation](#installation)
@@ -388,6 +389,67 @@ lazy_association(post2) # SELECT * FROM categories WHERE id IN (1)
 ```
 
 It's also required to pass custom `key` when using `BatchLoader` with metaprogramming (e.g. `eval`).
+
+### Tracing redirected device IDs
+
+`BatchLoader::Trace` follows device-number redirects within one site and one
+calibration-table version. Each tracing call has its own hop budget. A direct
+hit costs no hop; a redirect costs one. Lookups are grouped by site/version and
+batched by round, so a page of registered devices makes at most one reader call
+per site/version per round. A record is read at most once on that page even
+when several queries pass through it; each query still keeps its own path and
+remaining hops.
+
+```ruby
+reader = lambda do |batch|
+  # batch.site, batch.version and batch.devices are available.
+  # Return rows for every device found. A row may contain:
+  #   {device: "C", next_device: "D"}       # redirect to D
+  #   {device: "D", calibration: value}     # final calibration (zero is valid)
+  # Omit a device (or return nil for it) when it is not in the table.
+  CalibrationTable.lookup(batch.site, batch.version, batch.devices).map do |row|
+    {device: row.number, next_device: row.next_number, calibration: row.value}
+  end
+end
+
+def calibration_lazy(reader, device, max_hops, site: "site-a", version: "2026-12-02")
+  BatchLoader.trace(site: site, version: version, device: device, max_hops: max_hops, &reader)
+end
+
+short = calibration_lazy(reader, "A", 1)
+long  = calibration_lazy(reader, "A", 2)
+
+# Both A queries are resolved together, sharing reads but not hop budgets.
+short_result, long_result = BatchLoader.traces(short, long, &reader)
+```
+
+In normal use, register the traces and resolve the first one; the rest of the
+page is resolved in the same pass. `BatchLoader.traces` is available when the
+caller wants to explicitly register and resolve a list together:
+
+```ruby
+traces = [
+  BatchLoader.trace(site: "site-a", version: "v", device: "A", max_hops: 1, &reader),
+  BatchLoader.trace(site: "site-a", version: "v", device: "C", max_hops: 1, &reader)
+]
+results = BatchLoader.traces(*traces, &reader)
+```
+
+Each result exposes:
+
+| Method | Meaning |
+| --- | --- |
+| `status` | `:found`, `:not_found`, `:limit_reached`, or `:cycle` |
+| `value` / `calibration` | The final calibration value when found; may be `false` or `0` |
+| `path` / `devices` | Every device visited, including the start and the cycle or budget endpoint |
+| `steps` | Each visited device with its `site` and `version` |
+| `hops` | Number of redirects used |
+| `found?`, `not_found?`, `limit_reached?`, `cycle?` | Predicates for the status |
+
+Reader responses may be an array of row hashes (as above), a hash keyed by
+device, or objects responding to `calibration` and `next_device`/`next`.
+`BatchLoader::Trace.batch(site:, version:, devices:, max_hops:, &reader)`
+returns one result per device for callers that already have the full page.
 
 ### Caching
 
