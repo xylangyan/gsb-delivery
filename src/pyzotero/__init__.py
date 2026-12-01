@@ -14,6 +14,15 @@ except importlib.metadata.PackageNotFoundError:
     __version__ = "0.0.0"
 
 # Public API exports
+from pyzotero._archive import (
+    Archive,
+    ArchiveError,
+    Item,
+    ItemRef,
+    Record,
+    Relation,
+    load_archive,
+)
 from pyzotero._bibtex import BibTeX
 from pyzotero._client import Zotero
 from pyzotero._search import SavedSearch
@@ -46,15 +55,17 @@ from pyzotero.errors import (
 )
 
 __all__ = [
-    # Result types
+    "Archive",
+    "ArchiveError",
     "BibTeX",
-    # Exceptions
     "CallDoesNotExistError",
     "ConflictError",
     "CouldNotReachURLError",
     "FileDoesNotExistError",
     "HTTPError",
     "InvalidItemFieldsError",
+    "Item",
+    "ItemRef",
     "LocalAPIDeniedError",
     "LocalAPIKeyRequiredError",
     "MissingCredentialsError",
@@ -62,6 +73,8 @@ __all__ = [
     "PreConditionFailedError",
     "PreConditionRequiredError",
     "PyZoteroError",
+    "Record",
+    "Relation",
     "RequestEntityTooLargeError",
     "ResourceNotFoundError",
     "SavedSearch",
@@ -73,11 +86,9 @@ __all__ = [
     "UnsupportedParamsError",
     "UploadError",
     "UserNotAuthorisedError",
-    # Main classes
     "Zotero",
     "Zupload",
-    # Version
     "__version__",
-    # Utilities
     "chunks",
+    "load_archive",
 ]

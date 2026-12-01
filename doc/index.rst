@@ -1437,6 +1437,111 @@ Differences from the web API
 For the full list, see the `local API documentation
 <https://github.com/zotero/zotero/blob/main/chrome/content/zotero/xpcom/server/server_localAPI.js>`_.
 
+.. _archive:
+
+==============================
+Archive ingest for branch data
+==============================
+
+When several library branches export their Zotero data into one workflow, item
+keys can collide: two branches may each hold an item keyed ``K``. Their records
+can name a relation target either by a full branch address (``"乙/K"``) or by a
+bare key (``"K"``), and a later correction record may bind that bare key to one
+branch. The :py:class:`Archive` class ingests such exports entirely from local
+JSON files, so no running Zotero instance is needed.
+
+Assertions are never merged or deleted. Each relation keeps the record and
+voucher that asserted it; a correction replaces the assertion but moves the old
+version to :py:meth:`Archive.history`, and a withdrawal marks the item without
+removing the edges that once pointed at it. Two read-only views serve the two
+downstream needs:
+
+* :py:meth:`Archive.citations` returns the edges that can be followed today —
+  their target item has been exported and has not been withdrawn. This is the
+  view for tracing citations to more books.
+* :py:meth:`Archive.provenance` returns every assertion that ever pointed at an
+  item, including corrected and withdrawn edges, each with its source record and
+  voucher. This is the view for checking which source address an intake relied
+  on.
+
+A bare key never binds on its own, even when only one branch currently holds
+that key: because the branches share a numbering scheme, the edge stays pending
+until a correction gives a full address. Two assertions aimed at different
+branches remain separate edges, so a pair of identical keys can never collapse
+two directions into one.
+
+.. code-block:: python
+
+    from pyzotero import load_archive
+
+    # A single JSON file, or a directory of JSON documents merged in name order
+    archive = load_archive("branch-exports/")
+
+    # View 1: relations that can still be followed to find more books
+    for edge in archive.citations():
+        print(edge.predicate, edge.target, "asserted by", edge.source_record)
+
+    # View 2: every assertion that ever cited an item, with its voucher
+    for edge in archive.provenance("乙/K"):
+        print(edge.source_record, edge.voucher, edge.raw_target)
+
+    # Current search hides withdrawn items; the historical refs remain available
+    assert archive.search("K") == [archive.item("甲/K").ref]
+    assert not archive.is_active("乙/K")
+
+A document lists its branches and holds ordered batches of records. Each record
+can bring ``items``, assert ``relations``, carry ``corrects`` entries that bind
+an earlier relation to a full address, and list ``withdrawals``::
+
+    {
+      "format": "pyzotero-archive",
+      "version": 1,
+      "branches": ["甲", "乙"],
+      "batches": [
+        {
+          "received": 1,
+          "records": [
+            {
+              "key": "r1",
+              "branch": "乙",
+              "voucher": "v1",
+              "items": [{"key": "K", "branch": "乙", "data": {"title": "B K"}}],
+              "relations": [{"predicate": "dc:replaces", "target": "乙/K"}]
+            },
+            {
+              "key": "r2",
+              "branch": "乙",
+              "voucher": "v2",
+              "relations": [{"predicate": "dc:relation", "target": "K"}]
+            }
+          ]
+        },
+        {
+          "received": 2,
+          "records": [
+            {
+              "key": "r3",
+              "branch": "甲",
+              "voucher": "v3",
+              "items": [{"key": "K", "branch": "甲", "data": {"title": "A K"}}],
+              "corrects": [
+                {"record": "r2", "predicate": "dc:relation",
+                 "was": "K", "target": "甲/K", "voucher": "v3"}
+              ]
+            }
+          ]
+        },
+        {
+          "received": 3,
+          "records": [{"key": "r4", "branch": "乙", "withdrawals": ["乙/K"]}]
+        }
+      ]
+    }
+
+Malformed input raises :py:class:`ArchiveError`; an ingestion that fails leaves
+the partially built archive in the caller's hands, so validate documents in a
+scratch instance before replacing a good one.
+
 .. _write:
 
 =================
