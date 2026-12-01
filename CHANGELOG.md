@@ -1,5 +1,11 @@
 # v1.20
 
+## Unreleased
+
+### Enhancement
+
+* out_copy: add `selective` copy mode with per-`<store>` `mutable_paths` and `read_only_paths` options. Each store gets a record copy that isolates only the declared mutable subtrees, sharing all other objects (including read-only values) by identity while preserving in-record aliasing.
+
 ## Release v1.20.1 - 2026/10/26
 
 ### Bug Fix
