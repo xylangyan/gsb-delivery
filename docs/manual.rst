@@ -115,6 +115,46 @@ to a coordinate reference system::
     >>> zs = zonal_stats('tests/data/polygons.shp', array, affine=affine)
 
 
+Paired Point Queries
+--------------------
+
+When a station needs the ratio of values stored in **two aligned rasters**
+(for example dustfall sampling amount divided by collected volume), querying
+each raster separately with :func:`point_query` can mix provenance: a masked
+cell makes one raster fall back to a nearest neighbour while the other still
+uses bilinear interpolation.  :func:`paired_point_query` performs one joint
+query that keeps both values on the same neighbour cells and weights::
+
+    >>> from rasterstats import paired_point_query
+    >>> result = paired_point_query(
+    ...     "POINT (1 1)", amount_raster, volume_raster,
+    ...     affine=transform, nodata=-999, min_valid_ratio=0.5,
+    ... )[0]
+    >>> result["ratio"]          # amount / volume concentration
+    >>> result["amount"]         # weighted sampling amount
+    >>> result["volume"]         # weighted collected volume
+
+For each point the same 2x2 neighbour window and bilinear weights are derived
+from the shared grid transform (rotated grids use their actual affine
+neighbours).  A cell contributes only when it is valid in **both** rasters;
+the original weights of those shared cells are summed into
+``common_weight`` and the result is emitted only when
+``common_weight >= min_valid_ratio`` (the threshold is inclusive).  Amount and
+volume are then aggregated with the same weights renormalized over the shared
+cells and divided.
+
+Each result is a mapping (also accessible by attribute) with a distinct
+``status``: ``ok``, ``below_min_valid_ratio``, ``no_valid_cells``,
+``zero_volume`` (the weighted volume is exactly zero, so the ratio is
+undefined) and ``grid_mismatch`` (the two affine grids differ; by default
+:class:`PairedGridMismatchError` is raised).  The ``cells`` list exposes the
+physical grid blocks used -- absolute ``row``/``col``, the read ``window``,
+cell-centre ``x``/``y`` -- together with each cell's raw values, validity
+flags, original ``weight`` and renormalized ``effective_weight``.  The
+single-raster :func:`point_query` behaviour, including its masked
+nearest-neighbour fallback, is unchanged.
+
+
 Zonal Statistics
 ----------------
 

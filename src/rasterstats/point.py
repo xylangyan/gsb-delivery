@@ -220,3 +220,19 @@ def gen_point_query(
                 yield feat
             else:
                 yield vals
+
+# Paired two-raster query lives in rasterstats.paired; re-exported here so
+# ``from rasterstats.point import paired_point_query`` keeps working.
+# Imported at the bottom to avoid the paired <-> point import cycle.
+from rasterstats.paired import (  # noqa: E402,F401
+    PairedCell,
+    PairedGridMismatchError,
+    PairedPointResult,
+    gen_paired_point_query,
+    gen_pair_point_query,
+    gen_paired_query,
+    paired_point_query,
+    pair_point_query,
+    paired_query,
+    point_query_paired,
+)
