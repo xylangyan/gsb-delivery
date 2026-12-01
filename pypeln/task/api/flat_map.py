@@ -1,3 +1,4 @@
+import asyncio
 import functools
 import typing as tp
 from dataclasses import dataclass
@@ -20,30 +21,56 @@ class FlatMapFn(pypeln_utils.Protocol):
 @dataclass
 class FlatMap(ApplyProcess):
     f: FlatMapFn
+    handoff: tp.Optional[tp.Any] = None
 
     async def apply(self, worker: Worker, elem: tp.Any, **kwargs):
         if "element_index" in worker.f_args:
             kwargs["element_index"] = elem.index
 
-        ys: tp.Union[
-            tp.Iterable[pypeln_utils.Element],
-            tp.AsyncIterable[pypeln_utils.Element],
-            tp.Awaitable[tp.Iterable],
-        ] = self.f(elem.value, **kwargs)
+        handoff = self.handoff
+        order_id = handoff.start_order(elem.value) if handoff is not None else None
 
-        if isinstance(ys, tp.AsyncIterable):
-            i = 0
-            async for y in ys:
-                elem_y = pypeln_utils.Element(index=elem.index + (i,), value=y)
-                await worker.stage_params.output_queues.put(elem_y)
-                i += 1
+        try:
+            ys: tp.Union[
+                tp.Iterable[pypeln_utils.Element],
+                tp.AsyncIterable[pypeln_utils.Element],
+                tp.Awaitable[tp.Iterable],
+            ] = self.f(elem.value, **kwargs)
+
+            if isinstance(ys, tp.AsyncIterable):
+                i = 0
+                async for y in ys:
+                    elem_y = pypeln_utils.Element(index=elem.index + (i,), value=y)
+                    if handoff is not None:
+                        line_no = handoff.extract_line_no(
+                            y, fallback=elem_y.index[-1] if elem_y.index else i
+                        )
+                        handoff.note_produced(order_id, line_no, y, elem_y.index)
+                    await worker.stage_params.output_queues.put(elem_y)
+                    i += 1
+            else:
+                if isinstance(ys, tp.Awaitable):
+                    ys = await ys
+
+                for i, y in enumerate(ys):
+                    elem_y = pypeln_utils.Element(index=elem.index + (i,), value=y)
+                    if handoff is not None:
+                        line_no = handoff.extract_line_no(
+                            y, fallback=elem_y.index[-1] if elem_y.index else i
+                        )
+                        handoff.note_produced(order_id, line_no, y, elem_y.index)
+                    await worker.stage_params.output_queues.put(elem_y)
+        except asyncio.CancelledError:
+            if handoff is not None:
+                handoff.note_source_cancelled(order_id)
+            raise
+        except BaseException as exc:
+            if handoff is not None:
+                handoff.note_source_failed(order_id, exc)
+            raise
         else:
-            if isinstance(ys, tp.Awaitable):
-                ys = await ys
-
-            for i, y in enumerate(ys):
-                elem_y = pypeln_utils.Element(index=elem.index + (i,), value=y)
-                await worker.stage_params.output_queues.put(elem_y)
+            if handoff is not None:
+                handoff.note_source_finished(order_id)
 
 
 @tp.overload
@@ -55,6 +82,7 @@ def flat_map(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    handoff: tp.Optional[tp.Any] = None,
 ) -> Stage[B]:
     ...
 
@@ -67,6 +95,7 @@ def flat_map(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    handoff: tp.Optional[tp.Any] = None,
 ) -> pypeln_utils.Partial[Stage[B]]:
     ...
 
@@ -81,6 +110,9 @@ def flat_map(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    handoff: tp.Optional[tp.Any] = None,
+    ledger: tp.Optional[tp.Any] = None,
+    view: tp.Optional[tp.Any] = None,
 ) -> tp.Union[Stage[B], pypeln_utils.Partial[Stage[B]]]:
     """
     Creates a stage that maps a function `f` over the data, however unlike `pypeln.process.map` in this case `f` returns an iterable. As its name implies, `flat_map` will flatten out these iterables so the resulting stage just contains their elements.
@@ -127,10 +159,14 @@ def flat_map(
         timeout: Seconds before stoping the worker if its current task is not yet completed. Defaults to `0` which means its unbounded.
         on_start: A function with signature `on_start(worker_info?) -> kwargs?`, where `kwargs` can be a `dict` of keyword arguments that can be consumed by `f` and `on_done`. `on_start` can accept additional arguments by name as described in [Advanced Usage](https://cgarciae.github.io/pypeln/advanced/#dependency-injection).
         on_done: A function with signature `on_done(stage_status?)`. This function is executed once per worker when the worker finishes. `on_done` can accept additional arguments by name as described in [Advanced Usage](https://cgarciae.github.io/pypeln/advanced/#dependency-injection).
+        handoff: Optional `pypeln.task.HandoffLedger` (also available as `HandoffView`) that enables the handoff view. When given, the stage records a receipt per stable source order id and a handoff record per original line number, distinguishing zero-row completion, reader failure (with the rows already handed downstream) and early-consumer cancellation (rows still queued are not counted as delivered). When omitted (the default) `flat_map` behaves exactly as before and yields the flattened values. `ledger` and `view` are accepted as alternative keyword names for the same object.
 
     Returns:
         Returns a `Stage` if the `stage` parameters is given, else it returns a `Partial`.
     """
+
+    if handoff is None:
+        handoff = ledger if ledger is not None else view
 
     if isinstance(stage, pypeln_utils.Undefined):
         return pypeln_utils.Partial(
@@ -142,13 +178,14 @@ def flat_map(
                 timeout=timeout,
                 on_start=on_start,
                 on_done=on_done,
+                handoff=handoff,
             )
         )
 
     stage = to_stage(stage, maxsize=maxsize)
 
     return Stage(
-        process_fn=FlatMap(f),
+        process_fn=FlatMap(f, handoff=handoff),
         workers=workers,
         maxsize=maxsize,
         timeout=timeout,
@@ -157,4 +194,5 @@ def flat_map(
         on_start=on_start,
         on_done=on_done,
         f_args=pypeln_utils.function_args(f),
+        handoff=handoff,
     )

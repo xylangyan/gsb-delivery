@@ -38,6 +38,7 @@ nav:
           each: api/task/each.md
           filter: api/task/filter.md
           flat_map: api/task/flat_map.md
+          handoff: api/task/handoff.md
           from_iterable: api/task/from_iterable.md
           map: api/task/map.md
           ordered: api/task/ordered.md

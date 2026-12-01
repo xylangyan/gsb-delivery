@@ -21,6 +21,8 @@ class Stage(pypeln_utils.BaseStage[T], tp.Iterable[T]):
     on_start: tp.Optional[tp.Callable[..., tp.Union[Kwargs, tp.Awaitable[Kwargs]]]]
     on_done: tp.Optional[tp.Callable[..., tp.Union[Kwargs, tp.Awaitable[Kwargs]]]]
     f_args: tp.List[str]
+    handoff: tp.Optional[tp.Any] = None
+    """Optional :class:`pypeln.task.handoff.HandoffLedger` handoff view."""
 
     def __hash__(self):
         return id(self)
@@ -74,12 +76,25 @@ class Stage(pypeln_utils.BaseStage[T], tp.Iterable[T]):
         workers: tp.List[Worker] = list(self.build(built, main_queue, main_queue))
         supervisor = Supervisor(workers=workers, main_queue=main_queue)
 
-        with supervisor:
-            for elem in main_queue:
-                if return_index:
-                    yield elem
-                else:
-                    yield elem.value
+        handoff = self.handoff
+
+        try:
+            with supervisor:
+                for elem in main_queue:
+                    if handoff is not None:
+                        handoff.note_delivered_element(elem)
+
+                    if return_index:
+                        yield elem
+                    else:
+                        yield elem.value
+        except BaseException as exc:
+            if handoff is not None:
+                handoff.note_consumer_exception(exc)
+            raise
+        finally:
+            if handoff is not None:
+                handoff.close_run()
 
     async def to_async_iterable(
         self, maxsize: int, return_index: bool
@@ -95,12 +110,25 @@ class Stage(pypeln_utils.BaseStage[T], tp.Iterable[T]):
         workers: tp.List[Worker] = list(self.build(built, main_queue, main_queue))
         supervisor = Supervisor(workers=workers, main_queue=main_queue)
 
-        async with supervisor:
-            async for elem in main_queue:
-                if return_index:
-                    yield elem
-                else:
-                    yield elem.value
+        handoff = self.handoff
+
+        try:
+            async with supervisor:
+                async for elem in main_queue:
+                    if handoff is not None:
+                        handoff.note_delivered_element(elem)
+
+                    if return_index:
+                        yield elem
+                    else:
+                        yield elem.value
+        except BaseException as exc:
+            if handoff is not None:
+                handoff.note_consumer_exception(exc)
+            raise
+        finally:
+            if handoff is not None:
+                handoff.close_run()
 
     def __iter__(self):
         return self.to_iterable(maxsize=self.maxsize, return_index=False)
