@@ -352,6 +352,72 @@ and it is written as it was read:
     i.to.t24?                                #-> true
 
 
+### Monthly coverage reports
+
+For monthly tables of actual covered days (such as a museum loan register
+where a start is only known to the month but the end is exact to the day),
+`Interval#monthly_report` accounts for the days covered in each month of a
+bounded query window.  The window may be an EDTF interval or string
+(`2024-02/2024-03`), an EDTF month or year, a `Range` of dates,
+a `[start, end]` pair, or a single date.
+
+Registered dates are adopted through their period bounds, inclusively:
+a month-precision start begins on the first day of its month, and a
+day-precision end runs to the end of that day.  The report clips these
+bounds to each window month and walks only the window's months; it never
+enumerates the interval itself, so an open end is counted up to the
+window's end instead of iterating an infinite span.  The usual per-unit
+iteration (`each`, `map`, `count`) is unchanged.
+
+    report = EDTF('2024-02/2024-03-02').monthly_report('2024-02/2024-03')
+    report.day_counts
+    #-> {"2024-02" => 29, "2024-03" => 2}
+
+Each row is an `EDTF::MonthlyReport::Entry` carrying the month, the
+confirmed day count and the inclusive day span, together with the
+original end literals and the adopted month/day boundaries the numbers
+were derived from:
+
+    february, march = report.entries
+    february.days                 #-> 29
+    february.first_day.to_s       #-> "2024-02-01"
+    february.last_day.to_s        #-> "2024-02-29"
+    march.days                    #-> 2
+    march.last_day.to_s           #-> "2024-03-02"
+    march.start_literal           #-> "2024-02"
+    march.end_literal             #-> "2024-03-02"
+    march.start_boundary.to_s     #-> "2024-02-01"
+    march.end_boundary.to_s       #-> "2024-03-02"
+
+An explicitly open end (`..`) is confirmably counted through the query
+window's end; the last row is marked `:open` and its last day equals the
+window end:
+
+    open_report = EDTF('2024-02/..').monthly_report('2024-02/2024-03')
+    open_report.day_counts
+    #-> {"2024-02" => 29, "2024-03" => 31}
+    open_report.entries.last.status        #-> :open
+    open_report.entries.last.last_day.to_s #-> "2024-03-31"
+
+An unknown (empty) end (`2024-02/`) has no registered boundary, so the
+report counts only the days backed by written endpoints and lists the
+remaining window as a pending verification range; it never invents an end
+day.  Rows with a pending range have `status: :pending`, `days` for the
+confirmed part and `pending_range`/`pending_days` for the range to check:
+
+    unknown_report = EDTF('2024-02/').monthly_report('2024-02/2024-03')
+    unknown_report.day_counts
+    #-> {"2024-02" => 29, "2024-03" => 0}
+    unknown_report.entries.last.status          #-> :pending
+    unknown_report.entries.last.pending_range.to_s
+    #-> "2024-03-01..2024-03-31"
+    unknown_report.pending_range.to_s           #-> "2024-03-01..2024-03-31"
+
+`monthly_coverage` is an alias for `monthly_report`; the report is
+`Enumerable` over its rows and also supports `report[i]`, `report.size`,
+`report.total_days`, `report.pending_ranges`, and `report.to_h`.
+
+
 Sets and lists
 --------------
 EDTF supports two kinds of sets:

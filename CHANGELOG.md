@@ -1,6 +1,18 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Added `EDTF::Interval#monthly_report(window)` (alias `monthly_coverage`),
+  a bounded month-by-month report of the days an interval covers.
+  Month-precision starts adopt the first day of the month and
+  day-precision ends adopt the end of the day, inclusively; each row
+  points back to the original end literals and adopted boundaries.
+  Explicitly open ends are counted through the query window's end without
+  enumerating the interval; unknown (empty) ends report only the
+  confirmed part together with a pending verification range.
+
 5.0.0 (2026-11-15)
 ------------------
 EDTF-Ruby 5.0 switches from the EDTF draft syntax to ISO 8601-2;

@@ -133,6 +133,26 @@ module EDTF
       }.join('/')
     end
 
+    # call-seq:
+    #     interval.monthly_report(window) -> EDTF::MonthlyReport
+    #
+    # Returns a bounded month-by-month report of the days the interval
+    # covers within `window`, without enumerating the interval itself.
+    # Month-precision starts adopt the first day of their month and
+    # day-precision ends adopt the end of their day; both are inclusive.
+    # Each row points back to the original end literals and the adopted
+    # boundaries.  Explicitly open ends are counted up to the window end;
+    # unknown (empty) ends yield only the confirmed part plus a pending
+    # verification range.
+    #
+    #     EDTF('2024-02/2024-03-02').monthly_report('2024-02/2024-03')
+    #       .day_counts #=> {"2024-02" => 29, "2024-03" => 2}
+    def monthly_report(window)
+      MonthlyReport.new(self, window)
+    end
+
+    alias monthly_coverage monthly_report
+
     protected
 
     def state
