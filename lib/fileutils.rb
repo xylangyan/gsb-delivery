@@ -80,6 +80,8 @@ end
 # - ::cp_r: Recursively copies files, retaining mode, owner, and group.
 # - ::install: Recursively copies files, optionally setting mode,
 #   owner, and group.
+# - ::install_batch: Installs a batch of source/target items with per-item
+#   approved mode or source-time, returning per-item receipts.
 #
 # === Moving
 #
@@ -1665,6 +1667,691 @@ module FileUtils
     end
   end
   module_function :install
+
+  # Receipt for one item processed by {FileUtils.install_batch}.
+  #
+  # The +status+ is one of:
+  #
+  # - +:content_updated+ - the source and target bytes differed; the target was
+  #   installed with the ordinary copy convention (a fresh directory entry,
+  #   so an already open handle on the old inode keeps the old file).
+  # - +:attributes_updated+ - the bytes were already identical; only the
+  #   approved +mode+ and/or the explicitly requested source times were
+  #   applied to the existing inode.
+  # - +:unchanged+ - the bytes and every approved attribute already match.
+  #
+  # Receipts also support +receipt[:status]+ / +receipt["status"]+ style
+  # access and pattern matching via +deconstruct_keys+.
+  class InstallReceipt
+    STATUSES = %i[content_updated attributes_updated unchanged].freeze
+
+    attr_reader :index, :src, :dest, :status, :mode, :requested_mode,
+                :preserve_source_time, :source_atime, :source_mtime,
+                :target_atime, :target_mtime, :note
+
+    def initialize(index:, src:, dest:, status:, mode: nil, requested_mode: nil,
+                   preserve_source_time: false, source_atime: nil, source_mtime: nil,
+                   target_atime: nil, target_mtime: nil, note: nil)
+      @index = index
+      @src = src
+      @dest = dest
+      @status = status
+      @mode = mode
+      @requested_mode = requested_mode
+      @preserve_source_time = preserve_source_time
+      @source_atime = source_atime
+      @source_mtime = source_mtime
+      @target_atime = target_atime
+      @target_mtime = target_mtime
+      @note = note
+    end
+
+    # The approved destination path (alias for +dest+).
+    def target
+      @dest
+    end
+
+    # Alias for +status+: the per-item outcome.
+    def action
+      @status
+    end
+    alias result action
+    alias state action
+
+    def content_updated?
+      @status == :content_updated
+    end
+
+    def attributes_updated?
+      @status == :attributes_updated
+    end
+
+    def unchanged?
+      @status == :unchanged
+    end
+
+    def changed?
+      !unchanged?
+    end
+
+    # The status as a plain string, e.g. +"content_updated"+.
+    def status_name
+      @status.to_s
+    end
+
+    # Hash-like access with symbol or string keys.
+    def [](key)
+      case key
+      when :status, "status", :action, "action", :result, "result",
+           :state, "state", :outcome, "outcome"
+        @status
+      when :src, "src", :source, "source", :source_path, "source_path"
+        @src
+      when :dest, "dest", :dst, "dst", :target, "target",
+           :destination, "destination", :dest_path, "dest_path"
+        @dest
+      when :mode, "mode"
+        @mode
+      when :requested_mode, "requested_mode"
+        @requested_mode
+      when :preserve_source_time, "preserve_source_time", :preserve, "preserve"
+        @preserve_source_time
+      when :index, "index"
+        @index
+      when :target_mtime, "target_mtime", :mtime, "mtime"
+        @target_mtime
+      when :target_atime, "target_atime", :atime, "atime"
+        @target_atime
+      when :note, "note"
+        @note
+      else
+        to_h[key]
+      end
+    end
+
+    # The receipt as a hash with symbol keys (string-valued aliases are not
+    # included; use +[]+ for indifferent access).
+    def to_h
+      {
+        index: @index,
+        src: @src,
+        source: @src,
+        dest: @dest,
+        dst: @dest,
+        target: @dest,
+        status: @status,
+        status_name: @status.to_s,
+        action: @status,
+        outcome: @status,
+        content_updated: content_updated?,
+        attributes_updated: attributes_updated?,
+        unchanged: unchanged?,
+        changed: changed?,
+        mode: @mode,
+        requested_mode: @requested_mode,
+        preserve_source_time: @preserve_source_time,
+        source_atime: @source_atime,
+        source_mtime: @source_mtime,
+        target_atime: @target_atime,
+        target_mtime: @target_mtime,
+        note: @note
+      }
+    end
+
+    def deconstruct_keys(keys)
+      hash = to_h
+      return hash if keys.nil?
+      hash.select { |key, _value| keys.include?(key) }
+    end
+
+    def to_s
+      "#<FileUtils::InstallReceipt #{@index} #{@status} #{@src} -> #{@dest}>"
+    end
+    alias inspect to_s
+  end
+
+  # Raised by {FileUtils.install_batch} when a batch cannot be applied as a
+  # whole without violating the approved per-item attributes or the target
+  # identity observed while reading the old files.
+  #
+  # +kind+ is +:shared_inode+ when several target paths in one batch resolve
+  # to the same inode with conflicting approvals, or +:path_rotation+ when a
+  # target name was rotated to another inode after the old target was read.
+  #
+  # +paths+ lists every real target path involved; +changed_paths+ lists the
+  # paths whose name now resolves to a different inode than the one compared.
+  # +groups+ carries the structured identity/approval details. +receipts+
+  # holds receipts for items already committed when a mid-batch rotation
+  # aborted the run.
+  class BatchInstallConflict < RuntimeError
+    attr_reader :kind, :groups, :paths, :changed_paths, :receipts
+
+    def initialize(message = nil, kind: nil, groups: [], paths: [],
+                   changed_paths: [], receipts: [])
+      super(message)
+      @kind = kind
+      @groups = groups.dup
+      @paths = paths.dup
+      @changed_paths = changed_paths.dup
+      @receipts = receipts.dup
+    end
+  end
+
+  # Batch entry point for the archive desk: installs a list of local release
+  # files in one order, with per-item approval of +mode+ and/or source-time
+  # preservation, and returns one {InstallReceipt} per item.
+  #
+  # Each item may be a Hash:
+  #
+  #   FileUtils.install_batch([
+  #     { src: 'release/a', dest: 'stage/a', mode: 0640 },
+  #     { source: 'release/b', target: 'stage/b', mode: 0600, preserve: true },
+  #   ])
+  #
+  # or an Array:
+  #
+  #   FileUtils.install_batch([
+  #     ['release/a', 'stage/a', 0640],
+  #     ['release/b', 'stage/b', { mode: 0600, preserve_source_time: true }],
+  #   ])
+  #
+  # The time approval may also be given as an explicit +Time+ via
+  # +source_time:+ / +mtime:+; +preserve: true+ (or
+  # +preserve_source_time: true+) copies the source timestamps, matching
+  # {install}'s +preserve:+ convention.
+  #
+  # Semantics:
+  #
+  # - Identical bytes are never rewritten, so the target keeps its inode and
+  #   any handle already open on the old file keeps referring to it.
+  # - For identical bytes, +mtime+ is touched only when source-time
+  #   preservation was explicitly approved; an approved +mode+ is still
+  #   applied as an attribute-only update.
+  # - Changed bytes are installed with the same copy convention as
+  #   {install}: the old directory entry is removed and the file is copied
+  #   anew (the new target gets copy time unless source times are preserved),
+  #   after which the approved mode/times are applied.
+  # - Before any change, target paths sharing one inode are checked. If such
+  #   paths carry conflicting mode/time approvals, the whole batch is
+  #   rejected with {BatchInstallConflict} naming the actual paths and
+  #   inode; nothing is modified. A content-changing item is installed by
+  #   replacing its own directory entry, which detaches it from a shared
+  #   hard link so the remaining path keeps the original inode.
+  # - Immediately before each mutation the target identity is re-checked
+  #   against the inode actually read during comparison. A path rotation to
+  #   another inode aborts the batch with {BatchInstallConflict} and the
+  #   rotated paths; the stale comparison is never written and the batch is
+  #   not reported as installed. The same order can be re-submitted once
+  #   the paths are stable (completed orders then report +:unchanged+).
+  #
+  # Keyword arguments +noop:+ and +verbose:+ behave like {install}'s.
+  #
+  # Related: {install}.
+  def install_batch(items, mode: nil, preserve: nil, noop: nil, verbose: nil)
+    specs = fu_batch_normalize_items(items, default_mode: mode,
+                                     default_preserve: preserve)
+    plans = specs.each_with_index.map { |spec, index| fu_batch_plan(spec, index) }
+    fu_batch_check_shared_inodes!(plans)
+    receipts = []
+    plans.each do |plan|
+      receipts << fu_batch_install_one(plan, noop: noop, verbose: verbose,
+                                       receipts: receipts)
+    end
+    receipts
+  end
+  module_function :install_batch
+
+  # Alias for {install_batch}.
+  def batch_install(items, **options)
+    install_batch(items, **options)
+  end
+  module_function :batch_install
+
+  # Alias for {install_batch}.
+  def install_many(items, **options)
+    install_batch(items, **options)
+  end
+  module_function :install_many
+
+  # Alias for {install_batch}.
+  def install_all(items, **options)
+    install_batch(items, **options)
+  end
+  module_function :install_all
+
+  # Object-oriented entry for {install_batch}:
+  #
+  #   FileUtils::BatchInstall.call(items)
+  #   FileUtils::BatchInstaller.new(items, mode: 0640).call
+  module BatchInstall
+    def self.call(items, **options)
+      FileUtils.install_batch(items, **options)
+    end
+  end
+
+  # Object-oriented wrapper around {FileUtils.install_batch}.
+  class BatchInstaller
+    def self.call(items, **options)
+      new(items, **options).call
+    end
+
+    def initialize(items, **options)
+      @items = items
+      @options = options
+    end
+
+    def call
+      FileUtils.install_batch(@items, **@options)
+    end
+    alias run call
+  end
+
+  def fu_batch_pick(hash, *keys)   #:nodoc:
+    keys.each do |key|
+      return hash[key] if hash.key?(key)
+      string_key = key.to_s
+      return hash[string_key] if hash.key?(string_key)
+    end
+    nil
+  end
+  private_module_function :fu_batch_pick
+
+  def fu_batch_normalize_items(items, default_mode:, default_preserve:)   #:nodoc:
+    if items.is_a?(Hash)
+      if fu_batch_pick(items, :src, :source, :src_path, :source_path)
+        items = [items]
+      else
+        items = items.map do |src, spec|
+          if spec.is_a?(Hash)
+            spec.merge(src: src)
+          else
+            { src: src, dest: spec }
+          end
+        end
+      end
+    end
+    unless items.respond_to?(:each)
+      raise ArgumentError, "install_batch: items must be an array of source/target specs, got #{items.class}"
+    end
+    items.each_with_index.map do |raw, index|
+      fu_batch_normalize_item(raw, index, default_mode, default_preserve)
+    end
+  end
+  private_module_function :fu_batch_normalize_items
+
+  def fu_batch_normalize_item(raw, index, default_mode, default_preserve)   #:nodoc:
+    src = nil
+    dest = nil
+    mode = nil
+    owner = nil
+    group = nil
+    preserve_value = nil
+    time_value = nil
+
+    if raw.is_a?(Hash)
+      src = fu_batch_pick(raw, :src, :source, :src_path, :source_path)
+      dest = fu_batch_pick(raw, :dest, :dst, :target, :destination,
+                           :dest_path, :target_path)
+      mode = fu_batch_pick(raw, :mode)
+      owner = fu_batch_pick(raw, :owner)
+      group = fu_batch_pick(raw, :group)
+      preserve_value = fu_batch_pick(raw, :preserve, :preserve_time,
+                                     :preserve_source_time, :keep_source_time)
+      time_value = fu_batch_pick(raw, :source_time, :mtime, :time)
+    elsif raw.is_a?(Array)
+      src = raw[0]
+      dest = raw[1]
+      extra = {}
+      raw.drop(2).each do |element|
+        case element
+        when Hash
+          extra.merge!(element)
+        when Integer, String
+          mode ||= element
+        when TrueClass, FalseClass
+          preserve_value ||= element
+        when Time
+          time_value ||= element
+        else
+          raise ArgumentError,
+                "install_batch item ##{index}: unsupported spec element #{element.inspect}"
+        end
+      end
+      mode = fu_batch_pick(extra, :mode) || mode
+      owner = fu_batch_pick(extra, :owner)
+      group = fu_batch_pick(extra, :group)
+      preserve_value = fu_batch_pick(extra, :preserve, :preserve_time,
+                                      :preserve_source_time, :keep_source_time)
+      time_value = fu_batch_pick(extra, :source_time, :mtime, :time)
+    else
+      raise ArgumentError,
+            "install_batch item ##{index} must be a Hash or [src, dest, ...], got #{raw.class}"
+    end
+
+    mode = default_mode if mode.nil?
+    time_intent = fu_batch_resolve_time_intent(preserve_value, time_value,
+                                               default_preserve)
+
+    src = File.path(src) if src
+    dest = File.path(dest) if dest
+    if src.nil? || src.to_s.empty?
+      raise ArgumentError, "install_batch item ##{index}: missing source"
+    end
+    if dest.nil? || dest.to_s.empty?
+      raise ArgumentError, "install_batch item ##{index}: missing target"
+    end
+
+    {
+      index: index,
+      src: src,
+      dest: dest,
+      mode: mode,
+      time_intent: time_intent,
+      owner: owner,
+      group: group
+    }
+  end
+  private_module_function :fu_batch_normalize_item
+
+  def fu_batch_resolve_time_intent(preserve_value, time_value, default_preserve)   #:nodoc:
+    if !time_value.nil? && time_value != true && time_value != false
+      time =
+        if time_value.is_a?(Time)
+          time_value
+        elsif time_value.respond_to?(:to_time)
+          time_value.to_time
+        end
+      unless time
+        raise ArgumentError,
+              "install_batch: unsupported source time #{time_value.inspect}"
+      end
+      return { kind: :absolute, time: time }
+    end
+    if preserve_value.is_a?(Time)
+      return { kind: :absolute, time: preserve_value }
+    end
+    if time_value == true || preserve_value == true || default_preserve == true
+      return { kind: :source }
+    end
+    nil
+  end
+  private_module_function :fu_batch_resolve_time_intent
+
+  def fu_batch_plan(spec, index)   #:nodoc:
+    src = spec[:src]
+    dest = spec[:dest]
+    src_stat = File.stat(src)
+    if File.directory?(dest) || dest.end_with?('/')
+      dest = File.join(dest, File.basename(src))
+    end
+
+    plan = spec.merge(
+      dest: dest,
+      src_stat: src_stat,
+      content_same: false,
+      compared_id: nil,
+      dest_stat: nil,
+      desired_mode: nil,
+      desired_times: nil
+    )
+
+    if File.exist?(dest)
+      equal, identity, dest_stat = fu_batch_compare_contents(src, dest)
+      plan[:content_same] = equal
+      plan[:compared_id] = identity
+      plan[:dest_stat] = dest_stat
+    end
+
+    plan[:desired_mode] = fu_batch_resolve_mode(spec[:mode], plan)
+    plan[:desired_times] = fu_batch_resolve_times(spec[:time_intent], src_stat)
+    plan
+  end
+  private_module_function :fu_batch_plan
+
+  # Compares +src+ and +dest+ with the same public comparison used by
+  # {install}, and pins the identity of the destination inode about to be
+  # read. Returned as [equal?, [dev, ino], destination Stat]. Pinning the
+  # pre-read identity makes a rotation that lands after the old target is
+  # read detectable at the pre-mutation re-check instead of trusting a stale
+  # path comparison.
+  def fu_batch_compare_contents(src, dest)   #:nodoc:
+    before_stat = File.stat(dest)
+    identity = [before_stat.dev, before_stat.ino]
+    equal = compare_file(src, dest)
+    [equal, identity, before_stat]
+  end
+  private_module_function :fu_batch_compare_contents
+
+  def fu_batch_resolve_mode(mode, plan)   #:nodoc:
+    return nil if mode.nil?
+    return mode & 0o7777 if mode.is_a?(Integer)
+    base = plan[:dest_stat] || plan[:src_stat]
+    fu_mode(mode, base) & 0o7777
+  end
+  private_module_function :fu_batch_resolve_mode
+
+  def fu_batch_resolve_times(time_intent, src_stat)   #:nodoc:
+    return nil unless time_intent
+    case time_intent[:kind]
+    when :source
+      [src_stat.atime, src_stat.mtime]
+    when :absolute
+      [time_intent[:time], time_intent[:time]]
+    end
+  end
+  private_module_function :fu_batch_resolve_times
+
+  # Whole-batch preflight: attribute-only items that stay on one shared inode
+  # must not carry contradictory approvals. Raises before any mutation.
+  def fu_batch_check_shared_inodes!(plans)   #:nodoc:
+    groups = plans
+             .select { |plan| plan[:content_same] && plan[:compared_id] }
+             .group_by { |plan| plan[:compared_id] }
+
+    groups.each do |identity, members|
+      next if members.size < 2
+
+      mode_values = members.map { |plan| plan[:desired_mode] }.compact.map { |mode| mode & 0o7777 }.uniq
+      time_values = members.map { |plan| plan[:desired_times] }.compact.uniq
+
+      conflict_kind =
+        if mode_values.size > 1
+          :mode
+        elsif time_values.size > 1
+          :time
+        end
+      next unless conflict_kind
+
+      paths = members.map { |plan| plan[:dest] }
+      details = members.map do |plan|
+        {
+          index: plan[:index],
+          src: plan[:src],
+          dest: plan[:dest],
+          dev: identity[0],
+          ino: identity[1],
+          approved_mode: plan[:mode],
+          resolved_mode: plan[:desired_mode],
+          approved_times: plan[:desired_times]
+        }
+      end
+      message = +"install_batch: paths #{paths.map { |path| %Q("#{path}") }.join(' and ')} "
+      message << "share inode #{identity[0]}:#{identity[1]} with conflicting "
+      message << (conflict_kind == :mode ? 'mode approvals' : 'source-time approvals')
+      message << "; rejecting the whole batch; no item was changed"
+      raise BatchInstallConflict.new(
+        message,
+        kind: :shared_inode,
+        groups: [details],
+        paths: paths
+      )
+    end
+  end
+  private_module_function :fu_batch_check_shared_inodes!
+
+  # Re-validates that the destination name still resolves to the inode read
+  # during planning. A rotation to another inode aborts before any write.
+  def fu_batch_guard_identity!(plan, receipts)   #:nodoc:
+    dest = plan[:dest]
+    if plan[:compared_id]
+      current = File.stat(dest)
+      current_identity = [current.dev, current.ino]
+      return if current_identity == plan[:compared_id]
+
+      old_identity = plan[:compared_id]
+      message = +"install_batch: \"#{dest}\" now points to inode "
+      message << "#{current_identity[0]}:#{current_identity[1]} after the old "
+      message << "target inode #{old_identity[0]}:#{old_identity[1]} was read; "
+      message << 'refusing to write from the stale comparison; '
+      message << 'the path was rotated and can be retried once stable'
+      raise BatchInstallConflict.new(
+        message,
+        kind: :path_rotation,
+        paths: [dest],
+        changed_paths: [dest],
+        receipts: receipts
+      )
+    elsif File.exist?(dest)
+      current = File.stat(dest)
+      message = "install_batch: #{dest} appeared at inode #{current.dev}:#{current.ino} " \
+                'after planning; refusing to overwrite an unexpected target'
+      raise BatchInstallConflict.new(
+        message,
+        kind: :path_rotation,
+        paths: [dest],
+        changed_paths: [dest],
+        receipts: receipts
+      )
+    end
+  end
+  private_module_function :fu_batch_guard_identity!
+
+  def fu_batch_verbose_line(plan)   #:nodoc:
+    message = +"install -c"
+    message << ' -p' if plan[:time_intent]
+    message << ' -m ' << mode_to_s(plan[:mode]) if plan[:mode]
+    message << " -o #{plan[:owner]}" if plan[:owner]
+    message << " -g #{plan[:group]}" if plan[:group]
+    message << ' ' << [plan[:src], plan[:dest]].join(' ')
+    message
+  end
+  private_module_function :fu_batch_verbose_line
+
+  def fu_batch_planned_status(plan)   #:nodoc:
+    return :content_updated unless plan[:content_same]
+
+    dest_stat = plan[:dest_stat]
+    mode_pending =
+      plan[:desired_mode] &&
+        (!dest_stat || (dest_stat.mode & 0o7777) != (plan[:desired_mode] & 0o7777))
+    times_pending =
+      plan[:desired_times] &&
+        (!dest_stat ||
+          dest_stat.mtime.to_i != plan[:desired_times].last.to_i ||
+          dest_stat.atime.to_i != plan[:desired_times].first.to_i)
+    (mode_pending || times_pending) ? :attributes_updated : :unchanged
+  end
+  private_module_function :fu_batch_planned_status
+
+  def fu_batch_install_one(plan, noop:, verbose:, receipts:)   #:nodoc:
+    index = plan[:index]
+    src = plan[:src]
+    dest = plan[:dest]
+
+    fu_output_message(fu_batch_verbose_line(plan)) if verbose
+    if noop
+      return InstallReceipt.new(
+        index: index,
+        src: src,
+        dest: dest,
+        status: fu_batch_planned_status(plan),
+        requested_mode: plan[:mode],
+        mode: plan[:dest_stat]&.mode,
+        preserve_source_time: !plan[:time_intent].nil?,
+        source_atime: plan[:desired_times]&.first,
+        source_mtime: plan[:desired_times]&.last,
+        target_atime: plan[:dest_stat]&.atime,
+        target_mtime: plan[:dest_stat]&.mtime,
+        note: 'noop'
+      )
+    end
+
+    fu_batch_guard_identity!(plan, receipts)
+    current = File.stat(dest) if File.exist?(dest)
+
+    content_done = false
+    attributes_done = false
+
+    if !plan[:content_same]
+      # Same copy convention as FileUtils.install: detach the old directory
+      # entry first so the copy lands on a fresh inode (preserving an open
+      # handle on the old inode) and the new file gets copy time unless the
+      # source times were approved.
+      remove_file dest, true
+      mkdir_p File.expand_path('..', dest)
+      copy_file src, dest
+      content_done = true
+
+      if (times = plan[:desired_times])
+        File.utime(times[0], times[1], dest)
+      end
+      if (mode = plan[:desired_mode])
+        File.chmod(mode, dest)
+      end
+      if plan[:owner] || plan[:group]
+        File.chown fu_get_uid(plan[:owner]), fu_get_gid(plan[:group]), dest
+      end
+    else
+      if (mode = plan[:desired_mode])
+        current_mode = current ? current.mode & 0o7777 : nil
+        if current_mode != (mode & 0o7777)
+          File.chmod(mode, dest)
+          attributes_done = true
+        end
+      end
+
+      if (times = plan[:desired_times])
+        if current.nil? ||
+           current.mtime.to_i != times[1].to_i ||
+           current.atime.to_i != times[0].to_i
+          File.utime(times[0], times[1], dest)
+          attributes_done = true
+        end
+      end
+
+      if plan[:owner] || plan[:group]
+        File.chown fu_get_uid(plan[:owner]), fu_get_gid(plan[:group]), dest
+        attributes_done = true
+      end
+    end
+
+    after = File.stat(dest)
+    status =
+      if content_done
+        :content_updated
+      elsif attributes_done
+        :attributes_updated
+      else
+        :unchanged
+      end
+
+    InstallReceipt.new(
+      index: index,
+      src: src,
+      dest: dest,
+      status: status,
+      mode: after.mode & 0o7777,
+      requested_mode: plan[:mode],
+      preserve_source_time: !plan[:time_intent].nil?,
+      source_atime: plan[:desired_times]&.first,
+      source_mtime: plan[:desired_times]&.last,
+      target_atime: after.atime,
+      target_mtime: after.mtime,
+      note: content_done ? 'content installed' :
+             attributes_done ? 'approved attributes applied' : 'already in sync'
+    )
+  end
+  private_module_function :fu_batch_install_one
 
   def user_mask(target)  #:nodoc:
     target.each_char.inject(0) do |mask, chr|
