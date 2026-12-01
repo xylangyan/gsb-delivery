@@ -287,6 +287,58 @@ Multiple groups
 df.group(:a, :b).count
 ```
 
+## Inspection Trees
+
+Build a hierarchical, window-aware summary of inspection (alarm) data. Rows are
+grouped by region, station, and alert type, and each node counts the distinct
+devices that actually raised an alarm. A device moved between stations is listed
+under both stations but counted once in its region.
+
+```ruby
+tree = df.inspection_tree(
+  region: :region,
+  station: :station,
+  alert_type: :alert_type,
+  device: :device,
+  record_id: :record_id
+)
+
+region = tree.region("North")
+region.measure       # distinct devices with an alarm in the region
+region.station_sum   # sum of per-station device counts (can be higher)
+tree.cross_station_devices(region) # devices explaining the difference
+```
+
+Pass an effective time range to include only rows whose validity overlaps the
+window. Corrections that re-attribute an alarm for a short segment naturally
+leave the original event with its old station outside that segment.
+
+```ruby
+tree = df.inspection_tree(
+  region: :region, station: :station, alert_type: :alert_type,
+  device: :device, record_id: :record_id,
+  effective_start: :start, effective_end: :end,
+  window: Date.new(2026, 1, 1)..Date.new(2026, 1, 31)
+)
+```
+
+Ranges with `...` exclude the end; pass `closed: :left`, `:right`, `:neither`,
+or `:both` (the default) for `[start, end]` pairs.
+
+Nodes expand on demand to the exact raw rows the view used, without copying the
+whole source table. A repeated record number overlapping two windows still
+counts as one alert signature.
+
+```ruby
+station = tree.station(region, "S-12")
+tree.rows_for(station)              # data frame of participating rows
+tree.representative_row(station)    # the single row backing this node
+```
+
+Pass `filter:` with a boolean vector or an array of row indexes when a station
+filter is applied: only those rows participate, and trees built earlier keep
+their own version. `rollup` returns the whole summary as a plain data frame.
+
 ## Visualization
 
 Add [Vega](https://github.com/ankane/vega) to your application’s Gemfile:

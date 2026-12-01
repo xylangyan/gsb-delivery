@@ -367,6 +367,10 @@ module Rover
       Group.new(self, columns.flatten.map(&:to_s))
     end
 
+    def inspection_tree(**options)
+      InspectionTree.new(self, **options)
+    end
+
     [:max, :min, :median, :mean, :percentile, :sum, :std, :var].each do |name|
       define_method(name) do |column, *args|
         check_column(column)

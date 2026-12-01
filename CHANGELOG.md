@@ -1,3 +1,7 @@
+## Unreleased
+
+- Added `inspection_tree` method for window-aware, expandable inspection summaries
+
 ## 1.1.0 (2026-08-15)
 
 - Added support for integer vectors to `[]` method

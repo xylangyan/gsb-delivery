@@ -4,6 +4,7 @@ require "numo/narray/alt"
 # modules
 require_relative "rover/data_frame"
 require_relative "rover/group"
+require_relative "rover/inspection_tree"
 require_relative "rover/vector"
 require_relative "rover/version"
 
