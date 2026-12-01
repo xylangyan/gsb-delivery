@@ -4,6 +4,14 @@
 
 ## fugit 1.14.1 not yet released
 
+* Keep first occurrence only when transitioning out of DST,
+  whatever the zone of the `from` cursor, gh-6
+* Skip second occurrences in Cron#previous_time as well,
+  so that backward iteration sees the same occurrences as #next_time
+* Accept Integer (epoch seconds) cursors for Cron#next_time and
+  Cron#previous_time
+* Refuse ambiguous local time cursors that cannot be uniquely
+  determined (instead of silently keeping their first occurrence)
 * Fix impossible monthdays vs weekdays, gh-139
 
 

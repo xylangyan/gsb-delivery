@@ -271,8 +271,41 @@ module Fugit
 
     def next_time(from=::EtOrbi::EoTime.now)
 
-      from = ::EtOrbi.make_time(from)
-      sfrom = from.strftime('%F|%T')
+      from = make_cursor_time(from)
+
+      do_next_time(from)
+
+    rescue ::TZInfo::AmbiguousTime => err
+
+      resolve_ambiguous_cursor(from, :do_next_time, err)
+    end
+
+    def previous_time(from=::EtOrbi::EoTime.now)
+
+      from = make_cursor_time(from)
+
+      do_previous_time(from)
+
+    rescue ::TZInfo::AmbiguousTime => err
+
+      resolve_ambiguous_cursor(from, :do_previous_time, err)
+    end
+
+    # Turns a cursor (starting point) into an ::EtOrbi::EoTime instance.
+    #
+    # Integers are understood as seconds since the epoch, so that a cursor
+    # stored as a UTC epoch resumes on the same actual occurrence as its
+    # UTC string or IANA zoned representations.
+    #
+    def make_cursor_time(from)
+
+      return ::EtOrbi::EoTime.new(from, 'UTC') if from.is_a?(Integer)
+
+      ::EtOrbi.make_time(from)
+    end
+
+    def do_next_time(from)
+
       ifrom = from.to_i
 
       i = 0
@@ -280,8 +313,6 @@ module Fugit
         #
         # the translation occurs in the timezone of
         # this Fugit::Cron instance
-
-      zfrom = t.time.strftime('%z|%Z')
 
       loop do
 
@@ -300,17 +331,11 @@ module Fugit
         min_match?(t) || (t.inc_min; next)
         sec_match?(t) || (t.inc_sec; next)
 
-        tt = t.time
-        st = tt.strftime('%F|%T')
-        zt = tt.strftime('%z|%Z')
+        second_occurrence?(t.time) && (t.inc(1); next)
           #
-        if st == sfrom && zt != zfrom
-          from, sfrom, zfrom, ifrom = tt, st, zt, t.to_i
-          next
-        end
-          #
-          # when transitioning out of DST, this prevents #next_time from
-          # yielding the same literal time twice in a row, see gh-6
+          # when transitioning out of DST, a local time occurs twice,
+          # only its first occurrence is kept, whatever the zone of
+          # the `from` cursor, see gh-6
 
         break
       end
@@ -321,9 +346,7 @@ module Fugit
         # starting point
     end
 
-    def previous_time(from=::EtOrbi::EoTime.now)
-
-      from = ::EtOrbi.make_time(from)
+    def do_previous_time(from)
 
       i = 0
       t = TimeCursor.new(self, (from - 1).translate(@timezone))
@@ -343,10 +366,99 @@ module Fugit
         hour_match?(t) || (t.dec_hour; next)
         min_match?(t) || (t.dec_min; next)
         sec_match?(t) || (t.dec_sec; next)
+
+        second_occurrence?(t.time) && (t.dec(1); next)
+          #
+          # walk back over the second occurrence of a local time
+          # (transition out of DST), so that the occurrences seen
+          # from this side match the ones #next_time yields
+
         break
       end
 
       t.time.translate(from.zone)
+    end
+
+    # Returns true when the given time is a second (or later) occurrence
+    # of its local time, as happens when transitioning out of DST, when
+    # the clock is turned back and a local time range happens twice.
+    #
+    # Returns false for UTC and fixed offset zones, where no local time
+    # ever occurs twice.
+    #
+    def second_occurrence?(eot)
+
+      z = eot.zone
+
+      ps = z.periods_for_local(z.utc_to_local(eot.utc))
+
+      return false if ps.length < 2
+
+      first = eot.to_i + eot.utc_offset - ps.first.observed_utc_offset
+        #
+        # the instant at which this local time first occurs
+
+      eot.to_i != first
+    end
+
+    # Returns the instants a local time without offset may correspond to,
+    # in chronological order.
+    #
+    def ambiguous_cursor_candidates(str)
+
+      s, zs = ::EtOrbi.extract_zone(str.to_s)
+      zone = ::EtOrbi.get_tzone(zs) || ::EtOrbi.determine_local_tzone
+
+      dt = DateTime.parse(s)
+
+      lt = ::TZInfo::Timestamp.for(
+        Time.utc(dt.year, dt.month, dt.day, dt.hour, dt.min, dt.sec),
+        :ignore)
+
+      zone
+        .periods_for_local(lt)
+        .collect { |p|
+          ::EtOrbi::EoTime.new(lt.value - p.observed_utc_offset, zone) }
+        .sort_by(&:to_i)
+    end
+
+    # Called when the cursor is a local time without offset that falls
+    # in the repeated hour of a transition out of DST.
+    #
+    # The cursor is only accepted when both of its candidate instants
+    # lead to the same occurrence (the adjacent actual occurrences then
+    # determine it uniquely). Else an ArgumentError is raised, pointing
+    # at the neighbouring actual occurrence (receipt) that is needed to
+    # determine the cursor. The unknown cursor is never silently
+    # rewritten to its first occurrence.
+    #
+    def resolve_ambiguous_cursor(from, meth, err)
+
+      c0, c1 =
+        begin
+          ambiguous_cursor_candidates(from)
+        rescue StandardError
+          raise err
+        end
+
+      raise err unless c0 && c1
+
+      r0 = send(meth, c0)
+      r1 = send(meth, c1)
+
+      return r0 if r0.to_i == r1.to_i
+
+      direction, bound =
+        (meth == :do_next_time) ?
+        [ 'next', 'previous' ] :
+        [ 'previous', 'next' ]
+
+      fail ArgumentError.new(
+        "ambiguous local time #{from.inspect} " +
+        "(#{c0.iso8601} or #{c1.iso8601}), " +
+        "cannot determine the #{direction} occurrence for it, " +
+        "please pass a cursor with a zone or offset, " +
+        "for example the #{bound} actual occurrence")
     end
 
     # Used by Fugit::Cron#next and Fugit::Cron#prev

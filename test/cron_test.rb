@@ -457,6 +457,152 @@ group Fugit::Cron do
         end
       end
 
+      test 'keeps first occurrence only when resuming from a UTC cursor' do
+
+        # 2026-11-01 has two 01:30 in America/New_York,
+        # 05:30 UTC (EDT) and 06:30 UTC (EST), only the first one is kept
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        points =
+          [ '2026-11-01 05:30:00 UTC',
+            '2026-11-01 05:30:01 UTC',
+            '2026-11-01 06:29:00 UTC',
+            '2026-11-01 01:30:00 -0400' ]
+            .collect { |f| c.next_time(f).translate('UTC').strftime('%F %T') }
+
+        assert(points, [
+          '2026-11-02 06:30:00',
+          '2026-11-02 06:30:00',
+          '2026-11-02 06:30:00',
+          '2026-11-02 06:30:00' ])
+      end
+
+      test 'yields the same occurrences whatever the cursor zone' do
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        iterate = lambda { |from|
+          t = from
+          3.times.collect {
+            t = c.next_time(t)
+            t.translate('UTC').strftime('%F %T') } }
+
+        expected = [
+          '2026-11-01 05:30:00',
+          '2026-11-02 06:30:00',
+          '2026-11-03 06:30:00' ]
+
+        assert(iterate.call('2026-10-31 12:00:00 America/New_York'), expected)
+        assert(iterate.call('2026-10-31 12:00:00 UTC'), expected)
+      end
+
+      test 'points at the same occurrence from epoch, UTC and zoned cursors' do
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        epoch = 1793511000 # 2026-11-01 05:30:00 UTC
+
+        points =
+          [ c.next_time(epoch),
+            c.next_time('2026-11-01 05:30:00 UTC'),
+            c.next_time('2026-11-01 01:30:00 -0400'),
+            c.next_time('2026-11-01 01:30:00 America/New_York') ]
+            .collect { |t| t.translate('UTC').strftime('%F %T') }
+            .uniq
+
+        assert(points, [ '2026-11-02 06:30:00' ])
+      end
+
+      test 'does not skip UTC cron occurrences during local fall-back' do
+
+        in_zone 'America/New_York' do
+
+          c = Fugit::Cron.parse('30 1 * * * UTC')
+          t = EtOrbi.make_time('2026-10-31 12:00:00 UTC')
+
+          points =
+            3.times.collect {
+              t = c.next_time(t)
+              t.strftime('%F %T %Z') }
+
+          assert(points, [
+            '2026-11-01 01:30:00 UTC',
+            '2026-11-02 01:30:00 UTC',
+            '2026-11-03 01:30:00 UTC' ])
+        end
+      end
+
+      test 'accepts an ambiguous local cursor when it resolves uniquely' do
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        # both readings of 2026-11-01 01:30:00 (EDT and EST) lead to
+        # the same next occurrence, the cursor is thus determined
+
+        t = c.next_time('2026-11-01 01:30:00 America/New_York')
+
+        assert(t.translate('UTC').strftime('%F %T'), '2026-11-02 06:30:00')
+      end
+
+      test 'correctly decrements out of DST (America/New_York)' do
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        points =
+          [ '2026-11-01 05:45:00 UTC', # between the two 01:30
+            '2026-11-01 06:00:00 UTC', #
+            '2026-11-01 07:00:00 UTC', # after both 01:30
+            '2026-11-02 07:00:00 UTC' ]
+            .collect { |f|
+              c.previous_time(f).translate('UTC').strftime('%F %T') }
+
+        assert(points, [
+          '2026-11-01 05:30:00',
+          '2026-11-01 05:30:00',
+          '2026-11-01 05:30:00',
+          '2026-11-02 06:30:00' ])
+      end
+
+      test 'yields the same occurrences backwards as forwards' do
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        forwards =
+          c.next('2026-10-30 12:00:00 UTC')
+            .take(4)
+            .collect { |t| t.translate('UTC').strftime('%F %T') }
+        backwards =
+          c.prev('2026-11-03 12:00:00 UTC')
+            .take(4)
+            .collect { |t| t.translate('UTC').strftime('%F %T') }
+
+        assert(backwards.reverse, forwards)
+        assert(forwards, [
+          '2026-10-31 05:30:00',
+          '2026-11-01 05:30:00',
+          '2026-11-02 06:30:00',
+          '2026-11-03 06:30:00' ])
+      end
+
+      test 'refuses an ambiguous local cursor it cannot resolve' do
+
+        c = Fugit::Cron.parse('30 1 * * * America/New_York')
+
+        # the previous occurrence is not the same for the two readings
+        # of 2026-11-01 01:30:00, the cursor cannot be determined and
+        # must not be silently rewritten to its first occurrence
+
+        assert_error(
+          lambda { c.previous_time('2026-11-01 01:30:00 America/New_York') },
+          ArgumentError,
+          'ambiguous local time "2026-11-01 01:30:00 America/New_York" ' +
+          '(2026-11-01T01:30:00-04:00 or 2026-11-01T01:30:00-05:00), ' +
+          'cannot determine the previous occurrence for it, ' +
+          'please pass a cursor with a zone or offset, ' +
+          'for example the next actual occurrence')
+      end
+
       test 'correctly increments into DST (America/Santiago) gh-60' do
 
         in_zone 'America/Santiago' do
