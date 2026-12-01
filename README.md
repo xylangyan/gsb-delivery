@@ -423,6 +423,14 @@ Left join
 df.left_join(other_df)
 ```
 
+For columns present in both data frames, pass `overwrite` to treat them as
+values instead of join keys. On a match, the right value overwrites the left
+value, even when it is `false` or `nil`.
+
+```ruby
+df.left_join(other_df, overwrite: [:col1, :col2])
+```
+
 ## Encoding
 
 One-hot encoding

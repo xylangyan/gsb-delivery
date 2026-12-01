@@ -100,7 +100,11 @@ module Rover
       return enum_for(:each_row) unless block_given?
 
       size.times do |i|
-        yield @vectors.to_h { |k, v| [k, v[i]] }
+        yield(@vectors.to_h do |k, v|
+          value = v[i]
+          value = !value.zero? if v.type == :bool
+          [k, value]
+        end)
       end
     end
 
@@ -413,13 +417,13 @@ module Rover
     end
 
     # see join for options
-    def inner_join(other, on: nil)
-      join(other, on: on, how: "inner")
+    def inner_join(other, on: nil, overwrite: nil)
+      join(other, on: on, how: "inner", overwrite: overwrite)
     end
 
     # see join for options
-    def left_join(other, on: nil)
-      join(other, on: on, how: "left")
+    def left_join(other, on: nil, overwrite: nil)
+      join(other, on: on, how: "left", overwrite: overwrite)
     end
 
     # don't check types
@@ -553,12 +557,20 @@ module Rover
     # - on: :key
     # - on: [:key1, :key2]
     # - on: {key1a: :key1b, key2a: :key2b}
-    def join(other, how:, on: nil)
+    # - overwrite: :col or [:col1, :col2]
+    #   same-name columns to treat as values instead of join keys
+    #   on a match, the right value overwrites the left value,
+    #   even when it is false or nil
+    def join(other, how:, on: nil, overwrite: nil)
+      overwrite_cols = Array(overwrite)
+      overwrite_cols.each { |k| check_key(k) }
+      overwrite_cols.map!(&:to_s)
+
       self_on, other_on =
         if on.is_a?(Hash)
           [on.keys, on.values]
         else
-          on ||= keys & other.keys
+          on ||= (keys & other.keys) - overwrite_cols
           on = [on] unless on.is_a?(Array)
           [on, on]
         end
@@ -593,7 +605,13 @@ module Rover
         else
           matches.each do |r2|
             keys.each do |k|
-              vectors[k] << (r2[k] || r[k])
+              vectors[k] <<
+                if overwrite_cols.include?(k)
+                  # right value wins, but only if the right frame has the column
+                  r2.key?(k) ? r2[k] : r[k]
+                else
+                  r2[k] || r[k]
+                end
             end
           end
         end

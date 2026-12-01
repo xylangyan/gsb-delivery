@@ -1,3 +1,8 @@
+## Unreleased
+
+- Added `overwrite` option to `inner_join` and `left_join` to let right values (including `false` and `nil`) overwrite left values for given columns
+- Fixed `to_a` and `each_row` to return booleans instead of `0` and `1` for bool columns
+
 ## 1.1.0 (2026-08-15)
 
 - Added support for integer vectors to `[]` method
