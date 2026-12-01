@@ -1,0 +1,11 @@
+{
+  "line_no": 3,
+  "transfer_id": "DB-43851-003",
+  "sku": "SKU-1003",
+  "region": "华东",
+  "from_wh": "JX-WH01",
+  "to_wh": "SH-WH02",
+  "qty": 20,
+  "operator": "周敏",
+  "location": ""
+}

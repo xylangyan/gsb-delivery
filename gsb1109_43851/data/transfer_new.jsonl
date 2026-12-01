@@ -1,0 +1,16 @@
+{"line_no": 1, "transfer_id": "DB-43851-001", "sku": "SKU-1001", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 12, "operator": "林晓"}
+{"line_no": 2, "transfer_id": "DB-43851-002", "sku": "SKU-1002", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 8, "operator": "林晓", "location": "B-07-03"}
+{"line_no": 3, "transfer_id": "DB-43851-003", "sku": "SKU-1003", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH02", "qty": 20, "operator": "周敏", "location": ""}
+{"line_no": 4, "transfer_id": "DB-43851-004", "sku": "SKU-1004", "region": "华东", "from_wh": "JX-WH01", "to_wh": "HZ-WH01", "qty": 6, "operator": "周敏"}
+{"line_no": 5, "transfer_id": "DB-43851-005", "sku": "SKU-1005", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 15, "operator": "陈立", "location": "A-01-02"}
+{"line_no": 6, "transfer_id": "DB-43851-006", "sku": "SKU-1006", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 9, "operator": "陈立", "location": "B-07-03"}
+{"line_no": 7, "transfer_id": "DB-43851-007", "sku": "SKU-1007", "region": "华南", "from_wh": "JX-WH01", "to_wh": "GZ-WH01", "qty": 4, "operator": "黄琪"}
+{"line_no": 8, "transfer_id": "DB-43851-008", "sku": "SKU-1008", "region": "华南", "from_wh": "JX-WH01", "to_wh": "GZ-WH02", "qty": 11, "operator": "黄琪", "location": ""}
+{"line_no": 9, "transfer_id": "DB-43851-009", "sku": "SKU-1009", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH02", "qty": 3, "operator": "周敏", "location": ""}
+{"line_no": 10, "transfer_id": "DB-43851-010", "sku": "SKU-1010", "region": "华北", "from_wh": "JX-WH01", "to_wh": "TJ-WH01", "qty": 7, "operator": "赵磊", "location": "B-07-03"}
+{"line_no": 11, "transfer_id": "DB-43851-011", "sku": "SKU-1011", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 14, "operator": "林晓"}
+{"line_no": 12, "transfer_id": "DB-43851-012", "sku": "SKU-1012", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH03", "qty": 5, "operator": "陈立", "location": "B-09-11"}
+{"line_no": 13, "transfer_id": "DB-43851-013", "sku": "SKU-1013", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 2, "operator": "林晓", "location": null}
+{"line_no": 14, "transfer_id": "DB-43851-014", "sku": "SKU-1014", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH02", "qty": 18, "operator": "周敏", "location": "C-02-05"}
+{"line_no": 15, "transfer_id": "DB-43851-015", "sku": "SKU-1015", "region": "华南", "from_wh": "JX-WH01", "to_wh": "GZ-WH01", "qty": 6, "operator": "黄琪", "location": null}
+{"line_no": 16, "transfer_id": "DB-43851-016", "sku": "SKU-1016", "region": "华东", "from_wh": "JX-WH01", "to_wh": "SH-WH01", "qty": 10, "operator": "陈立", "location": "B-07-03"}

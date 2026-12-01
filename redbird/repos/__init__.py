@@ -5,3 +5,4 @@ from .sqlalchemy import SQLRepo, SQLExprRepo
 from .rest import RESTRepo
 from .csv import CSVFileRepo
 from .json import JSONDirectoryRepo
+from .jsonl import JSONLinesRepo

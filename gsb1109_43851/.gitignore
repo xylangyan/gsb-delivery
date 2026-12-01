@@ -1,0 +1,11 @@
+# 本任务的名单原件是核验输入，需要随工作区保留（根 .gitignore 的 *.csv 会忽略它）
+!data/transfer_old.csv
+!data/transfer_new.jsonl
+!data/transfer_new_dir/
+!data/transfer_new_dir/*.json
+
+# 生成产物与缓存
+out/
+__pycache__/
+*.pyc
+.pytest_cache/

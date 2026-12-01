@@ -1,0 +1,10 @@
+{
+  "line_no": 1,
+  "transfer_id": "DB-43851-001",
+  "sku": "SKU-1001",
+  "region": "华东",
+  "from_wh": "JX-WH01",
+  "to_wh": "SH-WH01",
+  "qty": 12,
+  "operator": "林晓"
+}
