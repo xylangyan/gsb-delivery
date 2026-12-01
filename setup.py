@@ -76,6 +76,11 @@ setup(
     packages=find_packages(),
     python_requires='>=3.8',
     install_requires=[],
+    entry_points={
+        'console_scripts': [
+            'stdnum-backfill=stdnum.backfill:main',
+        ],
+    },
     package_data={'': ['*.dat', '*.crt', 'py.typed']},
     extras_require={
         # The SOAP feature is only required for a number of online tests
