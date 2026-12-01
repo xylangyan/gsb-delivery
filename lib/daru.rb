@@ -4,6 +4,21 @@ def jruby?
 end
 # :nocov:
 
+# Task-local GEM_HOME/GEM_PATH can hide Ruby's own bundled gems (matrix, csv,
+# ...). Make their lib directories resolvable before Daru's requires; in a
+# normal RubyGems environment these paths are already present and this is a
+# no-op.
+unless jruby?
+  ruby_gem_lib_root = File.join(
+    RbConfig::CONFIG['prefix'], 'lib', 'ruby', 'gems', RbConfig::CONFIG['ruby_version'], 'gems'
+  )
+  if File.directory?(ruby_gem_lib_root)
+    Dir.glob(File.join(ruby_gem_lib_root, '*', 'lib')).each do |lib_path|
+      $LOAD_PATH << lib_path unless $LOAD_PATH.include?(lib_path)
+    end
+  end
+end
+
 module Daru
   DAYS_OF_WEEK = {
     'SUN' => 0,
@@ -115,3 +130,5 @@ require 'daru/core/merge.rb'
 
 require 'daru/date_time/offsets.rb'
 require 'daru/date_time/index.rb'
+
+require 'daru/settlement.rb'
