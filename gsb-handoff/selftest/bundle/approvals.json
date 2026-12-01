@@ -1,0 +1,72 @@
+{
+  "question_id": "SELFTEST-GSB1109-43889",
+  "note": "示意审批表：操作针对真实赋值/include；含成本与必须一起使用的组合",
+  "ops": [
+    {
+      "id": "OP-DEL-CLOUD-TOP",
+      "cost": 1,
+      "kind": "delete_assignment",
+      "file": "cloud-root.conf",
+      "path": "cloud-collector.sources",
+      "title": "撤走云区顶层拼接赋值（题面伪解一：变量缺省时旧源经共享 include 回来）"
+    },
+    {
+      "id": "OP-EDIT-SHARED-LIST",
+      "cost": 2,
+      "kind": "set_value",
+      "file": "fragments/shared.conf",
+      "path": "sources.original",
+      "value": "[\"src-alpha\", \"src-beta\", \"src-delta\"]",
+      "title": "只改共享列表删掉 src-gamma（题面伪解二：第三任务与机房原来源同时消失）"
+    },
+    {
+      "id": "OP-SET-CLOUD-FILTERED",
+      "cost": 6,
+      "kind": "set_value",
+      "file": "cloud-root.conf",
+      "path": "cloud-collector.sources",
+      "value": "[\"src-alpha\", \"src-beta\", \"src-delta\", \"src-cloud-local\"]",
+      "title": "直接把云区顶层赋值换成不含 gamma 的显式列表（单操作可行但贵）"
+    },
+    {
+      "id": "OP-CREATE-CLOUD-FRAGMENT",
+      "cost": 1,
+      "kind": "create_file",
+      "file": "fragments/cloud-filtered.conf",
+      "content": "// 云区专用覆盖片段：在共享原列表基础上仅移除 src-gamma，保留云区本地源\ncloud-collector.sources = [\"src-alpha\", \"src-beta\", \"src-delta\", \"src-cloud-local\"]\n",
+      "title": "新建云区专用覆盖片段（仅移除 gamma、保留本地源的最终云区列表）"
+    },
+    {
+      "id": "OP-REPLACE-TOP-WITH-INCLUDE",
+      "cost": 2,
+      "kind": "replace_with_include",
+      "file": "cloud-root.conf",
+      "path": "cloud-collector.sources",
+      "include": "fragments/cloud-filtered.conf",
+      "requires": [
+        "OP-CREATE-CLOUD-FRAGMENT"
+      ],
+      "co_group": [
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE"
+      ],
+      "title": "把云区顶层拼接行原地替换为 include 专用片段（必须与建片段一起使用）"
+    },
+    {
+      "id": "OP-DELETE-CLOUD-CONCAT-LINE",
+      "cost": 1,
+      "kind": "delete_assignment",
+      "file": "cloud-root.conf",
+      "path": "cloud-collector.sources",
+      "title": "删除云区旧拼接行（与 include 组合配合，使专用片段成为最终值）"
+    },
+    {
+      "id": "OP-ADD-ORPHAN-INCLUDE",
+      "cost": 1,
+      "kind": "add_include",
+      "file": "cloud-root.conf",
+      "include": "fragments/does-not-exist.conf",
+      "title": "孤儿 include（引用不存在片段；且未与建文件操作配对，应被约束/解析否决）"
+    }
+  ]
+}

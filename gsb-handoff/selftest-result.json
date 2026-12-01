@@ -1,0 +1,219 @@
+{
+  "best": {
+    "ids": [
+      "OP-CREATE-CLOUD-FRAGMENT",
+      "OP-REPLACE-TOP-WITH-INCLUDE"
+    ],
+    "cost": 3.0,
+    "size": 2,
+    "feasible": true
+  },
+  "feasible_count": 24,
+  "combo_count": 96,
+  "feasible_combos": [
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED"
+      ],
+      "cost": 6.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED"
+      ],
+      "cost": 7.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT"
+      ],
+      "cost": 7.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 7.0
+    },
+    {
+      "ids": [
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE"
+      ],
+      "cost": 3.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT"
+      ],
+      "cost": 8.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 8.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE"
+      ],
+      "cost": 4.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE"
+      ],
+      "cost": 9.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 8.0
+    },
+    {
+      "ids": [
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE"
+      ],
+      "cost": 4.0
+    },
+    {
+      "ids": [
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 4.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE"
+      ],
+      "cost": 10.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 9.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE"
+      ],
+      "cost": 5.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 5.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE"
+      ],
+      "cost": 10.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 10.0
+    },
+    {
+      "ids": [
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 5.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE"
+      ],
+      "cost": 11.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 11.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 6.0
+    },
+    {
+      "ids": [
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 11.0
+    },
+    {
+      "ids": [
+        "OP-DEL-CLOUD-TOP",
+        "OP-SET-CLOUD-FILTERED",
+        "OP-CREATE-CLOUD-FRAGMENT",
+        "OP-REPLACE-TOP-WITH-INCLUDE",
+        "OP-DELETE-CLOUD-CONCAT-LINE",
+        "OP-ADD-ORPHAN-INCLUDE"
+      ],
+      "cost": 12.0
+    }
+  ]
+}

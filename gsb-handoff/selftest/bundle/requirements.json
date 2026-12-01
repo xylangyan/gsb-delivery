@@ -1,0 +1,13 @@
+{
+  "remove_source": "src-gamma",
+  "keep_source": "src-gamma",
+  "cloud_path": "cloud-collector.sources",
+  "idc_path": "idc-collector.sources",
+  "task3_path": "task-third.sources",
+  "idc_expected": [
+    "src-alpha",
+    "src-beta",
+    "src-gamma",
+    "src-delta"
+  ]
+}

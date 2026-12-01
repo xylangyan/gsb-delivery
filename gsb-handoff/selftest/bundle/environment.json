@@ -1,0 +1,47 @@
+{
+  "question_id": "SELFTEST-GSB1109-43889",
+  "note": "复刻题面：可选源变量缺省(unset)时落回共享片段原列表；允许值含一个环境列表场景",
+  "optional_variable": "CLOUD_COLLECTOR_SOURCE_OVERRIDE",
+  "allowed_values": [
+    {
+      "value": null,
+      "label": "unset-default"
+    },
+    {
+      "env": {
+        "CLOUD_COLLECTOR_SOURCE_OVERRIDE.0": "src-env-a",
+        "CLOUD_COLLECTOR_SOURCE_OVERRIDE.1": "src-env-b"
+      },
+      "label": "env-list"
+    }
+  ],
+  "sites": [
+    {
+      "site": "cloud",
+      "root": "cloud-root.conf",
+      "scenarios": [
+        {
+          "name": "cloud-default-unset",
+          "env": {}
+        },
+        {
+          "name": "cloud-env-list",
+          "env": {
+            "CLOUD_COLLECTOR_SOURCE_OVERRIDE.0": "src-env-a",
+            "CLOUD_COLLECTOR_SOURCE_OVERRIDE.1": "src-env-b"
+          }
+        }
+      ]
+    },
+    {
+      "site": "idc",
+      "root": "idc-root.conf",
+      "scenarios": [
+        {
+          "name": "idc-default-unset",
+          "env": {}
+        }
+      ]
+    }
+  ]
+}
