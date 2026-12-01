@@ -1,4 +1,5 @@
 require 'roo/xls/version'
+require 'roo/xls/number_format'
 require 'roo/base'
 require 'spreadsheet'
 require 'tmpdir'
@@ -46,6 +47,9 @@ module Roo
       super(filename, options)
       @formula = {}
       @fonts = {}
+      @cell_format = {}
+      @cell_raw = {}
+      @cell_missing = {}
     end
 
     def worksheets
@@ -93,6 +97,7 @@ module Roo
     # * :percentage
     # * :formula
     # * :time
+    # * :duration (accumulated elapsed time, value in signed seconds)
     # * :datetime
     def celltype(row, col, sheet = default_sheet)
       read_cells(sheet)
@@ -114,6 +119,46 @@ module Roo
       raise NotImplementedError, FORMULAS_MESSAGE
     end
     alias_method :formula?, :formula
+
+    # Returns the original Excel number-format string stored for a cell,
+    # for example `[h]:mm:ss` or `0"[h]"`.
+    def number_format(row, col, sheet = default_sheet)
+      validate_sheet!(sheet)
+      read_cells(sheet)
+      row, col = normalize(row, col)
+      @cell_format[sheet] && @cell_format[sheet][[row, col]]
+    end
+
+    # Returns the original numeric serial behind a cell. For a formula
+    # cell this is the cached result; it is nil when the formula carries
+    # no cached value.
+    def raw_value(row, col, sheet = default_sheet)
+      validate_sheet!(sheet)
+      read_cells(sheet)
+      row, col = normalize(row, col)
+      @cell_raw[sheet] && @cell_raw[sheet][[row, col]]
+    end
+
+    # Returns a machine-readable reason when a cell cannot provide its
+    # value from the file, for example
+    # `:formula_without_cached_value`; nil for readable cells.
+    def missing_reason(row, col, sheet = default_sheet)
+      validate_sheet!(sheet)
+      read_cells(sheet)
+      row, col = normalize(row, col)
+      @cell_missing[sheet] && @cell_missing[sheet][[row, col]]
+    end
+
+    # CSV presentation for accumulated durations reuses the time formatter:
+    # the signed second count renders as a cumulative HH:MM:SS string
+    # (108000 -> "30:00:00"), matching the `[h]:mm:ss` display.
+    def cell_to_csv(row, col, sheet)
+      if celltype(row, col, sheet) == :duration
+        integer_to_timestring(cell(row, col, sheet))
+      else
+        super
+      end
+    end
 
     # returns NO formulas in excel spreadsheets
     def formulas(_sheet = nil)
@@ -192,7 +237,8 @@ module Roo
     end
 
     # helper function to set the internal representation of cells
-    def set_cell_values(sheet, row, col, i, v, value_type, formula, _tr, font)
+    def set_cell_values(sheet, row, col, i, v, value_type, formula, _tr, font,
+                        format_string = nil, raw_value = nil)
       # key = "#{y},#{x+i}"
       key = [row, col + i]
       @cell_type[sheet] = {} unless @cell_type[sheet]
@@ -202,6 +248,10 @@ module Roo
       @cell[sheet] = {} unless @cell[sheet]
       @fonts[sheet] = {} unless @fonts[sheet]
       @fonts[sheet][key] = font
+      @cell_format[sheet] = {} unless @cell_format[sheet]
+      @cell_format[sheet][key] = format_string if format_string
+      @cell_raw[sheet] = {} unless @cell_raw[sheet]
+      @cell_raw[sheet][key] = raw_value unless raw_value.nil?
 
       @cell[sheet][key] =
         case value_type
@@ -251,18 +301,40 @@ module Roo
         (0..row.size).each do |cell_index|
           cell = row.at(cell_index)
           next if cell.nil? # skip empty cells
-          next if cell.class == ::Spreadsheet::Formula && cell.value.nil? # skip empty formula cells
-          value_type, v =
-            if date_or_time?(row, cell_index)
-              read_cell_date_or_time(row, cell_index)
-            else
-              read_cell(row, cell_index)
-            end
-          formula = tr = nil # TODO:???
+
+          format = row.format(cell_index)
+          format_string = format&.number_format.to_s
           col_index = cell_index + 1
-          font = row.format(cell_index).font
+          key = [row_index, col_index]
+
+          duration =
+            if Roo::Xls::NumberFormat.cumulative_duration?(format_string)
+              read_cell_duration(row, cell_index)
+            end
+
+          if duration
+            value_type, value, raw_value, missing_reason = duration
+          elsif cell.class == ::Spreadsheet::Formula && cell.value.nil?
+            next # skip empty formula cells
+          elsif date_or_time?(row, cell_index, format)
+            value_type, value = read_cell_date_or_time(row, cell_index)
+            raw_value = read_cell_content(row, cell_index)
+            missing_reason = nil
+          else
+            value_type, value = read_cell(row, cell_index)
+            raw_value = read_cell_content(row, cell_index)
+            missing_reason = nil
+          end
+
+          formula = tr = nil # TODO:???
+          font = format.font
           font.extend(ExcelFontExtensions)
-          set_cell_values(sheet, row_index, col_index, 0, v, value_type, formula, tr, font)
+          set_cell_values(sheet, row_index, col_index, 0, value, value_type, formula, tr, font,
+                          format_string, raw_value)
+          if missing_reason
+            @cell_missing[sheet] ||= {}
+            @cell_missing[sheet][key] = missing_reason
+          end
         end # row
         row_index += 1
       end # worksheet
@@ -279,14 +351,38 @@ module Roo
     end
 
     # Test the cell to see if it's a valid date/time.
-    def date_or_time?(row, idx)
-      format = row.format(idx)
-      if format.date_or_time?
+    def date_or_time?(row, idx, format = row.format(idx))
+      if Roo::Xls::NumberFormat.date_or_time?(format.number_format)
         cell = read_cell_content(row, idx)
         true if (Float(cell, exception: false) || 0) > 0
       else
         false
       end
+    end
+
+    # Read a cell whose format expresses an accumulated elapsed duration
+    # (for example `[h]:mm:ss`, where serial 1.25 renders as 30:00:00).
+    # The serial counts days, so the duration in seconds is the raw value
+    # times 86400. Unlike a clock time it may exceed 24 hours, be zero or
+    # negative, and it does not shift with the workbook's 1900/1904 base.
+    # Returns [cell_type, seconds, raw_serial, missing_reason].
+    def read_cell_duration(row, idx)
+      raw_cell = row.at(idx)
+      cached_value = read_cell_content(row, idx)
+      if cached_value.nil?
+        if raw_cell.is_a?(::Spreadsheet::Formula)
+          return [:formula, nil, nil, :formula_without_cached_value]
+        end
+        return [:duration, 0, 0.0, nil]
+      end
+
+      raw_number = Float(cached_value, exception: false)
+      if raw_number.nil?
+        return [:string, cached_value.to_s, cached_value, nil]
+      end
+
+      seconds = (raw_number * Roo::Xls::NumberFormat::SECONDS_PER_DAY).round
+      [:duration, seconds, raw_number, nil]
     end
 
     # Read the date-time cell and convert to,
