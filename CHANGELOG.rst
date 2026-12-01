@@ -1,5 +1,18 @@
 Changelog
 ==========
+[Unreleased]
+------------
+
+Added
+~~~~~
+
+- ``pyorc.coverage`` module for coverage checked stripe sums of decimal
+  columns. It keeps directory sums, skips the bodies of null-only
+  stripes, re-sums only stripes whose directory sum is missing via a
+  projected column reader, and reports offline gaps instead of guessing
+  a final amount. Null-only and net-zero subtotals are distinguished and
+  reported with the stripe location and decimal scale.
+
 [0.12.0] - 2026-10-20
 ---------------------
 

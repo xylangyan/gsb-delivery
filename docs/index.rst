@@ -27,6 +27,7 @@ Features
 
    install
    tutorial
+   coverage
    api
    changelog
 
