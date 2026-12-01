@@ -188,6 +188,7 @@ class HTMLPipeline
     elsif @node_filters.any?
       instrument("call_node_filters.html_pipeline", payload) do
         @node_filters.each { |filter| filter.context = (filter.context || {}).merge(context) }
+        @node_filters.each { |filter| filter.prepare(html, sanitizer: @sanitization_config) if filter.respond_to?(:prepare) }
         result[:output] = Selma::Rewriter.new(sanitizer: @sanitization_config, handlers: @node_filters, options: rewriter_options).rewrite(html)
         payload = default_payload({
           node_filters: @node_filters.map { |f| f.class.name },

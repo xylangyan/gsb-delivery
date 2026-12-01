@@ -13,9 +13,33 @@ class HTMLPipeline
           TocFilter.new,
         ])
 
+      FragmentPipeline =
+        HTMLPipeline.new(sanitization_config: nil, node_filters: [
+          TocFilter.new(context: { anchor_html: %(<span>¶</span>) }),
+        ])
+
+      ANCHORED_HTML = <<~HTML.delete("\n")
+        <h2>第一季 <a href="#spring" aria-hidden="true"></a><em>春讯</em> &amp; <a href="#sources">来源</a> 尾声</h2>
+        <h2>编辑说明 <a href="#spring">去首篇</a></h2>
+        <h2><strong>第二页</strong> <a href="#spring" aria-hidden="true"></a> 续篇</h2>
+        <h2><a href="#spring-1" aria-hidden="true"></a>个别公告</h2>
+        <p id="spring-2">固定附录</p>
+        <p id="sources"><a href="#spring-2">去附录</a></p>
+      HTML
+
+      EXPECTED_ANCHORED_TOC = [
+        { href: "#spring", text: "第一季 春讯 &amp; 来源 尾声" },
+        { href: "#spring-3", text: "第二页 续篇" },
+        { href: "#spring-1", text: "个别公告" },
+      ].freeze
+
       def toc_s(content)
         result = TocPipeline.call(content, context: {}, result: result)
         result[:toc].to_s
+      end
+
+      def section_anchor(id)
+        %(<a href="##{id}" aria-hidden="true" id="#{id}" class="anchor"><span>¶</span></a>)
       end
 
       def test_anchors_and_list_are_added_properly
@@ -193,6 +217,81 @@ class HTMLPipeline
         0..2.times do |i|
           assert_equal(expected[i], result[i])
         end
+      end
+
+      def test_fragment_toc_includes_emphasis_and_ordinary_link_text
+        result = FragmentPipeline.call(ANCHORED_HTML)
+
+        assert_equal(EXPECTED_ANCHORED_TOC, result[:toc])
+      end
+
+      def test_fragment_section_anchors_are_rewritten_with_single_icon
+        result = FragmentPipeline.call(ANCHORED_HTML)
+
+        %w[spring spring-3 spring-1].each do |id|
+          assert_includes(result[:output], section_anchor(id))
+        end
+        assert_equal(3, result[:output].scan(%r{<span>¶</span>}).size)
+      end
+
+      def test_fragment_ordinary_in_page_links_are_untouched
+        result = FragmentPipeline.call(ANCHORED_HTML)
+
+        [
+          %(<a href="#sources">来源</a>),
+          %(<a href="#spring">去首篇</a>),
+          %(<a href="#spring-2">去附录</a>),
+        ].each { |link| assert_includes(result[:output], link) }
+      end
+
+      def test_fragment_headers_without_section_anchor_have_no_toc_entry
+        result = FragmentPipeline.call(ANCHORED_HTML)
+
+        assert_equal(3, result[:toc].size)
+      end
+
+      def test_fragment_existing_ids_block_section_anchors_even_when_later
+        html = ANCHORED_HTML + %(<p id="spring">首篇附录</p>)
+        expected = [
+          { href: "#spring-3", text: "第一季 春讯 &amp; 来源 尾声" },
+          { href: "#spring-4", text: "第二页 续篇" },
+          { href: "#spring-1", text: "个别公告" },
+        ]
+
+        result = FragmentPipeline.call(html)
+
+        assert_equal(expected, result[:toc])
+        assert_includes(result[:output], %(<p id="spring">首篇附录</p>))
+        assert_includes(result[:output], %(<a href="#spring">去首篇</a>))
+      end
+
+      def test_fragment_processing_is_idempotent
+        first = FragmentPipeline.call(ANCHORED_HTML)
+        second = FragmentPipeline.call(first[:output])
+
+        assert_equal(first[:toc], second[:toc])
+        assert_equal(first[:output], second[:output])
+        assert_equal(EXPECTED_ANCHORED_TOC, second[:toc])
+        refute(second[:toc].any? { |entry| entry[:text].include?("¶") })
+      end
+
+      def test_fragment_headers_with_only_ordinary_links_produce_empty_toc
+        html = %(<h2>引用 <a href="#sources">来源</a></h2><p id="sources">资料</p>)
+
+        result = FragmentPipeline.call(html)
+
+        assert_empty(result[:toc])
+        assert_equal(html, result[:output])
+      end
+
+      def test_fragment_pipeline_runs_keep_independent_tocs
+        first = FragmentPipeline.call(ANCHORED_HTML)
+        appended = FragmentPipeline.call(ANCHORED_HTML + %(<p id="spring">首篇附录</p>))
+        ordinary = FragmentPipeline.call(%(<h2>引用 <a href="#sources">来源</a></h2><p id="sources">资料</p>))
+
+        assert_equal(EXPECTED_ANCHORED_TOC, first[:toc])
+        assert_equal("#spring-3", appended[:toc].first[:href])
+        assert_empty(ordinary[:toc])
       end
     end
   end

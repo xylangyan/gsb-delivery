@@ -26,6 +26,7 @@ class HTMLPipeline
     class << self
       def call(html, context: {}, result: {})
         node_filter = new(context: context, result: result)
+        node_filter.prepare(html) if node_filter.respond_to?(:prepare)
         Selma::Rewriter.new(sanitizer: nil, handlers: [node_filter]).rewrite(html)
       end
     end
