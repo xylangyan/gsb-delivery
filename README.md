@@ -201,6 +201,35 @@ This will result in the following:
 ```
 
 
+Per-record (material) diffs
+---------------------------
+
+When each document is a sequence of multi-line records (for example material
+entries), `Diffy::RecordDiff` groups the physical line diff by record.  The
+caller supplies the two documents plus the ordered, document-order line spans
+that delimit each record on each side.  A span is a hash with `:id`,
+`:start_line` and `:end_line` (1-based, inclusive), or any object responding
+to those three methods.  Records are matched solely by id; identity is never
+inferred from repeated description text.
+
+```
+record_diff = Diffy::RecordDiff.new(
+  left_string, right_string,
+  :left_records  => [{ :id => 'R1', :start_line => 1, :end_line => 3 }],
+  :right_records => [{ :id => 'R1', :start_line => 1, :end_line => 2 }]
+)
+```
+
+`#changes` (and `#each`) yields only the records that genuinely changed, in
+document order.  Each `Change` exposes the record span on both sides
+(`#left_record`, `#right_record`), the physical line numbers that changed
+(`#left_changed_lines`, `#right_changed_lines`), missing-trailing-newline
+flags, and the underlying physical diff lines (`#physical_lines`), including
+the `\ No newline at end of file` marker.  A record whose visible text is
+identical but whose final line lost its newline is still reported.  The
+ordinary line-by-line diff remains available through `#physical_diff`, so its
+`:text`, `:color` or `:html` output keeps the original Diffy format.
+
 Other Diff Options
 ------------------
 
