@@ -1,0 +1,16 @@
+{
+  "description": "Two-buoy inspection scenario in metres. S is the start, M is the photo checkpoint, T is the finish. A is the only approved extra turning point. The rectangle in the blocked variant sits between S and A.",
+  "waypoints": {
+    "S": [0.0, 0.0],
+    "A": [1.0, -1.0],
+    "M": [2.0, 0.0],
+    "T": [2.0, 2.0]
+  },
+  "start": "S",
+  "goal": "T",
+  "checkpoints": ["M", "T"],
+  "turn_limits": {
+    "M": 45.0
+  },
+  "obstacles": []
+}

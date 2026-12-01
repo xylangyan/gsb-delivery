@@ -62,6 +62,34 @@ Pyvisgraph also has some useful helper functions:
 For further examples, please look at the scripts provided in the `examples`
 folder.
 
+## Constrained inspection routes
+`pyvisgraph.route` adds shortest-route planning through checkpoints that must
+be visited in a fixed order. Route vertices are limited to an explicit list of
+approved waypoints; obstacle corners are used only by the visibility test.
+Each waypoint may have a maximum absolute heading change in degrees.
+
+```python
+>>> from pyvisgraph.route import plan_route
+>>> waypoints = {'S': (0, 0), 'A': (1, -1), 'M': (2, 0), 'T': (2, 2)}
+>>> plan = plan_route(waypoints, 'S', 'T', ['M', 'T'], {'M': 45})
+>>> plan.route
+['S', 'A', 'M', 'T']
+>>> plan.total_distance
+4.82842712474619
+```
+
+Obstacle polygons are passed as `obstacles`, a list of polygons in the same
+form pyvisgraph accepts. When no heading-compliant route exists, the plan keeps
+a per-checkpoint report: geometric unreachability, an unreachable ordering, a
+checkpoint whose arrival cannot leave within the limit, or a checkpoint
+blocked by an earlier turn. See `examples/buoy_scenario.json` and
+`examples/buoy_scenario_blocked.json`, then run:
+
+```
+$ python -m pyvisgraph.route examples/buoy_scenario.json
+$ python -m pyvisgraph.route examples/buoy_scenario_blocked.json --json
+```
+
 ## Example & performance
 This example uses a shapefile representing world shorelines as obstacles.
 Two vessels were picked randomly and their current location found

@@ -1,0 +1,18 @@
+{
+  "description": "Blocked variant: the axis-aligned rectangle (0.4,-0.6)-(0.6,-0.4) cuts S->A. S->M and M->T remain individually visible, but M cannot honour its 45 degree turn limit.",
+  "waypoints": {
+    "S": [0.0, 0.0],
+    "A": [1.0, -1.0],
+    "M": [2.0, 0.0],
+    "T": [2.0, 2.0]
+  },
+  "start": "S",
+  "goal": "T",
+  "checkpoints": ["M", "T"],
+  "turn_limits": {
+    "M": 45.0
+  },
+  "obstacles": [
+    [[0.4, -0.6], [0.6, -0.6], [0.6, -0.4], [0.4, -0.4]]
+  ]
+}
