@@ -91,8 +91,10 @@ class Worksheet(object):
                     row._add_cell(rec.c, value, rec.f, rec.style)
 
             elif rectype >= rt.CELL_BLANK and rectype <= rt.FMLA_ERROR:
-                if rec.v is not None and rec.c is not None:
-                    row._add_cell(rec.c, rec.v, rec.f, rec.style)
+                if rec.c is not None and (rec.v is not None or
+                                          getattr(rec, 'evidence', None) is not None):
+                    row._add_cell(rec.c, rec.v, rec.f, rec.style,
+                                  evidence=getattr(rec, 'evidence', None))
             elif rectype == rt.END_SHEET_DATA:
                 if row is not None:
                     yield row
@@ -103,3 +105,13 @@ class Worksheet(object):
         self._fp.close()
         if self._rels_fp is not None:
             self._rels_fp.close()
+
+    def review_amounts(self, columns=None):
+        """Review stored amount literals and compute a verified subtotal.
+
+        Only cells in ``columns`` (zero-based) are considered.  Values are
+        accepted only when their stored bits prove an exact whole-cent value;
+        everything else is reported as pending.
+        """
+        from .amounts import review_sheet
+        return review_sheet(self, columns)

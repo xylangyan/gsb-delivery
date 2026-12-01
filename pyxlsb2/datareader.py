@@ -1,6 +1,7 @@
 import os
 import struct
 from io import BytesIO
+from .numeric import decode_rk, decode_double
 
 
 _uint8_t = struct.Struct('<B')
@@ -64,22 +65,23 @@ class DataReader(object):
             return None
         return _double_t.unpack(buf)[0]
 
+    def read_double_evidence(self):
+        """Read a binary64 value and return its exact numeric evidence."""
+        return decode_double(self.read(8))
+
     def read_rk(self):
         buf = self.read(4)
         if len(buf) < 4:
             return None
+        return decode_rk(buf).value
 
-        value = 0.0
-        intval = _int32_t.unpack(buf)[0]
-        if intval & 0x02 == 0x02:
-            value = float(intval >> 2)
-        else:
-            value = _double_t.unpack(b'\x00\x00\x00\x00' + _uint32_t.pack(intval & 0xFFFFFFFC))[0]
+    def read_rk_evidence(self):
+        """Read an RK value and return its exact numeric evidence.
 
-        if intval & 0x01 == 0x01:
-            value /= 100
-
-        return value
+        Unlike :meth:`read_rk`, a short value is returned as evidence with an
+        error so callers can still report the cell it belongs to.
+        """
+        return decode_rk(self.read(4))
 
     def read_string(self, size=None, enc=None):
         if size is None:

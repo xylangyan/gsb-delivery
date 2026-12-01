@@ -57,14 +57,15 @@ class Cell(DeprecatedCellMixin):
         style_id (int): The style index in the style table.
     """
 
-    __slots__ = ('row', 'col', 'value', 'formula', 'style_id')
+    __slots__ = ('row', 'col', 'value', 'formula', 'style_id', 'evidence')
 
-    def __init__(self, row, col, value=None, formula=None, style_id=None):
+    def __init__(self, row, col, value=None, formula=None, style_id=None, evidence=None):
         self.row = row
         self.col = col
         self.value = value
         self.formula = formula
         self.style_id = style_id
+        self.evidence = evidence
 
     def __repr__(self):
         return 'Cell(row={}, col={}, value={}, formula={}, style_id={})' \
@@ -74,6 +75,37 @@ class Cell(DeprecatedCellMixin):
     def row_num(self):
         """The row number of this cell."""
         return self.row.num
+
+    @property
+    def reference(self):
+        """The A1-style reference of this cell."""
+        from .cellreference import CellReference
+        return '{}{}'.format(CellReference.index_to_col(self.col), self.row.num + 1)
+
+    @property
+    def stored_form(self):
+        """The literal storage form, if numeric evidence is available."""
+        if self.evidence is not None:
+            return self.evidence.form
+        return None
+
+    @property
+    def exact_value(self):
+        """The exact numeric value, if it is a stored literal."""
+        if self.evidence is not None:
+            return self.evidence.exact_string
+        return None
+
+    @property
+    def cents(self):
+        """The signed whole-cent value, or None if not provably whole cents."""
+        if self.evidence is not None:
+            return self.evidence.cents
+        return None
+
+    @property
+    def is_whole_cents(self):
+        return self.evidence is not None and self.evidence.is_whole_cents
 
     @property
     def string_value(self):

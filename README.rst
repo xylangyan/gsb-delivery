@@ -94,6 +94,39 @@ method from the corresponding Workbook instance to turn them into ``datetime``.
    # datetime.datetime(2012, 11, 22, 10, 56, 19)
 
 
+Amount review
+-------------
+
+Cells written as RK or plain binary64 literals retain the exact stored value
+alongside the usual floating-point ``value``.  This is useful when an amount
+must be proven to be whole cents rather than merely rounding to a familiar
+number:
+
+.. code:: python
+
+   with open_workbook('Book1.xlsb') as wb:
+       with wb.get_sheet_by_index(0) as sheet:
+           review = sheet.review_amounts(columns=[0])
+           print(review.verified_subtotal)
+           for cell in review.pending:
+               print(cell.reference, cell.evidence.raw_hex)
+
+A ``Cell`` exposes ``stored_form``, ``exact_value`` and ``cents``.  The full
+``evidence`` object records the RK packed word, its divide-by-100 flag, and
+the raw bits.  ``review_sheet`` (and ``Worksheet.review_amounts``) accepts an
+amount only when its stored bits prove an exact whole-cent value; plain
+binary64 literals such as ``0.29`` therefore stay pending.  ``format_report``
+renders the per-cell evidence and the signed verified subtotal as text, while
+``AmountReview.to_json`` provides the same data for machine consumption.
+
+Malformed numeric records (for example a short RK payload) are reported against
+their original cell as pending instead of being silently dropped.  The
+``pyxlsb2-amounts`` command prints the same report for an XLSB file and
+selected zero-based column::
+
+   python -m pyxlsb2.amounts Book1.xlsb --columns 0
+
+
 Example
 -------
 

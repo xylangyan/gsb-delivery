@@ -145,27 +145,31 @@ class ErrorValue(object):
 class CellRecord(BaseRecord):
     brt = rt.CELL_BLANK
 
-    def __init__(self, c, v, f, style):
+    def __init__(self, c, v, f, style, evidence=None):
         self.c = c
         self.v = v
         self.f = f
         self.style = style
+        self.evidence = evidence
 
     @classmethod
     def read(cls, reader, rectype, reclen):
         col = reader.read_int()
         style = reader.read_int()
 
+        evidence = None
         if rectype == rt.CELL_BLANK:
             value = None
         elif rectype == rt.CELL_RK:
-            value = reader.read_rk()
+            evidence = reader.read_rk_evidence()
+            value = evidence.value if evidence.error is None else None
         elif rectype == rt.CELL_ERROR:
             value = ErrorValue(reader.read_byte())
         elif rectype == rt.CELL_BOOL:
             value = reader.read_bool()
         elif rectype == rt.CELL_REAL:
-            value = reader.read_double()
+            evidence = reader.read_double_evidence()
+            value = evidence.value if evidence.error is None else None
         elif rectype == rt.CELL_ST:
             value = reader.read_string()
         elif rectype == rt.CELL_ISST:
@@ -173,7 +177,7 @@ class CellRecord(BaseRecord):
         else:
             raise ValueError('unknwon cell record type: ' + str(rectype))
 
-        res = cls(col, value, None, style)
+        res = cls(col, value, None, style, evidence)
         res.brt = rectype
         return res
 
@@ -186,6 +190,7 @@ class FormulaCellRecord(CellRecord):
         col = reader.read_int()
         style = reader.read_int()
 
+        evidence = None
         if rectype == rt.FMLA_STRING:
             value = reader.read_string()
         elif rectype == rt.FMLA_NUM:
@@ -206,10 +211,9 @@ class FormulaCellRecord(CellRecord):
             if len(buf) == sz:
                 formula = buf
 
-        res = cls(col, value, formula, style)
+        res = cls(col, value, formula, style, evidence)
         res.brt = rectype
         return res
-
 
 class HyperlinkRecord(BaseRecord):
     brt = rt.H_LINK
