@@ -1,3 +1,8 @@
+== Unreleased ==
+Add Diffy::GraphemeDiff for grapheme level comparison of a pair of UTF-8
+strings, with canonically equivalent spellings treated as equal and half
+open byte ranges for the changed characters.
+
 == 3.4.4 ==
 Fix HTML diff highlighting bug for lines containing '\n'. Thanks @P-SiZK!
 

@@ -704,6 +704,109 @@ describe Diffy::SplitDiff do
   end
 end
 
+describe Diffy::GraphemeDiff do
+  # é is written as e followed by U+0301 in the old name, as U+00E9 in the new one
+  let(:old_name) { "A cafe\u0301 & X" }
+  let(:new_name) { "A caf\u00E9 & Y" }
+
+  it "marks only the characters that actually changed" do
+    diff = Diffy::GraphemeDiff.new(old_name, new_name)
+    expect(diff.changes).to eq [
+      Diffy::GraphemeDiff::Segment.new(
+        :type => :change, :left => "X", :right => "Y",
+        :left_range => 11...12, :right_range => 10...11),
+    ]
+  end
+
+  it "keeps each side's original spelling for canonically equivalent graphemes" do
+    diff = Diffy::GraphemeDiff.new(old_name, new_name)
+    equal = diff.segments.first
+    expect(equal.type).to eq :equal
+    expect(equal.left).to eq "A cafe\u0301 & "
+    expect(equal.right).to eq "A caf\u00E9 & "
+    expect(equal.left_range).to eq 0...11
+    expect(equal.right_range).to eq 0...10
+  end
+
+  it "colors only the changed characters" do
+    diff = Diffy::GraphemeDiff.new(old_name, new_name)
+    expect(diff.to_s(:color)).to eq "-A cafe\u0301 & \e[31mX\e[0m\n+A caf\u00E9 & \e[32mY\e[0m\n"
+  end
+
+  it "defaults to a plain text format" do
+    diff = Diffy::GraphemeDiff.new(old_name, new_name)
+    expect(diff.to_s).to eq "-A cafe\u0301 & X\n+A caf\u00E9 & Y\n"
+  end
+
+  it "does not mark canonically equivalent differences as changes" do
+    diff = Diffy::GraphemeDiff.new("cafe\u0301", "caf\u00E9")
+    expect(diff.changes).to eq []
+    expect(diff.to_s(:color)).to eq " cafe\u0301\n caf\u00E9\n"
+    expect(diff.to_s(:html)).to eq <<-HTML
+<div class="diff">
+  <ul>
+    <li class="unchanged"><span>cafe\u0301</span></li>
+    <li class="unchanged"><span>caf\u00E9</span></li>
+  </ul>
+</div>
+    HTML
+  end
+
+  it "escapes html and displays the original characters" do
+    diff = Diffy::GraphemeDiff.new(old_name, new_name)
+    expect(diff.to_s(:html)).to eq <<-HTML
+<div class="diff">
+  <ul>
+    <li class="del"><del>A cafe\u0301 &amp; <strong>X</strong></del></li>
+    <li class="ins"><ins>A caf\u00E9 &amp; <strong>Y</strong></ins></li>
+  </ul>
+</div>
+    HTML
+  end
+
+  it "displays < and & from the input as text" do
+    diff = Diffy::GraphemeDiff.new("a<b&c", "a<b&d")
+    html = diff.to_s(:html)
+    expect(html).to include "a&lt;b&amp;<strong>c</strong>"
+    expect(html).to include "a&lt;b&amp;<strong>d</strong>"
+    expect(html).not_to include "<b>"
+  end
+
+  it "takes the earliest match when matches are equally long" do
+    diff = Diffy::GraphemeDiff.new("\u00E9\u00E9", "\u00E9")
+    expect(diff.changes).to eq [
+      Diffy::GraphemeDiff::Segment.new(
+        :type => :delete, :left => "\u00E9", :right => nil,
+        :left_range => 2...4, :right_range => nil),
+    ]
+    expect(diff.to_s(:color)).to eq "-\u00E9\e[31m\u00E9\e[0m\n+\u00E9\n"
+  end
+
+  it "does not split combining accents from their base character" do
+    diff = Diffy::GraphemeDiff.new("e\u0301x", "x")
+    expect(diff.changes).to eq [
+      Diffy::GraphemeDiff::Segment.new(
+        :type => :delete, :left => "e\u0301", :right => nil,
+        :left_range => 0...3, :right_range => nil),
+    ]
+  end
+
+  it "reports insertions with ranges in the new input" do
+    diff = Diffy::GraphemeDiff.new("ac", "abc")
+    expect(diff.changes).to eq [
+      Diffy::GraphemeDiff::Segment.new(
+        :type => :insert, :left => nil, :right => "b",
+        :left_range => nil, :right_range => 1...2),
+    ]
+  end
+
+  it "raises on unknown formats" do
+    expect do
+      Diffy::GraphemeDiff.new("a", "b").to_s(:bogus)
+    end.to raise_error(ArgumentError)
+  end
+end
+
 describe 'Diffy::CSS' do
   it "should be some css" do
     expect(Diffy::CSS).to include 'diff{overflow:auto;}'

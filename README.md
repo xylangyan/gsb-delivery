@@ -109,6 +109,26 @@ The `:html` formatter will give you inline highlighting a la github.
       </ul>
     </div>
 
+Grapheme Diffs
+--------------
+
+`Diffy::GraphemeDiff` compares a single pair of UTF-8 strings grapheme
+cluster by grapheme cluster instead of line by line.  Combining marks are
+never split from their base character, and canonically equivalent spellings
+(such as `é` written as U+00E9 or as `e` followed by U+0301) are treated as
+the same character: each side keeps its own original spelling and the
+position is not marked as a change.
+
+    >> diff = Diffy::GraphemeDiff.new("A cafe\u0301 & X", "A caf\u00E9 & Y")
+    >> puts diff.to_s(:color)          # only X and Y are colored
+    >> diff.changes.first.left_range   # => 11...12
+    >> diff.changes.first.right_range  # => 10...11
+
+The `:text`, `:color` and `:html` formats are supported.  Ranges are half
+open byte ranges ([start, finish)) into each side's own input.  `segments`
+also exposes the `:equal` runs, so the original position of the same
+grapheme can be looked up separately in both inputs.
+
 There's some pretty nice css provided in `Diffy::CSS`.
 
     >> puts Diffy::CSS
