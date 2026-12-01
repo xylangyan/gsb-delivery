@@ -73,14 +73,46 @@ module Dry
       #   ]
       #   # => [{ task: 'Group it', tags: [{ tag: 'task' }, { tag: 'important' }]]
       #
+      # When provenance options are passed, orders are kept separate and
+      # header-level values do not overwrite detail values.
+      #
+      # @example
+      #   fn = Dry::Transformer(:group, :details, [:grade], provenance: true)
+      #
+      #   fn.call [
+      #     {supplier: "S", sku: "K", details: [{grade: 1}], grade: 3},
+      #     {supplier: "S", sku: "K", details: []},
+      #     {supplier: "S", sku: "K"}
+      #   ]
+      #   # => [{
+      #   #   supplier: "S", sku: "K",
+      #   #   orders: [
+      #   #     {order: 1, header: {grade: 3}, details: [{grade: 1}]},
+      #   #     {order: 2, details: []},
+      #   #     {order: 3}
+      #   #   ]
+      #   # }]
+      #
+      # Supported options for this mode:
+      #
+      # - `:header_key` name of the header container (default `:header`)
+      # - `:orders_key` name of the orders container (default `:orders`)
+      # - `:order_key` name of the per-order identifier (default `:order`)
+      # - `:fields_key` name of the container for other per-order fields
+      #   (default `:fields`)
+      # - `:group_by` list of keys to group pages by (default: all remaining
+      #   keys)
+      #
       # @param [Array] array The input array
       # @param [Object] key The nesting root key
       # @param [Object] keys The nesting value keys
+      # @param [Hash, Boolean] options Provenance options, or true to enable them
       #
       # @return [Array]
       #
       # @api public
-      def self.group(array, key, keys)
+      def self.group(array, key, keys, options = {})
+        return Provenance.group(array, key, keys, options) if Provenance.enabled?(options)
         grouped = Hash.new { |h, k| h[k] = [] }
         array.each do |hash|
           hash = Hash[hash]
@@ -108,19 +140,74 @@ module Dry
       #     { task: 'Group it', tag: 'important' }
       #   ]
       #
+      # When provenance options are passed, pages produced by
+      # `group(..., provenance: true)` are restored without merging header
+      # values into detail rows, and unmatched adjustments are kept aside.
+      #
+      # @example
+      #   fn = Dry::Transformer(:ungroup, :details, [:grade], provenance: true)
+      #
+      #   fn.call [
+      #     {supplier: "S", sku: "K", orders: [{order: 1, header: {grade: 3}}]}
+      #   ]
+      #   # => [{supplier: "S", sku: "K", grade: 3}]
+      #
+      # Supported options for this mode:
+      #
+      # - `:adjustments` list of corrections; each correction carries `:order`,
+      #   an optional `:line` for a detail row, and `:changes`
+      # - `:on_unmatched` `:mark` (default) keeps unattributable corrections
+      #   under `:needs_review`, `:ignore` drops them, `:raise` fails
+      # - `:line_base` first line number for detail corrections (default `1`)
+      # - `:review_key` name of the review container (default `:needs_review`)
+      #
+      # The container and identifier names must match the options used for
+      # grouping (`:header_key`, `:orders_key`, `:order_key`, `:fields_key`).
+      #
       # @param [Array] array The input array
       # @param [Object] key The nesting root key
       # @param [Object] keys The nesting value keys
+      # @param [Hash, Boolean] options Provenance options, or true to enable them
       #
       # @return [Array]
       #
       # @api public
-      def self.ungroup(array, key, keys)
-        array.flat_map { |item| HashTransformations.split(item, key, keys) }
+      def self.ungroup(array, key, keys, options = {})
+        array.flat_map do |item|
+          if Provenance.enabled?(options, item)
+            Provenance.ungroup([item], key, keys, options)
+          else
+            HashTransformations.split(item, key, keys)
+          end
+        end
       end
 
       def self.combine(array, mappings)
         Combine.combine(array, mappings)
+      end
+
+      # Provenance-preserving alias for {group}
+      #
+      # @see group
+      #
+      # @api public
+      def self.group_with_provenance(array, key, keys, options = {})
+        group(array, key, keys, {provenance: true}.merge(options))
+      end
+      class << self
+        alias_method :summary, :group_with_provenance
+      end
+
+      # Provenance-preserving alias for {ungroup}
+      #
+      # @see ungroup
+      #
+      # @api public
+      def self.ungroup_with_provenance(array, key, keys, options = {})
+        ungroup(array, key, keys, {provenance: true}.merge(options))
+      end
+      class << self
+        alias_method :restore, :ungroup_with_provenance
       end
 
       # Converts the array of hashes to array of values, extracted by given key
