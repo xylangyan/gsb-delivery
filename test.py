@@ -789,6 +789,138 @@ class StructureTestCase (unittest.TestCase):
 					self.assertEqual(rawutil.pack(wrong_mark + format, value, byteorder=correct_byteorder), correct_data)
 
 
+class ManifestTestCase (unittest.TestCase):
+	# Two 4-bytes orders separated by 2 unused bytes : record 1 at 0:4, gap at 4:6, record 2 at 6:10
+	structure = rawutil.Struct("B 3s")
+	data = b"\x01foo" + b"\x00\x00" + b"\x02bar"
+
+	def test_out_of_order_directory(self):
+		# The directory points at the later order first, then back at the earlier one.
+		# The gap bytes in between must never surface as an additional order
+		results = rawutil.unpack_manifest(self.structure, self.data, [(6, 10), (0, 4)], getptr=True)
+		self.assertEqual([r.values for r in results], [[2, b"bar"], [1, b"foo"]])
+		self.assertEqual([r.status for r in results], [rawutil.MANIFEST_OK, rawutil.MANIFEST_OK])
+		self.assertEqual([(r.start, r.end, r.length) for r in results], [(6, 10, 4), (0, 4, 4)])
+		self.assertEqual([r.index for r in results], [0, 1])
+
+	def test_integer_start_entries(self):
+		# A bare integer uses the fixed structure size as the entry length
+		results = rawutil.unpack_manifest(self.structure, self.data, [6, 0])
+		self.assertEqual([r.values for r in results], [[2, b"bar"], [1, b"foo"]])
+
+	def test_offsets_optional_without_getptr(self):
+		results = rawutil.unpack_manifest(self.structure, self.data, [(0, 4)])
+		self.assertIsNone(results[0].start)
+		self.assertIsNone(results[0].end)
+		self.assertIsNone(results[0].length)
+		self.assertEqual(results[0].values, [1, b"foo"])
+
+	def test_confirmed_shared_segment(self):
+		# Same actual start/end referenced by two directory entries, confirmed by the
+		# trusted manifest : both entries can read the same bytes back
+		results = rawutil.unpack_manifest(self.structure, self.data, [(6, 10), (6, 10)],
+		                                  shared_segments=((6, 10), ), getptr=True)
+		self.assertEqual([r.status for r in results], [rawutil.MANIFEST_OK, rawutil.MANIFEST_OK])
+		self.assertEqual([r.values for r in results], [[2, b"bar"], [2, b"bar"]])
+
+	def test_unconfirmed_duplicate_range_refused(self):
+		# Without a trusted confirmation, reusing the exact same range is refused, but
+		# the directory origin (offsets) is retained and no values are handed back
+		results = rawutil.unpack_manifest(self.structure, self.data, [(6, 10), (6, 10)], getptr=True)
+		self.assertTrue(all(r.status == rawutil.MANIFEST_CONFLICT for r in results))
+		self.assertTrue(all(r.values is None for r in results))
+		self.assertEqual([(r.start, r.end) for r in results], [(6, 10), (6, 10)])
+
+	def test_conflicting_overlapping_ranges_refused(self):
+		# Two different starts with conflicting ranges : both entries are refused
+		results = rawutil.unpack_manifest(self.structure, self.data, [(0, 4), (2, 6)], getptr=True)
+		self.assertTrue(all(r.status == rawutil.MANIFEST_CONFLICT for r in results))
+
+	def test_independent_records_still_readable(self):
+		# The refused pair must not prevent the other, complete record of the same
+		# data source from being read independently
+		results = rawutil.unpack_manifest(self.structure, self.data, [(0, 4), (2, 6), (6, 10)], getptr=True)
+		self.assertEqual([r.status for r in results],
+		                 [rawutil.MANIFEST_CONFLICT, rawutil.MANIFEST_CONFLICT, rawutil.MANIFEST_OK])
+		self.assertEqual(results[2].values, [2, b"bar"])
+
+	def test_shared_confirmation_is_scoped(self):
+		# Trusting (6, 10) must not validate an untrusted duplicate located elsewhere
+		results = rawutil.unpack_manifest(self.structure, self.data,
+		                                  [(0, 4), (0, 4), (6, 10), (6, 10)],
+		                                  shared_segments=((6, 10), ))
+		self.assertEqual([r.status for r in results],
+		                 [rawutil.MANIFEST_CONFLICT, rawutil.MANIFEST_CONFLICT,
+		                  rawutil.MANIFEST_OK, rawutil.MANIFEST_OK])
+
+	def test_filelike_source(self):
+		filelike = io.BytesIO(self.data)
+		results = rawutil.unpack_manifest(self.structure, filelike, [(6, 10), (0, 4)])
+		self.assertEqual([r.values for r in results], [[2, b"bar"], [1, b"foo"]])
+
+	def test_iter_manifest(self):
+		results = list(rawutil.iter_manifest(self.structure, self.data, [(0, 4), (6, 10)]))
+		self.assertEqual([r.values for r in results], [[1, b"foo"], [2, b"bar"]])
+		self.assertEqual([(r.start, r.end) for r in results], [(0, 4), (6, 10)])
+
+	def test_variable_size_structure_bounded_to_entry(self):
+		# `$` must stop at the end of the entry instead of spilling into the next order
+		structure = rawutil.Struct("B $")
+		data = b"\x03abc\x09xyz"
+		results = rawutil.unpack_manifest(structure, data, [(0, 4), (4, 8)], getptr=True)
+		self.assertEqual([r.values for r in results], [[3, b"abc"], [9, b"xyz"]])
+
+	def test_names(self):
+		result = rawutil.unpack_manifest(self.structure, self.data, [(0, 4)], names=("ident", "payload"))[0]
+		self.assertEqual(result.values.ident, 1)
+		self.assertEqual(result.values.payload, b"foo")
+
+	def test_refdata(self):
+		structure = rawutil.Struct("#0s")
+		result = rawutil.unpack_manifest(structure, b"abcdef", [(2, 5)], refdata=(3, ))[0]
+		self.assertEqual(result.values, [b"cde"])
+
+	def test_struct_method_matches_module_function(self):
+		structure = rawutil.Struct("B 3s")
+		self.assertEqual(structure.unpack_manifest(self.data, [(0, 4)]),
+		                 rawutil.unpack_manifest("B 3s", self.data, [(0, 4)]))
+
+	def test_ordinary_iterative_reading_unaffected(self):
+		# The new directory reader must not change the existing sequential behaviour
+		self.assertEqual(list(rawutil.iter_unpack("B 3s", self.data[:8])),
+		                 [[1, b"foo"], [0, b"\x00\x02b"]])
+
+	def test_entry_out_of_data_range(self):
+		with self.assertRaises(rawutil.DataError):
+			rawutil.unpack_manifest(self.structure, self.data, [(8, 12)])
+
+	def test_entry_shorter_than_structure(self):
+		with self.assertRaises(rawutil.DataError):
+			rawutil.unpack_manifest(self.structure, self.data, [(0, 3)])
+
+	def test_declared_length_mismatch(self):
+		# A 1-byte structure declared over 4 bytes consumes fewer bytes than the entry claims
+		with self.assertRaises(rawutil.ManifestError):
+			rawutil.unpack_manifest(rawutil.Struct("B"), self.data, [(0, 4)])
+
+	def test_inferred_length_requires_fixed_structure(self):
+		with self.assertRaises(rawutil.ManifestError):
+			rawutil.unpack_manifest(rawutil.Struct("B $"), self.data, [0])
+
+	def test_malformed_entries(self):
+		with self.assertRaises(rawutil.ManifestError):
+			rawutil.unpack_manifest(self.structure, self.data, [(1, 2, 3)])
+		with self.assertRaises(rawutil.ManifestError):
+			rawutil.unpack_manifest(self.structure, self.data, [(-1, 2)])
+		with self.assertRaises(rawutil.ManifestError):
+			rawutil.unpack_manifest(self.structure, self.data, [(4, 2)])
+		with self.assertRaises(rawutil.ManifestError):
+			rawutil.unpack_manifest(self.structure, self.data, [object()])
+
+	def test_empty_manifest(self):
+		self.assertEqual(rawutil.unpack_manifest(self.structure, self.data, []), [])
+
+
 def run_timings():
 	time_struct_comparison()
 	time_parsing()

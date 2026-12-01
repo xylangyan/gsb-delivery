@@ -102,6 +102,42 @@ g h i
 j k l
 ```
 
+### unpack_manifest
+
+```python
+unpack_manifest(structure, data, manifest, refdata=(), shared_segments=(), names=None, byteorder=None, getptr=False)
+```
+
+Reads `data` by following a directory (a manifest) of raw byte offsets instead of reading it from start to end. This is meant for binary files that carry a front directory when the entries are not stored sequentially : each work order only records the original byte offset of its content segment, and those offsets may be sorted by scheduling rather than by their position in the file.
+
+Each item of `manifest` is a directory entry and may be :
+
+- an integer : an absolute start offset, the structure size (from `calcsize`) is used as the length
+- a `(start, end)` pair of absolute byte offsets
+- a `ManifestEntry` object, or any object exposing `start` and `end` attributes
+
+Every entry is read with the regular fixed-point parsing, but bounded to its own byte range, so variable-size elements (typically `$`) cannot spill into a neighbouring segment. The returned object is a list of `ManifestResult(index, start, end, length, values, status)` in the directory order ; `start`, `end` and `length` are only filled when `getptr=True`, which lets a verification report show exactly which bytes a directory entry uses.
+
+Two entries may reuse the same bytes only through a *trusted* confirmation : `shared_segments` is a list of `(start, end)` pairs that explicitly declare a shared segment. An entry is otherwise refused when it conflicts with another one :
+
+- two entries with the exact same `start` and `end` that are not listed in `shared_segments`
+- any partial or containing overlap between entries with different starts (two different starts whose ranges conflict)
+
+A refused entry keeps its directory origin (the offsets and a `MANIFEST_CONFLICT` status) but carries no unpacked values (`values` is `None`). It does not prevent the other, independent entries of the same file from being read. The ordinary `unpack` and `iter_unpack` sequential reading is unaffected by this feature.
+
+```python
+>>> data = b"\x01foo" + b"\x00\x00" + b"\x02bar"      # two 4-byte records separated by 2 unused bytes
+>>> results = unpack_manifest("B 3s", data, [(6, 10), (0, 4)], getptr=True)  # later record first
+>>> [(r.start, r.end, r.values) for r in results]
+[(6, 10, [2, b'bar']), (0, 4, [1, b'foo'])]
+>>> unpack_manifest("B 3s", data, [(6, 10), (6, 10)], shared_segments=((6, 10), ))  # confirmed shared segment
+[ManifestResult(index=0, ..., values=[2, b'bar'], status='ok'), ManifestResult(index=1, ..., values=[2, b'bar'], status='ok')]
+>>> unpack_manifest("B 3s", data, [(0, 4), (2, 6)], getptr=True)  # conflicting ranges -> both refused
+[ManifestResult(index=0, start=0, end=4, ..., values=None, status='conflict'), ManifestResult(index=1, start=2, end=6, ..., values=None, status='conflict')]
+```
+
+`iter_manifest(structure, data, manifest, ...)` is the iterator variant, yielding one `ManifestResult` per directory entry (always with the offsets filled in). A malformed directory entry or a declared range that does not match the structure size raises `ManifestError` ; an entry reaching outside the data raises `DataError`.
+
 ### pack
 
 ```python
@@ -226,6 +262,8 @@ For convenience, Struct also defines the module-level functions, for the structu
 unpack(self, data, names=None, refdata=(), byteorder=None)
 unpack_from(self, data, offset=None, names=None, refdata=(), getptr=False, byteorder=None)
 iter_unpack(self, data, names=None, refdata=(), byteorder=None)
+unpack_manifest(self, data, manifest, refdata=(), shared_segments=(), names=None, byteorder=None, getptr=False)
+iter_manifest(self, data, manifest, refdata=(), shared_segments=(), names=None, byteorder=None)
 pack(self, *data, refdata=(), byteorder=None, padding_byte=0x00)
 pack_into(self, buffer, offset, *data, refdata=(), byteorder=None, padding_byte=0x00)
 pack_file(self, file, *data, position=None, refdata=(), byteorder=None, padding_byte=0x00)
@@ -266,6 +304,7 @@ Rawutil defines several exception types :
 - `rawutil.FormatError` : Raised when the format string parsing fails, or if the structure is invalid
 - `rawutil.OperationError` : Raised when operations on data fail
 	- `rawutil.DataError` : Raised when data is at fault (e.g. when there is not enough data to unpack the entire format)
+	- `rawutil.ManifestError` : Raised by `unpack_manifest` when a directory entry is malformed, its size cannot be inferred, or its declared byte range does not match the structure size
 
 
 It also uses a few others :

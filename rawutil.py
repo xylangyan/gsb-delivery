@@ -134,6 +134,21 @@ class DataError (OperationError):
 class ResolutionError (OperationError):
 	pass
 
+class ManifestError (OperationError):
+	pass
+
+
+# Statuses reported by the manifest-based verification reader
+MANIFEST_OK = "ok"
+MANIFEST_CONFLICT = "conflict"
+
+
+# A normalized directory entry : start/end are absolute byte offsets in the data
+ManifestEntry = collections.namedtuple("ManifestEntry", ("start", "end", "length"))
+
+# Result of reading one directory entry back. `values` is None for refused (conflicting) entries
+ManifestResult = collections.namedtuple("ManifestResult", ("index", "start", "end", "length", "values", "status"))
+
 
 def _error_context(message, format, position):
 	return f"{message}\n\tIn format '{format}', position {position}\n\t{'-' * (11 + position)}^"
@@ -461,6 +476,138 @@ class Struct (object):
 		while buffer.tell() < end:
 			unpacked = self._unpack_file(buffer, self.tokens, refdata, byteorder)
 			yield result_converter(*unpacked)
+
+	def unpack_manifest(self, data, manifest, refdata=(), shared_segments=(), *, names=None, byteorder=None, getptr=False):
+		"""Read a data source by following a directory, instead of reading it sequentially
+
+		Each item of `manifest` describes a directory entry through the raw byte
+		range it actually uses in `data`. The entries may point anywhere, including
+		backwards or out of order, and are all read with the fixed-point parsing of
+		this structure through `unpack_from`.
+
+		- manifest : iterable of directory entries. An entry is an integer
+		             (absolute start offset, the structure size is then used as
+		             length), a (start, end) pair, or a ManifestEntry / any object
+		             exposing `start` and `end` fields.
+		- shared_segments : trusted list of (start, end) pairs. Two entries may only
+		             use the same bytes when their range is exactly equal to one of
+		             these confirmed shared segments. Any other overlap makes the
+		             conflicting entries refused.
+		- getptr : if True, the start/end offsets of each entry are included in the
+		             returned ManifestResult objects.
+
+		Returns a list of ManifestResult in the same order as `manifest`. A refused
+		entry keeps its directory origin (its offsets and status
+		`MANIFEST_CONFLICT`) but carries no unpacked values, and does not prevent the
+		other entries of the same data source from being read independently.
+		"""
+		if byteorder is None:
+			byteorder = self.byteorder
+
+		entries = [self._normalize_manifest_entry(entry, index) for index, entry in enumerate(manifest)]
+		refused = self._check_manifest_segments(entries, shared_segments)
+
+		if hasattr(data, "read") and hasattr(data, "tell"):
+			buffer = data
+			owns_buffer = False
+		else:
+			buffer = io.BytesIO(data)
+			owns_buffer = True
+
+		results = []
+		for index, entry in enumerate(entries):
+			if index in refused:
+				values = None
+				status = MANIFEST_CONFLICT
+			else:
+				chunk = self._read_entry_chunk(buffer, entry, index, owns_buffer)
+				unpacked, consumed = self.unpack_from(io.BytesIO(chunk), offset=0, names=names,
+				                                       refdata=refdata, getptr=True, byteorder=byteorder)
+				if consumed != entry.length:
+					raise ManifestError(f"Directory entry {index} declares {entry.length} bytes at "
+					                    f"{entry.start}:{entry.end} but its structure consumes {consumed}")
+				values = unpacked
+				status = MANIFEST_OK
+			results.append(ManifestResult(index, entry.start if getptr else None, entry.end if getptr else None,
+			                              entry.length if getptr else None, values, status))
+		return results
+
+	def _read_entry_chunk(self, buffer, entry, index, owns_buffer):
+		"""Extract exactly the byte range declared by one directory entry
+
+		Bounding the read to the entry range ensures variable-size elements
+		(typically `$`) cannot spill past the entry into neighbouring bytes"""
+		if owns_buffer:
+			chunk = buffer.getvalue()[entry.start:entry.end]
+		else:
+			buffer.seek(entry.start)
+			chunk = buffer.read(entry.length)
+		if len(chunk) != entry.length:
+			raise DataError(f"Directory entry {index} at {entry.start}:{entry.end} is not fully contained in the data")
+		return chunk
+
+	def iter_manifest(self, data, manifest, refdata=(), shared_segments=(), *, names=None, byteorder=None):
+		"""Iterator variant of `unpack_manifest`, yielding one ManifestResult per
+		directory entry in the directory order"""
+		for result in self.unpack_manifest(data, manifest, refdata=refdata, shared_segments=shared_segments,
+		                                   names=names, byteorder=byteorder, getptr=True):
+			yield result
+
+	def _normalize_manifest_entry(self, entry, index):
+		"""Convert any supported directory entry description into a ManifestEntry,
+		validating that its byte range is sound"""
+		if isinstance(entry, ManifestEntry):
+			start, end = entry.start, entry.end
+		elif isinstance(entry, int):
+			start, end = entry, None
+		elif isinstance(entry, (tuple, list)):
+			if len(entry) == 2:
+				start, end = entry[0], entry[1]
+			else:
+				raise ManifestError(f"Directory entry {index} must be a start offset or a (start, end) pair, found {len(entry)} fields")
+		elif hasattr(entry, "start") and hasattr(entry, "end"):
+			start, end = entry.start, entry.end
+		else:
+			raise ManifestError(f"Unsupported directory entry {index} of type {type(entry).__name__}")
+
+		if not isinstance(start, int) or start < 0:
+			raise ManifestError(f"Directory entry {index} has an invalid start offset {start !r}")
+		if end is None:
+			try:
+				end = start + self.calcsize()
+			except FormatError as exc:
+				raise ManifestError(f"Directory entry {index} only gives a start offset while the "
+				                    "structure size is not fixed, an end offset is required") from exc
+		elif not isinstance(end, int):
+			raise ManifestError(f"Directory entry {index} has an invalid end offset {end !r}")
+		if end < start:
+			raise ManifestError(f"Directory entry {index} ends ({end}) before it starts ({start})")
+
+		return ManifestEntry(start, end, end - start)
+
+	def _check_manifest_segments(self, entries, shared_segments):
+		"""Check every pair of directory entries for conflicting byte ranges
+
+		Exact same ranges are tolerated only when they correspond to a trusted
+		shared segment. Returns the set of indices of the entries that must be
+		refused, keeping the directory source itself untouched"""
+		trusted = set()
+		for segment in shared_segments:
+			trusted.add((int(segment[0]), int(segment[1])))
+
+		refused = set()
+		for index in range(len(entries)):
+			entry = entries[index]
+			for other_index in range(index + 1, len(entries)):
+				other = entries[other_index]
+				if entry.start == other.start and entry.end == other.end:
+					if (entry.start, entry.end) not in trusted:
+						refused.add(index)
+						refused.add(other_index)
+				elif entry.start < other.end and other.start < entry.end:  # Partial or containing overlap
+					refused.add(index)
+					refused.add(other_index)
+		return refused
 
 	def calcsize(self, refdata=None):
 		"""Calculate the size in bytes of the data represented by this structure
@@ -1250,6 +1397,22 @@ def iter_unpack(structure, data, names=None, refdata=(), byteorder=None):
 	"""
 	stct = Struct(structure)
 	return stct.iter_unpack(data, names, refdata=refdata, byteorder=byteorder)
+
+def unpack_manifest(structure, data, manifest, refdata=(), shared_segments=(), names=None, byteorder=None, getptr=False):
+	"""Read `data` by following a directory of raw byte offsets
+
+	Standalone wrapper around `Struct.unpack_manifest` : see that method for the
+	meaning of `manifest`, `shared_segments` and the returned ManifestResult list"""
+	stct = Struct(structure)
+	return stct.unpack_manifest(data, manifest, refdata=refdata, shared_segments=shared_segments,
+	                            names=names, byteorder=byteorder, getptr=getptr)
+
+def iter_manifest(structure, data, manifest, refdata=(), shared_segments=(), names=None, byteorder=None):
+	"""Iterator variant of `unpack_manifest`, yielding one ManifestResult per
+	directory entry"""
+	stct = Struct(structure)
+	return stct.iter_manifest(data, manifest, refdata=refdata, shared_segments=shared_segments,
+	                          names=names, byteorder=byteorder)
 
 def pack(structure, *data, refdata=(), byteorder=None, padding_byte=0x00):
 	"""Pack data as bytes according to this structure
