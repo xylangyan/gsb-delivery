@@ -1,0 +1,133 @@
+Loaded suite OrderInheritanceRegression
+Started
+F
+===============================================================================
+Failure: test_audit_child_inherits_parent_forward_cn_n_cn(OrderInheritanceRegressionTest)
+regression/regression_test.rb:39:in 'OrderInheritanceRegressionTest#assert_check_pass'
+regression/regression_test.rb:62:in 'OrderInheritanceRegressionTest#test_audit_child_inherits_parent_forward_cn_n_cn'
+     59:   # --- Audit child: inherited forward + verify reverse --------------------
+     60: 
+     61:   def test_audit_child_inherits_parent_forward_cn_n_cn
+  => 62:     assert_check_pass 'audit.forward_inherited'
+     63:   end
+     64: 
+     65:   def test_audit_reverse_sends_verify_coords_to_english_photon
+FAIL audit.forward_inherited [C1_CHILD_LOST_PARENT_FORWARD_DECLARATION]
+  审核子类先正查：必须继承父类声明，发出中文 Nominatim(cn) 查询并拿到 N-CN
+  expected: {provider: :nominatim, direction: :forward, match_params: {"accept-language" => "zh", "countrycodes" => "cn"}, query: "松路 10 号", coords: [31.0, 121.0], marker: "N-CN"}
+  actual:   "NO_REQUEST"
+  evidence: AuditReviewOrder 实际 options={geocode: nil, reverse_geocode: true, user_address: nil, fetched_address: :review_address, latitude: :verify_lat, longitude: :verify_lon, lookup: :photon, language: "en", params: nil, has_geocode_block: false, has_reverse_block: true} || StorePickupOrder options={geocode: true, reverse_geocode: nil, user_address: :input_address, fetched_address: nil, latitude: :pickup_lat, longitude: :pickup_lon, lookup: :nominatim, language: "zh", params: {countrycodes: "cn"}, has_geocode_block: true, has_reverse_block: false} || 该步骤调用数=0；子类自有 options 缺少 :geocode/:user_address=true，父类存在=true
+<"pass"> expected but was
+<"fail">
+
+diff:
+? pass
+? f il
+? ? ??
+===============================================================================
+F
+===============================================================================
+Failure: test_audit_pickup_columns_stay_31_121_and_verify_stay_30_120(OrderInheritanceRegressionTest)
+regression/regression_test.rb:39:in 'OrderInheritanceRegressionTest#assert_check_pass'
+regression/regression_test.rb:78:in 'OrderInheritanceRegressionTest#test_audit_pickup_columns_stay_31_121_and_verify_stay_30_120'
+     75:   end
+     76: 
+     77:   def test_audit_pickup_columns_stay_31_121_and_verify_stay_30_120
+  => 78:     assert_check_pass 'audit.pickup_columns_final'
+     79:     assert_check_pass 'audit.verify_columns_untouched'
+     80:     assert_check_pass 'audit.reverse_callback_scope'
+     81:   end
+FAIL audit.pickup_columns_final [C1_CHILD_LOST_PARENT_FORWARD_DECLARATION]
+  揽收两列全程保留正查结果 (31,121)，反查不得改写
+  expected: {pickup_lat: 31.0, pickup_lon: 121.0}
+  actual:   {pickup_lat: 22, pickup_lon: 113}
+  evidence: 揽收两列最终值 pickup_lat: expected 31.0, actual 22; 揽收两列最终值 pickup_lon: expected 121.0, actual 113
+<"pass"> expected but was
+<"fail">
+
+diff:
+? pass
+? f il
+? ? ??
+===============================================================================
+F
+===============================================================================
+Failure: test_bidirectional_twins_have_identical_traces(OrderInheritanceRegressionTest)
+regression/regression_test.rb:39:in 'OrderInheritanceRegressionTest#assert_check_pass'
+regression/regression_test.rb:127:in 'OrderInheritanceRegressionTest#test_bidirectional_twins_have_identical_traces'
+     124:   end
+     125: 
+     126:   def test_bidirectional_twins_have_identical_traces
+  => 127:     assert_check_pass 'twin.declaration_order_equivalent'
+     128:   end
+     129: 
+     130:   # --- The classifier must distinguish the three defect classes -------------
+FAIL twin.declaration_order_equivalent [TWIN_TRACE_DIVERGENCE]
+  先正查/先反查两份同类双向声明必须给出相同查询轨迹（供应方、方向、参数、查询/坐标）
+  expected: [[:photon, :forward, {"lang" => "en"}, "松路 10 号"], [:photon, :reverse, {"lang" => "en"}, [30.0, 120.0]], [:photon, :reverse, {"lang" => "en"}, [30.0, 120.0]]]
+  actual:   [[:nominatim, :forward, {"accept-language" => "zh", "countrycodes" => "cn"}, "松路 10 号"], [:nominatim, :reverse, {"accept-language" => "zh", "countrycodes" => "cn"}, [31.0, 121.0]], [:nominatim, :reverse, {"accept-language" => "zh", "countrycodes" => "cn"}, [31.0, 121.0]]]
+  evidence: forward_first=[[:photon, :forward, {"lang" => "en"}, "松路 10 号"], [:photon, :reverse, {"lang" => "en"}, [30.0, 120.0]], [:photon, :reverse, {"lang" => "en"}, [30.0, 120.0]]] ; reverse_first=[[:nominatim, :forward, {"accept-language" => "zh", "countrycodes" => "cn"}, "松路 10 号"], [:nominatim, :reverse, {"accept-language" => "zh", "countrycodes" => "cn"}, [31.0, 121.0]], [:nominatim, :reverse, {"accept-language" => "zh", "countrycodes" => "cn"}, [31.0, 121.0]]]
+<"pass"> expected but was
+<"fail">
+
+diff:
+? pass
+? f il
+? ? ??
+===============================================================================
+F
+===============================================================================
+Failure: test_twin_forward_first_follows_canonical_trace(OrderInheritanceRegressionTest)
+regression/regression_test.rb:39:in 'OrderInheritanceRegressionTest#assert_check_pass'
+regression/regression_test.rb:113:in 'OrderInheritanceRegressionTest#test_twin_forward_first_follows_canonical_trace'
+     110:   # read) as separate failures instead of stopping at the first assertion.
+     111: 
+     112:   def test_twin_forward_first_follows_canonical_trace
+  => 113:     assert_check_pass 'twin_forward_first.step1_route'
+     114:     assert_check_pass 'twin_forward_first.step2_route'
+     115:     assert_check_pass 'twin_forward_first.step3_route'
+     116:     assert_check_pass 'twin_forward_first.final_snapshot'
+FAIL twin_forward_first.step1_route [C2_DECLARATIONS_SHARE_ONE_ROUTE]
+  双向声明 A：先 geocoded_by(CN) 后 reverse_geocoded_by(EN) 第 1 步（geocode）应符合规范轨迹
+  expected: {provider: :nominatim, direction: :forward, match_params: {"accept-language" => "zh", "countrycodes" => "cn"}, query: "松路 10 号", coords: [31.0, 121.0], marker: "N-CN"}
+  actual:   {provider: :photon, lookup_name: "Photon", direction: :forward, url: "https://photon.komoot.io/api?lang=en&q=%E6%9D%BE%E8%B7%AF+10+%E5%8F%B7", params: {"lang" => "en", "q" => "松路 10 号"}, query: "松路 10 号", coordinates: nil, script_marker: "UNMATCHED-PHOTON-FORWARD-en-松路 10 号"}
+  evidence: https://photon.komoot.io/api?lang=en&q=%E6%9D%BE%E8%B7%AF+10+%E5%8F%B7 | provider :photon != expected :nominatim; param accept-language=nil != expected "zh"; param countrycodes=nil != expected "cn"
+<"pass"> expected but was
+<"fail">
+
+diff:
+? pass
+? f il
+? ? ??
+===============================================================================
+F
+===============================================================================
+Failure: test_twin_reverse_first_follows_canonical_trace(OrderInheritanceRegressionTest)
+regression/regression_test.rb:39:in 'OrderInheritanceRegressionTest#assert_check_pass'
+regression/regression_test.rb:121:in 'OrderInheritanceRegressionTest#test_twin_reverse_first_follows_canonical_trace'
+     118: 
+     119:   def test_twin_reverse_first_follows_canonical_trace
+     120:     assert_check_pass 'twin_reverse_first.step1_route'
+  => 121:     assert_check_pass 'twin_reverse_first.step2_route'
+     122:     assert_check_pass 'twin_reverse_first.step3_route'
+     123:     assert_check_pass 'twin_reverse_first.final_snapshot'
+     124:   end
+FAIL twin_reverse_first.step2_route [C3_REVERSE_READS_JUST_WRITTEN_PICKUP_COORDS]
+  双向声明 B：声明顺序为先反查(EN)后正查(CN)；运行次序与 A 相同（先正查再反查两次） 第 2 步（reverse_geocode）应符合规范轨迹
+  expected: {provider: :photon, direction: :reverse, match_params: {"lang" => "en"}, query: nil, coords: [30.0, 120.0], marker: "R-EN"}
+  actual:   {provider: :nominatim, lookup_name: "Nominatim", direction: :reverse, url: "https://nominatim.openstreetmap.org/reverse?accept-language=zh&addressdetails=1&countrycodes=cn&format=json&lat=31.0&lon=121.0", params: {"accept-language" => "zh", "addressdetails" => "1", "countrycodes" => "cn", "format" => "json", "lat" => "31.0", "lon" => "121.0"}, query: [31.0, 121.0], coordinates: ["31.0", "121.0"], script_marker: "UNMATCHED-NOMINATIM-REVERSE-31.0,121.0"}
+  evidence: https://nominatim.openstreetmap.org/reverse?accept-language=zh&addressdetails=1&countrycodes=cn&format=json&lat=31.0&lon=121.0 | provider :nominatim != expected :photon; param lang=nil != expected "en"; reverse coords [31.0, 121.0] != expected [30.0, 120.0]
+<"pass"> expected but was
+<"fail">
+
+diff:
+? pass
+? f il
+? ? ??
+===============================================================================
+Finished in 0.036094 seconds.
+-------------------------------------------------------------------------------
+12 tests, 101 assertions, 5 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
+58.3333% passed
+-------------------------------------------------------------------------------
+332.47 tests/s, 2798.25 assertions/s
