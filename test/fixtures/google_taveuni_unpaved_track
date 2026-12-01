@@ -1,0 +1,37 @@
+{
+  "status": "OK",
+  "results": [ {
+    "types": [ "route" ],
+    "formatted_address": "Taveuni Unpaved Track, Taveuni, Fiji",
+    "address_components": [ {
+      "long_name": "Taveuni Unpaved Track",
+      "short_name": "Taveuni Unpaved Track",
+      "types": [ "route" ]
+    }, {
+      "long_name": "Taveuni",
+      "short_name": "Taveuni",
+      "types": [ "locality", "political" ]
+    }, {
+      "long_name": "Fiji",
+      "short_name": "FJ",
+      "types": [ "country", "political" ]
+    } ],
+    "geometry": {
+      "location": {
+        "lat": -16.8300000,
+        "lng": 179.8100000
+      },
+      "location_type": "GEOMETRIC_CENTER",
+      "viewport": {
+        "southwest": {
+          "lat": -17.1000000,
+          "lng": 179.2000000
+        },
+        "northeast": {
+          "lat": -16.5000000,
+          "lng": -179.3000000
+        }
+      }
+    }
+  } ]
+}

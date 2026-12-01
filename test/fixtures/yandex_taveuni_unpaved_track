@@ -1,0 +1,64 @@
+{
+  "response": {
+    "GeoObjectCollection": {
+      "metaDataProperty": {
+        "GeocoderResponseMetaData": {
+          "request": "Taveuni Unpaved Track",
+          "found": "1",
+          "results": "1"
+        }
+      },
+      "featureMember": [
+        {
+          "GeoObject": {
+            "metaDataProperty": {
+              "GeocoderMetaData": {
+                "kind": "street",
+                "text": "Fiji, Taveuni, Taveuni Unpaved Track",
+                "precision": "street",
+                "Address": {
+                  "country_code": "FJ",
+                  "formatted": "Taveuni, Taveuni Unpaved Track",
+                  "Components": [
+                    {
+                      "kind": "country",
+                      "name": "Fiji"
+                    },
+                    {
+                      "kind": "locality",
+                      "name": "Taveuni"
+                    }
+                  ]
+                },
+                "AddressDetails": {
+                  "Country": {
+                    "AddressLine": "Taveuni, Taveuni Unpaved Track",
+                    "CountryNameCode": "FJ",
+                    "CountryName": "Fiji",
+                    "AdministrativeArea": {
+                      "AdministrativeAreaName": "Taveuni",
+                      "Locality": {
+                        "LocalityName": "Taveuni"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Taveuni, Fiji",
+            "name": "Taveuni Unpaved Track",
+            "boundedBy": {
+              "Envelope": {
+                "lowerCorner": "-179.900000 -17.100000",
+                "upperCorner": "-179.200000 -16.500000"
+              }
+            },
+            "Point": {
+              "pos": "-179.810000 -16.830000"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

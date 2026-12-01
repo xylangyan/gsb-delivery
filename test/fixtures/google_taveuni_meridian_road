@@ -1,0 +1,37 @@
+{
+  "status": "OK",
+  "results": [ {
+    "types": [ "street_address" ],
+    "formatted_address": "Taveuni Meridian Road, Taveuni, Fiji",
+    "address_components": [ {
+      "long_name": "Taveuni Meridian Road",
+      "short_name": "Taveuni Meridian Rd",
+      "types": [ "route" ]
+    }, {
+      "long_name": "Taveuni",
+      "short_name": "Taveuni",
+      "types": [ "locality", "political" ]
+    }, {
+      "long_name": "Fiji",
+      "short_name": "FJ",
+      "types": [ "country", "political" ]
+    } ],
+    "geometry": {
+      "location": {
+        "lat": -16.8100000,
+        "lng": 179.8300000
+      },
+      "location_type": "ROOFTOP",
+      "viewport": {
+        "southwest": {
+          "lat": -16.8130000,
+          "lng": 179.8270000
+        },
+        "northeast": {
+          "lat": -16.8070000,
+          "lng": 179.8330000
+        }
+      }
+    }
+  } ]
+}

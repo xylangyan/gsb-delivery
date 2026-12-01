@@ -3,6 +3,10 @@ Changelog
 
 Major changes to Geocoder for each release. Please see the Git log for complete list of changes.
 
+Unreleased
+----------
+* Add Geocoder::ZoneAttribution for attributing records to service zones (antimeridian-aware) based on per-result evidence (coordinates, real bounds, or display-only viewport).
+
 1.8.6 (2025 Sep 21)
 -------------------
 * Add support for IPInfo Lite lookup (thanks github.com/iltempo).

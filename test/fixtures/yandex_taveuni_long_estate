@@ -1,0 +1,64 @@
+{
+  "response": {
+    "GeoObjectCollection": {
+      "metaDataProperty": {
+        "GeocoderResponseMetaData": {
+          "request": "Taveuni Long Estate",
+          "found": "1",
+          "results": "1"
+        }
+      },
+      "featureMember": [
+        {
+          "GeoObject": {
+            "metaDataProperty": {
+              "GeocoderMetaData": {
+                "kind": "street",
+                "text": "Fiji, Taveuni, Taveuni Long Estate",
+                "precision": "street",
+                "Address": {
+                  "country_code": "FJ",
+                  "formatted": "Taveuni, Taveuni Long Estate",
+                  "Components": [
+                    {
+                      "kind": "country",
+                      "name": "Fiji"
+                    },
+                    {
+                      "kind": "locality",
+                      "name": "Taveuni"
+                    }
+                  ]
+                },
+                "AddressDetails": {
+                  "Country": {
+                    "AddressLine": "Taveuni, Taveuni Long Estate",
+                    "CountryNameCode": "FJ",
+                    "CountryName": "Fiji",
+                    "AdministrativeArea": {
+                      "AdministrativeAreaName": "Taveuni",
+                      "Locality": {
+                        "LocalityName": "Taveuni"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Taveuni, Fiji",
+            "name": "Taveuni Long Estate",
+            "boundedBy": {
+              "Envelope": {
+                "lowerCorner": "179.400000 -17.100000",
+                "upperCorner": "-179.400000 -16.500000"
+              }
+            },
+            "Point": {
+              "pos": "179.900000 -16.800000"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

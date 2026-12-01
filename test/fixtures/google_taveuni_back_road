@@ -1,0 +1,37 @@
+{
+  "status": "OK",
+  "results": [ {
+    "types": [ "street_address" ],
+    "formatted_address": "Taveuni Back Road, Taveuni, Fiji",
+    "address_components": [ {
+      "long_name": "Taveuni Back Road",
+      "short_name": "Taveuni Back Rd",
+      "types": [ "route" ]
+    }, {
+      "long_name": "Taveuni",
+      "short_name": "Taveuni",
+      "types": [ "locality", "political" ]
+    }, {
+      "long_name": "Fiji",
+      "short_name": "FJ",
+      "types": [ "country", "political" ]
+    } ],
+    "geometry": {
+      "location": {
+        "lat": -16.8200000,
+        "lng": 179.8500000
+      },
+      "location_type": "ROOFTOP",
+      "viewport": {
+        "southwest": {
+          "lat": -16.8230000,
+          "lng": 179.8470000
+        },
+        "northeast": {
+          "lat": -16.8170000,
+          "lng": 179.8530000
+        }
+      }
+    }
+  } ]
+}

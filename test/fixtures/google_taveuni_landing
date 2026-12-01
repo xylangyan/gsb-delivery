@@ -1,0 +1,37 @@
+{
+  "status": "OK",
+  "results": [ {
+    "types": [ "street_address" ],
+    "formatted_address": "Taveuni Landing, Taveuni, Fiji",
+    "address_components": [ {
+      "long_name": "Taveuni Landing",
+      "short_name": "Taveuni Landing",
+      "types": [ "establishment" ]
+    }, {
+      "long_name": "Taveuni",
+      "short_name": "Taveuni",
+      "types": [ "locality", "political" ]
+    }, {
+      "long_name": "Fiji",
+      "short_name": "FJ",
+      "types": [ "country", "political" ]
+    } ],
+    "geometry": {
+      "location": {
+        "lat": -16.8000000,
+        "lng": 179.8000000
+      },
+      "location_type": "ROOFTOP",
+      "viewport": {
+        "southwest": {
+          "lat": -16.8030000,
+          "lng": 179.7970000
+        },
+        "northeast": {
+          "lat": -16.7970000,
+          "lng": 179.8030000
+        }
+      }
+    }
+  } ]
+}

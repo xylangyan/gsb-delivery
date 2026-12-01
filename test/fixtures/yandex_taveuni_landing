@@ -1,0 +1,64 @@
+{
+  "response": {
+    "GeoObjectCollection": {
+      "metaDataProperty": {
+        "GeocoderResponseMetaData": {
+          "request": "Taveuni Landing",
+          "found": "1",
+          "results": "1"
+        }
+      },
+      "featureMember": [
+        {
+          "GeoObject": {
+            "metaDataProperty": {
+              "GeocoderMetaData": {
+                "kind": "house",
+                "text": "Fiji, Taveuni, Taveuni Landing",
+                "precision": "exact",
+                "Address": {
+                  "country_code": "FJ",
+                  "formatted": "Taveuni, Taveuni Landing",
+                  "Components": [
+                    {
+                      "kind": "country",
+                      "name": "Fiji"
+                    },
+                    {
+                      "kind": "locality",
+                      "name": "Taveuni"
+                    }
+                  ]
+                },
+                "AddressDetails": {
+                  "Country": {
+                    "AddressLine": "Taveuni, Taveuni Landing",
+                    "CountryNameCode": "FJ",
+                    "CountryName": "Fiji",
+                    "AdministrativeArea": {
+                      "AdministrativeAreaName": "Taveuni",
+                      "Locality": {
+                        "LocalityName": "Taveuni"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Taveuni, Fiji",
+            "name": "Taveuni Landing",
+            "boundedBy": {
+              "Envelope": {
+                "lowerCorner": "-179.403000 -16.803000",
+                "upperCorner": "-179.397000 -16.797000"
+              }
+            },
+            "Point": {
+              "pos": "-179.400000 -16.800000"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

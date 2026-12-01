@@ -1,0 +1,64 @@
+{
+  "response": {
+    "GeoObjectCollection": {
+      "metaDataProperty": {
+        "GeocoderResponseMetaData": {
+          "request": "Taveuni Meridian Road",
+          "found": "1",
+          "results": "1"
+        }
+      },
+      "featureMember": [
+        {
+          "GeoObject": {
+            "metaDataProperty": {
+              "GeocoderMetaData": {
+                "kind": "house",
+                "text": "Fiji, Taveuni, Taveuni Meridian Road",
+                "precision": "exact",
+                "Address": {
+                  "country_code": "FJ",
+                  "formatted": "Taveuni, Taveuni Meridian Road",
+                  "Components": [
+                    {
+                      "kind": "country",
+                      "name": "Fiji"
+                    },
+                    {
+                      "kind": "locality",
+                      "name": "Taveuni"
+                    }
+                  ]
+                },
+                "AddressDetails": {
+                  "Country": {
+                    "AddressLine": "Taveuni, Taveuni Meridian Road",
+                    "CountryNameCode": "FJ",
+                    "CountryName": "Fiji",
+                    "AdministrativeArea": {
+                      "AdministrativeAreaName": "Taveuni",
+                      "Locality": {
+                        "LocalityName": "Taveuni"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Taveuni, Fiji",
+            "name": "Taveuni Meridian Road",
+            "boundedBy": {
+              "Envelope": {
+                "lowerCorner": "-179.847000 -16.813000",
+                "upperCorner": "-179.841000 -16.807000"
+              }
+            },
+            "Point": {
+              "pos": "-179.844000 -16.810000"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

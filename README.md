@@ -832,5 +832,42 @@ If anyone has a more elegant solution to this problem I am very interested in se
 
 The `near` method will not look across the 180th meridian to find objects close to a given point. In practice this is rarely an issue outside of New Zealand and certain surrounding islands. This problem does not exist with the zero-meridian. The problem is due to a shortcoming of the Haversine formula which Geocoder uses to calculate distances.
 
+### Attributing Records to Service Zones
+
+`Geocoder::ZoneAttribution` judges which service zone a record belongs to, based on geocoding results from one or more lookup services. Each result is treated as evidence and the judgement states what kind of evidence was used:
+
+* `:bounds` -- a real bounding box provided by the service (eg Google's `bounds`), a provable interval
+* `:coordinates` -- a rooftop-precise point, provable
+* `:viewport` -- a display-only map viewport, never used as proof of location
+
+Zones are bounding boxes (`[south, west, north, east]`) and may cross the antimeridian (when `west > east`), so observations on both sides of the 180th meridian can be attributed to a single zone:
+
+```ruby
+zones = [
+  Geocoder::ZoneAttribution::Zone.new("Taveuni", [-17.2, 179.0, -16.4, -179.0])
+]
+results = [
+  Geocoder.search("Taveuni Meridian Road", lookup: :google).first,
+  Geocoder.search("Taveuni Meridian Road", lookup: :yandex).first
+]
+d = Geocoder::ZoneAttribution.determine("Taveuni Meridian Road", results, zones)
+d.status      # => :attributed
+d.zone_name   # => "Taveuni"
+d.evidence.map(&:kind) # => [:coordinates, :coordinates]
+```
+
+A determination is `:attributed`, `:pending`, or `:conflict`. Records are pending when no provable interval exists (`:missing_boundary`) or the real boundary crosses zone borders (`:spanning_zones`). If two services both claim rooftop precision but place the record in different zones, the result is a `:conflict` and no zone is chosen for you.
+
+For a batch of records, pass a hash of `record => [results]` and every determination stays traceable to its original record:
+
+```ruby
+report = Geocoder::ZoneAttribution.attribute(records, zones)
+report.attributed       # determinations assigned to a zone
+report.pending          # determinations awaiting more evidence
+report.missing_boundary # pending because no provable interval
+report.conflicts        # determinations with contradictory evidence
+report.for_record(record) # look up the judgement for one record
+```
+
 
 Copyright :copyright: 2009-2021 Alex Reisner, released under the MIT license.

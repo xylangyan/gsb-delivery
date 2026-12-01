@@ -1,0 +1,47 @@
+{
+  "status": "OK",
+  "results": [ {
+    "types": [ "premise" ],
+    "formatted_address": "Taveuni Long Estate, Taveuni, Fiji",
+    "address_components": [ {
+      "long_name": "Taveuni Long Estate",
+      "short_name": "Taveuni Long Estate",
+      "types": [ "premise" ]
+    }, {
+      "long_name": "Taveuni",
+      "short_name": "Taveuni",
+      "types": [ "locality", "political" ]
+    }, {
+      "long_name": "Fiji",
+      "short_name": "FJ",
+      "types": [ "country", "political" ]
+    } ],
+    "geometry": {
+      "location": {
+        "lat": -16.8000000,
+        "lng": 179.9000000
+      },
+      "location_type": "ROOFTOP",
+      "bounds": {
+        "southwest": {
+          "lat": -17.0000000,
+          "lng": 179.5000000
+        },
+        "northeast": {
+          "lat": -16.6000000,
+          "lng": -179.5000000
+        }
+      },
+      "viewport": {
+        "southwest": {
+          "lat": -17.1000000,
+          "lng": 179.4000000
+        },
+        "northeast": {
+          "lat": -16.5000000,
+          "lng": -179.4000000
+        }
+      }
+    }
+  } ]
+}
