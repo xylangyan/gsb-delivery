@@ -366,6 +366,34 @@ class CSV
     end
 
     # :call-seq:
+    #   table.physical_indices(header) -> array_of_integers
+    #
+    # Returns the zero-based physical column indices whose header is exactly
+    # +header+, in physical order.  This keeps repeated headers addressable
+    # by their real position:
+    #   source = "备注,数量,备注\n旧账,10,回填\n"
+    #   table = CSV.parse(source, headers: true)
+    #   table.physical_indices("备注") # => [0, 2]
+    def physical_indices(header)
+      headers.each_with_index.map do |candidate, index|
+        index if candidate == header
+      end.compact
+    end
+
+    # :call-seq:
+    #   table.physical_index(header, occurrence = 1) -> integer or nil
+    #
+    # Returns the zero-based physical index of the +occurrence+-th
+    # (one-based) column with the given +header+.  For a table with two
+    # columns named +"备注"+ separated by a +"数量"+ column,
+    # <tt>table.physical_index("备注", 2)</tt> returns +2+, the physical
+    # back-fill slot rather than the first (old-ledger) slot.
+    def physical_index(header, occurrence = 1)
+      indices = physical_indices(header)
+      occurrence.is_a?(Integer) && occurrence >= 1 ? indices[occurrence - 1] : nil
+    end
+
+    # :call-seq:
     #   table[n] -> row or column_data
     #   table[range] -> array_of_rows or array_of_column_data
     #   table[header] -> array_of_column_data

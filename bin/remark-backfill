@@ -1,0 +1,173 @@
+#!/usr/bin/env ruby
+# -*- coding: utf-8 -*-
+# frozen_string_literal: true
+
+# Physical-occurrence-aware remark back-fill workflow.
+#
+# The reconciliation CSV has two columns both named "备注": the first holds
+# the old ledger and the second is the supplier back-fill slot, with a 数量
+# column sandwiched between them.  This script resolves the second 备注 by
+# its physical occurrence (never by first name match), applies the edits,
+# exports a re-readable CSV for the back-fill party, and writes a JSON
+# manifest reporting the modified physical column and the original record
+# numbers together with round-over-round slot-state comparisons.
+#
+# Usage:
+#   bin/remark-backfill [input.csv] [output_dir]
+#
+# With no arguments it builds the canonical three-record fixture under
+# output_dir (default: tmp/remark-backfill), runs both rounds, and writes:
+#   remark_source.csv             the starting fixture
+#   remark_backfill_round1.csv     CSV handed to the back-fill party
+#   remark_backfill_round2.csv     after explicitly clearing record 3
+#   remark_report.json             physical column, record numbers, diffs
+#
+# Exit status is non-zero if any round-trip or state-distinction check fails.
+
+require_relative "../lib/csv"
+require "json"
+require "fileutils"
+
+def build_fixture
+  <<~CSV
+    备注,数量,备注
+    旧账-A-001,12,供应方原备注一
+    旧账-B-002,7
+    旧账-C-003,3,
+  CSV
+end
+
+rich_remark = "回填内容：\n第一行带 \"引号\" 与\n真实换行"
+tail_annotation = "二批补充短批注"
+
+input_path = ARGV[0]
+output_dir = ARGV[1] || File.join(Dir.pwd, "tmp", "remark-backfill")
+FileUtils.mkdir_p(output_dir)
+
+checks = []
+def check!(checks, name, condition, detail = nil)
+  checks << { name: name, passed: condition ? true : false, detail: detail }
+  unless condition
+    warn "CHECK FAILED: #{name}#{detail ? " -- #{detail}" : ""}"
+    exit 1
+  end
+end
+
+if input_path && File.exist?(input_path)
+  source_csv = File.read(input_path)
+  source_path = input_path
+else
+  source_csv = build_fixture
+  source_path = File.join(output_dir, "remark_source.csv")
+  File.write(source_path, source_csv)
+end
+
+source_sheet = CSV::Physical::Sheet.parse(source_csv)
+target = source_sheet.resolve("备注", occurrence: 2)
+
+warn "Target physical column: #{target.to_h.inspect}" unless ENV["GSB_QUIET"]
+
+check!(checks, "target is physical index 2", target.index == 2, target.to_h)
+check!(checks, "target is the second 备注 occurrence",
+       target.name == "备注" && target.occurrence == 2 && target.occurrence_count == 2)
+
+source_states = source_sheet.records.to_h do |record|
+  [record.number, record.slot(target).to_h]
+end
+check!(checks, "record 2 tail slot was never provided",
+       source_states[2][:state] == :missing && source_states[2][:present] == false)
+check!(checks, "record 3 slot is explicit empty text",
+       source_states[3][:state] == :empty && source_states[3][:present] == true)
+
+# Round 1: rich content for record 1's second column; tail annotation for
+# record 2; record 3 keeps its original explicit empty text.
+round1_sheet = CSV::Physical::Sheet.parse(source_csv)
+round1_sheet.update(1, target, rich_remark)
+round1_sheet.update(2, "备注#2", tail_annotation)
+round1_csv = round1_sheet.to_csv
+round1_path = File.join(output_dir, "remark_backfill_round1.csv")
+File.write(round1_path, round1_csv)
+
+reread = CSV.parse(round1_csv, headers: true)
+check!(checks, "round1 re-read keeps exactly three records", reread.size == 3, "size=#{reread.size}")
+check!(checks, "old ledger column untouched",
+       reread.map { |row| row["备注"] } == ["旧账-A-001", "旧账-B-002", "旧账-C-003"])
+check!(checks, "record 1 rich content round-trips with quotes and newlines",
+       reread[0]["备注", 1] == rich_remark)
+check!(checks, "record 2 tail annotation landed in physical column 2",
+       reread[1]["备注", 1] == tail_annotation)
+check!(checks, "record 3 keeps its empty text (nil for a bare trailing empty token)",
+       [nil, ""].include?(reread[2]["备注", 1]))
+
+round1_evidence = CSV::Physical::Sheet.parse(round1_csv)
+check!(checks, "round1 evidence: record 2 slot provided with annotation",
+       round1_evidence.record(2).slot(2).value == tail_annotation)
+check!(checks, "round1 evidence: record 3 slot explicit empty",
+       round1_evidence.record(3).slot(2).state == :empty &&
+         round1_evidence.record(3).slot(2).present?)
+
+# Round 2: the next comparison round starts from the re-readable round-1 CSV.
+# Record 3 is explicitly cleared (an explicit empty write), and the diff must
+# keep that distinct from record 2's original "slot never provided".
+round2_sheet = CSV::Physical::Sheet.parse(round1_csv)
+clear_change = round2_sheet.update(3, target, "")
+round2_csv = round2_sheet.to_csv
+round2_path = File.join(output_dir, "remark_backfill_round2.csv")
+File.write(round2_path, round2_csv)
+
+round2_reloaded = CSV::Physical::Sheet.parse(round2_csv)
+check!(checks, "round2 clear action recorded as cleared on record 3 / column 2",
+       clear_change.kind == :cleared && clear_change.record_number == 3 &&
+         clear_change.column.index == 2)
+check!(checks, "round2 record 3 remains an explicit empty slot",
+       round2_reloaded.record(3).slot(2).state == :empty &&
+         round2_reloaded.record(3).slot(2).explicit_empty?)
+
+comparison_original_round2 = CSV::Physical.compare(source_sheet, round2_reloaded)
+r2_change = comparison_original_round2.slot_change(2, 2)
+r3_change = comparison_original_round2.slot_change(3, 2)
+check!(checks, "original->final: record 2 is filled_missing (was absent)",
+       r2_change.kind == :filled_missing && r2_change.absent_before? &&
+         r2_change.after.value == tail_annotation)
+check!(checks, "original->final: record 3 clear/empty stays a provided empty slot",
+       r3_change.after.state == :empty && r3_change.after.present? &&
+         !r3_change.after.missing?)
+
+comparison_round1_round2 = CSV::Physical.compare(
+  CSV::Physical::Sheet.parse(round1_csv),
+  round2_reloaded,
+)
+r3_round_change = comparison_round1_round2.slot_change(3, 2)
+check!(checks, "round1->round2 detects the record 3 explicit-clear rewrite",
+       [:cleared, :empty_rewritten].include?(r3_round_change.kind),
+       "kind=#{r3_round_change.kind}")
+
+manifest = round1_sheet.manifest([target])
+manifest_round2 = round2_sheet.manifest([target])
+report = {
+  workflow: "remark-physical-backfill",
+  generated_at: Time.now.utc.iso8601,
+  input: source_path,
+  outputs: {
+    round1_csv: round1_path,
+    round2_csv: round2_path,
+  },
+  modified_physical_column: target.to_h,
+  original_record_numbers: (manifest[:record_numbers] + manifest_round2[:record_numbers]).uniq.sort,
+  round1_manifest: manifest,
+  round2_manifest: manifest_round2,
+  slot_states_original: source_states.transform_values { |slot| slot.to_h },
+  comparison_original_to_final: comparison_original_round2.to_h,
+  comparison_round1_to_round2: comparison_round1_round2.to_h,
+  checks: checks,
+}
+
+report_path = File.join(output_dir, "remark_report.json")
+File.write(report_path, JSON.pretty_generate(report))
+
+puts "Wrote #{round1_path}"
+puts "Wrote #{round2_path}"
+puts "Wrote #{report_path}"
+puts "Modified physical column: #{target.to_h.slice(:index, :name, :raw_name, :occurrence, :occurrence_count).inspect}"
+puts "Original record numbers: #{report[:original_record_numbers].inspect}"
+puts "All #{checks.size} checks passed."

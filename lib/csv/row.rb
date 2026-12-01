@@ -578,6 +578,42 @@ class CSV
     end
 
     # :call-seq:
+    #   row.physical_indices(header) -> array_of_integers
+    #
+    # Returns the zero-based physical indices of every field whose header
+    # is exactly +header+, in physical order.  Unlike #index (which returns
+    # the first match, optionally skipping leading fields), this reports
+    # all occurrences, which is needed for tables with repeated headers:
+    #   source = "备注,数量,备注\n旧账,10,回填\n"
+    #   row = CSV.parse_line(source, headers: true)
+    #   row.physical_indices("备注") # => [0, 2]
+    #   row.physical_indices("数量") # => [1]
+    def physical_indices(header)
+      headers.each_with_index.map do |candidate, index|
+        index if candidate == header
+      end.compact
+    end
+
+    # :call-seq:
+    #   row.physical_index(header, occurrence = 1) -> integer or nil
+    #
+    # Returns the zero-based physical index of the +occurrence+-th
+    # (one-based) field with the given +header+, counting physical
+    # occurrences from the left.  This is the occurrence-aware counterpart
+    # of #index for repeated headers:
+    #   source = "备注,数量,备注\n旧账,10,回填\n"
+    #   row = CSV.parse_line(source, headers: true)
+    #   row.physical_index("备注")            # => 0 (first / old ledger)
+    #   row.physical_index("备注", 2)         # => 2 (second / back-fill)
+    #   row[row.physical_index("备注", 2)]    # => "回填"
+    #
+    # Returns +nil+ if the occurrence does not exist.
+    def physical_index(header, occurrence = 1)
+      indices = physical_indices(header)
+      occurrence.is_a?(Integer) && occurrence >= 1 ? indices[occurrence - 1] : nil
+    end
+
+    # :call-seq:
     #   row.field?(value) -> true or false
     #
     # Returns +true+ if +value+ is a field in this row, +false+ otherwise:
