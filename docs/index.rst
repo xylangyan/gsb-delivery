@@ -27,6 +27,7 @@ Features
 
    install
    tutorial
+   backfill
    api
    changelog
 

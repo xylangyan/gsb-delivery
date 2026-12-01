@@ -9,3 +9,5 @@ pyorc.egg-info/
 __pycache__/
 tests/__pycache__
 .mypy_cache/
+examples/backfill_data/
+.scratch/
