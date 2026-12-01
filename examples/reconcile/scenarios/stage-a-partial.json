@@ -1,0 +1,41 @@
+{
+  "description": "阶段A：交接时只有三段部分回执。2026-08 与 2026-11 是月末恰为最后一个星期一的重合月；2026-09 是不同日月（月末 09-30 周三，最后一个星期一 09-28），该段只留下 09-30 一个收件时刻。",
+  "boundary": "half_open",
+  "query": {
+    "start": "2026-08-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z"
+  },
+  "candidates": [
+    { "id": "month_end", "label": "月末：每月最后一天 00:00 UTC", "source": "0 0 L * *" },
+    { "id": "last_monday", "label": "每月最后一个星期一 00:00 UTC", "source": "0 0 * * 1#L" },
+    { "id": "joint_or", "label": "联合写法·不带与条件（标准 cron：月日与星期限制取 OR）", "source": "0 0 L * 1" },
+    { "id": "joint_and", "label": "联合写法·带 Fugit 与条件（月日 AND 星期）", "source": "0 0 L * 1&" }
+  ],
+  "segments": [
+    {
+      "id": "aug-coincide-partial",
+      "kind": "partial",
+      "start": "2026-08-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z",
+      "moments": [ "2026-08-31T00:00:00Z" ]
+    },
+    {
+      "id": "sep-diff-partial",
+      "kind": "partial",
+      "start": "2026-09-01T00:00:00Z",
+      "end": "2026-10-01T00:00:00Z",
+      "moments": [ "2026-09-30T00:00:00Z" ]
+    },
+    {
+      "id": "nov-coincide-partial",
+      "kind": "partial",
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-12-01T00:00:00Z",
+      "moments": [ "2026-11-30T00:00:00Z" ]
+    }
+  ],
+  "supplement": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2027-01-01T00:00:00Z"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "阶段B：仅把 2026-09 不同日月的留档从部分回执改为完整回执（原记录表全量，当月只有 09-30 一窗）。联合 OR 候选在 09-28（最后一个星期一）等时刻的重放窗被完整表证伪，据此排除。",
+  "boundary": "half_open",
+  "query": {
+    "start": "2026-08-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z"
+  },
+  "candidates": [
+    { "id": "month_end", "label": "月末：每月最后一天 00:00 UTC", "source": "0 0 L * *" },
+    { "id": "last_monday", "label": "每月最后一个星期一 00:00 UTC", "source": "0 0 * * 1#L" },
+    { "id": "joint_or", "label": "联合写法·不带与条件（标准 cron：月日与星期限制取 OR）", "source": "0 0 L * 1" },
+    { "id": "joint_and", "label": "联合写法·带 Fugit 与条件（月日 AND 星期）", "source": "0 0 L * 1&" }
+  ],
+  "segments": [
+    {
+      "id": "aug-coincide-partial",
+      "kind": "partial",
+      "start": "2026-08-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z",
+      "moments": [ "2026-08-31T00:00:00Z" ]
+    },
+    {
+      "id": "sep-diff-complete",
+      "kind": "complete",
+      "start": "2026-09-01T00:00:00Z",
+      "end": "2026-10-01T00:00:00Z",
+      "moments": [ "2026-09-30T00:00:00Z" ]
+    },
+    {
+      "id": "nov-coincide-partial",
+      "kind": "partial",
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-12-01T00:00:00Z",
+      "moments": [ "2026-11-30T00:00:00Z" ]
+    }
+  ],
+  "supplement": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2027-01-01T00:00:00Z"
+  }
+}

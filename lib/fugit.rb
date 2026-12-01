@@ -18,4 +18,5 @@ require 'fugit/duration'
 require 'fugit/nat'
 require 'fugit/at'
 require 'fugit/parse'
+require 'fugit/reconcile'
 

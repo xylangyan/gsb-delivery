@@ -1,0 +1,34 @@
+{
+  "description": "补查窗区分示例：只有两个重合月（2026-08、2026-11）的完整月度回执，月末/最后一个星期一/带与联合三者在重合月时刻完全相同，均存活；不带与的 OR 联合因完整月表缺少其余星期一窗被排除。另给 2026-12 不同日月作为补查窗：最早区分时刻是 2026-12-28（最后一个星期一）。",
+  "boundary": "half_open",
+  "query": {
+    "start": "2026-08-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z"
+  },
+  "candidates": [
+    { "id": "month_end", "label": "月末：每月最后一天 00:00 UTC", "source": "0 0 L * *" },
+    { "id": "last_monday", "label": "每月最后一个星期一 00:00 UTC", "source": "0 0 * * 1#L" },
+    { "id": "joint_or", "label": "联合写法·不带与条件（标准 cron：月日与星期限制取 OR）", "source": "0 0 L * 1" },
+    { "id": "joint_and", "label": "联合写法·带 Fugit 与条件（月日 AND 星期）", "source": "0 0 L * 1&" }
+  ],
+  "segments": [
+    {
+      "id": "aug-coincide-complete",
+      "kind": "complete",
+      "start": "2026-08-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z",
+      "moments": [ "2026-08-31T00:00:00Z" ]
+    },
+    {
+      "id": "nov-coincide-complete",
+      "kind": "complete",
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-12-01T00:00:00Z",
+      "moments": [ "2026-11-30T00:00:00Z" ]
+    }
+  ],
+  "supplement": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2027-01-01T00:00:00Z"
+  }
+}

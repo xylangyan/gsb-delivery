@@ -705,6 +705,43 @@ Fugit.parse('2017-12-12 12:00:00 America/New_York').to_s
 ```
 
 
+## Offline receipt reconciliation (`Fugit::Reconcile`)
+
+`Fugit::Reconcile` is a local audit entry point for the "which cron original
+was actually enabled" handover problem. Given candidate cron originals, a
+UTC-fixed query range and archived receipt segments (each either a complete
+record table or a partial list of proven claim moments), it replays every
+candidate with Fugit from a fixed anchor — no scheduler, no network — and
+reports the configurations that explain all archives:
+
+* a complete segment requires the replayed occurrence set to equal the
+  archived moments; a partial segment only requires its listed moments to be
+  replayed (unlisted replay windows are not over-send evidence);
+* every excluded candidate carries one verifiable under-send or over-send
+  moment;
+* when several candidates survive, an optional supplement window yields the
+  earliest instant distinguishing two of them with the original rules, or a
+  common plaintext schedule while every rule original is retained;
+* an occurrence hitting both the day-of-month and day-of-week restrictions
+  counts as one window and is tagged with the matching condition(s);
+* window boundaries use an explicit UTC `[start, end)` convention (start
+  included via a `start - 1s` replay anchor, end excluded like
+  `Cron#within`'s strict `<`), with a boundary audit covering the
+  `half_open` / `inclusive_end` / `fugit_native` policies.
+
+```sh
+bin/fugit-reconcile examples/reconcile/scenarios/stage-b-complete-sep.json --text
+bin/fugit-reconcile spec.json --json
+```
+
+The full Chinese walkthrough, input schema, boundary verification and the
+month-end / last-Monday / `&`-joint sample (2026-08 coincidence,
+2026-09 different days, 2026-11 coincidence) live in
+[`examples/reconcile/README.md`](examples/reconcile/README.md).
+The engine is `lib/fugit/reconcile.rb` and its tests are
+`test/reconcile_test.rb`.
+
+
 ## KNOWN ISSUES
 
 The gem [nice_hash](https://github.com/MarioRuiz/nice_hash) gets in the way of `fugit`, as seen in [issue 108](https://github.com/floraison/fugit/issues/108). It prevents `fugit` from correctly parsing cron strings.

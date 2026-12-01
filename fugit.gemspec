@@ -34,6 +34,7 @@ Time tools for flor and the floraison project. Cron parsing and occurrence compu
     '{README,CHANGELOG,CREDITS,LICENSE}.{md,txt}',
     #'Makefile',
     'lib/**/*.rb', #'spec/**/*.rb', 'test/**/*.rb',
+    'bin/*',
     "#{s.name}.gemspec",
   ]
 

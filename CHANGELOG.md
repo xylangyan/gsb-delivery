@@ -5,6 +5,13 @@
 ## fugit 1.14.1 not yet released
 
 * Fix impossible monthdays vs weekdays, gh-139
+* Add `Fugit::Reconcile` offline receipt-audit entry (`bin/fugit-reconcile`):
+  replay candidate cron originals with fixed UTC anchors against complete or
+  partial receipt segments, keep every config explaining the archives, attach
+  verifiable under/over-send evidence to excluded candidates, and break ties
+  with a supplement window (earliest distinguishing moment or common
+  plaintext). Includes the month-end / last-Monday / `&`-joint sample under
+  `examples/reconcile/` and `test/reconcile_test.rb`.
 
 
 ## fugit 1.14.0 released 2026-09-14

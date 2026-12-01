@@ -1,0 +1,33 @@
+{
+  "description": "补查窗一致示例：留档与 tie-dec-distinguish 相同（三条规则在重合月不可区分），但补查窗改给 2027-05（2027-05-31 恰为星期一，月末=最后一个星期一）。三条留存规则在该窗共同只在 2027-05-31T00:00:00Z 触发，按共同发生给出明文，规则原文各自保留。",
+  "boundary": "half_open",
+  "query": {
+    "start": "2026-08-01T00:00:00Z",
+    "end": "2026-12-01T00:00:00Z"
+  },
+  "candidates": [
+    { "id": "month_end", "label": "月末：每月最后一天 00:00 UTC", "source": "0 0 L * *" },
+    { "id": "last_monday", "label": "每月最后一个星期一 00:00 UTC", "source": "0 0 * * 1#L" },
+    { "id": "joint_and", "label": "联合写法·带 Fugit 与条件（月日 AND 星期）", "source": "0 0 L * 1&" }
+  ],
+  "segments": [
+    {
+      "id": "aug-coincide-complete",
+      "kind": "complete",
+      "start": "2026-08-01T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z",
+      "moments": [ "2026-08-31T00:00:00Z" ]
+    },
+    {
+      "id": "nov-coincide-complete",
+      "kind": "complete",
+      "start": "2026-11-01T00:00:00Z",
+      "end": "2026-12-01T00:00:00Z",
+      "moments": [ "2026-11-30T00:00:00Z" ]
+    }
+  ],
+  "supplement": {
+    "start": "2027-05-01T00:00:00Z",
+    "end": "2027-06-01T00:00:00Z"
+  }
+}

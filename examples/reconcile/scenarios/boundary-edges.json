@@ -1,0 +1,28 @@
+{
+  "description": "边界核对小样：查询起点恰为 2026-08-31T00:00:00Z（月末=最后一个星期一的触发时刻），查询终点恰为 2026-09-30T00:00:00Z（9 月月末触发时刻）。默认 half_open 下起点计入、终点不计；boundary_audit 同时给出 inclusive_end 与 fugit_native 口径。",
+  "boundary": "half_open",
+  "query": {
+    "start": "2026-08-31T00:00:00Z",
+    "end": "2026-09-30T00:00:00Z"
+  },
+  "candidates": [
+    { "id": "month_end", "label": "月末", "source": "0 0 L * *" },
+    { "id": "last_monday", "label": "最后一个星期一", "source": "0 0 * * 1#L" }
+  ],
+  "segments": [
+    {
+      "id": "aug31-start-window",
+      "kind": "partial",
+      "start": "2026-08-31T00:00:00Z",
+      "end": "2026-09-01T00:00:00Z",
+      "moments": [ "2026-08-31T00:00:00Z" ]
+    },
+    {
+      "id": "sep-interior-partial",
+      "kind": "partial",
+      "start": "2026-09-01T00:00:00Z",
+      "end": "2026-09-29T00:00:00Z",
+      "moments": [ "2026-09-28T00:00:00Z" ]
+    }
+  ]
+}
