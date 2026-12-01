@@ -1031,6 +1031,57 @@ acknowledgements](http://www.rabbitmq.com/extensions.html#negative-acknowledgeme
 please refer to the [RabbitMQ Extensions
 guide](/articles/extensions.html).
 
+### Flushing a Round of Acknowledgements in Batches
+
+When several consumers share a channel and their processing finishes out of
+order (for example while archiving files from two queues), acknowledgements
+that can be combined may be accumulated and flushed together to reduce the
+number of frames sent to the broker. `Bunny::Channel#flush_acks` takes the
+channel's current delivery tags together with each delivery's processing
+status and sends the minimum number of `basic.ack` frames that credits every
+successful delivery:
+
+``` ruby
+outcomes = [
+  { tag: 1, status: :success },
+  { tag: 2, status: :success },
+  { tag: 3, status: :pending }, # still being processed, blocks a multiple ack
+  { tag: 4, status: :success },
+  { tag: 5, status: :success }
+]
+
+result = ch.flush_acks(outcomes)
+# frames: basic.ack tag=2 multiple=true  (settles deliveries 1 and 2)
+#         basic.ack tag=4 multiple=false
+#         basic.ack tag=5 multiple=false
+```
+
+A `multiple` acknowledgement is only planned for the mergeable prefix that
+does not cross an item still `:pending` or waiting for retry (for example
+`:retry`). Successful tags at or after such a blocker are acknowledged
+individually, because a `multiple` frame with a higher tag would also settle
+the unfinished delivery.
+
+Failed deliveries are nacked with the ordinary `Bunny::Channel#nack` call
+before the flush. Once nacked, their tags are no longer outstanding at the
+broker and do not block coalescing:
+
+``` ruby
+ch.nack(3) # the bad file is returned the usual way
+
+result = ch.flush_acks(
+  1 => :success, 2 => :success, 3 => :nacked, 4 => :success, 5 => :success
+)
+# one frame: basic.ack tag=5 multiple=true settles 1, 2, 4 and 5
+```
+
+The returned `Bunny::AckFlush::Result` reports `ack_positions`, the real
+`delivery_tag`/`multiple` pairs actually sent, and `failed_ranges` with the
+tag ranges that received no credentials when a channel failure interrupts
+the round. The ordinary `ack`/`nack` calling style is unchanged, and
+`Bunny::AckBatcher` provides a stateful accumulator for outcomes collected
+across processing callbacks.
+
 ### QoS — Prefetching messages
 
 For cases when multiple consumers share a queue, it is useful to be

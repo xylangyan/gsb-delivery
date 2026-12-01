@@ -12,6 +12,7 @@ require "bunny/queue"
 require "bunny/delivery_info"
 require "bunny/return_info"
 require "bunny/message_properties"
+require "bunny/ack_flush"
 
 require "bunny/concurrent/continuation_queue"
 
@@ -742,6 +743,35 @@ module Bunny
     def nack(delivery_tag, multiple = false, requeue = false)
       basic_nack(delivery_tag.to_i, multiple, requeue)
     end
+
+    # Flushes one round of delivery outcomes, coalescing acknowledgements into
+    # the minimum number of `basic.ack` frames.
+    #
+    # Every successful item is acknowledged. A `multiple` frame is used only for
+    # the mergeable prefix that does not cross an item still unprocessed or
+    # waiting for retry; blocking items are left unacknowledged, and items
+    # already settled with the ordinary {#nack} call stay transparent to the
+    # merge.
+    #
+    # @param [Array<Hash>, Hash, Array, nil] items Current channel delivery tags
+    #   with per-item statuses, e.g. `[{ tag: 1, status: :success },
+    #   { tag: 3, status: :pending }]`, `{ 1 => :success, 3 => :pending }` or
+    #   `[[1, :success], [3, :pending]]`
+    # @param [Hash, Array, nil] statuses Optional tag-to-status map (or aligned
+    #   array) used when `items` is a plain list of tags
+    # @param [Boolean] raise_on_error (false) Re-raise the channel/connection
+    #   error if a frame cannot be sent; by default the failure is captured in
+    #   the returned result
+    # @return [Bunny::AckFlush::Result] Sent ACK positions plus any uncredited
+    #   tag ranges caused by a channel failure
+    # @see Bunny::AckFlush
+    # @api public
+    def flush_acks(items = nil, statuses = nil, **options)
+      AckFlush.flush(self, items, statuses, **options)
+    end
+    alias flush_ack flush_acks
+    alias flush_acknowledgements flush_acks
+    alias flush flush_acks
 
     # @endgroup
 

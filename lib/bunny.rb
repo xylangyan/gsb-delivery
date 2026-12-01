@@ -27,6 +27,7 @@ require "logger"
 # Core entities: connection, channel, exchange, queue, consumer
 require "bunny/session"
 require "bunny/channel"
+require "bunny/ack_flush"
 require "bunny/exchange"
 require "bunny/queue"
 require "bunny/consumer"

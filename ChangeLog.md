@@ -1,6 +1,22 @@
 ## Changes between Bunny 3.6.0 and 3.7.0 (in development)
 
-No changes yet.
+### Batched Acknowledgement Flush (`Channel#flush_acks`)
+
+Applications that process deliveries from multiple consumers on one channel
+out of order, such as an archiving worker consuming two queues, can now
+flush a round of delivery outcomes with `Bunny::Channel#flush_acks`.
+
+The planner emits the minimum number of `basic.ack` frames: successful tags
+in the mergeable prefix are sent as one `multiple` acknowledgement, while
+every successful tag at or after an unprocessed or pending-retry item is
+acknowledged individually so a `multiple` frame never sweeps an unfinished
+delivery. Items already settled with the ordinary `Channel#nack` call are
+transparent to the merge.
+
+`Bunny::AckFlush::Result` exposes the ACK positions actually sent and the
+uncredited tag ranges when a channel failure interrupts the round.
+`Bunny::AckBatcher` accumulates outcomes across callbacks for later flushing.
+The existing `ack`/`nack` API and calling style are unchanged.
 
 
 ## Changes between Bunny 3.5.0 and 3.6.0 (Nov 9, 2026)
