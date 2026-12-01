@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
+require "activerecord-import/adapters/sqlite3_receipts"
+
 module ActiveRecord::Import::SQLite3Adapter
   include ActiveRecord::Import::ImportSupport
   include ActiveRecord::Import::OnDuplicateKeyUpdateSupport
 
   MIN_VERSION_FOR_IMPORT = "3.7.11"
   MIN_VERSION_FOR_UPSERT = "3.24.0"
+  MIN_VERSION_FOR_RETURNING = "3.35.0"
   SQLITE_LIMIT_COMPOUND_SELECT = 500
 
   # Override our conformance to ActiveRecord::Import::ImportSupport interface
@@ -19,6 +22,21 @@ module ActiveRecord::Import::SQLite3Adapter
     database_version >= MIN_VERSION_FOR_UPSERT
   end
 
+  # The optional per-incoming-item receipt mode needs UPSERT for the guarded
+  # merge and RETURNING (SQLite 3.35+) to report the written primary keys.
+  def supports_row_receipts?
+    supports_on_duplicate_key_update? && database_version >= MIN_VERSION_FOR_RETURNING
+  end
+
+  # Entry point for the optional ordered per-item receipts import. The receipt
+  # engine still performs its physical writes through this adapter's normal
+  # batched +insert_many+ entry point.
+  def import_with_row_receipts(model, column_names, attributes, values_sql, insert_sql, options, receipt_option) # :nodoc:
+    ActiveRecord::Import::SQLite3ReceiptEngine.new(
+      self, model, column_names, attributes, values_sql, insert_sql, options, receipt_option
+    ).call
+  end
+
   def supports_default_keyword_in_values?
     false
   end
@@ -27,6 +45,7 @@ module ActiveRecord::Import::SQLite3Adapter
   # elements that are in position >= 1 will be appended to the final SQL.
   def insert_many( sql, values, _options = {}, *args ) # :nodoc:
     number_of_inserts = 0
+    returned_rows = []
 
     base_sql, post_sql = case sql
                          when String
@@ -38,15 +57,23 @@ module ActiveRecord::Import::SQLite3Adapter
     value_sets = ::ActiveRecord::Import::ValueSetsRecordsParser.parse(values,
       max_records: SQLITE_LIMIT_COMPOUND_SELECT)
 
+    returning_statement = post_sql.to_s =~ /\bRETURNING\b/i
+
     transaction(requires_new: true) do
       value_sets.each do |value_set|
         number_of_inserts += 1
         sql2insert = base_sql + value_set.join( ',' ) + post_sql
-        insert( sql2insert, *args )
+        if returning_statement
+          db_result = exec_query( sql2insert, *args )
+          returned_rows.concat( db_result.to_a )
+          clear_query_cache if query_cache_enabled
+        else
+          insert( sql2insert, *args )
+        end
       end
     end
 
-    ActiveRecord::Import::Result.new([], number_of_inserts, [], [])
+    ActiveRecord::Import::Result.new([], number_of_inserts, [], returned_rows)
   end
 
   def pre_sql_statements( options )

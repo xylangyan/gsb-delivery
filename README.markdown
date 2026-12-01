@@ -303,6 +303,7 @@ Key                       | Options               | Default            | Descrip
 :batch_size               | `Integer`             | total # of records | Max number of records to insert per INSERT statement. See [Batching](#batching).
 :raise_error              | `true`/`false`        | `false`            | Raises an exception at the first invalid record. This means there will not be a result object returned. The `import!` method is a shortcut for this.
 :all_or_none              | `true`/`false`        | `false`            | Will not import any records if there is a record with validation errors.
+:receipts                  | `true`/`Hash`         | `false`            | SQLite only (3.35+). Returns one ordered per-input-item receipt (`result.receipts`) for the revision-guarded partial-key import; see [Per-Row Receipts](#per-row-receipts-sqlite-revision-guarded-imports).
 
 #### Duplicate Key Ignore
 
@@ -438,6 +439,64 @@ book.reload.published_at # => 2017-10-09 (changed)
 ```ruby
 Book.import books, validate_uniqueness: true
 ```
+
+#### Per-Row Receipts (SQLite revision-guarded imports)
+
+For SQLite (3.24+ for `ON CONFLICT`, 3.35+ for `RETURNING`), pass `receipts:` with the business-key and revision rule. The import then processes the incoming rows in input order and returns one `ActiveRecord::Import::RowReceipt` per input position in `result.receipts` (also available as `result.row_receipts`). Physical writes still go through the normal batched import entry point (`insert_many`); the whole import runs in one transaction, so a database error in a later batch rolls every earlier batch back and no receipt result is returned as success.
+
+This is designed for ordered correction feeds (for example night inventory tally orders) where only the newest revision of an in-use location may win, and rows retired out of the partial unique index stay queryable:
+
+```ruby
+# Only rows with retired_at IS NULL participate in this partial unique index;
+# item_no uses SQLite NOCASE (the sample item numbers are ASCII).
+ActiveRecord::Base.connection.execute <<~SQL
+  CREATE UNIQUE INDEX location_corrections_active_key
+    ON location_corrections (zone, item_no COLLATE NOCASE)
+    WHERE retired_at IS NULL;
+SQL
+
+# Night-shift starting state: a retired lowercase a3, an in-use uppercase A3 at
+# revision 4 in Z1, and an unrelated A3 at revision 9 in another zone.
+ActiveRecord::Base.connection.execute(
+  "INSERT INTO location_corrections (zone, item_no, revision, quantity, retired_at) " \
+  "VALUES ('Z1', 'a3', 3, 1, '2026-11-30 22:00:00')"
+)
+ActiveRecord::Base.connection.execute(
+  "INSERT INTO location_corrections (zone, item_no, revision, quantity) " \
+  "VALUES ('Z1', 'A3', 4, 100)"
+)
+ActiveRecord::Base.connection.execute(
+  "INSERT INTO location_corrections (zone, item_no, revision, quantity) " \
+  "VALUES ('Z2', 'A3', 9, 5)"
+)
+
+columns = %i[zone item_no revision quantity retired_at]
+rows = [
+  ["Z1", "A3", 6, 100, nil], # A3 currently at revision 4 -> updated, writes 6
+  ["Z1", "a3", 5, 100, nil], # matches the same in-use row, now at 6 -> skipped
+  ["Z1", "B7", 1, 7,   nil], # no in-use B7 -> inserted
+  ["Z1", "A3", 7, 100, nil], # 7 > 6 -> updated, writes 7
+  ["Z1", "B7", 1, 7,   nil]  # B7 is already at 1 -> skipped
+]
+
+result = LocationCorrection.import(columns, rows, validate: false, receipts: {
+  revision_column: :revision,          # monotonic guard column
+  key_columns: %i[zone item_no],       # business key matched on in-use rows
+  collations: { item_no: :nocase },    # optional per-key SQLite collation
+  active_predicate: "retired_at IS NULL" # partial-index predicate for in-use rows
+}, batch_size: 2)
+
+result.receipts.map { |r| [r.position, r.status, r.id, r.current_revision, r.written_revision]
+# => [[1, :updated, 2, 4, 6],
+#     [2, :skipped,  2, 6, nil],
+#     [3, :inserted, 5, nil, 1],
+#     [4, :updated,  2, 6, 7],
+#     [5, :skipped,  5, 1, nil]]
+```
+
+Each receipt exposes `index`/`position` (0-based/1-based input position), `status` (`:inserted`, `:updated`, or `:skipped`), `id`/`primary_key`/`pk` (the matched in-database primary key, populated from `RETURNING` for new rows), `incoming_revision`, `current_revision` (the revision the matched in-use row had when that item's turn came — this reflects intra-input ordering, so swapping two rows changes these values), and `written_revision` (the revision an inserted/updated item wrote; the adapter cross-checks it against `RETURNING`). Receipts also support hash-style access (`receipt[:status]`, `receipt["written_revision"]`) and predicate helpers (`inserted?`, `updated?`, `skipped?`).
+
+The ordered fold is independent of `batch_size`: splitting the same input into different batch sizes yields identical receipts and identical final data. The same configuration can be supplied through the `row_receipts:`, `item_receipts:`, `per_row_receipts:`, `return_receipts:` or `import_receipts:` option aliases. Calls without `receipts:` keep the historical `Result` statistics and behavior unchanged. A runnable acceptance suite covering the scenario above, order swaps, batch-size invariance, constraint re-checks and batch-failure rollback lives at `test/sqlite3/receipts_acceptance_test.rb`.
 
 ### Return Info
 

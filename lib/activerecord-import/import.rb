@@ -3,7 +3,16 @@
 module ActiveRecord::Import::ConnectionAdapters; end
 
 module ActiveRecord::Import # :nodoc:
-  Result = Struct.new(:failed_instances, :num_inserts, :ids, :results, :affected_rows)
+  Result = Struct.new(:failed_instances, :num_inserts, :ids, :results, :affected_rows, :receipts) do
+    # Optional per-incoming-item receipts from adapters that support the
+    # :receipts import option (currently SQLite with the revision-guarded
+    # receipt mode). Nil for the historical import path.
+    def row_receipts
+      receipts
+    end
+
+    alias_method :item_receipts, :receipts
+  end
 
   module ImportSupport # :nodoc:
     def supports_import? # :nodoc:
@@ -656,7 +665,7 @@ class ActiveRecord::Base
       else
         import_without_validations_or_callbacks( conn, column_names, array_of_attributes, options )
       end
-      ActiveRecord::Import::Result.new(failed_instances, result.num_inserts, result.ids, result.results, result.affected_rows)
+      ActiveRecord::Import::Result.new(failed_instances, result.num_inserts, result.ids, result.results, result.affected_rows, result.receipts)
     end
 
     # Imports the passed in +column_names+ and +array_of_attributes+
@@ -699,6 +708,10 @@ class ActiveRecord::Base
       insert_sql = insert_sql.flatten.join(' ')
       values_sql = values_sql_for_columns_and_attributes(conn, columns, array_of_attributes, Array(options[:database_default_columns]))
       comment_sql = sql_comment_for_annotations(conn)
+
+      if (receipt_option = receipt_option_for_import(options))
+        return import_with_receipts( conn, column_names, array_of_attributes, values_sql, insert_sql, options, receipt_option )
+      end
 
       number_inserted = 0
       ids = []
@@ -750,6 +763,35 @@ class ActiveRecord::Base
     end
 
     private
+
+    # Returns the optional per-incoming-item receipt configuration for the
+    # receipt-aware SQLite import path, or nil when receipts were not requested.
+    # The canonical option is +receipts+ (true or a configuration Hash); a few
+    # descriptive aliases are accepted as well.
+    def receipt_option_for_import(options) # :nodoc:
+      raw = options[:receipts]
+      raw = options[:row_receipts] if raw.nil?
+      raw = options[:item_receipts] if raw.nil?
+      raw = options[:per_row_receipts] if raw.nil?
+      raw = options[:return_receipts] if raw.nil?
+      raw = options[:import_receipts] if raw.nil?
+      raw = options[:receipt] if raw.nil?
+      return nil if raw.nil? || raw == false
+
+      raw.is_a?(Hash) ? raw : {}
+    end
+
+    # Dispatches a receipt-enabled import to the adapter that supports ordered
+    # per-item receipts. The receipt engine writes through the normal batched
+    # +insert_many+ entry point inside one transaction for the whole import.
+    def import_with_receipts(conn, column_names, array_of_attributes, values_sql, insert_sql, options, receipt_option) # :nodoc:
+      unless conn.respond_to?(:import_with_row_receipts) && conn.supports_row_receipts?
+        raise ArgumentError, "The :receipts option is only supported by the SQLite adapter " \
+                             "(SQLite 3.24+ for ON CONFLICT and 3.35+ for RETURNING)"
+      end
+
+      conn.import_with_row_receipts(self, column_names, array_of_attributes, values_sql, insert_sql, options, receipt_option)
+    end
 
     # Takes the options Hash, if any, off the end of +args+ and returns the options
     # for the import, with their defaults, along with the arguments to import.
