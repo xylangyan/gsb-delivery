@@ -552,6 +552,235 @@ class ParserFilterTest < Test::Unit::TestCase
     assert_equal t, filtered[2][0]
   end
 
+  sub_test_case "whole event delivery" do
+    class WholeEventParser < Fluent::Plugin::Parser
+      Fluent::Plugin.register_parser('parser_filter_whole_event_test', self)
+
+      CALLBACK_TIME_BASE = 1_600_000_000
+
+      def parse(text)
+        case text
+        when "two_identical"
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE, 11), {'item' => 'same'}
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 1, 12), {'item' => 'same'}
+        when "fail_after_first"
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 2, 13), {'item' => 'partial'}
+          raise Fluent::Plugin::Parser::ParserError, 'trailing signature is broken'
+        when "fail_after_two"
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 2, 13), {'item' => 'first_prefix'}
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 3, 14), {'item' => 'second_prefix'}
+          raise Fluent::Plugin::Parser::ParserError, 'trailing signature is broken'
+        when "mismatch_after_first"
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 3, 14), {'item' => 'partial'}
+          yield nil, nil
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 4, 15), {'item' => 'after_mismatch'}
+        when "boom_after_first"
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 2, 13), {'item' => 'partial'}
+          raise RuntimeError, 'scanner exploded'
+        when "no_details"
+          # Parsing succeeded but produced nothing.
+        when "normal"
+          yield Fluent::EventTime.new(CALLBACK_TIME_BASE + 4, 15), {'item' => 'later'}
+        else
+          yield nil, nil
+        end
+      end
+    end
+
+    def create_whole_event_driver(conf)
+      create_driver(<<~EOC)
+        key_name $.order.payload
+        #{conf}
+        <parse>
+          @type parser_filter_whole_event_test
+        </parse>
+      EOC
+    end
+
+    def feed_whole_event_stream(driver, records)
+      time = Fluent::EventTime.new(1_700_000_000, 123456789)
+      event_stream = Fluent::MultiEventStream.new
+      records.each { |record| event_stream.add(time, record) }
+      driver.run(default_tag: @tag) do
+        driver.feed(event_stream)
+      end
+      time
+    end
+
+    option_combinations = [false, true].product([false, true], [false, true], [false, true]).each_with_object({}) do |(reserve_data, reserve_time, hash_value_field, remove_key_name_field), data|
+      name = [
+        "reserve_data=#{reserve_data}",
+        "reserve_time=#{reserve_time}",
+        "hash_value_field=#{hash_value_field}",
+        "remove_key_name_field=#{remove_key_name_field}",
+      ].join(', ')
+      data[name] = {
+        reserve_data: reserve_data,
+        reserve_time: reserve_time,
+        hash_value_field: hash_value_field,
+        remove_key_name_field: remove_key_name_field,
+      }
+    end
+
+    data(option_combinations)
+    test "delivers parsed records only after the whole event succeeds" do |opts|
+      conf = []
+      conf << "all_or_nothing true"
+      conf << "reserve_time true" if opts[:reserve_time]
+      conf << "reserve_data true" if opts[:reserve_data]
+      conf << "hash_value_field parsed" if opts[:hash_value_field]
+      conf << "remove_key_name_field true" if opts[:remove_key_name_field]
+      driver = create_whole_event_driver(conf.join("\n"))
+
+      records = [
+        {'order' => {'payload' => 'two_identical', 'id' => 'first'}},
+        {'order' => {'payload' => 'fail_after_first', 'id' => 'second'}},
+        {'order' => {'payload' => 'normal', 'id' => 'third'}},
+      ]
+      originals = Marshal.load(Marshal.dump(records))
+      time = feed_whole_event_stream(driver, records)
+
+      build_record = ->(base, values) {
+        output = opts[:hash_value_field] ? {'parsed' => values} : values
+        opts[:reserve_data] ? base.merge(output) : output
+      }
+      success_base = lambda do |record|
+        next record unless opts[:remove_key_name_field]
+        next {'order' => {'id' => record['order']['id']}} if opts[:reserve_data]
+        {}
+      end
+
+      first_base = success_base.call(records[0])
+      third_base = success_base.call(records[2])
+      expected_records = [
+        build_record.call(first_base, {'item' => 'same'}),
+        build_record.call(first_base, {'item' => 'same'}),
+      ]
+      expected_records << records[1] if opts[:reserve_data]
+      expected_records << build_record.call(third_base, {'item' => 'later'})
+
+      expected_times = []
+      first_time = opts[:reserve_time] ? time : Fluent::EventTime.new(WholeEventParser::CALLBACK_TIME_BASE, 11)
+      second_time = opts[:reserve_time] ? time : Fluent::EventTime.new(WholeEventParser::CALLBACK_TIME_BASE + 1, 12)
+      third_time = opts[:reserve_time] ? time : Fluent::EventTime.new(WholeEventParser::CALLBACK_TIME_BASE + 4, 15)
+      expected_times.push(first_time, second_time)
+      expected_times << time if opts[:reserve_data]
+      expected_times << third_time
+
+      assert_equal(expected_records, driver.filtered_records)
+      assert_equal(expected_times, driver.filtered_time)
+
+      assert_equal(1, driver.error_events.size)
+      error_tag, error_time, error_record, error = driver.error_events.first
+      assert_equal(@tag, error_tag)
+      assert_equal_event_time(time, error_time)
+      assert_equal({'order' => {'payload' => 'fail_after_first', 'id' => 'second'}}, error_record)
+      assert_equal(Fluent::Plugin::Parser::ParserError, error.class)
+      assert_equal('trailing signature is broken', error.message)
+
+      assert_equal(originals, records)
+    end
+
+    test "does not emit any parsed prefix when a callback reports no match" do
+      driver = create_whole_event_driver("all_or_nothing true\nreserve_data true")
+      records = [
+        {'order' => {'payload' => 'mismatch_after_first', 'id' => 'matched'}},
+      ]
+      originals = Marshal.load(Marshal.dump(records))
+      time = feed_whole_event_stream(driver, records)
+
+      assert_equal([{'order' => {'payload' => 'mismatch_after_first', 'id' => 'matched'}}], driver.filtered_records)
+      assert_equal([time], driver.filtered_time)
+      assert_equal(1, driver.error_events.size)
+      _, error_time, error_record, error = driver.error_events.first
+      assert_equal_event_time(time, error_time)
+      assert_equal(originals.first, error_record)
+      assert_equal(Fluent::Plugin::Parser::ParserError, error.class)
+      assert_equal("pattern not matched with data 'mismatch_after_first'", error.message)
+      assert_equal(originals, records)
+    end
+
+    test "drops both parsed prefixes when parsing fails after the second callback" do
+      driver = create_whole_event_driver("all_or_nothing true")
+      records = [{'order' => {'payload' => 'fail_after_two', 'id' => 'two-prefix'}}]
+      time = feed_whole_event_stream(driver, records)
+
+      assert_empty(driver.filtered_records)
+      assert_equal(1, driver.error_events.size)
+      _, error_time, error_record, error = driver.error_events.first
+      assert_equal_event_time(time, error_time)
+      assert_equal(records.first, error_record)
+      assert_equal('trailing signature is broken', error.message)
+    end
+
+    test "wraps an unexpected parser failure and reports the original record once" do
+      driver = create_whole_event_driver("all_or_nothing true\nreserve_data true")
+      records = [{'order' => {'payload' => 'boom_after_first', 'id' => 'boom'}}]
+      time = feed_whole_event_stream(driver, records)
+
+      assert_equal([records.first], driver.filtered_records)
+      assert_equal(1, driver.error_events.size)
+      _, error_time, error_record, error = driver.error_events.first
+      assert_equal_event_time(time, error_time)
+      assert_equal(records.first, error_record)
+      assert_equal(Fluent::Plugin::Parser::ParserError, error.class)
+      assert_equal('parse failed scanner exploded', error.message)
+    end
+
+    test "keeps the event stream processing after a failed envelope" do
+      driver = create_whole_event_driver("all_or_nothing true")
+      records = [
+        {'order' => {'payload' => 'fail_after_first', 'id' => 'broken'}},
+        {'order' => {'payload' => 'two_identical', 'id' => 'after'}},
+      ]
+      time = feed_whole_event_stream(driver, records)
+
+      assert_equal([{'item' => 'same'}, {'item' => 'same'}], driver.filtered_records)
+      assert_equal([Fluent::EventTime.new(WholeEventParser::CALLBACK_TIME_BASE, 11), Fluent::EventTime.new(WholeEventParser::CALLBACK_TIME_BASE + 1, 12)], driver.filtered_time)
+      assert_equal(1, driver.error_events.size)
+      _, error_time, error_record, _ = driver.error_events.first
+      assert_equal_event_time(time, error_time)
+      assert_equal(records[0], error_record)
+    end
+
+    test "treats a successful parse without details as an empty delivery" do
+      driver = create_whole_event_driver("all_or_nothing true\nreserve_data true")
+      records = [{'order' => {'payload' => 'no_details', 'id' => 'empty'}}]
+      feed_whole_event_stream(driver, records)
+
+      assert_empty(driver.filtered_records)
+      assert_empty(driver.error_events)
+    end
+
+    test "keeps the existing streaming delivery when the option is disabled" do
+      driver = create_driver(<<~EOC)
+        key_name $.order.payload
+        remove_key_name_field true
+        <parse>
+          @type parser_filter_whole_event_test
+        </parse>
+      EOC
+      records = [{'order' => {'payload' => 'fail_after_first', 'id' => 'legacy'}}]
+      time = feed_whole_event_stream(driver, records)
+
+      assert_equal([{'item' => 'partial'}], driver.filtered_records)
+      assert_equal(1, driver.error_events.size)
+      _, error_time, error_record, error = driver.error_events.first
+      assert_equal_event_time(time, error_time)
+      assert_equal({'order' => {'id' => 'legacy'}}, error_record)
+      assert_equal('trailing signature is broken', error.message)
+    end
+
+    test "accepts the atomic alias" do
+      driver = create_whole_event_driver("atomic true")
+      records = [{'order' => {'payload' => 'fail_after_first', 'id' => 'aliased'}}]
+      feed_whole_event_stream(driver, records)
+
+      assert_empty(driver.filtered_records)
+      assert_equal(1, driver.error_events.size)
+    end
+  end
+
   sub_test_case "abnormal cases" do
     module HashExcept
       refine Hash do
