@@ -1169,6 +1169,212 @@ def test_from_list_with_multi_count_fields(xyzintensity_ascii_multi_count_path):
     assert np.array_equal(result.pc_data[pc.points :], pc.pc_data)
 
 
+def test_numpy_still_promotes_uint64_next_to_floats(organized_uint64_id_ascii_path):
+    # The default whole-table numpy() read stays unchanged: stacking the uint64
+    # point ID next to float coordinates promotes the column to float64, where
+    # the two adjacent large IDs collapse into the same value.
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+
+    stacked = pc.numpy(("x", "point_id"))
+
+    assert stacked.dtype == np.float64
+    assert len(set(stacked[:2, 1].tolist())) == 1
+
+
+def test_select_keeps_exact_uint64_types_and_real_positions(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+
+    assert pc.metadata.width == 2
+    assert pc.metadata.height == 2
+    assert pc.points == 4
+
+    # The sampling team picks the two large-ID points and processes them in
+    # reverse storage order.
+    selection = pc.select(("x", "point_id", "normal_x"), points=(1, 0))
+
+    assert selection.fields == ("x", "point_id", "normal_x")
+    assert np.array_equal(selection.indices, np.array([1, 0]))
+    assert selection.shape == (2, 3)
+    assert len(selection) == 2
+    assert selection.dtypes == (np.dtype(np.float32), np.dtype(np.uint64), np.dtype(np.float32))
+
+    # Each field keeps its exact dtype, so the adjacent 64-bit IDs stay
+    # distinguishable and stay attached to their own float coordinate.
+    assert selection.data["point_id"].dtype == np.uint64
+    assert np.array_equal(
+        selection.data["point_id"],
+        np.array([9007199254740993, 9007199254740992], dtype=np.uint64),
+    )
+    assert len(set(selection.data["point_id"].tolist())) == 2
+    assert np.array_equal(selection.column("point_id"), selection.data["point_id"])
+    assert selection.data["x"][0] == np.float32(1.1)
+    assert selection.data["x"][1] == np.float32(0.1)
+
+
+def test_select_defaults_to_all_points_in_storage_order(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+
+    selection = pc.select(("point_id", "normal_z"))
+
+    assert np.array_equal(selection.indices, np.arange(4))
+    assert np.array_equal(selection.data["point_id"], pc.pc_data["point_id"])
+    assert np.array_equal(selection.data["normal_z"], pc.pc_data["normal_z"])
+
+
+def test_select_accepts_slice_and_empty_indices(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+
+    sliced = pc.select(("x",), points=slice(0, 2))
+    assert np.array_equal(sliced.indices, np.array([0, 1]))
+    assert np.array_equal(sliced.data["x"], pc.pc_data["x"][0:2])
+
+    empty = pc.select(("x",), points=np.array([], dtype=np.int64))
+    assert empty.shape == (0, 1)
+    assert empty.data.dtype.names == ("x",)
+
+
+def test_select_rejects_unknown_fields_and_out_of_range_indices(
+    organized_uint64_id_ascii_path,
+):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+
+    with pytest.raises(ValueError) as excinfo:
+        pc.select(("x", "nope", "also_nope"))
+    message = str(excinfo.value)
+    assert "nope" in message
+    assert "also_nope" in message
+
+    with pytest.raises(IndexError):
+        pc.select(("x",), points=(0, 4))
+
+
+def test_fill_updates_only_one_normal_component_at_real_positions(
+    organized_uint64_id_ascii_path,
+):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+    original = pc.pc_data.copy()
+
+    selection = pc.select(
+        ("x", "y", "z", "point_id", "normal_x", "normal_y", "normal_z"),
+        points=(1, 0),
+    )
+
+    # The team works the picked points in their returned (reverse) order and
+    # only recomputes one normal component.
+    new_normal_x = selection.data["normal_x"] + np.float32(10.0)
+    pc.fill(selection, {"normal_x": new_normal_x})
+
+    # Values land at the points' real rows, not at rows 0 and 1 of a new table.
+    assert pc.pc_data["normal_x"][0] == np.float32(11.0)
+    assert pc.pc_data["normal_x"][1] == np.float32(10.0)
+
+    # The other two normal components are untouched everywhere.
+    assert np.array_equal(pc.pc_data["normal_y"], original["normal_y"])
+    assert np.array_equal(pc.pc_data["normal_z"], original["normal_z"])
+
+    # Unselected points stay completely unchanged.
+    for field in pc.fields:
+        assert np.array_equal(pc.pc_data[field][2:], original[field][2:])
+
+    # Coordinates and exact point IDs are untouched too.
+    for field in ("x", "y", "z", "point_id"):
+        assert np.array_equal(pc.pc_data[field], original[field])
+
+
+def test_fill_accepts_2d_array_in_selection_field_order(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+    original = pc.pc_data.copy()
+
+    selection = pc.select(("normal_x", "normal_y"), points=(3, 1))
+    new_values = np.array([[5.5, 6.6], [7.7, 8.8]], dtype=np.float32)
+
+    pc.fill(selection, new_values)
+
+    assert pc.pc_data["normal_x"][3] == np.float32(5.5)
+    assert pc.pc_data["normal_y"][3] == np.float32(6.6)
+    assert pc.pc_data["normal_x"][1] == np.float32(7.7)
+    assert pc.pc_data["normal_y"][1] == np.float32(8.8)
+    assert np.array_equal(pc.pc_data["normal_z"], original["normal_z"])
+    assert np.array_equal(pc.pc_data["point_id"], original["point_id"])
+
+
+def test_fill_accepts_structured_array(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+
+    selection = pc.select(("normal_x",), points=(2,))
+    values = np.array([(9.9,)], dtype=np.dtype([("normal_x", np.float32)]))
+
+    pc.fill(selection, values)
+
+    assert pc.pc_data["normal_x"][2] == np.float32(9.9)
+
+
+def test_fill_validates_values(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+    selection = pc.select(("normal_x", "normal_y"), points=(0, 1))
+
+    with pytest.raises(ValueError):
+        pc.fill(selection, {"normal_z": np.zeros(2, dtype=np.float32)})
+
+    with pytest.raises(ValueError):
+        pc.fill(selection, {"normal_x": np.zeros(3, dtype=np.float32)})
+
+    with pytest.raises(ValueError):
+        pc.fill(selection, np.zeros((2, 1), dtype=np.float32))
+
+    with pytest.raises(ValueError):
+        pc.fill(selection, {})
+
+    with pytest.raises(TypeError):
+        pc.fill(selection, [1.0, 2.0])
+
+    structured = np.zeros(2, dtype=np.dtype([("normal_x", np.float32)]))
+    with pytest.raises(ValueError):
+        pc.fill(selection, structured)
+
+
+def test_select_fill_save_reload_roundtrip(organized_uint64_id_ascii_path):
+    pc = PointCloud.from_path(organized_uint64_id_ascii_path)
+    original = pc.pc_data.copy()
+
+    selection = pc.select(
+        ("x", "y", "z", "point_id", "normal_x"),
+        points=(1, 0),
+    )
+    pc.fill(selection, {"normal_x": selection.data["normal_x"] + np.float32(20.0)})
+
+    with TemporaryDirectory() as dirname:
+        for encoding in (Encoding.ASCII, Encoding.BINARY, Encoding.BINARY_COMPRESSED):
+            path = Path(dirname) / f"roundtrip_{encoding.value}.pcd"
+            pc.save(path, encoding)
+
+            reloaded = PointCloud.from_path(path)
+
+            # Organized shape survives the round trip.
+            assert reloaded.metadata.width == 2
+            assert reloaded.metadata.height == 2
+            assert reloaded.points == 4
+
+            # The 64-bit IDs stay exact and distinct after reloading.
+            assert reloaded.pc_data["point_id"].dtype == np.uint64
+            assert np.array_equal(
+                reloaded.pc_data["point_id"],
+                np.array(
+                    [9007199254740992, 9007199254740993, 5, 7],
+                    dtype=np.uint64,
+                ),
+            )
+
+            # The recomputed component is persisted at the real positions.
+            assert reloaded.pc_data["normal_x"][0] == np.float32(21.0)
+            assert reloaded.pc_data["normal_x"][1] == np.float32(20.0)
+
+            # Unselected fields and unselected points come back unchanged.
+            for field in ("x", "y", "z", "normal_y", "normal_z"):
+                assert np.array_equal(reloaded.pc_data[field], original[field])
+            assert np.array_equal(reloaded.pc_data["normal_x"][2:], original["normal_x"][2:])
+
+
 if __name__ == "__main__":
     print("Testing PointCloud msg functionality...")
     test_pointcloud_tomsg()

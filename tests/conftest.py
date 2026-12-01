@@ -300,6 +300,11 @@ def xyzintensity_ascii_organized_path():
 
 
 @pytest.fixture
+def organized_uint64_id_ascii_path():
+    return f"{Path(__file__).resolve().parent}/pcd/ascii_organized_uint64_id.pcd"
+
+
+@pytest.fixture
 def xyzintensity_ascii_multi_count_path():
     return f"{Path(__file__).resolve().parent}/pcd/ascii_multi_count.pcd"
 

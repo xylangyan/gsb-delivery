@@ -7,7 +7,18 @@ import struct
 from enum import Enum
 from io import BufferedReader
 from pathlib import Path
-from typing import TYPE_CHECKING, BinaryIO, List, Literal, Optional, Sequence, Tuple, Union, cast
+from typing import (
+    TYPE_CHECKING,
+    BinaryIO,
+    List,
+    Literal,
+    Mapping,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+    cast,
+)
 
 import lzf
 import numpy as np
@@ -249,6 +260,98 @@ def _compose_pc_data(
     arrays = tuple(points.T) if isinstance(points, np.ndarray) else points
 
     return np.rec.fromarrays(arrays, dtype=metadata.build_dtype())
+
+
+class Selection:
+    """A field- and point-wise view of a PointCloud that keeps exact dtypes.
+
+    Unlike `PointCloud.numpy()`, which stacks every requested field into one
+    homogeneous 2-D array (and therefore has to promote integer fields such as
+    64-bit point IDs to float64, where adjacent large IDs can collapse into
+    the same value), a `Selection` holds a structured numpy array built with
+    each field's original dtype. The positions of the picked points are
+    recorded as flat indices into the source point cloud, so results can be
+    written back to their real locations regardless of the order in which the
+    picked points were processed.
+
+    A `Selection` is created through `PointCloud.select()` and written back
+    with `PointCloud.fill()`; it is not meant to be instantiated directly.
+    """
+
+    def __init__(
+        self,
+        fields: Tuple[str, ...],
+        indices: npt.NDArray[np.intp],
+        data: npt.NDArray,
+    ) -> None:
+        self._fields = fields
+        self._indices = indices
+        self._data = data
+
+    @property
+    def fields(self) -> Tuple[str, ...]:
+        """Names of the selected fields, in request order."""
+
+        return self._fields
+
+    @property
+    def indices(self) -> npt.NDArray[np.intp]:
+        """Flat indices of the picked points in the source PointCloud.
+
+        These are real positions in the original (possibly organized) point
+        cloud, not a fresh 0..n-1 numbering of the picked subset.
+        """
+
+        return self._indices
+
+    @property
+    def data(self) -> npt.NDArray:
+        """Structured array of the picked points, one exact dtype per field."""
+
+        return self._data
+
+    @property
+    def dtypes(self) -> Tuple[np.dtype, ...]:
+        """Dtype of each selected field, in request order."""
+
+        return tuple(self._data.dtype[name] for name in self._fields)
+
+    @property
+    def shape(self) -> Tuple[int, int]:
+        """Number of picked points and number of selected fields."""
+
+        return len(self._indices), len(self._fields)
+
+    def column(self, field: str) -> npt.NDArray:
+        """Returns the picked points' values of one field with its exact dtype."""
+
+        if field not in self._fields:
+            raise ValueError(f"Field '{field}' was not selected: {self._fields}")
+
+        return self._data[field]
+
+    def to_numpy(self) -> npt.NDArray:
+        """Stacks the selected fields into one homogeneous 2-D array.
+
+        This mirrors `PointCloud.numpy()` and applies the same upcast rules
+        (e.g. a uint64 field next to float fields becomes float64), so large
+        integer values may lose exactness. Prefer `data`/`column()` whenever
+        exact per-field types matter.
+        """
+
+        if len(self._fields) == 0 or len(self._indices) == 0:
+            return np.empty((len(self._indices), len(self._fields)))
+
+        return np.vstack(tuple(self._data[field] for field in self._fields)).T
+
+    def __len__(self) -> int:
+        return len(self._indices)
+
+    def __repr__(self) -> str:
+        return (
+            f"Selection(fields={self._fields!r}, count={len(self._indices)}, "
+            f"dtypes={tuple(str(dt) for dt in self.dtypes)!r})"
+        )
 
 
 class PointCloud:
@@ -926,6 +1029,133 @@ class PointCloud:
         _stack = tuple(self.pc_data[field] for field in fields)
 
         return np.vstack(_stack).T
+
+    def select(
+        self,
+        fields: Sequence[str],
+        points: Optional[Union[slice, Sequence[int], npt.NDArray[np.integer]]] = None,
+    ) -> Selection:
+        """Selects fields and points while preserving exact dtypes and positions.
+
+        Use this instead of `numpy()` when a selected field holds large
+        integers (e.g. 64-bit point IDs): the returned `Selection` keeps each
+        field's original numpy dtype, so adjacent IDs that would collide after
+        the float promotion inside `numpy()` stay distinguishable. The flat
+        indices of the picked points are carried along as well, so
+        `PointCloud.fill()` can write results back to where the points actually
+        live even when the picked points were processed out of order.
+
+        Args:
+            fields (Sequence[str]): Fields to include. Every name must exist,
+                otherwise a ValueError listing the unknown names is raised.
+            points (Optional[Union[slice, Sequence[int], npt.NDArray[np.integer]]]):
+                Points to pick, given as a slice or flat indices into this
+                point cloud. If None, every point is picked in storage order.
+
+        Raises:
+            ValueError: If any requested field name does not exist.
+
+        Returns:
+            Selection: A view object with the structured selected data and the
+                real flat indices of the picked points.
+
+        >>> pc.select(("x", "point_id", "normal_x"), points=(3, 1))
+        Selection(fields=('x', 'point_id', 'normal_x'), count=2,
+                  dtypes=('float32', 'uint64', 'float32'))
+        """
+
+        requested = tuple(fields)
+        unknown = tuple(name for name in requested if name not in self.fields)
+        if unknown:
+            raise ValueError(f"Invalid field name(s): {unknown}")
+
+        if points is None:
+            point_indices = np.arange(self.metadata.points, dtype=np.intp)
+        elif isinstance(points, slice):
+            point_indices = np.arange(self.metadata.points, dtype=np.intp)[points]
+        else:
+            point_indices = np.asarray(points, dtype=np.intp).reshape(-1)
+
+        if point_indices.size > 0 and (
+            point_indices.min() < 0 or point_indices.max() >= self.metadata.points
+        ):
+            raise IndexError(
+                f"Point indices must be within [0, {self.metadata.points}), "
+                f"but got indices ranging in [{point_indices.min()}, {point_indices.max()}]"
+            )
+
+        selected_dtype = np.dtype([(name, self.pc_data.dtype[name]) for name in requested])
+        selected_data = np.empty(point_indices.shape, dtype=selected_dtype)
+        for name in requested:
+            selected_data[name] = self.pc_data[name][point_indices]
+
+        return Selection(requested, point_indices, selected_data)
+
+    def fill(
+        self,
+        selection: Selection,
+        values: Union[npt.NDArray, Mapping[str, npt.NDArray]],
+    ) -> None:
+        """Writes selected-field results back to the points' real positions.
+
+        Only the fields and points held by `selection` are touched; every
+        other field and every unselected point stays byte-for-byte unchanged.
+        Values are matched to points by the indices stored in the
+        `Selection`, so a subset processed in reverse order is still written
+        back to the correct rows instead of being treated as a freshly
+        numbered full table.
+
+        Args:
+            selection (Selection): The selection originally returned by
+                `select()`, carrying the target fields and flat indices.
+            values (Union[npt.NDArray, Mapping[str, npt.NDArray]]): Either a
+                structured array / dict keyed by the selected field names, or
+                a 2-D array whose columns follow the selection's field order.
+                The first dimension must match the number of picked points.
+
+        Raises:
+            ValueError: If a value column is missing, unknown, or has the
+                wrong length.
+        """
+
+        target_count = len(selection.indices)
+
+        if isinstance(values, np.ndarray) and values.dtype.names is not None:
+            missing = tuple(name for name in selection.fields if name not in values.dtype.names)
+            if missing:
+                raise ValueError(f"Missing value column(s) for field(s): {missing}")
+            updated_fields = selection.fields
+            column_values = {name: values[name] for name in updated_fields}
+        elif isinstance(values, Mapping):
+            unknown = tuple(name for name in values if name not in selection.fields)
+            if unknown:
+                raise ValueError(f"Value column(s) for unselected field(s): {unknown}")
+            if len(values) == 0:
+                raise ValueError("`values` must contain at least one selected field")
+            updated_fields = tuple(name for name in selection.fields if name in values)
+            column_values = dict(values)
+        elif isinstance(values, np.ndarray):
+            if values.ndim != 2 or values.shape[1] != len(selection.fields):
+                raise ValueError(
+                    f"Expected a 2-D array with {len(selection.fields)} columns "
+                    f"for fields {selection.fields}, but got shape {values.shape}"
+                )
+            updated_fields = selection.fields
+            column_values = {name: values[:, i] for i, name in enumerate(selection.fields)}
+        else:
+            raise TypeError(
+                "`values` must be a structured ndarray, a mapping of field names "
+                f"to arrays, or a 2-D ndarray, but got `{type(values).__name__}`"
+            )
+
+        for name in updated_fields:
+            column = np.asarray(column_values[name])
+            if column.shape != (target_count,):
+                raise ValueError(
+                    f"Value for field '{name}' must have shape ({target_count},), "
+                    f"but got {column.shape}"
+                )
+            self.pc_data[name][selection.indices] = column
 
     def _save_as_ascii(self, fp: BinaryIO) -> None:
         """Saves point cloud to a file as a ascii

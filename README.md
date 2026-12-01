@@ -17,6 +17,7 @@
     - [Working with .pcd Files](#working-with-pcd-files)
     - [Converting Between PointCloud and NumPy Array](#converting-between-pointcloud-and-numpy-array)
       - [Creating Custom Conversion Methods](#creating-custom-conversion-methods)
+      - [Selecting Fields with Exact Types and Writing Them Back](#selecting-fields-with-exact-types-and-writing-them-back)
     - [Working with ROS PointCloud2 Messages](#working-with-ros-pointcloud2-messages)
     - [Concatenating PointClouds](#concatenating-pointclouds)
     - [Filtering a PointCloud](#filtering-a-pointcloud)
@@ -110,6 +111,42 @@ types = (np.float32, np.float32, np.float32, np.float32, np.float64)
 
 pc = PointCloud.from_points(array, fields, types)
 ```
+
+#### Selecting Fields with Exact Types and Writing Them Back
+
+`numpy()` stacks every requested field into one homogeneous 2-D array, so an
+integer field selected alongside float coordinates is promoted to `float64`.
+Adjacent 64-bit values (e.g. point IDs `9007199254740992` and
+`9007199254740993`) then round to the same float and can no longer be told
+apart. Use `select()` instead when exact per-field types matter:
+
+```python
+# Pick two points (here in reverse order) and only the fields you need.
+selection = pc.select(("x", "y", "z", "point_id", "normal_x"), points=(1, 0))
+
+selection.data["point_id"]
+# array([9007199254740993, 9007199254740992], dtype=uint64)  -- still distinct
+
+selection.indices
+# array([1, 0])  -- real flat positions in the source, not a fresh numbering
+```
+
+The returned `Selection` stores each field with its original dtype in a
+structured array and remembers the flat indices of the picked points. Write
+results back with `fill()`; only the fields and points in the selection are
+touched, so the other normal components, unselected fields, and unselected
+points stay unchanged, and reverse-order processing still lands on the correct
+rows:
+
+```python
+new_normal_x = selection.column("normal_x") + 10.0
+pc.fill(selection, {"normal_x": new_normal_x})
+```
+
+A 2-D array (columns following the selection's field order) or a structured
+array works as well. Requesting a field name that does not exist raises a
+`ValueError` naming the unsatisfiable column(s). The default `numpy()` read is
+unchanged and remains available for homogeneous numeric tables.
 
 ### Working with ROS PointCloud2 Messages
 
