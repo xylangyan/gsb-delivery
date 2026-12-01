@@ -59,6 +59,16 @@ module Fugit
       r.is_a?(::Fugit::Cron) ? r : nil
     end
 
+    def merge_nat(sources, opts={})
+      ::Fugit::Nat.merge(sources, opts || {})
+    end
+    alias merge_crons merge_nat
+
+    def do_merge_nat(sources, opts={})
+      ::Fugit::Nat.do_merge(sources, opts || {})
+    end
+    alias do_merge_crons do_merge_nat
+
     def do_parse_cronish(s, opts={})
 
       parse_cronish(s, opts) ||

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'fugit/nat/merge'
+
 module Fugit
 
   # A natural language set of parsers for fugit.
@@ -10,6 +12,8 @@ module Fugit
     class << self
 
       def parse(s, opts={})
+
+        return ::Fugit::Nat::Merge.new(s, opts).result if merge?(opts)
 
         return s if s.is_a?(Fugit::Cron) || s.is_a?(Fugit::Duration)
 
@@ -41,6 +45,13 @@ module Fugit
 
         parse(s, opts.merge(do_parse: true)) ||
         fail(ArgumentError.new("could not parse a nat #{s.inspect}"))
+      end
+
+      def merge?(opts)
+
+        return true if opts[:merge]
+
+        [ :merge, :min, :minimal, :compact ].include?(opts[:multi])
       end
     end
 

@@ -142,6 +142,33 @@ group Fugit::Nat do
 
       assert_nil Fugit::Nat.parse('a' * 5000)
     end
+
+    group 'merge: true' do
+
+      test 'returns an array of crons' do
+
+        r = Fugit::Nat.parse('every day at 18:00', merge: true)
+
+        assert r.class, Fugit::Nat::Merge::Result
+        assert r.collect(&:class), [ Fugit::Cron ]
+        assert r.collect(&:to_cron_s), [ '0 18 * * *' ]
+      end
+
+      test 'leaves the plain parse_nat path unchanged' do
+
+        assert Fugit::Nat.parse('every day at 18:00').class, Fugit::Cron
+        assert Fugit.parse_nat('every day at 18:00').to_cron_s, '0 18 * * *'
+      end
+
+      test 'merges within one natural language string' do
+
+        r = Fugit::Nat.parse(
+          'every day at 18:00 and 18:30',
+          merge: true)
+
+        assert r.collect(&:to_cron_s), [ '0,30 18 * * *' ]
+      end
+    end
   end
 
   group '.do_parse' do
@@ -213,4 +240,3 @@ group Fugit do
     end
   end
 end
-

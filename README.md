@@ -585,6 +585,70 @@ Fugit::Nat.parse('every day at 16:15 nada 18:30', multi: true)
 
 Please note that "nat" input is limited to 256 characters (fugit 1.11.1).
 
+### Merging natural schedules
+
+A bounded config area may only hold a few crons. `Fugit::Nat.merge` takes
+several natural language statements and returns as few plain cron
+expressions as possible, keeping track of which statement produced which
+time point.
+
+```ruby
+sources = {
+  1 => 'every day at 18:00',
+  2 => 'every day at 19:15',
+  3 => 'every day at 18:30',
+  4 => 'every day at 19:30',
+  5 => 'every day at 18:30',
+  6 => 'every friday at 18:00' }
+
+r = Fugit::Nat.merge(sources)
+
+r.collect(&:to_cron_s)  # ==> [
+                        #   '0,30 18 * * *',
+                        #   '15,30 19 * * *',
+                        #   '0 18 * * 5' ]
+
+r[0].merge_points        # ==> [ [ 18, 0 ], [ 18, 30 ] ]
+r[0].merge_point_sources # ==> { [ 18, 0 ] => [ 1 ], [ 18, 30 ] => [ 3, 5 ] }
+r[0].merge_source_ids    # ==> [ 1, 3, 5 ]
+```
+
+The merge is opt-in and does not change `Fugit::Nat.parse` or
+`Fugit.parse_nat`:
+
+```ruby
+Fugit.parse_nat('every day at 18:00').class  # ==> Fugit::Cron
+Fugit.parse_nat(sources, merge: true).class  # ==> Fugit::Nat::Merge::Result
+```
+
+Only statements that share a timezone, share their day-of-month, month and
+day-of-week conditions, and have their seconds fixed to 0 are merged.
+Hours and minutes must be explicit finite lists. Statements outside that
+range are reported with their original text and a reason:
+
+```ruby
+Fugit::Nat.merge([ 'every 15s', 'every day at 18:00' ], on_error: :collect)
+  .problems.collect(&:to_s)
+    # ==> [ "[1] \"every 15s\": seconds must be fixed to 0, got [0, 15, 30, 45]" ]
+```
+
+By default such problems raise a `Fugit::Nat::Merge::Error`. Statements with
+different date conditions are never merged together.
+
+Each merged cron is a rectangle of explicit hour and minute lists. The merge
+first minimizes the number of crons, then applies a stable order. Every input
+time point appears exactly once across the output. Calling `#verify` reparses
+each output cron with the native cron parser and expands one matching day,
+reporting missing, duplicated or extra points:
+
+```ruby
+r.verify.each do |report|
+  report[:missing]    # ==> []
+  report[:duplicate]  # ==> []
+  report[:extra]      # ==> []
+end
+```
+
 ### Nat Midnight
 
 `"Every day at midnight"` is supported, but `"Every monday at midnight"` will be interpreted (as of Fugit <= 1.4.x) as `"Every monday at 00:00"`. Sorry about that.
