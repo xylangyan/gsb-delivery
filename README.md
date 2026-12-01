@@ -287,6 +287,35 @@ Multiple groups
 df.group(:a, :b).count
 ```
 
+## Cell Suppression
+
+Plan which cells of a grouped summary must be left blank so protected counts cannot be derived from the published table, previously published materials, and count bounds. Takes the lowest-loss blanking plan.
+
+```ruby
+summary = df.group(:line, :shift).count
+
+plan = Rover::Suppression.plan(summary,
+  keys: [:line, :shift],          # group columns
+  value: :count,                  # count column
+  totals: [:line, :shift],        # margins that stay public
+  protect: [{line: "A", shift: "day"}],          # cells that must not be derivable
+  blankable: {{line: "A", shift: "day"} => 1},   # cells that may be blanked, with loss
+  bounds: [0, 100],               # count bounds, or a hash of cell => [min, max]
+  history: [                      # already published materials
+    {name: "W46 weekly", ranges: [{covers: [{line: "A"}], value: 20}]}
+  ]
+)
+
+plan.feasible?       # false if already-public ranges force a protected count
+plan.blanked         # cells to leave blank
+plan.loss            # total loss of the plan
+plan.public_table    # Rover::DataFrame with blanked cells as nil (raises if infeasible)
+plan.audit_table     # Rover::DataFrame with two witness tables per protected cell
+plan.blockers        # already-public ranges that make it infeasible
+```
+
+History ranges can overlap the template or merge several details into one cell; each range is matched by the details it actually covers. Pass `details:` with a finer-grained data frame (for instance, per workstation) when old tables merge only part of a group. Each protected cell in the audit table comes with two integer tables compatible with all public materials and bounds, proving the count is still not unique.
+
 ## Visualization
 
 Add [Vega](https://github.com/ankane/vega) to your application’s Gemfile:
