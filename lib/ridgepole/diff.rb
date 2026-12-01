@@ -3,7 +3,6 @@
 module Ridgepole
   class Diff
     PRIMARY_KEY_OPTIONS = %i[id limit default null precision scale collation unsigned].freeze
-    REGEX_COLUMN_IDENTIFIER_QUOTATION_CHARS = '"`'
 
     def initialize(options = {})
       @options = options
@@ -595,8 +594,85 @@ module Ridgepole
 
     def normalize_check_constraint(attr)
       attr = attr.dup
-      attr[:expression] = attr[:expression].delete(REGEX_COLUMN_IDENTIFIER_QUOTATION_CHARS)
+      attr[:expression] = normalize_check_constraint_expression(attr[:expression].to_s)
       attr
+    end
+
+    # Strips quotation marks around column identifiers so that redundant
+    # quoting (`"status"` vs `status`, `` `status` `` vs `status`) does not
+    # produce a false diff. Quotes inside string literals must be preserved:
+    # a value such as 'A"B' is real data and must stay distinct from 'AB'.
+    def normalize_check_constraint_expression(expression)
+      normalized = +''
+      index = 0
+
+      while index < expression.length
+        char = expression[index]
+
+        case char
+        when "'"
+          index = append_quoted_string_literal(expression, index, normalized)
+        when '"', '`'
+          index = append_quoted_identifier(expression, index, normalized, char)
+        else
+          normalized << char
+          index += 1
+        end
+      end
+
+      normalized
+    end
+
+    # Copies a single-quoted string literal verbatim, honoring the SQL
+    # escaping rules used inside literals (doubled quotes `''` and
+    # backslash-escaped characters). Returns the index just past the literal.
+    def append_quoted_string_literal(expression, index, normalized)
+      normalized << expression[index]
+      index += 1
+
+      while index < expression.length
+        char = expression[index]
+        normalized << char
+
+        if char == '\\' && index + 1 < expression.length
+          normalized << expression[index + 1]
+          index += 2
+        elsif char == "'" && expression[index + 1] == "'"
+          normalized << "'"
+          index += 2
+        elsif char == "'"
+          index += 1
+          break
+        else
+          index += 1
+        end
+      end
+
+      index
+    end
+
+    # Appends a quoted identifier without its delimiting quote characters.
+    # Doubled quote characters used to escape a quote inside the identifier
+    # are retained. Returns the index just past the identifier.
+    def append_quoted_identifier(expression, index, normalized, quote_char)
+      index += 1
+
+      while index < expression.length
+        char = expression[index]
+
+        if char == quote_char && expression[index + 1] == quote_char
+          normalized << quote_char << quote_char
+          index += 2
+        elsif char == quote_char
+          index += 1
+          break
+        else
+          normalized << char
+          index += 1
+        end
+      end
+
+      index
     end
 
     # 'validate: false' (NOT VALID) is a strategy for ALTER TABLE ADD CONSTRAINT to avoid
