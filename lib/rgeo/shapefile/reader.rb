@@ -242,6 +242,7 @@ module RGeo
         @factory_supports_m = @factory.property(:has_m_coordinate)
 
         @assume_inner_follows_outer = opts_[:assume_inner_follows_outer]
+        @measure_evidence_enabled = opts_[:measure_evidence] ? true : false
       end
 
       # Close the shapefile.
@@ -276,6 +277,40 @@ module RGeo
       def factory
         @opened ? @factory : nil
       end
+
+      # Returns the raw measure-evidence index for this shapefile
+      # ({RGeo::Shapefile::MeasureReader}). It reads the M arrays directly
+      # from the .shp bytes, preserves original no-data flags instead of
+      # rewriting them to zero, and supports mileage queries that trace
+      # every hit back to the record, part, segment and both measured
+      # vertices. The index is built lazily and cached; ordinary geometry
+      # reading via {#next} is unaffected.
+
+      def measure_index
+        @measure_index ||=
+          begin
+            require "rgeo/shapefile/measure" unless defined?(RGeo::Shapefile::MeasureReader)
+            RGeo::Shapefile::MeasureReader.new(@base_path)
+          end
+      end
+
+      alias measure_reader measure_index
+      alias measure_evidence measure_index
+      alias measure_locator measure_index
+      alias read_measure_evidence measure_index
+      alias measures measure_index
+
+      # Query the raw measure evidence for all segments covering
+      # +measure_value+. Returns an array of
+      # {RGeo::Shapefile::MeasureMatch} objects.
+
+      def measure_query(measure_value, options = {})
+        measure_index.locate(measure_value, options)
+      end
+
+      alias locate_measure measure_query
+      alias locate_by_measure measure_query
+      alias query_measure measure_query
 
       # Returns the number of records in the shapefile.
 
@@ -430,6 +465,10 @@ module RGeo
           end
         end
         result_ = Record.new(@cur_record_index, geometry_, attrs_)
+        if @measure_evidence_enabled
+          require "rgeo/shapefile/measure" unless defined?(RGeo::Shapefile::MeasureReader)
+          result_.measure_evidence = measure_index.record_at(@cur_record_index)
+        end
         @cur_record_index += 1
         result_
       end
@@ -829,6 +868,7 @@ module RGeo
           @index = index_
           @geometry = geometry_
           @attributes = attributes_
+          @measure_evidence = nil
         end
 
         # The 0-based record number
@@ -839,6 +879,10 @@ module RGeo
 
         # The attributes as a hash.
         attr_reader :attributes
+
+        # Raw measure evidence for this record, populated only when the
+        # Reader was opened with <tt>measure_evidence: true</tt>.
+        attr_accessor :measure_evidence
 
         # Returns an array of keys for all this record's attributes.
         def keys

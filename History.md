@@ -1,6 +1,12 @@
 ### Current
 
 * Update DBF gem to allow version 5.0 ([#53](https://github.com/rgeo/rgeo-shapefile/pull/53), ilvez)
+* Add `RGeo::Shapefile::MeasureReader` for raw M-evidence reading and mileage
+  queries with provenance to record, part, segment and both measured
+  vertices; preserves missing M arrays and original no-data M flags instead
+  of treating them as zero, never interpolates across part boundaries, and
+  returns whole segments for constant-M edges. Available via
+  `Reader#measure_index` / `Reader#measure_query`.
 
 ### 3.1.0 / 2023-09-30
 

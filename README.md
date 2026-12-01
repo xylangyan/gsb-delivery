@@ -47,6 +47,72 @@ RGeo::Shapefile::Reader.open('myshpfil.shp', allow_unsafe: true) do |file|
   # ...
 end
 ```
+
+### Measure evidence and mileage queries
+
+Trajectory shapefiles often store an M (measure/mileage) value per vertex.
+A rework may fold the track back along the same road, so one planar
+coordinate can correspond to two different source segments. The ordinary
+geometry reader builds RGeo geometries and, for some shape types, rewrites
+shapefile no-data M sentinels to zero. For archive work that must preserve
+the actual measurement evidence, use `RGeo::Shapefile::MeasureReader`,
+which parses the M arrays directly from the `.shp` bytes and never touches
+the caller's geometry factory:
+
+```ruby
+RGeo::Shapefile::MeasureReader.open('tracks.shp') do |archive|
+  archive.locate(5.0).each do |hit|
+    # Provenance chain back to the original shape record and vertices:
+    hit.record_index   # 0-based record number, matching Reader#get
+    hit.part_index     # original part (LineString/ring) within the record
+    hit.segment_index  # original segment between hit.before and hit.after
+    hit.before.m       # raw measured M of the first vertex
+    hit.after.m        # raw measured M of the second vertex
+    hit.x              # interpolated planar position (plain numbers)
+    hit.y
+    hit.point          # optional 2D RGeo Point
+    hit.segment_geometry # the full source segment as a 2D LineString
+  end
+end
+```
+
+`locate(measure)` returns every segment whose measure interval contains the
+value, in record/part/segment order. For the fold-back record with vertices
+`(0,0,M=0)`, `(10,0,M=10)`, `(0,0,M=20)`, `locate(5)` returns segment 0
+(vertices M=0 and M=10) while `locate(15)` returns segment 1 (vertices
+M=10 and M=20); both interpolate to the same planar point `(5, 0)` but
+carry different provenance.
+
+Evidence gaps are preserved as three separately queryable conditions:
+
+- `archive.errors` / `record.issues` collect structural and parse errors
+  (truncated records or arrays, malformed indexes).
+- `archive.missing_m_array_records` and `record.m_section_present?` report
+  records whose shape type carries M but whose bytes contain no M data
+  area (for example a PolyLineZ truncated after the Z array). Such
+  vertices have `m_present? == false` and are never treated as measured
+  zero.
+- `archive.invalid_m_vertices` and `vertex.invalid_m?` expose the original
+  no-data marker (NaN or a value at/below `-1e38`, including the
+  `-Float::MAX` sentinel); the raw value stays available as `vertex.m`.
+  Edges touching an invalid or missing M endpoint are not interpolated,
+  and segments are only enumerated inside their own part, so a gap can
+  never be bridged across a neighbouring part.
+
+A segment whose two endpoints share the same M value (for example a return
+survey recording `M=5` at both ends) matches as a whole segment: the hit
+answers with `whole_segment? == true`, `segment.coordinates` and
+`segment_geometry`, while `x`/`y`/`point` are nil because no unique
+interpolated point exists.
+
+The same index is available from an ordinary `Reader` via
+`file.measure_index` (or `file.measure_query(measure)`), and opening a
+reader with `measure_evidence: true` attaches the per-record evidence as
+`record.measure_evidence`. Workstations with a 2D-only geometry factory
+can still read geometries exactly as before; measure queries locate from
+the independently read evidence and do not require the factory to store
+M.
+
 ## Install
 
 `RGeo::Shapefile` has the following requirements:
