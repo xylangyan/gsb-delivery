@@ -1,0 +1,71 @@
+case-43861/replay.rb:87: warning: IO::Buffer is experimental and both the Ruby and C interface may change in the future!
+==============================================================================
+第一段 真实 Async 2.46.0 重演：机内事件顺序（seq 即真实执行序）
+==============================================================================
+  1  M1/P       parent_start              
+  2  M1/A       enter_defer_cancel         [本地刻度 1000]
+  3  M1/B       child_start                [本地刻度 1000]
+  4  M1/P       parent_sends_cancel        [本地刻度 1006]
+  5  ROOT       parent_cancelled            status=:cancelled
+  6  M1/A       resume_inside_region       [本地刻度 1006]  cancel_deferred=true
+  7  M1/A       write_file_done            [本地刻度 1012]  file="segment-43861.dat" bytes=30
+  8  M1/A       send_on_connection         [本地刻度 1013]  conn="CN-A7" file_no="F-43861"
+  9  M1/A       exit_defer_cancel          [本地刻度 1014]
+ 10  ROOT       replay_settled              a_status=:cancelled b_status=:cancelled a_file_exists=true b_file_exists=false
+
+落盘文件: A=true (artifacts/segment-43861.dat), B=false (artifacts/B-must-not-exist.dat)
+接收端模型回执: ACK-1(CN-A7/F-43861)
+重演后待确认账剩余: {"CN-R0-3" => {file_no: "F-43861", name: "segment-43861.dat", since_tick: 891}}
+
+==============================================================================
+第二段 时钟偏移枚举：关键跨机先后在 2.0s 包络内是否 invariant
+==============================================================================
+  A 发送(CN-A7) vs ACK-1         前者早于后者  251 组 / 晚于  171 组 / 同刻  19 组
+      翻转样例: biases={M1: -10, R: -7} 全局刻度 {a_send: 1023, ack1: 1022}（同一对事件在合法偏移下先后可反转）
+  A 发送(CN-A7) vs ACK-2         前者早于后者  350 组 / 晚于   78 组 / 同刻  13 组
+      翻转样例: biases={M1: -10, R: -1} 全局刻度 {a_send: 1023, ack2: 1022}（同一对事件在合法偏移下先后可反转）
+  A 写出 vs ACK-1                前者早于后者  270 组 / 晚于  153 组 / 同刻  18 组
+      翻转样例: biases={M1: -10, R: -6} 全局刻度 {a_write: 1022, ack1: 1021}（同一对事件在合法偏移下先后可反转）
+  R0 原件发送 vs ACK-1             前者早于后者  441 组 / 晚于    0 组 / 同刻   0 组
+  父取消 vs ACK-1                 前者早于后者  363 组 / 晚于   66 组 / 同刻  12 组
+      翻转样例: biases={M1: -10, R: 0} 全局刻度 {p_cancel: 1016, ack1: 1015}（同一对事件在合法偏移下先后可反转）
+
+------------------------------------------------------------------------------
+W+ 新链已签（一一对应：一条归 A，一条归前次重试原件）
+  结论: A 的退出文件 segment-43861.dat 已在接收仓签收（ACK-1 ↔ CN-A7）
+  偏移 bias(tick): M1=0 M2=0 M3=0 R=0 (采集机 spread=0 ticks = 0.0s)
+  校验: 通过（机内顺序可信、偏移 <=2.0s、发送先于回执、单连接单回执）
+  全局短顺序（全局刻度，相对同一参考；tick=0.1s）:
+    t=   890 ( +89.0s)  发送         r0_orig conn=CN-R0-3  -> 归属 R0
+    t=  1013 (+101.3s)  发送         a_send conn=CN-A7    -> 归属 A
+    t=  1015 (+101.5s)  回执         ack1   conn=R-118    -> 归属 A
+    t=  1021 (+102.1s)  回执         ack2   conn=R-121    -> 归属 R0
+
+------------------------------------------------------------------------------
+W- 新链未获可归属签收（两条回执均归前次重试谱系）
+  结论: 现有两条回执不能把 A 的退出文件列为已签；被签收的是 R0/R0R 旧线文件
+  偏移 bias(tick): M1=10 M2=-10 M3=0 R=10 (采集机 spread=20 ticks = 2.0s)
+  校验: 通过（机内顺序可信、偏移 <=2.0s、发送先于回执、单连接单回执）
+  全局短顺序（全局刻度，相对同一参考；tick=0.1s）:
+    t=   900 ( +90.0s)  发送         r0_orig conn=CN-R0-3  -> 归属 R0
+    t=   916 ( +91.6s)  发送         r0_retry conn=CN-R0-4  -> 归属 R0R
+    t=  1005 (+100.5s)  回执         ack1   conn=R-118    -> 归属 R0R
+    t=  1011 (+101.1s)  回执         ack2   conn=R-121    -> 归属 R0
+
+------------------------------------------------------------------------------
+W-（零偏移复核）
+  结论: 现有两条回执不能把 A 的退出文件列为已签；被签收的是 R0/R0R 旧线文件
+  偏移 bias(tick): M1=0 M2=0 M3=0 R=0 (采集机 spread=0 ticks = 0.0s)
+  校验: 通过（机内顺序可信、偏移 <=2.0s、发送先于回执、单连接单回执）
+  全局短顺序（全局刻度，相对同一参考；tick=0.1s）:
+    t=   890 ( +89.0s)  发送         r0_orig conn=CN-R0-3  -> 归属 R0
+    t=   906 ( +90.6s)  发送         r0_retry conn=CN-R0-4  -> 归属 R0R
+    t=  1015 (+101.5s)  回执         ack1   conn=R-118    -> 归属 R0R
+    t=  1021 (+102.1s)  回执         ack2   conn=R-121    -> 归属 R0
+
+==============================================================================
+判定摘要
+==============================================================================
+  [硬事实-任何时序] A 保护区内 write_file_done=true；A 终态=cancelled；B 终态=cancelled；B 文件存在=false
+  [硬约束] W+ 合法=true；W- 合法=true；W-零偏移复核=true
+  产物: case-43861/artifacts/async-replay-trace.json, case-43861/artifacts/timeline-worlds.json

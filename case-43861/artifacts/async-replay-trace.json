@@ -1,0 +1,95 @@
+{
+  "trace": [
+    {
+      "seq": 1,
+      "source": "M1/P",
+      "event": "parent_start"
+    },
+    {
+      "seq": 2,
+      "source": "M1/A",
+      "event": "enter_defer_cancel",
+      "local_tick": 1000
+    },
+    {
+      "seq": 3,
+      "source": "M1/B",
+      "event": "child_start",
+      "local_tick": 1000
+    },
+    {
+      "seq": 4,
+      "source": "M1/P",
+      "event": "parent_sends_cancel",
+      "local_tick": 1006
+    },
+    {
+      "seq": 5,
+      "source": "ROOT",
+      "event": "parent_cancelled",
+      "status": "cancelled"
+    },
+    {
+      "seq": 6,
+      "source": "M1/A",
+      "event": "resume_inside_region",
+      "cancel_deferred": true,
+      "local_tick": 1006
+    },
+    {
+      "seq": 7,
+      "source": "M1/A",
+      "event": "write_file_done",
+      "file": "segment-43861.dat",
+      "bytes": 30,
+      "local_tick": 1012
+    },
+    {
+      "seq": 8,
+      "source": "M1/A",
+      "event": "send_on_connection",
+      "conn": "CN-A7",
+      "file_no": "F-43861",
+      "local_tick": 1013
+    },
+    {
+      "seq": 9,
+      "source": "M1/A",
+      "event": "exit_defer_cancel",
+      "local_tick": 1014
+    },
+    {
+      "seq": 10,
+      "source": "ROOT",
+      "event": "replay_settled",
+      "a_status": "cancelled",
+      "b_status": "cancelled",
+      "a_file_exists": true,
+      "b_file_exists": false
+    }
+  ],
+  "receiver_acks": [
+    {
+      "ack": "ACK-1",
+      "conn": "CN-A7",
+      "file_no": "F-43861",
+      "name": "segment-43861.dat",
+      "repo_tick": 1015
+    }
+  ],
+  "pending_ledger_after": {
+    "CN-R0-3": {
+      "file_no": "F-43861",
+      "name": "segment-43861.dat",
+      "since_tick": 891
+    }
+  },
+  "files": {
+    "a_written": true,
+    "b_written": false
+  },
+  "statuses": {
+    "a": "cancelled",
+    "b": "cancelled"
+  }
+}

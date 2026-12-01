@@ -1,0 +1,261 @@
+{
+  "ambiguity": {
+    "bias_grid": [
+      -10,
+      -9,
+      -8,
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "skew_ticks": 20,
+    "pair_stats": [
+      {
+        "pair": "A 发送(CN-A7) vs ACK-1",
+        "e1": "a_send",
+        "m1": "M1",
+        "e2": "ack1",
+        "m2": "R",
+        "e1_before_e2": 251,
+        "e1_after_e2": 171,
+        "equal": 19,
+        "flip_witness": {
+          "biases": {
+            "M1": -10,
+            "R": -7
+          },
+          "global": {
+            "a_send": 1023,
+            "ack1": 1022
+          }
+        }
+      },
+      {
+        "pair": "A 发送(CN-A7) vs ACK-2",
+        "e1": "a_send",
+        "m1": "M1",
+        "e2": "ack2",
+        "m2": "R",
+        "e1_before_e2": 350,
+        "e1_after_e2": 78,
+        "equal": 13,
+        "flip_witness": {
+          "biases": {
+            "M1": -10,
+            "R": -1
+          },
+          "global": {
+            "a_send": 1023,
+            "ack2": 1022
+          }
+        }
+      },
+      {
+        "pair": "A 写出 vs ACK-1",
+        "e1": "a_write",
+        "m1": "M1",
+        "e2": "ack1",
+        "m2": "R",
+        "e1_before_e2": 270,
+        "e1_after_e2": 153,
+        "equal": 18,
+        "flip_witness": {
+          "biases": {
+            "M1": -10,
+            "R": -6
+          },
+          "global": {
+            "a_write": 1022,
+            "ack1": 1021
+          }
+        }
+      },
+      {
+        "pair": "R0 原件发送 vs ACK-1",
+        "e1": "r0_orig",
+        "m1": "M2",
+        "e2": "ack1",
+        "m2": "R",
+        "e1_before_e2": 441,
+        "e1_after_e2": 0,
+        "equal": 0,
+        "flip_witness": null
+      },
+      {
+        "pair": "父取消 vs ACK-1",
+        "e1": "p_cancel",
+        "m1": "M1",
+        "e2": "ack1",
+        "m2": "R",
+        "e1_before_e2": 363,
+        "e1_after_e2": 66,
+        "equal": 12,
+        "flip_witness": {
+          "biases": {
+            "M1": -10,
+            "R": 0
+          },
+          "global": {
+            "p_cancel": 1016,
+            "ack1": 1015
+          }
+        }
+      }
+    ]
+  },
+  "worlds": [
+    {
+      "name": "W+ 新链已签（一一对应：一条归 A，一条归前次重试原件）",
+      "verdict": "A 的退出文件 segment-43861.dat 已在接收仓签收（ACK-1 ↔ CN-A7）",
+      "biases": {
+        "M1": 0,
+        "M2": 0,
+        "M3": 0,
+        "R": 0
+      },
+      "assignments": {
+        "ack1": "A",
+        "ack2": "R0"
+      },
+      "valid": true,
+      "errors": [],
+      "global_order": [
+        {
+          "at": 890,
+          "kind": "send",
+          "id": "r0_orig",
+          "owner": "R0",
+          "conn": "CN-R0-3"
+        },
+        {
+          "at": 1013,
+          "kind": "send",
+          "id": "a_send",
+          "owner": "A",
+          "conn": "CN-A7"
+        },
+        {
+          "at": 1015,
+          "kind": "ack",
+          "id": "ack1",
+          "owner": "A",
+          "conn": "R-118"
+        },
+        {
+          "at": 1021,
+          "kind": "ack",
+          "id": "ack2",
+          "owner": "R0",
+          "conn": "R-121"
+        }
+      ]
+    },
+    {
+      "name": "W- 新链未获可归属签收（两条回执均归前次重试谱系）",
+      "verdict": "现有两条回执不能把 A 的退出文件列为已签；被签收的是 R0/R0R 旧线文件",
+      "biases": {
+        "M1": 10,
+        "M2": -10,
+        "M3": 0,
+        "R": 10
+      },
+      "assignments": {
+        "ack1": "R0R",
+        "ack2": "R0"
+      },
+      "valid": true,
+      "errors": [],
+      "global_order": [
+        {
+          "at": 900,
+          "kind": "send",
+          "id": "r0_orig",
+          "owner": "R0",
+          "conn": "CN-R0-3"
+        },
+        {
+          "at": 916,
+          "kind": "send",
+          "id": "r0_retry",
+          "owner": "R0R",
+          "conn": "CN-R0-4"
+        },
+        {
+          "at": 1005,
+          "kind": "ack",
+          "id": "ack1",
+          "owner": "R0R",
+          "conn": "R-118"
+        },
+        {
+          "at": 1011,
+          "kind": "ack",
+          "id": "ack2",
+          "owner": "R0",
+          "conn": "R-121"
+        }
+      ]
+    },
+    {
+      "name": "W-（零偏移复核）",
+      "verdict": "现有两条回执不能把 A 的退出文件列为已签；被签收的是 R0/R0R 旧线文件",
+      "biases": {
+        "M1": 0,
+        "M2": 0,
+        "M3": 0,
+        "R": 0
+      },
+      "assignments": {
+        "ack1": "R0R",
+        "ack2": "R0"
+      },
+      "valid": true,
+      "errors": [],
+      "global_order": [
+        {
+          "at": 890,
+          "kind": "send",
+          "id": "r0_orig",
+          "owner": "R0",
+          "conn": "CN-R0-3"
+        },
+        {
+          "at": 906,
+          "kind": "send",
+          "id": "r0_retry",
+          "owner": "R0R",
+          "conn": "CN-R0-4"
+        },
+        {
+          "at": 1015,
+          "kind": "ack",
+          "id": "ack1",
+          "owner": "R0R",
+          "conn": "R-118"
+        },
+        {
+          "at": 1021,
+          "kind": "ack",
+          "id": "ack2",
+          "owner": "R0",
+          "conn": "R-121"
+        }
+      ]
+    }
+  ]
+}
