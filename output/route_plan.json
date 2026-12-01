@@ -1,0 +1,803 @@
+{
+  "title": "GSB1109 浮标巡检：三种水位预报共同起跑工单（供应方候选边实例 A）",
+  "source": "供应方（航道与工单系统）2026-12-02 提供：三张水位预报候选图共享候选经过点；候选边含航段标注；停靠截止时刻与船速随工单下发。",
+  "first_station_selection": {
+    "rule": "第一段先在三图交集候选图上挑距 PORT 航程最短的工单测站作为首站；等距时按工单固定站序 order 升序打破并列。",
+    "chosen_first_station": "S1",
+    "candidates": [
+      {
+        "order": 1,
+        "station": "S1",
+        "name": "1号浮标（首站/收通告站）",
+        "point": "S1",
+        "distance_km": 25.408,
+        "reachable_on_common_graph": true,
+        "deadline": "08:00"
+      },
+      {
+        "order": 2,
+        "station": "S2",
+        "name": "2号浮标（必到）",
+        "point": "S2",
+        "distance_km": 42.066,
+        "reachable_on_common_graph": true,
+        "deadline": "09:20"
+      },
+      {
+        "order": 3,
+        "station": "S3",
+        "name": "3号浮标",
+        "point": "S3",
+        "distance_km": 63.718,
+        "reachable_on_common_graph": true,
+        "deadline": "11:00"
+      },
+      {
+        "order": 4,
+        "station": "S4",
+        "name": "4号浮标（末站）",
+        "point": "S4",
+        "distance_km": 77.433,
+        "reachable_on_common_graph": true,
+        "deadline": "12:10"
+      }
+    ]
+  },
+  "meta": {
+    "distance_unit": "km",
+    "time_unit": "minute_of_day",
+    "ship_speed_kmh": 14.0,
+    "departure_time_min": 360.0,
+    "departure": "06:00",
+    "notice_time_min": 475.0,
+    "notice": "07:55",
+    "port": "PORT",
+    "station_order": [
+      {
+        "order": 1,
+        "station": "S1",
+        "point": "S1",
+        "name": "1号浮标（首站/收通告站）",
+        "deadline_min": 480.0,
+        "deadline": "08:00"
+      },
+      {
+        "order": 2,
+        "station": "S2",
+        "point": "S2",
+        "name": "2号浮标（必到）",
+        "deadline_min": 560.0,
+        "deadline": "09:20"
+      },
+      {
+        "order": 3,
+        "station": "S3",
+        "point": "S3",
+        "name": "3号浮标",
+        "deadline_min": 660.0,
+        "deadline": "11:00"
+      },
+      {
+        "order": 4,
+        "station": "S4",
+        "point": "S4",
+        "name": "4号浮标（末站）",
+        "deadline_min": 730.0,
+        "deadline": "12:10"
+      }
+    ],
+    "forecasts": [
+      {
+        "level": "low",
+        "name": "低水预报图",
+        "edge_count": 25
+      },
+      {
+        "level": "mid",
+        "name": "中水预报图",
+        "edge_count": 22
+      },
+      {
+        "level": "high",
+        "name": "高水预报图",
+        "edge_count": 17
+      }
+    ]
+  },
+  "common_first_segment": {
+    "points": [
+      "PORT",
+      "C1",
+      "C2",
+      "C3",
+      "S1"
+    ],
+    "edges": [
+      "C1-PORT",
+      "C1-C2",
+      "C2-C3",
+      "C3-S1"
+    ],
+    "distance_km": 25.408,
+    "travel_min": 108.893,
+    "departure": "06:00",
+    "arrive_first_station": "07:48:54",
+    "arrival_clock_min": 468.893,
+    "wait_at_first_min": 6.107,
+    "first_station": "S1",
+    "first_station_point": "S1",
+    "first_station_deadline": "08:00",
+    "first_station_slack_min": 11.107,
+    "edge_legal_in_all_levels": true
+  },
+  "forecast_plans": {
+    "low": {
+      "level": "low",
+      "level_name": "低水预报图",
+      "suffix_points": [
+        "PORT",
+        "C1",
+        "C2",
+        "C3",
+        "S1",
+        "D1",
+        "D2",
+        "S2",
+        "U1",
+        "CHa",
+        "CHb",
+        "U2",
+        "S3",
+        "V1",
+        "V2",
+        "S4"
+      ],
+      "legs": [
+        {
+          "station_from": "S1",
+          "station_to": "S2",
+          "point_from": "S1",
+          "point_to": "S2",
+          "points": [
+            "S1",
+            "D1",
+            "D2",
+            "S2"
+          ],
+          "edges": [
+            "D1-S1",
+            "D1-D2",
+            "D2-S2"
+          ],
+          "distance_km": 13.416,
+          "travel_min": 57.499
+        },
+        {
+          "station_from": "S2",
+          "station_to": "S3",
+          "point_from": "S2",
+          "point_to": "S3",
+          "points": [
+            "S2",
+            "U1",
+            "CHa",
+            "CHb",
+            "U2",
+            "S3"
+          ],
+          "edges": [
+            "S2-U1",
+            "CHa-U1",
+            "CHa-CHb",
+            "CHb-U2",
+            "S3-U2"
+          ],
+          "distance_km": 15.182,
+          "travel_min": 65.067
+        },
+        {
+          "station_from": "S3",
+          "station_to": "S4",
+          "point_from": "S3",
+          "point_to": "S4",
+          "points": [
+            "S3",
+            "V1",
+            "V2",
+            "S4"
+          ],
+          "edges": [
+            "S3-V1",
+            "V1-V2",
+            "S4-V2"
+          ],
+          "distance_km": 13.715,
+          "travel_min": 58.778
+        }
+      ],
+      "station_timeline": [
+        {
+          "order": 1,
+          "station": "S1",
+          "name": "1号浮标（首站/收通告站）",
+          "point": "S1",
+          "arrival_clock_min": 468.893,
+          "arrival": "07:48:54",
+          "deadline_clock_min": 480.0,
+          "deadline": "08:00",
+          "slack_min": 11.107,
+          "wait_min": 6.107,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 2,
+          "station": "S2",
+          "name": "2号浮标（必到）",
+          "point": "S2",
+          "arrival_clock_min": 536.499,
+          "arrival": "08:56:30",
+          "deadline_clock_min": 560.0,
+          "deadline": "09:20",
+          "slack_min": 23.501,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 3,
+          "station": "S3",
+          "name": "3号浮标",
+          "point": "S3",
+          "arrival_clock_min": 605.566,
+          "arrival": "10:05:34",
+          "deadline_clock_min": 660.0,
+          "deadline": "11:00",
+          "slack_min": 54.434,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 4,
+          "station": "S4",
+          "name": "4号浮标（末站）",
+          "point": "S4",
+          "arrival_clock_min": 668.344,
+          "arrival": "11:08:21",
+          "deadline_clock_min": 730.0,
+          "deadline": "12:10",
+          "slack_min": 61.656,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        }
+      ],
+      "wait_at_first_min": 6.107,
+      "prefix_travel_min": 108.893,
+      "travel_total_min": 290.236,
+      "service_total_min": 16.0,
+      "usage_min": 312.344,
+      "usage_duration": "5h12m",
+      "feasible": true,
+      "violations": [],
+      "unreachable_legs": []
+    },
+    "mid": {
+      "level": "mid",
+      "level_name": "中水预报图",
+      "suffix_points": [
+        "PORT",
+        "C1",
+        "C2",
+        "C3",
+        "S1",
+        "T1",
+        "T2",
+        "S2",
+        "U1",
+        "CHa",
+        "CHb",
+        "U2",
+        "S3",
+        "V1",
+        "V2",
+        "S4"
+      ],
+      "legs": [
+        {
+          "station_from": "S1",
+          "station_to": "S2",
+          "point_from": "S1",
+          "point_to": "S2",
+          "points": [
+            "S1",
+            "T1",
+            "T2",
+            "S2"
+          ],
+          "edges": [
+            "S1-T1",
+            "T1-T2",
+            "S2-T2"
+          ],
+          "distance_km": 16.657,
+          "travel_min": 71.389
+        },
+        {
+          "station_from": "S2",
+          "station_to": "S3",
+          "point_from": "S2",
+          "point_to": "S3",
+          "points": [
+            "S2",
+            "U1",
+            "CHa",
+            "CHb",
+            "U2",
+            "S3"
+          ],
+          "edges": [
+            "S2-U1",
+            "CHa-U1",
+            "CHa-CHb",
+            "CHb-U2",
+            "S3-U2"
+          ],
+          "distance_km": 15.182,
+          "travel_min": 65.067
+        },
+        {
+          "station_from": "S3",
+          "station_to": "S4",
+          "point_from": "S3",
+          "point_to": "S4",
+          "points": [
+            "S3",
+            "V1",
+            "V2",
+            "S4"
+          ],
+          "edges": [
+            "S3-V1",
+            "V1-V2",
+            "S4-V2"
+          ],
+          "distance_km": 13.715,
+          "travel_min": 58.778
+        }
+      ],
+      "station_timeline": [
+        {
+          "order": 1,
+          "station": "S1",
+          "name": "1号浮标（首站/收通告站）",
+          "point": "S1",
+          "arrival_clock_min": 468.893,
+          "arrival": "07:48:54",
+          "deadline_clock_min": 480.0,
+          "deadline": "08:00",
+          "slack_min": 11.107,
+          "wait_min": 6.107,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 2,
+          "station": "S2",
+          "name": "2号浮标（必到）",
+          "point": "S2",
+          "arrival_clock_min": 550.389,
+          "arrival": "09:10:23",
+          "deadline_clock_min": 560.0,
+          "deadline": "09:20",
+          "slack_min": 9.611,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 3,
+          "station": "S3",
+          "name": "3号浮标",
+          "point": "S3",
+          "arrival_clock_min": 619.457,
+          "arrival": "10:19:27",
+          "deadline_clock_min": 660.0,
+          "deadline": "11:00",
+          "slack_min": 40.543,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 4,
+          "station": "S4",
+          "name": "4号浮标（末站）",
+          "point": "S4",
+          "arrival_clock_min": 682.234,
+          "arrival": "11:22:14",
+          "deadline_clock_min": 730.0,
+          "deadline": "12:10",
+          "slack_min": 47.766,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        }
+      ],
+      "wait_at_first_min": 6.107,
+      "prefix_travel_min": 108.893,
+      "travel_total_min": 304.127,
+      "service_total_min": 16.0,
+      "usage_min": 326.234,
+      "usage_duration": "5h26m",
+      "feasible": true,
+      "violations": [],
+      "unreachable_legs": []
+    },
+    "high": {
+      "level": "high",
+      "level_name": "高水预报图",
+      "suffix_points": [
+        "PORT",
+        "C1",
+        "C2",
+        "C3",
+        "S1",
+        "T1",
+        "T2",
+        "S2",
+        "H1",
+        "H2",
+        "S3",
+        "V1",
+        "V2",
+        "S4"
+      ],
+      "legs": [
+        {
+          "station_from": "S1",
+          "station_to": "S2",
+          "point_from": "S1",
+          "point_to": "S2",
+          "points": [
+            "S1",
+            "T1",
+            "T2",
+            "S2"
+          ],
+          "edges": [
+            "S1-T1",
+            "T1-T2",
+            "S2-T2"
+          ],
+          "distance_km": 16.657,
+          "travel_min": 71.389
+        },
+        {
+          "station_from": "S2",
+          "station_to": "S3",
+          "point_from": "S2",
+          "point_to": "S3",
+          "points": [
+            "S2",
+            "H1",
+            "H2",
+            "S3"
+          ],
+          "edges": [
+            "H1-S2",
+            "H1-H2",
+            "H2-S3"
+          ],
+          "distance_km": 21.652,
+          "travel_min": 92.796
+        },
+        {
+          "station_from": "S3",
+          "station_to": "S4",
+          "point_from": "S3",
+          "point_to": "S4",
+          "points": [
+            "S3",
+            "V1",
+            "V2",
+            "S4"
+          ],
+          "edges": [
+            "S3-V1",
+            "V1-V2",
+            "S4-V2"
+          ],
+          "distance_km": 13.715,
+          "travel_min": 58.778
+        }
+      ],
+      "station_timeline": [
+        {
+          "order": 1,
+          "station": "S1",
+          "name": "1号浮标（首站/收通告站）",
+          "point": "S1",
+          "arrival_clock_min": 468.893,
+          "arrival": "07:48:54",
+          "deadline_clock_min": 480.0,
+          "deadline": "08:00",
+          "slack_min": 11.107,
+          "wait_min": 6.107,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 2,
+          "station": "S2",
+          "name": "2号浮标（必到）",
+          "point": "S2",
+          "arrival_clock_min": 550.389,
+          "arrival": "09:10:23",
+          "deadline_clock_min": 560.0,
+          "deadline": "09:20",
+          "slack_min": 9.611,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 3,
+          "station": "S3",
+          "name": "3号浮标",
+          "point": "S3",
+          "arrival_clock_min": 647.186,
+          "arrival": "10:47:11",
+          "deadline_clock_min": 660.0,
+          "deadline": "11:00",
+          "slack_min": 12.814,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        },
+        {
+          "order": 4,
+          "station": "S4",
+          "name": "4号浮标（末站）",
+          "point": "S4",
+          "arrival_clock_min": 709.963,
+          "arrival": "11:49:58",
+          "deadline_clock_min": 730.0,
+          "deadline": "12:10",
+          "slack_min": 20.037,
+          "wait_min": 0.0,
+          "service_minutes": 4.0,
+          "dock_ok": true
+        }
+      ],
+      "wait_at_first_min": 6.107,
+      "prefix_travel_min": 108.893,
+      "travel_total_min": 331.856,
+      "service_total_min": 16.0,
+      "usage_min": 353.963,
+      "usage_duration": "5h53m",
+      "feasible": true,
+      "violations": [],
+      "unreachable_legs": []
+    }
+  },
+  "objective": {
+    "criterion": "minimize max over forecasts of total usage time (sailing + waiting + service), then break ties by the work-order fixed station order, then the shortest common first segment, then the lexicographic candidate-point sequence",
+    "worst_usage_min": 353.963,
+    "worst_usage_duration": "5h53m",
+    "worst_levels": [
+      "high"
+    ],
+    "tie_break": "Rank key = (worst usage min, fixed station order S1..Sn signature, common prefix distance, prefix node sequence); the nearest first station itself is selected by shortest common-graph distance with work-order order as the equal-distance tie-break."
+  },
+  "first_leg_tightness": {
+    "tightest_level": "high",
+    "tightest_level_name": "高水预报图",
+    "rule": "各预报单独查 PORT->S1 最短路，距离最长（首站截止 slack 最小）的图为第一段最紧图；共同首段必须取三图边集交集，故最紧图所缺的抄边即为共同首段的约束来源。",
+    "per_forecast_first_leg": [
+      {
+        "level": "low",
+        "level_name": "低水预报图",
+        "standalone_distance_km": 22.361,
+        "standalone_travel_min": 95.831,
+        "arrival_clock_min": 455.831,
+        "arrival": "07:35:50",
+        "deadline_clock_min": 480.0,
+        "deadline": "08:00",
+        "slack_min": 24.169,
+        "route_points": [
+          "PORT",
+          "F1",
+          "F2",
+          "F3",
+          "S1"
+        ]
+      },
+      {
+        "level": "mid",
+        "level_name": "中水预报图",
+        "standalone_distance_km": 22.361,
+        "standalone_travel_min": 95.831,
+        "arrival_clock_min": 455.831,
+        "arrival": "07:35:50",
+        "deadline_clock_min": 480.0,
+        "deadline": "08:00",
+        "slack_min": 24.169,
+        "route_points": [
+          "PORT",
+          "F1",
+          "F2",
+          "F3",
+          "S1"
+        ]
+      },
+      {
+        "level": "high",
+        "level_name": "高水预报图",
+        "standalone_distance_km": 25.408,
+        "standalone_travel_min": 108.893,
+        "arrival_clock_min": 468.893,
+        "arrival": "07:48:54",
+        "deadline_clock_min": 480.0,
+        "deadline": "08:00",
+        "slack_min": 11.107,
+        "route_points": [
+          "PORT",
+          "C1",
+          "C2",
+          "C3",
+          "S1"
+        ]
+      }
+    ],
+    "binding_missing_edges": [
+      {
+        "edge": "F1-PORT",
+        "points": [
+          "F1",
+          "PORT"
+        ],
+        "label": "港外抄边（低/中水图候选）",
+        "feature": "",
+        "available_in": "low",
+        "missing_in": "high",
+        "on_route_of": "low"
+      },
+      {
+        "edge": "F1-F2",
+        "points": [
+          "F1",
+          "F2"
+        ],
+        "label": "港外抄边（低/中水图候选）",
+        "feature": "",
+        "available_in": "low",
+        "missing_in": "high",
+        "on_route_of": "low"
+      },
+      {
+        "edge": "F2-F3",
+        "points": [
+          "F2",
+          "F3"
+        ],
+        "label": "港外抄边（低/中水图候选）",
+        "feature": "",
+        "available_in": "low",
+        "missing_in": "high",
+        "on_route_of": "low"
+      },
+      {
+        "edge": "F3-S1",
+        "points": [
+          "F3",
+          "S1"
+        ],
+        "label": "港外抄边（低/中水图候选）",
+        "feature": "",
+        "available_in": "low",
+        "missing_in": "high",
+        "on_route_of": "low"
+      }
+    ]
+  },
+  "feasible": true,
+  "conflicts": [],
+  "common_prefix_candidates": 1,
+  "verification": {
+    "passed": true,
+    "checks": [
+      {
+        "check": "prefix_endpoints",
+        "passed": true,
+        "detail": "PORT -> S1"
+      },
+      {
+        "check": "prefix_edges_common_to_all_maps",
+        "passed": true,
+        "detail": "4 prefix edges, 4 belong to the three-map intersection"
+      },
+      {
+        "check": "prefix_distance",
+        "passed": true,
+        "detail": "recomputed 25.408 km vs report 25.408"
+      },
+      {
+        "check": "prefix_is_optimal",
+        "passed": true,
+        "detail": "optimal ['PORT', 'C1', 'C2', 'C3', 'S1'] ; report ['PORT', 'C1', 'C2', 'C3', 'S1']"
+      },
+      {
+        "check": "worst_usage_matches_optimum",
+        "passed": true,
+        "detail": "optimal worst 353.963 vs report 353.963"
+      },
+      {
+        "check": "suffix_matches_solver:low",
+        "passed": true,
+        "detail": "report ['PORT', 'C1', 'C2', 'C3', 'S1', 'D1', 'D2', 'S2', 'U1', 'CHa', 'CHb', 'U2', 'S3', 'V1', 'V2', 'S4'] ; recomputed ['PORT', 'C1', 'C2', 'C3', 'S1', 'D1', 'D2', 'S2', 'U1', 'CHa', 'CHb', 'U2', 'S3', 'V1', 'V2', 'S4']"
+      },
+      {
+        "check": "suffix_edges_legal:low",
+        "passed": true,
+        "detail": "15 edges all present in low chart"
+      },
+      {
+        "check": "deadlines_met:low",
+        "passed": true,
+        "detail": "min slack 11.11 min"
+      },
+      {
+        "check": "usage_arithmetic:low",
+        "passed": true,
+        "detail": "report 312.344 vs recomputed 312.344"
+      },
+      {
+        "check": "suffix_matches_solver:mid",
+        "passed": true,
+        "detail": "report ['PORT', 'C1', 'C2', 'C3', 'S1', 'T1', 'T2', 'S2', 'U1', 'CHa', 'CHb', 'U2', 'S3', 'V1', 'V2', 'S4'] ; recomputed ['PORT', 'C1', 'C2', 'C3', 'S1', 'T1', 'T2', 'S2', 'U1', 'CHa', 'CHb', 'U2', 'S3', 'V1', 'V2', 'S4']"
+      },
+      {
+        "check": "suffix_edges_legal:mid",
+        "passed": true,
+        "detail": "15 edges all present in mid chart"
+      },
+      {
+        "check": "deadlines_met:mid",
+        "passed": true,
+        "detail": "min slack 9.61 min"
+      },
+      {
+        "check": "usage_arithmetic:mid",
+        "passed": true,
+        "detail": "report 326.234 vs recomputed 326.234"
+      },
+      {
+        "check": "suffix_matches_solver:high",
+        "passed": true,
+        "detail": "report ['PORT', 'C1', 'C2', 'C3', 'S1', 'T1', 'T2', 'S2', 'H1', 'H2', 'S3', 'V1', 'V2', 'S4'] ; recomputed ['PORT', 'C1', 'C2', 'C3', 'S1', 'T1', 'T2', 'S2', 'H1', 'H2', 'S3', 'V1', 'V2', 'S4']"
+      },
+      {
+        "check": "suffix_edges_legal:high",
+        "passed": true,
+        "detail": "13 edges all present in high chart"
+      },
+      {
+        "check": "deadlines_met:high",
+        "passed": true,
+        "detail": "min slack 9.61 min"
+      },
+      {
+        "check": "usage_arithmetic:high",
+        "passed": true,
+        "detail": "report 353.963 vs recomputed 353.963"
+      },
+      {
+        "check": "all_forecasts_feasible",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  }
+}

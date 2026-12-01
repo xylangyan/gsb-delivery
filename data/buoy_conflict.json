@@ -1,0 +1,84 @@
+{
+  "title": "GSB1109 浮标巡检：工单冲突诊断实例 B（高水到不了第2测站 + 首段/时窗冲突）",
+  "source": "供应方候选边与工单数据的调整演练包；用于无解时产出真实首段与时窗冲突，供站长调整工单。",
+  "port": "PORT",
+  "meta": {
+    "distance_unit": "km",
+    "time_unit": "minute_of_day",
+    "ship_speed_kmh": 12.0,
+    "departure_time": 360,
+    "departure_label": "06:00 出港",
+    "notice_time": 450,
+    "notice_label": "07:30 首站 S1 收通告"
+  },
+  "points": {
+    "PORT": [0.0, 0.0],
+    "A": [6.0, 2.0],
+    "B": [12.0, 2.0],
+    "W1": [16.0, 6.0],
+    "C": [20.0, 6.0],
+    "CH1": [24.0, 6.0],
+    "CH2": [28.0, 6.0],
+    "D": [32.0, 6.0],
+    "W2": [36.0, 6.0],
+    "E": [40.0, 9.0],
+    "W3": [44.0, 12.0]
+  },
+  "levels": [
+    {
+      "id": "low",
+      "name": "低水预报图",
+      "edges": [
+        ["PORT", "A", {"label": "共同首段1"}],
+        ["A", "B", {"label": "共同首段2"}],
+        ["B", "W1", {"label": "共同首段3"}],
+        ["W1", "C", {"label": "首站至2号站1"}],
+        ["C", "CH1", {"label": "窄道西段"}],
+        ["CH1", "CH2", {"label": "窄道主槽", "feature": "high_water_closed_channel"}],
+        ["CH2", "D", {"label": "窄道东段"}],
+        ["D", "W2", {"label": "2号站接段"}],
+        ["W2", "E", {"label": "2至3号站1"}],
+        ["E", "W3", {"label": "2至3号站2"}]
+      ]
+    },
+    {
+      "id": "mid",
+      "name": "中水预报图",
+      "edges": [
+        ["PORT", "A", {"label": "共同首段1"}],
+        ["A", "B", {"label": "共同首段2"}],
+        ["B", "W1", {"label": "共同首段3"}],
+        ["W1", "C", {"label": "首站至2号站1"}],
+        ["C", "CH1", {"label": "窄道西段"}],
+        ["CH1", "CH2", {"label": "窄道主槽", "feature": "high_water_closed_channel"}],
+        ["CH2", "D", {"label": "窄道东段"}],
+        ["D", "W2", {"label": "2号站接段"}],
+        ["W2", "E", {"label": "2至3号站1"}],
+        ["E", "W3", {"label": "2至3号站2"}]
+      ]
+    },
+    {
+      "id": "high",
+      "name": "高水预报图",
+      "edges": [
+        ["PORT", "A", {"label": "共同首段1"}],
+        ["A", "B", {"label": "共同首段2"}],
+        ["B", "W1", {"label": "共同首段3"}],
+        ["W1", "C", {"label": "首站至2号站1"}],
+        ["C", "CH1", {"label": "窄道西段（主槽关闭后为死端）"}],
+        ["CH2", "D", {"label": "窄道东段（主槽关闭后为死端）"}],
+        ["D", "W2", {"label": "2号站接段"}],
+        ["W2", "E", {"label": "2至3号站1"}],
+        ["E", "W3", {"label": "2至3号站2"}]
+      ]
+    }
+  ],
+  "work_order": {
+    "note": "固定站序 S1(W1)→S2(W2)→S3(W3)；S2 为必须到达的第2个测站。",
+    "stations": [
+      {"order": 1, "id": "S1", "point": "W1", "name": "1号浮标（首站）", "deadline": 445, "service_minutes": 0},
+      {"order": 2, "id": "S2", "point": "W2", "name": "2号浮标（必到）", "deadline": 540, "service_minutes": 0},
+      {"order": 3, "id": "S3", "point": "W3", "name": "3号浮标", "deadline": 610, "service_minutes": 0}
+    ]
+  }
+}

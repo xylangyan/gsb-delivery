@@ -89,3 +89,56 @@ For more information about the implementation, see these series of articles:
 * [Distance Tables Part 1: Defining the Problem](https://taipanrex.github.io/2016/09/17/Distance-Tables-Part-1-Defining-the-Problem.html)
 * [Distance Tables Part 2: Lee's Visibility Graph Algorithm](https://taipanrex.github.io/2016/10/19/Distance-Tables-Part-2-Lees-Visibility-Graph-Algorithm.html)
 * More to come...
+
+## Multi-water-level robust route planning (buoy inspection)
+
+`pyvisgraph` answers a shortest-path question on **one** obstacle map. The
+buoy-inspection work order instead has three water-level forecasts
+(`low` / `mid` / `high`) that share the same candidate waypoints but differ in
+their candidate edges: a dam section is only present on the low-water chart
+(`low_water_dam`), and a narrow channel is closed on the high-water chart
+(`high_water_closed_channel`). The actual level is unknown before departure and
+the day's notice is only received at the first station, so the first leg
+(port -> first station) and the first station are committed up front and must
+be legal on **all three** charts; after the notice each forecast may follow its
+own legal continuation through the fixed station order with docking deadlines.
+
+`pyvisgraph.multi_water` implements that two-stage policy without changing the
+original single-map API:
+
+* the common first segment is searched on the **intersection** of the three
+  edge sets (map-only edges are kept for the post-notice legs, never deleted
+  globally);
+* each forecast gets its own shortest continuation through stations
+  `S1 -> S2 -> ...` in work-order order; sailing, waiting (e.g. for the
+  notice), detours and station service time all count toward usage time;
+* among feasible common first segments it minimizes the worst-case usage time,
+  then applies the nearest-first-station / fixed-order tie-breaks;
+* an infeasible order returns concrete first-segment and time-window conflicts
+  (unreachable mandatory stations, lateness vs deadlines, suggested departure
+  shift);
+* `verify_report` independently re-checks an emitted plan, and
+  `legacy_single_map_shortest` cross-checks per-map legs against the original
+  `pyvisgraph.shortest_path` flow.
+
+Run the supplied supplier instances (one feasible tight plan, one conflict
+diagnosis) and regenerate the verifiable artifacts:
+
+```
+.venv/bin/python examples/4_multi_water_buoy_route.py
+.venv/bin/python scripts/verify_route.py data/buoy_inspection.json output/route_plan.json
+.venv/bin/python scripts/verify_route.py data/buoy_conflict.json output/conflict_plan.json
+```
+
+Inputs live in `data/buoy_inspection.json` and `data/buoy_conflict.json`
+(shared `points`, per-forecast `levels[].edges` with optional edge metadata,
+`meta.ship_speed_kmh` / `departure_time` / `notice_time`, and the ordered
+`work_order.stations` with `deadline`). Generated hand-over artifacts are
+`output/route_plan.json` / `output/route_plan.md` (common first segment,
+per-forecast subsequent points, tightest first-leg chart) and
+`output/conflict_plan.json` / `output/conflict_plan.md` (real conflicts for the
+station master). Tests:
+
+```
+.venv/bin/python -m pytest tests/test_multi_water.py tests/test_pvg.py -q
+```

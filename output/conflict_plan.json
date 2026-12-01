@@ -1,0 +1,208 @@
+{
+  "title": "GSB1109 浮标巡检：工单冲突诊断实例 B（高水到不了第2测站 + 首段/时窗冲突）",
+  "source": "供应方候选边与工单数据的调整演练包；用于无解时产出真实首段与时窗冲突，供站长调整工单。",
+  "first_station_selection": {
+    "rule": "第一段先在三图交集候选图上挑距 PORT 航程最短的工单测站作为首站；等距时按工单固定站序 order 升序打破并列。",
+    "chosen_first_station": "S1",
+    "candidates": [
+      {
+        "order": 1,
+        "station": "S1",
+        "name": "1号浮标（首站）",
+        "point": "W1",
+        "distance_km": 17.981,
+        "reachable_on_common_graph": true,
+        "deadline": "07:25"
+      },
+      {
+        "order": 2,
+        "station": "S2",
+        "name": "2号浮标（必到）",
+        "point": "W2",
+        "distance_km": null,
+        "reachable_on_common_graph": false,
+        "deadline": "09:00"
+      },
+      {
+        "order": 3,
+        "station": "S3",
+        "name": "3号浮标",
+        "point": "W3",
+        "distance_km": null,
+        "reachable_on_common_graph": false,
+        "deadline": "10:10"
+      }
+    ]
+  },
+  "meta": {
+    "distance_unit": "km",
+    "time_unit": "minute_of_day",
+    "ship_speed_kmh": 12.0,
+    "departure_time_min": 360.0,
+    "departure": "06:00",
+    "notice_time_min": 450.0,
+    "notice": "07:30",
+    "port": "PORT",
+    "station_order": [
+      {
+        "order": 1,
+        "station": "S1",
+        "point": "W1",
+        "name": "1号浮标（首站）",
+        "deadline_min": 445.0,
+        "deadline": "07:25"
+      },
+      {
+        "order": 2,
+        "station": "S2",
+        "point": "W2",
+        "name": "2号浮标（必到）",
+        "deadline_min": 540.0,
+        "deadline": "09:00"
+      },
+      {
+        "order": 3,
+        "station": "S3",
+        "point": "W3",
+        "name": "3号浮标",
+        "deadline_min": 610.0,
+        "deadline": "10:10"
+      }
+    ],
+    "forecasts": [
+      {
+        "level": "low",
+        "name": "低水预报图",
+        "edge_count": 10
+      },
+      {
+        "level": "mid",
+        "name": "中水预报图",
+        "edge_count": 10
+      },
+      {
+        "level": "high",
+        "name": "高水预报图",
+        "edge_count": 9
+      }
+    ]
+  },
+  "common_first_segment": null,
+  "forecast_plans": {},
+  "objective": null,
+  "first_leg_tightness": null,
+  "feasible": false,
+  "conflicts": [
+    {
+      "kind": "first_segment_deadline",
+      "severity": "first_segment",
+      "first_station": "S1",
+      "prefix_points": [
+        "PORT",
+        "A",
+        "B",
+        "W1"
+      ],
+      "prefix_edges": [
+        "A-PORT",
+        "A-B",
+        "B-W1"
+      ],
+      "prefix_distance_km": 17.981,
+      "departure": "06:00",
+      "arrival_clock": "07:29:54",
+      "deadline": "07:25",
+      "lateness_min": 4.907,
+      "message": "共同首段 PORT→A→B→W1 到达首站 S1 的时间为 07:29:54，晚于首站停靠截止 07:25，超出 4.9 分钟；第一段本身与工单时窗冲突。",
+      "suggestion": "首站 S1 截止 07:25 早于共同首段最早到达 07:29:54；可将首站截止推迟至少 4.9 分钟，或把出港提前 4.9 分钟，或提高船速/改走共同图内更短首段。"
+    },
+    {
+      "kind": "time_window",
+      "severity": "time_window",
+      "level": "low",
+      "level_name": "低水预报图",
+      "station": "S2",
+      "order": 2,
+      "earliest_arrival": "09:10:00",
+      "deadline": "09:00",
+      "lateness_min": 10.0,
+      "suggested_departure_shift_min": 10.0,
+      "message": "低水预报图 预报下 S2 站最早 09:10:00 停靠，晚于截止 09:00 10.0 分钟；等待与绕路已计入。",
+      "suggestion": "将 S2 站截止推迟至少 10.0 分钟，或共同出港时刻提前 10.0 分钟（对所有预报共同生效）。"
+    },
+    {
+      "kind": "time_window",
+      "severity": "time_window",
+      "level": "mid",
+      "level_name": "中水预报图",
+      "station": "S2",
+      "order": 2,
+      "earliest_arrival": "09:10:00",
+      "deadline": "09:00",
+      "lateness_min": 10.0,
+      "suggested_departure_shift_min": 10.0,
+      "message": "中水预报图 预报下 S2 站最早 09:10:00 停靠，晚于截止 09:00 10.0 分钟；等待与绕路已计入。",
+      "suggestion": "将 S2 站截止推迟至少 10.0 分钟，或共同出港时刻提前 10.0 分钟（对所有预报共同生效）。"
+    },
+    {
+      "kind": "unreachable_station",
+      "severity": "blocker",
+      "level": "high",
+      "level_name": "高水预报图",
+      "station_from": "S1",
+      "station_to": "S2",
+      "point_from": "W1",
+      "point_to": "W2",
+      "leg": "S1 -> S2",
+      "point_leg": "W1 -> W2",
+      "blocking_edges_missing_in_this_chart": [
+        {
+          "edge": "CH1-CH2",
+          "label": "窄道主槽",
+          "feature": "high_water_closed_channel"
+        }
+      ],
+      "message": "高水预报图 预报图中 S1 无法到达必须停靠的 S2（固定站序第 2 站）；该图缺少连通候选边CH1-CH2。",
+      "suggestion": "为 高水预报图 图补充 CH1-CH2 替代候选边，或调整工单站序/在该水位取消该站巡检并由站长确认。"
+    },
+    {
+      "kind": "common_departure_adjustment",
+      "severity": "advisory",
+      "current_departure": "06:00",
+      "suggested_departure": "05:50",
+      "shift_earlier_min": 10.0,
+      "message": "若维持现有路线，共同出港需提前约 10.0 分钟以消除全部时窗冲突。"
+    }
+  ],
+  "common_prefix_candidates": 1,
+  "verification": {
+    "passed": true,
+    "checks": [
+      {
+        "check": "report_flags_infeasible",
+        "passed": true,
+        "detail": "report is a conflict diagnosis"
+      },
+      {
+        "check": "conflicts_present",
+        "passed": true,
+        "detail": "5 conflict records"
+      },
+      {
+        "check": "solver_confirms_infeasible",
+        "passed": true,
+        "detail": "fresh exhaustive search found no feasible common plan"
+      },
+      {
+        "check": "conflict_kinds_match_diagnosis",
+        "passed": true,
+        "detail": "report=['common_departure_adjustment', 'first_segment_deadline', 'time_window', 'time_window', 'unreachable_station'] fresh=['common_departure_adjustment', 'first_segment_deadline', 'time_window', 'time_window', 'unreachable_station']"
+      },
+      {
+        "check": "unreachable_conflict_real:high:S1 -> S2",
+        "passed": true,
+        "detail": "high has no path W1 -> W2 in its chart"
+      }
+    ]
+  }
+}
