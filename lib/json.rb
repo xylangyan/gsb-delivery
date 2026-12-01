@@ -458,3 +458,5 @@ module JSON
   require 'json/version'
   require 'json/ext'
 end
+
+require 'json/projection'

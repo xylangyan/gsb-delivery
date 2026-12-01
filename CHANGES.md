@@ -2,6 +2,10 @@
 
 ### Unreleased
 
+* Added `JSON::Projection.write_each`, an opt-in, record-at-a-time JSON Lines writer that projects each record
+  down to a selectable set of field paths, converts custom objects through the generator's `as_json` callback,
+  rejects records whose selected values form a circular reference, and reports a per-record receipt in input order.
+
 ### 2026-11-24 (3.2.0)
 
 * The `script_safe: true` option of `JSON.generate` no longer escapes forward slashes `/`, and instead escapes script tag
