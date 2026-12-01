@@ -53,6 +53,44 @@ rows.
        print(row)
    # [Cell(r=0, c=0, v='TEXT'), Cell(r=0, c=1, v=42.1337)]
 
+Empty cells and cell provenance
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Not every empty value means the same thing. A cell that the workbook
+explicitly stored as blank is returned with the ``BLANK`` sentinel; a
+position with no cell record at all (including rows that a non-sparse
+read synthesises) is ``None``. A formula error keeps its error code
+string, for example ``'0x7'``. ``BLANK`` is falsy, so existing scripts
+that filter rows with ``if cell.v:`` keep working unchanged.
+
+.. code:: python
+
+   from pyxlsb import BLANK
+
+   cell = sheet.cell(r, c)
+   cell is None            # no cell record exists at (r, c)
+   cell.v is BLANK         # an explicitly blank cell record
+   cell.v == '0x7'         # a formula error, kept as its own value
+
+The ``cell``, ``has_cell`` and ``cells`` helpers query only the records
+the sheet actually stores, so real blanks are never confused with
+synthesised empty rows. A bad shared-string reference resolves to
+``None`` without stopping the parse of the rows that follow it.
+
+Hyperlinks
+~~~~~~~~~~
+
+Pass ``rels=True`` to ``get_sheet`` to load relationship targets. A
+hyperlink range can cover an address that has no cell record at all;
+``has_hyperlink`` and ``hyperlink`` report that link evidence
+independently of ``has_cell``.
+
+.. code:: python
+
+   with wb.get_sheet(1, rels=True) as sheet:
+       sheet.has_hyperlink(r, c)   # True even when no cell record exists
+       sheet.hyperlink(r, c)       # the resolved target URL, or None
+
 Do note that dates will appear as floats. You must use the
 ``convert_date(date)`` method from the ``pyxlsb`` module to turn them
 into ``datetime`` instances.

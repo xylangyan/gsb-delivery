@@ -1,9 +1,9 @@
 from .handlers import Handler
 from .reader import BIFF12Reader
 from .workbook import Workbook
-from .worksheet import Worksheet
+from .worksheet import Worksheet, Cell, BLANK
 
-__version__ = '1.0.11'
+__version__ = '1.0.12'
 
 def open_workbook(name, debug=False):
   from zipfile import ZipFile
