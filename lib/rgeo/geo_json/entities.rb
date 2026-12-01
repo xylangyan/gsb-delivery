@@ -57,6 +57,7 @@ module RGeo
         properties.each do |k, v|
           @properties[k.to_s] = v
         end
+        @bbox = nil
       end
 
       def inspect
@@ -100,6 +101,25 @@ module RGeo
         @properties.dup
       end
 
+      # Returns the declared GeoJSON bbox, or nil if none was declared.
+      # The declaration is kept as-is and is never replaced by a computed
+      # bbox.
+      attr_reader :bbox
+      alias declared_bbox bbox
+
+      # Sets the declared GeoJSON bbox. This is used by decoders to preserve
+      # the original declaration without modifying the geometry.
+      def bbox=(value)
+        @bbox = value.is_a?(Array) ? value.dup.freeze : value
+      end
+
+      # Computes antimeridian-aware longitude coverage for this feature.
+      def bounds(opts = {})
+        GeoJSON::Bounds.new(self, opts)
+      end
+      alias compute_bounds bounds
+      alias longitude_bounds bounds
+
       # Gets the value of the given named property.
       # Returns nil if the given property is not found.
       def property(key)
@@ -133,7 +153,24 @@ module RGeo
         @features = []
         features.each { |f| @features << f if f.is_a?(Feature) }
         @features.freeze
+        @bbox = nil
       end
+
+      # Returns the declared GeoJSON bbox, or nil if none was declared.
+      attr_reader :bbox
+      alias declared_bbox bbox
+
+      # Sets the declared GeoJSON bbox without altering any feature geometry.
+      def bbox=(value)
+        @bbox = value.is_a?(Array) ? value.dup.freeze : value
+      end
+
+      # Computes antimeridian-aware longitude coverage for this collection.
+      def bounds(opts = {})
+        GeoJSON::Bounds.new(self, opts)
+      end
+      alias compute_bounds bounds
+      alias longitude_bounds bounds
 
       def inspect
         "#<#{self.class}:0x#{object_id.to_s(16)}>"

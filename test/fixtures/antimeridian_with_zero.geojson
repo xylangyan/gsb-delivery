@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "east-179",
+      "properties": {
+        "name": "East 179"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [179.0, 10.0]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "west-179",
+      "properties": {
+        "name": "West 179"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-179.0, -10.0]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "origin",
+      "properties": {
+        "name": "Prime meridian"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [0.0, 0.0]
+      }
+    }
+  ]
+}

@@ -42,10 +42,12 @@ module RGeo
       # Returns nil if nil is passed in as the object.
       def encode(object)
         if @entity_factory.is_feature_collection?(object)
-          {
+          json = {
             "type" => "FeatureCollection",
             "features" => @entity_factory.map_feature_collection(object) { |f| encode_feature(f) },
           }
+          json["bbox"] = object.bbox.dup if object.respond_to?(:bbox) && object.bbox
+          json
         elsif @entity_factory.is_feature?(object)
           encode_feature(object)
         elsif object.nil?
@@ -77,7 +79,9 @@ module RGeo
               decoded_features << decode_feature(f)
             end
           end
-          @entity_factory.feature_collection(decoded_features)
+          collection = @entity_factory.feature_collection(decoded_features)
+          apply_bbox(collection, input["bbox"])
+          collection
         when "Feature"
           decode_feature(input)
         else
@@ -102,6 +106,7 @@ module RGeo
           "geometry" => encode_geometry(@entity_factory.get_feature_geometry(object)),
           "properties" => @entity_factory.get_feature_properties(object).dup,
         }
+        json["bbox"] = object.bbox.dup if object.respond_to?(:bbox) && object.bbox
         id = @entity_factory.get_feature_id(object)
         json["id"] = id if id
         json
@@ -151,11 +156,16 @@ module RGeo
 
       def decode_feature(input)
         geometry = input["geometry"]
-        if geometry
-          geometry = decode_geometry(geometry)
-          return unless geometry
-        end
-        @entity_factory.feature(geometry, input["id"], input["properties"])
+        geometry = decode_geometry(geometry) if geometry
+        feature = @entity_factory.feature(geometry, input["id"], input["properties"])
+        apply_bbox(feature, input["bbox"])
+        feature
+      end
+
+      def apply_bbox(entity, bbox)
+        return unless bbox.is_a?(Array)
+        return unless entity.respond_to?(:bbox=)
+        entity.bbox = bbox
       end
 
       def decode_geometry(input)

@@ -37,6 +37,44 @@ hash = RGeo::GeoJSON.encode(feature)
 hash.to_json == str2      # => true
 ```
 
+### Antimeridian-aware bounds
+
+GeoJSON coordinates stay exactly as supplied, but longitude extent can be
+computed on the longitude circle. This keeps points near 179°E and 179°W
+together instead of producing a nearly global minimum/maximum longitude span.
+
+`RGeo::GeoJSON.bounds` accepts a decoded GeoJSON entity, a GeoJSON Hash,
+String, or IO. It returns one or two ordinary `[west, east]` intervals that
+do not cross the antimeridian, plus ready-to-use `[west, south, east, north]`
+windows:
+
+```ruby
+collection = RGeo::GeoJSON.decode(geojson_string)
+bounds = RGeo::GeoJSON.bounds(collection)
+
+bounds.intervals # => [[179.0, 180.0], [-180.0, -179.0]]
+bounds.windows   # => [[179.0, -10.0, 180.0, 10.0],
+                 #     [-180.0, -10.0, -179.0, 10.0]]
+bounds.bbox      # => [179.0, -10.0, -179.0, 10.0]
+```
+
+If the minimum covering arc has more than one equally short choice, the
+result is marked `ambiguous?` and a caller-provided longitude anchor selects
+the interval set:
+
+```ruby
+bounds = RGeo::GeoJSON.bounds(collection, anchor: 0)
+bounds.ambiguous?    # => true
+bounds.anchor_used?  # => true
+bounds.candidates    # all equally short interval sets
+```
+
+An input `bbox` is preserved verbatim through decoding and re-encoding.
+`bounds.declared_bbox` returns it unchanged, `bbox_matches?` checks for the
+same coverage, and `bbox_covers?` accepts a valid but non-minimal declaration.
+Features with nil or empty geometry remain available through `feature_ids`
+and `empty_features`, but contribute no coordinate coverage.
+
 ## Install
 
 `RGeo::GeoJSON` requires:

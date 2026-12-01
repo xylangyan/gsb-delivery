@@ -1,3 +1,8 @@
+### Unreleased
+
+* Add antimeridian-aware bounds with non-wrapping longitude intervals
+* Preserve declared GeoJSON bbox values through decode and encode
+
 ### 2.2.0 / 2024-07-22
 
 * Delegation to inner geometry for a feature (#53)

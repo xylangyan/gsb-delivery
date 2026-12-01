@@ -55,6 +55,57 @@ module RGeo
       def coder(opts = {})
         Coder.new(opts)
       end
+
+      # Computes an antimeridian-aware longitude coverage for the given
+      # GeoJSON input, geometry, feature, or feature collection.
+      #
+      # Unlike the minimum/maximum longitude in a plain bbox, the result
+      # follows the shorter arc around the longitude circle. It is returned
+      # as one or two ordinary [west, east] intervals that do not wrap, so a
+      # conventional window query can consume it directly. A declared bbox
+      # on the input is retained verbatim and verified separately.
+      #
+      # Options:
+      #
+      # [<tt>:anchor</tt>]
+      #   Longitude used to choose when equally short covering arcs exist.
+      # [<tt>:geo_factory</tt>]
+      #   Factory used when decoding encoded GeoJSON.
+      # [<tt>:tolerance</tt>]
+      #   Tolerance used for tie and bbox comparisons.
+      def bounds(object, opts = {})
+        Bounds.new(object, opts)
+      end
+      alias compute_bounds bounds
+      alias longitude_bounds bounds
+      alias geographic_bounds bounds
+      alias antimeridian_bounds bounds
+      alias bounds_check bounds
+      alias check_bounds bounds
+      alias extent bounds
+      alias bbox_for bounds
+      # Returns only the selected longitude intervals. These are ordinary
+      # [west, east] pairs and never wrap past the antimeridian.
+      def longitude_intervals(object, opts = {})
+        bounds(object, opts).intervals
+      end
+      alias intervals_for longitude_intervals
+      alias ranges_for longitude_intervals
+
+      # Returns the selected coverage as one or two non-wrapping
+      # [west, south, east, north] windows.
+      def query_windows(object, opts = {})
+        bounds(object, opts).windows
+      end
+      alias windows_for query_windows
+      alias bbox_windows query_windows
+
+      # Compares a declared bbox, when present, with the computed coverage.
+      # Returns nil when the input has no bbox declaration.
+      def verify_bbox(object, opts = {})
+        bounds(object, opts).bbox_comparison
+      end
+      alias bbox_check verify_bbox
     end
   end
 end
