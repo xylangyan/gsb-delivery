@@ -230,7 +230,12 @@ class Tempfile < DelegateClass(File)
 
     super(tmpfile)
 
-    @finalizer_manager = FinalizerManager.new(__getobj__.path)
+    @borrow_manager = BorrowManager.new(__getobj__.path, tmpfile.stat)
+    @borrow_manager.on_release = -> {
+      @unlinked = true
+      @finalizer_manager.unlinked = true if @finalizer_manager
+    }
+    @finalizer_manager = FinalizerManager.new(__getobj__.path, @borrow_manager)
     @finalizer_manager.register(self, __getobj__)
   end
 
@@ -251,6 +256,7 @@ class Tempfile < DelegateClass(File)
     @mode = other.mode
     @opts = other.opts
     @finalizer_manager = other.finalizer_manager
+    @borrow_manager = other.borrow_manager
   end
 
   # Opens or reopens the file with mode "r+".
@@ -259,6 +265,8 @@ class Tempfile < DelegateClass(File)
 
     mode = @mode & ~(File::CREAT|File::EXCL)
     __setobj__(File.open(__getobj__.path, mode, **@opts))
+
+    @borrow_manager.owner_reopened
 
     @finalizer_manager.register(self, __getobj__)
 
@@ -278,6 +286,7 @@ class Tempfile < DelegateClass(File)
   # will be delayed until the object is finalized.
   def close(unlink_now=false)
     _close
+    @borrow_manager.owner_closed
     unlink if unlink_now
   end
 
@@ -285,6 +294,115 @@ class Tempfile < DelegateClass(File)
   # <tt>close(true)</tt>.
   def close!
     close(true)
+  end
+
+  # Lends a read-only reader for the staged content of this \Tempfile.
+  #
+  # The returned object is a {Tempfile::Borrow}, which behaves like a
+  # read-only \File and owns an independent read position: several borrowed
+  # readers (and the \Tempfile itself) may read the same staged file while
+  # each keeps its own offset. This is useful when one side reads the upload
+  # sequentially while another side seeks back into the same bytes for a
+  # spot check.
+  #
+  #   staged = Tempfile.new("upload-queue")
+  #   staged.write("abcdef")
+  #   staged.flush
+  #
+  #   upload = staged.borrow          # independent position, starts at 0
+  #   review = staged.borrow
+  #
+  #   upload.read(2)                  # => "ab"
+  #   review.seek(3)
+  #   review.read(2)                  # => "de"
+  #   review.rewind
+  #   review.read(1)                  # => "a"
+  #   upload.read                     # => "cdef" (its position was unaffected)
+  #
+  # A borrow is returned by closing the reader with #close (or the
+  # #return / #release aliases). Returning the same borrow more than once is
+  # harmless. The staged file is removed only after the owning \Tempfile has
+  # finished (for example after #close) *and* every outstanding borrow has
+  # been returned; already borrowed readers keep reading their content even
+  # if the owner closes or unlinks first.
+  #
+  # Removal is identity-safe: when the original directory entry has been
+  # moved away and a different file has been created under the same path
+  # (for example by a log-rotation-style archiver), the cleanup only removes
+  # the entry that still refers to this Tempfile's inode, so the replacement
+  # file is never touched.
+  #
+  # Raises {Tempfile::BorrowError} if the \Tempfile has already been closed
+  # or otherwise finished and no further borrow can be granted.
+  #
+  # When called with a block, the borrowed reader is yielded and returned
+  # automatically when the block exits; the block's value is returned.
+  #
+  # Related: Tempfile#close, Tempfile#unlink.
+  def borrow(**options, &block)
+    manager = @borrow_manager
+    if manager.owner_finished? || __getobj__.closed?
+      raise BorrowError, "cannot borrow a read-only reader from a finished Tempfile"
+    end
+
+    # Publish bytes buffered through the owner handle so the fresh reader
+    # sees the complete staged content.
+    __getobj__.flush unless __getobj__.closed?
+
+    manager.arm
+
+    reader = File.open(__getobj__.path, File::RDONLY, **options)
+    lease = Borrow.new(reader, manager)
+    manager.add_lease(lease)
+
+    if block_given?
+      begin
+        yield lease
+      ensure
+        lease.close
+      end
+    else
+      lease
+    end
+  end
+  alias borrow_reader borrow
+  alias borrow_file borrow
+  alias borrow_read borrow
+  alias open_borrow borrow
+  alias open_reader borrow
+  alias reader borrow
+  alias lease borrow
+  alias loan borrow
+  alias checkout borrow
+  alias share borrow
+  alias share_reader borrow
+  alias share_read borrow
+  alias read_only borrow
+  alias open_readonly borrow
+
+  # Marks the submission as finished: all bytes have been staged and the
+  # submitter will not write anymore. This does not close the owner handle;
+  # it only gates further borrows and the deferred cleanup. The usual way to
+  # finish is still #close (or #close! / #unlink).
+  def finish
+    @borrow_manager.mark_owner_finished
+    nil
+  end
+  alias complete finish
+  alias commit finish
+
+  # Returns a previously borrowed reader explicitly. This is equivalent to
+  # calling +lease.close+ and is provided for callers that track leases
+  # themselves.
+  def return_borrow(lease)
+    lease.close
+    nil
+  end
+  alias release_borrow return_borrow
+  alias return_lease return_borrow
+
+  define_method(:return) do |lease|
+    return_borrow(lease)
   end
 
   # Unlinks (deletes) the file from the filesystem. One should always unlink
@@ -322,6 +440,15 @@ class Tempfile < DelegateClass(File)
   #   end
   def unlink
     return if @unlinked
+
+    if @borrow_manager.defer_unlink?
+      # Readers borrowed from this staging session are still using the
+      # inode. Defer the physical removal until the last borrow is returned;
+      # BorrowManager performs an identity-safe unlink at that point.
+      @borrow_manager.request_owner_finish
+      return
+    end
+
     begin
       File.unlink(__getobj__.path)
     rescue Errno::ENOENT
@@ -333,6 +460,7 @@ class Tempfile < DelegateClass(File)
     @finalizer_manager.unlinked = true
 
     @unlinked = true
+    @borrow_manager.mark_owner_finished
   end
   alias delete unlink
 
@@ -365,16 +493,230 @@ class Tempfile < DelegateClass(File)
 
   protected
 
-  attr_reader :unlinked, :mode, :opts, :finalizer_manager
+  attr_reader :unlinked, :mode, :opts, :finalizer_manager, :borrow_manager
+
+  # Raised when a read-only borrow cannot be granted because the owning
+  # Tempfile has already been closed or finished.
+  class BorrowError < RuntimeError
+  end
+
+  # A read-only reader leased from a Tempfile's staged file.
+  #
+  # Instances behave like a read-only \File with an independent read
+  # position. Return the lease with #close (or #return / #release); closing
+  # an already returned borrow is a no-op.
+  class Borrow < DelegateClass(File)
+    attr_reader :token
+
+    def initialize(file, manager) # :nodoc:
+      super(file)
+      @manager = manager
+      @token = object_id
+      @returned = false
+      @return_mutex = Thread::Mutex.new
+      ObjectSpace.define_finalizer(self, self.class.finalizer(@manager, @token, file))
+    end
+
+    # Returns the borrowed reader to its owning Tempfile. This closes the
+    # underlying read-only file and releases the lease reference counted by
+    # the Tempfile. Calling #close more than once is safe.
+    def close
+      @return_mutex.synchronize do
+        return nil if @returned
+
+        @returned = true
+        io = __getobj__
+        io.close unless io.closed?
+        @manager.return_lease(@token)
+      end
+      nil
+    end
+
+    alias release close
+    alias give_back close
+
+    define_method(:return) { close }
+
+    def closed?
+      @returned || __getobj__.closed?
+    end
+
+    # A borrow behaves like the read-only \File it wraps for type checks.
+    def is_a?(klass)
+      return true if klass == ::File || super
+      __getobj__.is_a?(klass) || super
+    end
+    alias kind_of? is_a?
+
+    def inspect
+      "#<#{self.class}:#{path}>"
+    rescue StandardError
+      "#<#{self.class}>"
+    end
+    alias to_s inspect
+
+    def self.finalizer(manager, token, file) # :nodoc:
+      proc do
+        # Finalizers may run in a context where Mutex#synchronize is
+        # unavailable, so keep this path lock-free and never raise.
+        begin
+          file.close unless file.closed?
+        rescue Exception
+        end
+        begin
+          manager.return_lease_from_finalizer(token)
+        rescue Exception
+        end
+      end
+    end
+  end
+
+  # Coordinates the read-only borrow leases of one staging session and the
+  # deferred, identity-safe removal of its temporary file. # :nodoc:
+  class BorrowManager
+    def initialize(path, stat)
+      @path = path
+      @identity = [stat.dev, stat.ino]
+      @mutex = Thread::Mutex.new
+      @leases = {}
+      @armed = false
+      @owner_finished = false
+      @released = false
+      @on_release = nil
+    end
+
+    attr_writer :on_release
+
+    def arm
+      @mutex.synchronize { @armed = true }
+    end
+
+    def borrow_used?
+      @mutex.synchronize { @armed }
+    end
+
+    def owner_finished?
+      @mutex.synchronize { @owner_finished }
+    end
+
+    def add_lease(lease)
+      @mutex.synchronize { @leases[lease.token] = lease }
+    end
+
+    def return_lease(token)
+      @mutex.synchronize do
+        @leases.delete(token)
+        release_if_drained
+      end
+    end
+
+    # Finalizer-safe variant of #return_lease. ObjectSpace finalizers can run
+    # in a trap-like context where Mutex#synchronize raises, so this mutates
+    # the registry directly and never propagates an error.
+    def return_lease_from_finalizer(token)
+      @leases.delete(token)
+      release_if_drained
+    rescue Exception
+      # Finalizers must not raise; explicit returns drive normal cleanup.
+    end
+
+    def owner_closed
+      @mutex.synchronize do
+        @owner_finished = true
+        release_if_drained
+      end
+    end
+
+    def owner_reopened
+      @mutex.synchronize { @owner_finished = false }
+    end
+
+    def mark_owner_finished
+      @mutex.synchronize { @owner_finished = true }
+    end
+
+    def request_owner_finish
+      @mutex.synchronize do
+        @owner_finished = true
+        release_if_drained
+      end
+    end
+
+    def defer_unlink?
+      @mutex.synchronize { @armed && !@leases.empty? }
+    end
+
+    def active_lease_count
+      @mutex.synchronize { @leases.size }
+    end
+
+    def released?
+      @mutex.synchronize { @released }
+    end
+
+    # Invoked by FinalizerManager when the owning Tempfile object is
+    # finalized. This runs from a finalizer context, so it is lock-free and
+    # never raises: borrow sessions keep the entry until leases drain;
+    # sessions that never used borrowing are removed immediately.
+    def finalize_owner
+      @owner_finished = true
+      if @armed
+        release_if_drained
+      else
+        @released = true
+        remove_staging_entry
+        @on_release&.call
+      end
+    rescue Exception
+      # Finalizers must not raise.
+    end
+
+    private
+
+    def release_if_drained
+      return unless @armed
+      return unless @owner_finished
+      return unless @leases.empty?
+      return if @released
+
+      @released = true
+      remove_staging_entry
+      @on_release&.call
+    end
+
+    # Unlinks @path only while it still names the exact inode created for
+    # this staging session. A path that was renamed away and replaced (for
+    # example by an archiver rotating the directory entry) names a different
+    # inode and must be left untouched.
+    def remove_staging_entry
+      begin
+        stat = File.stat(@path)
+      rescue Errno::ENOENT
+        return
+      rescue Errno::EACCES
+        return
+      end
+
+      return unless [stat.dev, stat.ino] == @identity
+
+      begin
+        File.unlink(@path)
+      rescue Errno::ENOENT
+      rescue Errno::EACCES
+        # May not be able to unlink on Windows while a handle is open.
+      end
+    end
+  end
 
   class FinalizerManager # :nodoc:
     attr_accessor :unlinked
 
-    def initialize(path)
+    def initialize(path, borrow_manager = nil)
       @open_files = {}
       @path = path
       @pid = Process.pid
       @unlinked = false
+      @borrow_manager = borrow_manager
     end
 
     def register(obj, file)
@@ -388,9 +730,13 @@ class Tempfile < DelegateClass(File)
 
       if @open_files.empty? && !@unlinked && Process.pid == @pid
         $stderr.puts "removing #{@path}..." if $DEBUG
-        begin
-          File.unlink(@path)
-        rescue Errno::ENOENT, Errno::EACCES
+        if @borrow_manager&.borrow_used?
+          @borrow_manager.finalize_owner
+        else
+          begin
+            File.unlink(@path)
+          rescue Errno::ENOENT, Errno::EACCES
+          end
         end
         $stderr.puts "done" if $DEBUG
       end

@@ -40,6 +40,37 @@ file.close
 file.unlink    # deletes the temp file
 ```
 
+## Read-only borrows
+
+A `Tempfile` can lend any number of read-only readers that share the same
+staged file while keeping independent read positions:
+
+```ruby
+staged = Tempfile.new('upload-queue')
+staged.write('abcdef')
+staged.flush
+
+upload = staged.borrow   # own position, reads sequentially
+review = staged.borrow   # own position, can seek back for a spot check
+
+upload.read(2)            # => "ab"
+review.seek(3)
+review.read(2)           # => "de"
+review.rewind
+review.read(1)           # => "a"
+upload.read              # => "cdef"
+```
+
+Return a borrow with `reader.close` (or `reader.return` / `reader.release`);
+repeated returns are safe. The staged file is removed only after the owner has
+finished (`close`, `close!`, `unlink`, or `finish`) and the last borrow has
+been returned, so already-borrowed readers keep reading their content. Cleanup
+is identity-safe: if the directory entry was renamed away and a new file was
+created under the same path (for example by an archiver rotating the name),
+the replacement file is never unlinked. Borrowing after the owner has finished
+raises `Tempfile::BorrowError`. Callers that never use `borrow` keep the
+classic `open` / `close` / `unlink` behavior.
+
 ## Documentation
 
 [RDoc](https://docs.ruby-lang.org/en/master/Tempfile.html)
