@@ -10,7 +10,7 @@ that you can set version constraints properly.
 
 #### [Unreleased](https://github.com/exAspArk/batch-loader/compare/v2.0.6...HEAD)
 
-* WIP
+* `Added`: optional `BatchLoader::Paged` bulk-receiving mode for sources that return data one page at a time and seal each read with a complete page set. Supports lazy proxies, per-library/version reads, out-of-order and duplicate pages, conflict/failure isolation, retries with fresh read numbers, immutable delivered details, and a manual in-process source for deterministic tests.
 
 #### [v2.0.6](https://github.com/exAspArk/batch-loader/compare/v2.0.5...v2.0.6) - 2025-12-09
 

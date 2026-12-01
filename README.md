@@ -32,6 +32,7 @@ Developers from these companies use `BatchLoader`:
   * [GraphQL example](#graphql-example)
   * [Loading multiple items](#loading-multiple-items)
   * [Batch key](#batch-key)
+  * [Paged bulk receiving (optional)](#paged-bulk-receiving-optional)
   * [Caching](#caching)
   * [Replacing methods](#replacing-methods)
 * [Installation](#installation)
@@ -389,8 +390,106 @@ lazy_association(post2) # SELECT * FROM categories WHERE id IN (1)
 
 It's also required to pass custom `key` when using `BatchLoader` with metaprogramming (e.g. `eval`).
 
-### Caching
+### Paged bulk receiving (optional)
 
+Some sources cannot answer a whole batch in one response. They return one page at
+a time and then explicitly seal the read with the complete set of page numbers.
+`BatchLoader::Paged` is an optional mode for this "bulk receiving" contract.
+Normal `BatchLoader#batch` usage is unchanged.
+
+The caller still registers lazy objects first and expands them on demand. All
+objects for the same `library` and `version` that are expanded in the same step
+are read together. A read is only delivered after:
+
+* its seal arrived and lists every page for that read;
+* every listed page arrived (in any order); and
+* no page number was received twice with different content.
+
+Identical page redeliveries count once. A page that arrives with the same number
+but different rows invalidates that read. A failed or incomplete read is never
+delivered; other libraries that sealed and completed can still be delivered.
+A ticket with no rows in a sealed, complete read gets `[]`.
+
+```ruby
+# Any object that responds to #read can be a source.  #read receives a Request
+# and may either answer immediately or return events / use request.page etc.
+source = MyLedgerAdapter.new
+
+paged = BatchLoader::Paged.new(source: source)
+
+# Registration is lazy, exactly like the ordinary loader.
+article = paged.for("A-1", library: :east, version: 3)
+same_article = paged.for("A-1", library: :east, version: 3)
+
+article.value # starts one read for ["A-1"], raises Paged::NotReady for now
+```
+
+A `Request` exposes the tickets (`#tickets`), `library`, `version`, and a fresh
+`read_number` for this read. The source sends pages, a seal, or a failure:
+
+```ruby
+class MyLedgerAdapter
+  def attach(paged) = @paged = paged
+
+  def read(request)
+    request.page(page_number: 1, rows: [["A-1", "first line"]])
+    # ... later pages may arrive out of order ...
+    request.seal(page_numbers: [1, 2])
+  end
+end
+```
+
+`Request#page`, `#seal` and `#fail` send events immediately. A source may also
+return an array of event hashes, or call the yielded block:
+
+```ruby
+paged = BatchLoader::Paged.new do |request|
+  request.page(page_number: 2, rows: [["A-1", "second"]])
+  request.page(page_number: 1, rows: [["A-1", "first"]])
+  request.seal(page_numbers: [1, 2])
+end
+```
+
+Rows are `[ticket, detail]` pairs by default. Pass `ticket:` / `detail:` procs
+(or `param: :ticket` / `param: :detail`) for other row shapes. Delivered details
+are deeply copied and frozen; a late callback cannot rewrite them. A `version`
+is part of the group identity, so a retry with a new read number does not mix
+pages from an older read.
+
+#### Retrying
+
+After a failure, the same proxy raises `Paged::Failed` once to report the read.
+Expanding again starts a new read with a fresh `read_number`. You can also call
+`paged.retry(library:, version:)` to clear recorded failure state explicitly.
+
+`BatchLoader::Paged::ManualSource` is a hand-driven source for tests and
+step-by-step integrations. It records every request (so `source.batches` shows
+which tickets were sent together), and you can inject events with `#page`,
+`#seal`, `#failure`, or queue them with `#enqueue_page` / `#enqueue_seal` and
+release them with `#advance`.
+
+#### Opting in from `BatchLoader#batch`
+
+If you prefer to keep the existing registration style, use the optional
+`paged:` keyword. `paged:` may be a `BatchLoader::Paged` instance, a source
+object, or a `true`/source value paired with `adapter:`. `value` (and the usual
+lazy access on ordinary objects) performs the expansion:
+
+```ruby
+lazy = BatchLoader.for("A-1").batch(
+  paged: paged,
+  library: :east,
+  version: 3,
+  default_value: []
+)
+
+lazy.value # => ["first line", ...] once the read is sealed and complete
+```
+
+The ordinary loader API (`loader.call(item, value)` and
+`loader.call(item) { |memo| ... }`) is unaffected.
+
+### Caching
 By default `BatchLoader` caches the loaded values. You can test it by running something like:
 
 ```ruby

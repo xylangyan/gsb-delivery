@@ -4,12 +4,13 @@ require "set"
 
 require_relative "./batch_loader/version"
 require_relative "./batch_loader/executor_proxy"
+require_relative "./batch_loader/paged"
 require_relative "./batch_loader/middleware"
 require_relative "./batch_loader/graphql"
 
 class BatchLoader
-  IMPLEMENTED_INSTANCE_METHODS = %i[object_id __id__ __send__ singleton_method_added __sync respond_to? batch inspect].freeze
-  REPLACABLE_INSTANCE_METHODS = %i[batch inspect].freeze
+  IMPLEMENTED_INSTANCE_METHODS = %i[object_id __id__ __send__ singleton_method_added __sync respond_to? batch inspect value sync resolve].freeze
+  REPLACABLE_INSTANCE_METHODS = %i[batch inspect value sync resolve].freeze
   LEFT_INSTANCE_METHODS = (IMPLEMENTED_INSTANCE_METHODS - REPLACABLE_INSTANCE_METHODS).freeze
 
   NoBatchError = Class.new(StandardError)
@@ -18,24 +19,51 @@ class BatchLoader
     new(item: item)
   end
 
+  # Optional paged entry point.  `BatchLoader.paged(source).for(ticket)` is
+  # equivalent to `BatchLoader::Paged.new(source: source).for(ticket)`.
+  def self.paged(source, **options)
+    Paged.new(source: source, **options)
+  end
+
   def initialize(item:, executor_proxy: nil)
     @item = item
     @__executor_proxy = executor_proxy
   end
 
-  def batch(default_value: nil, cache: true, replace_methods: nil, key: nil, &batch_block)
+  def batch(default_value: nil, cache: true, replace_methods: nil, key: nil, paged: nil, library: nil, version: nil, ticket: nil, detail: nil, adapter: nil, **paged_options, &batch_block)
+    if paged.nil? && !paged_options.empty?
+      paged = true
+    end
+
     @default_value = default_value
     @cache = cache
     @replace_methods = replace_methods.nil? ? cache : replace_methods
     @key = key
     @batch_block = batch_block
 
-    __executor_proxy.add(item: @item)
+    if paged
+      __setup_paged(
+        paged,
+        library: library || paged_options[:store] || paged_options[:warehouse],
+        version: version || paged_options[:revision] || paged_options[:edition],
+        ticket: ticket || paged_options[:item_reader],
+        detail: detail || paged_options[:detail_reader],
+        options: paged_options.merge(adapter: adapter)
+      )
+    else
+      __executor_proxy.add(item: @item)
+    end
 
     __singleton_class.class_eval { undef_method(:batch) }
 
     self
   end
+
+  def value
+    __sync
+  end
+  alias sync value
+  alias resolve value
 
   def respond_to?(method_name, include_private = false)
     return true if LEFT_INSTANCE_METHODS.include?(method_name)
@@ -49,6 +77,12 @@ class BatchLoader
 
   def __sync
     return @loaded_value if @synced
+
+    if @__paged_proxy
+      @loaded_value = @__paged_proxy.value
+      @synced = true
+      return @loaded_value
+    end
 
     __ensure_batched
     @loaded_value = __executor_proxy.loaded_value(item: @item)
@@ -139,6 +173,35 @@ class BatchLoader
       raise NoBatchError.new("Please provide a batch block first") unless @batch_block
       BatchLoader::ExecutorProxy.new(@default_value, @key, &@batch_block)
     end
+  end
+
+  def __setup_paged(paged, library:, version:, ticket:, detail:, options: {})
+    @__paged_manager =
+      case paged
+      when BatchLoader::Paged
+        paged
+      when Proc
+        BatchLoader::Paged.new(
+          source: options[:adapter] || paged,
+          library: library,
+          version: version,
+          ticket: ticket,
+          detail: detail,
+          empty_value: @default_value.nil? ? [].freeze : @default_value
+        )
+      else
+        BatchLoader::Paged.for_source(
+          options[:adapter] || paged,
+          library: library,
+          version: version,
+          ticket: ticket,
+          detail: detail,
+          empty_value: @default_value.nil? ? [].freeze : @default_value,
+          options: options
+        )
+      end
+
+    @__paged_proxy = @__paged_manager.for(@item, library: library, version: version)
   end
 
   (instance_methods - IMPLEMENTED_INSTANCE_METHODS).each { |method_name| undef_method(method_name) }
