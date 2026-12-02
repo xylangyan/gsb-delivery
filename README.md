@@ -125,6 +125,31 @@ The `Result` objects yielded by `Client.results` include metadata about each pap
 
 The meaning of the underlying raw data is documented in the [arXiv API User Manual: Details of Atom Results Returned](https://arxiv.org/help/api/user-manual#_details_of_atom_results_returned).
 
+### Archive extraction
+
+For full-text indexing of a received Atom response, `arxiv.iter_archive_fields`
+is an optional entry point that does not affect `Client.results` or `Result`.
+Pass the raw response bytes; each `ArchiveField` carries the searchable `text`
+plus provenance: the original `entry_id`, `field` (`title` or `summary`),
+declared `content_type` (`text`, `html`, or `xhtml`), the `original` field
+value, and a `verified` flag.
+
+```python
+from arxiv import iter_archive_fields
+
+for field in iter_archive_fields(response_bytes):
+    index(field.entry_id, field.field, field.text)
+    # field.original and field.content_type stay available for review.
+```
+
+Plain `text` fields are handed over verbatim after Atom XML decoding. For
+`html` and `xhtml` fields only element content text is indexed: `div` and `p`
+paragraphs and `br` breaks share one newline rule, while `em` and `a` keep
+adjacent words joined; tag attributes are never used as text. Markup outside
+the verified tag set is returned with `verified=False` and an empty `text` so
+the `original` field can be reviewed manually. No links are downloaded and no
+content is executed.
+
 ## Development
 
 This project uses [uv](https://astral.sh/uv) for development, while maintaining compatibility with traditional pip installation for end users.

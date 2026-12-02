@@ -36,7 +36,7 @@ audit:
 
 docs: docs/index.html
 docs/index.html: $(source) README.md
-	uv run --locked pdoc --docformat "restructuredtext" ./arxiv/__init__.py '!arxiv._feed' -o docs
+	uv run --locked pdoc --docformat "restructuredtext" ./arxiv/__init__.py '!arxiv._feed' '!arxiv._archive' -o docs
 
 clean:
 	rm -rf build dist .pytest_cache

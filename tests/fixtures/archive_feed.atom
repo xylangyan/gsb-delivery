@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0001v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title type="text">Literal markup entry</title>
+    <summary type="text">&lt;b&gt;A&lt;/b&gt;</summary>
+    <author><name>Ada</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0002v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title type="html">&lt;em&gt;T&lt;/em&gt;itle</title>
+    <summary type="html">&lt;p&gt;A&lt;em&gt;B&lt;/em&gt;&lt;/p&gt;&lt;p&gt;C&lt;/p&gt;</summary>
+    <author><name>Grace</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0003v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title type="xhtml"><xhtml:div>pre<xhtml:em>fix</xhtml:em></xhtml:div></title>
+    <summary type="xhtml"><xhtml:div><xhtml:p>A<xhtml:em>B</xhtml:em></xhtml:p><xhtml:p>C</xhtml:p></xhtml:div></summary>
+    <author><name>Lin</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0004v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title>Plain entry</title>
+    <summary>Plain summary text.</summary>
+    <author><name>Noor</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0005v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title type="html">Links and breaks</title>
+    <summary type="html">&lt;p&gt;x&lt;a href="https://example.org/egg"&gt;y&lt;/a&gt;z&lt;/p&gt;&lt;p&gt;A&lt;br/&gt;B&lt;/p&gt;</summary>
+    <author><name>Sam</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0006v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title type="xhtml">Unverified markup</title>
+    <summary type="xhtml"><xhtml:div><xhtml:u>underlined</xhtml:u></xhtml:div></summary>
+    <author><name>Vera</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/ARCHIVE-0007v1</id>
+    <updated>2025-01-02T03:04:05Z</updated>
+    <published>2025-01-01T03:04:05Z</published>
+    <title type="html">Unparseable html</title>
+    <summary type="html">&lt;!-- leading comment --&gt;&lt;p&gt;after&lt;/p&gt;</summary>
+    <author><name>Wren</name></author>
+  </entry>
+</feed>

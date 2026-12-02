@@ -17,6 +17,7 @@ from typing import Generator, Iterator
 
 from . import _feed
 from ._feed import ParsedFeed
+from ._archive import ArchiveField as ArchiveField, iter_archive_fields as iter_archive_fields
 
 
 logger = logging.getLogger(__name__)
