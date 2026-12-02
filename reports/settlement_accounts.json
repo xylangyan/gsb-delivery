@@ -1,0 +1,681 @@
+{
+  "small_signed_v1": {
+    "version_id": "V1-已签原版-小样",
+    "window": {
+      "start": "2024-02-14 00:00:00",
+      "end": "2024-02-16 00:00:00",
+      "calendar": "noleap",
+      "days": "2"
+    },
+    "total_amount": {
+      "exact": "42",
+      "decimal": "42"
+    },
+    "coverage_days": {
+      "exact": "29/15",
+      "decimal": "1.933333333333"
+    },
+    "gap_days": {
+      "exact": "1/15",
+      "decimal": "0.066666666667"
+    },
+    "window_days": {
+      "exact": "2",
+      "decimal": "2"
+    },
+    "stations": [
+      {
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "priority": 0,
+        "amount": {
+          "exact": "12",
+          "decimal": "12"
+        },
+        "coverage_days": {
+          "exact": "1",
+          "decimal": "1"
+        },
+        "used_record_ids": [
+          "SRC-NOLEAP-20240214-ALLDAY-12"
+        ]
+      },
+      {
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "priority": 1,
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "coverage_days": {
+          "exact": "14/15",
+          "decimal": "0.933333333333"
+        },
+        "used_record_ids": [
+          "SRC-360-20240216-ALLDAY-30"
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "record_id": "SRC-NOLEAP-20240214-ALLDAY-12",
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "calendar": "noleap",
+        "source_amount": "12",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "12",
+          "decimal": "12"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "1",
+        "spans": [
+          {
+            "left": "738439",
+            "right": "738440",
+            "target_interval": "noleap 2024-02-14 00:00:00 -> noleap 2024-02-15 00:00:00",
+            "target_days": "1",
+            "amount": "12",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "12",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-14 00:00:00 -> noleap 2024-02-15 00:00:00"
+          }
+        ]
+      },
+      {
+        "record_id": "SRC-360-20240216-ALLDAY-30",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "14/15",
+        "spans": [
+          {
+            "left": "738440",
+            "right": "11076614/15",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00",
+            "target_days": "14/15",
+            "amount": "30",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "30",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00"
+          }
+        ]
+      }
+    ],
+    "shadowed": [
+      {
+        "record_id": "SRC-360-20240215-ALLDAY-30",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "interval": "noleap 2024-02-14 01:36:00 -> noleap 2024-02-15 00:00:00",
+        "days": "14/15",
+        "winner_record_id": "SRC-NOLEAP-20240214-ALLDAY-12",
+        "winner_station_id": "STATION-NOLEAP-ROSTER-01"
+      }
+    ],
+    "gaps": [
+      {
+        "interval": "noleap 2024-02-15 22:24:00 -> noleap 2024-02-16 00:00:00",
+        "days": "1/15"
+      }
+    ],
+    "missing_records": [],
+    "records_materialized": 3,
+    "candidates_considered": 3
+  },
+  "small_corrected_v2": {
+    "version_id": "V2-更正版-NOLEAP-FEB14-改缺测",
+    "window": {
+      "start": "2024-02-14 00:00:00",
+      "end": "2024-02-16 00:00:00",
+      "calendar": "noleap",
+      "days": "2"
+    },
+    "total_amount": {
+      "exact": "60",
+      "decimal": "60"
+    },
+    "coverage_days": {
+      "exact": "28/15",
+      "decimal": "1.866666666667"
+    },
+    "gap_days": {
+      "exact": "2/15",
+      "decimal": "0.133333333333"
+    },
+    "window_days": {
+      "exact": "2",
+      "decimal": "2"
+    },
+    "stations": [
+      {
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "priority": 0,
+        "amount": {
+          "exact": "0",
+          "decimal": "0"
+        },
+        "coverage_days": {
+          "exact": "0",
+          "decimal": "0"
+        },
+        "used_record_ids": []
+      },
+      {
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "priority": 1,
+        "amount": {
+          "exact": "60",
+          "decimal": "60"
+        },
+        "coverage_days": {
+          "exact": "28/15",
+          "decimal": "1.866666666667"
+        },
+        "used_record_ids": [
+          "SRC-360-20240215-ALLDAY-30",
+          "SRC-360-20240216-ALLDAY-30"
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "record_id": "SRC-360-20240215-ALLDAY-30",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "14/15",
+        "spans": [
+          {
+            "left": "11076586/15",
+            "right": "738440",
+            "target_interval": "noleap 2024-02-14 01:36:00 -> noleap 2024-02-15 00:00:00",
+            "target_days": "14/15",
+            "amount": "30",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "30",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-14 01:36:00 -> noleap 2024-02-15 00:00:00"
+          }
+        ]
+      },
+      {
+        "record_id": "SRC-360-20240216-ALLDAY-30",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "14/15",
+        "spans": [
+          {
+            "left": "738440",
+            "right": "11076614/15",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00",
+            "target_days": "14/15",
+            "amount": "30",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "30",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00"
+          }
+        ]
+      }
+    ],
+    "shadowed": [],
+    "gaps": [
+      {
+        "interval": "noleap 2024-02-14 00:00:00 -> noleap 2024-02-14 01:36:00",
+        "days": "1/15"
+      },
+      {
+        "interval": "noleap 2024-02-15 22:24:00 -> noleap 2024-02-16 00:00:00",
+        "days": "1/15"
+      }
+    ],
+    "missing_records": [
+      "SRC-NOLEAP-20240214-ALLDAY-12"
+    ],
+    "records_materialized": 3,
+    "candidates_considered": 2
+  },
+  "cross_month_v3": {
+    "version_id": "V3-跨月比例分账验证",
+    "window": {
+      "start": "2024-02-27 00:00:00",
+      "end": "2024-03-03 00:00:00",
+      "calendar": "noleap",
+      "days": "4"
+    },
+    "total_amount": {
+      "exact": "30",
+      "decimal": "30"
+    },
+    "coverage_days": {
+      "exact": "29/10",
+      "decimal": "2.9"
+    },
+    "gap_days": {
+      "exact": "11/10",
+      "decimal": "1.1"
+    },
+    "window_days": {
+      "exact": "4",
+      "decimal": "4"
+    },
+    "stations": [
+      {
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "priority": 0,
+        "amount": {
+          "exact": "0",
+          "decimal": "0"
+        },
+        "coverage_days": {
+          "exact": "0",
+          "decimal": "0"
+        },
+        "used_record_ids": []
+      },
+      {
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "priority": 1,
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "coverage_days": {
+          "exact": "29/10",
+          "decimal": "2.9"
+        },
+        "used_record_ids": [
+          "SRC-360-跨月-20240229-to-20240302-30"
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "record_id": "SRC-360-跨月-20240229-to-20240302-30",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "3",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "3",
+        "used_fraction": "1",
+        "coverage_days": "29/10",
+        "spans": [
+          {
+            "left": "11076782/15",
+            "right": "22153651/30",
+            "target_interval": "noleap 2024-02-27 03:12:00 -> noleap 2024-03-02 00:48:00",
+            "target_days": "29/10",
+            "amount": "30",
+            "source_duration_days": "3"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "20",
+            "source_duration_days": "2",
+            "target_interval": "noleap 2024-02-27 03:12:00 -> noleap 2024-03-01 00:00:00"
+          },
+          {
+            "year": 2024,
+            "month": 3,
+            "amount": "10",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-03-01 00:00:00 -> noleap 2024-03-02 00:48:00"
+          }
+        ]
+      }
+    ],
+    "shadowed": [],
+    "gaps": [
+      {
+        "interval": "noleap 2024-02-27 00:00:00 -> noleap 2024-02-27 03:12:00",
+        "days": "2/15"
+      },
+      {
+        "interval": "noleap 2024-03-02 00:48:00 -> noleap 2024-03-03 00:00:00",
+        "days": "29/30"
+      }
+    ],
+    "missing_records": [],
+    "records_materialized": 1,
+    "candidates_considered": 2
+  },
+  "long_repeat_base_v4": {
+    "version_id": "V4-长档周期重复-原版",
+    "window": {
+      "start": "2024-02-14 00:00:00",
+      "end": "2024-02-16 00:00:00",
+      "calendar": "noleap",
+      "days": "2"
+    },
+    "total_amount": {
+      "exact": "42",
+      "decimal": "42"
+    },
+    "coverage_days": {
+      "exact": "29/15",
+      "decimal": "1.933333333333"
+    },
+    "gap_days": {
+      "exact": "1/15",
+      "decimal": "0.066666666667"
+    },
+    "window_days": {
+      "exact": "2",
+      "decimal": "2"
+    },
+    "stations": [
+      {
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "priority": 0,
+        "amount": {
+          "exact": "12",
+          "decimal": "12"
+        },
+        "coverage_days": {
+          "exact": "1",
+          "decimal": "1"
+        },
+        "used_record_ids": [
+          "LPN-N0000007000-Y2024-F14"
+        ]
+      },
+      {
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "priority": 1,
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "coverage_days": {
+          "exact": "14/15",
+          "decimal": "0.933333333333"
+        },
+        "used_record_ids": [
+          "LQQ-N0000022001-Y2024-F16"
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "record_id": "LPN-N0000007000-Y2024-F14",
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "calendar": "noleap",
+        "source_amount": "12",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "12",
+          "decimal": "12"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "1",
+        "spans": [
+          {
+            "left": "738439",
+            "right": "738440",
+            "target_interval": "noleap 2024-02-14 00:00:00 -> noleap 2024-02-15 00:00:00",
+            "target_days": "1",
+            "amount": "12",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "12",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-14 00:00:00 -> noleap 2024-02-15 00:00:00"
+          }
+        ]
+      },
+      {
+        "record_id": "LQQ-N0000022001-Y2024-F16",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "14/15",
+        "spans": [
+          {
+            "left": "738440",
+            "right": "11076614/15",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00",
+            "target_days": "14/15",
+            "amount": "30",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "30",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00"
+          }
+        ]
+      }
+    ],
+    "shadowed": [
+      {
+        "record_id": "LQQ-N0000022000-Y2024-F15",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "interval": "noleap 2024-02-14 01:36:00 -> noleap 2024-02-15 00:00:00",
+        "days": "14/15",
+        "winner_record_id": "LPN-N0000007000-Y2024-F14",
+        "winner_station_id": "STATION-NOLEAP-ROSTER-01"
+      }
+    ],
+    "gaps": [
+      {
+        "interval": "noleap 2024-02-15 22:24:00 -> noleap 2024-02-16 00:00:00",
+        "days": "1/15"
+      }
+    ],
+    "missing_records": [],
+    "records_materialized": 3,
+    "candidates_considered": 3
+  },
+  "long_repeat_corrected_v5": {
+    "version_id": "V5-长档-更正P站2024段缺测",
+    "window": {
+      "start": "2024-02-14 00:00:00",
+      "end": "2024-02-16 00:00:00",
+      "calendar": "noleap",
+      "days": "2"
+    },
+    "total_amount": {
+      "exact": "60",
+      "decimal": "60"
+    },
+    "coverage_days": {
+      "exact": "28/15",
+      "decimal": "1.866666666667"
+    },
+    "gap_days": {
+      "exact": "2/15",
+      "decimal": "0.133333333333"
+    },
+    "window_days": {
+      "exact": "2",
+      "decimal": "2"
+    },
+    "stations": [
+      {
+        "station_id": "STATION-NOLEAP-ROSTER-01",
+        "priority": 0,
+        "amount": {
+          "exact": "0",
+          "decimal": "0"
+        },
+        "coverage_days": {
+          "exact": "0",
+          "decimal": "0"
+        },
+        "used_record_ids": []
+      },
+      {
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "priority": 1,
+        "amount": {
+          "exact": "60",
+          "decimal": "60"
+        },
+        "coverage_days": {
+          "exact": "28/15",
+          "decimal": "1.866666666667"
+        },
+        "used_record_ids": [
+          "LQQ-N0000022000-Y2024-F15",
+          "LQQ-N0000022001-Y2024-F16"
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "record_id": "LQQ-N0000022000-Y2024-F15",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "14/15",
+        "spans": [
+          {
+            "left": "11076586/15",
+            "right": "738440",
+            "target_interval": "noleap 2024-02-14 01:36:00 -> noleap 2024-02-15 00:00:00",
+            "target_days": "14/15",
+            "amount": "30",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "30",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-14 01:36:00 -> noleap 2024-02-15 00:00:00"
+          }
+        ]
+      },
+      {
+        "record_id": "LQQ-N0000022001-Y2024-F16",
+        "station_id": "STATION-360DAY-ROSTER-02",
+        "calendar": "360_day",
+        "source_amount": "30",
+        "source_duration_days": "1",
+        "amount": {
+          "exact": "30",
+          "decimal": "30"
+        },
+        "used_source_duration_days": "1",
+        "used_fraction": "1",
+        "coverage_days": "14/15",
+        "spans": [
+          {
+            "left": "738440",
+            "right": "11076614/15",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00",
+            "target_days": "14/15",
+            "amount": "30",
+            "source_duration_days": "1"
+          }
+        ],
+        "month_parts": [
+          {
+            "year": 2024,
+            "month": 2,
+            "amount": "30",
+            "source_duration_days": "1",
+            "target_interval": "noleap 2024-02-15 00:00:00 -> noleap 2024-02-15 22:24:00"
+          }
+        ]
+      }
+    ],
+    "shadowed": [],
+    "gaps": [
+      {
+        "interval": "noleap 2024-02-14 00:00:00 -> noleap 2024-02-14 01:36:00",
+        "days": "1/15"
+      },
+      {
+        "interval": "noleap 2024-02-15 22:24:00 -> noleap 2024-02-16 00:00:00",
+        "days": "1/15"
+      }
+    ],
+    "missing_records": [
+      "LPN-N0000007000-Y2024-F14"
+    ],
+    "records_materialized": 3,
+    "candidates_considered": 2
+  }
+}
