@@ -1,0 +1,84 @@
+{
+  "title": "GSB1109-PERSONAL-59919 small sample (Date=100, max-age=10)",
+  "sync_periods": [
+    {
+      "period_id": "SYNC-1",
+      "machine": "WORKER-01",
+      "offset_low": -3,
+      "offset_high": 3,
+      "recorded_start": 90,
+      "recorded_end": 120
+    }
+  ],
+  "occurrences": [
+    {
+      "occurrence_id": "O-SAMPLE-1",
+      "url": "http://gsb1109-forensics.invalid/sample/item",
+      "name": "sample-item",
+      "status": 200,
+      "date_epoch": 100,
+      "headers": {
+        "Cache-Control": "max-age=10"
+      },
+      "body": "sample-body"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "event_id": "W1",
+      "machine": "WORKER-01",
+      "period_id": "SYNC-1",
+      "recorded_at": 100,
+      "kind": "write",
+      "url": "http://gsb1109-forensics.invalid/sample/item",
+      "occurrence_id": "O-SAMPLE-1",
+      "check_id": null,
+      "request_headers": {},
+      "result_headers": {},
+      "result": null,
+      "saved_result": null,
+      "trace_id": null,
+      "clear_scope": "url"
+    },
+    {
+      "seq": 2,
+      "event_id": "C1",
+      "machine": "WORKER-01",
+      "period_id": "SYNC-1",
+      "recorded_at": 105,
+      "kind": "check",
+      "url": "http://gsb1109-forensics.invalid/sample/item",
+      "occurrence_id": null,
+      "check_id": "C1",
+      "request_headers": {
+        "Cache-Control": "min-fresh=6"
+      },
+      "result_headers": {},
+      "result": null,
+      "saved_result": null,
+      "trace_id": null,
+      "clear_scope": "url"
+    },
+    {
+      "seq": 3,
+      "event_id": "C2",
+      "machine": "WORKER-01",
+      "period_id": "SYNC-1",
+      "recorded_at": 112,
+      "kind": "check",
+      "url": "http://gsb1109-forensics.invalid/sample/item",
+      "occurrence_id": null,
+      "check_id": "C2",
+      "request_headers": {
+        "Cache-Control": "max-age=30"
+      },
+      "result_headers": {},
+      "result": null,
+      "saved_result": null,
+      "trace_id": null,
+      "clear_scope": "url"
+    }
+  ],
+  "deletion_traces": []
+}

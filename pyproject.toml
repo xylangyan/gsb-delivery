@@ -68,6 +68,7 @@ redis = ["redis>=2.10.5"]
 
 [project.scripts]
 doesitcache = "cachecontrol._cmd:main"
+forensic-replay = "cachecontrol.forensics:main"
 
 [tool.mypy]
 show_error_codes = true

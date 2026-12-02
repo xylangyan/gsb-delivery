@@ -77,6 +77,7 @@ Contents
    usage
    storage
    etags
+   forensics
    custom_heuristics
    tips
    security
