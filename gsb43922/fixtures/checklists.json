@@ -1,0 +1,114 @@
+{
+  "schema": "gsb43922.checklist/v1",
+  "note": "每个箱位的校验清单。B1-B4 的 expected_acceptance 是原读法（文档顺序 + 最近祖先 unit 声明 + note 就近修饰前一个 item）应读出的结果；B5 是两种排法共用的顺序无关校验，只含行与汇总，因此不能单独区分 A/B 排法。",
+  "boxes": {
+    "B1": {
+      "boxNo": "B1",
+      "source_file": "B1_dup_code_note.xml",
+      "unit": "件",
+      "element_counts": {"item": 2, "note": 1},
+      "codes_in_tag_order": ["P-100", "P-100"],
+      "raw_qty_sum": 15,
+      "expected_acceptance": {
+        "active_line_count": 2,
+        "cancelled_codes": [],
+        "booked_lines": [
+          {"lineId": "L1", "code": "P-100", "raw_qty": 10, "booked_qty": 8, "unit": "件", "status": "active", "note_src_pos": 2},
+          {"lineId": "L2", "code": "P-100", "raw_qty": 5, "booked_qty": 5, "unit": "件", "status": "active", "note_src_pos": null}
+        ],
+        "active_booked_total": 13
+      }
+    },
+    "B2": {
+      "boxNo": "B2",
+      "source_file": "B2_cancelled_first.xml",
+      "unit": "件",
+      "element_counts": {"item": 2, "note": 1},
+      "codes_in_tag_order": ["P-200", "P-201"],
+      "raw_qty_sum": 32,
+      "cancelled_codes": ["P-200"],
+      "structural_requirements": [
+        "cancelled_item_event_must_remain_in_ordered_stream",
+        "note_must_stay_at_src_pos_between_cancelled_first_and_tail_second",
+        "business_projection_may_omit_cancelled_row_only_after_acceptance_rebuild"
+      ],
+      "expected_acceptance": {
+        "active_line_count": 1,
+        "cancelled_codes": ["P-200"],
+        "booked_lines": [
+          {"lineId": "L1", "code": "P-200", "raw_qty": 20, "booked_qty": 20, "unit": "件", "status": "cancelled", "note_src_pos": 2},
+          {"lineId": "L2", "code": "P-201", "raw_qty": 12, "booked_qty": 12, "unit": "件", "status": "active", "note_src_pos": null}
+        ],
+        "active_booked_total": 12
+      }
+    },
+    "B3": {
+      "boxNo": "B3",
+      "source_file": "B3_B4_same_group_diff_unit.xml",
+      "unit": "件",
+      "group_tag": "group",
+      "group_name": "包装物",
+      "element_counts": {"item": 2, "note": 1},
+      "codes_in_tag_order": ["U-301", "U-302"],
+      "raw_qty_sum": 124,
+      "expected_acceptance": {
+        "active_line_count": 2,
+        "cancelled_codes": [],
+        "booked_lines": [
+          {"lineId": "L1", "code": "U-301", "raw_qty": 100, "booked_qty": 100, "unit": "件", "status": "active", "note_src_pos": 2},
+          {"lineId": "L2", "code": "U-302", "raw_qty": 24, "booked_qty": 24, "unit": "件", "status": "active", "note_src_pos": null}
+        ],
+        "active_booked_total": 124
+      }
+    },
+    "B4": {
+      "boxNo": "B4",
+      "source_file": "B3_B4_same_group_diff_unit.xml",
+      "unit": "盒",
+      "group_tag": "group",
+      "group_name": "包装物",
+      "element_counts": {"item": 2, "note": 1},
+      "codes_in_tag_order": ["U-401", "U-402"],
+      "raw_qty_sum": 18,
+      "expected_acceptance": {
+        "active_line_count": 2,
+        "cancelled_codes": [],
+        "booked_lines": [
+          {"lineId": "L1", "code": "U-401", "raw_qty": 12, "booked_qty": 12, "unit": "盒", "status": "active", "note_src_pos": 2},
+          {"lineId": "L2", "code": "U-402", "raw_qty": 6, "booked_qty": 6, "unit": "盒", "status": "active", "note_src_pos": null}
+        ],
+        "active_booked_total": 18
+      }
+    },
+    "B5": {
+      "boxNo": "B5",
+      "source_file": "B5_pair_a_item_note_item.xml",
+      "alternative_source_file": "B5_pair_b_item_item_note.xml",
+      "unit": "件",
+      "group_tag": "group",
+      "group_name": "混装包",
+      "element_counts": {"item": 2, "note": 1},
+      "codes_in_tag_order": ["DUP", "DUP"],
+      "raw_qty_sum": 15,
+      "order_independent_only": true,
+      "shared_by_arrangements": [
+        "A: item(L1,q10) -> note(前项数量更正为8) -> item(L2,q5)",
+        "B: item(L1,q10) -> item(L2,q5) -> note(前项数量更正为8)"
+      ],
+      "accepted_reading_A": {
+        "booked_lines": [
+          {"lineId": "L1", "code": "DUP", "booked_qty": 8, "note_src_pos": 2},
+          {"lineId": "L2", "code": "DUP", "booked_qty": 5, "note_src_pos": null}
+        ],
+        "active_booked_total": 13
+      },
+      "accepted_reading_B": {
+        "booked_lines": [
+          {"lineId": "L1", "code": "DUP", "booked_qty": 10, "note_src_pos": null},
+          {"lineId": "L2", "code": "DUP", "booked_qty": 8, "note_src_pos": 3}
+        ],
+        "active_booked_total": 18
+      }
+    }
+  }
+}

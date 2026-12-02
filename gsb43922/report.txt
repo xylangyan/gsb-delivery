@@ -1,0 +1,160 @@
+GSB1109-PERSONAL-43922 装箱单平表重组核对报告
+xmltodict 默认版本: /Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43922/workspace/xmltodict.py
+
+==============================================================================
+0. 输入与两条读路径
+==============================================================================
+旧读者=文档顺序遍历(ET)，note 就近修饰同一父节点前一个 item，单位取最近祖先 unit；新导入口=xmltodict.parse 默认参数，不调整默认处理。
+[PASS] xmltodict 使用仓库单文件且为默认 parse
+       xmltodict 来自 /Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43922/workspace/xmltodict.py
+[PASS] 平表 artifact 已生成且含 src_pos
+       flat_rows.json 共 18 行，全部带保存的原位置 src_pos
+
+==============================================================================
+1. B1-B4：原文件旧读者 vs 平表重组旧读者 vs 清单验收
+==============================================================================
+
+箱位 B1（B1_dup_code_note.xml）旧读者读出：
+  - L1 code=P-100 raw=10 booked=8 unit=件 status=active item_seq=1 src_pos=1 note_src_pos=2
+  - L2 code=P-100 raw=5 booked=5 unit=件 status=active item_seq=2 src_pos=3 note_src_pos=None
+  有效合计=13，取消=[]
+[PASS] B1 重组后通过清单验收
+       全部字段/逐行/合计一致
+[PASS] B1 重组旧读者结果与原文件旧读者完全一致
+       summary(不含来源标签) 相等
+[PASS] B1 重组 XML 经 xmltodict 默认解析与原箱字典一致
+       xmltodict dict 往返相等
+[PASS] B1 新导入口平表不含跨标签位置（预期丢失）
+       xmltodict 归组平表 3 行均无 src_pos；键按标签名归组，交错位置不可见
+
+箱位 B2（B2_cancelled_first.xml）旧读者读出：
+  - L1 code=P-200 raw=20 booked=20 unit=件 status=cancelled item_seq=1 src_pos=1 note_src_pos=2
+  - L2 code=P-201 raw=12 booked=12 unit=件 status=active item_seq=2 src_pos=3 note_src_pos=None
+  有效合计=12，取消=['P-200']
+[PASS] B2 重组后通过清单验收
+       全部字段/逐行/合计一致
+[PASS] B2 重组旧读者结果与原文件旧读者完全一致
+       summary(不含来源标签) 相等
+[PASS] B2 重组 XML 经 xmltodict 默认解析与原箱字典一致
+       xmltodict dict 往返相等
+[PASS] B2 新导入口平表不含跨标签位置（预期丢失）
+       xmltodict 归组平表 3 行均无 src_pos；键按标签名归组，交错位置不可见
+
+箱位 B3（B3_B4_same_group_diff_unit.xml）旧读者读出：
+  - L1 code=U-301 raw=100 booked=100 unit=件 status=active item_seq=1 src_pos=1 note_src_pos=2
+  - L2 code=U-302 raw=24 booked=24 unit=件 status=active item_seq=2 src_pos=3 note_src_pos=None
+  有效合计=124，取消=[]
+[PASS] B3 重组后通过清单验收
+       全部字段/逐行/合计一致
+[PASS] B3 重组旧读者结果与原文件旧读者完全一致
+       summary(不含来源标签) 相等
+[PASS] B3 重组 XML 经 xmltodict 默认解析与原箱字典一致
+       xmltodict dict 往返相等
+[PASS] B3 新导入口平表不含跨标签位置（预期丢失）
+       xmltodict 归组平表 6 行均无 src_pos；键按标签名归组，交错位置不可见
+
+箱位 B4（B3_B4_same_group_diff_unit.xml）旧读者读出：
+  - L1 code=U-401 raw=12 booked=12 unit=盒 status=active item_seq=1 src_pos=1 note_src_pos=2
+  - L2 code=U-402 raw=6 booked=6 unit=盒 status=active item_seq=2 src_pos=3 note_src_pos=None
+  有效合计=18，取消=[]
+[PASS] B4 重组后通过清单验收
+       全部字段/逐行/合计一致
+[PASS] B4 重组旧读者结果与原文件旧读者完全一致
+       summary(不含来源标签) 相等
+[PASS] B4 重组 XML 经 xmltodict 默认解析与原箱字典一致
+       xmltodict dict 往返相等
+[PASS] B4 新导入口平表不含跨标签位置（预期丢失）
+       xmltodict 归组平表 6 行均无 src_pos；键按标签名归组，交错位置不可见
+
+==============================================================================
+2. 可重建性字段评估器（仅凭 flat_rows + checklists）
+==============================================================================
+[PASS] 评估 B1 可重组为原读法可验收箱单
+       required_fields:OK；src_pos_order:OK；ancestor_unit_declaration:OK；codes_tag_order:OK；raw_qty_sum:OK；old_reader_acceptance:OK
+[PASS] 评估 B2 可重组为原读法可验收箱单
+       required_fields:OK；src_pos_order:OK；ancestor_unit_declaration:OK；codes_tag_order:OK；raw_qty_sum:OK；old_reader_acceptance:OK
+[PASS] 评估 B3 可重组为原读法可验收箱单
+       required_fields:OK；src_pos_order:OK；ancestor_unit_declaration:OK；codes_tag_order:OK；raw_qty_sum:OK；old_reader_acceptance:OK
+[PASS] 评估 B4 可重组为原读法可验收箱单
+       required_fields:OK；src_pos_order:OK；ancestor_unit_declaration:OK；codes_tag_order:OK；raw_qty_sum:OK；old_reader_acceptance:OK
+[PASS] 评估总览 all_reconstructable=True
+       B1-B4 的必备真实字段齐全且重组验收通过
+
+==============================================================================
+3. B2 取消批：裁剪可以省略业务外信息，但 note 不得漂移
+==============================================================================
+安全做法：先按 src_pos 重建完整有序流（保留 status=cancelled 的 P-200 事件），再做业务裁剪。
+[PASS] B2 有序重建保留取消事件且 note 锚在原位
+       P-200 cancelled 保留，note src_pos=2 锚在首项之后
+
+危险做法：先按选定业务裁剪掉 cancelled 首项，再按标签名排序归组重建：
+<box boxNo="B2" unit="件" position="A-02"><group name="劳保包"><item code="P-201" qty="12" lineId="L2" /><note>更正说明：第一项 P-200 整项取消，原报 20 件作废；尾部第二项 P-201 的数字 12 为复盘实数，尾部数量以本说明解释为准。</note></group></box>
+朴素重建旧读者读出：
+  - L2 code=P-201 raw=12 booked=12 unit=件 status=active item_seq=1 src_pos=1 note_src_pos=2
+[PASS] B2 朴素裁剪+按名重组必然不通过清单（反例成立）
+       暴露问题: 元素计数 item: 实际 1, 清单 2；编号顺序不一致: 实际 ['P-201'], 清单 ['P-200', 'P-201']；原始数量合计不一致: 实际 12, 清单 32；取消记录不一致: 实际 [], 清单 ['P-200']；验收行数不一致: 实际 1, 清单 2；第1行(P-200) 字段 code: 实际 'P-201', 清单 'P-200'；第1行(P-200) 字段 status: 实际 'active', 清单 'cancelled'；第1行(P-200) 字段 lineId: 实际 'L2', 清单 'L1'；第1行(P-200) raw_qty: 实际 12, 清单 20；第1行(P-200) booked_qty: 实际 12, 清单 20
+[PASS] B2 note 已从取消首项漂移到剩余第二项
+       note 锚定 item_seq=1，现存唯一 item=P-201；取消看起来从未发生
+
+==============================================================================
+4. B3/B4：同名 group 标签，不同祖先量纲声明
+==============================================================================
+按名称合并同名子组后的拼单 XML：
+<packingList version="merged-by-name"><box boxNo="MERGED-B3B4" unit="盒"><group name="包装物"><item code="U-301" qty="100" lineId="L1" /><item code="U-302" qty="24" lineId="L2" /><item code="U-401" qty="12" lineId="L1" /><item code="U-402" qty="6" lineId="L2" /></group></box></packingList>
+合并读法读出：
+  - L1 code=U-301 raw=100 booked=100 unit=盒 status=active item_seq=1 src_pos=1 note_src_pos=None
+  - L2 code=U-302 raw=24 booked=24 unit=盒 status=active item_seq=2 src_pos=2 note_src_pos=None
+  - L1 code=U-401 raw=12 booked=12 unit=盒 status=active item_seq=3 src_pos=3 note_src_pos=None
+  - L2 code=U-402 raw=6 booked=6 unit=盒 status=active item_seq=4 src_pos=4 note_src_pos=None
+[PASS] 同名子组按名合并导致 B3 旧单位“件”被新单位“盒”覆盖
+       合并箱 unit=盒；U-301/U-302 被读成 unit=['盒', '盒']
+[PASS] 按箱位+祖先链分别重组时 B3=件/B4=盒 各自正确
+       B3 total=124 件；B4 total=18 盒
+
+==============================================================================
+5. B5：两种完全不同排法满足同一批行与校验，却读出不同验收结果
+==============================================================================
+[PASS] 排法 A/B 的 xmltodict 默认字典完全相同
+       item-note-item 与 item-item-note 经默认 xmltodict.parse 得到同一字典
+[PASS] 排法 A/B 的按标签归组平表行完全相同（无跨标签位置）
+       公共证据 3 行：两条 DUP item + 一条 note，tag_seq 各自编号
+[PASS] 两种排法都满足 B5 现有顺序无关校验（计数/编号/原始合计/单位）
+       A mismatches=[]；B mismatches=[]
+排法 A（item -> note -> item，note 夹在中间）旧读者读出：
+  - L1 code=DUP raw=10 booked=8 unit=件 status=active item_seq=1 src_pos=1 note_src_pos=2
+  - L2 code=DUP raw=5 booked=5 unit=件 status=active item_seq=2 src_pos=3 note_src_pos=None
+  => A 验收合计 13（第一项 DUP 10 被改为 8）
+排法 B（item -> item -> note，note 在尾部）旧读者读出：
+  - L1 code=DUP raw=10 booked=10 unit=件 status=active item_seq=1 src_pos=1 note_src_pos=None
+  - L2 code=DUP raw=5 booked=8 unit=件 status=active item_seq=2 src_pos=2 note_src_pos=3
+  => B 验收合计 18（第二项 DUP 5 被改为 8）
+[PASS] A/B 实际读出不同验收结果（13 vs 18；被改的同编号行不同）
+       A: [8,5]/合计13，note 锚 item_seq=1；B: [10,8]/合计18，note 锚 item_seq=2
+
+==============================================================================
+6. 现场最小补充：只补 note 的锚点（等价补 src_pos）
+==============================================================================
+[PASS] 只补一个锚点整数 anchor=1（note 跟在 tag_seq=1 的 item 后）即复现排法 A
+       无需重录编号/数量/文本，唯一新增信息是 note 的相对位置
+[PASS] 同一公共行表补 anchor=2（note 落在全部 item 之后）即复现排法 B
+       锚点取值真正改变旧读者验收：13 vs 18
+[PASS] 保存的完整 src_pos 使两种真实排法各自唯一重组
+       完整原位置字段下重组结果与原文件旧读者读数逐字段一致
+
+==============================================================================
+7. 结论字段清单
+==============================================================================
+  - box_no: 箱位/箱号：平表行与校验清单对齐的校验域主键。
+  - src_pos: 同一父节点内“全部元素兄弟”的 1-based 序号：唯一能固定 item/note 交错相对位置的真实字段；xmltodict 默认字典按标签归组，恰好不保存它。
+  - tag_seq: 同一父节点内同标签兄弟序号（即 xmltodict 列表下标+1）：保留两个同编号 item 之间的先后。
+  - node_tag: 节点标签名：区分 item 与 note；同名子组还须靠祖先链区分归属。
+  - path: 从根到本行的定位路径（含同标签序号与属性谓词）：从保存的原位置找回实际原单项目。
+  - ancestors: 祖先元素及属性快照：恢复 box/group 上的量纲声明 unit，避免同名子组跨箱串单位。
+  - attrs.code: 包装物编号：识别两个同编号 item 的身份，位置归属不同行。
+  - attrs.qty: item 声明数量（原始数字）。
+  - attrs.status: 取消标记：取消事件必须留在有序流中，不能在裁剪时连同 note 锚点一起消失。
+  - text: note 原文：改数量/取消更正说明的实际文本，相对位置由 src_pos 固定。
+
+==============================================================================
+核对汇总：35/35 通过
+==============================================================================

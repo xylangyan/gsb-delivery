@@ -1,0 +1,9 @@
+<packingList version="effective" doc="GSB1109-PERSONAL-43922">
+  <box boxNo="B1" unit="件" position="A-01">
+    <group name="五金包">
+      <item code="P-100" qty="10" lineId="L1"/>
+      <note>顺序说明：本 note 夹在两个同编号 item 之间，只更正前一项 P-100 的数量，实收改为 8 件。</note>
+      <item code="P-100" qty="5" lineId="L2"/>
+    </group>
+  </box>
+</packingList>

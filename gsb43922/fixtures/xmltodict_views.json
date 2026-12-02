@@ -1,0 +1,161 @@
+{
+  "B1_dup_code_note.xml": {
+    "packingList": {
+      "@version": "effective",
+      "@doc": "GSB1109-PERSONAL-43922",
+      "box": {
+        "@boxNo": "B1",
+        "@unit": "件",
+        "@position": "A-01",
+        "group": {
+          "@name": "五金包",
+          "item": [
+            {
+              "@code": "P-100",
+              "@qty": "10",
+              "@lineId": "L1"
+            },
+            {
+              "@code": "P-100",
+              "@qty": "5",
+              "@lineId": "L2"
+            }
+          ],
+          "note": "顺序说明：本 note 夹在两个同编号 item 之间，只更正前一项 P-100 的数量，实收改为 8 件。"
+        }
+      }
+    }
+  },
+  "B2_cancelled_first.xml": {
+    "packingList": {
+      "@version": "effective",
+      "@doc": "GSB1109-PERSONAL-43922",
+      "box": {
+        "@boxNo": "B2",
+        "@unit": "件",
+        "@position": "A-02",
+        "group": {
+          "@name": "劳保包",
+          "item": [
+            {
+              "@code": "P-200",
+              "@qty": "20",
+              "@lineId": "L1",
+              "@status": "cancelled"
+            },
+            {
+              "@code": "P-201",
+              "@qty": "12",
+              "@lineId": "L2"
+            }
+          ],
+          "note": "更正说明：第一项 P-200 整项取消，原报 20 件作废；尾部第二项 P-201 的数字 12 为复盘实数，尾部数量以本说明解释为准。"
+        }
+      }
+    }
+  },
+  "B3_B4_same_group_diff_unit.xml": {
+    "packingList": {
+      "@version": "effective",
+      "@doc": "GSB1109-PERSONAL-43922",
+      "box": [
+        {
+          "@boxNo": "B3",
+          "@unit": "件",
+          "@position": "B-01",
+          "group": {
+            "@name": "包装物",
+            "item": [
+              {
+                "@code": "U-301",
+                "@qty": "100",
+                "@lineId": "L1"
+              },
+              {
+                "@code": "U-302",
+                "@qty": "24",
+                "@lineId": "L2"
+              }
+            ],
+            "note": "本箱子组标签与 B4 相同，但沿用旧祖先 box 上的量纲声明 unit=件，不做换算。"
+          }
+        },
+        {
+          "@boxNo": "B4",
+          "@unit": "盒",
+          "@position": "B-02",
+          "group": {
+            "@name": "包装物",
+            "item": [
+              {
+                "@code": "U-401",
+                "@qty": "12",
+                "@lineId": "L1"
+              },
+              {
+                "@code": "U-402",
+                "@qty": "6",
+                "@lineId": "L2"
+              }
+            ],
+            "note": "本箱改用新单位声明 unit=盒；同名 group 不得套用 B3 的旧单位“件”。"
+          }
+        }
+      ]
+    }
+  },
+  "B5_pair_a_item_note_item.xml": {
+    "packingList": {
+      "@version": "effective",
+      "@doc": "GSB1109-PERSONAL-43922",
+      "box": {
+        "@boxNo": "B5",
+        "@unit": "件",
+        "@position": "C-01",
+        "group": {
+          "@name": "混装包",
+          "item": [
+            {
+              "@code": "DUP",
+              "@qty": "10",
+              "@lineId": "L1"
+            },
+            {
+              "@code": "DUP",
+              "@qty": "5",
+              "@lineId": "L2"
+            }
+          ],
+          "note": "前项数量更正为 8。"
+        }
+      }
+    }
+  },
+  "B5_pair_b_item_item_note.xml": {
+    "packingList": {
+      "@version": "effective",
+      "@doc": "GSB1109-PERSONAL-43922",
+      "box": {
+        "@boxNo": "B5",
+        "@unit": "件",
+        "@position": "C-01",
+        "group": {
+          "@name": "混装包",
+          "item": [
+            {
+              "@code": "DUP",
+              "@qty": "10",
+              "@lineId": "L1"
+            },
+            {
+              "@code": "DUP",
+              "@qty": "5",
+              "@lineId": "L2"
+            }
+          ],
+          "note": "前项数量更正为 8。"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,645 @@
+[
+  {
+    "source_file": "B1_dup_code_note.xml",
+    "box_no": "B1",
+    "node_tag": "item",
+    "src_pos": 1,
+    "tag_seq": 1,
+    "attrs": {
+      "code": "P-100",
+      "qty": "10",
+      "lineId": "L1"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B1']/group[@name='五金包']/item[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B1",
+          "unit": "件",
+          "position": "A-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "五金包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B1_dup_code_note.xml",
+    "box_no": "B1",
+    "node_tag": "note",
+    "src_pos": 2,
+    "tag_seq": 1,
+    "attrs": {},
+    "text": "顺序说明：本 note 夹在两个同编号 item 之间，只更正前一项 P-100 的数量，实收改为 8 件。",
+    "path": "/packingList[@version='effective']/box[@boxNo='B1']/group[@name='五金包']/note[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B1",
+          "unit": "件",
+          "position": "A-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "五金包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B1_dup_code_note.xml",
+    "box_no": "B1",
+    "node_tag": "item",
+    "src_pos": 3,
+    "tag_seq": 2,
+    "attrs": {
+      "code": "P-100",
+      "qty": "5",
+      "lineId": "L2"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B1']/group[@name='五金包']/item[2]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B1",
+          "unit": "件",
+          "position": "A-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "五金包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B2_cancelled_first.xml",
+    "box_no": "B2",
+    "node_tag": "item",
+    "src_pos": 1,
+    "tag_seq": 1,
+    "attrs": {
+      "code": "P-200",
+      "qty": "20",
+      "lineId": "L1",
+      "status": "cancelled"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B2']/group[@name='劳保包']/item[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B2",
+          "unit": "件",
+          "position": "A-02"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "劳保包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B2_cancelled_first.xml",
+    "box_no": "B2",
+    "node_tag": "note",
+    "src_pos": 2,
+    "tag_seq": 1,
+    "attrs": {},
+    "text": "更正说明：第一项 P-200 整项取消，原报 20 件作废；尾部第二项 P-201 的数字 12 为复盘实数，尾部数量以本说明解释为准。",
+    "path": "/packingList[@version='effective']/box[@boxNo='B2']/group[@name='劳保包']/note[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B2",
+          "unit": "件",
+          "position": "A-02"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "劳保包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B2_cancelled_first.xml",
+    "box_no": "B2",
+    "node_tag": "item",
+    "src_pos": 3,
+    "tag_seq": 2,
+    "attrs": {
+      "code": "P-201",
+      "qty": "12",
+      "lineId": "L2"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B2']/group[@name='劳保包']/item[2]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B2",
+          "unit": "件",
+          "position": "A-02"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "劳保包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B3_B4_same_group_diff_unit.xml",
+    "box_no": "B3",
+    "node_tag": "item",
+    "src_pos": 1,
+    "tag_seq": 1,
+    "attrs": {
+      "code": "U-301",
+      "qty": "100",
+      "lineId": "L1"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B3']/group[@name='包装物']/item[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B3",
+          "unit": "件",
+          "position": "B-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "包装物"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B3_B4_same_group_diff_unit.xml",
+    "box_no": "B3",
+    "node_tag": "note",
+    "src_pos": 2,
+    "tag_seq": 1,
+    "attrs": {},
+    "text": "本箱子组标签与 B4 相同，但沿用旧祖先 box 上的量纲声明 unit=件，不做换算。",
+    "path": "/packingList[@version='effective']/box[@boxNo='B3']/group[@name='包装物']/note[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B3",
+          "unit": "件",
+          "position": "B-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "包装物"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B3_B4_same_group_diff_unit.xml",
+    "box_no": "B3",
+    "node_tag": "item",
+    "src_pos": 3,
+    "tag_seq": 2,
+    "attrs": {
+      "code": "U-302",
+      "qty": "24",
+      "lineId": "L2"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B3']/group[@name='包装物']/item[2]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B3",
+          "unit": "件",
+          "position": "B-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "包装物"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B3_B4_same_group_diff_unit.xml",
+    "box_no": "B4",
+    "node_tag": "item",
+    "src_pos": 1,
+    "tag_seq": 1,
+    "attrs": {
+      "code": "U-401",
+      "qty": "12",
+      "lineId": "L1"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B4']/group[@name='包装物']/item[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B4",
+          "unit": "盒",
+          "position": "B-02"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "包装物"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B3_B4_same_group_diff_unit.xml",
+    "box_no": "B4",
+    "node_tag": "note",
+    "src_pos": 2,
+    "tag_seq": 1,
+    "attrs": {},
+    "text": "本箱改用新单位声明 unit=盒；同名 group 不得套用 B3 的旧单位“件”。",
+    "path": "/packingList[@version='effective']/box[@boxNo='B4']/group[@name='包装物']/note[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B4",
+          "unit": "盒",
+          "position": "B-02"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "包装物"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B3_B4_same_group_diff_unit.xml",
+    "box_no": "B4",
+    "node_tag": "item",
+    "src_pos": 3,
+    "tag_seq": 2,
+    "attrs": {
+      "code": "U-402",
+      "qty": "6",
+      "lineId": "L2"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B4']/group[@name='包装物']/item[2]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B4",
+          "unit": "盒",
+          "position": "B-02"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "包装物"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B5_pair_a_item_note_item.xml",
+    "box_no": "B5",
+    "node_tag": "item",
+    "src_pos": 1,
+    "tag_seq": 1,
+    "attrs": {
+      "code": "DUP",
+      "qty": "10",
+      "lineId": "L1"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B5']/group[@name='混装包']/item[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B5",
+          "unit": "件",
+          "position": "C-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "混装包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B5_pair_a_item_note_item.xml",
+    "box_no": "B5",
+    "node_tag": "note",
+    "src_pos": 2,
+    "tag_seq": 1,
+    "attrs": {},
+    "text": "前项数量更正为 8。",
+    "path": "/packingList[@version='effective']/box[@boxNo='B5']/group[@name='混装包']/note[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B5",
+          "unit": "件",
+          "position": "C-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "混装包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B5_pair_a_item_note_item.xml",
+    "box_no": "B5",
+    "node_tag": "item",
+    "src_pos": 3,
+    "tag_seq": 2,
+    "attrs": {
+      "code": "DUP",
+      "qty": "5",
+      "lineId": "L2"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B5']/group[@name='混装包']/item[2]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B5",
+          "unit": "件",
+          "position": "C-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "混装包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B5_pair_b_item_item_note.xml",
+    "box_no": "B5",
+    "node_tag": "item",
+    "src_pos": 1,
+    "tag_seq": 1,
+    "attrs": {
+      "code": "DUP",
+      "qty": "10",
+      "lineId": "L1"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B5']/group[@name='混装包']/item[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B5",
+          "unit": "件",
+          "position": "C-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "混装包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B5_pair_b_item_item_note.xml",
+    "box_no": "B5",
+    "node_tag": "item",
+    "src_pos": 2,
+    "tag_seq": 2,
+    "attrs": {
+      "code": "DUP",
+      "qty": "5",
+      "lineId": "L2"
+    },
+    "text": null,
+    "path": "/packingList[@version='effective']/box[@boxNo='B5']/group[@name='混装包']/item[2]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B5",
+          "unit": "件",
+          "position": "C-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "混装包"
+        }
+      }
+    ]
+  },
+  {
+    "source_file": "B5_pair_b_item_item_note.xml",
+    "box_no": "B5",
+    "node_tag": "note",
+    "src_pos": 3,
+    "tag_seq": 1,
+    "attrs": {},
+    "text": "前项数量更正为 8。",
+    "path": "/packingList[@version='effective']/box[@boxNo='B5']/group[@name='混装包']/note[1]",
+    "ancestors": [
+      {
+        "tag": "packingList",
+        "attrs": {
+          "version": "effective",
+          "doc": "GSB1109-PERSONAL-43922"
+        }
+      },
+      {
+        "tag": "box",
+        "attrs": {
+          "boxNo": "B5",
+          "unit": "件",
+          "position": "C-01"
+        }
+      },
+      {
+        "tag": "group",
+        "attrs": {
+          "name": "混装包"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+<packingList version="effective" doc="GSB1109-PERSONAL-43922">
+  <box boxNo="B3" unit="件" position="B-01">
+    <group name="包装物">
+      <item code="U-301" qty="100" lineId="L1"/>
+      <note>本箱子组标签与 B4 相同，但沿用旧祖先 box 上的量纲声明 unit=件，不做换算。</note>
+      <item code="U-302" qty="24" lineId="L2"/>
+    </group>
+  </box>
+  <box boxNo="B4" unit="盒" position="B-02">
+    <group name="包装物">
+      <item code="U-401" qty="12" lineId="L1"/>
+      <note>本箱改用新单位声明 unit=盒；同名 group 不得套用 B3 的旧单位“件”。</note>
+      <item code="U-402" qty="6" lineId="L2"/>
+    </group>
+  </box>
+</packingList>

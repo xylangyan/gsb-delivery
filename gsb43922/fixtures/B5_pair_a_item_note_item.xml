@@ -1,0 +1,9 @@
+<packingList version="effective" doc="GSB1109-PERSONAL-43922">
+  <box boxNo="B5" unit="件" position="C-01">
+    <group name="混装包">
+      <item code="DUP" qty="10" lineId="L1"/>
+      <note>前项数量更正为 8。</note>
+      <item code="DUP" qty="5" lineId="L2"/>
+    </group>
+  </box>
+</packingList>

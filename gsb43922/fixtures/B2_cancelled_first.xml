@@ -1,0 +1,9 @@
+<packingList version="effective" doc="GSB1109-PERSONAL-43922">
+  <box boxNo="B2" unit="件" position="A-02">
+    <group name="劳保包">
+      <item code="P-200" qty="20" lineId="L1" status="cancelled"/>
+      <note>更正说明：第一项 P-200 整项取消，原报 20 件作废；尾部第二项 P-201 的数字 12 为复盘实数，尾部数量以本说明解释为准。</note>
+      <item code="P-201" qty="12" lineId="L2"/>
+    </group>
+  </box>
+</packingList>
