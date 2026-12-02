@@ -197,6 +197,48 @@ textdistance.Hamming(qval=2).distance('test', 'text')
 
 Any other algorithms have same interface.
 
+### Anchored reconciliation
+
+Plain Levenshtein is fine for suggesting near candidates, but some tokens are
+not allowed to be guessed: if a ticket prefix encodes the issuing station, an
+edit that moves or replaces it is wrong even when the whole string is close.
+
+`Levenshtein.reconcile` takes the two token sequences, the manually reviewed
+positions on each side, and an edit budget. Reviewed tokens (anchors) must pair
+up one-to-one in order of appearance on equal values, regardless of their raw
+positions. They are never inserted, deleted or substituted, and an equal token
+without a review mark cannot stand in for a reviewed one. Everything else keeps
+the plain Levenshtein rules.
+
+```python
+import textdistance
+
+lev = textdistance.Levenshtein(external=False)
+left = ['x', 'A', 'b']
+right = ['A', 'x', 'b']
+
+# only 'A' is reviewed on both sides
+lev.reconcile(left, right, reviewed1=[1], reviewed2=[0], budget=2)
+# ReconcileResult(
+#     distance=2,
+#     anchors=((1, 0, 'A'),),
+#     alignment=(
+#         (0, None, 'delete'),
+#         (1, 0, 'equal'),
+#         (None, 1, 'insert'),
+#         (2, 2, 'equal'),
+#     ),
+# )
+```
+
+The result is the minimum allowed distance plus a reviewable anchor mapping and
+the full alignment. With `budget=1` the same call raises `BudgetExceeded`,
+which still reports the required distance. If the reviewed tokens themselves
+disagree (or the sides review a different number of them), it raises
+`AnchorConflict` naming the conflicting pair; increasing the budget cannot fix
+that. The regular `distance`, `similarity` and normalized results are
+unaffected and keep their original rules.
+
 ## Articles
 
 A few articles with examples how to use textdistance in the real world:

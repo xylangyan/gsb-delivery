@@ -3,7 +3,7 @@ from __future__ import annotations
 # built-in
 from collections import defaultdict
 from itertools import zip_longest
-from typing import Any, Sequence, TypeVar
+from typing import Any, Iterable, NamedTuple, Sequence, TypeVar
 
 # app
 from .base import Base as _Base, BaseSimilarity as _BaseSimilarity
@@ -23,12 +23,76 @@ __all__ = [
     'Jaro', 'JaroWinkler', 'StrCmp95',
     'NeedlemanWunsch', 'Gotoh', 'SmithWaterman',
 
+    'ReconcileResult',
+    'ReconcileError', 'AnchorConflict', 'BudgetExceeded',
+
     'hamming', 'mlipns',
     'levenshtein', 'damerau_levenshtein',
     'jaro', 'jaro_winkler', 'strcmp95',
     'needleman_wunsch', 'gotoh', 'smith_waterman',
 ]
 T = TypeVar('T')
+
+
+class ReconcileResult(NamedTuple):
+    """Outcome of an anchored (reconciliation) Levenshtein query.
+
+    distance
+        Minimum number of edit operations needed while keeping every
+        reviewed (anchor) token aligned. Never exceeds the given budget.
+    anchors
+        Reviewed token pairs, in order of appearance. Every pair is
+        ``(left_index, right_index, token)`` and equal tokens are aligned
+        one-to-one regardless of their raw positions.
+    alignment
+        Reviewable alignment as ``(left_index, right_index, operation)``
+        rows in increasing order. ``operation`` is one of ``'equal'``,
+        ``'replace'``, ``'delete'`` (right index is ``None``) and
+        ``'insert'`` (left index is ``None``). Anchor rows are always
+        ``'equal'``.
+    """
+
+    distance: int
+    anchors: tuple[tuple[int, int, T], ...]
+    alignment: tuple[tuple[Any, Any, str], ...]
+
+
+class ReconcileError(ValueError):
+    """Base class for reconciliation failures."""
+
+
+class AnchorConflict(ReconcileError):
+    """Reviewed tokens cannot be paired into equal, same-order pairs.
+
+    Raised independently of the budget: no edit sequence can repair a
+    mismatch between the reviewed tokens themselves.
+    """
+
+    def __init__(self, pair_index: int, left_token: object, right_token: object) -> None:
+        self.pair_index = pair_index
+        self.left_token = left_token
+        self.right_token = right_token
+        super().__init__(
+            'reviewed token pair {idx} conflicts: {left!r} != {right!r}'.format(
+                idx=pair_index,
+                left=left_token,
+                right=right_token,
+            ),
+        )
+
+
+class BudgetExceeded(ReconcileError):
+    """The anchored alignment is valid but needs more edits than allowed."""
+
+    def __init__(self, budget: int, required: int) -> None:
+        self.budget = budget
+        self.required = required
+        super().__init__(
+            'budget {budget} is not enough: {required} edits are required'.format(
+                budget=budget,
+                required=required,
+            ),
+        )
 
 
 class Hamming(_Base):
@@ -137,6 +201,159 @@ class Levenshtein(_Base):
             return result
 
         return self._cycled(s1, s2)
+
+    def reconcile(
+        self,
+        s1: Sequence[T],
+        s2: Sequence[T],
+        reviewed1: Iterable[int],
+        reviewed2: Iterable[int],
+        budget: int,
+    ) -> ReconcileResult:
+        """Levenshtein distance constrained by reviewed (anchor) tokens.
+
+        The caller marks the positions that have been manually reviewed on
+        each side. Reviewed tokens must pair up one-to-one, in order of
+        appearance, on equal values; they are never inserted, deleted or
+        substituted, and an equal token without a review mark on the other
+        side cannot stand in for a reviewed one. All other tokens keep the
+        plain Levenshtein edit rules.
+
+        Returns the minimum edit distance within ``budget`` together with a
+        reviewable anchor mapping and full alignment.
+
+        Raises:
+            AnchorConflict: the reviewed tokens themselves disagree (or the
+                sides have a different number of them); no budget can help.
+            BudgetExceeded: the anchors agree but the cheapest valid edit
+                sequence needs more than ``budget`` edits.
+        """
+        s1, s2 = self._get_sequences(s1, s2)
+        anchors = self._pair_anchors(s1, s2, reviewed1, reviewed2)
+
+        alignment: list[tuple[Any, Any, str]] = []
+        required = 0
+        prev_i = prev_j = -1
+        for anchor_i, anchor_j in anchors:
+            distance, rows = self._segment_alignment(
+                s1[prev_i + 1:anchor_i],
+                s2[prev_j + 1:anchor_j],
+                prev_i + 1,
+                prev_j + 1,
+            )
+            required += distance
+            alignment.extend(rows)
+            alignment.append((anchor_i, anchor_j, 'equal'))
+            prev_i, prev_j = anchor_i, anchor_j
+
+        distance, rows = self._segment_alignment(
+            s1[prev_i + 1:],
+            s2[prev_j + 1:],
+            prev_i + 1,
+            prev_j + 1,
+        )
+        required += distance
+        alignment.extend(rows)
+
+        if required > budget:
+            raise BudgetExceeded(budget=budget, required=required)
+
+        return ReconcileResult(
+            distance=required,
+            anchors=tuple((i, j, s1[i]) for i, j in anchors),
+            alignment=tuple(alignment),
+        )
+
+    def _pair_anchors(
+        self,
+        s1: Sequence[T],
+        s2: Sequence[T],
+        reviewed1: Iterable[int],
+        reviewed2: Iterable[int],
+    ) -> list[tuple[int, int]]:
+        """Pair reviewed positions in appearance order and validate them."""
+        positions1 = sorted(reviewed1)
+        positions2 = sorted(reviewed2)
+        self._check_reviewed(positions1, len(s1), 'reviewed1')
+        self._check_reviewed(positions2, len(s2), 'reviewed2')
+        if len(positions1) != len(positions2):
+            raise AnchorConflict(
+                pair_index=min(len(positions1), len(positions2)),
+                left_token=s1[positions1[-1]] if positions1 else None,
+                right_token=s2[positions2[-1]] if positions2 else None,
+            )
+        anchors: list[tuple[int, int]] = []
+        for pair_index, (i, j) in enumerate(zip(positions1, positions2)):
+            if not self.test_func(s1[i], s2[j]):
+                raise AnchorConflict(pair_index, s1[i], s2[j])
+            anchors.append((i, j))
+        return anchors
+
+    @staticmethod
+    def _check_reviewed(positions: list[int], size: int, name: str) -> None:
+        if any(index < 0 or index >= size for index in positions):
+            raise ValueError('{} contains an index outside the sequence'.format(name))
+        if len(set(positions)) != len(positions):
+            raise ValueError('{} contains duplicated positions'.format(name))
+
+    def _segment_alignment(
+        self,
+        seg1: Sequence[T],
+        seg2: Sequence[T],
+        offset1: int,
+        offset2: int,
+    ) -> tuple[int, list[tuple[Any, Any, str]]]:
+        """Plain Levenshtein on one segment between two anchors.
+
+        Returns the segment distance and an edit script whose indices are
+        global (offset by the segment start). Anchors never appear here, so
+        the script only uses plain match, replace, insert and delete rules.
+        """
+        rows = len(seg1) + 1
+        cols = len(seg2) + 1
+        dp = [[0] * cols for _ in range(rows)]
+        parent = [[-1] * cols for _ in range(rows)]
+        for i in range(1, rows):
+            dp[i][0] = i
+            parent[i][0] = 0
+        for j in range(1, cols):
+            dp[0][j] = j
+            parent[0][j] = 1
+
+        for i in range(1, rows):
+            for j in range(1, cols):
+                deletion = dp[i - 1][j] + 1
+                insertion = dp[i][j - 1] + 1
+                if self.test_func(seg1[i - 1], seg2[j - 1]):
+                    diagonal = dp[i - 1][j - 1]
+                else:
+                    diagonal = dp[i - 1][j - 1] + 1
+                best = min(deletion, insertion, diagonal)
+                dp[i][j] = best
+                if best == deletion:
+                    parent[i][j] = 0
+                elif best == insertion:
+                    parent[i][j] = 1
+                else:
+                    parent[i][j] = 2
+
+        script: list[tuple[Any, Any, str]] = []
+        i, j = len(seg1), len(seg2)
+        while i > 0 or j > 0:
+            origin = parent[i][j]
+            if origin == 0:
+                script.append((offset1 + i - 1, None, 'delete'))
+                i -= 1
+            elif origin == 1:
+                script.append((None, offset2 + j - 1, 'insert'))
+                j -= 1
+            else:
+                operation = 'equal' if self.test_func(seg1[i - 1], seg2[j - 1]) else 'replace'
+                script.append((offset1 + i - 1, offset2 + j - 1, operation))
+                i -= 1
+                j -= 1
+        script.reverse()
+        return dp[len(seg1)][len(seg2)], script
 
 
 class DamerauLevenshtein(_Base):
