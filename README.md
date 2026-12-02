@@ -58,6 +58,54 @@ gem 'psych'
 
 JRuby ships with a pure Java implementation of Psych.
 
+## Bundling tagged YAML fragments
+
+`Psych.bundle_fragments` assembles approved top-level fragments from separate
+YAML documents into as few documents as the approved short tag handles allow.
+Fragments are read and written as `Psych::Nodes` only; business tags are never
+resolved to Ruby classes.
+
+```ruby
+fragments = [
+  {number: 1, yaml: "%TAG !v! tag:alpha.example,2026:\n--- !v!record\na: !v!v 1\n"},
+  {number: 2, yaml: "%TAG !v! tag:beta.example,2026:\n--- !v!record\nb: !v!v 2\n"},
+]
+approved = {
+  "tag:alpha.example,2026:" => ["!v!", "!w!"],
+  "tag:beta.example,2026:"  => ["!v!", "!w!"],
+}
+
+bundle = Psych.bundle_fragments(fragments, approved: approved)
+bundle.document_count # => 1
+bundle.yaml           # => YAML with one %TAG line per prefix
+bundle.to_h[:documents]
+# => [{document: 1, fragments: [1, 2],
+#      tag_directives: [["!v!", "tag:alpha.example,2026:"],
+#                       ["!w!", "tag:beta.example,2026:"]]}]
+```
+
+Each source document's `%TAG` directives are used only to recover complete tag
+URIs. In the output, a short handle is bound to at most one prefix per
+document, identical complete tags may share a binding, and every output
+document carries its own `%TAG` table. Fragments appear as mapping entries
+keyed by fragment number. The emitted YAML is reparsed and compared against the
+source nodes before the result is returned.
+
+`bundle.fragment(number)` returns the written node for a fragment, and
+`bundle.placements` records the document and actual tag spelling for each one.
+Packing uses the fewest documents, breaking ties by fragment number.
+
+Failures distinguish their cause through `Psych::BundleError#reason`:
+
+* `:unresolved_source_tag` - a source handle has no `%TAG` directive
+* `:no_approved_spelling` - the complete URI has no approved prefix or handle
+* `:document_limit_exceeded` - the fragments need more than `max_documents`
+  (the `conflicts` list names the fragments that cannot share)
+* `:verification_failed` - the written YAML did not reparse as the same tree
+
+The ordinary `Psych::Emitter`, `Psych.dump`, and node `#yaml` interfaces keep
+their default spelling.
+
 ## Experimental libfyaml backend
 
 Psych ships an experimental, opt-in backend built on
