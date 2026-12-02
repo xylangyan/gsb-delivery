@@ -7,6 +7,7 @@ Roughly, each module corresponds to a certain type of procedure:
 
 - `ruptures.base`: base classes;
 - `ruptures.detection`: search methods;
+- `ruptures.timeseg`: real-time segmentation of irregular interval probes;
 - `ruptures.costs`: costs functions;
 - `ruptures.datasets`: data set generating utilities;
 - `ruptures.metrics`: evaluation metrics;
