@@ -20,6 +20,7 @@ some information about how it can be used.
    installation
    locale
    dates
+   shiftboard
    numbers
    messages
    cmdline

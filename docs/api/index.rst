@@ -9,6 +9,7 @@ public API of Babel.
 
    core
    dates
+   shiftboard
    languages
    lists
    messages/index

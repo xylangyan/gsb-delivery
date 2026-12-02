@@ -2204,3 +2204,48 @@ def match_skeleton(
             break
 
     return best_skeleton
+
+
+# Optional shift-board (班牌) output lives in :mod:`babel.shiftboard`.
+# Re-export the public names lazily so importing this module never creates an
+# import cycle and ``from babel.dates import format_shift_board`` keeps working.
+_SHIFT_BOARD_EXPORTS = frozenset({
+    'DEFAULT_LOCALE',
+    'DEFAULT_SKELETON',
+    'END',
+    'OFFSET_ISO',
+    'OFFSET_RFC',
+    'START',
+    'STATUS_AMBIGUOUS',
+    'STATUS_INCONSISTENT',
+    'STATUS_UNIQUE',
+    'EndpointReading',
+    'EndpointRef',
+    'Handover',
+    'PublishedBoard',
+    'Reconciliation',
+    'ShiftBoard',
+    'ShiftRow',
+    'VerificationReport',
+    'build_shift_board',
+    'enumerate_utc_candidates',
+    'format_numeric_offset',
+    'format_shift_board',
+    'parse_board_text',
+    'parse_endpoint_reading',
+    'publish_shift_board',
+    'reconstruct_shift_board',
+    'reconcile_shift_board',
+    'render_shift_board',
+    'solve_readings',
+    'verify_board_text',
+    'verify_shift_board',
+})
+
+
+def __getattr__(name: str):
+    if name in _SHIFT_BOARD_EXPORTS:
+        from babel import shiftboard
+
+        return getattr(shiftboard, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
