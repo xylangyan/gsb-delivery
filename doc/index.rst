@@ -47,6 +47,7 @@ To learn about SDMX in more detail, use the :doc:`list of resources and referenc
    implementation
    howto
    whatsnew
+   reconcile/example
    dev
 
 .. _help:

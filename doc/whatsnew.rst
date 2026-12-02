@@ -6,6 +6,26 @@ What's new?
 .. Next release
 .. ============
 
+- Add :mod:`sdmx.reconcile`, an optional layer for comparing an old release that
+  published only rounded industry rates with a new release that publishes the
+  split industry classes and trustworthy counts.
+
+  - Exact rational arithmetic, with explicit rounding intervals
+    (:class:`~.reconcile.PublishedRate`, :func:`~.reconcile.rounding_interval`).
+  - Missing-report markers are preserved and never turned into zeros; confirmed
+    zeros remain in comparable coverage (:class:`~.reconcile.Observation`).
+  - Supports region-by-industry and industry-by-region views through a
+    filter-based :class:`~.reconcile.Cell` and a many-to-many
+    :class:`~.reconcile.ClassificationMap` derived from an SDMX
+    :class:`ItemSchemeMap`.
+  - :class:`~.reconcile.Report` labels each YoY as *recomputable* or *known only
+    as a range*, with provenance for the counts used.
+  - :meth:`~.reconcile.Report.joint_check` finds pairs of individually possible
+    indicators that cannot hold together, and reports their shared observed
+    cells, rounding conditions, and alternative bounds.
+  - Day-to-day SDMX reading, writing, and conversion are unchanged; nothing in
+    this module runs unless it is used explicitly.
+
 v2.28.0 (2026-10-18)
 ====================
 

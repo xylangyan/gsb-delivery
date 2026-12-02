@@ -61,6 +61,15 @@ Top-level methods and classes
    :members:
    :show-inheritance:
 
+``reconcile``: Reconcile releases across classification revisions
+================================================================
+
+.. currentmodule:: sdmx.reconcile
+
+.. automodule:: sdmx.reconcile
+   :members:
+   :show-inheritance:
+
 ``message``: SDMX messages
 ==========================
 
