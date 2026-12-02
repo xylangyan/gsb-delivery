@@ -15,6 +15,7 @@ from tomlkit._utils import parse_rfc3339
 from tomlkit._utils import validate_comment
 from tomlkit.container import Container
 from tomlkit.exceptions import UnexpectedCharError
+from tomlkit.extract import extract as extract
 from tomlkit.items import CUSTOM_ENCODERS
 from tomlkit.items import AoT
 from tomlkit.items import Array

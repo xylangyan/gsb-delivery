@@ -232,3 +232,25 @@ class ConvertError(TypeError, ValueError, TOMLKitError):
     It should be a TypeError, but due to historical reasons
     it needs to subclass ValueError as well.
     """
+
+
+class ExtractionError(TOMLKitError):
+    """Raised when a subsection cannot be extracted from a document."""
+
+
+class ForbiddenReference(ExtractionError):
+    """Raised when an extracted source references a configuration that is
+    not cleared for that source.
+
+    Extracting a subset of a document must never smuggle in a table the
+    caller did not explicitly allow, so the whole extraction is aborted and
+    no partial artifact is produced.
+    """
+
+    def __init__(self, source: object, reference: str) -> None:
+        self.source = source
+        self.reference = reference
+        super().__init__(
+            f'Source "{source}" references {reference}, which is not permitted '
+            "for it and cannot be published on its own."
+        )

@@ -91,6 +91,44 @@ table. Read the comment with ``trivia.comment`` and update it with ``comment()``
     [database]
     enabled = false # Updated database comment
 
+Extracting a subset
+-------------------
+
+You can also extract a self-contained subset of a document — a handoff file
+that carries only the selected array-of-tables entries and the configuration
+tables they actually reference::
+
+    >>> from tomlkit import parse
+    >>> doc = parse("""\
+    ... [[sources]]
+    ... id = "east"
+    ... decoder = "csv"
+    ...
+    ... [[sources]]
+    ... id = "south"
+    ... decoder = "csv"
+    ...
+    ... [decoders.csv]
+    ... format = "csv"
+    ... """)
+    >>> handoff = doc.extract(
+    ...     {"sources": ["south"]},
+    ...     references={"south": ["decoders.csv"]},
+    ...     permit=["decoders.csv"],
+    ... )
+    >>> print(handoff.as_string(), end="")
+    [[sources]]
+    id = "south"
+    decoder = "csv"
+    <BLANKLINE>
+    [decoders.csv]
+    format = "csv"
+
+Each selected entry keeps its own same-named subtables, a referenced table
+shared by several entries is written once, and a reference that is not
+permitted for its source aborts the extraction without touching the master
+document.
+
 Writing
 -------
 

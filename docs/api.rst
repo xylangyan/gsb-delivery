@@ -19,9 +19,17 @@ TOML Document
 
 .. autoclass:: TOMLDocument
    :show-inheritance:
-   :members: add, append, as_string, clear, copy, fromkeys, get, item, items, keys,
-             last_item, pop, popitem, remove, setdefault, unwrap, update, value,
-             values
+   :members: add, append, as_string, clear, copy, extract, fromkeys, get, item,
+             items, keys, last_item, pop, popitem, remove, setdefault,
+             unwrap, update, value, values
+
+
+Extraction
+----------
+
+.. module:: tomlkit.extract
+
+.. autofunction:: extract
 
 Container
 ---------

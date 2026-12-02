@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add `extract()` (also available as `TOMLDocument.extract()`) to build a self-contained handoff document from a subset of a parsed document. Selected array-of-tables entries are copied with their own same-named subtables, only the configuration tables listed for each entry are carried over, a configuration shared by several entries is written once, and a reference that is not permitted for its source raises `ForbiddenReference` without modifying the original document.
+
 ### Changed
 
 - Speed up repeated array appends by keeping existing indexes instead of rebuilding them.

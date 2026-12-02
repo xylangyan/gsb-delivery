@@ -8,6 +8,7 @@ from tomlkit.api import datetime
 from tomlkit.api import document
 from tomlkit.api import dump
 from tomlkit.api import dumps
+from tomlkit.api import extract
 from tomlkit.api import float_
 from tomlkit.api import inline_table
 from tomlkit.api import integer
@@ -39,6 +40,7 @@ __all__ = [
     "document",
     "dump",
     "dumps",
+    "extract",
     "float_",
     "inline_table",
     "integer",
