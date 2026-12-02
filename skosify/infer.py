@@ -39,7 +39,12 @@ def skos_hierarchical(rdf, narrower=True):
 
 
 def skos_transitive(rdf, narrower=True):
-    """Perform transitive closure inference (S22, S24)."""
+    """Perform transitive closure inference (S22, S24).
+
+    This is the stateless variant used by the ordinary Skosify pipeline.  For
+    an incremental closure that can retract derivations when source relations
+    are withdrawn, use :class:`skosify.provenance.HierarchyLedger`.
+    """
     for conc in rdf.subjects(RDF.type, SKOS.Concept):
         for bt in rdf.transitive_objects(conc, SKOS.broader):
             if bt == conc:

@@ -33,5 +33,8 @@ setup(name='skosify',
       setup_requires=['rdflib>=4.2.2', 'pytest-runner>=2.9'],
       tests_require=['pytest', 'pytest-flake8', 'pytest-cov', 'pytest-catchlog'],
       packages=['skosify', 'skosify.rdftools'],
-      entry_points={'console_scripts': ['skosify=skosify.cli:main']}
+      entry_points={'console_scripts': [
+          'skosify=skosify.cli:main',
+          'skosify-hierarchy=skosify.hierarchy_cli:main',
+      ]}
       )

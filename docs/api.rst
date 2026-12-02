@@ -11,3 +11,6 @@ Skosify API Reference
 .. automodule:: skosify.infer
     :members:
     :undoc-members:
+
+.. automodule:: skosify.provenance
+    :members:

@@ -88,3 +88,54 @@ See `background` for history, related works, publications etc.
 .. background: docs/background.rst
 
 
+
+Source-aware incremental hierarchy
+==================================
+
+The ordinary pipeline enriches one merged graph.  When several institutions
+supply their own broader/narrower relations and later withdraw individual
+assertions, use :class:`skosify.provenance.HierarchyLedger` instead.  It
+keeps the asserting source for every direct relation and recomputes the
+transitive closure from the remaining valid hierarchy paths, so an inferred
+``skos:broaderTransitive`` relation is retracted only when its last path
+disappears.
+
+.. code-block:: python
+
+    from skosify import HierarchyLedger
+
+    ledger = HierarchyLedger('merged-catalogue')
+    ledger.add(EX.A, EX.B, source='institution-one')
+    ledger.add(EX.A, EX.C, source='institution-one')
+    ledger.add(EX.B, EX.D, source='institution-one')
+    ledger.add(EX.C, EX.D, source='institution-one')
+
+    ledger.withdraw(EX.A, EX.B, source='institution-one')
+    assert ledger.is_inferred(EX.A, SKOS.broaderTransitive, EX.D)  # via C
+    ledger.withdraw(EX.C, EX.D, source='institution-one')
+    assert not ledger.is_inferred(EX.A, SKOS.broaderTransitive, EX.D)
+
+``skos:related`` is never used as a hierarchy path.  A source relation that
+would create an unresolvable cycle is quarantined in ``conflicts`` while older
+valid branches stay published.  ``ledger.changes`` records each mutation with
+a sequence number and timestamp; ``ledger.changes_since(n)`` and
+``changes_at(timestamp)`` answer when a withdrawal changed which relations.
+A withdrawal record of type ``retained`` lists the surviving
+``support_paths`` for a relation that stays published; a ``retracted`` record
+means no path remains.  ``ledger.sources_for(child, parent)`` lists the
+sources still asserting a direct edge, ``ledger.support_paths(child,
+parent)`` lists every surviving path, and ``ledger.supporting_sources(child,
+parent)`` lists which institutions contribute to those paths.
+``ledger.save(path)`` and ``load_snapshot(path)`` persist the catalogue and
+change table between runs, and ``ledger.graph()`` returns an rdflib graph that
+can be consumed by the usual Skosify graph interface.
+
+The ``skosify-hierarchy`` command applies a source file or a withdrawal to a
+saved catalogue and emits both the updated snapshot and the change table:
+
+.. code-block:: console
+
+    skosify-hierarchy --source inst1 --add inst1.ttl --output catalogue.json
+    skosify-hierarchy --catalogue catalogue.json --source inst1 \
+        --withdraw 'http://example.org/A>http://example.org/B' \
+        --output catalogue.json --changes changes.json
