@@ -25,6 +25,7 @@ module ZipKit
   autoload :RackChunkedBody, File.dirname(__FILE__) + "/zip_kit/rack_chunked_body.rb"
   autoload :RackTempfileBody, File.dirname(__FILE__) + "/zip_kit/rack_tempfile_body.rb"
   autoload :ZlibCleanup, File.dirname(__FILE__) + "/zip_kit/zlib_cleanup.rb"
+  autoload :Resumable, File.dirname(__FILE__) + "/zip_kit/resumable.rb"
 
   require_relative "zip_kit/railtie" if defined?(::Rails)
 end
