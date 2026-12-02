@@ -1,0 +1,286 @@
+{
+  "manifest": "gsb-batch-reconcile/source_orders.json",
+  "description": "补货批次源单样本。canonical_order 即真实导入使用的源单顺序；所有复现/子集重放都必须按此顺序过滤后执行，不得重排。",
+  "canonical_order": ["SRC-JIA", "SRC-YI", "SRC-BING", "SRC-DING"],
+  "labels": {
+    "SRC-JIA": "甲",
+    "SRC-YI": "乙",
+    "SRC-BING": "丙",
+    "SRC-DING": "丁"
+  },
+  "baseline": {
+    "shelves": [
+      {
+        "shelf_code": "SH-ORIG",
+        "warehouse_code": "WH-01",
+        "zone": "BASE",
+        "status": "ACTIVE",
+        "provided_by_doc": null,
+        "created_at": "2026-11-20T08:00:00Z"
+      }
+    ],
+    "stock_summary": [
+      {
+        "summary_no": "SUM-X",
+        "shelf_code": "SH-ORIG",
+        "total_qty": 140,
+        "movement_count": 0,
+        "last_doc_no": "BASELINE",
+        "updated_at": "2026-11-30T09:00:00Z"
+      }
+    ],
+    "origin_bindings": [
+      {
+        "summary_no": "SUM-X",
+        "origin_shelf_code": "SH-ORIG",
+        "created_at": "2026-11-20T08:05:00Z"
+      }
+    ],
+    "baseline_ledger": [
+      {
+        "entry_id": 1,
+        "summary_no": "SUM-X",
+        "shelf_code": "SH-ORIG",
+        "sku": "SKU-BASE-1",
+        "opening_qty": 100,
+        "booked_at": "2026-11-20T08:10:00Z"
+      },
+      {
+        "entry_id": 2,
+        "summary_no": "SUM-X",
+        "shelf_code": "SH-ORIG",
+        "sku": "SKU-BASE-2",
+        "opening_qty": 40,
+        "booked_at": "2026-11-20T08:10:00Z"
+      },
+      {
+        "entry_id": 3,
+        "summary_no": "SUM-BASE-K",
+        "shelf_code": "SH-ORIG",
+        "sku": "SKU-BASE-K",
+        "opening_qty": 7,
+        "booked_at": "2026-11-21T08:10:00Z"
+      }
+    ],
+    "cached_rules": [
+      {
+        "rule_code": "RULE-SHELF-COORD",
+        "rule_name": "仓行坐标必须可定位到 shelf.shelf_code",
+        "rule_version": 3,
+        "severity": "block",
+        "payload": {
+          "check": "shelf_row_coordinate",
+          "shelf_column": "shelf_code",
+          "deferred_to_commit": true
+        },
+        "cached_at": "2026-12-01T00:00:00Z"
+      },
+      {
+        "rule_code": "RULE-SUMMARY-ORIGIN",
+        "rule_name": "同一汇总编号的归并改写必须落在原有外键关联内",
+        "rule_version": 4,
+        "severity": "block",
+        "payload": {
+          "check": "summary_rewrite_origin_binding",
+          "origin_table": "summary_origin_binding",
+          "fk_constraint": "fk_summary_rewrite_origin_assoc"
+        },
+        "cached_at": "2026-12-01T00:05:00Z"
+      },
+      {
+        "rule_code": "RULE-QTY-POSITIVE",
+        "rule_name": "补货数量必须为正整数",
+        "rule_version": 2,
+        "severity": "block",
+        "payload": {"check": "positive_qty"},
+        "cached_at": "2026-12-01T00:10:00Z"
+      },
+      {
+        "rule_code": "RULE-BASELINE-READ",
+        "rule_name": "基准账本保持可读",
+        "rule_version": 1,
+        "severity": "info",
+        "payload": {"reader_table": "baseline_ledger", "mode": "read_only"},
+        "cached_at": "2026-12-01T00:15:00Z"
+      }
+    ]
+  },
+  "docs": [
+    {
+      "doc_no": "SRC-JIA",
+      "label": "甲",
+      "sequence": 1,
+      "title": "甲组补货单：提供仓行 SH-JIA；J-L2 领用乙组提供的 SH-YI；J-L3 与丙共用汇总编号 SUM-X",
+      "shelf_grants": [
+        {
+          "shelf_code": "SH-JIA",
+          "warehouse_code": "WH-01",
+          "zone": "A",
+          "status": "ACTIVE",
+          "created_at": "2026-12-03T08:00:00Z"
+        }
+      ],
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "SKU-J1",
+          "qty": 30,
+          "shelf_code": "SH-JIA",
+          "summary_no": "SUM-JIA",
+          "posted_at": "2026-12-03T08:01:00Z"
+        },
+        {
+          "line_no": 2,
+          "sku": "SKU-J2",
+          "qty": 12,
+          "shelf_code": "SH-YI",
+          "summary_no": "SUM-JIA",
+          "posted_at": "2026-12-03T08:02:00Z"
+        },
+        {
+          "line_no": 3,
+          "sku": "SKU-X1",
+          "qty": 8,
+          "shelf_code": "SH-JIA",
+          "summary_no": "SUM-X",
+          "posted_at": "2026-12-03T08:03:00Z"
+        }
+      ]
+    },
+    {
+      "doc_no": "SRC-YI",
+      "label": "乙",
+      "sequence": 2,
+      "title": "乙组补货单：提供仓行 SH-YI；Y-L2 领用甲组提供的 SH-JIA，与甲构成互相提供货架的延迟依赖",
+      "shelf_grants": [
+        {
+          "shelf_code": "SH-YI",
+          "warehouse_code": "WH-01",
+          "zone": "B",
+          "status": "ACTIVE",
+          "created_at": "2026-12-03T08:10:00Z"
+        }
+      ],
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "SKU-Y1",
+          "qty": 20,
+          "shelf_code": "SH-YI",
+          "summary_no": "SUM-YI",
+          "posted_at": "2026-12-03T08:11:00Z"
+        },
+        {
+          "line_no": 2,
+          "sku": "SKU-Y2",
+          "qty": 15,
+          "shelf_code": "SH-JIA",
+          "summary_no": "SUM-YI",
+          "posted_at": "2026-12-03T08:12:00Z"
+        }
+      ]
+    },
+    {
+      "doc_no": "SRC-BING",
+      "label": "丙",
+      "sequence": 3,
+      "title": "丙组补货单：单写合法；B-L2 与甲共用 SUM-X，触发对同一汇总编号的第二次归并改写",
+      "shelf_grants": [
+        {
+          "shelf_code": "SH-BING",
+          "warehouse_code": "WH-01",
+          "zone": "C",
+          "status": "ACTIVE",
+          "created_at": "2026-12-03T08:20:00Z"
+        }
+      ],
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "SKU-B1",
+          "qty": 25,
+          "shelf_code": "SH-BING",
+          "summary_no": "SUM-BING",
+          "posted_at": "2026-12-03T08:21:00Z"
+        },
+        {
+          "line_no": 2,
+          "sku": "SKU-X2",
+          "qty": 5,
+          "shelf_code": "SH-BING",
+          "summary_no": "SUM-X",
+          "posted_at": "2026-12-03T08:22:00Z"
+        }
+      ]
+    },
+    {
+      "doc_no": "SRC-DING",
+      "label": "丁",
+      "sequence": 4,
+      "title": "丁组补货单：与甲乙丙无任何货架/汇总交集的无关源单",
+      "shelf_grants": [
+        {
+          "shelf_code": "SH-DING",
+          "warehouse_code": "WH-01",
+          "zone": "D",
+          "status": "ACTIVE",
+          "created_at": "2026-12-03T08:30:00Z"
+        }
+      ],
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "SKU-D1",
+          "qty": 9,
+          "shelf_code": "SH-DING",
+          "summary_no": "SUM-DING",
+          "posted_at": "2026-12-03T08:31:00Z"
+        }
+      ]
+    }
+  ],
+  "probe_docs": [
+    {
+      "doc_no": "SRC-PROBE-SHELF",
+      "label": "探针-缺失仓行",
+      "sequence": 91,
+      "title": "保存点内预检用探针：引用不存在的仓行 SH-GHOST，用于把预检发现指到具体仓行坐标",
+      "shelf_grants": [],
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "SKU-PROBE-SHELF",
+          "qty": 3,
+          "shelf_code": "SH-GHOST",
+          "summary_no": "SUM-PROBE-SHELF",
+          "posted_at": "2026-12-03T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "doc_no": "SRC-PROBE-ZEROQTY",
+      "label": "探针-零数量",
+      "sequence": 92,
+      "title": "SQL 未发出用探针：缓存规则 RULE-QTY-POSITIVE 在写库前拦截",
+      "shelf_grants": [
+        {
+          "shelf_code": "SH-PROBE",
+          "warehouse_code": "WH-01",
+          "zone": "P",
+          "status": "ACTIVE",
+          "created_at": "2026-12-03T09:05:00Z"
+        }
+      ],
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "SKU-PROBE-ZERO",
+          "qty": 0,
+          "shelf_code": "SH-PROBE",
+          "summary_no": "SUM-PROBE-ZERO",
+          "posted_at": "2026-12-03T09:06:00Z"
+        }
+      ]
+    }
+  ]
+}
