@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Added
+  - `stable_collections` keyword argument for `dump` and `dumps`.
+    When enabled, each mapping object in the document is read exactly once
+    into a snapshot before writing, so a mapping referenced from multiple
+    places is rendered identically at every occurrence. Reference cycles
+    raise a `ValueError` naming the two closing locations, and `dump`
+    writes nothing to the stream unless the whole document is serializable.
+    Defaults to `False`, preserving the original streaming behavior.
+
 ## 1.2.0
 
 - Added

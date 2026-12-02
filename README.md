@@ -15,6 +15,7 @@
 - [Usage](#usage)
   - [Write to string](#write-to-string)
   - [Write to file](#write-to-file)
+  - [Stable collection writing](#stable-collection-writing)
 - [FAQ](#faq)
   - [Does Tomli-W sort the document?](#does-tomli-w-sort-the-document)
   - [Does Tomli-W support writing documents with comments?](#does-tomli-w-support-writing-documents-with-comments)
@@ -66,6 +67,40 @@ doc = {"one": 1, "two": 2, "pi": 3}
 with open("path_to_file/conf.toml", "wb") as f:
     tomli_w.dump(doc, f)
 ```
+
+### Stable collection writing<a name="stable-collection-writing"></a>
+
+A document may reference the same mapping object more than once,
+for example a live calibration table attached both to the ordinary
+parameters and to an entry of a device array.
+Pass `stable_collections=True` to take a single, stable snapshot of the
+document before writing:
+
+- Each mapping object is read exactly once per export, no matter how many
+  times it appears. Every occurrence is rendered as an ordinary TOML table
+  from that one snapshot, so all occurrences stay identical even if the
+  underlying mapping changes mid-export.
+- Two distinct mappings that merely hold equal content are still read
+  separately. A fresh export re-reads the mappings and picks up their
+  current values; snapshots are never shared between exports.
+- A mapping that references itself through its descendants cannot be
+  represented in TOML. The cycle is reported as a `ValueError` naming the
+  two locations where it closes. Parallel references to one subtable are
+  fine and written normally.
+- `dump` builds the complete output before writing a single byte to the
+  stream, so a document that turns out unserializable never leaves a
+  partial result behind.
+
+```python
+import tomli_w
+
+calibration = {"temperature": 10}
+doc = {"parameters": calibration, "devices": [calibration, {"name": "sensor"}]}
+tomli_w.dumps(doc, stable_collections=True)
+```
+
+Without the flag, `dump` and `dumps` keep their original behavior and read
+each occurrence independently while streaming the output.
 
 ## FAQ<a name="faq"></a>
 

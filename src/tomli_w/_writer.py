@@ -38,6 +38,10 @@ class Context:
         # cache rendered inline tables (mapping from object id to rendered inline table)
         self.inline_table_cache: Final[dict[int, str]] = {}
         self.indent_str: Final = " " * indent
+        # stable collection mode: one plain-dict snapshot per live mapping object
+        self.table_snapshots: Final[dict[int, Mapping[str, Any]]] = {}
+        # mappings currently being snapshotted, mapped to their document location
+        self.active_tables: Final[dict[int, str]] = {}
 
 
 def dump(
@@ -47,17 +51,83 @@ def dump(
     *,
     multiline_strings: bool = False,
     indent: int = 4,
+    stable_collections: bool = False,
 ) -> None:
     ctx = Context(multiline_strings, indent)
-    for chunk in gen_table_chunks(obj, ctx, name=""):
-        fp.write(chunk.encode())
+    if stable_collections:
+        # Materialize and render the whole document before touching the stream,
+        # so that a failure (e.g. a reference cycle) leaves `fp` untouched.
+        snapshot = snapshot_mapping(obj, ctx, name="")
+        payload = "".join(gen_table_chunks(snapshot, ctx, name="")).encode()
+        fp.write(payload)
+    else:
+        for chunk in gen_table_chunks(obj, ctx, name=""):
+            fp.write(chunk.encode())
 
 
 def dumps(
-    obj: Mapping[str, Any], /, *, multiline_strings: bool = False, indent: int = 4
+    obj: Mapping[str, Any],
+    /,
+    *,
+    multiline_strings: bool = False,
+    indent: int = 4,
+    stable_collections: bool = False,
 ) -> str:
     ctx = Context(multiline_strings, indent)
+    if stable_collections:
+        obj = snapshot_mapping(obj, ctx, name="")
     return "".join(gen_table_chunks(obj, ctx, name=""))
+
+
+def snapshot_mapping(
+    table: Mapping[str, Any], ctx: Context, *, name: str
+) -> Mapping[str, Any]:
+    """Read a live mapping once and materialize a plain-dict snapshot.
+
+    A mapping object is read at most once per document: repeated references
+    reuse the snapshot taken on the first encounter. A reference back to a
+    mapping that is still being snapshotted is a cycle and raises a
+    ``ValueError`` naming the two locations where the cycle closes.
+    """
+    table_id = id(table)
+    if table_id in ctx.table_snapshots:
+        return ctx.table_snapshots[table_id]
+    if table_id in ctx.active_tables:
+        raise ValueError(
+            "Circular reference detected: mapping at"
+            f" {format_location(ctx.active_tables[table_id])} is referenced again"
+            f" at {format_location(name)}"
+        )
+    ctx.active_tables[table_id] = name
+    try:
+        snapshot = {
+            key: snapshot_value(value, ctx, name=child_location(name, key))
+            for key, value in table.items()
+        }
+    finally:
+        del ctx.active_tables[table_id]
+    ctx.table_snapshots[table_id] = snapshot
+    return snapshot
+
+
+def snapshot_value(value: Any, ctx: Context, *, name: str) -> Any:
+    if isinstance(value, Mapping):
+        return snapshot_mapping(value, ctx, name=name)
+    if isinstance(value, ARRAY_TYPES):
+        return [
+            snapshot_value(item, ctx, name=f"{name}[{index}]")
+            for index, item in enumerate(value)
+        ]
+    return value
+
+
+def child_location(parent: str, key: str) -> str:
+    key_part = format_key_part(key)
+    return f"{parent}.{key_part}" if parent else key_part
+
+
+def format_location(name: str) -> str:
+    return f"'{name}'" if name else "'<root>'"
 
 
 def gen_table_chunks(
