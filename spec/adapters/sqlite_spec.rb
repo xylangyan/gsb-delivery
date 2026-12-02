@@ -252,6 +252,117 @@ describe "SQLite temporary views" do
     lambda{@db[:items_view].map(:number)}.must_raise(Sequel::DatabaseError)
   end
 end
+
+describe "SQLite table swap" do
+  before do
+    @db = DB
+    @db.run "PRAGMA foreign_keys = 0"
+    @db.drop_view(:swap_dispatch_report) rescue nil
+    @db.drop_view(:swap_ops_view) rescue nil
+    @db.drop_view(:swap_audit_view) rescue nil
+    @db.drop_table?(:swap_stocktake, :swap_child, :swap_region, :swap_new, :swap_old)
+  end
+
+  def setup_swap_tables
+    @db.run "PRAGMA foreign_keys = 0"
+    @db.drop_table?(:swap_stocktake, :swap_child, :swap_region, :swap_new, :swap_old)
+    @db.create_table(:swap_old){primary_key :id; String :val; String :status}
+    @db.create_table(:swap_new){primary_key :id; String :val; String :status}
+    @db.create_table(:swap_region){primary_key :id; String :region_name; String :status}
+    @db.create_table(:swap_child){primary_key :id; foreign_key :partition_id, :swap_old}
+    @db.create_table(:swap_stocktake){primary_key :id; foreign_key :partition_id, :swap_new; String :source}
+    @db[:swap_old].insert(id: 1, val: 'old-1', status: 'archived')
+    @db[:swap_old].insert(id: 2, val: 'old-2', status: 'archived')
+    @db[:swap_new].insert(id: 1, val: 'new-1', status: 'active')
+    @db[:swap_new].insert(id: 3, val: 'new-3', status: 'active')
+    @db[:swap_region].insert(id: 1, region_name: 'north', status: 'archived')
+    @db[:swap_child].insert(id: 1, partition_id: 1)
+    @db.run <<~SQL
+      CREATE VIEW swap_audit_view AS SELECT * FROM swap_old;
+      CREATE VIEW swap_ops_view AS SELECT * FROM swap_old;
+      CREATE VIEW swap_dispatch_report AS
+        WITH swap_old AS (SELECT id, val, status FROM swap_new)
+        SELECT swap_old.id AS id, swap_old.val AS val, swap_region.region_name AS region_name
+        FROM swap_old NATURAL JOIN swap_region;
+      CREATE TRIGGER swap_record_old AFTER UPDATE ON swap_old
+        BEGIN INSERT INTO swap_stocktake(partition_id, source) VALUES (OLD.id, 'audit'); END;
+      CREATE TRIGGER swap_record_new AFTER UPDATE ON swap_old
+        BEGIN INSERT INTO swap_stocktake(partition_id, source) VALUES (NEW.id, 'ops'); END;
+    SQL
+    @db.run "PRAGMA foreign_keys = 1"
+  end
+
+  after do
+    @db.run "PRAGMA foreign_keys = 0"
+    @db.drop_view(:swap_dispatch_report) rescue nil
+    @db.drop_view(:swap_ops_view) rescue nil
+    @db.drop_view(:swap_audit_view) rescue nil
+    @db.drop_table?(:swap_stocktake, :swap_child, :swap_region, :swap_new, :swap_old)
+    @db.run "PRAGMA foreign_keys = 1"
+  end
+
+  it "should exchange public names and honor physical and public references" do
+    setup_swap_tables
+    @db.swap_tables(:swap_old, :swap_new,
+      :references=>{'swap_audit_view'=>:physical, 'swap_ops_view'=>:public, 'swap_dispatch_report'=>:public, 'swap_record_old'=>:physical, 'swap_record_new'=>:public},
+      :rebuild=>{:views=>%w'swap_audit_view swap_ops_view swap_dispatch_report', :triggers=>%w'swap_record_old swap_record_new'},
+      :natural_join_columns=>{'swap_dispatch_report'=>['id']})
+
+    @db[:swap_old].select_order_map([:id, :val]).must_equal [[1, 'new-1'], [3, 'new-3']]
+    @db[:swap_new].select_order_map([:id, :val]).must_equal [[1, 'old-1'], [2, 'old-2']]
+
+    # Historical audit view follows the original physical table, which is now
+    # named swap_new.  Operational view follows the public name.
+    @db[:swap_audit_view].select_order_map([:id, :val]).must_equal [[1, 'old-1'], [2, 'old-2']]
+    @db[:swap_ops_view].select_order_map([:id, :val]).must_equal [[1, 'new-1'], [3, 'new-3']]
+
+    # The report's CTE shadows the physical table name.  Its NATURAL join still
+    # matches only on id, so a region with a different status for the same id
+    # is not dropped.
+    @db[:swap_dispatch_report].all.must_equal [{:id=>1, :val=>'new-1', :region_name=>'north'}]
+  end
+
+  it "should route trigger writes and foreign keys to the original table objects" do
+    setup_swap_tables
+    @db.swap_tables(:swap_old, :swap_new,
+      :references=>{'swap_audit_view'=>:physical, 'swap_ops_view'=>:public, 'swap_dispatch_report'=>:public, 'swap_record_old'=>:physical, 'swap_record_new'=>:public},
+      :rebuild=>{:views=>%w'swap_audit_view swap_ops_view swap_dispatch_report', :triggers=>%w'swap_record_old swap_record_new'},
+      :natural_join_columns=>{'swap_dispatch_report'=>['id']})
+
+    @db[:swap_old].where(:id=>3).update(:val=>'new-3b')
+    @db[:swap_stocktake].select_order_map([:id, :partition_id, :source]).must_equal [[1, 3, 'ops']]
+
+    # The child foreign key keeps pointing at the original object (now
+    # swap_new), so it accepts only the original records, not the new ones.
+    @db.foreign_key_list(:swap_child).first[:table].to_s.must_equal 'swap_new'
+    @db.foreign_key_list(:swap_stocktake).first[:table].to_s.must_equal 'swap_old'
+    @db[:swap_child].insert(:id=>2, :partition_id=>2)
+  end
+
+  it "should report unrebuildable references and roll back the swap" do
+    setup_swap_tables
+    @db.drop_view(:swap_ops_view)
+    begin
+      @db.swap_tables(:swap_old, :swap_new, :references=>{'swap_dispatch_report'=>:public}, :rebuild=>{})
+      raise 'expected Sequel::SQLite::SwapError'
+    rescue Sequel::SQLite::SwapError => e
+      e.references.map{|r| [r[:type], r[:name]]}.must_include [:view, 'swap_dispatch_report']
+    end
+    @db[:swap_old].select_order_map([:id, :val]).must_equal [[1, 'old-1'], [2, 'old-2']]
+    @db[:swap_new].select_order_map([:id, :val]).must_equal [[1, 'new-1'], [3, 'new-3']]
+  end
+
+  it "should return a manifest that reports which references are affected" do
+    setup_swap_tables
+    manifest = @db.swap_table_manifest(:swap_old, :swap_new,
+      :references=>{'swap_audit_view'=>:physical, 'swap_ops_view'=>:public, 'swap_dispatch_report'=>:public, 'swap_record_old'=>:physical, 'swap_record_new'=>:public},
+      :rebuild=>{:views=>%w'swap_audit_view swap_ops_view swap_dispatch_report', :triggers=>%w'swap_record_old swap_record_new'},
+      :natural_join_columns=>{'swap_dispatch_report'=>['id']})
+    manifest[:affected].map{|r| r[:name]}.must_include 'swap_audit_view'
+    manifest[:unrebuildable].must_equal []
+  end
+end if DB.adapter_scheme == :sqlite
+
     
 describe "SQLite VALUES support" do
   before do

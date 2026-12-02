@@ -2,6 +2,7 @@
 
 require_relative '../utils/replace'
 require_relative '../utils/unmodified_identifiers'
+require_relative '../utils/sqlite_table_swap'
 
 module Sequel
   module SQLite
@@ -23,6 +24,7 @@ module Sequel
     # :auto_vacuum, :foreign_keys, :synchronous, and :temp_store.
     module DatabaseMethods
       include UnmodifiedIdentifiers::DatabaseMethods
+      include TableSwap
 
       AUTO_VACUUM = [:none, :full, :incremental].freeze
       SYNCHRONOUS = [:off, :normal, :full].freeze

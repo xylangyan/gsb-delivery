@@ -627,6 +627,49 @@ the first argument is the current name, and the second is the new name:
 
   rename_table(:artist, :artists)
 
+=== +swap_tables+
+
+On SQLite, you can exchange the public names of two existing tables with
++swap_tables+.  This is useful when replacing one partition with another that
+has been validated, while keeping audit or reporting queries stable.  The first
+argument is treated as the public name, and the second as the staging name:
+
+  swap_tables(:partitions, :partitions_next)
+
+During the swap, dependent views and triggers are rebuilt from their original
+definitions.  The following options control how each dependent is treated:
+
+:references :: Hash mapping a view or trigger name to +:physical+ or +:public+.
+:views, :triggers :: Per-type versions of +:references+.
+:physical, :public :: Arrays of dependent names using the respective orientation.
+:rebuild :: Hash with +:views+ and +:triggers+ arrays naming the dependents
+            whose definitions may be dropped and recreated.
+:natural_join_columns :: Hash mapping a view name to the array of columns that
+                         were common before the swap.  NATURAL joins in that
+                         view are rebuilt as explicit joins on only those columns.
+:foreign_keys :: Hash mapping a referencing table to +:physical+.
+:enforce_foreign_keys :: Turn on SQLite foreign key enforcement for the
+                         duration of the swap.  Off by default.
+
+A +:physical+ dependent keeps following the original table object, so after a
+swap its name references change.  A +:public+ dependent keeps following the
+public name, so it resolves to the table that now owns that name.  Foreign keys
+always follow the original table objects; they cannot follow the public name.
+
+SQLite's own rename updates a physical view that references only the swapped
+table, but it rewrites it to the new private name.  A view whose CTE shadows a
+swapped table name, and a trigger whose body references either table, is not
+safe to leave to SQLite; it must be listed in +:rebuild+.  If a dependent that
+requires rebuilding is not listed, the swap is not started.  If rebuilding
+fails, the transaction is rolled back.  In both cases a
++Sequel::SQLite::SwapError+ is raised, and its +references+ attribute lists the
+affected views, triggers, or foreign keys.  You can inspect the plan without
+changing the database using +swap_table_manifest+:
+
+  DB.swap_table_manifest(:partitions, :partitions_next)
+  # => {:table1 => ..., :table2 => ..., :manifest => ..., :affected => ..., :unrebuildable => ...}
+
+
 === <tt>create_table!</tt>
 
 <tt>create_table!</tt> drops the table if it exists

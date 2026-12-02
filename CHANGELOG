@@ -1,5 +1,9 @@
 === master
 
+* Add Database#swap_tables on SQLite, to exchange the public names of two tables while rebuilding dependent views and triggers according to a manifest (jeremyevans)
+
+* Add Database#swap_table_manifest on SQLite, to inspect affected dependents and unrebuildable references before swapping (jeremyevans)
+
 * Use the proleptic gregorian calendar for Date and DateTime (jeremyevans)
 
 * Avoid duplicating table when adding/dropping CHECK or NOT NULL constraints on SQLite 3.53+ (jeremyevans)
