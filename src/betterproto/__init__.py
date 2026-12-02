@@ -1769,12 +1769,17 @@ class Message(ABC):
                 ):
                     output[cased_name] = value.to_pydict(casing, include_default_values)
             elif meta.proto_type == TYPE_MAP:
-                for k in value:
-                    if hasattr(value[k], "to_pydict"):
-                        value[k] = value[k].to_pydict(casing, include_default_values)
+                # Copy the map first so exporting never replaces message values
+                # inside (or aliases) the message's own mapping.
+                output_map = {**value}
+                for k in output_map:
+                    if hasattr(output_map[k], "to_pydict"):
+                        output_map[k] = output_map[k].to_pydict(
+                            casing, include_default_values
+                        )
 
-                if value or include_default_values:
-                    output[cased_name] = value
+                if output_map or include_default_values:
+                    output[cased_name] = output_map
             elif (
                 value != self._get_field_default(field_name)
                 or include_default_values
@@ -1784,6 +1789,60 @@ class Message(ABC):
             ):
                 output[cased_name] = value
         return output
+
+    def snapshot(
+        self,
+        orders: Any = None,
+        *extra_orders: Any,
+        casing: Any = Casing.CAMEL,
+        include_default_values: bool = False,
+    ) -> "Snapshot":
+        """
+        Issue a dictionary snapshot of selected pick orders rooted at this
+        message.
+
+        This is the message-bound convenience entry point for
+        :func:`betterproto.snapshot_pydicts`; see
+        :mod:`betterproto.snapshot` for the pick-order/path semantics and the
+        identity and isolation guarantees.
+
+        Parameters
+        -----------
+        orders:
+            A :class:`~betterproto.snapshot.PickOrder`, a sequence of them,
+            an order mapping, or a bare sequence of path specs.
+        *extra_orders:
+            Additional pick orders.
+        casing:
+            Default field-name casing for orders synthesized from bare paths,
+            mirroring :meth:`to_pydict`.
+        include_default_values:
+            Default-value inclusion for orders synthesized from bare paths,
+            mirroring :meth:`to_pydict`.
+
+        Returns
+        --------
+        Snapshot
+            An ordered sequence of :class:`~betterproto.snapshot.OrderResult`.
+        """
+        from .snapshot import snapshot_pydicts as _snapshot_pydicts
+
+        return _snapshot_pydicts(
+            self,
+            orders,
+            *extra_orders,
+            casing=casing,
+            include_default_values=include_default_values,
+        )
+
+    # Descriptive aliases for the same snapshot entry point.
+    snapshot_pydicts = snapshot
+    snapshot_pydict = snapshot
+    snapshot_dicts = snapshot
+    dict_snapshot = snapshot
+    pydict_snapshot = snapshot
+    to_snapshot = snapshot
+    take_snapshot = snapshot
 
     def from_pydict(self: T, value: Mapping[str, Any]) -> T:
         """
@@ -2035,3 +2094,45 @@ def _get_wrapper(proto_type: str) -> Type:
         TYPE_UINT32: UInt32Value,
         TYPE_UINT64: UInt64Value,
     }[proto_type]
+
+
+# Optional dictionary snapshot / pick-order entry point.  Imported at the end
+# because snapshot.py resolves Message instances at runtime only.
+from .snapshot import (  # noqa: E402
+    DictionarySnapshot,
+    Order,
+    OrderExport,
+    OrderResult,
+    PathPick,
+    Pick,
+    PickList,
+    PickOrder,
+    PickOrderSpec,
+    PickPath,
+    PickResult,
+    PickSnapshot,
+    PickSpec,
+    PickTicket,
+    Snapshot,
+    SnapshotError,
+    SnapshotPathError,
+    SnapshotResult,
+    build_order_result,
+    coerce_path,
+    create_snapshot,
+    dict_snapshot,
+    dictionary_snapshot,
+    export_pick_orders,
+    format_path,
+    normalize_orders,
+    parse_path,
+    pick_snapshot,
+    pydict_snapshot,
+    snapshot,
+    snapshot_dicts,
+    snapshot_pick_orders,
+    snapshot_pydict,
+    snapshot_pydicts,
+    take_dict_snapshot,
+    take_snapshot,
+)
