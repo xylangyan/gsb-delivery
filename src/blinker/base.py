@@ -6,8 +6,12 @@ import typing as t
 import weakref
 from collections import defaultdict
 from contextlib import contextmanager
+from dataclasses import dataclass
+from dataclasses import field
 from functools import cached_property
 from inspect import iscoroutinefunction
+from inspect import Parameter
+from inspect import signature
 
 from ._utilities import make_id
 from ._utilities import make_ref
@@ -19,6 +23,244 @@ ANY = Symbol("ANY")
 """Symbol for "any sender"."""
 
 ANY_ID = 0
+
+_MISSING = object()
+
+
+def _stand_ins(
+    receivers: c.Iterable[c.Callable[..., t.Any]], local: t.Any
+) -> list[tuple[c.Callable[..., t.Any], c.Callable[..., t.Any]]]:
+    """Return fixed ``(registered receiver, actual stand-in)`` pairs.
+
+    ``local`` is a mapping of receiver to stand-in. Stand-ins replace only the
+    receivers they name, and unlisted receivers are not called. A callable is
+    used as a single stand-in. An iterable is a complete list of stand-ins.
+    Duplicate actual stand-ins are called once.
+    """
+    pairs: list[tuple[c.Callable[..., t.Any], c.Callable[..., t.Any]]] = []
+
+    if local is _MISSING or local is None:
+        pairs = [(receiver, receiver) for receiver in receivers]
+    elif isinstance(local, c.Mapping):
+        for receiver in receivers:
+            try:
+                stand_in = local[receiver]
+            except (KeyError, TypeError):
+                stand_in = local.get(make_id(receiver), _MISSING)
+
+            if stand_in is not _MISSING and stand_in is not None:
+                pairs.append((receiver, stand_in))
+    elif callable(local):
+        pairs = [(local, local)]
+    else:
+        pairs = [(stand_in, stand_in) for stand_in in local]
+
+    unique = []
+    seen: set[c.Hashable] = set()
+
+    for pair in pairs:
+        stand_in_id = make_id(pair[1])
+
+        if stand_in_id in seen:
+            continue
+
+        seen.add(stand_in_id)
+        unique.append(pair)
+
+    return unique
+
+
+_ROUND_NAMES = ("round", "receipt", "dispatch", "cycle", "turn")
+
+
+def _get_round(receiver: c.Callable[..., t.Any], round: Round) -> dict[str, Round]:
+    """Return the keyword to use when giving ``receiver`` the open round."""
+    try:
+        parameters = signature(receiver).parameters
+    except (TypeError, ValueError):
+        return {}
+
+    for name in _ROUND_NAMES:
+        parameter = parameters.get(name)
+
+        if parameter is not None and parameter.kind in {
+            Parameter.POSITIONAL_OR_KEYWORD,
+            Parameter.KEYWORD_ONLY,
+        }:
+            return {name: round}
+
+    if any(p.kind is Parameter.VAR_KEYWORD for p in parameters.values()):
+        return {"round": round}
+
+    return {}
+
+
+@dataclass
+class Receipt:
+    """The actual completions of one receipted send.
+
+    ``receivers`` lists the receivers whose calls completed, in call order.
+    ``results`` holds the matching ``(receiver, return value)`` pairs. A
+    receiver that raises is listed in ``failed`` and is not in ``receivers``.
+    ``requested`` is the receiver list fixed when the round opened, after any
+    local stand-ins were applied.
+
+    Round numbers count up for each signal and sender, starting at ``1``.
+
+    :param sender: The sender the round used.
+    :param round: The one-based round number.
+    :param receivers: The receivers that completed.
+    """
+
+    sender: t.Any
+    round: int
+    receivers: list[c.Callable[..., t.Any]] = field(default_factory=list)
+    results: list[tuple[c.Callable[..., t.Any], t.Any]] = field(default_factory=list)
+    failed: list[tuple[c.Callable[..., t.Any], BaseException]] = field(
+        default_factory=list
+    )
+    requested: list[c.Callable[..., t.Any]] = field(default_factory=list)
+    originals: list[c.Callable[..., t.Any]] = field(default_factory=list)
+
+    @property
+    def sender_id(self) -> c.Hashable:
+        """The stable id of the sender."""
+        return make_id(self.sender)
+
+    @property
+    def round_number(self) -> int:
+        """The one-based round number. Alias for ``round``."""
+        return self.round
+
+    @property
+    def number(self) -> int:
+        """The one-based round number. Alias for ``round``."""
+        return self.round
+
+    @property
+    def completed(self) -> list[c.Callable[..., t.Any]]:
+        """The receivers that completed. Alias for ``receivers``."""
+        return self.receivers
+
+    @property
+    def pairs(self) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        """The completed ``(receiver, return value)`` pairs."""
+        return self.results
+
+    @property
+    def errors(self) -> list[BaseException]:
+        """The exceptions raised by receivers."""
+        return [exc for _, exc in self.failed]
+
+
+class Round(Receipt):
+    """One receipted send.
+
+    Receivers get this object as their ``round`` keyword argument. The receiver
+    list is fixed when the round opens. Connecting or disconnecting receivers
+    during a round affects only later rounds.
+
+    A callback may call :meth:`cancel` to skip a receiver that has not run yet,
+    or :meth:`send` to open the next round from inside the current one.
+    """
+
+    def __init__(
+        self,
+        signal: Signal,
+        sender: t.Any,
+        number: int,
+        receivers: list[tuple[c.Callable[..., t.Any], c.Callable[..., t.Any]]],
+        local: t.Any = _MISSING,
+        kwargs: dict[str, t.Any] | None = None,
+    ) -> None:
+        super().__init__(
+            sender,
+            number,
+            requested=[pair[1] for pair in receivers],
+            originals=[pair[0] for pair in receivers],
+        )
+        self._signal = signal
+        self._local = local
+        self._kwargs = dict(kwargs or {})
+        self._pairs = list(receivers)
+        self._cancelled: set[c.Hashable] = set()
+        self._started = False
+        self._done = False
+
+    @property
+    def done(self) -> bool:
+        """Whether this round has finished."""
+        return self._done
+
+    def cancel(self, receiver: c.Callable[..., t.Any]) -> None:
+        """Skip ``receiver`` later in this round if it has not run yet."""
+        if not self._done:
+            self._cancelled.add(make_id(receiver))
+
+    def skip(self, receiver: c.Callable[..., t.Any]) -> None:
+        """Skip ``receiver`` later in this round. Alias for :meth:`cancel`."""
+        self.cancel(receiver)
+
+    def send(
+        self,
+        *,
+        local: t.Any = _MISSING,
+        **kwargs: t.Any,
+    ) -> Round:
+        """Send an open round, or open and send the next round after this one."""
+        if local is _MISSING:
+            local = self._local
+
+        if self._started:
+            return self._signal._send_round(self.sender, local, **kwargs)
+
+        if local is not self._local:
+            self._local = local
+            self._pairs = _stand_ins(self._signal.receivers_for(self.sender), local)
+            self.requested = [pair[1] for pair in self._pairs]
+            self.originals = [pair[0] for pair in self._pairs]
+
+        self._kwargs.update(kwargs)
+        self._started = True
+
+        try:
+            for original, receiver in self._pairs:
+                if (
+                    make_id(original) in self._cancelled
+                    or make_id(receiver) in self._cancelled
+                ):
+                    continue
+
+                call_kwargs = dict(self._kwargs)
+                call_kwargs.update(_get_round(receiver, self))
+
+                try:
+                    result = receiver(self.sender, **call_kwargs)
+                except BaseException as exc:
+                    self.failed.append((receiver, exc))
+
+                    try:
+                        exc.round = self
+                        exc.receipt = self
+                    except Exception:
+                        pass
+
+                    raise
+
+                self.receivers.append(receiver)
+                self.results.append((receiver, result))
+        finally:
+            self._done = True
+
+        return self
+
+    def send_round(self, **kwargs: t.Any) -> Round:
+        """Send this round. Alias for :meth:`send`."""
+        return self.send(**kwargs)
+
+    def next(self, **kwargs: t.Any) -> Round:
+        """Send this round or the next round. Alias for :meth:`send`."""
+        return self.send(**kwargs)
 
 
 class Signal:
@@ -87,6 +329,7 @@ class Signal:
         self._by_receiver: dict[t.Any, set[t.Any]] = defaultdict(self.set_class)
         self._by_sender: dict[t.Any, set[t.Any]] = defaultdict(self.set_class)
         self._weak_senders: dict[t.Any, weakref.ref[t.Any]] = {}
+        self._rounds: dict[c.Hashable, int] = defaultdict(int)
 
     def connect(self, receiver: F, sender: t.Any = ANY, weak: bool = True) -> F:
         """Connect ``receiver`` to be called when the signal is sent by
@@ -251,6 +494,128 @@ class Signal:
             results.append((receiver, result))
 
         return results
+
+    def send_with_receipt(
+        self,
+        sender: t.Any | None = None,
+        /,
+        *,
+        round: Round | None = None,
+        local: c.Mapping[t.Any, c.Callable[..., t.Any]]
+        | c.Iterable[c.Callable[..., t.Any]]
+        | c.Callable[..., t.Any]
+        | None = None,
+        stand_ins: t.Any = _MISSING,
+        **kwargs: t.Any,
+    ) -> Round:
+        """Send to receivers and return a round with the completed receipt.
+
+        The receiver list is fixed when the round opens. A receiver connected
+        to both :data:`ANY` and the sender is called once. Weak receivers that
+        are no longer alive are skipped. Set :attr:`set_class` to an ordered
+        set for a stable call order.
+
+        Each receiver is called with the sender, any extra keyword arguments,
+        and the open round. Receivers with a ``round`` parameter, or one
+        accepting ``**kwargs``, get it as ``round``. Receivers without such a
+        parameter are called without it.
+
+        A receiver may call ``round.cancel(other)`` to skip ``other`` later in
+        this round, or ``round.send()`` to open the next round from inside the
+        current one. The current round still finishes its fixed list in order.
+
+        If a receiver raises, the exception propagates and the round ends. Its
+        receipt lists only completed calls, plus the failure in
+        :attr:`Receipt.failed`. A later call opens a new round normally.
+
+        :param sender: Call receivers for this sender and :data:`ANY`.
+        :param round: Open the next round after this one, with its sender.
+        :param local: Prevents real external calls. A mapping replaces named
+            receivers with local stand-ins and skips unlisted ones. A callable
+            or iterable is the complete list of stand-ins to call instead.
+        :param kwargs: Extra keyword arguments to pass to each receiver.
+
+        .. versionadded:: 1.10
+        """
+        if stand_ins is not _MISSING:
+            local = stand_ins
+
+        if round is None:
+            number = self._next_round(sender)
+            targets = _stand_ins(self.receivers_for(sender), local)
+        else:
+            number = self._next_round(round.sender)
+            targets = _stand_ins(self.receivers_for(round.sender), local)
+            sender = round.sender
+
+        state = Round(self, sender, number, targets, local)
+
+        if self.is_muted:
+            state._done = True
+            return state
+
+        state.send(**kwargs)
+
+        return state
+
+    send_receipted = send_with_receipt
+    send_with_receipts = send_with_receipt
+    send_round = send_with_receipt
+
+    def open_round(
+        self,
+        sender: t.Any | None = None,
+        /,
+        *,
+        local: c.Mapping[t.Any, c.Callable[..., t.Any]]
+        | c.Iterable[c.Callable[..., t.Any]]
+        | c.Callable[..., t.Any]
+        | None = None,
+        stand_ins: t.Any = _MISSING,
+    ) -> Round:
+        """Fix the receiver list for a round without calling anyone.
+
+        Call :meth:`Round.send` on the returned round to send it.
+
+        :param sender: The sender to match receivers for.
+        :param local: Local stand-ins, as in :meth:`send_with_receipt`.
+
+        .. versionadded:: 1.10
+        """
+        if stand_ins is not _MISSING:
+            local = stand_ins
+
+        number = self._next_round(sender)
+        return Round(
+            self,
+            sender,
+            number,
+            _stand_ins(self.receivers_for(sender), local),
+            local,
+        )
+
+    def _next_round(self, sender: t.Any) -> int:
+        sender_id = make_id(sender)
+        self._rounds[sender_id] += 1
+        return self._rounds[sender_id]
+
+    def _send_round(self, sender: t.Any, local: t.Any, **kwargs: t.Any) -> Round:
+        """Open and send the next round for ``sender``."""
+        state = Round(
+            self,
+            sender,
+            self._next_round(sender),
+            _stand_ins(self.receivers_for(sender), local),
+            local,
+        )
+
+        if self.is_muted:
+            state._done = True
+            return state
+
+        state.send(**kwargs)
+
+        return state
 
     async def send_async(
         self,

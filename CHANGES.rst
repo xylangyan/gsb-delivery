@@ -3,6 +3,12 @@ Version 1.10.0
 
 Unreleased
 
+-   Add :meth:`Signal.send_with_receipt` and :meth:`Signal.open_round`, which
+    return a :class:`Round` and :class:`Receipt` describing the receivers that
+    actually completed. A round fixes its receiver list when it opens, so
+    callbacks can safely disconnect, connect, or open the next round. Add
+    ``local`` stand-ins to suppress real external calls. :issue:`59917`
+
 
 Version 1.9.0
 -------------

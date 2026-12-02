@@ -352,6 +352,61 @@ Please note that ``ordered_set`` is a PyPI package and is not
 installed with blinker.
 
 
+Sending With Receipts
+---------------------
+
+:meth:`Signal.send` returns the return values of the receivers that ran, but
+it does not describe a round of delivery. :meth:`Signal.send_with_receipt`
+does. It fixes the receiver list when the round opens, calls each receiver
+once, and returns a :class:`Round` whose :class:`Receipt` lists only the calls
+that actually completed.
+
+.. code-block:: python
+
+    from blinker import Signal
+
+    sig = Signal()
+
+    def receiver(sender, round, **kw):
+        print(f"Round {round.round}")
+        return "done"
+
+    sig.connect(receiver)
+    result = sig.send_with_receipt("cabinet", data=1)
+    print(result.round, result.receivers, result.results)
+
+Receivers connected to both :data:`ANY` and the sender are called once. Weak
+receivers that are no longer alive are skipped. A round keeps its fixed list
+while it runs, so connecting or disconnecting receivers affects only later
+rounds.
+
+From inside a receiver, use ``round.cancel(other)`` to skip a receiver that has
+not run yet, or ``round.send()`` to open the next round. The next round takes a
+fresh receiver list at that point:
+
+.. code-block:: python
+
+    def first(sender, round):
+        sig.disconnect(old, sender="cabinet")
+        sig.connect(new, sender="cabinet")
+        round.send()
+
+The current round still finishes its fixed list in order. The nested send is a
+new round with its own receipt.
+
+If a receiver raises, the exception propagates and the round ends. Its receipt
+lists only completed calls, and the failed receiver is in ``receipt.failed``.
+The exception's ``round`` and ``receipt`` attributes point to that round.
+
+Use :meth:`Signal.open_round` to fix a receiver list before sending. For tests,
+pass local stand-ins as ``local`` to avoid making real external calls:
+
+.. code-block:: python
+
+    round = sig.open_round("cabinet", local=[local_receiver])
+    round.send()
+
+
 API Documentation
 -----------------
 
@@ -367,6 +422,13 @@ Basic Signals
     Symbol for "any sender".
 
 .. autoclass:: Signal
+   :members:
+
+.. autoclass:: Round
+   :members: cancel, done, send, next_round
+   :show-inheritance:
+
+.. autoclass:: Receipt
    :members:
 
 Named Signals
