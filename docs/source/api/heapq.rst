@@ -24,6 +24,26 @@ Iterator merging
 .. autofunction:: merge(*iterables: (async) iter T, key: (T) → (await) Any = None, reverse: bool = False)
     :async-for: :T
 
+Bound-aware acknowledged merging
+================================
+
+The :class:`ReliableMerge` merger keeps the same ordering contract as
+:func:`merge` (ascending/descending keys, equal keys resolved by source
+registration order) but additionally supports sources that stall while
+reading, computing keys or ending, signed key boundaries for pending
+heads, caller-cancellable fetches with retained in-flight actions, and
+stable numbered deliveries that are redelivered until explicitly
+acknowledged.
+
+.. autoclass:: ReliableMerge
+    :members:
+
+.. autoclass:: MergeRoute
+    :members:
+
+.. autoclass:: MergeTicket
+    :members:
+
 Iterator selecting
 ==================
 

@@ -43,7 +43,19 @@ from .itertools import (
     groupby,
 )
 from .asynctools import borrow, scoped_iter, await_each, any_iter, apply, sync
-from .heapq import merge, nlargest, nsmallest
+from .heapq import (
+    merge,
+    nlargest,
+    nsmallest,
+    MergeTicket,
+    MergeRoute,
+    ReliableMerge,
+    BoundedMerge,
+    TrackedMerge,
+    AckMerge,
+    bounded_merge,
+    reliable_merge,
+)
 
 __version__ = "3.14.0"
 
@@ -101,4 +113,12 @@ __all__ = [
     "merge",
     "nlargest",
     "nsmallest",
+    "MergeTicket",
+    "MergeRoute",
+    "ReliableMerge",
+    "BoundedMerge",
+    "TrackedMerge",
+    "AckMerge",
+    "bounded_merge",
+    "reliable_merge",
 ]

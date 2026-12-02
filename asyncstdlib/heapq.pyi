@@ -1,4 +1,4 @@
-from typing import AsyncIterator, Awaitable, Callable, overload
+from typing import AsyncIterator, Awaitable, Callable, Iterator, Optional, Union, Generic, Any, overload
 
 from ._typing import AnyIterable, T, LT
 
@@ -38,3 +38,60 @@ async def nsmallest(
 async def nsmallest(
     iterable: AsyncIterator[T], n: int, key: Callable[[T], LT]
 ) -> list[T]: ...
+
+class MergeTicket(Generic[T]):
+    seq: int
+    item: T
+    source: int
+    key: Any
+    def __init__(self, seq: int, item: T, source: int, key: Any) -> None: ...
+    @property
+    def value(self) -> T: ...
+    @property
+    def number(self) -> int: ...
+    def __iter__(self) -> Iterator[Any]: ...
+
+class MergeRoute(Generic[T]):
+    index: int
+    state: str
+    read_calls: int
+    item_count: int
+    key_calls: int
+    key_completions: int
+    error: Optional[BaseException]
+    def __init__(
+        self,
+        iterable: AnyIterable[T],
+        *,
+        key: Optional[Callable[[T], Any]] = ...,
+        bound: Any = ...,
+        lower_bound: Any = ...,
+        upper_bound: Any = ...,
+        owned: bool = ...,
+        name: Optional[str] = ...,
+    ) -> None: ...
+
+class ReliableMerge(Generic[T]):
+    def __init__(
+        self,
+        *sources: Union[AnyIterable[T], MergeRoute[T]],
+        key: Optional[Callable[[Any], Any]] = ...,
+        reverse: bool = ...,
+    ) -> None: ...
+    @property
+    def routes(self) -> tuple[MergeRoute[T], ...]: ...
+    async def start(self) -> None: ...
+    async def get(self) -> MergeTicket[T]: ...
+    def ack(self, ticket: Union[MergeTicket[T], int]) -> Awaitable[None]: ...
+    def confirm(self, ticket: Union[MergeTicket[T], int]) -> Awaitable[None]: ...
+    def acknowledge(self, ticket: Union[MergeTicket[T], int]) -> Awaitable[None]: ...
+    async def aclose(self) -> None: ...
+    async def close(self) -> None: ...
+    def __aiter__(self) -> ReliableMerge[T]: ...
+    async def __anext__(self) -> MergeTicket[T]: ...
+
+BoundedMerge: type[ReliableMerge[Any]]
+TrackedMerge: type[ReliableMerge[Any]]
+AckMerge: type[ReliableMerge[Any]]
+bounded_merge: type[ReliableMerge[Any]]
+reliable_merge: type[ReliableMerge[Any]]
