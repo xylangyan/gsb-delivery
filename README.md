@@ -168,6 +168,28 @@ Most common init arguments:
     - True -- `t` and `ttt` is equal.
     - False (default) -- `t` and `ttt` is different.
 
+### Tversky bag matching
+
+`Tversky` keeps its classic behavior by default. For supplier aliases and registered
+names, use the optional bag entry point to match token occurrences explicitly:
+
+```python
+import textdistance
+
+aliases = {('A', 'X'), ('A', 'Y'), ('B', 'X')}
+tversky = textdistance.Tversky(ks=[3, 1], aliases=aliases)
+report = tversky.match(['A', 'B', 'A'], ['X', 'Y'])
+# TverskyMatch(pairs=((0, 1), (1, 0)), left_unmatched=(2,), right_unmatched=(), similarity=0.4)
+```
+
+Each token occurrence is matched at most once. Equal tokens always match. Alias
+pairs are explicit and are not transitively closed. The matching has the maximum
+possible number of pairs and is chosen deterministically from the original token
+order, so a later, more constrained token is not left without a partner. Unmatched
+occurrences are penalized with the same `alpha` and `beta` as the classic index.
+The report exposes `pairs`, `left_unmatched`, `right_unmatched`, and `similarity`;
+`bag_similarity` returns only the score.
+
 ## Examples
 
 For example, [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance):
