@@ -3124,6 +3124,322 @@ class Resolv
         end
       end
     end
+
+    ##
+    # A Resolv::DNS::Inventory audits a fixed set of names against a fixed
+    # set of internal DNS stand-ins using only synthetic data.  It never
+    # opens a socket, so it can record what each stand-in actually answers
+    # without touching the live network.
+    #
+    # An inventory is built once for the names and record types that matter,
+    # then given one Resolv::DNS::Inventory::View per configuration end.
+    # Every view is probed for every (name, type) pair, and #run returns one
+    # Resolv::DNS::Inventory::Result per probe.  Views are kept separate: the
+    # same name and type answered by two views never collapse into a single
+    # global fact.
+    #
+    # The result distinguishes four situations that an empty answer list
+    # cannot tell apart:
+    #
+    # * <tt>:found</tt> - the requested record type exists for the name.
+    # * <tt>:no_data</tt> - the name exists, but not with the requested type.
+    # * <tt>:name_error</tt> - an authoritative NXDOMAIN, the name does not
+    #   exist.
+    # * <tt>:timeout</tt> - no answer was obtained, so nothing is known.
+    #
+    # Only +:name_error+ justifies deleting a name; +:no_data+ only drops the
+    # queried record type, and +:timeout+ must not change the directory at
+    # all.
+    class Inventory
+
+      # Sentinel stored in a View for a query that never gets a reply.
+      TIMEOUT = :timeout # :nodoc:
+      private_constant :TIMEOUT
+
+      ##
+      # One resource record observed in a reply, carrying the TTL from that
+      # specific RR.  A CNAME and its target stay separate records, so an
+      # alias's own TTL is never reported as the target's TTL.
+
+      class Record
+        def initialize(name, ttl, resource, fetched_at) # :nodoc:
+          @name = name
+          @ttl = ttl
+          @resource = resource
+          @fetched_at = fetched_at
+        end
+
+        # The Resolv::DNS::Name owning this record.
+        attr_reader :name
+
+        # The remaining Time To Live, in seconds, taken from this RR alone.
+        attr_reader :ttl
+
+        # The decoded Resolv::DNS::Resource for this record.
+        attr_reader :resource
+
+        # The resource class (Resolv::DNS::Resource::IN::A and so on).
+        def type
+          @resource.class
+        end
+
+        # Time at which the record was observed.
+        def valid_from
+          @fetched_at
+        end
+
+        # Time until which this RR is valid, computed from its own TTL.
+        def valid_until
+          @fetched_at + @ttl
+        end
+
+        def to_h # :nodoc:
+          {
+            name: @name.to_s,
+            type: @resource.class::TypeValue,
+            ttl: @ttl,
+            valid_from: valid_from,
+            valid_until: valid_until,
+          }
+        end
+      end
+
+      ##
+      # The outcome of probing one (view, name, type) tuple.
+
+      class Result
+        # The possible inventory states for a queried name and type.
+        module Status
+          # The requested record type was present in the reply.
+          FOUND = :found
+
+          # The reply was authoritative NoError but carried no record of the
+          # requested type, even though the name has other records.
+          NO_DATA = :no_data
+
+          # The reply was an authoritative NXDOMAIN: the name does not exist.
+          NAME_ERROR = :name_error
+
+          # No reply arrived; the name's state is unknown.
+          TIMEOUT = :timeout
+        end
+
+        def initialize(view, name, typeclass, status, records, fetched_at) # :nodoc:
+          @view = view
+          @name = name
+          @typeclass = typeclass
+          @status = status
+          @records = records
+          @fetched_at = fetched_at
+        end
+
+        # Name of the View that produced this result.
+        attr_reader :view
+
+        # The queried Resolv::DNS::Name.
+        attr_reader :name
+
+        # The resource class that was queried.
+        attr_reader :typeclass
+
+        # One of the constants in Resolv::DNS::Inventory::Result::Status.
+        attr_reader :status
+
+        # Every answer-section Record observed, each with its own TTL.
+        attr_reader :records
+
+        # Time at which the probe ran.
+        attr_reader :fetched_at
+
+        def found? # :nodoc:
+          @status == Status::FOUND
+        end
+
+        def to_h # :nodoc:
+          {
+            view: @view,
+            name: @name.to_s,
+            type: @typeclass::TypeValue,
+            status: @status,
+            fetched_at: @fetched_at,
+            records: @records.map(&:to_h),
+          }
+        end
+      end
+
+      ##
+      # A synthetic stand-in for one configuration end's DNS server.  A view
+      # is handed fully built reply messages, or marked as timing out, so no
+      # real DNS traffic is ever generated.
+
+      class View
+        def initialize(name) # :nodoc:
+          @name = name
+          @responses = {}
+        end
+
+        # Label identifying this configuration end.
+        attr_reader :name
+
+        # Registers +message+ as the reply to a query for +name+ of
+        # +typeclass+.  The message's rcode decides NoError versus NXDOMAIN.
+        def reply(name, typeclass, message)
+          @responses[Inventory.send(:key_for, name, typeclass)] = message
+          self
+        end
+
+        # Marks a query for +name+ of +typeclass+ as never receiving a reply.
+        def timeout(name, typeclass)
+          @responses[Inventory.send(:key_for, name, typeclass)] = TIMEOUT
+          self
+        end
+
+        # Answers an encoded query Message, returning the registered reply or
+        # raising Resolv::ResolvTimeout when the stand-in stays silent.
+        def respond(query) # :nodoc:
+          qname, qtype = query.question.first
+          entry = @responses.fetch(Inventory.send(:key_for, qname, qtype)) {
+            raise ResolvTimeout
+          }
+          raise ResolvTimeout if entry.equal?(TIMEOUT)
+          entry
+        end
+      end
+
+      def self.key_for(name, typeclass) # :nodoc:
+        [Name.create(name).to_s.downcase, typeclass::TypeValue]
+      end
+      private_class_method :key_for
+
+      # Inventory names are fully qualified: a wire reply always carries
+      # absolute names, so normalizing here keeps queried names comparable with
+      # the records in a synthetic response.
+      def self.absolute_name(name) # :nodoc:
+        created = Name.create(name)
+        return created if created.absolute?
+        Name.new(created.to_a, true)
+      end
+      private_class_method :absolute_name
+
+      def self.name_key(name) # :nodoc:
+        Name.create(name).to_s.downcase
+      end
+      private_class_method :name_key
+
+      ##
+      # Creates an inventory covering +names+ and record +types+.
+      #
+      # +names+ is an array of name strings or Resolv::DNS::Name objects and
+      # +types+ is an array of resource classes such as
+      # Resolv::DNS::Resource::IN::A.  Names are treated as fully qualified.
+
+      def initialize(names:, types:)
+        @names = names.map { |name| Inventory.send(:absolute_name, name) }
+        @types = types.dup
+        @views = {}
+      end
+
+      # Returns the named View, creating it on first use.
+      def view(name)
+        @views[name] ||= View.new(name)
+      end
+
+      # The views registered so far.
+      attr_reader :views
+
+      # The names this inventory probes.
+      attr_reader :names
+
+      # The resource classes this inventory probes.
+      attr_reader :types
+
+      ##
+      # Probes every view for every (name, type) pair and returns the
+      # Resolv::DNS::Inventory::Result objects.  Each result carries its view
+      # name, so answers from different views stay independent records rather
+      # than being merged into one global fact.
+
+      def run
+        fetched_at = Time.now
+        results = []
+        @views.each_value do |view|
+          @names.each do |name|
+            @types.each do |typeclass|
+              results << probe(view, name, typeclass, fetched_at)
+            end
+          end
+        end
+        results
+      end
+
+      # Returns the result for a specific +view_name+, +name+ and +typeclass+.
+      def result_for(results, view_name, name, typeclass)
+        target = Inventory.send(:key_for, name, typeclass)
+        results.find do |result|
+          result.view == view_name &&
+            Inventory.send(:key_for, result.name, result.typeclass) == target
+        end
+      end
+
+      private
+
+      def probe(view, name, typeclass, fetched_at)
+        query = Message.new
+        query.rd = 1
+        query.add_question(name, typeclass)
+
+        begin
+          reply = view.respond(query)
+        rescue ResolvTimeout
+          return empty_result(view, name, typeclass, Result::Status::TIMEOUT, fetched_at)
+        end
+
+        case reply.rcode
+        when RCode::NXDomain
+          return empty_result(view, name, typeclass, Result::Status::NAME_ERROR, fetched_at)
+        when RCode::NoError
+          records = reply.answer.map { |rr_name, ttl, data|
+            Record.new(rr_name, ttl, data, fetched_at)
+          }
+          status = found?(reply, name, typeclass) ? Result::Status::FOUND : Result::Status::NO_DATA
+          Result.new(view.name, name, typeclass, status, records, fetched_at)
+        else
+          raise ResolvError.new("unexpected rcode #{reply.rcode} from view #{view.name}")
+        end
+      end
+
+      # Whether +reply+ carries +typeclass+ for +name+, following a CNAME chain
+      # by canonical name.  Names are compared as downcased strings so a
+      # relative queried name and an absolute wire name still line up.
+      def found?(reply, name, typeclass)
+        target = Inventory.send(:name_key, name)
+        if typeclass < Resource::ANY
+          return reply.answer.any? { |rr_name, _ttl, _data|
+            Inventory.send(:name_key, rr_name) == target
+          }
+        end
+        visited = {}
+        loop do
+          break if visited[target] # A CNAME loop can never reach the type.
+          visited[target] = true
+          followed = false
+          reply.answer.each do |rr_name, _ttl, data|
+            next unless Inventory.send(:name_key, rr_name) == target
+            return true if data.is_a?(typeclass)
+            if data.is_a?(Resource::CNAME)
+              target = Inventory.send(:name_key, data.name)
+              followed = true
+            end
+          end
+          break unless followed
+        end
+        false
+      end
+
+      def empty_result(view, name, typeclass, status, fetched_at)
+        Result.new(view.name, name, typeclass, status, [], fetched_at)
+      end
+    end
   end
 
   ##
