@@ -114,6 +114,30 @@ Functions and classes
 
       Message signals.
 
+Offline reading of recorded logs
+--------------------------------
+
+.. autoclass:: cantools.offline.OfflineLogParser
+    :members:
+
+.. autoclass:: cantools.offline.OfflineDictionaryRegistry
+    :members:
+
+.. autoclass:: cantools.offline.OfflineLogReader
+    :members:
+
+.. autoclass:: cantools.offline.OfflineDecodedFrame
+    :members:
+
+.. autoclass:: cantools.offline.OfflineLogEntry
+    :members:
+
+.. autoclass:: cantools.offline.ChannelDictionary
+    :members:
+
+.. autoclass:: cantools.offline.Interpretation
+    :members:
+
 .. autoclass:: cantools.typechecking.Codec
     :members:
 
