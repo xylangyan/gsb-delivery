@@ -41,6 +41,7 @@ nav:
     - 🌵 Binary Tree:
         - bigtree/binarytree/binarytree.md
         - bigtree/binarytree/construct.md
+        - bigtree/binarytree/volumes.md
     - 🌴 DAG:
         - bigtree/dag/dag.md
         - bigtree/dag/construct.md

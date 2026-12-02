@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added:
 - Dos: Default doctest in github workflows and `pytest` commands.
+- Binary Tree: Volume planning for sparse deliveries with approved roots, slot
+  and row limits, receipts, undeliverable diagnostics, and JSON round-trip.
 ### Fixed:
 - Stubs: Signature for tree.query.
 

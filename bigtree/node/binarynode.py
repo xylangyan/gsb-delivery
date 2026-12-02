@@ -138,6 +138,67 @@ class BinaryNode(node.Node):
         """
         self.children = [self.left, right_child]  # type: ignore
 
+    @property
+    def binary_path(self) -> str:
+        """Get path of left/right sides from the tree root, using ``L`` and ``R``.
+
+        Empty slots still take part in the path: a node in the right slot of its
+        parent always contributes ``R``, even when its left sibling is missing.
+
+        Returns:
+            Path of left/right sides
+        """
+        sides = []
+        node = self
+        while node.parent is not None:
+            sides.append("L" if node.parent.left is node else "R")
+            node = node.parent
+        return "".join(reversed(sides))
+
+    def slot_from(self: T, root: T) -> int:
+        """Get the one-based heap slot of self under ``root``.
+
+        The root is slot 1, a left child is twice its parent, and a right child
+        is twice its parent plus one.
+
+        Args:
+            root: ancestor to use as slot 1
+
+        Returns:
+            Slot number
+
+        Raises:
+            ValueError: if ``root`` is not an ancestor of self
+        """
+        relative = self.relative_binary_path(root)
+        slot = 1
+        for side in relative:
+            slot = slot * 2 + (1 if side == "R" else 0)
+        return slot
+
+    def relative_binary_path(self: T, root: T) -> str:
+        """Get the left/right path from ``root`` to self.
+
+        Args:
+            root: ancestor node
+
+        Returns:
+            Path of left/right sides
+
+        Raises:
+            ValueError: if ``root`` is not an ancestor of self
+        """
+        path = self.binary_path
+        root_path = root.binary_path
+        if self is root:
+            return ""
+        ancestor = self.parent
+        while ancestor is not None and ancestor is not root:
+            ancestor = ancestor.parent
+        if ancestor is not root:
+            raise ValueError(f"{root!r} is not an ancestor of {self!r}")
+        return path[len(root_path) :]
+
     @staticmethod
     def __check_parent_type(new_parent: T | None) -> None:
         """Check parent type.

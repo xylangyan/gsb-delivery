@@ -152,3 +152,33 @@ class BinaryTree(Tree):
         filter_condition: Callable[[BinaryNodeT], bool] | None = None,
         max_depth: int = 0,
     ) -> Iterable[BinaryNodeT]: ...
+    def plan_volumes(
+        self,
+        requests: Any = None,
+        max_slot: int | None = None,
+        max_rows: int | None = None,
+        *,
+        roots: Mapping[Any, Any] | None = None,
+        id_attr: str | None = None,
+        id_getter: Callable[[BinaryNodeT], Any] | None = None,
+        slot_limit: int | None = None,
+        row_limit: int | None = None,
+        max_slot_number: int | None = None,
+        max_records: int | None = None,
+        strict: bool = False,
+    ) -> Any: ...
+    def plan_delivery(
+        self,
+        requests: Any = None,
+        max_slot: int | None = None,
+        max_rows: int | None = None,
+        *,
+        roots: Mapping[Any, Any] | None = None,
+        id_attr: str | None = None,
+        id_getter: Callable[[BinaryNodeT], Any] | None = None,
+        slot_limit: int | None = None,
+        row_limit: int | None = None,
+        max_slot_number: int | None = None,
+        max_records: int | None = None,
+        strict: bool = False,
+    ) -> Any: ...

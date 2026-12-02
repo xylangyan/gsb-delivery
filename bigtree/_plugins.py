@@ -1,6 +1,6 @@
 def register_binarytree_plugins() -> None:
     """Register plugin for BinaryTree"""
-    from bigtree.binarytree import construct
+    from bigtree.binarytree import construct, volumes
     from bigtree.binarytree.binarytree import BinaryTree
     from bigtree.utils import iterators
 
@@ -11,6 +11,9 @@ def register_binarytree_plugins() -> None:
     binarytree_default_methods = {
         # Iterator methods
         "inorder_iter": iterators.inorder_iter,
+        # Volume planning
+        "plan_volumes": volumes.plan_volumes,
+        "plan_delivery": volumes.plan_delivery,
     }
     BinaryTree.register_plugins(binarytree_class_methods, method="class")
     BinaryTree.register_plugins(binarytree_default_methods, method="default")
