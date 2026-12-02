@@ -1,9 +1,15 @@
 __all__ = [
+    "ColumnProvenance",
     "PassThroughOptions",
+    "ProvenanceRecord",
+    "ProvenanceTracker",
+    "SourceRef",
+    "TrackedDump",
     "Undefined",
     "UndefinedType",
     "Unsupported",
     "ValidationError",
+    "WriteTrace",
     "alias",
     "dependent_required",
     "deserialization_method",
@@ -17,9 +23,11 @@ __all__ = [
     "serialization_default",
     "serialization_method",
     "serialize",
+    "serialize_with_provenance",
     "serialized",
     "serializer",
     "settings",
+    "tracked_serialize",
     "type_name",
     "validator",
 ]
@@ -44,6 +52,16 @@ from .deserialization import deserialization_method, deserialize
 from .discriminators import discriminator
 from .metadata import properties
 from .ordering import order
+from .provenance import (
+    ColumnProvenance,
+    ProvenanceRecord,
+    ProvenanceTracker,
+    SourceRef,
+    TrackedDump,
+    WriteTrace,
+    serialize_with_provenance,
+    tracked_serialize,
+)
 from .schemas import schema
 from .serialization import (
     PassThroughOptions,
