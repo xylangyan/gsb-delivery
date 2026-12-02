@@ -130,6 +130,7 @@ class TestXLSX(agate.AgateTestCase):
         self.assertColumnNames(table, self.column_names)
         self.assertColumnTypes(table, [agate.Number, agate.Text, agate.Boolean, agate.Date, agate.DateTime])
         self.assertRows(table, [r.values() for r in self.table.rows][:2])
+        self.assertEqual(len(table.rows), 2)
 
     def test_row_limit_too_high(self):
         table = agate.Table.from_xlsx('examples/test.xlsx', row_limit=200)
@@ -137,6 +138,51 @@ class TestXLSX(agate.AgateTestCase):
         self.assertColumnNames(table, self.column_names)
         self.assertColumnTypes(table, [agate.Number, agate.Text, agate.Boolean, agate.Date, agate.DateTime])
         self.assertRows(table, [r.values() for r in self.table.rows])
+        self.assertEqual(len(table.rows), 3)
+
+    def test_row_limit_unsized(self):
+        table = agate.Table.from_xlsx('examples/covid_19-iss.xlsx', row_limit=2)
+
+        self.assertEqual(len(table.columns), 18)
+        self.assertEqual(len(table.rows), 2)
+
+    def test_date_systems(self):
+        tables = [
+            agate.Table.from_xlsx('examples/test_1900_date_system.xlsx'),
+            agate.Table.from_xlsx('examples/test_1904_date_system.xlsx'),
+        ]
+
+        for table in tables:
+            self.assertColumnNames(table, ['time', 'check'])
+            self.assertColumnTypes(table, [agate.Text, agate.Date])
+            self.assertRows(table, [
+                ['12:30:00', None],
+                ['00:00:00', None],
+                ['06:45:00', datetime.date(2020, 1, 1)],
+            ])
+            self.assertEqual(len(table.rows), 3)
+
+        self.assertSequenceEqual(
+            [list(row) for row in tables[0].rows],
+            [list(row) for row in tables[1].rows],
+        )
+
+    def test_date_systems_row_limit(self):
+        for path in ('examples/test_1900_date_system.xlsx', 'examples/test_1904_date_system.xlsx'):
+            # Determine the column types with a full read first
+            full = agate.Table.from_xlsx(path)
+
+            # Then read only the requested segment, using the same column types
+            segment = agate.Table.from_xlsx(path, row_limit=2, column_types=full.column_types)
+
+            self.assertColumnNames(segment, ['time', 'check'])
+            self.assertColumnTypes(segment, [agate.Text, agate.Date])
+            self.assertRows(segment, [list(row) for row in full.rows][:2])
+            self.assertEqual(len(segment.rows), 2)
+
+            # Cells empty in the full read must not become zero-values
+            self.assertIsNone(segment.rows[0][1])
+            self.assertIsNone(segment.rows[1][1])
 
     def test_from_xlsx_unsized(self):
         table = agate.Table.from_xlsx('examples/ne_1033_data.xlsx')

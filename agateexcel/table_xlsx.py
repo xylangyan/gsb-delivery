@@ -91,7 +91,7 @@ def from_xlsx(cls, path, sheet=None, skip_lines=0, header=True, read_only=True,
         if row_limit is None:
             sheet_rows = sheet.iter_rows(min_row=1 + skip_lines + offset)
         else:
-            sheet_rows = sheet.iter_rows(min_row=1 + skip_lines + offset, max_row=1 + skip_lines + offset + row_limit)
+            sheet_rows = sheet.iter_rows(min_row=1 + skip_lines + offset, max_row=skip_lines + offset + row_limit)
 
         for i, row in enumerate(sheet_rows):
             values = []
@@ -100,8 +100,9 @@ def from_xlsx(cls, path, sheet=None, skip_lines=0, header=True, read_only=True,
                 value = c.value
 
                 if value.__class__ is datetime.datetime:
-                    # Handle default XLSX date as 00:00 time
-                    if value.date() == datetime.date(1904, 1, 1) and not has_date_elements(c):
+                    # Handle default XLSX date as 00:00 time, using the
+                    # workbook's own date system (1900 or 1904)
+                    if value.date() == book.epoch.date() and not has_date_elements(c):
                         value = value.time()
 
                         value = normalize_datetime(value)

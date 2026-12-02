@@ -1,3 +1,9 @@
+0.4.4 - December 3, 2026
+------------------------
+
+* fix: :meth:`.Table.from_xlsx` reads exactly ``row_limit`` rows of data, instead of one row too many.
+* fix: :meth:`.Table.from_xlsx` identifies time-only cells using the workbook's own date system (1900 or 1904), instead of assuming the 1904 date system.
+
 0.4.3 - November 8, 2026
 ------------------------
 
