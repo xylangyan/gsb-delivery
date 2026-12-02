@@ -158,6 +158,19 @@ def jsonsplit(
 @click.option(
     "--multi", is_flag=True, help="Populate columns for keys in returned dictionary"
 )
+@click.option(
+    "--only-changed",
+    is_flag=True,
+    help=(
+        "With --multi, only name columns whose stored value would actually change. "
+        "Comparison is SQLite affinity and storage-class aware, so a text value "
+        "such as '04' stored into an INTEGER column as 4 is treated as unchanged "
+        "and omitted from the UPDATE, which avoids firing UPDATE OF triggers for "
+        "that column. All changed columns of a row are still written together in "
+        "one UPDATE and the whole batch is one transaction. Only existing columns "
+        "are supported."
+    ),
+)
 @common_options
 def lambda_(
     db_path,
@@ -167,6 +180,7 @@ def lambda_(
     imports,
     dry_run,
     multi,
+    only_changed,
     output,
     output_type,
     drop,
@@ -186,6 +200,10 @@ def lambda_(
         raise click.ClickException("Cannot use --output with more than one column")
     if multi and len(columns) > 1:
         raise click.ClickException("Cannot use --multi with more than one column")
+    if only_changed and not multi:
+        raise click.ClickException(
+            "--only-changed can only be used together with --multi"
+        )
     # If single line and no 'return', add the return
     if "\n" not in code and not code.strip().startswith("return "):
         code = "return {}".format(code)
@@ -218,7 +236,15 @@ def lambda_(
             print(row[1])
             print()
     elif multi:
-        _transform_multi(db_path, table, columns[0], fn, drop, silent)
+        _transform_multi(
+            db_path,
+            table,
+            columns[0],
+            fn,
+            drop,
+            silent,
+            only_changed=only_changed,
+        )
     else:
         _transform(db_path, table, columns, fn, output, output_type, drop, silent)
 
@@ -261,8 +287,11 @@ def _transform(db_path, table, columns, fn, output, output_type, drop, silent):
                 db[table].transform(drop=columns)
 
 
-def _transform_multi(db_path, table, column, fn, drop, silent):
+def _transform_multi(db_path, table, column, fn, drop, silent, only_changed=False):
     db = sqlite_utils.Database(db_path)
+    if only_changed:
+        _transform_multi_delta(db, table, column, fn, drop, silent)
+        return
     # First we execute the function
     pk_to_values = {}
     new_column_types = {}
@@ -332,3 +361,144 @@ def _suggest_column_types(all_column_types):
             t = str
         column_types[key] = t
     return column_types
+
+
+def _storage_signature(value):
+    # (SQLite storage class, value) as returned by the sqlite3 driver.
+    if value is None:
+        return ("null", None)
+    if isinstance(value, bool):
+        return ("integer", int(value))
+    if isinstance(value, int):
+        return ("integer", value)
+    if isinstance(value, float):
+        return ("real", value)
+    if isinstance(value, str):
+        return ("text", value)
+    if isinstance(value, bytes):
+        return ("blob", value)
+    return (None, value)
+
+
+def _probe_stored_signature(conn, declared_type, value, probe_tables):
+    # Store the candidate through a TEMP probe column declared with the exact
+    # target type name so SQLite applies the same affinity as the real UPDATE,
+    # then read back the storage class and coerced value.
+    probe_name = probe_tables.get(declared_type)
+    if probe_name is None:
+        probe_name = "_sqlite_transform_probe_{}".format(len(probe_tables))
+        conn.execute(
+            'CREATE TEMP TABLE "{}" ("v" {})'.format(probe_name, declared_type or "")
+        )
+        probe_tables[declared_type] = probe_name
+    cursor = conn.execute(
+        'INSERT INTO "{}" ("v") VALUES (?)'.format(probe_name), (value,)
+    )
+    stored_class, stored_value = conn.execute(
+        'SELECT typeof("v"), "v" FROM "{}" WHERE rowid = ?'.format(probe_name),
+        (cursor.lastrowid,),
+    ).fetchone()
+    return stored_class, stored_value
+
+
+def _value_would_change(conn, declared_type, old_value, new_value, probe_tables):
+    new_signature = _probe_stored_signature(
+        conn, declared_type, new_value, probe_tables
+    )
+    old_signature = _storage_signature(old_value)
+    if old_signature[0] is None:
+        # A value type SQLite would never return; let the real UPDATE raise.
+        return True
+    return new_signature != old_signature
+
+
+def _build_delta_update_sql(table, pks, row_pk, updates):
+    if not isinstance(row_pk, tuple):
+        row_pk = (row_pk,)
+    set_sql = ", ".join("[{}] = ?".format(name) for name in updates)
+    where_sql = " AND ".join("[{}] = ?".format(pk) for pk in pks)
+    sql = "UPDATE [{}] SET {} WHERE {}".format(table, set_sql, where_sql)
+    params = list(updates.values()) + list(row_pk)
+    return sql, params
+
+
+def _transform_multi_delta(db, table, source_column, fn, drop, silent):
+    table_obj = db[table]
+    pks = [column.name for column in table_obj.columns if column.is_pk]
+    if not pks:
+        pks = ["rowid"]
+    declared_types = {column.name: (column.type or "") for column in table_obj.columns}
+
+    select_names = []
+    for name in pks + list(declared_types):
+        if name not in select_names:
+            select_names.append(name)
+    select_sql = ", ".join("[{}]".format(name) for name in select_names)
+
+    # row_pk -> {column name: new value}; only columns with a real storage change
+    planned_updates = {}
+    probe_tables = {}
+    with tqdm.tqdm(
+        total=table_obj.count, disable=silent, desc="1: Evaluating"
+    ) as bar:
+        # Snapshot every row's old values first; each transform runs once per row
+        # against that snapshot and the diff is computed from the same old state.
+        old_rows = list(table_obj.rows_where(select=select_sql))
+        for row in old_rows:
+            row_pk = tuple(row[pk] for pk in pks)
+            if len(row_pk) == 1:
+                row_pk = row_pk[0]
+            values = fn(row[source_column])
+            if values is not None and not isinstance(values, dict):
+                raise click.ClickException(
+                    "With --multi code must return a Python dictionary - returned {}".format(
+                        repr(values)
+                    )
+                )
+            if values:
+                updates = {}
+                for key, new_value in values.items():
+                    if key not in declared_types:
+                        raise click.ClickException(
+                            "--only-changed only writes columns that already exist "
+                            "on table [{}]; returned key {!r} is not an existing "
+                            "column".format(table, key)
+                        )
+                    if _value_would_change(
+                        db.conn,
+                        declared_types[key],
+                        row.get(key),
+                        new_value,
+                        probe_tables,
+                    ):
+                        updates[key] = new_value
+                if updates:
+                    planned_updates[row_pk] = updates
+            bar.update(1)
+
+    # Probe writes may have opened an implicit transaction; close it so the
+    # update batch below owns a single transaction for the whole run.
+    db.conn.commit()
+
+    with tqdm.tqdm(
+        total=len(planned_updates), disable=silent, desc="2: Updating"
+    ) as bar:
+        db.conn.execute("BEGIN")
+        try:
+            for row_pk, updates in planned_updates.items():
+                # One UPDATE per row naming exactly the changed columns, so joint
+                # CHECK constraints and row-level triggers see the final row state.
+                sql, params = _build_delta_update_sql(table, pks, row_pk, updates)
+                db.execute(sql, params)
+                bar.update(1)
+            if drop:
+                table_obj.transform(drop=(source_column,))
+            db.conn.commit()
+        except Exception as exc:
+            db.conn.rollback()
+            if isinstance(exc, sqlite3.IntegrityError):
+                raise click.ClickException(
+                    "A constraint failed while applying the transformed rows; "
+                    "the entire batch was rolled back: {}".format(exc)
+                ) from exc
+            raise

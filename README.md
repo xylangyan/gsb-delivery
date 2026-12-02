@@ -118,6 +118,45 @@ The code function can also return `None`, in which case its output will be ignor
 
 You can drop the original column at the end of the operation by adding `--drop`.
 
+## Writing only the columns that actually changed
+
+When a `--multi` transformation cleans several fields at once, the returned
+dictionary may contain values that land in the database exactly as they were
+(e.g. the text `"04"` written into an `INTEGER` column is stored back as the
+integer `4`). The default update names every returned key in its `SET` clause,
+and SQLite `UPDATE OF <column>` triggers fire whenever the statement names the
+column - even if the stored value does not change - which can send duplicate
+downstream notifications.
+
+Pass `--only-changed` together with `--multi` to switch to a delta-write mode:
+
+    sqlite-transform lambda inventory.db stock payload \
+      --multi --only-changed --import json \
+      --code 'return json.loads(value)'
+
+This mode:
+
+- Runs the transformation once per row against a snapshot of that row's old
+  values, and compares each candidate with what SQLite would actually store in
+  the target column. The comparison is aware of column type affinity and of the
+  SQLite storage class, so `"04"` for an `INTEGER` column is treated as
+  unchanged, while `1` (`INTEGER`) -> `1.0` (`REAL`) in a column with no type
+  affinity is treated as a real change.
+- Builds one `UPDATE` per row that names only the changed columns, but writes
+  all of that row's changed fields in the same statement. Combined `CHECK`
+  constraints and row-level triggers therefore observe the row's final state.
+- Runs the whole batch inside a single transaction: if a later row violates a
+  constraint, every earlier update - and any records written by triggers - is
+  rolled back.
+- Only writes columns that already exist. A returned key that is not a column of
+  the table raises an error instead of creating one. Keys omitted from a
+  row's result leave their columns untouched; an explicit `None` writes `NULL`.
+
+The end-to-end scenario with real `UPDATE OF` triggers, notification records and
+`typeof()` storage-class checks is in `verify_inventory_notify.py`; run it with
+`.venv/bin/python verify_inventory_notify.py`. Regression tests live in
+`tests/test_only_changed.py`.
+
 ## Disabling the progress bar
 
 By default each command will show a progress bar. Pass `-s` or `--silent` to hide that progress bar.
