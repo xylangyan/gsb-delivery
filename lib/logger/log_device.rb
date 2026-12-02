@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require 'pathname'
 require_relative 'period'
+require_relative 'event_index'
 
 class Logger
   # Device used for logging messages.
@@ -9,31 +11,92 @@ class Logger
 
     attr_reader :dev
     attr_reader :filename
+    attr_reader :event_index
     include MonitorMixin
 
     def initialize(
       log = nil, shift_age: nil, shift_size: nil, shift_period_suffix: nil,
-      binmode: false, reraise_write_errors: [], skip_header: false
+      binmode: false, reraise_write_errors: [], skip_header: false,
+      event_index: nil, event_index_path: nil, clocks: nil, event_clocks: nil,
+      index: nil, index_path: nil, clock_registry: nil,
+      business_clocks: nil, occurrence_index: nil
     )
       @dev = @filename = @shift_age = @shift_size = @shift_period_suffix = nil
       @binmode = binmode
       @reraise_write_errors = reraise_write_errors
       @skip_header = skip_header
+      @event_index = nil
+      @event_index_source = event_index || event_index_path ||
+        index || index_path || occurrence_index
+      @event_index_disabled = @event_index_source == false
+      @event_clocks = clocks || event_clocks || clock_registry || business_clocks
+      @volume_id = nil
+      @volume_line_count = 0
       mon_initialize
       set_dev(log)
       set_file(shift_age, shift_size, shift_period_suffix) if @filename
+      @event_index = build_event_index(@event_index_source, @event_clocks,
+                                      default: @event_index_source == true) unless @event_index_disabled
+      reset_volume_tracking if @filename
     end
 
     def write(message)
-      handle_write_errors("writing") do
-        synchronize do
-          if @shift_age and @dev.respond_to?(:stat)
-            handle_write_errors("shifting") {check_shift_log}
-          end
-          handle_write_errors("writing") {@dev.write(message)}
-        end
-      end
+      write_with_event(message)
     end
+
+    # Writes +message+ and records its position in the optional event index.
+    #
+    # Rotation still follows the receipt clock and the configured size, so a
+    # business time that differs from the receipt time never reopens a sealed
+    # volume.  +occurred_at+/+occurred_on+ are optional and are not defaulted
+    # to the receipt time.
+    def write_event(message, occurred_at: nil, occurred_on: nil,
+                    occurrence_date: nil, event_time: nil, event_date: nil,
+                    clock: nil, at: Time.now)
+      date_value = occurred_on || occurrence_date || event_date
+      time_value = occurred_at || event_time
+      write_with_event(
+        message,
+        occurred_at: time_value,
+        occurred_on: date_value,
+        clock: clock,
+        at: at,
+        event: true
+      )
+    end
+    alias write_entry write_event
+
+    # Convenience lookups that delegate to the optional event index.
+    def by_volume(volume)
+      @event_index&.by_volume(volume)
+    end
+    alias entries_by_volume by_volume
+    alias volume_entries by_volume
+    alias entries_for_volume by_volume
+    alias find_by_volume by_volume
+
+    def by_occurrence_date(date)
+      @event_index&.by_occurrence_date(date)
+    end
+    alias by_date by_occurrence_date
+    alias by_event_date by_occurrence_date
+    alias entries_by_occurrence_date by_occurrence_date
+    alias entries_on by_occurrence_date
+    alias find_by_occurrence_date by_occurrence_date
+
+    def event_entries
+      @event_index&.entries
+    end
+    alias occurrence_entries event_entries
+    alias entries event_entries
+    alias all_entries event_entries
+
+    def event_report
+      @event_index&.report
+    end
+    alias occurrence_report event_report
+    alias receipt_report event_report
+    alias delivery_report event_report
 
     def close
       begin
@@ -57,6 +120,7 @@ class Logger
           end
           set_dev(log)
           set_file(shift_age, shift_size, shift_period_suffix) if @filename
+          reset_volume_tracking if @filename
         end
       end
       self
@@ -65,6 +129,50 @@ class Logger
   private
 
     # :stopdoc:
+
+    def write_with_event(message, occurred_at: nil, occurred_on: nil,
+                         clock: nil, at: Time.now, event: false)
+      handle_write_errors("writing") do
+        synchronize do
+          if @shift_age and @dev.respond_to?(:stat)
+            handle_write_errors("shifting") {check_shift_log}
+          end
+          record = event || occurred_at || occurred_on || clock
+          ensure_event_index if record
+          record &&= @event_index
+          locked = false
+          begin
+            if record && @filename && @dev.respond_to?(:flock)
+              @dev.flock(File::LOCK_EX)
+              locked = true
+            end
+            if record
+              ensure_event_volume if @filename
+              @volume_id ||= current_volume_id
+              @event_index.refresh
+              line = [@volume_line_count, @event_index.last_line(@volume_id)].max + 1
+              byte_offset = @dev.respond_to?(:stat) ? @dev.stat.size : 0
+            end
+            handle_write_errors("writing") {@dev.write(message)}
+            @volume_line_count = line if record
+            if record
+              @event_index.record(
+                volume_id: @volume_id,
+                volume: @filename,
+                line: line,
+                byte_offset: byte_offset,
+                occurred_at: occurred_at,
+                occurred_on: occurred_on,
+                clock: clock,
+                at: at
+              )
+            end
+          ensure
+            @dev.flock(File::LOCK_UN) if locked
+          end
+        end
+      end
+    end
 
     MODE = File::WRONLY | File::APPEND
     # TruffleRuby < 24.2 does not have File::SHARE_DELETE
@@ -87,6 +195,72 @@ class Logger
         @dev = open_logfile(log)
         @filename = log
       end
+    end
+
+    def register_clock(name)
+      @event_clocks = normalize_clock_registry(@event_clocks)
+      @event_index&.register_clock(name)
+      @event_clocks[name.to_s] = true
+      self
+    end
+    alias add_clock register_clock
+
+    def clocks
+      ensure_event_index
+      @event_index ? @event_index.clocks : @event_clocks
+    end
+
+    def normalize_clock_registry(clocks)
+      case clocks
+      when nil then {}
+      when Hash then clocks.each_with_object({}) { |(k, v), h| h[k.to_s] = v }
+      when Array then clocks.each_with_object({}) { |k, h| h[k.to_s] = true }
+      else clocks
+      end
+    end
+
+    def build_event_index(source, clocks, default: false)
+      if source.is_a?(EventIndex)
+        source
+      elsif source.is_a?(String) || source.is_a?(Pathname)
+        EventIndex.new(source, clocks: clocks)
+      elsif (source || default) && @filename
+        EventIndex.new("#{@filename}.events.jsonl", clocks: clocks)
+      end
+    end
+
+    def ensure_event_index
+      return if @event_index || @event_index_disabled
+      return unless @filename || @event_index_source.is_a?(String) || @event_index_source.is_a?(Pathname)
+      @event_index = build_event_index(@event_index_source, @event_clocks, default: true)
+    end
+
+    def reset_volume_tracking
+      @volume_id = current_volume_id
+      @volume_line_count = count_existing_lines
+      @event_index&.open_volume(@volume_id, @filename) if @volume_id
+    end
+
+    def ensure_event_volume
+      return unless @filename
+      reset_volume_tracking if @volume_id.nil?
+    end
+
+    def current_volume_id
+      stat = @dev.respond_to?(:stat) ? @dev.stat : nil
+      return nil unless stat
+      "#{stat.dev}:#{stat.ino}"
+    rescue StandardError
+      nil
+    end
+
+    def count_existing_lines
+      return 0 unless @filename && File.file?(@filename)
+      count = 0
+      File.foreach(@filename) { count += 1 }
+      count
+    rescue SystemCallError, IOError
+      0
     end
 
     def set_file(shift_age, shift_size, shift_period_suffix)
@@ -186,6 +360,7 @@ class Logger
             # log shifted by another process (i-node before locking and i-node after locking are different)
             @dev.close rescue nil
             @dev = open_logfile(@filename)
+            reset_volume_tracking
           end
         end
         true
@@ -231,9 +406,14 @@ class Logger
 
     def shift_log_file(shifted)
       stat = @dev.stat
+      sealed_volume_id = @volume_id
       @dev.close rescue nil
       File.rename(@filename, shifted)
+      if sealed_volume_id
+        @event_index&.seal_volume(sealed_volume_id, shifted)
+      end
       @dev = create_logfile(@filename)
+      reset_volume_tracking
       mode, uid, gid = stat.mode, stat.uid, stat.gid
       begin
         @dev.chmod(mode) if mode

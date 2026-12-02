@@ -43,6 +43,34 @@ error_log = Logger.new(STDERR)
 error_log = error_log.error("fatal error")
 ```
 
+
+### Looking Up Entries by Occurrence Date
+
+If entries carry a business time that may differ from the time the log received
+them, pass an event index when creating the logger:
+
+```ruby
+log = Logger.new('t.log', 'daily',
+                 event_index: true, clocks: [:scale])
+log.add_event(Logger::INFO, 'weighed',
+              occurred_at: Time.new(2026, 12, 2, 23, 50), clock: :scale)
+log.add_event(Logger::INFO, 'weighed',
+              occurred_at: Time.new(2026, 12, 3, 0, 5), clock: :scale)
+
+log.by_volume('t.log')                 # receipt order, line and offset
+log.by_occurrence_date('2026-12-02')   # the 23:50 entry
+log.by_occurrence_date('2026-12-03')   # the 00:05 entry
+log.event_report
+```
+
+Rotation still follows receipt time and the existing size/period rules. A late
+entry is written to the current volume; an already sealed volume is never
+reopened. The index records the receipt sequence, volume identity, line, byte
+offset, and occurrence date, and reads itself back from the
+`t.log.events.jsonl` sidecar. Entries without an occurrence time, or with a
+business clock not listed in `clocks:`, remain in the report under
+`unregistered` and are not given a measurement date.
+
 ## Development
 
 After checking out the repo, run the following to install dependencies.

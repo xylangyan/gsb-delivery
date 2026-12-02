@@ -17,6 +17,7 @@ require 'rbconfig'
 require_relative 'logger/version'
 require_relative 'logger/formatter'
 require_relative 'logger/log_device'
+require_relative 'logger/event_index'
 require_relative 'logger/severity'
 require_relative 'logger/errors'
 
@@ -599,7 +600,9 @@ class Logger
   def initialize(logdev, shift_age = 0, shift_size = 1048576, level: DEBUG,
                  progname: nil, formatter: nil, datetime_format: nil,
                  binmode: false, shift_period_suffix: '%Y%m%d',
-                 reraise_write_errors: [], skip_header: false)
+                 reraise_write_errors: [], skip_header: false,
+                 event_index: nil, event_index_path: nil,
+                 clocks: nil, event_clocks: nil)
     self.level = level
     self.progname = progname
     @default_formatter = Formatter.new
@@ -619,7 +622,11 @@ class Logger
         shift_period_suffix: shift_period_suffix,
         binmode: binmode,
         reraise_write_errors: reraise_write_errors,
-        skip_header: skip_header)
+        skip_header: skip_header,
+        event_index: event_index,
+        event_index_path: event_index_path,
+        clocks: clocks,
+        event_clocks: event_clocks)
     end
   end
 
@@ -685,7 +692,7 @@ class Logger
   # - #fatal.
   # - #unknown.
   #
-  def add(severity, message = nil, progname = nil)
+  def add(severity, message = nil, progname = nil, **event_options)
     severity ||= UNKNOWN
     if @logdev.nil? or severity < level
       return true
@@ -701,11 +708,97 @@ class Logger
         progname = @progname
       end
     end
-    @logdev.write(
-      format_message(format_severity(severity), Time.now, progname, message))
+    options = event_option_values(event_options)
+    if options.empty?
+      @logdev.write(
+        format_message(format_severity(severity), Time.now, progname, message))
+    else
+      text = format_message(
+        format_severity(severity), options[:at] || Time.now, progname, message
+      )
+      @logdev.write_event(text, **options)
+    end
     true
   end
   alias log add
+
+  # Creates an entry along with an optional occurrence/business time.
+  #
+  # The volume is selected by the usual receipt-time rotation just like #add.
+  # The occurrence time is only used to index the entry by occurrence date;
+  # it never causes an already sealed volume to be reopened.
+  #
+  #   logger.add_event(Logger::INFO, 'weighed', occurred_at: Time.now - 3600,
+  #                    clock: :scale)
+  #
+  # +occurred_at+ may also be passed as +occurred_on+, +event_time+, or
+  # +occurrence_date+.  +clock+ names the business clock.  When +occurred_at+
+  # is absent, or +clock+ is not present in the registered clocks, the entry
+  # is accepted but is reported as having no registered measurement date.
+  def add_event(severity, message = nil, progname = nil, **event_options)
+    severity ||= UNKNOWN
+    if @logdev.nil? or severity < level
+      return true
+    end
+    if progname.nil?
+      progname = @progname
+    end
+    if message.nil?
+      if block_given?
+        message = yield
+      else
+        message = progname
+        progname = @progname
+      end
+    end
+    options = event_option_values(event_options, default_at: Time.now)
+    text = format_message(
+      format_severity(severity), options[:at] || Time.now, progname, message
+    )
+    @logdev.write_event(text, **options)
+    true
+  end
+  alias log_event add_event
+  alias event add_event
+  alias add_occurrence add_event
+  alias occurrence add_event
+
+  # Returns the optional event index, if this logger has one.
+  def event_index
+    @logdev.respond_to?(:event_index) ? @logdev.event_index : nil
+  end
+  alias event_log event_index
+
+  def by_volume(volume)
+    event_index&.by_volume(volume)
+  end
+  alias entries_by_volume by_volume
+  alias volume_entries by_volume
+  alias entries_for_volume by_volume
+  alias find_by_volume by_volume
+
+  def by_occurrence_date(date)
+    event_index&.by_occurrence_date(date)
+  end
+  alias by_date by_occurrence_date
+  alias by_event_date by_occurrence_date
+  alias entries_by_occurrence_date by_occurrence_date
+
+  def event_entries
+    event_index&.entries
+  end
+  alias occurrence_entries event_entries
+
+  def event_entry(sequence)
+    event_index&.by_sequence(sequence)&.first
+  end
+  alias entry event_entry
+
+  def event_report
+    event_index&.report
+  end
+  alias occurrence_report event_report
+  alias delivery_report event_report
 
   # Writes the given +msg+ to the log with no formatting;
   # returns the number of characters written,
@@ -724,38 +817,38 @@ class Logger
 
   # Equivalent to calling #add with severity <tt>Logger::DEBUG</tt>.
   #
-  def debug(progname = nil, &block)
-    add(DEBUG, nil, progname, &block)
+  def debug(progname = nil, **event_options, &block)
+    add(DEBUG, nil, progname, **event_options, &block)
   end
 
   # Equivalent to calling #add with severity <tt>Logger::INFO</tt>.
   #
-  def info(progname = nil, &block)
-    add(INFO, nil, progname, &block)
+  def info(progname = nil, **event_options, &block)
+    add(INFO, nil, progname, **event_options, &block)
   end
 
   # Equivalent to calling #add with severity <tt>Logger::WARN</tt>.
   #
-  def warn(progname = nil, &block)
-    add(WARN, nil, progname, &block)
+  def warn(progname = nil, **event_options, &block)
+    add(WARN, nil, progname, **event_options, &block)
   end
 
   # Equivalent to calling #add with severity <tt>Logger::ERROR</tt>.
   #
-  def error(progname = nil, &block)
-    add(ERROR, nil, progname, &block)
+  def error(progname = nil, **event_options, &block)
+    add(ERROR, nil, progname, **event_options, &block)
   end
 
   # Equivalent to calling #add with severity <tt>Logger::FATAL</tt>.
   #
-  def fatal(progname = nil, &block)
-    add(FATAL, nil, progname, &block)
+  def fatal(progname = nil, **event_options, &block)
+    add(FATAL, nil, progname, **event_options, &block)
   end
 
   # Equivalent to calling #add with severity <tt>Logger::UNKNOWN</tt>.
   #
-  def unknown(progname = nil, &block)
-    add(UNKNOWN, nil, progname, &block)
+  def unknown(progname = nil, **event_options, &block)
+    add(UNKNOWN, nil, progname, **event_options, &block)
   end
 
   # Closes the logger; returns +nil+:
@@ -794,6 +887,26 @@ private
 
   def level_key
     Fiber.current
+  end
+
+  def event_option_values(options, default_at: nil)
+    mapping = {
+      occurred_at: %i[occurred_at event_time event_at business_time measured_at timestamp],
+      occurred_on: %i[occurred_on occurrence_date occurred_date event_date measurement_date],
+      clock: %i[clock business_clock source_clock],
+      at: %i[at received_at]
+    }
+    result = {}
+    mapping.each do |target, keys|
+      key = keys.find { |candidate| options.key?(candidate) && !options[candidate].nil? }
+      result[target] = options[key] if key
+    end
+    if default_at
+      result[:at] ||= default_at
+    elsif result[:at].nil?
+      result.delete(:at)
+    end
+    result
   end
 
   def format_message(severity, datetime, progname, msg)
