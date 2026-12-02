@@ -126,6 +126,7 @@ class ArqRedis(BaseRedis):
         _defer_by: Union[None, int, float, timedelta] = None,
         _expires: Union[None, int, float, timedelta] = None,
         _job_try: Optional[int] = None,
+        _window_until: Optional[datetime] = None,
         **kwargs: Any,
     ) -> Optional[Job]:
         """
@@ -140,6 +141,9 @@ class ArqRedis(BaseRedis):
         :param _expires: do not start or retry a job after this duration;
             defaults to 24 hours plus deferring time, if any
         :param _job_try: useful when re-enqueueing jobs within a job
+        :param _window_until: exclusive UTC deadline by which the job must start (or be retried);
+            a retry landing at or after this time terminates the job with a result receipt.
+            Separate from ``_expires``, which only controls how long the job definition is kept.
         :param kwargs: any keyword arguments to pass to the function
         :return: :class:`arq.jobs.Job` instance or ``None`` if a job with this ID already exists
         """
@@ -152,6 +156,7 @@ class ArqRedis(BaseRedis):
 
         defer_by_ms = to_ms(_defer_by)
         expires_ms = to_ms(_expires)
+        window_end_ms = to_unix_ms(_window_until) if _window_until is not None else None
 
         async with self.pipeline(transaction=True) as pipe:
             await pipe.watch(job_key)
@@ -169,7 +174,15 @@ class ArqRedis(BaseRedis):
 
             expires_ms = expires_ms or score - enqueue_time_ms + self.expires_extra_ms
 
-            job = serialize_job(function, args, kwargs, _job_try, enqueue_time_ms, serializer=self.job_serializer)
+            job = serialize_job(
+                function,
+                args,
+                kwargs,
+                _job_try,
+                enqueue_time_ms,
+                window_end_ms=window_end_ms,
+                serializer=self.job_serializer,
+            )
             pipe.multi()
             pipe.psetex(job_key, expires_ms, job)
             pipe.zadd(_queue_name, {job_id: score})

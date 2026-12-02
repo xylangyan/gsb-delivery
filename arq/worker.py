@@ -118,6 +118,13 @@ class JobExecutionFailed(RuntimeError):
         return False
 
 
+class JobWindowExceeded(JobExecutionFailed):
+    """
+    Terminal failure recorded when a job can no longer start (or be retried) within its
+    execution window. The job is removed from the queue and a result receipt is kept instead.
+    """
+
+
 class FailedJobs(RuntimeError):
     def __init__(self, count: int, job_results: list[JobResult]):
         self.count = count
@@ -491,6 +498,7 @@ class Worker:
         function_name, enqueue_time_ms = '<unknown>', 0
         args: tuple[Any, ...] = ()
         kwargs: dict[Any, Any] = {}
+        window_end_ms: Optional[int] = None
 
         async def job_failed(exc: BaseException) -> None:
             self.jobs_failed += 1
@@ -516,7 +524,7 @@ class Worker:
             return await job_failed(JobExecutionFailed('job expired'))
 
         try:
-            function_name, args, kwargs, enqueue_job_try, enqueue_time_ms = deserialize_job_raw(
+            function_name, args, kwargs, enqueue_job_try, enqueue_time_ms, window_end_ms = deserialize_job_raw(
                 v, deserializer=self.job_deserializer
             )
         except SerializationError as e:
@@ -527,6 +535,13 @@ class Worker:
             t = (timestamp_ms() - enqueue_time_ms) / 1000
             logger.info('%6.2fs ⊘ %s:%s aborted before start', t, job_id, function_name)
             return await job_failed(asyncio.CancelledError())
+
+        if window_end_ms is not None and timestamp_ms() >= window_end_ms:
+            # the window has already closed: reject without calling the function and record a
+            # terminal receipt, keyed to this job id and attempt
+            t = (timestamp_ms() - enqueue_time_ms) / 1000
+            logger.warning('%6.2fs ✗ %s:%s execution window closed before start', t, job_id, function_name)
+            return await job_failed(JobWindowExceeded(f'job execution window ended at {window_end_ms} ms'))
 
         try:
             function: Union[Function, CronJob] = self.functions[function_name]
@@ -615,7 +630,15 @@ class Worker:
                 logger.info('%6.2fs ↻ %s retrying job in %0.2fs', t, ref, (e.defer_score or 0) / 1000)
                 if e.defer_score:
                     incr_score = e.defer_score + (timestamp_ms() - score)
-                self.jobs_retried += 1
+                if window_end_ms is not None and score + (incr_score or 0) >= window_end_ms:
+                    # the retry would only become runnable once the execution window has closed;
+                    # record a terminal receipt instead of leaving the job waiting in the queue
+                    logger.warning('%6.2fs ✗ %s execution window exceeded, giving up', t, ref)
+                    result = JobWindowExceeded(f'job execution window ended at {window_end_ms} ms')
+                    finish = True
+                    self.jobs_failed += 1
+                else:
+                    self.jobs_retried += 1
             elif job_id in self.aborting_tasks and isinstance(e, asyncio.CancelledError):
                 logger.info('%6.2fs ⊘ %s aborted', t, ref)
                 result = e
@@ -699,8 +722,10 @@ class Worker:
 
             if finish:
                 if result_data:
+                    # NX: a terminated job read back a second time must not overwrite the receipt
+                    # belonging to the original job id and attempt
                     expire = None if keep_result_forever else result_timeout_s
-                    tr.set(result_key_prefix + job_id, result_data, px=to_ms(expire))
+                    tr.set(result_key_prefix + job_id, result_data, px=to_ms(expire), nx=True)
                 delete_keys += [retry_key_prefix + job_id, job_key_prefix + job_id]
                 tr.zrem(abort_jobs_ss, job_id)
                 tr.zrem(self.queue_name, job_id)
@@ -722,8 +747,9 @@ class Worker:
             # result_data would only be None if serializing the result fails
             keep_result = self.keep_result_forever or self.keep_result_s > 0
             if result_data is not None and keep_result:  # pragma: no branch
+                # NX keeps the original receipt if the terminated job is read back again
                 expire = 0 if self.keep_result_forever else self.keep_result_s
-                tr.set(result_key_prefix + job_id, result_data, px=to_ms(expire))
+                tr.set(result_key_prefix + job_id, result_data, px=to_ms(expire), nx=True)
             await tr.execute()
 
     async def heart_beat(self) -> None:

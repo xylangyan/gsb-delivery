@@ -215,9 +215,13 @@ def serialize_job(
     job_try: Optional[int],
     enqueue_time_ms: int,
     *,
+    window_end_ms: Optional[int] = None,
     serializer: Optional[Serializer] = None,
 ) -> bytes:
     data = {'t': job_try, 'f': function_name, 'a': args, 'k': kwargs, 'et': enqueue_time_ms}
+    if window_end_ms is not None:
+        # exclusive upper bound on when the job may (re)start, absent for legacy jobs
+        data['w'] = window_end_ms
     if serializer is None:
         serializer = pickle.dumps
     try:
@@ -291,12 +295,13 @@ def deserialize_job(r: bytes, *, deserializer: Optional[Deserializer] = None) ->
 
 def deserialize_job_raw(
     r: bytes, *, deserializer: Optional[Deserializer] = None
-) -> tuple[str, tuple[Any, ...], dict[str, Any], int, int]:
+) -> tuple[str, tuple[Any, ...], dict[str, Any], int, int, Optional[int]]:
     if deserializer is None:
         deserializer = pickle.loads
     try:
         d = deserializer(r)
-        return d['f'], d['a'], d['k'], d['t'], d['et']
+        # 'w' is absent for jobs enqueued before the window feature
+        return d['f'], d['a'], d['k'], d['t'], d['et'], d.get('w')
     except Exception as e:
         raise DeserializationError('unable to deserialize job') from e
 
