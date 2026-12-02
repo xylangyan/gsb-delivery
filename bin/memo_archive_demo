@@ -1,0 +1,132 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+require 'psych'
+
+BIG_LIMIT = 1_000_000
+LITERAL = Psych::Nodes::Scalar::LITERAL
+DOUBLE_QUOTED = Psych::Nodes::Scalar::DOUBLE_QUOTED
+STYLE_NAME = { LITERAL => 'LITERAL', DOUBLE_QUOTED => 'DOUBLE_QUOTED' }.freeze
+
+memo_text = "   首行带前导空格\n第二行读数 12.8\n第三行备注完毕\n"
+data = {
+  "station" => "取样站 A-07",
+  "flag" => "yes",
+  "code" => "123",
+  "state" => "off",
+  "shallow" => memo_text,
+  "batch" => {
+    "seq" => "1.5",
+    "deep" => { "memo" => memo_text },
+    "cr_memo" => "回车备注首行\r\n第二行含\r收尾",
+    "tail_memo" => "尾备注标题\n正文一行\n\n\n"
+  },
+  "items" => [
+    { "note" => "数组内备注\n第二行\n" },
+    "yes"
+  ]
+}
+
+paths = {
+  shallow: ["shallow"],
+  deep: ["batch", "deep", "memo"],
+  cr: ["batch", "cr_memo"],
+  tail: ["batch", "tail_memo"],
+  array: ["items", 0, "note"]
+}
+
+def style_report(result, paths)
+  paths.map do |name, path|
+    "    #{name.to_s.ljust(7)} #{path.inspect.ljust(28)} => #{STYLE_NAME.fetch(result.actual_styles[path])}"
+  end.join("\n")
+end
+
+def verify_every_string(data, yaml)
+  reloaded = Psych.safe_load(yaml)
+  originals = {}
+  walk = lambda do |value, path|
+    case value
+    when Hash then value.each { |key, child| walk.call(child, path + [key]) }
+    when Array then value.each_with_index { |child, index| walk.call(child, path + [index]) }
+    when String then originals[path] = value
+    end
+  end
+  walk.call(data, [])
+  failures = originals.reject { |path, string| Psych::MemoArchive.dig_value(reloaded, path) == string }
+  [failures.empty?, originals.size, reloaded == data]
+end
+
+puts '== 场景一：限额按实际输出长度定义 =='
+single_limits = {}
+%i[shallow deep tail array].each do |name|
+  note = Psych::MemoArchive::Note.new(paths[name], score: 10, required_literal: true)
+  produced = Psych::MemoArchive.archive(data, notes: [note], byte_limit: BIG_LIMIT)
+  single_limits[name] = produced.bytesize
+  exact = Psych::MemoArchive.archive(data, notes: [note], byte_limit: produced.bytesize)
+  puts "单独要求 #{name} 字面块：实际 #{produced.bytesize} 字节，限额取 #{produced.bytesize}，落盘样式 #{STYLE_NAME.fetch(exact.actual_styles[paths[name]])}"
+  begin
+    Psych::MemoArchive.archive(data, notes: [note], byte_limit: produced.bytesize - 1)
+    raise '本应失败却成功了'
+  rescue Psych::MemoArchive::ImpossibleArchive => e
+    puts "  限额减一（#{produced.bytesize - 1}）：#{e.message}"
+  end
+end
+
+joint_notes = %i[shallow deep tail array].map { |name| Psych::MemoArchive::Note.new(paths[name], score: 10, required_literal: true) }
+joint_result = Psych::MemoArchive.archive(data, notes: joint_notes, byte_limit: BIG_LIMIT)
+joint_size = joint_result.bytesize
+puts "同时要求四处字面块：实际 #{joint_size} 字节（各单独限额 #{single_limits.values.inspect}）"
+begin
+  Psych::MemoArchive.archive(data, notes: joint_notes, byte_limit: joint_size - 1)
+  raise '本应失败却成功了'
+rescue Psych::MemoArchive::ImpossibleArchive => e
+  puts "同时要求且限额 #{joint_size - 1}：失败 — #{e.message}"
+end
+puts "同时要求且限额 #{joint_size}：成功，实际字面块位置 #{joint_result.literal_paths.inspect}"
+
+puts
+puts '== 场景二：普通优化（CR 备注不要求字面块）=='
+optional_notes = [
+  Psych::MemoArchive::Note.new(paths[:shallow], score: 10),
+  Psych::MemoArchive::Note.new(paths[:deep], score: 10),
+  Psych::MemoArchive::Note.new(paths[:cr], score: 20),
+  Psych::MemoArchive::Note.new(paths[:tail], score: 15),
+  Psych::MemoArchive::Note.new(paths[:array], score: 5)
+]
+budget = joint_size
+best = Psych::MemoArchive.archive(data, notes: optional_notes, byte_limit: budget)
+puts "限额 #{budget} 字节，实际 #{best.bytesize} 字节，总分 #{best.score}"
+puts style_report(best, paths)
+ok, count, tree_ok = verify_every_string(data, best.yaml)
+puts "safe_load 整树相等：#{tree_ok}；#{count} 个原字符串逐字符相同：#{ok}"
+
+puts
+puts '== 场景三：必须字面块但原字符不能保真（含实际回车）=='
+required_cr = [Psych::MemoArchive::Note.new(paths[:cr], score: 20, required_literal: true)]
+begin
+  Psych::MemoArchive.archive(data, notes: required_cr, byte_limit: BIG_LIMIT)
+  raise '本应失败却成功了'
+rescue Psych::MemoArchive::ImpossibleArchive => e
+  e.reasons.each do |reason|
+    puts "失败位置：#{reason[:path].inspect}（kind=#{reason[:kind]}）"
+    puts "原因：#{reason[:message]}"
+  end
+  puts '未返回任何 YAML，不会产生半份正式稿。'
+end
+
+puts
+puts '== 同一 CR 备注不要求字面块时 =='
+optional_cr = Psych::MemoArchive.archive(data, notes: [Psych::MemoArchive::Note.new(paths[:cr], score: 20)], byte_limit: BIG_LIMIT)
+puts "实际样式：#{STYLE_NAME.fetch(optional_cr.actual_styles[paths[:cr]])}，#{optional_cr.bytesize} 字节，得分 #{optional_cr.score}"
+ok, = verify_every_string(data, optional_cr.yaml)
+puts "含回车原字符串逐字符读回相同：#{ok}"
+
+puts
+puts '== 独立再解析核对（不信任请求样式）=='
+parsed_styles = Psych.parse(best.yaml)
+paths.each do |name, path|
+  node = Psych::MemoArchive.dig_node(parsed_styles, path)
+  puts "    #{name.to_s.ljust(7)} 再解析节点样式 = #{STYLE_NAME.fetch(node.style)}"
+end
+puts "输出编码：#{best.yaml.encoding}，字节数：#{best.yaml.bytesize}"

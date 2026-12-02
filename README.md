@@ -58,6 +58,35 @@ gem 'psych'
 
 JRuby ships with a pure Java implementation of Psych.
 
+## Memo archive style planning
+
+`Psych::MemoArchive` plans YAML literal blocks for designated multi-line note
+positions while keeping the whole document safely readable inside a byte
+budget.  Asking the emitter for a literal block is only a request: strings
+containing CR or other unsupported characters are silently downgraded to
+double-quoted scalars, so a position counts as literal only after the emitted
+document has been re-parsed and the real node style inspected.
+
+```ruby
+data = { "memo" => "line one\nline two\n", "flag" => "yes" }
+notes = [
+  Psych::MemoArchive::Note.new(["memo"], score: 10, required_literal: true)
+]
+result = Psych::MemoArchive.archive(data, notes: notes, byte_limit: 200)
+result.yaml                       # emitted UTF-8 YAML
+result.bytesize                   # actual byte count
+result.literal_paths              # paths really emitted as literal blocks
+result.actual_styles              # re-parsed node style for every note
+Psych.safe_load(result.yaml) == data # always true for a returned result
+```
+
+The planner tries every literal/double-quoted combination, keeps only those
+that round-trip through `Psych.safe_load`, maximises the total note score
+under the byte limit, and breaks ties in declared note order.  A required
+literal that cannot be preserved character-for-character, or a budget no
+readable combination fits, raises `Psych::MemoArchive::ImpossibleArchive` and
+returns no YAML.
+
 ## Experimental libfyaml backend
 
 Psych ships an experimental, opt-in backend built on
