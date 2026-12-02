@@ -384,3 +384,59 @@ directly.
 Default logging can be disabled all together by specifying
 ``logger=None``. In this case, if desired alternative logging behavior
 could be defined by using custom event handlers.
+
+Offline rehearsal and slot planning
+-----------------------------------
+
+The ``backoff.rehearsal`` module replays a batch of retryable jobs offline,
+against *scripted* fake interfaces and a virtual clock, so a collection plan
+can be validated before it is sent to the real machines. Nothing ever sleeps
+for real or touches the network; running time and the waits emitted by the
+backoff generator are all simulated.
+
+Each :class:`~backoff.rehearsal.Job` carries the same parameters as
+``on_predicate`` / ``on_exception`` (``max_time``, ``max_tries``, ``jitter``,
+``giveup`` and so on) and a scripted interface describing, attempt by attempt,
+how long each call runs and what it returns or raises. The first attempt
+always starts at the job's registered start time; rehearsal never postpones a
+scheduled start. Only waits may be remapped, and only through one of the short
+fixed tables handed to the whole batch. A bare key such as ``3`` applies to
+every wait class, while a ``(wait_class, 3)`` key is scoped to that class, so
+all jobs sharing a wait class and an original wait value use the same mapping.
+
+.. code-block:: python
+
+    from backoff.rehearsal import (
+        Job, ScriptedCall, ScriptedInterface, plan_batch,
+    )
+
+    job_a = Job(
+        job_id="A", device_id="dev-1", start=0,
+        interface=ScriptedInterface([
+            ScriptedCall(duration=4, value=False),  # runs 4s, asks to retry
+            ScriptedCall(duration=1, value=True),   # succeeds on try two
+        ]),
+        mode="predicate", wait_gen=backoff.constant,
+        max_time=5, jitter=None, wait_class="night",
+        wait_gen_kwargs={"interval": 3},
+    )
+    job_b = Job(
+        job_id="B", device_id="dev-1", start=6,
+        interface=ScriptedInterface([ScriptedCall(duration=2, value=True)]),
+        mode="predicate", wait_gen=backoff.constant,
+        jitter=None, wait_gen_kwargs={"interval": 3},
+    )
+
+    plan = plan_batch([job_a, job_b], wait_tables=[{3: 1}])
+
+``plan_batch`` tries the identity table (change nothing) first and then the
+supplied tables in order. A table is feasible only when every job succeeds and
+no slot conflict remains; among feasible tables it returns the one changing
+the fewest original wait values, or ``None`` if none can deliver the batch.
+The returned report carries each job's success/giveup outcome, its running
+``[start, end)`` intervals, the wait items actually used, and any slot
+conflicts. Running an attempt occupies a slot for the half-open interval
+``[start, end)``; waiting occupies nothing, and jobs on different devices can
+reuse the same windows without ever conflicting. Use
+:func:`~backoff.rehearsal.rehearse` instead when you want the full report,
+including giveups and conflicts, for one explicit table.
