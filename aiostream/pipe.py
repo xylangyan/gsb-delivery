@@ -36,5 +36,6 @@ takelast = stream.takelast.pipe
 takewhile = stream.takewhile.pipe
 timeout = stream.timeout.pipe
 until = stream.until.pipe
+warehouse = stream.warehouse.pipe
 zip = stream.zip.pipe
 ziplatest = stream.ziplatest.pipe

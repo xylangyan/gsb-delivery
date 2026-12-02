@@ -28,7 +28,7 @@ A stream is an enhanced asynchronous iterable providing the following features:
 Stream operators
 ----------------
 
-The `stream operators`_ are separated in 7 categories:
+The `stream operators`_ are separated in 8 categories:
 
 +--------------------+---------------------------------------------------------------------------------------+
 | **creation**       | iterate_, preserve_, just_, call_, empty_, throw_, never_, repeat_, count_, range_    |
@@ -42,6 +42,8 @@ The `stream operators`_ are separated in 7 categories:
 | **aggregation**    | accumulate_, reduce_, list_                                                           |
 +--------------------+---------------------------------------------------------------------------------------+
 | **advanced**       | concat_, flatten_, switch_, concatmap_, flatmap_, switchmap_                          |
++--------------------+---------------------------------------------------------------------------------------+
+| **warehouse**      | warehouse_                                                                            |
 +--------------------+---------------------------------------------------------------------------------------+
 | **timing**         | spaceout_, timeout_, delay_                                                           |
 +--------------------+---------------------------------------------------------------------------------------+
@@ -162,6 +164,7 @@ Vincent Michel: vxgmichel@gmail.com
 .. _concatmap: http://aiostream.readthedocs.io/en/latest/operators.html#aiostream.stream.concatmap
 .. _flatmap: http://aiostream.readthedocs.io/en/latest/operators.html#aiostream.stream.flatmap
 .. _switchmap: http://aiostream.readthedocs.io/en/latest/operators.html#aiostream.stream.switchmap
+.. _warehouse: http://aiostream.readthedocs.io/en/latest/operators.html#aiostream.stream.warehouse
 
 .. _spaceout: http://aiostream.readthedocs.io/en/latest/operators.html#aiostream.stream.spaceout
 .. _delay: http://aiostream.readthedocs.io/en/latest/operators.html#aiostream.stream.delay

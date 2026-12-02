@@ -156,6 +156,35 @@ Advanced operators
 .. autofunction:: switchmap
 
 
+Warehouse intake operators
+--------------------------
+
+.. note:: The :class:`warehouse` operator consumes a stream of
+   :class:`PickupOrder` items. Each order carries a booklet id, a
+   pre-approved maximum page count and an entry point opening the booklet
+   substream (pages followed by a final :class:`ReceiptMessage`). Booklets
+   are read in parallel under a substream count and a total page quota, but
+   the station receives exactly one complete :class:`AcceptedBooklet` or one
+   :class:`ReturnSlip` per order, in pickup order.
+
+.. autofunction:: warehouse
+
+.. autoclass:: PickupOrder
+   :members:
+
+.. autoclass:: ReceiptMessage
+   :members:
+
+.. autoclass:: AcceptedBooklet
+   :members:
+
+.. autoclass:: ReturnSlip
+   :members:
+
+.. autoclass:: ReturnReason
+   :members:
+
+
 Timing operators
 ----------------
 
