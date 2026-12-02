@@ -43,6 +43,25 @@ error_log = Logger.new(STDERR)
 error_log = error_log.error("fatal error")
 ```
 
+### Group commits
+
+Multi-line records can be written as one unit so a size rotation never
+splits them:
+
+```ruby
+logger = Logger.new('receipts.log', 5, 10485760)
+receipt = logger.add_group do |group|
+  group.info('inspection receipt')
+  group.info('line two')
+end
+receipt.committed? # => true
+receipt.bytesize   # => size of both formatted lines together
+```
+
+All selected lines land on the same volume, or none is written. A group
+larger than one fresh volume is reported by its receipt (or raised by
+`add_group!`).
+
 ## Development
 
 After checking out the repo, run the following to install dependencies.

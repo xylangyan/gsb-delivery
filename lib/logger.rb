@@ -18,6 +18,7 @@ require_relative 'logger/version'
 require_relative 'logger/formatter'
 require_relative 'logger/log_device'
 require_relative 'logger/severity'
+require_relative 'logger/group'
 require_relative 'logger/errors'
 
 # \Class \Logger provides a simple but sophisticated logging utility that
@@ -367,6 +368,31 @@ require_relative 'logger/errors'
 # see details and suggestions at
 # {Time#strftime}[https://docs.ruby-lang.org/en/master/Time.html#method-i-strftime].
 #
+# == Group Commits
+#
+# Ordinary entries are written one at a time, so a size rotation can
+# happen between the lines of a multi-line record. To keep the lines of
+# one record together, use Logger#add_group. The whole group is filtered,
+# formatted, and written to a single volume, or not written at all:
+#
+#   logger = Logger.new('receipts.log', 5, 10485760)
+#   receipt = logger.add_group do |group|
+#     group.info('inspection receipt')
+#     group.info('line two')
+#     group.error('line three')
+#   end
+#   receipt.committed? # => true
+#   receipt.bytesize   # => size of the three formatted lines together
+#
+# When the group does not fit in the current volume, a fresh volume is
+# opened before it is written, so no line of the group lands on the old
+# volume. Concurrent group commits to the same file serialize on the log
+# file's exclusive lock, and each measures the group against the volume
+# it actually writes to. A group larger than one fresh volume is not
+# written; its receipt reports the group's +bytesize+ against the
+# +capacity+ and +limit+. Logger#add_group! raises instead of returning
+# that receipt.
+#
 class Logger
   _, name, rev = %w$Id$
   if name
@@ -707,6 +733,75 @@ class Logger
   end
   alias log add
 
+  # Creates a group of log entries that is committed to the log as one unit.
+  #
+  # This is an optional path; Logger#add keeps its existing behavior. A
+  # group is intended for multi-line records (for example an inspection
+  # receipt) that must not be split across a size rotation: either every
+  # selected line lands on the same volume, in order, or none is written.
+  #
+  # The block is yielded a Logger::GroupBuilder. Entries added to it carry
+  # ordinary severities, are filtered by the logger's level, and are
+  # rendered with the logger's formatter, exactly like Logger#add:
+  #
+  #   logger.add_group do |group|
+  #     group.info("inspection receipt")
+  #     group.info { slow_details }
+  #   end
+  #
+  # Messages given as blocks (or as Procs) are only evaluated for entries
+  # that pass the level filter. Every selected entry is formatted exactly
+  # once. If formatting any entry fails, nothing is written and no
+  # rotation happens.
+  #
+  # A group may override its submission threshold without changing the
+  # logger's level:
+  #
+  #   logger.add_group(level: Logger::WARN) do |group|
+  #     group.info("not logged")
+  #     group.warn("logged")
+  #   end
+  #
+  # The group is written to one volume. Because a rotation decision and
+  # the write happen while holding the log file's exclusive lock, the
+  # leading lines and the rest of the group can never be split by a
+  # concurrent rotation on the same machine.
+  #
+  # Returns a Logger::GroupReceipt. A group larger than one fresh volume
+  # gets a receipt with status <tt>:too_large</tt> and the group's actual
+  # +bytesize+, the +capacity+ of a fresh volume, and the +limit+; nothing
+  # is written. Use Logger#add_group! to raise instead.
+  #
+  # === Accepted message forms
+  #
+  # An entry may also be supplied directly, without the builder block:
+  #
+  #   logger.add_group([INFO, "first line"], [INFO, "second line"])
+  #   logger.add_group([[INFO, "first line"], [WARN, "second line"]])
+  #   logger.add_group({severity: INFO, message: "first line"})
+  #   logger.add_group({INFO => "first line", WARN => "second line"})
+  #
+  # A two- or three-element array is one entry (+severity+, +message+,
+  # optional +progname+). A hash maps either severity to message or the keys
+  # +severity+, +message+, and +progname+; brace it explicitly so Ruby does
+  # not read it as keyword arguments. Where duplicate severities make a
+  # severity-to-message hash ambiguous, use the array form.
+  def add_group(*entries, level: nil, &block)
+    submit_group(false, entries, level, &block)
+  end
+
+  # Same as Logger#add_group, but raises a Logger::GroupError subclass
+  # when the group is not committed:
+  #
+  # - Logger::GroupTooLargeError for a group larger than one volume.
+  # - Logger::GroupFormatError when an entry cannot be formatted.
+  # - Logger::GroupWriteError when the log device cannot be written.
+  #
+  # The raised error carries the corresponding Logger::GroupReceipt.
+  def add_group!(*entries, level: nil, &block)
+    submit_group(true, entries, level, &block)
+  end
+
   # Writes the given +msg+ to the log with no formatting;
   # returns the number of characters written,
   # or +nil+ if no log device exists:
@@ -798,5 +893,122 @@ private
 
   def format_message(severity, datetime, progname, msg)
     (@formatter || @default_formatter).call(severity, datetime, progname, msg)
+  end
+
+  # Builds, filters, formats, and commits one group. The public wrappers
+  # add_group / add_group! only differ in whether they raise on failure.
+  def submit_group(raise_errors, entries, group_level, &block)
+    builder = GroupBuilder.new
+    collect_group_entries(builder, entries, block)
+    entry_count = builder.entries.size
+    threshold = group_level.nil? ? level : Severity.coerce(group_level)
+    selected = builder.entries.select do |entry|
+      (entry.severity || UNKNOWN) >= threshold
+    end
+    if selected.empty?
+      return group_receipt_for(:committed, entry_count, 0, 0)
+    end
+    if @logdev.nil?
+      # A null logger accepts entries without a device; nothing is emitted.
+      return group_receipt_for(:committed, entry_count, selected.size, 0)
+    end
+    begin
+      now = Time.now
+      messages = selected.map do |entry|
+        severity, message, progname = resolve_group_entry(entry)
+        format_message(format_severity(severity), now, progname, message)
+      end
+    rescue Exception => error
+      return fail_group(raise_errors, :format_error, error, entry_count, 0)
+    end
+    begin
+      receipt = @logdev.write_group(
+        messages, entry_count: entry_count, selected_count: selected.size,
+        formatted_count: selected.size
+      )
+    rescue Exception => error
+      return fail_group(raise_errors, :write_error, error, entry_count, selected.size)
+    end
+    if raise_errors && receipt.is_a?(GroupReceipt) && !receipt.committed?
+      raise_group_error(receipt.status, receipt)
+    end
+    receipt
+  end
+
+  def collect_group_entries(builder, entries, block)
+    entries.each do |entry|
+      case entry
+      when GroupBuilder
+        entry.entries.each { |built| builder.add_entry(built) }
+      when Array
+        builder.add_entry(entry)
+      when Hash
+        if entry.key?(:severity) || entry.key?("severity")
+          severity = entry.key?(:severity) ? entry[:severity] : entry["severity"]
+          message = entry.key?(:message) ? entry[:message] : entry["message"]
+          progname = entry.key?(:progname) ? entry[:progname] : entry["progname"]
+          builder.add(severity, message, progname)
+        else
+          entry.each { |severity, message| builder.add(severity, message) }
+        end
+      else
+        builder.add(INFO, entry)
+      end
+    end
+    block.call(builder) if block
+    builder
+  end
+
+  def resolve_group_entry(entry)
+    severity = entry.severity || UNKNOWN
+    progname = entry.progname
+    if progname.nil?
+      progname = @progname
+    end
+    message = entry.message
+    if message.is_a?(Proc)
+      # A Proc message is evaluated only after the level filter has selected
+      # this entry, so it stays lazy like a block.
+      message = message.call
+    elsif message.nil?
+      if entry.block
+        message = entry.block.call
+      else
+        # Mirrors Logger#add: a shorthand call such as group.info("text")
+        # passes the text as progname, and it becomes the message.
+        message = progname
+        progname = @progname
+      end
+    end
+    [severity, message, progname]
+  end
+
+  def fail_group(raise_errors, status, error, entry_count, selected_count)
+    receipt = group_receipt_for(status, entry_count, selected_count, 0, error)
+    raise_group_error(status, receipt) if raise_errors
+    receipt
+  end
+
+  def raise_group_error(status, receipt)
+    case status
+    when :too_large
+      raise GroupTooLargeError, receipt
+    when :format_error
+      raise GroupFormatError, receipt
+    when :write_error
+      raise GroupWriteError, receipt
+    else
+      raise GroupError, receipt
+    end
+  end
+
+  def group_receipt_for(status, entry_count, selected_count, written_count,
+                        error = nil)
+    GroupReceipt.new(
+      status: status, entry_count: entry_count,
+      selected_count: selected_count,
+      formatted_count: status == :committed ? selected_count : 0,
+      written_count: written_count, error: error
+    )
   end
 end

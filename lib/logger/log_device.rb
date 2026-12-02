@@ -35,6 +35,26 @@ class Logger
       end
     end
 
+    # Writes one already-formatted group as a single unit.
+    #
+    # +message+ is an Array of formatted strings, one per selected entry.
+    # For a local named file with size-based rotation, the entire group is
+    # committed to one volume: a new volume is opened first when the group
+    # would overflow the current one, and the group is never split across a
+    # rotation. Returns a Logger::GroupReceipt describing the outcome and
+    # the actual volume/offset used.
+    def write_group(messages, entry_count: 0, selected_count: entry_count,
+                    formatted_count: entry_count)
+      messages = [messages] unless messages.is_a?(Array)
+      messages = messages.map { |message| message.to_s }
+      if @filename && @shift_age.is_a?(Integer) && @shift_age > 0
+        write_group_rotating(messages, entry_count, selected_count, formatted_count)
+      else
+        write_group_append(messages, entry_count, selected_count, formatted_count)
+      end
+    end
+    alias group_write write_group
+
     def close
       begin
         synchronize do
@@ -153,10 +173,195 @@ class Logger
       warn("log #{mesg} failed. #{$!}")
     end
 
+    def group_receipt(status, messages, entry_count, limit: nil, capacity: nil,
+                      available: nil, path: nil, inode: nil, offset: nil,
+                      selected_count: nil, formatted_count: nil,
+                      written_count: 0, error: nil)
+      GroupReceipt.new(
+        status: status, bytesize: messages.sum(&:bytesize), limit: limit,
+        capacity: capacity, available: available, path: path, inode: inode,
+        offset: offset, payload: messages, entry_count: entry_count,
+        selected_count: selected_count, formatted_count: formatted_count,
+        written_count: written_count, error: error
+      )
+    end
+
+    def size_limit
+      @shift_size || 1048576
+    end
+
+    # Group commit for an IO stream or a file without size rotation:
+    # one append, no rotation.
+    def write_group_append(messages, entry_count, selected_count, formatted_count)
+      begin
+        synchronize do
+          old_size = @dev.respond_to?(:stat) ? @dev.size : nil
+          @dev.write(messages.join)
+          path, inode = device_path_and_inode
+          group_receipt(
+            :committed, messages, entry_count,
+            available: nil, path: path, inode: inode, offset: old_size,
+            selected_count: selected_count, formatted_count: formatted_count,
+            written_count: entry_count, limit: nil, capacity: nil
+          )
+        end
+      rescue *@reraise_write_errors
+        raise
+      rescue => error
+        warn("log writing failed. #{error}")
+        group_receipt(:write_error, messages, entry_count, error: error,
+                      selected_count: selected_count,
+                      formatted_count: formatted_count)
+      end
+    end
+
+    # Group commit for a local named file with size-based rotation.
+    #
+    # Measurement, possible rotation, and write all happen while holding the
+    # named file's exclusive lock. After a rotation the old lock covers the
+    # renamed volume, so the lock is re-acquired on the new volume and the
+    # group is measured again; independent writers therefore always judge
+    # the group against the true output volume.
+    def write_group_rotating(messages, entry_count, selected_count, formatted_count)
+      limit = size_limit
+      capacity = nil
+      group_size = messages.sum(&:bytesize)
+      retry_limit = 8
+      begin
+        synchronize do
+          loop do
+            lock = open_group_lock
+            begin
+              available = limit - @dev.stat.size
+              capacity = [limit - header_bytesize, 0].max
+              if group_size > capacity
+                return group_receipt(
+                  :too_large, messages, entry_count, limit: limit,
+                  capacity: capacity, available: [available, 0].max,
+                  path: device_receipt_path, inode: inode_of(lock),
+                  selected_count: selected_count,
+                  formatted_count: formatted_count
+                )
+              end
+              if group_size <= available
+                destination = @dev
+                offset = destination.stat.size
+                destination.write(messages.join)
+                return group_receipt(
+                  :committed, messages, entry_count, limit: limit,
+                  capacity: capacity, available: available,
+                  path: device_receipt_path, inode: inode_of(destination),
+                  offset: offset, selected_count: selected_count,
+                  formatted_count: formatted_count, written_count: entry_count
+                )
+              end
+              # The group does not fit this volume; rotate while still holding
+              # its lock, then loop to lock and measure the new volume.
+              shift_log_age
+            ensure
+              lock.close
+            end
+            if retry_limit <= 0
+              raise IOError, "log group could not find room after rotation"
+            end
+            retry_limit -= 1
+          end
+        end
+      rescue *@reraise_write_errors
+        raise
+      rescue => error
+        warn("log writing failed. #{error}")
+        group_receipt(:write_error, messages, entry_count, error: error,
+                      limit: limit, capacity: capacity,
+                      selected_count: selected_count,
+                      formatted_count: formatted_count)
+      end
+    end
+
+    # Opens and exclusively locks the file currently named by @filename.
+    # If another writer rotates while this process is waiting for the lock,
+    # the locked inode is no longer the named file; the lock is released and
+    # reacquired so a group is never written to a rotated-out archive.
+    def open_group_lock
+      retry_limit = 8
+      retry_sleep = 0.1
+      retried_after_missing = false
+      loop do
+        begin
+          lock = File.open(@filename, MODE_TO_OPEN)
+          begin
+            lock.flock(File::LOCK_EX)
+            if File.identical?(@filename, lock)
+              adopt_current_file(lock)
+              return lock
+            end
+            # The named file was rotated while waiting; try again.
+            lock.close
+          rescue Exception
+            lock.close rescue nil
+            raise
+          end
+        rescue Errno::ENOENT
+          # The file may be missing right after rename; create it once if it
+          # has genuinely disappeared, then retry locking.
+          unless retried_after_missing
+            retried_after_missing = true
+            begin
+              create_logfile(@filename).close
+            rescue Errno::EEXIST
+              # Another writer created it first; the retry will lock it.
+            end
+            next
+          end
+        end
+        if retry_limit <= 0
+          raise IOError, "log group could not acquire the current volume"
+        end
+        sleep retry_sleep
+        retry_limit -= 1
+        retry_sleep *= 2
+      end
+    end
+
+    # Re-points @dev at the file currently named by @filename. When another
+    # writer rotated in the meantime, @dev still holds the old volume and
+    # must be reopened before the group is measured.
+    def adopt_current_file(lock)
+      return if @dev && File.identical?(lock, @dev)
+      @dev.close rescue nil
+      @dev = open_logfile(@filename)
+    end
+
+    def device_receipt_path
+      if @dev.respond_to?(:path) && (path = @dev.path)
+        path
+      else
+        @filename
+      end
+    end
+
+    def device_path_and_inode
+      [device_receipt_path, inode_of(@dev)]
+    end
+
+    def inode_of(io)
+      return nil unless io.respond_to?(:stat)
+      io.stat.ino
+    rescue
+      nil
+    end
+
+    def header_bytesize
+      return 0 if @skip_header
+      log_header(Time.now).bytesize
+    end
+
+    def log_header(time)
+      "# Logfile created on %s by %s\n" % [time.to_s, Logger::ProgName]
+    end
+
     def add_log_header(file)
-      file.write(
-        "# Logfile created on %s by %s\n" % [Time.now.to_s, Logger::ProgName]
-      ) if file.size == 0
+      file.write(log_header(Time.now)) if file.size == 0
     end
 
     def check_shift_log
