@@ -1,6 +1,7 @@
 import click
 from dateutil import parser
 import json
+import math
 import sqlite3
 import sqlite_utils
 import tqdm
@@ -158,6 +159,16 @@ def jsonsplit(
 @click.option(
     "--multi", is_flag=True, help="Populate columns for keys in returned dictionary"
 )
+@click.option(
+    "--types",
+    "strict_types",
+    multiple=True,
+    metavar="COLUMN=TYPE",
+    help="Declare an approved SQLite type (integer, real, text or blob) for a "
+    "--multi output column. Every value written to that column - including "
+    "values already stored there - is checked against the declared type "
+    "before anything is written. Can be used multiple times.",
+)
 @common_options
 def lambda_(
     db_path,
@@ -167,6 +178,7 @@ def lambda_(
     imports,
     dry_run,
     multi,
+    strict_types,
     output,
     output_type,
     drop,
@@ -186,6 +198,24 @@ def lambda_(
         raise click.ClickException("Cannot use --output with more than one column")
     if multi and len(columns) > 1:
         raise click.ClickException("Cannot use --multi with more than one column")
+    strict_type_map = None
+    if strict_types:
+        if not multi:
+            raise click.ClickException("--types can only be used with --multi")
+        strict_type_map = {}
+        for item in strict_types:
+            if "=" not in item:
+                raise click.ClickException(
+                    "--types must be in the format COLUMN=TYPE, got {}".format(item)
+                )
+            name, _, declared = item.partition("=")
+            declared = declared.strip().lower()
+            if declared not in ("integer", "real", "text", "blob"):
+                raise click.ClickException(
+                    "--types type must be one of integer, real, text, blob - "
+                    "got {}".format(declared)
+                )
+            strict_type_map[name.strip()] = declared
     # If single line and no 'return', add the return
     if "\n" not in code and not code.strip().startswith("return "):
         code = "return {}".format(code)
@@ -200,7 +230,7 @@ def lambda_(
         globals[import_] = __import__(import_)
     exec(code_o, globals, locals)
     fn = locals["fn"]
-    if dry_run:
+    if dry_run and strict_type_map is None:
         # Pull first 20 values for first column and preview them
         db = sqlite3.connect(db_path)
         db.create_function("preview_transform", 1, lambda v: fn(v) if v else v)
@@ -218,7 +248,16 @@ def lambda_(
             print(row[1])
             print()
     elif multi:
-        _transform_multi(db_path, table, columns[0], fn, drop, silent)
+        _transform_multi(
+            db_path,
+            table,
+            columns[0],
+            fn,
+            drop,
+            silent,
+            strict_types=strict_type_map,
+            dry_run=dry_run,
+        )
     else:
         _transform(db_path, table, columns, fn, output, output_type, drop, silent)
 
@@ -261,7 +300,9 @@ def _transform(db_path, table, columns, fn, output, output_type, drop, silent):
                 db[table].transform(drop=columns)
 
 
-def _transform_multi(db_path, table, column, fn, drop, silent):
+def _transform_multi(
+    db_path, table, column, fn, drop, silent, strict_types=None, dry_run=False
+):
     db = sqlite_utils.Database(db_path)
     # First we execute the function
     pk_to_values = {}
@@ -291,8 +332,36 @@ def _transform_multi(db_path, table, column, fn, drop, silent):
                 pk_to_values[row_pk] = values
             bar.update(1)
 
+    if strict_types is not None:
+        problems = _strict_type_check(db, table, pks, pk_to_values, strict_types)
+        if problems:
+            report = "\n".join("  {}".format(problem) for problem in problems)
+            if dry_run:
+                click.echo(
+                    "Type check failed for {} problem(s):\n{}".format(
+                        len(problems), report
+                    )
+                )
+                return
+            raise click.ClickException(
+                "Type check failed for {} problem(s) - no changes made:\n{}".format(
+                    len(problems), report
+                )
+            )
+        if dry_run:
+            click.echo(
+                "Type check passed for all rows - no problems found (dry run, "
+                "no changes made)"
+            )
+            return
+        columns_to_create = {
+            column_name: declared.upper()
+            for column_name, declared in strict_types.items()
+        }
+    else:
+        columns_to_create = _suggest_column_types(new_column_types)
+
     # Add any new columns
-    columns_to_create = _suggest_column_types(new_column_types)
     for column_name, column_type in columns_to_create.items():
         if column_name not in db[table].columns_dict:
             db[table].add_column(column_name, column_type)
@@ -305,6 +374,83 @@ def _transform_multi(db_path, table, column, fn, drop, silent):
                 bar.update(1)
             if drop:
                 db[table].transform(drop=(column,))
+
+
+def _describe_pk(pks, row_pk):
+    if not isinstance(row_pk, tuple):
+        row_pk = (row_pk,)
+    return "row " + ", ".join(
+        "{}={!r}".format(pk, value) for pk, value in zip(pks, row_pk)
+    )
+
+
+def _strict_value_problem(value, declared):
+    # Returns None if value can be stored in a column of the declared
+    # SQLite type without loss, otherwise a string describing the problem
+    if value is None:
+        return None
+    if declared == "integer":
+        if isinstance(value, bool):
+            return None
+        if not isinstance(value, int):
+            return "value {!r} is not an integer".format(value)
+        if not (-(2**63) <= value <= 2**63 - 1):
+            return "value {} does not fit in a 64-bit integer".format(value)
+        return None
+    if declared == "real":
+        if isinstance(value, bool):
+            return None
+        if not isinstance(value, (int, float)):
+            return "value {!r} is not a number".format(value)
+        as_float = float(value)
+        if not math.isfinite(as_float):
+            return "value {!r} is not a finite number".format(value)
+        if isinstance(value, int) and int(as_float) != value:
+            return "value {} cannot be stored exactly as REAL".format(value)
+        return None
+    if declared == "text":
+        if not isinstance(value, str):
+            return "value {!r} is not a string".format(value)
+        return None
+    if declared == "blob":
+        if not isinstance(value, bytes):
+            return "value {!r} is not bytes".format(value)
+        return None
+    return None
+
+
+def _strict_type_check(db, table, pks, pk_to_values, strict_types):
+    problems = []
+    # Check every value the code produced against the declared column type
+    for row_pk, values in pk_to_values.items():
+        pk_desc = _describe_pk(pks, row_pk)
+        for key, value in values.items():
+            if key not in strict_types:
+                problems.append(
+                    "{}: column [{}] has no declared type".format(pk_desc, key)
+                )
+                continue
+            reason = _strict_value_problem(value, strict_types[key])
+            if reason:
+                problems.append("{}: column [{}] {}".format(pk_desc, key, reason))
+    # Check values already stored in any destination columns that exist
+    existing = [name for name in strict_types if name in db[table].columns_dict]
+    if existing:
+        select_columns = ["[{}]".format(pk) for pk in pks] + [
+            "[{}]".format(name) for name in existing
+        ]
+        sql = "select {} from [{}]".format(", ".join(select_columns), table)
+        for row in db.execute(sql):
+            pk_values = row[: len(pks)]
+            row_pk = pk_values[0] if len(pk_values) == 1 else tuple(pk_values)
+            pk_desc = _describe_pk(pks, row_pk)
+            for name, value in zip(existing, row[len(pks) :]):
+                reason = _strict_value_problem(value, strict_types[name])
+                if reason:
+                    problems.append(
+                        "{}: existing column [{}] {}".format(pk_desc, name, reason)
+                    )
+    return problems
 
 
 def _suggest_column_types(all_column_types):

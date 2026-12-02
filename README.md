@@ -118,6 +118,27 @@ The code function can also return `None`, in which case its output will be ignor
 
 You can drop the original column at the end of the operation by adding `--drop`.
 
+### Strictly typing the new columns
+
+By default the types of the new columns are inferred from the values your code returns, and SQLite will silently convert values that do not quite fit. If you need tighter control you can pre-approve the type of each new column using `--types COLUMN=TYPE`, where `TYPE` is one of `integer`, `real`, `text` or `blob`:
+
+    sqlite-transform lambda my.db readings marker \
+      --code 'return {"factory_code": json.loads(value)["code"],
+                      "reading": json.loads(value)["reading"]}' \
+      --import json \
+      --multi \
+      --types factory_code=integer \
+      --types reading=real
+
+Before anything is written, every value your code produces is checked against the declared type, along with any values already stored in destination columns that already exist. Rows are identified by their primary key. Checks include:
+
+- `integer` columns only accept values that fit in a signed 64-bit integer
+- `real` columns reject integers that cannot be stored exactly as a floating point number, for example `9007199254740993`
+- `text` columns only accept strings and `blob` columns only accept bytes
+- keys returned by your code that have no declared type are reported
+
+If any problem is found the command reports every conflicting row and reason, and makes no changes at all - no columns are created and no existing values are modified. Adding `--dry-run` runs the same checks and reports the same problems without writing anything, so you can preview and fix conflicts before applying. Once the checks pass, the new columns are created with exactly the declared types.
+
 ## Disabling the progress bar
 
 By default each command will show a progress bar. Pass `-s` or `--silent` to hide that progress bar.

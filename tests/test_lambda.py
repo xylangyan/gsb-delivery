@@ -317,3 +317,275 @@ def test_lambda_multi_complex_column_types(fresh_db_and_path):
         "   [id] INTEGER PRIMARY KEY\n"
         ", [is_str] TEXT, [is_float] FLOAT, [is_int] INTEGER, [is_bytes] BLOB)"
     )
+
+
+def _markers_db(fresh_db_and_path, rows):
+    db, db_path = fresh_db_and_path
+    db["markers"].insert_all(rows, pk="id")
+    return db, db_path
+
+
+STRICT_CODE = (
+    "import json\n"
+    "return json.loads(value)"
+)
+
+
+def test_lambda_multi_types_requires_multi(fresh_db_and_path):
+    db, db_path = _markers_db(fresh_db_and_path, [{"id": 1, "marker": "{}"}])
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--code",
+            "return {}",
+            "--types",
+            "reading=real",
+        ],
+    )
+    assert result.exit_code != 0
+    assert "--types can only be used with --multi" in result.output
+
+
+@pytest.mark.parametrize("dry_run", (True, False))
+def test_lambda_multi_types_real_precision(fresh_db_and_path, dry_run):
+    # 9007199254740993 is 2**53 + 1 and cannot be stored exactly as REAL
+    db, db_path = _markers_db(
+        fresh_db_and_path,
+        [
+            {"id": 1, "marker": '{"reading": 9007199254740993}'},
+            {"id": 2, "marker": '{"reading": 1.25}'},
+        ],
+    )
+    args = [
+        "lambda",
+        db_path,
+        "markers",
+        "marker",
+        "--multi",
+        "--code",
+        STRICT_CODE,
+        "--types",
+        "reading=real",
+    ]
+    if dry_run:
+        args.append("--dry-run")
+    result = CliRunner().invoke(cli.cli, args)
+    assert result.exit_code == 0 if dry_run else result.exit_code != 0
+    # The exact row and reason are reported
+    assert "id=1" in result.output
+    assert "reading" in result.output
+    assert "9007199254740993 cannot be stored exactly as REAL" in result.output
+    # The row that is fine is not reported
+    assert "id=2" not in result.output
+    # The column was not created and the original JSON is untouched
+    assert "reading" not in db["markers"].columns_dict
+    assert list(db["markers"].rows) == [
+        {"id": 1, "marker": '{"reading": 9007199254740993}'},
+        {"id": 2, "marker": '{"reading": 1.25}'},
+    ]
+
+
+def test_lambda_multi_types_dry_run_and_apply_report_same_problems(fresh_db_and_path):
+    rows = [
+        {"id": 1, "marker": '{"reading": 9007199254740993}'},
+        {"id": 2, "marker": '{"reading": 1.25}'},
+    ]
+    db, db_path = _markers_db(fresh_db_and_path, rows)
+    base_args = [
+        "lambda",
+        db_path,
+        "markers",
+        "marker",
+        "--multi",
+        "--code",
+        STRICT_CODE,
+        "--types",
+        "reading=real",
+    ]
+    dry_run_result = CliRunner().invoke(cli.cli, base_args + ["--dry-run"])
+    apply_result = CliRunner().invoke(cli.cli, base_args)
+    assert dry_run_result.exit_code == 0
+    assert apply_result.exit_code != 0
+    dry_run_problems = [
+        line.strip() for line in dry_run_result.output.splitlines() if "id=" in line
+    ]
+    apply_problems = [
+        line.strip() for line in apply_result.output.splitlines() if "id=" in line
+    ]
+    assert dry_run_problems == apply_problems != []
+    assert list(db["markers"].rows) == rows
+
+
+def test_lambda_multi_types_real_success(fresh_db_and_path):
+    db, db_path = _markers_db(
+        fresh_db_and_path,
+        [
+            {"id": 1, "marker": '{"reading": 9007199254740992}'},
+            {"id": 2, "marker": '{"reading": 1.25}'},
+        ],
+    )
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--multi",
+            "--code",
+            STRICT_CODE,
+            "--types",
+            "reading=real",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert list(db["markers"].rows) == [
+        {"id": 1, "marker": '{"reading": 9007199254740992}', "reading": 9007199254740992.0},
+        {"id": 2, "marker": '{"reading": 1.25}', "reading": 1.25},
+    ]
+    assert db["markers"].columns_dict["reading"] == float
+
+
+def test_lambda_multi_types_integer_zero_is_a_value(fresh_db_and_path):
+    db, db_path = _markers_db(
+        fresh_db_and_path,
+        [
+            {"id": 1, "marker": '{"count": 0}'},
+            {"id": 2, "marker": '{"count": 5}'},
+        ],
+    )
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--multi",
+            "--code",
+            STRICT_CODE,
+            "--types",
+            "count=integer",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert list(db["markers"].rows) == [
+        {"id": 1, "marker": '{"count": 0}', "count": 0},
+        {"id": 2, "marker": '{"count": 5}', "count": 5},
+    ]
+    assert list(db.execute("select typeof(count) from markers where id = 1")) == [
+        ("integer",)
+    ]
+
+
+def test_lambda_multi_types_existing_column_conflict(fresh_db_and_path):
+    db, db_path = _markers_db(
+        fresh_db_and_path,
+        [
+            {"id": 1, "marker": '{"code": 7}'},
+            {"id": 2, "marker": '{"code": 8}'},
+        ],
+    )
+    # Pre-existing destination column with a legacy text value in one row
+    db["markers"].add_column("code", int)
+    db.execute("update markers set code = ? where id = 1", ["pending"])
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--multi",
+            "--code",
+            STRICT_CODE,
+            "--types",
+            "code=integer",
+        ],
+    )
+    assert result.exit_code != 0
+    # The exact conflict position is reported
+    assert "id=1" in result.output
+    assert "code" in result.output
+    assert "'pending' is not an integer" in result.output
+    assert "id=2" not in result.output
+    # The conflicting old value was not modified to make the check pass
+    assert list(db["markers"].rows) == [
+        {"id": 1, "marker": '{"code": 7}', "code": "pending"},
+        {"id": 2, "marker": '{"code": 8}', "code": None},
+    ]
+    # Fix the conflict, then the same command applies cleanly and keeps
+    # the original JSON column for review
+    db.execute("update markers set code = ? where id = 1", [7])
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--multi",
+            "--code",
+            STRICT_CODE,
+            "--types",
+            "code=integer",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert list(db["markers"].rows) == [
+        {"id": 1, "marker": '{"code": 7}', "code": 7},
+        {"id": 2, "marker": '{"code": 8}', "code": 8},
+    ]
+
+
+def test_lambda_multi_types_undeclared_column(fresh_db_and_path):
+    db, db_path = _markers_db(
+        fresh_db_and_path,
+        [{"id": 1, "marker": '{"reading": 1.25, "extra": 2}'}],
+    )
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--multi",
+            "--code",
+            STRICT_CODE,
+            "--types",
+            "reading=real",
+        ],
+    )
+    assert result.exit_code != 0
+    assert "column [extra] has no declared type" in result.output
+    assert "reading" not in db["markers"].columns_dict
+
+
+def test_lambda_multi_types_dry_run_success_writes_nothing(fresh_db_and_path):
+    db, db_path = _markers_db(
+        fresh_db_and_path,
+        [{"id": 1, "marker": '{"reading": 1.25}'}],
+    )
+    result = CliRunner().invoke(
+        cli.cli,
+        [
+            "lambda",
+            db_path,
+            "markers",
+            "marker",
+            "--multi",
+            "--code",
+            STRICT_CODE,
+            "--types",
+            "reading=real",
+            "--dry-run",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "Type check passed" in result.output
+    assert "reading" not in db["markers"].columns_dict
