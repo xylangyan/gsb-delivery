@@ -17,6 +17,12 @@ module Rinda
     attr_accessor :expires
 
     ##
+    # The identity assigned to this write by its TupleSpace.  It is nil for
+    # entries created outside a TupleSpace.
+
+    attr_accessor :write_id
+
+    ##
     # Creates a TupleEntry based on +ary+ with an optional renewer or expiry
     # time +sec+.
     #
@@ -28,6 +34,7 @@ module Rinda
       @expires = nil
       @tuple = make_tuple(ary)
       @renewer = nil
+      @never_valid = false
       renew(sec)
     end
 
@@ -72,6 +79,25 @@ module Rinda
     end
 
     ##
+    # Explains how this entry became dead: 'canceled', 'expired', 'never_valid',
+    # or nil when it is still alive.
+
+    def death_reason
+      return 'canceled' if canceled?
+      return nil unless expired?
+      expiry_reason
+    end
+
+    ##
+    # Explains why the entry is expired.  A true-valued renewal (and a write
+    # that starts expired) uses the start-of-epoch sentinel and is reported
+    # as 'never_valid'; a clock-driven expiry is reported as 'expired'.
+
+    def expiry_reason
+      @never_valid ? 'never_valid' : 'expired'
+    end
+
+    ##
     # Reset the expiry time according to +sec_or_renewer+.
     #
     # +nil+::    it is set to expire in the far future.
@@ -83,6 +109,7 @@ module Rinda
 
     def renew(sec_or_renewer)
       sec, @renewer = get_renewer(sec_or_renewer)
+      @never_valid = (sec == true)
       @expires = make_expires(sec)
     end
 
@@ -283,6 +310,266 @@ module Rinda
   end
 
   ##
+  # A DetailEntry is one record in a TupleSpace's detail journal.  It records
+  # the lifecycle of a particular physical write, not just the tuple value,
+  # so two writes with identical content remain distinguishable.
+  #
+  # DetailEntry is an Array-like record.  It can also be read as a Hash using
+  # string or symbol keys (+event+, +tuple+, +write_id+, +reason+).
+  #
+  # +event+ is one of:
+  #
+  # 'write'::   the write was accepted into the bag
+  # 'take'::    the write was taken or moved
+  # 'expire'::  the write expired without being taken
+  # 'alive'::   a status view of a write that is still valid at the time
+  #             the status was taken
+
+  class DetailEntry < Array
+
+    ##
+    # Creates a detail record.
+
+    def initialize(hash)
+      @fields = hash
+      super([hash[:event], hash[:tuple], hash[:write_id]])
+    end
+
+    ##
+    # Returns the record as an Array in the order [event, tuple, write_id].
+
+    def to_a
+      [@fields[:event], @fields[:tuple], @fields[:write_id]]
+    end
+
+    ##
+    # Returns the record as a Hash.  Keys may be read as Symbols or Strings.
+
+    def to_h
+      DetailHash.new(@fields)
+    end
+
+    ##
+    # Accesses a field by name.  Integer indexes retain Array behavior.
+
+    def [](key)
+      key.is_a?(Integer) ? super(key) : @fields[field_name(key)]
+    end
+
+    def event; @fields[:event]; end
+    def tuple; @fields[:tuple]; end
+    def write_id; @fields[:write_id]; end
+    def reason; @fields[:reason]; end
+    alias status reason
+    alias id write_id
+    alias value tuple
+
+    ##
+    # True when this is a status view of a write that is still valid.
+
+    def alive?
+      @fields[:event] == 'status' && @fields[:reason] == 'alive'
+    end
+
+    ##
+    # Compares with another detail record, an Array, or a Hash.  An Array
+    # may be [event, tuple] or [event, tuple, write_id] or
+    # [event, tuple, write_id, reason].
+
+    def ==(other)
+      if other.is_a?(Hash)
+        normalize_hash(other) == @fields
+      elsif other.is_a?(DetailEntry)
+        @fields == other.to_h
+      elsif other.is_a?(Array)
+        to_a == other ||
+          [@fields[:event], @fields[:tuple], @fields[:reason]] == other ||
+          [@fields[:event], @fields[:tuple]] == other
+      else
+        super
+      end
+    end
+
+    private
+
+    def field_name(key)
+      key.is_a?(String) ? key.to_sym : key
+    end
+
+    def normalize_hash(hash)
+      hash.each_with_object({}) do |(key, value), result|
+        result[field_name(key)] = value
+      end
+    end
+
+  end
+
+  ##
+  # A Hash view of a DetailEntry with indifferent String/Symbol key access.
+
+  class DetailHash < Hash
+
+    def initialize(fields={})
+      @fields = fields
+      super()
+      fields.each { |key, value| store(key, value) }
+    end
+
+    def [](key)
+      super(key) || (key.is_a?(String) ? super(key.to_sym) : nil)
+    end
+
+    def fetch(key, *args, &block)
+      return super(key, *args, &block) if key?(key)
+      alternate = key.is_a?(String) ? key.to_sym : key.to_s
+      super(alternate, *args, &block)
+    end
+
+    def key?(key)
+      key.is_a?(String) ? super(key) || super(key.to_sym) : super
+    end
+
+    def ==(other)
+      if other.is_a?(Hash)
+        normalized = other.each_with_object({}) do |(key, value), result|
+          result[key.is_a?(String) ? key.to_sym : key] = value
+        end
+        @fields == normalized
+      else
+        super
+      end
+    end
+
+  end
+
+  ##
+  # A DetailSubscription is returned by TupleSpace#subscribe_details.  It
+  # replays the detail journal from a requested position and then continues
+  # with live records.  Records are delivered in journal order, one per
+  # physical write lifecycle change.
+  #
+  # == Example
+  #
+  #   ts = Rinda::TupleSpace.new
+  #   details = ts.subscribe_details
+  #
+  #   ts.write [:req, 2]
+  #   ts.take [:req, 2]
+  #
+  #   p details.pop  # => a DetailEntry for the write
+  #   p details.pop  # => a DetailEntry for the take
+  #
+  # Calling #pop with no argument returns the next record.  Passing an
+  # Integer returns that journal position instead of the next live one.
+
+  class DetailSubscription
+
+    include DRbUndumped
+
+    ##
+    # Creates a subscription over +place+.  +cursor+ is the next journal
+    # position to deliver.  When omitted, the subscription starts at the
+    # next record produced after the subscription is created.
+
+    def initialize(place, cursor=nil)
+      @place = place
+      @queue = Thread::Queue.new
+      @mutex = Mutex.new
+      @cursor = cursor
+      @closed = false
+    end
+
+    ##
+    # Returns the next record.  With +position+, reads that specific journal
+    # position without moving the subscription cursor.
+
+    def pop(position=nil)
+      if position
+        return @place.detail_entry(position)
+      end
+
+      position, entry = @queue.pop
+      raise RequestExpiredError if entry.nil?
+      @mutex.synchronize { @cursor = position + 1 if @cursor.nil? || @cursor <= position }
+      entry
+    end
+
+    ##
+    # Yields records until the subscription is closed.  With +up_to+ it
+    # yields at most that many records and returns.
+
+    def each(up_to=nil)
+      count = 0
+      loop do
+        break if up_to && count >= up_to
+        yield(pop)
+        count += 1
+      end
+    rescue RequestExpiredError
+    end
+
+    ##
+    # Returns the number of journal records available at or after the cursor.
+
+    def pending
+      @place.detail_pending(self)
+    end
+
+    ##
+    # Closes the subscription.  A pending #pop raises RequestExpiredError.
+
+    def close
+      @mutex.synchronize { @closed = true }
+      @queue.close
+      nil
+    end
+
+    ##
+    # True when this subscription has been closed.
+
+    def closed?
+      @mutex.synchronize { @closed }
+    end
+
+    ##
+    # Returns the journal position that will be delivered next.
+
+    def cursor
+      @mutex.synchronize { @cursor }
+    end
+
+    ##
+    # Sets the next journal position to deliver and refills the queue from
+    # that position.  This is useful when replaying a journal from a known
+    # starting point.
+
+    def cursor=(position)
+      raise ArgumentError, "position must be an Integer" unless position.is_a?(Integer)
+      @place.detail_refill(self, position)
+    end
+
+    # :stopdoc:
+
+    def push(position, entry)
+      @queue.push([position, entry])
+    end
+
+    ##
+    # Replaces the queue and sets a new starting position.  Called under the
+    # TupleSpace monitor.
+
+    def reset(position)
+      @queue.close
+      @queue = Thread::Queue.new
+      @closed = false
+      @cursor = position
+    end
+
+    # :startdoc:
+
+  end
+
+  ##
   # TupleBag is an unordered collection of tuples. It is the basis
   # of Tuplespace.
 
@@ -442,6 +729,11 @@ module Rinda
       @notify_waiter = TupleBag.new
       @period = period
       @keeper = nil
+      @next_write_id = 0
+      @detail_entries = []
+      @detail_writes = {}
+      @detail_states = {}
+      @detail_subscribers = []
     end
 
     ##
@@ -450,7 +742,11 @@ module Rinda
     def write(tuple, sec=nil)
       entry = create_entry(tuple, sec)
       synchronize do
+        write_id = (@next_write_id += 1)
+        entry.write_id = write_id
         if entry.expired?
+          @detail_writes[write_id] = entry
+          record_detail('expire', entry, entry.expiry_reason)
           @read_waiter.find_all_template(entry).each do |template|
             template.read(tuple)
           end
@@ -458,6 +754,8 @@ module Rinda
           notify_event('delete', entry.value)
         else
           @bag.push(entry)
+          @detail_writes[write_id] = entry
+          record_detail('write', entry, nil)
           start_keeper if entry.expires
           @read_waiter.find_all_template(entry).each do |template|
             template.read(tuple)
@@ -485,10 +783,12 @@ module Rinda
       template = WaitTemplateEntry.new(self, tuple, sec)
       yield(template) if block_given?
       synchronize do
+        expire_dead_writes
         entry = @bag.find(template)
         if entry
           port.push(entry.value) if port
           @bag.delete(entry)
+          record_detail('take', entry, 'take')
           notify_event('take', entry.value)
           return port ? nil : entry.value
         end
@@ -500,10 +800,12 @@ module Rinda
           while true
             raise RequestCanceledError if template.canceled?
             raise RequestExpiredError if template.expired?
+            expire_dead_writes
             entry = @bag.find(template)
             if entry
               port.push(entry.value) if port
               @bag.delete(entry)
+              record_detail('take', entry, 'take')
               notify_event('take', entry.value)
               return port ? nil : entry.value
             end
@@ -572,6 +874,149 @@ module Rinda
       template
     end
 
+    ##
+    # Subscribes to the detail journal.  This is the optional, per-write
+    # companion to #notify: each record identifies the physical write and
+    # why it left or is still present.
+    #
+    # An Integer +from+ starts at that journal position, so a caller can
+    # re-read history from a known point.  A DetailSubscription, a
+    # DetailEntry, or a Hash returned by #detail_marker is also accepted and
+    # is translated to the same position.  Without +from+, the subscription
+    # starts at the next record produced after it is created.
+    #
+    # The returned DetailSubscription yields DetailEntry records.  The
+    # existing #notify events are unchanged.
+
+    def subscribe_details(from=nil)
+      subscription = nil
+      synchronize do
+        cursor = from.nil? ? @detail_entries.size : detail_position(from)
+        unless cursor.is_a?(Integer)
+          raise ArgumentError, "from must be a journal position or marker"
+        end
+        subscription = DetailSubscription.new(self, cursor)
+        fill_subscription(subscription, cursor)
+        @detail_subscribers.push(subscription)
+      end
+      subscription
+    end
+
+    ##
+    # Returns the current detail status of every recorded write.  This is a
+    # point-in-time view of the journal: records that are still valid are
+    # reported as 'alive' rather than being mistaken for an earlier expiry.
+
+    def detail_status
+      synchronize do
+        @detail_writes.keys.sort.map do |write_id|
+          entry = @detail_writes[write_id]
+          status = detail_state(entry)
+          DetailEntry.new(event: 'status', tuple: entry.value,
+                          write_id: write_id, reason: status)
+        end
+      end
+    end
+    alias detail_writes detail_status
+
+    ##
+    # Returns a snapshot of all journal records (writes, takes, and
+    # expiries).  Records retain their original positions.
+
+    def detail_records
+      synchronize { @detail_entries.dup }
+    end
+    alias detail_entries detail_records
+
+    ##
+    # Returns a snapshot of the whole journal plus a status row for every
+    # recorded write.
+
+    def detail_report
+      records = detail_records
+      {records: records, status: detail_status}
+    end
+
+    ##
+    # Returns journal position +position+ without changing any subscription.
+    # Raises IndexError when the position is not available.
+
+    def detail_entry(position)
+      synchronize do
+        raise IndexError, "detail position #{position} is out of range" unless (0...@detail_entries.size).cover?(position)
+        @detail_entries[position]
+      end
+    end
+
+    ##
+    # Returns a replay marker for the current end of the journal.  A marker
+    # can be passed to #subscribe_details to start exactly after the
+    # records that existed when the marker was taken.
+
+    def detail_marker
+      synchronize { @detail_entries.size }
+    end
+
+    ##
+    # Accepts an Integer position, a DetailSubscription, a DetailEntry, or
+    # a Hash marker and returns the journal position.
+
+    def detail_position(marker)
+      case marker
+      when Integer
+        marker
+      when DetailSubscription
+        marker.cursor
+      when DetailEntry
+        detail_index(marker)
+      when Hash
+        if marker[:position].is_a?(Integer)
+          detail_position(marker[:position])
+        elsif marker[:write_id]
+          detail_index(marker)
+        end
+      end
+    end
+
+    # :stopdoc:
+
+    ##
+    # Returns the number of unread journal records for +subscription+.
+
+    def detail_pending(subscription)
+      synchronize do
+        cursor = subscription.cursor
+        return 0 if cursor.nil?
+        [@detail_entries.size - cursor, 0].max
+      end
+    end
+
+    ##
+    # Rebuilds the subscription queue from +position+.  Runs under the
+    # TupleSpace monitor so records cannot be appended between the refill
+    # and the next live delivery.
+
+    def detail_refill(subscription, position)
+      synchronize do
+        subscription.reset(position)
+        fill_subscription(subscription, position)
+      end
+      subscription
+    end
+
+    ##
+    # Pushes journal records from +position+ into +subscription+.
+
+    def fill_subscription(subscription, position)
+      size = @detail_entries.size
+      return if position >= size
+      (position...size).each do |index|
+        subscription.push(index, @detail_entries[index])
+      end
+    end
+
+    # :startdoc:
+
     private
 
     def create_entry(tuple, sec)
@@ -579,10 +1024,54 @@ module Rinda
     end
 
     ##
+    # Records one lifecycle change in the detail journal.
+
+    def record_detail(event, entry, reason)
+      detail = DetailEntry.new(event: event, tuple: entry.value,
+                               write_id: entry.write_id, reason: reason)
+      @detail_states[entry.write_id] = reason if event == 'expire' || event == 'take'
+      position = @detail_entries.size
+      @detail_entries.push(detail)
+      @detail_subscribers.each { |subscription| subscription.push(position, detail) }
+      detail
+    end
+
+    ##
+    # Returns the current status word for +entry+ without recording an event.
+
+    def detail_state(entry)
+      if (state = @detail_states[entry.write_id])
+        state
+      elsif entry.canceled?
+        'canceled'
+      elsif entry.expired?
+        entry.expiry_reason
+      else
+        'alive'
+      end
+    end
+
+    ##
+    # Finds the journal index of a DetailEntry or a Hash carrying the same
+    # identity fields.
+
+    def detail_index(marker)
+      @detail_entries.index do |entry|
+        if marker.is_a?(DetailEntry)
+          entry.equal?(marker) || entry.to_h == marker.to_h
+        else
+          entry[:write_id] == marker[:write_id] &&
+            entry[:event] == marker[:event]
+        end
+      end or raise IndexError, "marker is not in this journal"
+    end
+
+    ##
     # Removes dead tuples.
 
     def keep_clean
       synchronize do
+        expire_dead_writes
         @read_waiter.delete_unless_alive.each do |e|
           e.signal
         end
@@ -592,9 +1081,18 @@ module Rinda
         @notify_waiter.delete_unless_alive.each do |e|
           e.notify(['close'])
         end
-        @bag.delete_unless_alive.each do |e|
-          notify_event('delete', e.value)
-        end
+      end
+    end
+
+    ##
+    # Removes and journals dead writes from the bag.  Caller must hold the
+    # monitor.
+
+    def expire_dead_writes
+      @bag.delete_unless_alive.each do |e|
+        next if @detail_states[e.write_id]
+        record_detail('expire', e, e.death_reason)
+        notify_event('delete', e.value)
       end
     end
 

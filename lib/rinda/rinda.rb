@@ -299,6 +299,56 @@ module Rinda
       @ts.notify(ev, tuple, sec)
     end
 
+    ##
+    # Subscribes to the detail journal on the proxied TupleSpace.  See
+    # TupleSpace#subscribe_details.
+
+    def subscribe_details(from=nil)
+      @ts.subscribe_details(from)
+    end
+
+    ##
+    # Returns the detail status view on the proxied TupleSpace.  See
+    # TupleSpace#detail_status.
+
+    def detail_status
+      @ts.detail_status
+    end
+    alias detail_writes detail_status
+
+    ##
+    # Returns the detail journal snapshot on the proxied TupleSpace.  See
+    # TupleSpace#detail_records.
+
+    def detail_records
+      @ts.detail_records
+    end
+    alias detail_entries detail_records
+
+    ##
+    # Returns the detail journal report on the proxied TupleSpace.  See
+    # TupleSpace#detail_report.
+
+    def detail_report
+      @ts.detail_report
+    end
+
+    ##
+    # Returns a replay marker for the proxied TupleSpace.  See
+    # TupleSpace#detail_marker.
+
+    def detail_marker
+      @ts.detail_marker
+    end
+
+    ##
+    # Returns the detail journal entry at +position+.  See
+    # TupleSpace#detail_entry.
+
+    def detail_entry(position)
+      @ts.detail_entry(position)
+    end
+
   end
 
   ##

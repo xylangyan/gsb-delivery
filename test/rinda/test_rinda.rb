@@ -373,6 +373,170 @@ module TupleSpaceTestModule
     assert_equal(["take", {"message"=>"first", "name"=>"3"}], notify2.pop)
   end
 
+  def test_detail_subscription_identity
+    details = @ts.subscribe_details(0)
+    plain = @ts.notify('write', [:order, nil])
+
+    early = @ts.write([:order, 7], 1)
+    late = @ts.write([:order, 7], 3)
+    late.renew(6)
+    assert_not_equal(early.write_id, late.write_id)
+
+    sleep(2)
+    assert(early.expired?)
+    assert(!late.expired?)
+
+    @ts.instance_eval { keep_clean }
+
+    taken = @ts.take([:order, 7])
+    assert_equal([:order, 7], taken)
+
+    expected = [
+      ['write', [:order, 7], early.write_id, nil],
+      ['write', [:order, 7], late.write_id, nil],
+      ['expire', [:order, 7], early.write_id, 'expired'],
+      ['take', [:order, 7], late.write_id, 'take'],
+    ]
+    expected.each do |event, tuple, write_id, reason|
+      detail = details.pop
+      assert_equal(event, detail[:event])
+      assert_equal(tuple, detail[:tuple])
+      assert_equal(write_id, detail[:write_id])
+      assert_equal(reason, detail[:reason])
+    end
+
+    assert_equal(['write', [:order, 7]], plain.pop)
+    assert_equal(['write', [:order, 7]], plain.pop)
+
+    assertions = @ts.detail_status
+    assert_equal([early.write_id, late.write_id],
+                 assertions.collect { |detail| detail[:write_id] })
+    assert_equal(['expired', 'take'], assertions.collect { |detail| detail[:reason] })
+  end
+
+  def test_detail_subscription_replay_from_marker
+    history = @ts.subscribe_details
+    assert_equal(0, history.cursor)
+
+    first = @ts.write([:order, 7], 1)
+    keep = @ts.write([:order, 7], 3)
+
+    launched = @ts.subscribe_details(0)
+    assert_equal(0, launched.cursor)
+
+    sleep(2)
+    assert(first.expired?)
+    assert(!keep.expired?)
+
+    @ts.instance_eval { keep_clean }
+    taken = @ts.take([:order, 7])
+    assert_equal([:order, 7], taken)
+
+    replayed = []
+    while replayed.size < 4
+      replayed << launched.pop
+    end
+    assert_equal(['write', 'write', 'expire', 'take'],
+                 replayed.collect { |detail| detail[:event] })
+    assert_equal([first.write_id, keep.write_id, first.write_id, keep.write_id],
+                 replayed.collect { |detail| detail[:write_id] })
+
+    assert_equal('expire', @ts.detail_entry(2)[:event])
+    assert_equal(first.write_id, @ts.detail_entry(2)[:write_id])
+
+    later = @ts.subscribe_details(2)
+    assert_equal(2, later.cursor)
+    assert_equal('expire', later.pop[:event])
+    assert_equal('take', later.pop[:event])
+  end
+
+  def test_detail_status_does_not_invent_expiry
+    entry = @ts.write([:order, 7], 1)
+    sleep(1)
+
+    sleep(1)
+    assert(entry.expired?)
+
+    status = @ts.detail_status
+    assert_equal('expired', status[0][:reason])
+
+    live = @ts.write([:order, 7], 10)
+    status = @ts.detail_status
+    assert_equal(['expired', 'alive'], status.collect { |detail| detail[:reason] })
+    assert_equal(entry.write_id, status[0][:write_id])
+    assert_equal(live.write_id, status[1][:write_id])
+  end
+
+  def test_detail_marker_replay
+    a = @ts.write([:order, 7], 1)
+    marker = @ts.detail_marker
+    assert_equal(1, marker)
+
+    b = @ts.write([:order, 7], 3)
+    sleep(2)
+    assert(a.expired?)
+    assert(!b.expired?)
+
+    @ts.instance_eval { keep_clean }
+    taken = @ts.take([:order, 7])
+    assert_equal([:order, 7], taken)
+
+    sub = @ts.subscribe_details(marker)
+    assert_equal(1, sub.cursor)
+    events = [sub.pop, sub.pop, sub.pop]
+    assert_equal(['write', 'expire', 'take'], events.collect { |e| e[:event] })
+    assert_equal([b.write_id, a.write_id, b.write_id],
+                 events.collect { |e| e[:write_id] })
+
+    assert_equal(0, sub.pending)
+    assert_equal(4, @ts.detail_entry(0).to_h.size)
+  end
+
+  def test_detail_take_journals_expiry_without_keeper
+    a = @ts.write([:order, 7], 1)
+    b = @ts.write([:order, 7], 3)
+    b.renew(6)
+
+    sleep(2)
+    assert(a.expired?)
+    assert(!b.expired?)
+
+    assert_equal([:order, 7], @ts.take([:order, 7]))
+
+    sub = @ts.subscribe_details(0)
+    records = 4.times.map { sub.pop }
+    assert_equal(%w[write write expire take], records.map { |e| e[:event] })
+    assert_equal(a.write_id, records[2][:write_id])
+    assert_equal('expired', records[2][:reason])
+    assert_equal(b.write_id, records[3][:write_id])
+    assert_equal('take', records[3][:reason])
+  end
+
+  def test_detail_late_subscriber_keeps_live_write_alive
+    a = @ts.write([:order, 7], 1)
+    b = @ts.write([:order, 7], 10)
+
+    sleep(2)
+    assert(a.expired?)
+    assert(!b.expired?)
+    @ts.instance_eval { keep_clean }
+
+    late = @ts.subscribe_details(0)
+    details = []
+    3.times { details << late.pop }
+
+    expired = details.find { |e| e[:event] == 'expire' }
+    assert_equal(a.write_id, expired[:write_id])
+    assert_equal('expired', expired[:reason])
+
+    status = @ts.detail_status
+    by_id = status.each_with_object({}) { |e, h| h[e[:write_id]] = e[:reason] }
+    assert_equal('expired', by_id[a.write_id])
+    assert_equal('alive', by_id[b.write_id])
+
+    assert_equal([:order, 7], @ts.take([:order, 7]))
+  end
+
   def test_cancel_01
     entry = @ts.write([:removeme, 1])
     assert_equal([[:removeme, 1]], @ts.read_all([nil, nil]))
