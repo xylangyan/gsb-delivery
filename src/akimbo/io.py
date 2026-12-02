@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import awkward as ak
 import fsspec
-import numpy as np
 
 
 def ak_to_series(ds, backend="pandas", extract=True):
@@ -177,9 +176,6 @@ def get_avro_schema(
 # TODO: feather2/arrow format, get schema
 
 
-_jitted = [None]
-
-
 def join(
     table1: ak.Array,
     table2: ak.Array,
@@ -188,72 +184,49 @@ def join(
     sort: bool = False,
     rkey: str = None,
     numba=True,
+    plan: bool = False,
+    **plan_kwargs,
 ):
     """Make nested ORM-style left join on common key in two tables
 
     Assuming ``key`` is a field in each table, the output will look like
     ``table1`` but with an extra column ``colname`` containing a list of
     records from matching rows in ``table2``.
+
+    The left table is returned in its original order with its original
+    positions, and every left row with a given key receives the complete
+    group of matching right rows, even if the same key occurs several times
+    on the left.  Matching right rows appear in their original table order.
+
+    ``sort`` is accepted for backwards compatibility but is no longer needed:
+    keys are grouped internally without reordering the output.  ``numba`` is
+    likewise accepted for compatibility; matching is vectorised with numpy
+    and does not require numba.
+
+    With ``plan=True``, this instead returns a queryable
+    :class:`akimbo.joins.NestedJoinPlan`: no nested values are materialised
+    until a window is requested.  Extra keyword arguments are passed to the
+    plan constructor.
     """
-    rkey = rkey or key
-    # assert key fields are 1D? allow optional?
-    if sort:
-        # indexed view is not cache friendly; real sort is better but copies
-        table1 = table1[ak.argsort(table1[key], axis=0)]
-        table2 = table2[ak.argsort(table2[rkey], axis=0)]
-    if numba:
-        if _jitted[0] is None:
-            try:
-                from numba import njit
+    if key not in table1.fields:
+        raise ValueError(f"key {key!r} not found in left table")
+    if (rkey or key) not in table2.fields:
+        raise ValueError(f"key {rkey or key!r} not found in right table")
+    if plan:
+        from akimbo.joins import NestedJoinPlan
 
-                # per-session cache, cache=True doesn't work
-                _jitted[0] = njit()(_merge)
-            except ImportError:
-                raise ImportError(
-                    "numba is required for fast joins, but you can choose to run with"
-                    " numba=False"
-                )
-        merge = _jitted[0]
-    else:
-        merge = _merge
+        return NestedJoinPlan(
+            table1,
+            table2,
+            key,
+            colname=colname,
+            rkey=rkey,
+            **plan_kwargs,
+        )
+    if plan_kwargs:
+        raise TypeError(
+            f"unexpected arguments without plan=True: {sorted(plan_kwargs)}"
+        )
+    from akimbo.joins import join_array
 
-    counts = np.empty(len(table1), dtype="uint64")
-    # TODO: the line below over-allocates, can switch to something growable
-    matches = np.empty(len(table2), dtype="uint64")
-    # TODO: to_numpy(allow_missing) makes this a bit faster, but is not
-    #  not GPU general
-    counts, matches, ind = merge(table1[key], table2[key], counts, matches)
-    matches.resize(int(ind), refcheck=False)
-    indexed = table2[matches]
-    listy = ak.unflatten(indexed, counts)
-    return ak.with_field(table1, listy, colname)
-
-
-def _merge(ind1, ind2, counts, matches):
-    len2 = len(ind2)
-    j = 0
-    offind = 0
-    matchind = 0
-    last = 0
-    for i in ind1:
-        while True:
-            if j >= len2:
-                break
-            if i > ind2[j]:
-                # ID not yet found
-                j += 1
-                continue
-            if i < ind2[j]:
-                # no more entrie
-                break
-            # hit
-            while True:
-                matches[matchind] = j
-                j += 1
-                matchind += 1
-                if j >= len2 or i != ind2[j]:
-                    break
-        counts[offind] = matchind - last
-        last = matchind
-        offind += 1
-    return counts, matches, matchind
+    return join_array(table1, table2, key, colname=colname, rkey=rkey)

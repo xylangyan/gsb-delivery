@@ -35,6 +35,8 @@ def join(
     sort: bool = False,
     rkey: str | None = None,
     numba: bool = True,
+    plan: bool = False,
+    **plan_kwargs,
 ):
     """DB ORM-style left join to other dataframe/series with nesting but no copy
 
@@ -43,20 +45,39 @@ def join(
     to doing a pandas-style merge/join, which explodes out the values to a much
     bigger memory footprint.
 
+    The left rows - and their positions and pandas labels - are preserved in
+    their original order. Every left row receives the full group of matches
+    for its key, including when several left rows share that key. Right records
+    inside each nested list keep their original right-table order.
+
     Parameters
     ----------
     other: series or table
     key: name of the field in this table to match on
     colname: the field that will be added to each record. This field will exist even
         if there are no matches, in which case the list will be empty.
-    sort: if False, assumes that they key is sorted in both tables. If True, an
-        argsort is performed first, and the match is done by indexing. This may be
-        significantly slower.
+    sort: accepted for backwards compatibility. Grouping is always performed
+        internally without reordering either table, so this flag no longer
+        changes the result.
     rkey: if the name of the field to match on is different in the ``other`` table.
-    numba: the matching algorithm will go much faster using numba. However, you can
-        set this to False if you do not have numba installed.
+    numba: accepted for backwards compatibility; the join is vectorised with
+        numpy and does not require numba.
+    plan: if True, return a :class:`akimbo.joins.NestedJoinPlan` for on-demand
+        windows instead of materialising the whole nested table.
     """
-    from akimbo.io import join
+    from akimbo.joins import NestedJoinPlan, join_array
 
-    out = join(arr, other, key, colname=colname, sort=sort, rkey=rkey, numba=numba)
+    if key not in arr.fields:
+        raise ValueError(f"key {key!r} not found in left table")
+    if (rkey or key) not in other.fields:
+        raise ValueError(f"key {rkey or key!r} not found in right table")
+    if plan:
+        return NestedJoinPlan(
+            arr, other, key, colname=colname, rkey=rkey, **plan_kwargs
+        )
+    if plan_kwargs:
+        raise TypeError(
+            f"unexpected arguments without plan=True: {sorted(plan_kwargs)}"
+        )
+    out = join_array(arr, other, key, colname=colname, rkey=rkey)
     return out

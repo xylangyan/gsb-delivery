@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import functools
+import inspect
 import operator
 from typing import Callable
 
@@ -233,6 +234,30 @@ class EagerAccessor(ArithmeticMixin):
         #  and we can continually add to it (or accept a dict)
         return type(self)(self._obj, behavior)
 
+    def join_plan(self, other, key, colname="match", rkey=None, **kwargs):
+        """Build a reusable nested-left-join plan with on-demand windows
+
+        Unlike ``join``, this does not materialise a nested match list now.
+        ``.window(position=...)``, ``.window(ticket=...)`` or ``.window(key=...)``
+        on the returned plan materialises only the requested left rows.  The
+        plan keeps original row positions and pandas index labels, including
+        duplicate labels.
+
+        See :class:`akimbo.joins.NestedJoinPlan`.
+        """
+        from akimbo.joins import NestedJoinPlan
+
+        return NestedJoinPlan(
+            self._obj,
+            other,
+            key,
+            colname=colname,
+            rkey=rkey,
+            **kwargs,
+        )
+
+    join_windows = join_plan
+
     with_name = with_behavior  # alias - this is the upstream name
 
     asa = with_behavior  # favoured name
@@ -278,6 +303,26 @@ class EagerAccessor(ArithmeticMixin):
 
         @functools.wraps(func)
         def f(*others, where=None, **kwargs):
+            plan = kwargs.pop("plan", False)
+            if func is join and plan:
+                # Plan mode needs the original pandas objects so index labels
+                # (including duplicates) survive; do not convert to arrays.
+                from akimbo.joins import NestedJoinPlan
+
+                signature = inspect.signature(join)
+                params = set(signature.parameters)
+                plan_kwargs = {k: v for k, v in kwargs.items() if k not in params}
+                kwargs = {k: v for k, v in kwargs.items() if k in params}
+                bound = signature.bind(*args, *others, **kwargs)
+                bound.apply_defaults()
+                other = bound.arguments["other"]
+                key = bound.arguments["key"]
+                plan_kwargs = {
+                    "colname": bound.arguments["colname"],
+                    "rkey": bound.arguments["rkey"],
+                    **plan_kwargs,
+                }
+                return NestedJoinPlan(self._obj, other, key, **plan_kwargs)
             others = [self._to_arr(other) for other in others]
             kwargs = {k: self._to_arr(v) for k, v in kwargs.items()}
             if where:

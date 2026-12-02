@@ -16,12 +16,24 @@ from akimbo.io import (
     read_json,
     read_parquet,
 )
+from akimbo.joins import (
+    JoinPlan,
+    NestedJoinPlan,
+    join_plan,
+    join_windows,
+    make_plan,
+)
 from akimbo.version import version as __version__  # noqa
 
 __all__ = (
     "datetimes",
     "mixin",
     "join",
+    "NestedJoinPlan",
+    "JoinPlan",
+    "make_plan",
+    "join_plan",
+    "join_windows",
     "read_avro",
     "read_parquet",
     "read_json",
