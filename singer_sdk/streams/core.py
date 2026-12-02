@@ -77,6 +77,7 @@ if t.TYPE_CHECKING:
     from singer_sdk.helpers import types
     from singer_sdk.helpers._batch import BaseBatchFileEncoding
     from singer_sdk.helpers._compat import Traversable
+    from singer_sdk.helpers._coverage import CoverageHandoff
     from singer_sdk.mapper import StreamMap
     from singer_sdk.singerlib.catalog import StreamMetadata
     from singer_sdk.singerlib.types import KeyProperties
@@ -791,6 +792,32 @@ class Stream(abc.ABC):  # noqa: PLR0904
         ]
         return result or None
 
+    # Coverage handoff
+
+    def get_coverage_handoff(self) -> CoverageHandoff:
+        """Return the stream's coverage handoff read from its state.
+
+        Returns:
+            A handoff containing the stored receipts and the takeover plans for
+            partitions that have evidence.
+        """
+        from singer_sdk.helpers._coverage import (  # noqa: PLC0415
+            CoverageHandoff,
+        )
+
+        return CoverageHandoff.from_state(self.stream_state, stream_name=self.name)
+
+    def apply_coverage_handoff(self, handoff: CoverageHandoff) -> None:
+        """Store a coverage handoff additively on this stream's state.
+
+        Existing partition entries are never rewritten, so switching back to a
+        previous partitioning configuration still reads its original progress.
+
+        Args:
+            handoff: The receipts and takeover plans to store.
+        """
+        handoff.apply(self.stream_state, stream_name=self.name)
+
     # Private bookmarking methods
 
     def _increment_stream_state(
@@ -828,14 +855,80 @@ class Stream(abc.ABC):  # noqa: PLR0904
                 context=context,
                 replication_key=self.replication_key,
             )
+            self._record_residual_progress(latest_record, context)
+
+    def _record_residual_progress(
+        self,
+        record: types.Record,
+        context: types.Context | None,
+    ) -> None:
+        """Narrow a partition's residual range as proven keys are written.
+
+        The bookmark can advance while a boundary group is still incomplete.  The
+        residual ranges therefore remember which keys at that boundary landed, so a
+        re-run does not fetch them again and a later switch back to the old grouping
+        still finds the legacy progress untouched.
+        """
+        if not context or not self.replication_key:
+            return
+        ranges = self.state_manager.cached_scan_ranges(context)
+        if not ranges:
+            return
+
+        value = record.get(self.replication_key)
+        if value is None:
+            return
+        boundary_ranges = [
+            rng
+            for rng in ranges
+            if rng.include_start and rng.start == value and rng.confirmed_keys
+        ]
+        if not boundary_ranges:
+            # The bookmark already covers values without a shared boundary group.
+            return
+        if not any(
+            rng.matches(record, self.replication_key, self.primary_keys)
+            for rng in boundary_ranges
+        ):
+            # Already proven at this boundary.
+            return
+
+        self.state_manager.remember_residual_key(
+            context,
+            replication_key_value=value,
+            key=self._primary_key_value(record),
+        )
+
+    def _primary_key_value(self, record: types.Record) -> t.Any:  # noqa: ANN401
+        from singer_sdk.helpers._coverage import record_key  # noqa: PLC0415
+
+        return record_key(record, self.primary_keys)
 
     # Private message authoring methods:
+
+    def _record_in_scan_plan(
+        self,
+        record: types.Record,
+        context: types.Context | None,
+    ) -> bool:
+        """Return True when a record belongs in the partition's takeover scan plan.
+
+        Without a stored plan, every record is accepted, preserving the normal
+        full-table and incremental behavior.
+        """
+        if context is None or not self.replication_key:
+            return True
+        plan = self.state_manager.coverage_plan(context)
+        if plan is None:
+            return True
+        return plan.contains(record, self.primary_keys)
 
     def _write_state_message(self) -> None:
         """Write out a STATE message with the latest state."""
         if not self.state_manager.is_flushed:
             # Ensure stream state entry exists before writing
             _ = self.stream_state
+            self.state_manager.persist_partition_state()
             self._tap.state_writer.write_state(self.tap_state)
             self.state_manager.is_flushed = True
 
@@ -1227,6 +1320,9 @@ class Stream(abc.ABC):  # noqa: PLR0904
                     if record is None:
                         continue
 
+                    if not self._record_in_scan_plan(record, current_context):
+                        continue
+
                     try:
                         self._process_record(
                             record,
@@ -1266,6 +1362,7 @@ class Stream(abc.ABC):  # noqa: PLR0904
                     # an empty state entry for the partition.
                     state = self.get_context_state(current_context)
                     self._finalize_state(state)
+                    self.state_manager.clear_scan_ranges(current_context)
 
         if not context:
             # Finalize total stream only if we have the full context.

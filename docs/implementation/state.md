@@ -85,6 +85,75 @@ under a `partitions` key which exactly matches their `context`.
 For [parent-child streams](../parent_streams.md), the SDK will automatically use the parent's context as the default
 state partition.
 
+## Partition Configuration Changes
+
+When a stream's partitioning changes, the old bookmarks cannot necessarily be reused
+as-is: one new partition can merge records from several old partitions, and some of
+those old partitions may have stopped at an earlier replication-key value or
+confirmed only part of a shared boundary value. Replaying the whole stream is
+unnecessary when the old scans left enough evidence.
+
+The SDK models that evidence explicitly with `CoverageReceipt`, `CoverageHandoff`,
+and `PartitionCoverage` in `singer_sdk.helpers._coverage`. A receipt records:
+
+- `fully_scanned` ranges the old source query completely read,
+- `categories` obtained completely and `partial_categories` only partially obtained,
+- `confirmed_keys` that were proven to have landed at a boundary value shared by
+  more records, and
+- `targets` mapping the old partition to the new partition contexts it can feed.
+
+`CoverageHandoff` combines receipts into a plan for each new partition. The plan
+resumes at the furthest boundary that has complete evidence, adds local
+`residual_ranges` for categories that lag behind, and excludes the keys already
+confirmed at a same-second boundary. `PartitionCoverage.contains()` applies the
+union of the main cursor and the residual ranges when reading records, so the SDK
+re-reads only the evidence gaps rather than the whole history. Streams support both
+full-table and incremental reads when no plan exists; the plan only takes effect
+for partitions that have one.
+
+The new plans are stored additively under the stream-level `coverage` section:
+
+```json
+{
+  "bookmarks": {
+    "contracts": {
+      "partitions": [{"context": {"country": "A"}, "...": "..."}],
+      "coverage": {
+        "replication_key": "updated_at",
+        "receipts": [{"...": "..."}],
+        "key_receipts": [{"...": "..."}],
+        "partitions": {
+          "{\"contract_type\":\"annual\",\"region\":\"R1\"}": {
+            "context": {"region": "R1", "contract_type": "annual"},
+            "replication_key": "updated_at",
+            "replication_key_value": "2026-12-03T18:00:00Z",
+            "coverage": {
+              "boundary_complete": false,
+              "residual_ranges": [{"...": "..."}],
+              "confirmed_keys": {"\"2026-12-03T18:00:00Z\"": ["contract-1"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Existing partition entries are never rewritten or deleted, so switching back to the
+old partition configuration still finds each old partition's original bookmark.
+
+`CoverageReceipt`, `CoverageHandoff`, and the other helpers are internal building
+blocks; taps should use the
+`Stream.get_coverage_handoff()` and `Stream.apply_coverage_handoff()` methods on
+`Stream`.
+
+A tap that keeps scan logs can parse them into receipt dictionaries and call
+`build_handoff_from_logs` before `apply_coverage_handoff`. Reclassification of
+individual records is expressed with key-level receipts, which keep an already
+proven record confirmed in its new partition while exposing the remaining records
+at that shared value as a local range.
+
 ## Record Duplication
 
 The Singer Spec promises that each record in the source system will be processed successfully in the target _at least once_. This means that no record will ever be omitted from the stream or go missing, but it _does not_ guarantee that all records will be received _exactly once_.

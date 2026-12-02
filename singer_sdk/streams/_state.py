@@ -6,13 +6,22 @@ __lazy_modules__ = {
     "datetime",
     "logging",
     "singer_sdk.helpers",
+    "singer_sdk.helpers._coverage",
     "singer_sdk.helpers._state",
     "singer_sdk.singerlib.catalog",
 }
 
+import functools
 import logging
 import typing as t
 
+from singer_sdk.helpers._coverage import (
+    PartitionCoverage,
+    ResidualScanRange,
+    SCAN_RANGES_MARKER,
+    compare_values,
+    read_partition_coverage,
+)
 from singer_sdk.helpers._state import (
     PROGRESS_MARKERS,
     finalize_state_progress_markers,
@@ -71,6 +80,8 @@ class StreamStateManager:
         self._is_sorted = is_sorted
         self._check_sorted = check_sorted
         self._logger = logging.getLogger(tap_name).getChild(stream_name)
+        self._coverage_plan_cache: dict[str, PartitionCoverage | None] = {}
+        self._scan_ranges_cache: dict[str, tuple[ResidualScanRange, ...]] = {}
 
     @property
     def stream_state(self) -> dict:
@@ -88,6 +99,9 @@ class StreamStateManager:
 
         Partition level may be overridden by state_partitioning_keys if set.
 
+        When a partition has a coverage takeover plan and an unfinished local scan
+        range, that range is carried into the state so callers can limit their read.
+
         Args:
             context: Stream partition or context dictionary.
 
@@ -96,12 +110,32 @@ class StreamStateManager:
             A blank state will be created if none exists.
         """
         if state_partition_context := self.get_state_partition_context(context):
-            return get_writeable_state_dict(
+            state = get_writeable_state_dict(
                 self.tap_state,
                 self.stream_name,
                 state_partition_context=state_partition_context,
             )
+            self._attach_coverage_plan(state, state_partition_context)
+            return state
         return self.stream_state
+
+    def _attach_coverage_plan(
+        self,
+        state: dict,
+        context: types.Context,
+    ) -> PartitionCoverage | None:
+        """Expose a partition's residual ranges to the sync loop."""
+        stream_state = self.tap_state.get("bookmarks", {}).get(self.stream_name)
+        if not stream_state:
+            return None
+        coverage = self.coverage_plan(context)
+        if coverage is None:
+            return None
+        if coverage.residual_ranges:
+            state[SCAN_RANGES_MARKER] = [
+                rng.to_dict() for rng in coverage.residual_ranges
+            ]
+        return coverage
 
     @t.overload
     def get_state_partition_context(self, context: None) -> None: ...
@@ -156,6 +190,7 @@ class StreamStateManager:
             return
 
         value = None
+        rk_value = None
         state = self.get_context_state(context)
 
         if replication_key:
@@ -171,13 +206,42 @@ class StreamStateManager:
                 elif compare_start_date_fn and value:
                     value = compare_start_date_fn(value, start_date_value)
 
-            self._logger.info(
-                "Starting incremental sync of '%s' with bookmark value: %s",
-                self.stream_name,
-                value,
-            )
+        # A residual range below the bookmark still needs a local re-read.  The
+        # source has to be queried from the earliest such range; the per-record
+        # filter then discards the values that were already complete.
+        if scan_start := self._earliest_scan_start(context):
+            if value is None or compare_values(scan_start, value) < 0:
+                value = scan_start
+                self._logger.info(
+                    "Coverage handoff for '%s' resumes the source at %s to refill "
+                    "a local range below bookmark %s",
+                    self.stream_name,
+                    scan_start,
+                    rk_value,
+                )
+
+        if replication_key:
+            if value:
+                self._logger.info(
+                    "Starting incremental sync of '%s' with bookmark value: %s",
+                    self.stream_name,
+                    value,
+                )
 
         write_starting_replication_value(state, value)
+
+    def _earliest_scan_start(
+        self,
+        context: types.Context | None,
+    ) -> t.Any | None:  # noqa: ANN401
+        starts = [
+            rng.start
+            for rng in self.scan_ranges(context)
+            if rng.start is not None
+        ]
+        if not starts:
+            return None
+        return min(starts, key=functools.cmp_to_key(compare_values))
 
     def write_replication_key_signpost(
         self,
@@ -293,7 +357,7 @@ class StreamStateManager:
         """Check if state is non-resumable.
 
         This is determined by checking for a "progress marker" tag in the state
-        artifact.
+        artifact, or for unconsumed residual scan ranges from a coverage handoff.
 
         Args:
             context: Stream partition or context dictionary.
@@ -302,7 +366,176 @@ class StreamStateManager:
             True when state is non-resumable.
         """
         state = self.get_context_state(context)
-        return PROGRESS_MARKERS in state
+        return PROGRESS_MARKERS in state or SCAN_RANGES_MARKER in state
+
+    def scan_ranges(
+        self,
+        context: types.Context | None = None,
+    ) -> tuple[ResidualScanRange, ...]:
+        """Return the local residual ranges stored for a context, if any.
+
+        Args:
+            context: Stream partition or context dictionary.
+
+        Returns:
+            Residual ranges that still require a scan.
+        """
+        state = self.get_context_state(context)
+        return tuple(
+            ResidualScanRange.from_dict(rng)
+            for rng in state.get(SCAN_RANGES_MARKER, [])
+        )
+
+    def cached_scan_ranges(
+        self,
+        context: types.Context | None = None,
+    ) -> tuple[ResidualScanRange, ...]:
+        """Return residual ranges, memoized per context for the hot read path.
+
+        Args:
+            context: Stream partition or context dictionary.
+
+        Returns:
+            Residual ranges that still require a scan.
+        """
+        from singer_sdk.helpers._coverage import context_key  # noqa: PLC0415
+
+        key = context_key(self.get_state_partition_context(context) or {})
+        if key not in self._scan_ranges_cache:
+            self._scan_ranges_cache[key] = self.scan_ranges(context)
+        return self._scan_ranges_cache[key]
+
+    def invalidate_coverage_cache(self) -> None:
+        """Clear memoized plans and ranges after state is mutated."""
+        self._coverage_plan_cache.clear()
+        self._scan_ranges_cache.clear()
+
+    def clear_scan_ranges(self, context: types.Context | None = None) -> None:
+        """Mark a partition's residual work as consumed.
+
+        Args:
+            context: Stream partition or context dictionary.
+        """
+        state = self.get_context_state(context)
+        state.pop(SCAN_RANGES_MARKER, None)
+        self.invalidate_coverage_cache()
+
+        from singer_sdk.helpers._coverage import (  # noqa: PLC0415
+            update_partition_coverage,
+        )
+
+        stream_state = self.tap_state.get("bookmarks", {}).get(self.stream_name)
+        if not stream_state or context is None:
+            return
+        update_partition_coverage(
+            stream_state,
+            self.get_state_partition_context(context) or {},
+            residual_ranges=(),
+        )
+
+    def residual_state(self, context: types.Context | None = None) -> dict | None:
+        """Return writable state for a context's residual range metadata."""
+        if context is None:
+            return None
+        return get_writeable_state_dict(
+            self.tap_state,
+            self.stream_name,
+            state_partition_context=self.get_state_partition_context(context),
+        )
+
+    def remember_residual_key(
+        self,
+        context: types.Context,
+        *,
+        replication_key_value: t.Any,  # noqa: ANN401
+        key: t.Any,  # noqa: ANN401
+    ) -> None:
+        """Record a proven key at a shared boundary value.
+
+        Args:
+            context: Stream partition or context dictionary.
+            replication_key_value: The shared boundary value.
+            key: The original primary key value that landed.
+        """
+        from singer_sdk.helpers._coverage import record_runtime_key  # noqa: PLC0415
+
+        stream_state = self.tap_state.setdefault("bookmarks", {}).setdefault(
+            self.stream_name,
+            {},
+        )
+        record_runtime_key(
+            stream_state,
+            self.get_state_partition_context(context) or {},
+            replication_key_value=replication_key_value,
+            key=key,
+        )
+        self.invalidate_coverage_cache()
+
+    def coverage_plan(self, context: types.Context | None) -> PartitionCoverage | None:
+        """Return a partition's coverage takeover plan, if one exists."""
+        if context is None:
+            return None
+        from singer_sdk.helpers._coverage import context_key  # noqa: PLC0415
+
+        partition_context = self.get_state_partition_context(context) or {}
+        key = context_key(partition_context)
+        if key not in self._coverage_plan_cache:
+            stream_state = self.tap_state.get("bookmarks", {}).get(self.stream_name)
+            self._coverage_plan_cache[key] = (
+                None
+                if not stream_state
+                else read_partition_coverage(stream_state, partition_context)
+            )
+        return self._coverage_plan_cache[key]
+
+    def persist_partition_state(self) -> None:
+        """Sync scanned partition bookmarks into their stored coverage plans.
+
+        A partition that started from a takeover plan writes its ordinary bookmark
+        in ``partitions`` as records arrive.  The stored plan is refreshed here so
+        reports and future reads share one source of truth without storing a
+        bookmark for every update inside an interval.
+        """
+        from singer_sdk.helpers._coverage import (  # noqa: PLC0415
+            update_partition_coverage,
+        )
+
+        stream_state = self.tap_state.get("bookmarks", {}).get(self.stream_name)
+        if not stream_state:
+            return
+        for context in self._planned_partition_contexts(stream_state):
+            coverage = read_partition_coverage(stream_state, context)
+            entry = get_writeable_state_dict(
+                self.tap_state,
+                self.stream_name,
+                state_partition_context=context,
+            )
+            bookmark = entry.get("replication_key_value")
+            if coverage is None or bookmark is None:
+                continue
+            update_partition_coverage(
+                stream_state,
+                context,
+                replication_key_value=bookmark,
+            )
+        self.invalidate_coverage_cache()
+
+    def _planned_partition_contexts(
+        self,
+        stream_state: types.TapState | dict,
+    ) -> tuple[types.Context, ...]:
+        """Return contexts that have a stored coverage plan."""
+        from singer_sdk.helpers._coverage import (  # noqa: PLC0415
+            COVERAGE_PARTITIONS_KEY,
+            CONTEXT_KEY,
+        )
+
+        section = stream_state.get("coverage") or {}
+        return tuple(
+            dict(entry[CONTEXT_KEY])
+            for entry in (section.get(COVERAGE_PARTITIONS_KEY) or {}).values()
+            if isinstance(entry, dict) and CONTEXT_KEY in entry
+        )
 
     def log_sort_error(
         self,
