@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body>
+    <LabReportResponse xmlns="http://tests.python-zeep.org/labbench/v1">
+      <Batch id="BATCH-100">
+        <Group key="analyst" audience="analyst" unit="mg">
+          <Subtotal unit="mg">900</Subtotal>
+          <Detail href="#shared-S200"/>
+          <Detail>
+            <SampleId>S-200</SampleId>
+            <Amount unit="mg">300</Amount>
+          </Detail>
+          <Detail>
+            <SampleId>S-201</SampleId>
+            <Amount unit="mg">100</Amount>
+          </Detail>
+          <Detail>
+            <SampleId>S-202</SampleId>
+            <Amount unit="g">0.2</Amount>
+          </Detail>
+        </Group>
+        <Group key="reviewer" audience="reviewer" unit="g">
+          <Subtotal unit="g">0.3</Subtotal>
+          <Detail href="#shared-S200"/>
+        </Group>
+        <Shared id="shared-S200">
+          <SampleId>S-200</SampleId>
+          <Subtotal unit="mg">300</Subtotal>
+        </Shared>
+      </Batch>
+    </LabReportResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

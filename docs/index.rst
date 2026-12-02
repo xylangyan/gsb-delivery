@@ -155,6 +155,7 @@ User guide
    headers
    datastructures
    attachments
+   labbench
    wsa
    wsse
    plugins

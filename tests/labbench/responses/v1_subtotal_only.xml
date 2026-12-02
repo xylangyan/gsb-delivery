@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body>
+    <LabReportResponse xmlns="http://tests.python-zeep.org/labbench/v1">
+      <Batch id="BATCH-300">
+        <Group key="delivered" audience="delivered" unit="mg">
+          <Subtotal unit="mg">700</Subtotal>
+        </Group>
+      </Batch>
+    </LabReportResponse>
+  </soapenv:Body>
+</soapenv:Envelope>
