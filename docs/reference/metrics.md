@@ -189,3 +189,20 @@ class MyAwesomeMetricSet(MetricSet):
 
 In the example above, the MetricSet would look up `myapp.some_value` and set the metric `my_gauge` to that value. This would happen whenever metrics are collected/sent, which is controlled by the [`metrics_interval`](/reference/configuration.md#config-metrics_interval) setting.
 
+### Detecting sample key collisions [metric-set-collisions]
+
+Metric names are registered independently, but timers emit derived sample keys (`name.sum` and `name.count`), so two different metrics can end up writing the same key under the same labels. Enable [`metrics_verify_collisions`](/reference/configuration.md#config-metrics_verify_collisions) to check the samples that are actually produced in each collection round:
+
+```bash
+ELASTIC_APM_METRICS_VERIFY_COLLISIONS=true
+```
+
+A label group that would contain a colliding sample key is withheld: nothing in that group is sent or reset for that round, while other label groups are sent and reset as usual. The withheld group and the metrics involved (metric type, registered name and derived sample key) are logged and are available on the metric set:
+
+```python
+metricset.last_collisions
+metricset.withheld()
+```
+
+Collisions are checked only against the samples that round would actually emit, so a zero-valued reset-on-collect metric does not take part.
+

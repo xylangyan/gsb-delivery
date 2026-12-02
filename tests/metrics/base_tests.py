@@ -219,6 +219,189 @@ def test_metrics_not_collected_if_zero_and_reset(elasticapm_client):
     assert set(more_data[0]["samples"].keys()) == {"counter", "gauge", "timer.count", "timer.sum.us"}
 
 
+def test_metrics_collision_verification_withholds_timer_group(elasticapm_client):
+    registry = MetricsRegistry(elasticapm_client, verify_collisions=True)
+    m = MetricSet(registry)
+    timer = m.timer("pull", unit="us", reset_on_collect=True, lane=1)
+    gauge = m.gauge("pull.count", reset_on_collect=True, lane="1")
+    other = m.counter("pull.requests", reset_on_collect=True, lane="2")
+
+    timer.update(15, 3)
+    gauge.val = 9
+    other.inc(2)
+
+    data = list(m.collect())
+    assert data == [
+        {
+            "samples": {"pull.requests": {"value": 2}},
+            "tags": {"lane": "2"},
+            "timestamp": data[0]["timestamp"],
+        }
+    ]
+
+    withheld = m.withheld()
+    assert len(withheld) == 1
+    assert withheld[0]["labels"] == {"lane": "1"}
+    collision = withheld[0]["collisions"][0]
+    assert collision["sample_key"] == "pull.count"
+    assert collision["labels"] == {"lane": "1"}
+    assert [metric["metric_type"] for metric in collision["metrics"]] == ["gauge", "timer"]
+    assert [metric["registered_name"] for metric in collision["metrics"]] == ["pull.count", "pull"]
+
+    # neither the timer nor the gauge was cleared for the withheld group
+    assert timer.val == (15, 3)
+    assert gauge.val == 9
+    assert other.val == 0
+
+    # only the gauge changed, so the next round emits the timer and clears it
+    gauge.val = 0
+    data = list(m.collect())
+    assert data == [
+        {
+            "samples": {"pull.sum.us": {"value": 15}, "pull.count": {"value": 3}},
+            "tags": {"lane": "1"},
+            "timestamp": data[0]["timestamp"],
+        }
+    ]
+    assert timer.val == (0, 0)
+    assert gauge.val == 0
+    assert m.last_collisions == []
+    # the reason for the earlier withheld round is still available
+    assert m.collision_log[0][0]["sample_key"] == "pull.count"
+    assert m.collision_log[0][0]["labels"] == {"lane": "1"}
+
+
+def test_metrics_collision_verification_histogram(elasticapm_client):
+    registry = MetricsRegistry(elasticapm_client, verify_collisions=True)
+    m = MetricSet(registry)
+    histo = m.histogram("bucket", reset_on_collect=True, lane="1", buckets=[1, 10])
+    gauge = m.gauge("bucket", lane="1")
+
+    histo.update(5)
+    gauge.val = 7
+
+    assert list(m.collect()) == []
+    collision = m.withheld()[0]["collisions"][0]
+    assert collision["sample_key"] == "bucket"
+    assert collision["labels"] == {"lane": "1"}
+    assert [metric["metric_type"] for metric in collision["metrics"]] == ["gauge", "histogram"]
+    # the histogram's non-empty bucket list keeps it in this round
+    assert histo.val == [0, 1, 0]
+    assert gauge.val == 7
+
+
+def test_metrics_collision_verification_disabled_by_default(elasticapm_client):
+    registry = MetricsRegistry(elasticapm_client)
+    m = MetricSet(registry)
+    timer = m.timer("pull", unit="us", reset_on_collect=True, lane=1)
+    gauge = m.gauge("pull.count", reset_on_collect=True, lane="1")
+
+    timer.update(15, 3)
+    gauge.val = 9
+
+    data = list(m.collect())
+    assert data == [
+        {
+            "samples": {"pull.count": {"value": 3}, "pull.sum.us": {"value": 15}},
+            "tags": {"lane": "1"},
+            "timestamp": data[0]["timestamp"],
+        }
+    ]
+    assert timer.val == (0, 0)
+    assert gauge.val == 0
+    assert m.last_collisions == []
+    assert m.collision_log == []
+
+
+def test_metrics_collision_verification_config_option(elasticapm_client):
+    elasticapm_client.config.update("1", metrics_verify_collisions=True)
+    registry = MetricsRegistry(elasticapm_client)
+    m = MetricSet(registry)
+    timer = m.timer("pull", unit="us", reset_on_collect=True, lane=1)
+    gauge = m.gauge("pull.count", reset_on_collect=True, lane="1")
+
+    timer.update(15, 3)
+    gauge.val = 9
+
+    assert list(m.collect()) == []
+    assert m.withheld()[0]["collisions"][0]["sample_key"] == "pull.count"
+    assert timer.val == (15, 3)
+    assert gauge.val == 9
+
+
+def test_metrics_collision_reported_in_log(caplog, elasticapm_client):
+    registry = MetricsRegistry(elasticapm_client, verify_collisions=True)
+    m = MetricSet(registry)
+    m.timer("pull", unit="us", reset_on_collect=True, lane=1).update(15, 3)
+    m.gauge("pull.count", reset_on_collect=True, lane="1").val = 9
+
+    with caplog.at_level(logging.WARNING, logger="elasticapm.metrics"):
+        list(m.collect())
+    assert_any_record_contains(
+        caplog.records,
+        "Withholding metrics for labels {'lane': '1'}",
+        "elasticapm.metrics",
+    )
+
+
+def test_metrics_collision_verification_disabled_keeps_last_write(elasticapm_client):
+    m = MetricSet(MetricsRegistry(elasticapm_client))
+    timer = m.timer("pull", unit="us", reset_on_collect=True, lane=1)
+    gauge = m.gauge("pull.count", reset_on_collect=True, lane="1")
+
+    timer.update(15, 3)
+    gauge.val = 9
+
+    data = list(m.collect())
+    # the timer is collected after the gauge and overwrites its count sample
+    assert data == [
+        {
+            "samples": {"pull.count": {"value": 3}, "pull.sum.us": {"value": 15}},
+            "tags": {"lane": "1"},
+            "timestamp": data[0]["timestamp"],
+        }
+    ]
+    assert timer.val == (0, 0)
+    assert gauge.val == 0
+
+
+def test_metrics_reset_snapshot_keeps_late_updates(elasticapm_client):
+    m = MetricSet(MetricsRegistry(elasticapm_client))
+    timer = m.timer("t", reset_on_collect=True)
+    gauge = m.gauge("g", reset_on_collect=True)
+    counter = m.counter("c", reset_on_collect=True)
+    histo = m.histogram("h", reset_on_collect=True, buckets=[1])
+
+    timer.update(3, 1)
+    gauge.val = 5
+    counter.inc(2)
+    histo.update(0.5)
+
+    stream = m.collect()
+    first = next(stream)
+    # updates that arrive after the snapshot but before the reset stay for the next round
+    timer.update(4, 2)
+    gauge.val = 6
+    counter.inc(3)
+    histo.update(0.5)
+    list(stream)
+
+    assert first["samples"]["t.sum"]["value"] == 3
+    assert timer.val == (4, 2)
+    assert gauge.val == 6
+    assert counter.val == 3
+    assert histo.val == [1, 0]
+
+    data = list(m.collect())
+    assert data[0]["samples"] == {
+        "c": {"value": 3},
+        "g": {"value": 6, "type": "gauge"},
+        "t.sum": {"value": 4},
+        "t.count": {"value": 2},
+        "h": {"counts": [1, 0], "values": [0.5, 1], "type": "histogram"},
+    }
+
+
 def test_underscore_metrics_deprecation(elasticapm_client):
     with pytest.warns(DeprecationWarning):
         elasticapm_client._metrics

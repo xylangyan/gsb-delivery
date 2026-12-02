@@ -824,6 +824,20 @@ This setting only disables the **sending** of the given metrics, not collection.
 
 
 
+### `metrics_verify_collisions` [config-metrics_verify_collisions]
+
+| Environment | Django/Flask | Default |
+| --- | --- | --- |
+| `ELASTIC_APM_METRICS_VERIFY_COLLISIONS` | `METRICS_VERIFY_COLLISIONS` | `False` |
+
+When enabled, each metric set checks the samples it is about to emit and withholds any label group in which more than one registered metric would write the same sample key. This can happen when a timer and another metric share a name, because timers emit derived keys such as `name.sum` and `name.count`.
+
+Withheld label groups are not sent and are not reset for that collection round; their values are retried in the next round, and the collision is recorded with the label set, sample key, metric type and registered name of each metric involved. Other label groups are sent and reset as usual.
+
+See [Metrics](metrics.md#custom-metrics) for more information.
+
+
+
 ### `breakdown_metrics` [config-breakdown_metrics]
 
 | Environment | Django/Flask | Default |

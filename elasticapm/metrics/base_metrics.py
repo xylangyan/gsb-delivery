@@ -41,19 +41,75 @@ from elasticapm.utils.threading import IntervalTimer, ThreadManager
 logger = get_logger("elasticapm.metrics")
 
 DISTINCT_LABEL_LIMIT = 1000
+COLLISION_HISTORY_LIMIT = 100
+
+
+class _SampleSource(object):
+    """
+    A metric that contributes at least one sample (or needs to be reset) in a
+    single collection round.
+    """
+
+    __slots__ = ("metric_type", "name", "metric", "reset_on_collect", "snapshot", "samples")
+
+    def __init__(self, metric_type, name, metric, reset_on_collect, snapshot, samples) -> None:
+        self.metric_type = metric_type
+        self.name = name
+        self.metric = metric
+        self.reset_on_collect = reset_on_collect
+        self.snapshot = snapshot
+        self.samples = samples
+
+    def as_dict(self, sample_key) -> dict:
+        return {
+            "metric_type": self.metric_type,
+            "type": self.metric_type,
+            "registered_name": self.name,
+            "name": self.name,
+            "sample_key": sample_key,
+            "key": sample_key,
+        }
+
+    def reset(self) -> None:
+        self.metric.reset_snapshot(self.snapshot)
+
+    def __repr__(self) -> str:
+        return "_SampleSource(%r, %r)" % (self.metric_type, self.name)
+
+
+class _SampleGroup(object):
+    __slots__ = ("samples", "sources", "resets")
+
+    def __init__(self) -> None:
+        self.samples = {}
+        self.sources = {}
+        self.resets = []
+
+    def add(self, source) -> None:
+        for sample_key, sample in source.samples.items():
+            self.sources.setdefault(sample_key, []).append(source)
+            self.samples[sample_key] = sample
+        if source.reset_on_collect:
+            self.resets.append(source)
+
+    def collisions(self):
+        return {sample_key: sources for sample_key, sources in self.sources.items() if len(sources) > 1}
 
 
 class MetricsRegistry(ThreadManager):
-    def __init__(self, client, tags=None) -> None:
+    def __init__(self, client, tags=None, verify_collisions=None) -> None:
         """
         Creates a new metric registry
 
         :param client: client instance
         :param tags:
+        :param verify_collisions: override the ``metrics_verify_collisions``
+            setting for all metric sets registered with this registry
         """
         self.client = client
         self._metricsets = {}
         self._tags = tags or {}
+        self.verify_collisions = verify_collisions
         self._collect_timer = None
         super(MetricsRegistry, self).__init__()
 
@@ -127,7 +183,7 @@ class MetricsRegistry(ThreadManager):
 
 
 class MetricSet(object):
-    def __init__(self, registry) -> None:
+    def __init__(self, registry, verify_collisions=None) -> None:
         self._lock = threading.Lock()
         self._counters = {}
         self._gauges = {}
@@ -135,6 +191,36 @@ class MetricSet(object):
         self._histograms = {}
         self._registry = registry
         self._label_limit_logged = False
+        self._verify_collisions_override = verify_collisions
+        self.collision_log = []
+        self.withheld_groups = []
+
+    @property
+    def verify_collisions(self):
+        if self._verify_collisions_override is not None:
+            return self._verify_collisions_override
+        override = getattr(self._registry, "verify_collisions", None)
+        if override is not None:
+            return override
+        config = getattr(self._registry, "client", None)
+        config = getattr(config, "config", None)
+        return bool(getattr(config, "metrics_verify_collisions", False))
+
+    @verify_collisions.setter
+    def verify_collisions(self, value) -> None:
+        self._verify_collisions_override = value
+
+    @property
+    def last_collisions(self):
+        return self.collision_log[-1] if self.collision_log else []
+
+    @property
+    def collisions(self):
+        return self.last_collisions
+
+    def clear_collision_log(self) -> None:
+        self.collision_log = []
+        self.withheld_groups = []
 
     def counter(self, name, reset_on_collect=False, **labels):
         """
@@ -203,7 +289,7 @@ class MetricSet(object):
                 container[key] = metric
             return container[key]
 
-    def collect(self):
+    def collect(self, verify_collisions=None):
         """
         Collects all metrics attached to this metricset, and returns it as a generator
         with one or more elements. More than one element is returned if labels are used.
@@ -214,77 +300,166 @@ class MetricSet(object):
                 "samples": {"metric.name": {"value": some_float}, ...},
                 "timestamp": unix epoch in microsecond precision
             }
+
+        When collision verification is enabled, a label group whose samples
+        would write the same sample key from more than one registered metric is
+        withheld for this round, and none of its reset-on-collect metrics are
+        cleared. Other label groups are emitted and cleared as usual.
         """
         self.before_collect()
         timestamp = int(time.time() * 1000000)
-        samples = defaultdict(dict)
-        if self._counters:
-            # iterate over a copy of the dict to avoid threading issues, see #717
-            for (name, labels), counter in self._counters.copy().items():
-                if counter is not noop_metric:
-                    val = counter.val
-                    if val or not counter.reset_on_collect:
-                        samples[labels].update({name: {"value": val}})
-                    if counter.reset_on_collect:
-                        counter.reset()
-        if self._gauges:
-            for (name, labels), gauge in self._gauges.copy().items():
-                if gauge is not noop_metric:
-                    val = gauge.val
-                    if val or not gauge.reset_on_collect:
-                        samples[labels].update({name: {"value": val, "type": "gauge"}})
-                    if gauge.reset_on_collect:
-                        gauge.reset()
-        if self._timers:
-            for (name, labels), timer in self._timers.copy().items():
-                if timer is not noop_metric:
-                    val, count = timer.val
-                    if val or not timer.reset_on_collect:
-                        sum_name = ".sum"
-                        if timer._unit:
-                            sum_name += "." + timer._unit
-                        samples[labels].update({name + sum_name: {"value": val}})
-                        samples[labels].update({name + ".count": {"value": count}})
-                    if timer.reset_on_collect:
-                        timer.reset()
-        if self._histograms:
-            for (name, labels), histo in self._histograms.copy().items():
-                if histo is not noop_metric:
-                    counts = histo.val
-                    if counts or not histo.reset_on_collect:
-                        # For the bucket values, we follow the approach described by Prometheus's
-                        # histogram_quantile function
-                        # (https://prometheus.io/docs/prometheus/latest/querying/functions/#histogram_quantile)
-                        # to achieve consistent percentile aggregation results:
-                        #
-                        # "The histogram_quantile() function interpolates quantile values by assuming a linear
-                        # distribution within a bucket. (...) If a quantile is located in the highest bucket,
-                        # the upper bound of the second highest bucket is returned. A lower limit of the lowest
-                        # bucket is assumed to be 0 if the upper bound of that bucket is greater than 0. In that
-                        # case, the usual linear interpolation is applied within that bucket. Otherwise, the upper
-                        # bound of the lowest bucket is returned for quantiles located in the lowest bucket."
-                        bucket_midpoints = []
-                        for i, bucket_le in enumerate(histo.buckets):
-                            if i == 0:
-                                if bucket_le > 0:
-                                    bucket_le /= 2.0
-                            elif i == len(histo.buckets) - 1:
-                                bucket_le = histo.buckets[i - 1]
-                            else:
-                                bucket_le = histo.buckets[i - 1] + (bucket_le - histo.buckets[i - 1]) / 2.0
-                            bucket_midpoints.append(bucket_le)
-                        samples[labels].update(
-                            {name: {"counts": counts, "values": bucket_midpoints, "type": "histogram"}}
-                        )
-                    if histo.reset_on_collect:
-                        histo.reset()
+        groups = defaultdict(_SampleGroup)
+        self._collect_counters(groups)
+        self._collect_gauges(groups)
+        self._collect_timers(groups)
+        self._collect_histograms(groups)
 
-        if samples:
-            for labels, sample in samples.items():
-                result = {"samples": sample, "timestamp": timestamp}
+        verify = self.verify_collisions if verify_collisions is None else verify_collisions
+        self.withheld_groups = []
+        if verify:
+            collisions = self._find_collisions(groups, timestamp)
+            self.collision_log.append(collisions)
+            del self.collision_log[:-COLLISION_HISTORY_LIMIT]
+            if collisions:
+                withheld_labels = {frozenset(collision["labels"].items()) for collision in collisions}
+                self.withheld_groups = [
+                    {
+                        "labels": dict(labels),
+                        "tags": dict(labels),
+                        "collisions": [c for c in collisions if dict(c["labels"]) == dict(labels)],
+                    }
+                    for labels in groups
+                    if frozenset(labels) in withheld_labels
+                ]
+                self._report_collisions(collisions)
+                groups = {
+                    labels: group for labels, group in groups.items() if frozenset(labels) not in withheld_labels
+                }
+
+        for group in groups.values():
+            for source in group.resets:
+                source.reset()
+
+        for labels, group in groups.items():
+            if group.samples:
+                result = {"samples": group.samples, "timestamp": timestamp}
                 if labels:
                     result["tags"] = {k: v for k, v in labels}
                 yield self.before_yield(result)
+
+    def withheld(self):
+        """
+        A snapshot of the label groups withheld by the last collect round that
+        used collision verification, and why they were withheld.
+        """
+        return list(self.withheld_groups)
+
+    def _find_collisions(self, groups, timestamp):
+        collisions = []
+        for labels, group in groups.items():
+            for sample_key, sources in group.collisions().items():
+                metrics = [source.as_dict(sample_key) for source in sources]
+                collisions.append(
+                    {
+                        "labels": dict(labels),
+                        "tags": dict(labels),
+                        "sample_key": sample_key,
+                        "metrics": metrics,
+                        "reason": "sample key %r would be written by %s"
+                        % (
+                            sample_key,
+                            ", ".join(
+                                "%s %r" % (metric["metric_type"], metric["registered_name"]) for metric in metrics
+                            ),
+                        ),
+                        "timestamp": timestamp,
+                    }
+                )
+        return collisions
+
+    def _new_source(self, metric_type, name, metric, snapshot, samples) -> _SampleSource:
+        return _SampleSource(metric_type, name, metric, metric.reset_on_collect, snapshot, samples)
+
+    def _collect_counters(self, groups) -> None:
+        for (name, labels), counter in self._counters.copy().items():
+            if counter is noop_metric:
+                continue
+            snapshot = counter.snapshot_state()
+            value = snapshot[1]
+            samples = {}
+            if value or not counter.reset_on_collect:
+                samples[name] = {"value": value}
+            if samples or counter.reset_on_collect:
+                groups[labels].add(self._new_source("counter", name, counter, snapshot, samples))
+
+    def _collect_gauges(self, groups) -> None:
+        for (name, labels), gauge in self._gauges.copy().items():
+            if gauge is noop_metric:
+                continue
+            snapshot = gauge.snapshot_state()
+            value = snapshot[1]
+            samples = {}
+            if value or not gauge.reset_on_collect:
+                samples[name] = {"value": value, "type": "gauge"}
+            if samples or gauge.reset_on_collect:
+                groups[labels].add(self._new_source("gauge", name, gauge, snapshot, samples))
+
+    def _collect_timers(self, groups) -> None:
+        for (name, labels), timer in self._timers.copy().items():
+            if timer is noop_metric:
+                continue
+            snapshot = timer.snapshot_state()
+            value, count = snapshot[1]
+            samples = {}
+            if value or not timer.reset_on_collect:
+                sum_name = ".sum"
+                if timer._unit:
+                    sum_name += "." + timer._unit
+                samples[name + sum_name] = {"value": value}
+                samples[name + ".count"] = {"value": count}
+            if samples or timer.reset_on_collect:
+                groups[labels].add(self._new_source("timer", name, timer, snapshot, samples))
+
+    def _collect_histograms(self, groups) -> None:
+        for (name, labels), histo in self._histograms.copy().items():
+            if histo is noop_metric:
+                continue
+            snapshot = histo.snapshot_state()
+            counts = snapshot[1]
+            samples = {}
+            if counts or not histo.reset_on_collect:
+                # For the bucket values, we follow the approach described by Prometheus's
+                # histogram_quantile function
+                # (https://prometheus.io/docs/prometheus/latest/querying/functions/#histogram_quantile)
+                # to achieve consistent percentile aggregation results:
+                #
+                # "The histogram_quantile() function interpolates quantile values by assuming a linear
+                # distribution within a bucket. (...) If a quantile is located in the highest bucket,
+                # the upper bound of the second highest bucket is returned. A lower limit of the lowest
+                # bucket is assumed to be 0 if the upper bound of that bucket is greater than 0. In that
+                # case, the usual linear interpolation is applied within that bucket. Otherwise, the upper
+                # bound of the lowest bucket is returned for quantiles located in the lowest bucket."
+                bucket_midpoints = []
+                for i, bucket_le in enumerate(histo.buckets):
+                    if i == 0:
+                        if bucket_le > 0:
+                            bucket_le /= 2.0
+                    elif i == len(histo.buckets) - 1:
+                        bucket_le = histo.buckets[i - 1]
+                    else:
+                        bucket_le = histo.buckets[i - 1] + (bucket_le - histo.buckets[i - 1]) / 2.0
+                    bucket_midpoints.append(bucket_le)
+                samples[name] = {"counts": counts, "values": bucket_midpoints, "type": "histogram"}
+            if samples or histo.reset_on_collect:
+                groups[labels].add(self._new_source("histogram", name, histo, snapshot, samples))
+
+    def _report_collisions(self, collisions) -> None:
+        for collision in collisions:
+            logger.warning(
+                "Withholding metrics for labels %s: %s",
+                collision["labels"],
+                collision["reason"],
+            )
 
     def before_collect(self) -> None:
         """
@@ -318,9 +493,10 @@ class SpanBoundMetricSet(MetricSet):
 
 
 class BaseMetric(object):
-    __slots__ = ("name", "reset_on_collect")
+    __slots__ = ("_reset_generation", "name", "reset_on_collect")
 
     def __init__(self, name, reset_on_collect=False, **kwargs) -> None:
+        self._reset_generation = 0
         self.name = name
         self.reset_on_collect = reset_on_collect
 
@@ -366,7 +542,23 @@ class Counter(BaseMetric):
         """
         with self._lock:
             self._val = self._initial_value
+            self._reset_generation += 1
         return self
+
+    def reset_snapshot(self, snapshot):
+        """
+        Remove only the value that was collected in the given snapshot, keeping
+        any updates that arrived after the snapshot. If the metric was reset
+        after the snapshot was taken, leave the newer value untouched.
+        """
+        generation, collected = snapshot
+        with self._lock:
+            if self._reset_generation == generation:
+                self._val = self._initial_value + (self._val - collected)
+        return self
+
+    def snapshot_state(self):
+        return self._reset_generation, self._val
 
     @property
     def val(self):
@@ -398,9 +590,22 @@ class Gauge(BaseMetric):
     @val.setter
     def val(self, value) -> None:
         self._val = value
+        self._reset_generation += 1
 
     def reset(self) -> None:
         self._val = 0
+        self._reset_generation += 1
+
+    def snapshot_state(self):
+        return self._reset_generation, self._val
+
+    def reset_snapshot(self, snapshot) -> None:
+        """
+        Clear the collected value unless a newer value has already replaced it.
+        """
+        generation, _ = snapshot
+        if self._reset_generation == generation:
+            self.reset()
 
 
 class Timer(BaseMetric):
@@ -422,6 +627,23 @@ class Timer(BaseMetric):
         with self._lock:
             self._val = 0
             self._count = 0
+            self._reset_generation += 1
+
+    def snapshot_state(self):
+        with self._lock:
+            return self._reset_generation, (self._val, self._count)
+
+    def reset_snapshot(self, snapshot) -> None:
+        """
+        Subtract the collected sum and count, keeping later updates. If the
+        timer was reset after the snapshot was taken, leave the newer value
+        untouched.
+        """
+        generation, collected = snapshot
+        with self._lock:
+            if self._reset_generation == generation:
+                self._val -= collected[0]
+                self._count -= collected[1]
 
     @property
     def val(self):
@@ -472,6 +694,26 @@ class Histogram(BaseMetric):
     def reset(self) -> None:
         with self._lock:
             self._counts = [0] * len(self._buckets)
+            self._reset_generation += 1
+
+    def snapshot_state(self):
+        with self._lock:
+            return self._reset_generation, list(self._counts)
+
+    def reset_snapshot(self, snapshot) -> None:
+        """
+        Subtract the collected bucket counts, keeping later updates. If the
+        histogram was reset after the snapshot was taken, leave the newer
+        counts untouched.
+        """
+        generation, collected = snapshot
+        with self._lock:
+            if self._reset_generation == generation:
+                counts = list(self._counts)
+                for i, count in enumerate(collected):
+                    if i < len(counts):
+                        counts[i] -= count
+                self._counts = counts
 
 
 class NoopMetric(object):
@@ -502,6 +744,9 @@ class NoopMetric(object):
         return
 
     def reset(self) -> None:
+        return
+
+    def reset_snapshot(self, snapshot) -> None:
         return
 
 

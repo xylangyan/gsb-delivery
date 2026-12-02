@@ -654,6 +654,7 @@ class Config(_ConfigBase):
     prometheus_metrics = _BoolConfigValue("PROMETHEUS_METRICS", default=False)
     prometheus_metrics_prefix = _ConfigValue("PROMETHEUS_METRICS_PREFIX", default="prometheus.metrics.")
     disable_metrics = _ListConfigValue("DISABLE_METRICS", type=starmatch_to_regex, default=[])
+    metrics_verify_collisions = _BoolConfigValue("METRICS_VERIFY_COLLISIONS", default=False)
     central_config = _BoolConfigValue("CENTRAL_CONFIG", default=True)
     api_request_size = _ConfigValue("API_REQUEST_SIZE", type=int, validators=[size_validator], default=768 * 1024)
     api_request_time = _DurationConfigValue("API_REQUEST_TIME", default=timedelta(seconds=10))
