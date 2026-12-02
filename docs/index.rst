@@ -20,6 +20,7 @@ Contents:
    user_guide/examples
    user_guide/record_management
    user_guide/queries
+   user_guide/customer_tree_reconciliation
    user_guide/misc
    user_guide/apex
    user_guide/additional_features
