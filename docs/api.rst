@@ -22,6 +22,21 @@ Those functions are publicly exposed and are protected through our BC guarantee.
 
 .. autofunction:: detect
 
+Encoding Rollover (optional HTML batch entry)
+----------------------------------------------
+
+.. autofunction:: charset_normalizer.rollover.rollover
+.. autofunction:: charset_normalizer.rollover.rollover_file
+.. autofunction:: charset_normalizer.rollover.read_with_normalizer_station
+.. autofunction:: charset_normalizer.rollover.read_with_meta_station
+.. autofunction:: charset_normalizer.rollover.find_head_meta_charset
+.. autoclass:: charset_normalizer.rollover.RolloverResult
+    :members:
+.. autoclass:: charset_normalizer.rollover.CandidateAttempt
+    :members:
+.. autoclass:: charset_normalizer.rollover.Region
+    :members:
+
 .. autofunction:: charset_normalizer.utils.set_logging_handler
 
 

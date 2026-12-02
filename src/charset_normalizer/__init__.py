@@ -26,6 +26,20 @@ import logging
 from .api import from_bytes, from_fp, from_path, is_binary
 from .legacy import detect
 from .models import CharsetMatch, CharsetMatches
+from .rollover import (
+    CandidateAttempt,
+    DeclarationSite,
+    Region,
+    RolloverError,
+    RolloverResult,
+    StationReading,
+    read_two_stations,
+    read_with_head_meta_station,
+    read_with_normalizer_station,
+    rollover,
+    rollover_file,
+    rollover_or_raise,
+)
 from .utils import set_logging_handler
 from .version import VERSION, __version__
 
@@ -37,6 +51,18 @@ __all__ = (
     "detect",
     "CharsetMatch",
     "CharsetMatches",
+    "rollover",
+    "rollover_file",
+    "rollover_or_raise",
+    "RolloverResult",
+    "RolloverError",
+    "CandidateAttempt",
+    "DeclarationSite",
+    "Region",
+    "StationReading",
+    "read_two_stations",
+    "read_with_head_meta_station",
+    "read_with_normalizer_station",
     "__version__",
     "VERSION",
     "set_logging_handler",

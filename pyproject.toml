@@ -79,6 +79,7 @@ readme = {file = ["README.md", "CHANGELOG.md", "LICENSE"], content-type = "text/
 
 [project.scripts]
 normalizer = "charset_normalizer.cli:cli_detect"
+rollover = "charset_normalizer.cli.rollover:cli_rollover"
 
 [project.urls]
 "Changelog" = "https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md"

@@ -66,6 +66,7 @@ Start Guide
     user/new_encoding
     user/miscellaneous
     user/cli
+    user/rollover
 
 Community Guide
 ---------------
