@@ -14,7 +14,13 @@ module OAI::Provider::Response
         end
       
         # Remove any format that this particular record can't be provided in.
-        formats.reject! { |f| !record_supports(record, f.prefix) }
+        # A mapping failure is surfaced immediately so it is distinguishable
+        # from a record that simply predates the format's fields.
+        formats.reject! do |f|
+          status = record_format_status(record, f.prefix)
+          raise OAI::MetadataMappingException.new if status == :mapping_error
+          status != :supported
+        end
       end
       response do |r|
         r.ListMetadataFormats do
@@ -30,9 +36,7 @@ module OAI::Provider::Response
     end
     
     def record_supports(record, prefix)
-      prefix == 'oai_dc' or 
-      record.respond_to?("to_#{prefix}") or
-      record.respond_to?("map_#{prefix}")
+      record_supports?(record, prefix)
     end
     
   end  

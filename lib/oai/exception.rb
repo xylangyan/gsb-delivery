@@ -48,6 +48,15 @@ module OAI
     register_exception_code(CODE, self)
   end
 
+  # Raised when a record claims to have a format (or has a format encoder)
+  # but the fields cannot be mapped into that format. This is deliberately
+  # separate from FormatException, which is used when the record simply does
+  # not have the metadata needed for the format.
+  class MetadataMappingException < FormatException
+    MESSAGE = 'The metadata for this item could not be mapped to the requested format.'
+  end
+  FormatMappingException = MetadataMappingException
+
   class IdException < Exception
     CODE = 'idDoesNotExist'
     MESSAGE = 'The value of the identifier argument is '\

@@ -9,6 +9,16 @@ module OAI::Provider::Response
         raise OAI::IdException.new
       end
 
+      format = requested_format
+      unless deleted?(record)
+        case record_format_status(record, format)
+        when :mapping_error
+          raise OAI::MetadataMappingException.new
+        when :missing
+          raise OAI::FormatException.new
+        end
+      end
+
       response do |r|
         r.GetRecord do
           r.record do

@@ -40,9 +40,43 @@ module OAI::Provider::Response
     # metadata - core routine for delivering metadata records
     #
     def data_for(record)
-      @builder.metadata do
-        @builder.target! << provider.format(requested_format).encode(provider.model, record)
+      format = requested_format
+      status = record_format_status(record, format)
+      case status
+      when :mapping_error
+        raise OAI::MetadataMappingException.new
+      when :missing
+        raise OAI::FormatException.new
       end
+
+      @builder.metadata do
+        @builder.target! << provider.format(format).encode(provider.model, record)
+      end
+    end
+
+    # Returns one of :supported, :missing or :mapping_error for the record
+    # in the given metadata format. The historical oai_dc format is always
+    # supported, preserving existing clients, while other formats are checked
+    # against this exact record version so ListMetadataFormats and GetRecord
+    # agree about what can actually be delivered.
+    def record_format_status(record, prefix)
+      format = provider.format(prefix)
+      # oai_dc has historically been advertised for every record, including
+      # records whose DC mapping yields empty fields. Keep that contract so
+      # existing DC-only clients continue to work unchanged.
+      return :supported if prefix == 'oai_dc'
+
+      if format.respond_to?(:capability)
+        format.capability(provider.model, record)
+      elsif record.respond_to?("to_#{prefix}") || record.respond_to?("map_#{prefix}")
+        :supported
+      else
+        :missing
+      end
+    end
+
+    def record_supports?(record, prefix)
+      record_format_status(record, prefix) == :supported
     end
 
     # about - core routine for delivering about records

@@ -14,9 +14,11 @@ module OAI::Provider
   # sets - should return an array of sets supported by the repository.
   # deleted? - individual records returned should respond true or false
   # when sent the deleted? message.
-  # available_formats - if overridden, individual records should return an
-  # array of prefixes for all formats in which that record is available,
-  # if other than ["oai_dc"]
+  # available_formats - if overridden, receives a record and should return an
+  # array of prefixes for all formats in which that record is available. A
+  # prefix omitted here is not advertised by ListMetadataFormats and cannot
+  # be fetched for that record, even if the format is otherwise registered
+  # with the provider.
   # about - if overridden, should return a String or Array of XML Strings to
   # insert into the OAI Record <about> chunks.
   #
