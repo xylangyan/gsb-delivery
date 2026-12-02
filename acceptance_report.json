@@ -1,0 +1,904 @@
+{
+  "report_type": "catalog_acceptance_permission_aware_triage_report",
+  "batch_id": "personal-116-20261203 / GSB1109-PERSONAL-43920",
+  "generated_at": "2026-12-02T17:43:33.680765+00:00",
+  "data_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data",
+  "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+  "loan_rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+  "credential_sources": [
+    "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/credentials/approval_credentials.json"
+  ],
+  "credential_ids": [],
+  "summary": {
+    "entry_count": 4,
+    "finding_count": 5,
+    "violation_count": 2,
+    "pending_count": 2,
+    "passed_count": 1,
+    "intake_queue_zh": "交入仓组（确定违规，有证据）",
+    "pending_queue_zh": "待核（需向指定事实责任人提问）",
+    "passed_queue_zh": "确定通过"
+  },
+  "queues": {
+    "warehousing_intake": [
+      {
+        "finding_id": "F-ENTRY-001-RULE-LOAN-EXTERNAL-END-DATE-LOAN_END_DATE_MISSING",
+        "entry_id": "ENTRY-001",
+        "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+        "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+        "lane": "permission_aware_loan",
+        "status": "violation",
+        "code": "LOAN_END_DATE_MISSING",
+        "severity": "error",
+        "disposition": "warehousing_intake",
+        "message_text": "条目 ENTRY-001 明确声明馆外借调（loanStatus=external_loan，第 15 行），但借调结束日期字段在授权可见范围内为空/缺失（loanEndDate 第 16 行，交付状态 complete；完整交付声明=是），确属缺少结束日期，违反规则 RULE-LOAN-EXTERNAL-END-DATE，应作为确定错误交入仓组。",
+        "message_id": null,
+        "element_local_name": "loanEndDate",
+        "element_path": "/catalogRecord/loanDeclaration/loanEndDate",
+        "element_sourceline": 16,
+        "evidence": {
+          "loan_declaration": {
+            "access": "visible",
+            "delivery_state": "complete",
+            "authorized_value": "external_loan",
+            "source_line": 15
+          },
+          "loan_end_date": {
+            "access": "visible",
+            "delivery_state": "complete",
+            "authorized_value": "",
+            "source_line": 16,
+            "empty_in_authorized_view": true,
+            "completeness_asserted": true,
+            "completeness_note_zh": "借调结束日期字段已随包完整交付；该字段在条目中为空，属于真实缺结束日期"
+          }
+        },
+        "question": null,
+        "trace": {
+          "entry": {
+            "entry_id": "ENTRY-001",
+            "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-001_loan_declared_missing_end_date.xml",
+            "source_file_name": "ENTRY-001_loan_declared_missing_end_date.xml",
+            "root_element": "catalogRecord",
+            "root_sourceline": 9
+          },
+          "rule": {
+            "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+            "rule_ref": "acceptance_data/rules/loan_rule.json"
+          },
+          "permission_declaration": {
+            "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+            "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+            "role": "catalog_acceptance_reviewer",
+            "default_access": "deny",
+            "grant_refs": [
+              {
+                "field": "loan_declaration_status",
+                "label_zh": "馆外借调声明",
+                "xpath": "loanDeclaration/loanStatus",
+                "access": "visible",
+                "delivery_state": "complete",
+                "grant_present": true,
+                "completeness_assertion_zh": null
+              },
+              {
+                "field": "loan_end_date",
+                "label_zh": "借调结束日期",
+                "xpath": "loanDeclaration/loanEndDate",
+                "access": "visible",
+                "delivery_state": "complete",
+                "grant_present": true,
+                "completeness_assertion_zh": "借调结束日期字段已随包完整交付；该字段在条目中为空，属于真实缺结束日期"
+              }
+            ]
+          },
+          "evidence_credential_ids": [],
+          "validation_lane": "permission_aware_loan",
+          "decision_basis": "LOAN_END_DATE_MISSING"
+        },
+        "status_label_zh": "确定违规",
+        "disposition_label_zh": "交入仓组"
+      },
+      {
+        "finding_id": "F-ENTRY-004-RULE-CAT-TITLE-NONEMPTY-0002-L14",
+        "entry_id": "ENTRY-004",
+        "rule_id": "RULE-CAT-TITLE-NONEMPTY",
+        "rule_title_zh": "题名 title 必须有非空字符内容",
+        "lane": "full_field_structure",
+        "status": "violation",
+        "code": "VALIDIFY-0002",
+        "severity": "error",
+        "disposition": "warehousing_intake",
+        "message_text": "Element title does not contain any text, although it is not expected to be empty.",
+        "message_id": "0002",
+        "element_local_name": "title",
+        "element_path": "/catalogRecord/recordIdentity/title",
+        "element_sourceline": 14,
+        "evidence": {
+          "engine_result": {
+            "message_id": "0002",
+            "message_text": "Element title does not contain any text, although it is not expected to be empty.",
+            "element_name": "title",
+            "element_local_name": "title",
+            "element_sourceline": 14,
+            "element_path": "/catalogRecord/recordIdentity/title"
+          }
+        },
+        "question": null,
+        "trace": {
+          "entry": {
+            "entry_id": "ENTRY-004",
+            "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-004_other_field_violation_plus_pending.xml",
+            "source_file_name": "ENTRY-004_other_field_violation_plus_pending.xml",
+            "root_element": "catalogRecord",
+            "root_sourceline": 11
+          },
+          "rule": {
+            "rule_id": "RULE-CAT-TITLE-NONEMPTY",
+            "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#title"
+          },
+          "permission_declaration": {
+            "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+            "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+            "role": "catalog_acceptance_reviewer",
+            "default_access": "deny",
+            "grant_refs": [
+              {
+                "field": "title",
+                "label_zh": "题名",
+                "xpath": "/catalogRecord/recordIdentity/title",
+                "access": "visible",
+                "delivery_state": "complete",
+                "grant_present": true,
+                "completeness_assertion_zh": "题名字段可见且完整交付；空题名是有证据的结构违约，独立成案"
+              }
+            ]
+          },
+          "evidence_credential_ids": [],
+          "validation_lane": "full_field_structure",
+          "validation_engine": "validify.validate",
+          "validify_message_id": "0002"
+        },
+        "status_label_zh": "确定违规",
+        "disposition_label_zh": "交入仓组"
+      }
+    ],
+    "business_question": [
+      {
+        "finding_id": "F-ENTRY-003-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED",
+        "entry_id": "ENTRY-003",
+        "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+        "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+        "lane": "permission_aware_loan",
+        "status": "pending_verification",
+        "code": "LOAN_DECLARATION_NOT_DISCLOSED",
+        "severity": "warning",
+        "disposition": "business_question",
+        "message_text": "条目 ENTRY-003 的馆外借调声明未对验收角色公开（访问状态 denied，交付状态 not_public），且无借调结束日期证据、无“本次不借调”批准凭据；不能判定规则 RULE-LOAN-EXTERNAL-END-DATE，旧逻辑在此类行上误报“缺结束日期”，现列待核并指明需核实的事实 FACT-LOAN-DECLARATION。",
+        "message_id": null,
+        "element_local_name": "loanStatus",
+        "element_path": "/catalogRecord/loanDeclaration/loanStatus",
+        "element_sourceline": 18,
+        "evidence": {
+          "loan_declaration": {
+            "access": "denied",
+            "delivery_state": "not_public",
+            "authorized_value": null,
+            "unrecognized_value": false,
+            "source_line": 18
+          },
+          "loan_end_date": {
+            "access": "denied",
+            "delivery_state": "not_disclosed",
+            "authorized_value": null,
+            "end_date_evidence": "none"
+          },
+          "resolving_credentials_available": []
+        },
+        "question": {
+          "question_id": "Q-LOAN-DECLARATION-ENTRY-003",
+          "fact_id": "FACT-LOAN-DECLARATION",
+          "fact_field": "loan_declaration_status",
+          "fact_label_zh": "馆外借调声明",
+          "ask_target_zh": "条目著录责任人与馆外借调审批岗",
+          "question_zh": "该条目本次是否存在馆外借调？请核实并补充公开的借调声明字段；若本次不借调，请补交一条“本次不借调”批准凭据；若确有馆外借调，请补充借调结束日期。",
+          "needed_evidence_zh": [
+            "公开的馆外借调声明",
+            "“本次不借调”批准凭据",
+            "馆外借调结束日期"
+          ],
+          "resolution": {
+            "if_no_loan": "补交一条 credential_type=loan_decision_approval、decision=no_loan、statement_zh='本次不借调' 且 entry_id 指向该条目的批准凭据",
+            "if_external_loan": "公开借调声明并补充非空借调结束日期（YYYY-MM-DD）"
+          }
+        },
+        "trace": {
+          "entry": {
+            "entry_id": "ENTRY-003",
+            "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-003_loan_declaration_not_public_pending.xml",
+            "source_file_name": "ENTRY-003_loan_declaration_not_public_pending.xml",
+            "root_element": "catalogRecord",
+            "root_sourceline": 12
+          },
+          "rule": {
+            "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+            "rule_ref": "acceptance_data/rules/loan_rule.json"
+          },
+          "permission_declaration": {
+            "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+            "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+            "role": "catalog_acceptance_reviewer",
+            "default_access": "deny",
+            "grant_refs": [
+              {
+                "field": "loan_declaration_status",
+                "label_zh": "馆外借调声明",
+                "xpath": "loanDeclaration/loanStatus",
+                "access": "denied",
+                "delivery_state": "not_public",
+                "grant_present": true,
+                "completeness_assertion_zh": "馆外借调声明未对验收角色公开，验收侧看不到声明内容，不能按“已声明借调但缺结束日期”误报"
+              },
+              {
+                "field": "loan_end_date",
+                "label_zh": "借调结束日期",
+                "xpath": "loanDeclaration/loanEndDate",
+                "access": "denied",
+                "delivery_state": "not_disclosed",
+                "grant_present": true,
+                "completeness_assertion_zh": "无借调结束日期证据；需补声明或补批准凭据后判定"
+              }
+            ]
+          },
+          "evidence_credential_ids": [],
+          "validation_lane": "permission_aware_loan",
+          "decision_basis": "LOAN_DECLARATION_NOT_DISCLOSED"
+        },
+        "status_label_zh": "待核",
+        "disposition_label_zh": "退回业务核实（待核）"
+      },
+      {
+        "finding_id": "F-ENTRY-004-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED",
+        "entry_id": "ENTRY-004",
+        "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+        "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+        "lane": "permission_aware_loan",
+        "status": "pending_verification",
+        "code": "LOAN_DECLARATION_NOT_DISCLOSED",
+        "severity": "warning",
+        "disposition": "business_question",
+        "message_text": "条目 ENTRY-004 的馆外借调声明未对验收角色公开（访问状态 denied，交付状态 not_public），且无借调结束日期证据、无“本次不借调”批准凭据；不能判定规则 RULE-LOAN-EXTERNAL-END-DATE，旧逻辑在此类行上误报“缺结束日期”，现列待核并指明需核实的事实 FACT-LOAN-DECLARATION。",
+        "message_id": null,
+        "element_local_name": "loanStatus",
+        "element_path": "/catalogRecord/loanDeclaration/loanStatus",
+        "element_sourceline": 17,
+        "evidence": {
+          "loan_declaration": {
+            "access": "denied",
+            "delivery_state": "not_public",
+            "authorized_value": null,
+            "unrecognized_value": false,
+            "source_line": 17
+          },
+          "loan_end_date": {
+            "access": "denied",
+            "delivery_state": "not_disclosed",
+            "authorized_value": null,
+            "end_date_evidence": "none"
+          },
+          "resolving_credentials_available": []
+        },
+        "question": {
+          "question_id": "Q-LOAN-DECLARATION-ENTRY-004",
+          "fact_id": "FACT-LOAN-DECLARATION",
+          "fact_field": "loan_declaration_status",
+          "fact_label_zh": "馆外借调声明",
+          "ask_target_zh": "条目著录责任人与馆外借调审批岗",
+          "question_zh": "该条目本次是否存在馆外借调？请核实并补充公开的借调声明字段；若本次不借调，请补交一条“本次不借调”批准凭据；若确有馆外借调，请补充借调结束日期。",
+          "needed_evidence_zh": [
+            "公开的馆外借调声明",
+            "“本次不借调”批准凭据",
+            "馆外借调结束日期"
+          ],
+          "resolution": {
+            "if_no_loan": "补交一条 credential_type=loan_decision_approval、decision=no_loan、statement_zh='本次不借调' 且 entry_id 指向该条目的批准凭据",
+            "if_external_loan": "公开借调声明并补充非空借调结束日期（YYYY-MM-DD）"
+          }
+        },
+        "trace": {
+          "entry": {
+            "entry_id": "ENTRY-004",
+            "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-004_other_field_violation_plus_pending.xml",
+            "source_file_name": "ENTRY-004_other_field_violation_plus_pending.xml",
+            "root_element": "catalogRecord",
+            "root_sourceline": 11
+          },
+          "rule": {
+            "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+            "rule_ref": "acceptance_data/rules/loan_rule.json"
+          },
+          "permission_declaration": {
+            "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+            "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+            "role": "catalog_acceptance_reviewer",
+            "default_access": "deny",
+            "grant_refs": [
+              {
+                "field": "loan_declaration_status",
+                "label_zh": "馆外借调声明",
+                "xpath": "loanDeclaration/loanStatus",
+                "access": "denied",
+                "delivery_state": "not_public",
+                "grant_present": true,
+                "completeness_assertion_zh": null
+              },
+              {
+                "field": "loan_end_date",
+                "label_zh": "借调结束日期",
+                "xpath": "loanDeclaration/loanEndDate",
+                "access": "denied",
+                "delivery_state": "not_disclosed",
+                "grant_present": true,
+                "completeness_assertion_zh": null
+              }
+            ]
+          },
+          "evidence_credential_ids": [],
+          "validation_lane": "permission_aware_loan",
+          "decision_basis": "LOAN_DECLARATION_NOT_DISCLOSED"
+        },
+        "status_label_zh": "待核",
+        "disposition_label_zh": "退回业务核实（待核）"
+      }
+    ],
+    "accepted_pass": [
+      {
+        "finding_id": "F-ENTRY-002-RULE-LOAN-EXTERNAL-END-DATE-LOAN_NOT_DECLARED",
+        "entry_id": "ENTRY-002",
+        "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+        "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+        "lane": "permission_aware_loan",
+        "status": "pass",
+        "code": "LOAN_NOT_DECLARED",
+        "severity": "info",
+        "disposition": "accepted_pass",
+        "message_text": "条目 ENTRY-002 的借调声明字段可见且值为“no_external_loan”（本次不借调），规则 RULE-LOAN-EXTERNAL-END-DATE 的前件“声明馆外借调”不成立；结束日期字段访问状态为 denied，无需该字段即可判定通过。",
+        "message_id": null,
+        "element_local_name": "loanStatus",
+        "element_path": "/catalogRecord/loanDeclaration/loanStatus",
+        "element_sourceline": 14,
+        "evidence": {
+          "loan_declaration": {
+            "access": "visible",
+            "delivery_state": "complete",
+            "authorized_value": "no_external_loan",
+            "source_line": 14
+          },
+          "loan_end_date": {
+            "access": "denied",
+            "delivery_state": "not_disclosed",
+            "authorized_value": null,
+            "note": "规则前件为“不借调”，结束日期是否可见不影响判定"
+          }
+        },
+        "question": null,
+        "trace": {
+          "entry": {
+            "entry_id": "ENTRY-002",
+            "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-002_no_loan_end_date_hidden.xml",
+            "source_file_name": "ENTRY-002_no_loan_end_date_hidden.xml",
+            "root_element": "catalogRecord",
+            "root_sourceline": 8
+          },
+          "rule": {
+            "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+            "rule_ref": "acceptance_data/rules/loan_rule.json"
+          },
+          "permission_declaration": {
+            "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+            "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+            "role": "catalog_acceptance_reviewer",
+            "default_access": "deny",
+            "grant_refs": [
+              {
+                "field": "loan_declaration_status",
+                "label_zh": "馆外借调声明",
+                "xpath": "loanDeclaration/loanStatus",
+                "access": "visible",
+                "delivery_state": "complete",
+                "grant_present": true,
+                "completeness_assertion_zh": null
+              },
+              {
+                "field": "loan_end_date",
+                "label_zh": "借调结束日期",
+                "xpath": "loanDeclaration/loanEndDate",
+                "access": "denied",
+                "delivery_state": "not_disclosed",
+                "grant_present": true,
+                "completeness_assertion_zh": "借调结束日期不在本次验收可见字段范围内；但借调声明明确为不借调，本规则无需该字段即可判定通过"
+              }
+            ]
+          },
+          "evidence_credential_ids": [],
+          "validation_lane": "permission_aware_loan",
+          "decision_basis": "LOAN_NOT_DECLARED"
+        },
+        "status_label_zh": "确定通过",
+        "disposition_label_zh": "验收通过"
+      }
+    ]
+  },
+  "entry_summaries": [
+    {
+      "entry_id": "ENTRY-001",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-001_loan_declared_missing_end_date.xml",
+      "loan_status": "violation",
+      "loan_code": "LOAN_END_DATE_MISSING",
+      "loan_finding_id": "F-ENTRY-001-RULE-LOAN-EXTERNAL-END-DATE-LOAN_END_DATE_MISSING",
+      "evidenced_error_count": 1,
+      "pending_count": 0,
+      "passed_count": 0,
+      "finding_ids": [
+        "F-ENTRY-001-RULE-LOAN-EXTERNAL-END-DATE-LOAN_END_DATE_MISSING"
+      ],
+      "queues": [
+        "交入仓组"
+      ]
+    },
+    {
+      "entry_id": "ENTRY-002",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-002_no_loan_end_date_hidden.xml",
+      "loan_status": "pass",
+      "loan_code": "LOAN_NOT_DECLARED",
+      "loan_finding_id": "F-ENTRY-002-RULE-LOAN-EXTERNAL-END-DATE-LOAN_NOT_DECLARED",
+      "evidenced_error_count": 0,
+      "pending_count": 0,
+      "passed_count": 1,
+      "finding_ids": [
+        "F-ENTRY-002-RULE-LOAN-EXTERNAL-END-DATE-LOAN_NOT_DECLARED"
+      ],
+      "queues": [
+        "验收通过"
+      ]
+    },
+    {
+      "entry_id": "ENTRY-003",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-003_loan_declaration_not_public_pending.xml",
+      "loan_status": "pending_verification",
+      "loan_code": "LOAN_DECLARATION_NOT_DISCLOSED",
+      "loan_finding_id": "F-ENTRY-003-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED",
+      "evidenced_error_count": 0,
+      "pending_count": 1,
+      "passed_count": 0,
+      "finding_ids": [
+        "F-ENTRY-003-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED"
+      ],
+      "queues": [
+        "退回业务核实（待核）"
+      ]
+    },
+    {
+      "entry_id": "ENTRY-004",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-004_other_field_violation_plus_pending.xml",
+      "loan_status": "pending_verification",
+      "loan_code": "LOAN_DECLARATION_NOT_DISCLOSED",
+      "loan_finding_id": "F-ENTRY-004-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED",
+      "evidenced_error_count": 1,
+      "pending_count": 1,
+      "passed_count": 0,
+      "finding_ids": [
+        "F-ENTRY-004-RULE-CAT-TITLE-NONEMPTY-0002-L14",
+        "F-ENTRY-004-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED"
+      ],
+      "queues": [
+        "交入仓组",
+        "退回业务核实（待核）"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-ENTRY-001-RULE-LOAN-EXTERNAL-END-DATE-LOAN_END_DATE_MISSING",
+      "entry_id": "ENTRY-001",
+      "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+      "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+      "lane": "permission_aware_loan",
+      "status": "violation",
+      "code": "LOAN_END_DATE_MISSING",
+      "severity": "error",
+      "disposition": "warehousing_intake",
+      "message_text": "条目 ENTRY-001 明确声明馆外借调（loanStatus=external_loan，第 15 行），但借调结束日期字段在授权可见范围内为空/缺失（loanEndDate 第 16 行，交付状态 complete；完整交付声明=是），确属缺少结束日期，违反规则 RULE-LOAN-EXTERNAL-END-DATE，应作为确定错误交入仓组。",
+      "message_id": null,
+      "element_local_name": "loanEndDate",
+      "element_path": "/catalogRecord/loanDeclaration/loanEndDate",
+      "element_sourceline": 16,
+      "evidence": {
+        "loan_declaration": {
+          "access": "visible",
+          "delivery_state": "complete",
+          "authorized_value": "external_loan",
+          "source_line": 15
+        },
+        "loan_end_date": {
+          "access": "visible",
+          "delivery_state": "complete",
+          "authorized_value": "",
+          "source_line": 16,
+          "empty_in_authorized_view": true,
+          "completeness_asserted": true,
+          "completeness_note_zh": "借调结束日期字段已随包完整交付；该字段在条目中为空，属于真实缺结束日期"
+        }
+      },
+      "question": null,
+      "trace": {
+        "entry": {
+          "entry_id": "ENTRY-001",
+          "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-001_loan_declared_missing_end_date.xml",
+          "source_file_name": "ENTRY-001_loan_declared_missing_end_date.xml",
+          "root_element": "catalogRecord",
+          "root_sourceline": 9
+        },
+        "rule": {
+          "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+          "rule_ref": "acceptance_data/rules/loan_rule.json"
+        },
+        "permission_declaration": {
+          "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+          "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+          "role": "catalog_acceptance_reviewer",
+          "default_access": "deny",
+          "grant_refs": [
+            {
+              "field": "loan_declaration_status",
+              "label_zh": "馆外借调声明",
+              "xpath": "loanDeclaration/loanStatus",
+              "access": "visible",
+              "delivery_state": "complete",
+              "grant_present": true,
+              "completeness_assertion_zh": null
+            },
+            {
+              "field": "loan_end_date",
+              "label_zh": "借调结束日期",
+              "xpath": "loanDeclaration/loanEndDate",
+              "access": "visible",
+              "delivery_state": "complete",
+              "grant_present": true,
+              "completeness_assertion_zh": "借调结束日期字段已随包完整交付；该字段在条目中为空，属于真实缺结束日期"
+            }
+          ]
+        },
+        "evidence_credential_ids": [],
+        "validation_lane": "permission_aware_loan",
+        "decision_basis": "LOAN_END_DATE_MISSING"
+      },
+      "status_label_zh": "确定违规",
+      "disposition_label_zh": "交入仓组"
+    },
+    {
+      "finding_id": "F-ENTRY-002-RULE-LOAN-EXTERNAL-END-DATE-LOAN_NOT_DECLARED",
+      "entry_id": "ENTRY-002",
+      "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+      "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+      "lane": "permission_aware_loan",
+      "status": "pass",
+      "code": "LOAN_NOT_DECLARED",
+      "severity": "info",
+      "disposition": "accepted_pass",
+      "message_text": "条目 ENTRY-002 的借调声明字段可见且值为“no_external_loan”（本次不借调），规则 RULE-LOAN-EXTERNAL-END-DATE 的前件“声明馆外借调”不成立；结束日期字段访问状态为 denied，无需该字段即可判定通过。",
+      "message_id": null,
+      "element_local_name": "loanStatus",
+      "element_path": "/catalogRecord/loanDeclaration/loanStatus",
+      "element_sourceline": 14,
+      "evidence": {
+        "loan_declaration": {
+          "access": "visible",
+          "delivery_state": "complete",
+          "authorized_value": "no_external_loan",
+          "source_line": 14
+        },
+        "loan_end_date": {
+          "access": "denied",
+          "delivery_state": "not_disclosed",
+          "authorized_value": null,
+          "note": "规则前件为“不借调”，结束日期是否可见不影响判定"
+        }
+      },
+      "question": null,
+      "trace": {
+        "entry": {
+          "entry_id": "ENTRY-002",
+          "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-002_no_loan_end_date_hidden.xml",
+          "source_file_name": "ENTRY-002_no_loan_end_date_hidden.xml",
+          "root_element": "catalogRecord",
+          "root_sourceline": 8
+        },
+        "rule": {
+          "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+          "rule_ref": "acceptance_data/rules/loan_rule.json"
+        },
+        "permission_declaration": {
+          "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+          "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+          "role": "catalog_acceptance_reviewer",
+          "default_access": "deny",
+          "grant_refs": [
+            {
+              "field": "loan_declaration_status",
+              "label_zh": "馆外借调声明",
+              "xpath": "loanDeclaration/loanStatus",
+              "access": "visible",
+              "delivery_state": "complete",
+              "grant_present": true,
+              "completeness_assertion_zh": null
+            },
+            {
+              "field": "loan_end_date",
+              "label_zh": "借调结束日期",
+              "xpath": "loanDeclaration/loanEndDate",
+              "access": "denied",
+              "delivery_state": "not_disclosed",
+              "grant_present": true,
+              "completeness_assertion_zh": "借调结束日期不在本次验收可见字段范围内；但借调声明明确为不借调，本规则无需该字段即可判定通过"
+            }
+          ]
+        },
+        "evidence_credential_ids": [],
+        "validation_lane": "permission_aware_loan",
+        "decision_basis": "LOAN_NOT_DECLARED"
+      },
+      "status_label_zh": "确定通过",
+      "disposition_label_zh": "验收通过"
+    },
+    {
+      "finding_id": "F-ENTRY-003-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED",
+      "entry_id": "ENTRY-003",
+      "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+      "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+      "lane": "permission_aware_loan",
+      "status": "pending_verification",
+      "code": "LOAN_DECLARATION_NOT_DISCLOSED",
+      "severity": "warning",
+      "disposition": "business_question",
+      "message_text": "条目 ENTRY-003 的馆外借调声明未对验收角色公开（访问状态 denied，交付状态 not_public），且无借调结束日期证据、无“本次不借调”批准凭据；不能判定规则 RULE-LOAN-EXTERNAL-END-DATE，旧逻辑在此类行上误报“缺结束日期”，现列待核并指明需核实的事实 FACT-LOAN-DECLARATION。",
+      "message_id": null,
+      "element_local_name": "loanStatus",
+      "element_path": "/catalogRecord/loanDeclaration/loanStatus",
+      "element_sourceline": 18,
+      "evidence": {
+        "loan_declaration": {
+          "access": "denied",
+          "delivery_state": "not_public",
+          "authorized_value": null,
+          "unrecognized_value": false,
+          "source_line": 18
+        },
+        "loan_end_date": {
+          "access": "denied",
+          "delivery_state": "not_disclosed",
+          "authorized_value": null,
+          "end_date_evidence": "none"
+        },
+        "resolving_credentials_available": []
+      },
+      "question": {
+        "question_id": "Q-LOAN-DECLARATION-ENTRY-003",
+        "fact_id": "FACT-LOAN-DECLARATION",
+        "fact_field": "loan_declaration_status",
+        "fact_label_zh": "馆外借调声明",
+        "ask_target_zh": "条目著录责任人与馆外借调审批岗",
+        "question_zh": "该条目本次是否存在馆外借调？请核实并补充公开的借调声明字段；若本次不借调，请补交一条“本次不借调”批准凭据；若确有馆外借调，请补充借调结束日期。",
+        "needed_evidence_zh": [
+          "公开的馆外借调声明",
+          "“本次不借调”批准凭据",
+          "馆外借调结束日期"
+        ],
+        "resolution": {
+          "if_no_loan": "补交一条 credential_type=loan_decision_approval、decision=no_loan、statement_zh='本次不借调' 且 entry_id 指向该条目的批准凭据",
+          "if_external_loan": "公开借调声明并补充非空借调结束日期（YYYY-MM-DD）"
+        }
+      },
+      "trace": {
+        "entry": {
+          "entry_id": "ENTRY-003",
+          "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-003_loan_declaration_not_public_pending.xml",
+          "source_file_name": "ENTRY-003_loan_declaration_not_public_pending.xml",
+          "root_element": "catalogRecord",
+          "root_sourceline": 12
+        },
+        "rule": {
+          "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+          "rule_ref": "acceptance_data/rules/loan_rule.json"
+        },
+        "permission_declaration": {
+          "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+          "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+          "role": "catalog_acceptance_reviewer",
+          "default_access": "deny",
+          "grant_refs": [
+            {
+              "field": "loan_declaration_status",
+              "label_zh": "馆外借调声明",
+              "xpath": "loanDeclaration/loanStatus",
+              "access": "denied",
+              "delivery_state": "not_public",
+              "grant_present": true,
+              "completeness_assertion_zh": "馆外借调声明未对验收角色公开，验收侧看不到声明内容，不能按“已声明借调但缺结束日期”误报"
+            },
+            {
+              "field": "loan_end_date",
+              "label_zh": "借调结束日期",
+              "xpath": "loanDeclaration/loanEndDate",
+              "access": "denied",
+              "delivery_state": "not_disclosed",
+              "grant_present": true,
+              "completeness_assertion_zh": "无借调结束日期证据；需补声明或补批准凭据后判定"
+            }
+          ]
+        },
+        "evidence_credential_ids": [],
+        "validation_lane": "permission_aware_loan",
+        "decision_basis": "LOAN_DECLARATION_NOT_DISCLOSED"
+      },
+      "status_label_zh": "待核",
+      "disposition_label_zh": "退回业务核实（待核）"
+    },
+    {
+      "finding_id": "F-ENTRY-004-RULE-CAT-TITLE-NONEMPTY-0002-L14",
+      "entry_id": "ENTRY-004",
+      "rule_id": "RULE-CAT-TITLE-NONEMPTY",
+      "rule_title_zh": "题名 title 必须有非空字符内容",
+      "lane": "full_field_structure",
+      "status": "violation",
+      "code": "VALIDIFY-0002",
+      "severity": "error",
+      "disposition": "warehousing_intake",
+      "message_text": "Element title does not contain any text, although it is not expected to be empty.",
+      "message_id": "0002",
+      "element_local_name": "title",
+      "element_path": "/catalogRecord/recordIdentity/title",
+      "element_sourceline": 14,
+      "evidence": {
+        "engine_result": {
+          "message_id": "0002",
+          "message_text": "Element title does not contain any text, although it is not expected to be empty.",
+          "element_name": "title",
+          "element_local_name": "title",
+          "element_sourceline": 14,
+          "element_path": "/catalogRecord/recordIdentity/title"
+        }
+      },
+      "question": null,
+      "trace": {
+        "entry": {
+          "entry_id": "ENTRY-004",
+          "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-004_other_field_violation_plus_pending.xml",
+          "source_file_name": "ENTRY-004_other_field_violation_plus_pending.xml",
+          "root_element": "catalogRecord",
+          "root_sourceline": 11
+        },
+        "rule": {
+          "rule_id": "RULE-CAT-TITLE-NONEMPTY",
+          "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#title"
+        },
+        "permission_declaration": {
+          "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+          "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+          "role": "catalog_acceptance_reviewer",
+          "default_access": "deny",
+          "grant_refs": [
+            {
+              "field": "title",
+              "label_zh": "题名",
+              "xpath": "/catalogRecord/recordIdentity/title",
+              "access": "visible",
+              "delivery_state": "complete",
+              "grant_present": true,
+              "completeness_assertion_zh": "题名字段可见且完整交付；空题名是有证据的结构违约，独立成案"
+            }
+          ]
+        },
+        "evidence_credential_ids": [],
+        "validation_lane": "full_field_structure",
+        "validation_engine": "validify.validate",
+        "validify_message_id": "0002"
+      },
+      "status_label_zh": "确定违规",
+      "disposition_label_zh": "交入仓组"
+    },
+    {
+      "finding_id": "F-ENTRY-004-RULE-LOAN-EXTERNAL-END-DATE-LOAN_DECLARATION_NOT_DISCLOSED",
+      "entry_id": "ENTRY-004",
+      "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+      "rule_title_zh": "声明馆外借调时必须提供借调结束日期",
+      "lane": "permission_aware_loan",
+      "status": "pending_verification",
+      "code": "LOAN_DECLARATION_NOT_DISCLOSED",
+      "severity": "warning",
+      "disposition": "business_question",
+      "message_text": "条目 ENTRY-004 的馆外借调声明未对验收角色公开（访问状态 denied，交付状态 not_public），且无借调结束日期证据、无“本次不借调”批准凭据；不能判定规则 RULE-LOAN-EXTERNAL-END-DATE，旧逻辑在此类行上误报“缺结束日期”，现列待核并指明需核实的事实 FACT-LOAN-DECLARATION。",
+      "message_id": null,
+      "element_local_name": "loanStatus",
+      "element_path": "/catalogRecord/loanDeclaration/loanStatus",
+      "element_sourceline": 17,
+      "evidence": {
+        "loan_declaration": {
+          "access": "denied",
+          "delivery_state": "not_public",
+          "authorized_value": null,
+          "unrecognized_value": false,
+          "source_line": 17
+        },
+        "loan_end_date": {
+          "access": "denied",
+          "delivery_state": "not_disclosed",
+          "authorized_value": null,
+          "end_date_evidence": "none"
+        },
+        "resolving_credentials_available": []
+      },
+      "question": {
+        "question_id": "Q-LOAN-DECLARATION-ENTRY-004",
+        "fact_id": "FACT-LOAN-DECLARATION",
+        "fact_field": "loan_declaration_status",
+        "fact_label_zh": "馆外借调声明",
+        "ask_target_zh": "条目著录责任人与馆外借调审批岗",
+        "question_zh": "该条目本次是否存在馆外借调？请核实并补充公开的借调声明字段；若本次不借调，请补交一条“本次不借调”批准凭据；若确有馆外借调，请补充借调结束日期。",
+        "needed_evidence_zh": [
+          "公开的馆外借调声明",
+          "“本次不借调”批准凭据",
+          "馆外借调结束日期"
+        ],
+        "resolution": {
+          "if_no_loan": "补交一条 credential_type=loan_decision_approval、decision=no_loan、statement_zh='本次不借调' 且 entry_id 指向该条目的批准凭据",
+          "if_external_loan": "公开借调声明并补充非空借调结束日期（YYYY-MM-DD）"
+        }
+      },
+      "trace": {
+        "entry": {
+          "entry_id": "ENTRY-004",
+          "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-43920/workspace/acceptance_data/entries/ENTRY-004_other_field_violation_plus_pending.xml",
+          "source_file_name": "ENTRY-004_other_field_violation_plus_pending.xml",
+          "root_element": "catalogRecord",
+          "root_sourceline": 11
+        },
+        "rule": {
+          "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+          "rule_ref": "acceptance_data/rules/loan_rule.json"
+        },
+        "permission_declaration": {
+          "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+          "declaration_title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+          "role": "catalog_acceptance_reviewer",
+          "default_access": "deny",
+          "grant_refs": [
+            {
+              "field": "loan_declaration_status",
+              "label_zh": "馆外借调声明",
+              "xpath": "loanDeclaration/loanStatus",
+              "access": "denied",
+              "delivery_state": "not_public",
+              "grant_present": true,
+              "completeness_assertion_zh": null
+            },
+            {
+              "field": "loan_end_date",
+              "label_zh": "借调结束日期",
+              "xpath": "loanDeclaration/loanEndDate",
+              "access": "denied",
+              "delivery_state": "not_disclosed",
+              "grant_present": true,
+              "completeness_assertion_zh": null
+            }
+          ]
+        },
+        "evidence_credential_ids": [],
+        "validation_lane": "permission_aware_loan",
+        "decision_basis": "LOAN_DECLARATION_NOT_DISCLOSED"
+      },
+      "status_label_zh": "待核",
+      "disposition_label_zh": "退回业务核实（待核）"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "$root_element": [
+    {
+      "element_name": "catalogRecord",
+      "element_local_name": "catalogRecord"
+    }
+  ],
+  "catalogRecord": [
+    {
+      "business_rule_id": "RULE-CAT-RECORD-STRUCTURE",
+      "element_content_optional": true,
+      "element_children_optional": true,
+      "optional_attributes": ["entryId", "schemaVersion"],
+      "obligatory_attributes": ["entryId"],
+      "optional_subelements": ["recordIdentity", "loanDeclaration"],
+      "obligatory_subelements": ["recordIdentity"],
+      "max_occurence": null,
+      "text_character_content_allowed": true,
+      "tail_character_content_allowed": true,
+      "allowed_values": [],
+      "allowed_patterns": [],
+      "allowed_datatypes": [],
+      "attribute_def": [
+        {
+          "attribute_name": "entryId",
+          "allowed_values": [],
+          "allowed_patterns": ["^ENTRY-[0-9]{3}$"]
+        }
+      ],
+      "rule_conditions": []
+    }
+  ],
+  "recordIdentity": [
+    {
+      "business_rule_id": "RULE-CAT-IDENTITY-CONTAINER",
+      "element_content_optional": true,
+      "element_children_optional": true,
+      "optional_attributes": [],
+      "obligatory_attributes": [],
+      "optional_subelements": ["catalogId", "title"],
+      "obligatory_subelements": [],
+      "max_occurence": null,
+      "text_character_content_allowed": true,
+      "tail_character_content_allowed": true,
+      "allowed_values": [],
+      "allowed_patterns": [],
+      "allowed_datatypes": [],
+      "attribute_def": [],
+      "rule_conditions": []
+    }
+  ],
+  "catalogId": [
+    {
+      "business_rule_id": "RULE-CAT-CATALOG-ID-FORMAT",
+      "element_content_optional": false,
+      "element_children_optional": true,
+      "optional_attributes": [],
+      "obligatory_attributes": [],
+      "optional_subelements": [],
+      "obligatory_subelements": [],
+      "max_occurence": null,
+      "text_character_content_allowed": true,
+      "tail_character_content_allowed": true,
+      "allowed_values": [],
+      "allowed_patterns": ["^GSB-LOCAL-[0-9]{4}$"],
+      "allowed_datatypes": [],
+      "attribute_def": [],
+      "rule_conditions": []
+    }
+  ],
+  "title": [
+    {
+      "business_rule_id": "RULE-CAT-TITLE-NONEMPTY",
+      "element_content_optional": false,
+      "element_children_optional": true,
+      "optional_attributes": [],
+      "obligatory_attributes": [],
+      "optional_subelements": [],
+      "obligatory_subelements": [],
+      "max_occurence": null,
+      "text_character_content_allowed": true,
+      "tail_character_content_allowed": true,
+      "allowed_values": [],
+      "allowed_patterns": [],
+      "allowed_datatypes": [],
+      "attribute_def": [],
+      "rule_conditions": []
+    }
+  ]
+}

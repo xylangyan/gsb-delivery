@@ -104,3 +104,21 @@ The following features are planned for a future release:
 
 ### Development status
 This package is in an early development stage. It should already work reliably for intended use cases, but documentation and stability of API are still lacking.
+
+## Permission-aware acceptance triage
+
+Beyond the structural engine, `validify.acceptance` adds a field-permission-aware triage layer for catalog acceptance deliveries (scenario `GSB1109-PERSONAL-43920`). When an acceptance role may only see a declared subset of XML fields, a cross-field business rule such as *"a declared off-site loan (`loanStatus=external_loan`) requires a loan end date"* is evaluated as three states instead of reporting a missing end date for every row whose declaration is hidden:
+
+- `violation` — the loan declaration is visibly affirmative and the end-date field is authorized and delivered complete but empty/missing; the finding is routed to the warehousing/intake group.
+- `pass` — the declaration is visibly negative (`no_external_loan`), the end date is present, or an authoritative approval credential such as a single `本次不借调` ("no loan this time") approval resolves a hidden declaration.
+- `pending_verification` — the decisive declaration field is not disclosed and no resolving evidence exists; the finding names the exact fact (`FACT-LOAN-DECLARATION`) and evidence needed from the responsible party.
+
+The unchanged `validify.validate` engine runs as a separate full-field lane, so an evidenced violation on another field (for example an empty `title` raising message `0002`) is emitted as its own finding and is never swallowed by a pending loan item on the same entry. Every finding traces back to the original entry (id, file, source line/path), the rule (id and spec reference) and the field-permission declaration (id plus the exact grants used), and approval credentials are referenced by id.
+
+Local fixtures (four entries, permission declaration, rule specs, credentials) live in `acceptance_data/`; see `acceptance_data/README.md` for the scenario mapping. Run the end-to-end demo and its scenario assertions with:
+
+```bash
+.venv/bin/python run_acceptance.py
+```
+
+This writes `acceptance_report.{json,md}` (baseline, `ENTRY-003` pending) and `acceptance_report_resolved.{json,md}` (after adding the one no-loan approval credential, `ENTRY-003` passes). The behavior is covered by `validify/tests/test_acceptance_triage.py` alongside the original suite (`pytest validify/tests`).

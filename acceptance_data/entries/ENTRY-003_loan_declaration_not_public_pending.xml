@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  本地条目 ENTRY-003（场景三：声明未公开、无结束日期证据，列待核）
+  原条目 XML 中虽存有 loanStatus=external_loan，但权限声明
+  PERM-CAT-ACCEPT-20261203-001 对验收角色拒绝公开 loan_declaration_status
+  与 loan_end_date 两个字段；权限感知判定层只能看到“字段不可见”，
+  不得读取被拒绝的原值。因此 RULE-LOAN-EXTERNAL-END-DATE 只能判
+  pending_verification，并指出需要核实的事实 FACT-LOAN-DECLARATION。
+  补充一条“本次不借调”的批准凭据（credentials/no_loan_approval_ENTRY-003.json）
+  后，该待核项即可确定为 pass。
+-->
+<catalogRecord entryId="ENTRY-003" schemaVersion="1.0">
+  <recordIdentity>
+    <catalogId>GSB-LOCAL-0003</catalogId>
+    <title>1949年前市政公报合订本</title>
+  </recordIdentity>
+  <loanDeclaration>
+    <loanStatus>external_loan</loanStatus>
+    <loanEndDate></loanEndDate>
+    <loanPurpose>待确认</loanPurpose>
+  </loanDeclaration>
+</catalogRecord>

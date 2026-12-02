@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  本地条目 ENTRY-002（场景二：不符合借调，规则应通过）
+  借调声明字段对验收角色可见，值为 no_external_loan（本次不借调），
+  规则前件“声明馆外借调”不成立；loan_end_date 虽在权限声明中被拒绝可见
+  （access=denied，结束日期不可见），也不影响本规则判定，应判 pass。
+-->
+<catalogRecord entryId="ENTRY-002" schemaVersion="1.0">
+  <recordIdentity>
+    <catalogId>GSB-LOCAL-0002</catalogId>
+    <title>民国时期商会账簿（第二册）</title>
+  </recordIdentity>
+  <loanDeclaration>
+    <loanStatus>no_external_loan</loanStatus>
+    <loanEndDate>2026-01-15</loanEndDate>
+    <loanPurpose>无</loanPurpose>
+  </loanDeclaration>
+</catalogRecord>

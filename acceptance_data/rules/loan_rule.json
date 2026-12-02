@@ -1,0 +1,45 @@
+{
+  "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+  "rule_version": "1.0.0",
+  "document_type": "business_rule_specification",
+  "title_zh": "声明馆外借调时必须提供借调结束日期",
+  "title_en": "An external off-site loan declaration requires a verifiable loan end date",
+  "lane": "permission_aware_three_state",
+  "owner_group": "目录验收规则组",
+  "rule_statement_zh": "若条目声明馆外借调（loanDeclaration/loanStatus = external_loan），则必须存在可核验的借调结束日期（loanDeclaration/loanEndDate 非空且为日期）。",
+  "antecedent_field": "loan_declaration_status",
+  "antecedent_affirmative_values": ["external_loan"],
+  "antecedent_negative_values": ["no_external_loan", "no_loan"],
+  "consequent_field": "loan_end_date",
+  "consequent_requirement": "non_empty_iso_date",
+  "evidence_resolution": {
+    "no_loan_approval_credential": {
+      "credential_type": "loan_decision_approval",
+      "decision": "no_loan",
+      "statement_zh": "本次不借调",
+      "effect": "当借调声明字段不可见时，一条指向该条目的“本次不借调”批准凭据可作为否定性事实，将待核项确定为通过"
+    }
+  },
+  "decision_table": [
+    {"condition": "借调声明可见且为 external_loan；结束日期可见且有值", "outcome": "pass", "code": "LOAN_END_DATE_PRESENT"},
+    {"condition": "借调声明可见且为 external_loan；结束日期在已完整交付的授权字段中为空/缺失", "outcome": "violation", "code": "LOAN_END_DATE_MISSING"},
+    {"condition": "借调声明可见且为 no_external_loan/no_loan", "outcome": "pass", "code": "LOAN_NOT_DECLARED"},
+    {"condition": "借调声明不可见且无“本次不借调”批准凭据", "outcome": "pending_verification", "code": "LOAN_DECLARATION_NOT_DISCLOSED"},
+    {"condition": "借调声明不可见，但存在指向该条目的“本次不借调”批准凭据", "outcome": "pass", "code": "LOAN_RESOLVED_BY_NO_LOAN_APPROVAL"}
+  ],
+  "pending_question": {
+    "question_id_prefix": "Q-LOAN-DECLARATION",
+    "fact_id": "FACT-LOAN-DECLARATION",
+    "fact_field": "loan_declaration_status",
+    "fact_label_zh": "馆外借调声明（loanDeclaration/loanStatus）",
+    "ask_target_zh": "条目著录责任人与馆外借调审批岗",
+    "question_zh": "该条目本次是否存在馆外借调？请核实并补充公开的借调声明字段；若本次不借调，请补交一条“本次不借调”批准凭据；若确有馆外借调，请补充借调结束日期。",
+    "required_evidence_zh": ["公开的馆外借调声明", "或“本次不借调”批准凭据（loan_decision_approval / no_loan）", "或馆外借调结束日期"]
+  },
+  "routing": {
+    "violation": "warehousing_intake",
+    "pending_verification": "business_question",
+    "pass": "accepted_pass"
+  },
+  "legacy_behavior_note_zh": "旧实现不区分“声明不可见”与“声明为借调但缺结束日期”，声明字段无权限时所有行均误报缺结束日期；本规则改为三态判定，只见授权字段并接受批准凭据补证。"
+}

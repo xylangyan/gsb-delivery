@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  本地条目 ENTRY-004（场景四：另一字段已有明确违约，且同一行另有借调待核）
+  1) recordIdentity/title 为空，现有全字段校验（validify +
+     catalog_validation_rules.json，规则 RULE-CAT-TITLE-NONEMPTY，message_id 0002）
+     有确凿证据，必须作为 violation 交入仓组，不得被同一行的借调待核项吞掉；
+  2) loanDeclaration 的两个字段同样不在验收可见范围内，借调规则判 pending_verification，
+     进入待核队列并指出需问的事实。
+  一条条目同时出现在“入仓队列”和“待核队列”中，两条 finding 各自独立可追溯。
+-->
+<catalogRecord entryId="ENTRY-004" schemaVersion="1.0">
+  <recordIdentity>
+    <catalogId>GSB-LOCAL-0004</catalogId>
+    <title></title>
+  </recordIdentity>
+  <loanDeclaration>
+    <loanStatus>external_loan</loanStatus>
+  </loanDeclaration>
+</catalogRecord>

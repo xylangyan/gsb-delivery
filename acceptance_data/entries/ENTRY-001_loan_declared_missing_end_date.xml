@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  本地条目 ENTRY-001（场景一：真正违反）
+  声明馆外借调（loanStatus=external_loan），借调结束日期 loanEndDate 为空；
+  权限声明 PERM-CAT-ACCEPT-20261203-001 明确 loan_end_date 字段已随包完整交付
+  （access=visible, delivery_state=complete），因此空值是条目自身的真实缺漏，
+  不是“字段不可见”造成的未知。规则 RULE-LOAN-EXTERNAL-END-DATE 应判定 violation。
+-->
+<catalogRecord entryId="ENTRY-001" schemaVersion="1.0">
+  <recordIdentity>
+    <catalogId>GSB-LOCAL-0001</catalogId>
+    <title>1937年京沪铁路沿线车站档案（第一批）</title>
+  </recordIdentity>
+  <loanDeclaration>
+    <loanStatus>external_loan</loanStatus>
+    <loanEndDate></loanEndDate>
+    <loanPurpose>馆外展览借调</loanPurpose>
+  </loanDeclaration>
+</catalogRecord>

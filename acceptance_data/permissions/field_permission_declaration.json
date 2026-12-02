@@ -1,0 +1,83 @@
+{
+  "permission_declaration_id": "PERM-CAT-ACCEPT-20261203-001",
+  "document_type": "field_permission_declaration",
+  "schema_version": "1.0",
+  "title_zh": "目录验收 XML 字段可见性与交付完整性权限声明",
+  "batch_id": "personal-116-20261203 / GSB1109-PERSONAL-43920",
+  "role": "catalog_acceptance_reviewer",
+  "role_label_zh": "目录验收员（入仓前验收）",
+  "issued_by": "目录验收权限与交付组",
+  "issued_at": "2026-12-03",
+  "default_access": "deny",
+  "access_values": {
+    "visible": "字段在本次目录验收授权范围内，验收判定可以读取其值",
+    "denied": "字段不在本次验收允许查看的 XML 字段范围内，判定层不得读取原值，只能记为不可见/无证据"
+  },
+  "delivery_state_values": {
+    "complete": "字段已随本地条目包完整交付；可见但为空即条目自身缺漏，而非传输/权限缺口",
+    "not_disclosed": "字段未向验收角色公开或未交付，不能据此推断字段值",
+    "not_public": "声明类字段未公开，验收侧无有效声明证据"
+  },
+  "field_definitions": {
+    "catalog_record_id": {
+      "xpath": "/catalogRecord/@entryId",
+      "label_zh": "原条目编号"
+    },
+    "catalog_id": {
+      "xpath": "/catalogRecord/recordIdentity/catalogId",
+      "label_zh": "目录号"
+    },
+    "title": {
+      "xpath": "/catalogRecord/recordIdentity/title",
+      "label_zh": "题名"
+    },
+    "loan_declaration_status": {
+      "xpath": "/catalogRecord/loanDeclaration/loanStatus",
+      "label_zh": "馆外借调声明",
+      "controlled_values": {
+        "external_loan": "声明馆外借调（规则前件成立）",
+        "no_external_loan": "明确不借调（规则前件不成立）"
+      }
+    },
+    "loan_end_date": {
+      "xpath": "/catalogRecord/loanDeclaration/loanEndDate",
+      "label_zh": "借调结束日期",
+      "format": "ISO-8601 YYYY-MM-DD"
+    }
+  },
+  "entry_grants": {
+    "ENTRY-001": [
+      {"field": "catalog_record_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "catalog_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "title", "access": "visible", "delivery_state": "complete"},
+      {"field": "loan_declaration_status", "access": "visible", "delivery_state": "complete"},
+      {"field": "loan_end_date", "access": "visible", "delivery_state": "complete",
+       "completeness_assertion_zh": "借调结束日期字段已随包完整交付；该字段在条目中为空，属于真实缺结束日期"}
+    ],
+    "ENTRY-002": [
+      {"field": "catalog_record_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "catalog_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "title", "access": "visible", "delivery_state": "complete"},
+      {"field": "loan_declaration_status", "access": "visible", "delivery_state": "complete"},
+      {"field": "loan_end_date", "access": "denied", "delivery_state": "not_disclosed",
+       "completeness_assertion_zh": "借调结束日期不在本次验收可见字段范围内；但借调声明明确为不借调，本规则无需该字段即可判定通过"}
+    ],
+    "ENTRY-003": [
+      {"field": "catalog_record_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "catalog_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "title", "access": "visible", "delivery_state": "complete"},
+      {"field": "loan_declaration_status", "access": "denied", "delivery_state": "not_public",
+       "completeness_assertion_zh": "馆外借调声明未对验收角色公开，验收侧看不到声明内容，不能按“已声明借调但缺结束日期”误报"},
+      {"field": "loan_end_date", "access": "denied", "delivery_state": "not_disclosed",
+       "completeness_assertion_zh": "无借调结束日期证据；需补声明或补批准凭据后判定"}
+    ],
+    "ENTRY-004": [
+      {"field": "catalog_record_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "catalog_id", "access": "visible", "delivery_state": "complete"},
+      {"field": "title", "access": "visible", "delivery_state": "complete",
+       "completeness_assertion_zh": "题名字段可见且完整交付；空题名是有证据的结构违约，独立成案"},
+      {"field": "loan_declaration_status", "access": "denied", "delivery_state": "not_public"},
+      {"field": "loan_end_date", "access": "denied", "delivery_state": "not_disclosed"}
+    ]
+  }
+}

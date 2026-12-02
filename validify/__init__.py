@@ -13,3 +13,19 @@ from .helpers.messages import (
 from .tests.prepare_testdata import (
   compile_test_rules,
 )
+
+from .acceptance import (
+  run_acceptance,
+  run_scenario_checks,
+  all_checks_passed,
+  AcceptanceReport,
+  Finding,
+  EntryRecord,
+  PermissionDeclaration,
+  PermissionGate,
+  CredentialBundle,
+  RULE_LOAN_ID,
+  STATUS_VIOLATION,
+  STATUS_PASS,
+  STATUS_PENDING,
+)

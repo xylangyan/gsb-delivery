@@ -1,0 +1,60 @@
+{
+  "registry_version": "1.0.0",
+  "description_zh": "验收结果到业务规则的追溯注册表：全字段校验 lane 复用 validify 的 message_id，权限感知 lane 使用 loan_rule.json 中的规则编号。",
+  "rules": [
+    {
+      "rule_id": "RULE-LOAN-EXTERNAL-END-DATE",
+      "rule_ref": "acceptance_data/rules/loan_rule.json",
+      "lane": "permission_aware_loan",
+      "title_zh": "声明馆外借调时必须提供借调结束日期（三态：违规/通过/待核）",
+      "severity_on_violation": "error",
+      "disposition_on_violation": "warehousing_intake"
+    },
+    {
+      "rule_id": "RULE-CAT-ROOT-IDENTITY",
+      "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#$root_element",
+      "lane": "full_field_structure",
+      "title_zh": "根元素必须为 catalogRecord",
+      "match": {"element_local_name": "catalogRecord", "message_ids": ["s0001", "s0002"]},
+      "severity": "error",
+      "disposition": "warehousing_intake"
+    },
+    {
+      "rule_id": "RULE-CAT-RECORD-STRUCTURE",
+      "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#catalogRecord",
+      "lane": "full_field_structure",
+      "title_zh": "条目根结构：entryId 必填且符合 ENTRY-###，recordIdentity 必填，子元素/属性须在允许列表内",
+      "match": {"element_local_name": "catalogRecord", "message_ids": ["0003", "0004", "0005", "0006", "0007", "0012", "0013"]},
+      "severity": "error",
+      "disposition": "warehousing_intake"
+    },
+    {
+      "rule_id": "RULE-CAT-IDENTITY-CONTAINER",
+      "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#recordIdentity",
+      "lane": "full_field_structure",
+      "title_zh": "recordIdentity 仅允许 catalogId 与 title 子元素",
+      "match": {"element_local_name": "recordIdentity", "message_ids": ["0003", "0005"]},
+      "severity": "error",
+      "disposition": "warehousing_intake"
+    },
+    {
+      "rule_id": "RULE-CAT-CATALOG-ID-FORMAT",
+      "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#catalogId",
+      "lane": "full_field_structure",
+      "title_zh": "目录号必填且须匹配 ^GSB-LOCAL-[0-9]{4}$",
+      "match": {"element_local_name": "catalogId", "message_ids": ["0002", "0010", "0011"]},
+      "severity": "error",
+      "disposition": "warehousing_intake"
+    },
+    {
+      "rule_id": "RULE-CAT-TITLE-NONEMPTY",
+      "rule_ref": "acceptance_data/rules/catalog_validation_rules.json#title",
+      "lane": "full_field_structure",
+      "title_zh": "题名 title 必须有非空字符内容",
+      "match": {"element_local_name": "title", "message_ids": ["0002"]},
+      "severity": "error",
+      "disposition": "warehousing_intake"
+    }
+  ],
+  "fallback_rule_id_prefix": "RULE-VALIDIFY-MESSAGE-"
+}
