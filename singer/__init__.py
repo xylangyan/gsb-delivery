@@ -86,6 +86,19 @@ from singer.exceptions import (
     SingerSyncError,
 )
 
+from singer.corrections import (
+    PARTIAL,
+    FULL_RECORD,
+    CorrectionError,
+    CorrectionConflict,
+    CorrectionIngestor,
+    interpret_batch,
+    interpret_correction,
+    merge_partial,
+    retired_fields,
+    schema_fields,
+)
+
 if __name__ == "__main__":
     import doctest
     doctest.testmod()

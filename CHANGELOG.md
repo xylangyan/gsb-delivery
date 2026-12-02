@@ -1,5 +1,8 @@
 # Changelog
 
+## 6.10.0
+  * Add `singer.corrections` for correction-stream ingestion: distinguish `PARTIAL` patches from `FULL_RECORD` rows, keep absent columns on partial updates, preserve explicit-null clearing events, retire columns via field-table changes, and quarantine records whose scope contradicts the field table without blocking the rest of the batch. See `docs/correction_ingestion.md`.
+
 ## 6.9.0
   * Suppress the `Skipping stream` log when `SINGER_SUPPRESS_SKIPPED_STREAM_LOG=true`
 
