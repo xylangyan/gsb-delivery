@@ -125,6 +125,9 @@ class ZipKit::FileReader
     # @return [Integer] external attributes of the file
     attr_accessor :external_attrs
 
+    # @return [Integer, nil] the UNIX permission bits encoded in the external attributes
+    attr_accessor :unix_permissions
+
     # @return [Integer] at what offset the local file header starts
     #        in your original IO object
     attr_accessor :local_file_header_offset
@@ -521,6 +524,7 @@ class ZipKit::FileReader
       e.disk_number_start = disk_number_start
       e.internal_attrs = internal_attrs
       e.external_attrs = external_attrs
+      e.unix_permissions = (external_attrs >> 16) & 0o7777
       e.local_file_header_offset = local_file_header_offset
       e.filename = read_n(io, filename_size)
 

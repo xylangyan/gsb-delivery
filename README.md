@@ -247,6 +247,36 @@ before anything is written. The same happens for file names those formats do not
 UTF-8, contain characters like `:`, `?` or `*`, have a segment longer than 255 bytes or ending with a `.`,
 or which only differ from another name in the same directory by case or Unicode normalization.
 
+### Repackaging an existing EPUB
+
+`OCFRepackager` moves members of an existing EPUB container to new paths - and fixes the links which
+point at them - before writing the result out again. The moves are keyed by the member path in the source
+archive, so you identify a resource by where it currently is. A key ending with `/` moves a whole subtree:
+
+```ruby
+renames = {
+  "OEBPS/Text/a.xhtml" => "OEBPS/Text/b.xhtml",
+  "OEBPS/Text/b.xhtml" => "OEBPS/Text/a.xhtml",
+  "OEBPS/Images/cover.jpg" => "OEBPS/Media/扉页 图.jpg",
+  "OEBPS/book.opf" => "Package/book.opf"
+}
+ZipKit::OCFRepackager.from_file("book.epub", renames).write_to("repackaged.epub")
+```
+
+Only local references are rewritten, and only in the places an EPUB reader consults for them: the
+`full-path` of the `rootfile` in `META-INF/container.xml`, the manifest `href`s of the OPF, and `href` and
+`src` of XHTML documents. A reference is resolved against the *old* location of the document which contains
+it, translated through the rename map, and expressed relative to the *new* location of that document - so
+swapping two chapter names keeps a `b.xhtml#p` link pointing at the same body, fragment included.
+Percent-escaped path segments are decoded for the lookup and re-encoded where necessary, and references
+with a URI scheme are left alone.
+
+All names are checked before anything gets written. If the approved layout would not be a valid OCF
+container - two prefixes only differing by case or normalization, a file clashing with a directory, a name
+with forbidden characters - `OCFRepackager::Conflict` gets raised and `Conflict#paths` names the approved
+paths which collide. The destination is then left untouched, and `mimetype` is still written as the first
+stored entry of the archive.
+
 ### Computing the CRC32 value of a large file
 
 `BlockCRC32` computes the CRC32 checksum of an IO in a streaming fashion.

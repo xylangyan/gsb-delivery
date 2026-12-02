@@ -1,5 +1,13 @@
 ## Unreleased
 
+* Add `ZipKit::OCFRepackager` for moving members of an existing EPUB (OCF) container and fixing the
+  links which point at them. Renames are keyed by the old member path, references are resolved against
+  the old location of their document and written relative to its new one (so swapping two names keeps
+  a `b.xhtml#p` link pointing at the same anchor), and the whole output layout is checked against the
+  OCF rules before anything is written. `OCFRepackager::Conflict#paths` names the approved paths which
+  collide. The result is written with `Streamer(ocf: true)`, so `mimetype` stays the first stored entry.
+* Add `Streamer.ocf_filename_segment_problem` and `FileReader::ZipEntry#unix_permissions`.
+
 ## 6.4.3
 
 * Move the test suite from RSpec to minitest and run it in parallel, in one forked process per CPU core. Run it with `bundle exec rake test` (it was `rake spec`), and see CONTRIBUTING.md for `TEST_WORKERS` and `SEED`. The `rspec`, `rspec-mocks` and `complexity_assert` development dependencies are gone. Nothing changes for users of the library.

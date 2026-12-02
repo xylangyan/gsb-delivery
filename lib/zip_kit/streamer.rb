@@ -733,20 +733,30 @@ class ZipKit::Streamer
     raise OCFViolation, message
   end
 
+  # Describes why a single path segment cannot be used as a file or directory name in an OCF
+  # container, or returns nil if the segment is acceptable. The rules come from
+  # https://www.w3.org/TR/epub-33/#sec-container-filenames
+  #
+  # @param name[String] a single path segment (no slashes)
+  # @return [String, nil] a description of the problem, or nil if there is none
+  def self.ocf_filename_segment_problem(name)
+    if name.empty?
+      "has an empty path segment"
+    elsif name.bytesize > OCF_MAX_FILENAME_BYTES
+      "has a segment longer than #{OCF_MAX_FILENAME_BYTES} bytes"
+    elsif name.end_with?(".")
+      "has a segment ending with a \".\""
+    elsif (char = name[OCF_FORBIDDEN_CHARACTERS])
+      "contains the forbidden character U+%04X" % char.ord
+    end
+  end
+
   def verify_ocf_filename!(filename)
     path = filename.dup.force_encoding(Encoding::UTF_8)
     raise OCFViolation, "File names in an OCF container must be UTF-8, but #{filename.inspect} is not" unless path.valid_encoding?
 
     path.chomp("/").split("/", -1).each do |name|
-      problem = if name.empty?
-        "has an empty path segment"
-      elsif name.bytesize > OCF_MAX_FILENAME_BYTES
-        "has a segment longer than #{OCF_MAX_FILENAME_BYTES} bytes"
-      elsif name.end_with?(".")
-        "has a segment ending with a \".\""
-      elsif (char = name[OCF_FORBIDDEN_CHARACTERS])
-        "contains the forbidden character U+%04X" % char.ord
-      end
+      problem = self.class.ocf_filename_segment_problem(name)
       raise OCFViolation, "The file name #{path.inspect} is not allowed in an OCF container: it #{problem}" if problem
     end
 
