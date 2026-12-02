@@ -3,6 +3,11 @@
 A transformer transforms time series to extract useful information.
 
 """
+from .._retrospect_cleanup import (
+    RetrospectAudit,
+    RetrospectCleanupPlan,
+    plan_retrospect_cleanup,
+)
 from .._transformer_base import (
     _NonTrainableMultivariateTransformer,
     _NonTrainableUnivariateTransformer,
@@ -57,6 +62,9 @@ __all__ = [
     "DoubleRollingAggregate",
     "ClassicSeasonalDecomposition",
     "Retrospect",
+    "RetrospectAudit",
+    "RetrospectCleanupPlan",
+    "plan_retrospect_cleanup",
     "StandardScale",
     "CustomizedTransformer1D",
     "RegressionResidual",
