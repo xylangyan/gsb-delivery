@@ -1,0 +1,114 @@
+option "title" "GSB1109-PERSONAL-59914 sealed archive base"
+option "operating_currency" "CNY"
+option "tolerance_multiplier" "0"
+
+; Integer-cent archival reconciliation requires exact Balance equality.
+; This changes only the native tolerance policy; it does not change any signed amount.
+; The registered correction credentials are declared in correction_vouchers.json.
+; The solver loads this file once and evaluates combinations in memory.
+; Do not rewrite the signed Balance directives or the ordinary Pad record.
+
+2024-06-01 open Assets:Archive:PadA CNY
+2024-06-01 open Equity:Archive:PadSource CNY
+2025-12-31 open Equity:Archive:Opening CNY
+2025-12-31 open Assets:Cash CNY
+2025-12-31 open Assets:Cash:A CNY
+2025-12-31 open Assets:Cash:B CNY
+2025-12-31 open Equity:Archive:OutsideCorrections CNY
+
+; Ordinary Pad-generated supplement, retained as the source Pad instruction.
+; Native Beancount Pad processing recreates the signed padding transaction for
+; 1.00 CNY on 2024-06-01 between Assets:Archive:PadA and Equity:Archive:PadSource.
+2024-06-01 pad Assets:Archive:PadA Equity:Archive:PadSource
+  voucher_id: "PAD-59914-20240601-PADA-100"
+  archive_status: "signed-and-retained"
+  source_instruction: "ordinary-pad"
+  effective_date: "2024-06-01"
+  signed_amount_cents: 100
+
+2024-06-30 balance Assets:Archive:PadA 1.00 CNY
+  assertion_id: "BAL-59914-20240630-PADA"
+  signed_status: "sealed"
+
+; Sealed 2026-01-01 closing positions: A=7.00, B=3.00, Cash subtree=10.00.
+2025-12-31 * "Sealed opening funding for Cash A"
+  source_record: "ARCHIVE-OPEN-20251231-A"
+  signed_status: "sealed"
+  Assets:Cash:A 7.00 CNY
+  Equity:Archive:Opening -7.00 CNY
+
+2025-12-31 * "Sealed opening funding for Cash B"
+  source_record: "ARCHIVE-OPEN-20251231-B"
+  signed_status: "sealed"
+  Assets:Cash:B 3.00 CNY
+  Equity:Archive:Opening -3.00 CNY
+
+2026-01-01 balance Assets:Cash:A 7.00 CNY
+  assertion_id: "BAL-59914-20260101-CASH-A"
+  cutoff_label: "2026-01-01-end"
+  signed_status: "sealed"
+
+2026-01-01 balance Assets:Cash:B 3.00 CNY
+  assertion_id: "BAL-59914-20260101-CASH-B"
+  cutoff_label: "2026-01-01-end"
+  signed_status: "sealed"
+
+2026-01-01 balance Assets:Cash 10.00 CNY
+  assertion_id: "BAL-59914-20260101-CASH-PARENT"
+  cutoff_label: "2026-01-01-end"
+  signed_status: "sealed"
+
+; 2026-01-03 opening cutoff. Same-date registered transactions are ordered
+; after Balance directives by Beancount's native entry sort key.
+2026-01-03 balance Assets:Cash:A 9.00 CNY
+  assertion_id: "BAL-59914-20260103-OPEN-A"
+  cutoff_label: "2026-01-03-open"
+  signed_status: "sealed"
+
+2026-01-03 balance Assets:Cash 10.00 CNY
+  assertion_id: "BAL-59914-20260103-OPEN-CASH-PARENT"
+  cutoff_label: "2026-01-03-open"
+  signed_status: "sealed"
+
+; 2026-01-05 opening cutoff.
+2026-01-05 balance Assets:Cash:A 9.00 CNY
+  assertion_id: "BAL-59914-20260105-OPEN-A"
+  cutoff_label: "2026-01-05-open"
+  signed_status: "sealed"
+
+2026-01-05 balance Assets:Cash:B 4.00 CNY
+  assertion_id: "BAL-59914-20260105-OPEN-B"
+  cutoff_label: "2026-01-05-open"
+  signed_status: "sealed"
+
+2026-01-05 balance Assets:Cash 13.00 CNY
+  assertion_id: "BAL-59914-20260105-OPEN-CASH-PARENT"
+  cutoff_label: "2026-01-05-open"
+  signed_status: "sealed"
+
+; Registered correction credentials, each independently abandonable:
+; CV-01 2026-01-02 debit Assets:Cash:A / credit Assets:Cash:B / CNY / 100..200 integer cents.
+; CV-02 2026-01-03 debit Assets:Cash:A / credit Equity:Archive:OutsideCorrections / CNY / fixed 200 cents.
+; CV-03 2026-01-04 debit Assets:Cash:B / credit Equity:Archive:OutsideCorrections / CNY / fixed 300 cents.
+; CV-04 2026-01-05 debit Assets:Cash:B / credit Equity:Archive:OutsideCorrections / CNY / fixed 300 cents.
+; END OF READ-ONLY ORIGINAL
+
+; ===== Selected registered correction vouchers =====
+; Optimized by solve_59914.py: total_abs_cents=500, used_count=2.
+; Only the selected credentials are appended; the sealed original above is unchanged.
+2026-01-02 * "Correction CV-01: 只准从 B 转给 A 一至两元" #correction
+  correction_id: "CV-01"
+  registry: "correction_vouchers.json"
+  amount_cents: 200
+  allowed_scope: "只准从 B 转给 A 一至两元"
+  Assets:Cash:A 2.00 CNY
+  Assets:Cash:B -2.00 CNY
+
+2026-01-04 * "Correction CV-03: 只准由树外拨给 B 三元" #correction
+  correction_id: "CV-03"
+  registry: "correction_vouchers.json"
+  amount_cents: 300
+  allowed_scope: "只准由树外拨给 B 三元"
+  Assets:Cash:B 3.00 CNY
+  Equity:Archive:OutsideCorrections -3.00 CNY
+

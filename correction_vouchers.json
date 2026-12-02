@@ -1,0 +1,67 @@
+{
+  "question_id": "GSB1109-PERSONAL-59914",
+  "currency": "CNY",
+  "amount_unit": "integer_cent",
+  "balance_tolerance_cents": 0,
+  "year_assumption": "The day-only cutoff dates are normalized to 2026-01; day order and constraints are unchanged.",
+  "objective": [
+    "minimize_sum_of_absolute_allowed_amount_cents",
+    "minimize_number_of_used_vouchers",
+    "lexicographic_voucher_id_for_deterministic_ties"
+  ],
+  "vouchers": [
+    {
+      "id": "CV-01",
+      "date": "2026-01-02",
+      "debit_account": "Assets:Cash:A",
+      "credit_account": "Assets:Cash:B",
+      "currency": "CNY",
+      "allowed_amount_cents": {
+        "type": "range",
+        "min": 100,
+        "max": 200
+      },
+      "direction_zh": "只准从 B 转给 A 一至两元",
+      "scope_note": "Both legs are inside Assets:Cash, so the parent Cash total is unchanged."
+    },
+    {
+      "id": "CV-02",
+      "date": "2026-01-03",
+      "debit_account": "Assets:Cash:A",
+      "credit_account": "Equity:Archive:OutsideCorrections",
+      "currency": "CNY",
+      "allowed_amount_cents": {
+        "type": "fixed",
+        "value": 200
+      },
+      "direction_zh": "只准由树外拨给 A 两元",
+      "scope_note": "This date is the 2026-01-03 opening Balance date; native Balance ordering checks that Balance before same-day transactions."
+    },
+    {
+      "id": "CV-03",
+      "date": "2026-01-04",
+      "debit_account": "Assets:Cash:B",
+      "credit_account": "Equity:Archive:OutsideCorrections",
+      "currency": "CNY",
+      "allowed_amount_cents": {
+        "type": "fixed",
+        "value": 300
+      },
+      "direction_zh": "只准由树外拨给 B 三元",
+      "scope_note": "A January 4 inflow is visible to the January 5 opening Balance."
+    },
+    {
+      "id": "CV-04",
+      "date": "2026-01-05",
+      "debit_account": "Assets:Cash:B",
+      "credit_account": "Equity:Archive:OutsideCorrections",
+      "currency": "CNY",
+      "allowed_amount_cents": {
+        "type": "fixed",
+        "value": 300
+      },
+      "direction_zh": "另有一张 5 日才能拨的同样凭据",
+      "scope_note": "This is a valid registered credential but its same-day January 5 posting follows the January 5 Balance checks in native sorted order."
+    }
+  ]
+}

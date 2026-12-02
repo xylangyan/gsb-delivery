@@ -1,0 +1,294 @@
+{
+  "question_id": "GSB1109-PERSONAL-59914",
+  "ledger": "GSB1109-PERSONAL-59914.beancount",
+  "original_read_only_mode": "0o444",
+  "native_bean_check_exit": 0,
+  "native_errors": [],
+  "selected_corrections": [
+    {
+      "id": "CV-01",
+      "location": "GSB1109-PERSONAL-59914.beancount:99",
+      "date": "2026-01-02",
+      "amount_cents": 200,
+      "postings": [
+        {
+          "account": "Assets:Cash:A",
+          "delta_cents": 200
+        },
+        {
+          "account": "Assets:Cash:B",
+          "delta_cents": -200
+        }
+      ]
+    },
+    {
+      "id": "CV-03",
+      "location": "GSB1109-PERSONAL-59914.beancount:107",
+      "date": "2026-01-04",
+      "amount_cents": 300,
+      "postings": [
+        {
+          "account": "Assets:Cash:B",
+          "delta_cents": 300
+        },
+        {
+          "account": "Equity:Archive:OutsideCorrections",
+          "delta_cents": -300
+        }
+      ]
+    }
+  ],
+  "pad_record": {
+    "source_location": "GSB1109-PERSONAL-59914.beancount:22",
+    "account": "Assets:Archive:PadA",
+    "source_account": "Equity:Archive:PadSource",
+    "date": "2024-06-01",
+    "voucher_id": "PAD-59914-20240601-PADA-100",
+    "signed_amount_cents": 100,
+    "generated_location": "GSB1109-PERSONAL-59914.beancount:22",
+    "generated_date": "2024-06-01",
+    "generated_flag": "P",
+    "generated_narration": "(Padding inserted for Balance of 1.00 CNY for difference 1.00 CNY)",
+    "generated_amount_text": "1.00 CNY",
+    "generated_debit_cents": 100,
+    "generated_credit_cents": -100
+  },
+  "balances": [
+    {
+      "assertion_id": "BAL-59914-20240630-PADA",
+      "date": "2024-06-30",
+      "account": "Assets:Archive:PadA",
+      "currency": "CNY",
+      "expected_cents": 100,
+      "actual_cents": 100,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:29",
+      "correction_effects": [],
+      "pad_effects": [
+        {
+          "id": "PAD-59914-20240601-PADA-100",
+          "kind": "pad",
+          "date": "2024-06-01",
+          "delta_cents": 100,
+          "matching_legs": [
+            {
+              "account": "Assets:Archive:PadA",
+              "delta_cents": 100
+            }
+          ]
+        }
+      ],
+      "required_correction_ids": []
+    },
+    {
+      "assertion_id": "BAL-59914-20260101-CASH-A",
+      "date": "2026-01-01",
+      "account": "Assets:Cash:A",
+      "currency": "CNY",
+      "expected_cents": 700,
+      "actual_cents": 700,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:46",
+      "correction_effects": [],
+      "pad_effects": [],
+      "required_correction_ids": []
+    },
+    {
+      "assertion_id": "BAL-59914-20260101-CASH-B",
+      "date": "2026-01-01",
+      "account": "Assets:Cash:B",
+      "currency": "CNY",
+      "expected_cents": 300,
+      "actual_cents": 300,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:51",
+      "correction_effects": [],
+      "pad_effects": [],
+      "required_correction_ids": []
+    },
+    {
+      "assertion_id": "BAL-59914-20260101-CASH-PARENT",
+      "date": "2026-01-01",
+      "account": "Assets:Cash",
+      "currency": "CNY",
+      "expected_cents": 1000,
+      "actual_cents": 1000,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:56",
+      "correction_effects": [],
+      "pad_effects": [],
+      "required_correction_ids": []
+    },
+    {
+      "assertion_id": "BAL-59914-20260103-OPEN-A",
+      "date": "2026-01-03",
+      "account": "Assets:Cash:A",
+      "currency": "CNY",
+      "expected_cents": 900,
+      "actual_cents": 900,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:63",
+      "correction_effects": [
+        {
+          "id": "CV-01",
+          "kind": "correction",
+          "date": "2026-01-02",
+          "delta_cents": 200,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:A",
+              "delta_cents": 200
+            }
+          ]
+        }
+      ],
+      "pad_effects": [],
+      "required_correction_ids": [
+        "CV-01"
+      ]
+    },
+    {
+      "assertion_id": "BAL-59914-20260103-OPEN-CASH-PARENT",
+      "date": "2026-01-03",
+      "account": "Assets:Cash",
+      "currency": "CNY",
+      "expected_cents": 1000,
+      "actual_cents": 1000,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:68",
+      "correction_effects": [
+        {
+          "id": "CV-01",
+          "kind": "correction",
+          "date": "2026-01-02",
+          "delta_cents": 0,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:A",
+              "delta_cents": 200
+            },
+            {
+              "account": "Assets:Cash:B",
+              "delta_cents": -200
+            }
+          ]
+        }
+      ],
+      "pad_effects": [],
+      "required_correction_ids": []
+    },
+    {
+      "assertion_id": "BAL-59914-20260105-OPEN-A",
+      "date": "2026-01-05",
+      "account": "Assets:Cash:A",
+      "currency": "CNY",
+      "expected_cents": 900,
+      "actual_cents": 900,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:74",
+      "correction_effects": [
+        {
+          "id": "CV-01",
+          "kind": "correction",
+          "date": "2026-01-02",
+          "delta_cents": 200,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:A",
+              "delta_cents": 200
+            }
+          ]
+        }
+      ],
+      "pad_effects": [],
+      "required_correction_ids": [
+        "CV-01"
+      ]
+    },
+    {
+      "assertion_id": "BAL-59914-20260105-OPEN-B",
+      "date": "2026-01-05",
+      "account": "Assets:Cash:B",
+      "currency": "CNY",
+      "expected_cents": 400,
+      "actual_cents": 400,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:79",
+      "correction_effects": [
+        {
+          "id": "CV-01",
+          "kind": "correction",
+          "date": "2026-01-02",
+          "delta_cents": -200,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:B",
+              "delta_cents": -200
+            }
+          ]
+        },
+        {
+          "id": "CV-03",
+          "kind": "correction",
+          "date": "2026-01-04",
+          "delta_cents": 300,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:B",
+              "delta_cents": 300
+            }
+          ]
+        }
+      ],
+      "pad_effects": [],
+      "required_correction_ids": [
+        "CV-01",
+        "CV-03"
+      ]
+    },
+    {
+      "assertion_id": "BAL-59914-20260105-OPEN-CASH-PARENT",
+      "date": "2026-01-05",
+      "account": "Assets:Cash",
+      "currency": "CNY",
+      "expected_cents": 1300,
+      "actual_cents": 1300,
+      "passed_exact": true,
+      "source_location": "GSB1109-PERSONAL-59914.beancount:84",
+      "correction_effects": [
+        {
+          "id": "CV-01",
+          "kind": "correction",
+          "date": "2026-01-02",
+          "delta_cents": 0,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:A",
+              "delta_cents": 200
+            },
+            {
+              "account": "Assets:Cash:B",
+              "delta_cents": -200
+            }
+          ]
+        },
+        {
+          "id": "CV-03",
+          "kind": "correction",
+          "date": "2026-01-04",
+          "delta_cents": 300,
+          "matching_legs": [
+            {
+              "account": "Assets:Cash:B",
+              "delta_cents": 300
+            }
+          ]
+        }
+      ],
+      "pad_effects": [],
+      "required_correction_ids": [
+        "CV-03"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "question_id": "GSB1109-PERSONAL-59914",
+  "load_strategy": "Load the read-only original once with native Beancount; enumerate combinations in memory and call beancount.ops.balance.check on sorted entries.",
+  "total_assignments": 816,
+  "feasible_count": 2,
+  "feasible_solutions": [
+    {
+      "selected": [
+        {
+          "id": "CV-01",
+          "amount_cents": 200
+        },
+        {
+          "id": "CV-03",
+          "amount_cents": 300
+        }
+      ],
+      "total_abs_cents": 500,
+      "used_count": 2
+    },
+    {
+      "selected": [
+        {
+          "id": "CV-01",
+          "amount_cents": 200
+        },
+        {
+          "id": "CV-03",
+          "amount_cents": 300
+        },
+        {
+          "id": "CV-04",
+          "amount_cents": 300
+        }
+      ],
+      "total_abs_cents": 800,
+      "used_count": 3
+    }
+  ],
+  "optimal": {
+    "selected": [
+      {
+        "id": "CV-01",
+        "amount_cents": 200
+      },
+      {
+        "id": "CV-03",
+        "amount_cents": 300
+      }
+    ],
+    "total_abs_cents": 500,
+    "used_count": 2
+  },
+  "counterfactuals": {
+    "withdraw_CV01_use_January3_CV02_only": {
+      "assignment": {
+        "CV-01": null,
+        "CV-02": 200,
+        "CV-03": null,
+        "CV-04": null
+      },
+      "native_balance_errors": [
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash:A': expected 9.00 CNY != accumulated 7.00 CNY (2.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 63
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash:B': expected 4.00 CNY != accumulated 3.00 CNY (1.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 79
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash': expected 13.00 CNY != accumulated 12.00 CNY (1.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 84
+        }
+      ]
+    },
+    "use_CV04_on_January5_instead_of_CV03": {
+      "assignment": {
+        "CV-01": 200,
+        "CV-02": null,
+        "CV-03": null,
+        "CV-04": 300
+      },
+      "native_balance_errors": [
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash:B': expected 4.00 CNY != accumulated 1.00 CNY (3.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 79
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash': expected 13.00 CNY != accumulated 10.00 CNY (3.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 84
+        }
+      ]
+    },
+    "illegal_outside_to_A_on_January2": {
+      "violated_permission": "CV-01 allows only B-to-A on 2026-01-02; CV-02 allows outside-to-A only on 2026-01-03.",
+      "native_balance_errors": [
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash': expected 10.00 CNY != accumulated 12.00 CNY (2.00 too much)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 68
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash:B': expected 4.00 CNY != accumulated 3.00 CNY (1.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 79
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash': expected 13.00 CNY != accumulated 12.00 CNY (1.00 too little)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 84
+        }
+      ]
+    },
+    "illegal_jan2_outside_plus_CV03": {
+      "native_balance_errors": [
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash': expected 10.00 CNY != accumulated 12.00 CNY (2.00 too much)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 68
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash:B': expected 4.00 CNY != accumulated 6.00 CNY (2.00 too much)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 79
+        },
+        {
+          "type": "BalanceError",
+          "message": "Balance failed for 'Assets:Cash': expected 13.00 CNY != accumulated 15.00 CNY (2.00 too much)",
+          "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+          "lineno": 84
+        }
+      ]
+    }
+  },
+  "base_balance_errors_before_corrections": [
+    {
+      "type": "BalanceError",
+      "message": "Balance failed for 'Assets:Cash:A': expected 9.00 CNY != accumulated 7.00 CNY (2.00 too little)",
+      "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+      "lineno": 63
+    },
+    {
+      "type": "BalanceError",
+      "message": "Balance failed for 'Assets:Cash:A': expected 9.00 CNY != accumulated 7.00 CNY (2.00 too little)",
+      "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+      "lineno": 74
+    },
+    {
+      "type": "BalanceError",
+      "message": "Balance failed for 'Assets:Cash:B': expected 4.00 CNY != accumulated 3.00 CNY (1.00 too little)",
+      "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+      "lineno": 79
+    },
+    {
+      "type": "BalanceError",
+      "message": "Balance failed for 'Assets:Cash': expected 13.00 CNY != accumulated 10.00 CNY (3.00 too little)",
+      "filename": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261203/control/questions/GSB1109-PERSONAL-59914/workspace/GSB1109-PERSONAL-59914.original.beancount",
+      "lineno": 84
+    }
+  ]
+}
