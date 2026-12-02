@@ -1,0 +1,6 @@
+{
+  "name": "bravo",
+  "kind": 12,
+  "endpoints": ["/bravo/traces", "/bravo/spans"],
+  "owner": "tracing"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "alpha",
+  "kind": 7,
+  "endpoints": ["/alpha/metrics", "/alpha/events"],
+  "owner": "observability"
+}

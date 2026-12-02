@@ -1,0 +1,1139 @@
+{
+  "static_equivalence": {
+    "non_override_text_identical": true,
+    "override_lines_same_set": true,
+    "override_order_swapped": true,
+    "parsed_config_identical_without_selection": true
+  },
+  "repos": {
+    "alpha": {
+      "variable_count": 5,
+      "raw_combinations": 432,
+      "filtered_non_compliant": 189,
+      "legal_scenarios": 243,
+      "replayed_scenarios": 81,
+      "relevant_variables": [
+        "APP_ALPHA_PRIMARY_APPROVED",
+        "APP_ALPHA_SECONDARY_APPROVED",
+        "APP_ALPHA_PRIMARY_SOURCE",
+        "APP_ALPHA_SECONDARY_SOURCE"
+      ],
+      "equivalence_only_variables": [
+        "APP_ALPHA_EXTRA_PATH"
+      ],
+      "equivalence_coverage": [
+        {
+          "variable": "APP_ALPHA_EXTRA_PATH",
+          "scoped_field": "paths",
+          "checks": [
+            {
+              "value": null,
+              "context": "baseline",
+              "old_equals_new": true
+            },
+            {
+              "value": "",
+              "context": "baseline",
+              "old_equals_new": true
+            },
+            {
+              "value": "/var/log/alpha/ticket-extra",
+              "context": "baseline",
+              "old_equals_new": true
+            },
+            {
+              "value": null,
+              "context": "minimal-divergent-env",
+              "old_equals_new": true
+            },
+            {
+              "value": "",
+              "context": "minimal-divergent-env",
+              "old_equals_new": true
+            },
+            {
+              "value": "/var/log/alpha/ticket-extra",
+              "context": "minimal-divergent-env",
+              "old_equals_new": true
+            }
+          ]
+        }
+      ],
+      "native_file_probes": [
+        {
+          "path": "repos/alpha/catalog.json",
+          "syntax": "JSON",
+          "outcome": {
+            "ok": {
+              "name": "alpha",
+              "kind": 7,
+              "endpoints": [
+                "/alpha/metrics",
+                "/alpha/events"
+              ],
+              "owner": "observability"
+            }
+          },
+          "verdict": "parsed"
+        },
+        {
+          "path": "repos/alpha/metrics.conf",
+          "syntax": "HOCON",
+          "outcome": {
+            "ok": {
+              "alpha": {
+                "dialect": "hocon",
+                "interval-seconds": 30,
+                "streams": [
+                  "cpu",
+                  "memory",
+                  "disk"
+                ],
+                "tls": {
+                  "enabled": true,
+                  "verify-hostname": true
+                }
+              }
+            }
+          },
+          "verdict": "parsed"
+        },
+        {
+          "path": "repos/alpha/manifests/rollout.json",
+          "syntax": "JSON",
+          "outcome": {
+            "ok": {
+              "entries": []
+            }
+          },
+          "verdict": "parsed"
+        },
+        {
+          "path": "repos/alpha/manifests/raw-list.json",
+          "syntax": "JSON",
+          "outcome": {
+            "error": {
+              "class": "Hocon::ConfigError::ConfigWrongTypeError",
+              "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/manifests/raw-list.json: 1:  has type LIST rather than object at file root"
+            }
+          },
+          "verdict": "native-parse-error"
+        },
+        {
+          "path": "repos/alpha/manifests/broken.json",
+          "syntax": "JSON",
+          "outcome": {
+            "error": {
+              "class": "Hocon::ConfigError::ConfigParseError",
+              "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/manifests/broken.json: 1: Token not allowed in valid JSON: 'not'"
+            }
+          },
+          "verdict": "native-parse-error"
+        },
+        {
+          "path": "repos/alpha/manifests/notes.txt",
+          "syntax": null,
+          "outcome": {
+            "error": {
+              "class": "Hocon::ConfigError::ConfigParseError",
+              "message": "Unrecognized file extension '.txt' and no value provided for :syntax option"
+            }
+          },
+          "verdict": "native-parse-error"
+        }
+      ],
+      "divergences": [
+        {
+          "scenario_index": 13,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": null,
+            "APP_ALPHA_SECONDARY_APPROVED": "true",
+            "APP_ALPHA_PRIMARY_SOURCE": "",
+            "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 3,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.error",
+              "old": {
+                "class": "Hocon::ConfigError::ConfigWrongTypeError",
+                "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+              },
+              "new": null
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok",
+              "old": null,
+              "new": {}
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/secondary.json",
+              "new": "repos/alpha/sources/.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 31,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "",
+            "APP_ALPHA_SECONDARY_APPROVED": "true",
+            "APP_ALPHA_PRIMARY_SOURCE": "",
+            "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.error",
+              "old": {
+                "class": "Hocon::ConfigError::ConfigWrongTypeError",
+                "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+              },
+              "new": null
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok",
+              "old": null,
+              "new": {}
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/secondary.json",
+              "new": "repos/alpha/sources/.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 41,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "true",
+            "APP_ALPHA_SECONDARY_APPROVED": null,
+            "APP_ALPHA_PRIMARY_SOURCE": "primary",
+            "APP_ALPHA_SECONDARY_SOURCE": "",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 3,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.items",
+              "old": null,
+              "new": []
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/.json",
+              "new": "repos/alpha/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 47,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "true",
+            "APP_ALPHA_SECONDARY_APPROVED": "",
+            "APP_ALPHA_PRIMARY_SOURCE": "primary",
+            "APP_ALPHA_SECONDARY_SOURCE": "",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.items",
+              "old": null,
+              "new": []
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/.json",
+              "new": "repos/alpha/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 53,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "true",
+            "APP_ALPHA_SECONDARY_APPROVED": "true",
+            "APP_ALPHA_PRIMARY_SOURCE": "",
+            "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.error",
+              "old": {
+                "class": "Hocon::ConfigError::ConfigWrongTypeError",
+                "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+              },
+              "new": null
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok",
+              "old": null,
+              "new": {}
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/secondary.json",
+              "new": "repos/alpha/sources/.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 55,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "true",
+            "APP_ALPHA_SECONDARY_APPROVED": "true",
+            "APP_ALPHA_PRIMARY_SOURCE": "primary",
+            "APP_ALPHA_SECONDARY_SOURCE": "",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.items",
+              "old": null,
+              "new": []
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/.json",
+              "new": "repos/alpha/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 56,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "true",
+            "APP_ALPHA_SECONDARY_APPROVED": "true",
+            "APP_ALPHA_PRIMARY_SOURCE": "primary",
+            "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "secondary",
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.error",
+              "old": {
+                "class": "Hocon::ConfigError::ConfigWrongTypeError",
+                "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+              },
+              "new": null
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok",
+              "old": null,
+              "new": {
+                "source": "primary",
+                "items": []
+              }
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/secondary.json",
+              "new": "repos/alpha/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 62,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "true",
+            "APP_ALPHA_SECONDARY_APPROVED": "false",
+            "APP_ALPHA_PRIMARY_SOURCE": "primary",
+            "APP_ALPHA_SECONDARY_SOURCE": "",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.items",
+              "old": null,
+              "new": []
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/.json",
+              "new": "repos/alpha/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 76,
+          "assignment": {
+            "APP_ALPHA_PRIMARY_APPROVED": "false",
+            "APP_ALPHA_SECONDARY_APPROVED": "true",
+            "APP_ALPHA_PRIMARY_SOURCE": "",
+            "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+            "APP_ALPHA_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.alpha.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.error",
+              "old": {
+                "class": "Hocon::ConfigError::ConfigWrongTypeError",
+                "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+              },
+              "new": null
+            },
+            {
+              "path": "repo.alpha.source_file.outcome.ok",
+              "old": null,
+              "new": {}
+            },
+            {
+              "path": "repo.alpha.source_file.path",
+              "old": "repos/alpha/sources/secondary.json",
+              "new": "repos/alpha/sources/.json"
+            }
+          ]
+        }
+      ],
+      "first_divergence": {
+        "scenario_index": 41,
+        "assignment": {
+          "APP_ALPHA_PRIMARY_APPROVED": "true",
+          "APP_ALPHA_SECONDARY_APPROVED": null,
+          "APP_ALPHA_PRIMARY_SOURCE": "primary",
+          "APP_ALPHA_SECONDARY_SOURCE": "",
+          "APP_ALPHA_EXTRA_PATH": null
+        },
+        "deviation_cost": 3,
+        "first_difference": [
+          {
+            "path": "repo.alpha.selection",
+            "old": "",
+            "new": "primary"
+          },
+          {
+            "path": "repo.alpha.source_file.outcome.ok.items",
+            "old": null,
+            "new": []
+          },
+          {
+            "path": "repo.alpha.source_file.outcome.ok.source",
+            "old": null,
+            "new": "primary"
+          },
+          {
+            "path": "repo.alpha.source_file.path",
+            "old": "repos/alpha/sources/.json",
+            "new": "repos/alpha/sources/primary.json"
+          }
+        ]
+      },
+      "first_divergence_in_replay_order": {
+        "scenario_index": 13,
+        "assignment": {
+          "APP_ALPHA_PRIMARY_APPROVED": null,
+          "APP_ALPHA_SECONDARY_APPROVED": "true",
+          "APP_ALPHA_PRIMARY_SOURCE": "",
+          "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+          "APP_ALPHA_EXTRA_PATH": null
+        },
+        "deviation_cost": 3,
+        "first_difference": [
+          {
+            "path": "repo.alpha.selection",
+            "old": "secondary",
+            "new": ""
+          },
+          {
+            "path": "repo.alpha.source_file.outcome.error",
+            "old": {
+              "class": "Hocon::ConfigError::ConfigWrongTypeError",
+              "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+            },
+            "new": null
+          },
+          {
+            "path": "repo.alpha.source_file.outcome.ok",
+            "old": null,
+            "new": {}
+          },
+          {
+            "path": "repo.alpha.source_file.path",
+            "old": "repos/alpha/sources/secondary.json",
+            "new": "repos/alpha/sources/.json"
+          }
+        ]
+      },
+      "canonical_both_approved_divergence": {
+        "scenario_index": 56,
+        "assignment": {
+          "APP_ALPHA_PRIMARY_APPROVED": "true",
+          "APP_ALPHA_SECONDARY_APPROVED": "true",
+          "APP_ALPHA_PRIMARY_SOURCE": "primary",
+          "APP_ALPHA_SECONDARY_SOURCE": "secondary",
+          "APP_ALPHA_EXTRA_PATH": null
+        },
+        "deviation_cost": 4,
+        "first_difference": [
+          {
+            "path": "repo.alpha.selection",
+            "old": "secondary",
+            "new": "primary"
+          },
+          {
+            "path": "repo.alpha.source_file.outcome.error",
+            "old": {
+              "class": "Hocon::ConfigError::ConfigWrongTypeError",
+              "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/alpha/sources/secondary.json: 1:  has type LIST rather than object at file root"
+            },
+            "new": null
+          },
+          {
+            "path": "repo.alpha.source_file.outcome.ok",
+            "old": null,
+            "new": {
+              "source": "primary",
+              "items": []
+            }
+          },
+          {
+            "path": "repo.alpha.source_file.path",
+            "old": "repos/alpha/sources/secondary.json",
+            "new": "repos/alpha/sources/primary.json"
+          }
+        ]
+      }
+    },
+    "bravo": {
+      "variable_count": 5,
+      "raw_combinations": 432,
+      "filtered_non_compliant": 189,
+      "legal_scenarios": 243,
+      "replayed_scenarios": 81,
+      "relevant_variables": [
+        "APP_BRAVO_PRIMARY_APPROVED",
+        "APP_BRAVO_SECONDARY_APPROVED",
+        "APP_BRAVO_PRIMARY_SOURCE",
+        "APP_BRAVO_SECONDARY_SOURCE"
+      ],
+      "equivalence_only_variables": [
+        "APP_BRAVO_EXTRA_PATH"
+      ],
+      "equivalence_coverage": [
+        {
+          "variable": "APP_BRAVO_EXTRA_PATH",
+          "scoped_field": "paths",
+          "checks": [
+            {
+              "value": null,
+              "context": "baseline",
+              "old_equals_new": true
+            },
+            {
+              "value": "",
+              "context": "baseline",
+              "old_equals_new": true
+            },
+            {
+              "value": "/var/log/bravo/ticket-extra",
+              "context": "baseline",
+              "old_equals_new": true
+            },
+            {
+              "value": null,
+              "context": "minimal-divergent-env",
+              "old_equals_new": true
+            },
+            {
+              "value": "",
+              "context": "minimal-divergent-env",
+              "old_equals_new": true
+            },
+            {
+              "value": "/var/log/bravo/ticket-extra",
+              "context": "minimal-divergent-env",
+              "old_equals_new": true
+            }
+          ]
+        }
+      ],
+      "native_file_probes": [
+        {
+          "path": "repos/bravo/catalog.json",
+          "syntax": "JSON",
+          "outcome": {
+            "ok": {
+              "name": "bravo",
+              "kind": 12,
+              "endpoints": [
+                "/bravo/traces",
+                "/bravo/spans"
+              ],
+              "owner": "tracing"
+            }
+          },
+          "verdict": "parsed"
+        },
+        {
+          "path": "repos/bravo/metrics.conf",
+          "syntax": "HOCON",
+          "outcome": {
+            "ok": {
+              "bravo": {
+                "dialect": "hocon",
+                "interval-seconds": 45,
+                "streams": [
+                  "trace",
+                  "span",
+                  "baggage"
+                ],
+                "tls": {
+                  "enabled": true,
+                  "verify-hostname": false
+                }
+              }
+            }
+          },
+          "verdict": "parsed"
+        },
+        {
+          "path": "repos/bravo/manifests/rollout.json",
+          "syntax": "JSON",
+          "outcome": {
+            "ok": {
+              "entries": []
+            }
+          },
+          "verdict": "parsed"
+        },
+        {
+          "path": "repos/bravo/manifests/raw-list.json",
+          "syntax": "JSON",
+          "outcome": {
+            "error": {
+              "class": "Hocon::ConfigError::ConfigWrongTypeError",
+              "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/bravo/manifests/raw-list.json: 1:  has type LIST rather than object at file root"
+            }
+          },
+          "verdict": "native-parse-error"
+        },
+        {
+          "path": "repos/bravo/manifests/broken.json",
+          "syntax": "JSON",
+          "outcome": {
+            "error": {
+              "class": "Hocon::ConfigError::ConfigParseError",
+              "message": "/Users/guo/Documents/GSB/1109/batches/personal-next6-20261202/control/questions/GSB1109-PERSONAL-43890/workspace/release_diff/repos/bravo/manifests/broken.json: 1: Token not allowed in valid JSON: 'not'"
+            }
+          },
+          "verdict": "native-parse-error"
+        },
+        {
+          "path": "repos/bravo/manifests/notes.txt",
+          "syntax": null,
+          "outcome": {
+            "error": {
+              "class": "Hocon::ConfigError::ConfigParseError",
+              "message": "Unrecognized file extension '.txt' and no value provided for :syntax option"
+            }
+          },
+          "verdict": "native-parse-error"
+        }
+      ],
+      "divergences": [
+        {
+          "scenario_index": 13,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": null,
+            "APP_BRAVO_SECONDARY_APPROVED": "true",
+            "APP_BRAVO_PRIMARY_SOURCE": "",
+            "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 3,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": [
+                "bravo-secondary-checkpoint"
+              ],
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": "secondary",
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/secondary.json",
+              "new": "repos/bravo/sources/.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 31,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "",
+            "APP_BRAVO_SECONDARY_APPROVED": "true",
+            "APP_BRAVO_PRIMARY_SOURCE": "",
+            "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": [
+                "bravo-secondary-checkpoint"
+              ],
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": "secondary",
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/secondary.json",
+              "new": "repos/bravo/sources/.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 41,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "true",
+            "APP_BRAVO_SECONDARY_APPROVED": null,
+            "APP_BRAVO_PRIMARY_SOURCE": "primary",
+            "APP_BRAVO_SECONDARY_SOURCE": "",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 3,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": null,
+              "new": [
+                "bravo-primary-checkpoint"
+              ]
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/.json",
+              "new": "repos/bravo/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 47,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "true",
+            "APP_BRAVO_SECONDARY_APPROVED": "",
+            "APP_BRAVO_PRIMARY_SOURCE": "primary",
+            "APP_BRAVO_SECONDARY_SOURCE": "",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": null,
+              "new": [
+                "bravo-primary-checkpoint"
+              ]
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/.json",
+              "new": "repos/bravo/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 53,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "true",
+            "APP_BRAVO_SECONDARY_APPROVED": "true",
+            "APP_BRAVO_PRIMARY_SOURCE": "",
+            "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": [
+                "bravo-secondary-checkpoint"
+              ],
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": "secondary",
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/secondary.json",
+              "new": "repos/bravo/sources/.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 55,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "true",
+            "APP_BRAVO_SECONDARY_APPROVED": "true",
+            "APP_BRAVO_PRIMARY_SOURCE": "primary",
+            "APP_BRAVO_SECONDARY_SOURCE": "",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": null,
+              "new": [
+                "bravo-primary-checkpoint"
+              ]
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/.json",
+              "new": "repos/bravo/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 56,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "true",
+            "APP_BRAVO_SECONDARY_APPROVED": "true",
+            "APP_BRAVO_PRIMARY_SOURCE": "primary",
+            "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "secondary",
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": [
+                "bravo-secondary-checkpoint"
+              ],
+              "new": [
+                "bravo-primary-checkpoint"
+              ]
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": "secondary",
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/secondary.json",
+              "new": "repos/bravo/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 62,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "true",
+            "APP_BRAVO_SECONDARY_APPROVED": "false",
+            "APP_BRAVO_PRIMARY_SOURCE": "primary",
+            "APP_BRAVO_SECONDARY_SOURCE": "",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "",
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": null,
+              "new": [
+                "bravo-primary-checkpoint"
+              ]
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": null,
+              "new": "primary"
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/.json",
+              "new": "repos/bravo/sources/primary.json"
+            }
+          ]
+        },
+        {
+          "scenario_index": 76,
+          "assignment": {
+            "APP_BRAVO_PRIMARY_APPROVED": "false",
+            "APP_BRAVO_SECONDARY_APPROVED": "true",
+            "APP_BRAVO_PRIMARY_SOURCE": "",
+            "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+            "APP_BRAVO_EXTRA_PATH": null
+          },
+          "deviation_cost": 4,
+          "first_difference": [
+            {
+              "path": "repo.bravo.selection",
+              "old": "secondary",
+              "new": ""
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.items",
+              "old": [
+                "bravo-secondary-checkpoint"
+              ],
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.outcome.ok.source",
+              "old": "secondary",
+              "new": null
+            },
+            {
+              "path": "repo.bravo.source_file.path",
+              "old": "repos/bravo/sources/secondary.json",
+              "new": "repos/bravo/sources/.json"
+            }
+          ]
+        }
+      ],
+      "first_divergence": {
+        "scenario_index": 41,
+        "assignment": {
+          "APP_BRAVO_PRIMARY_APPROVED": "true",
+          "APP_BRAVO_SECONDARY_APPROVED": null,
+          "APP_BRAVO_PRIMARY_SOURCE": "primary",
+          "APP_BRAVO_SECONDARY_SOURCE": "",
+          "APP_BRAVO_EXTRA_PATH": null
+        },
+        "deviation_cost": 3,
+        "first_difference": [
+          {
+            "path": "repo.bravo.selection",
+            "old": "",
+            "new": "primary"
+          },
+          {
+            "path": "repo.bravo.source_file.outcome.ok.items",
+            "old": null,
+            "new": [
+              "bravo-primary-checkpoint"
+            ]
+          },
+          {
+            "path": "repo.bravo.source_file.outcome.ok.source",
+            "old": null,
+            "new": "primary"
+          },
+          {
+            "path": "repo.bravo.source_file.path",
+            "old": "repos/bravo/sources/.json",
+            "new": "repos/bravo/sources/primary.json"
+          }
+        ]
+      },
+      "first_divergence_in_replay_order": {
+        "scenario_index": 13,
+        "assignment": {
+          "APP_BRAVO_PRIMARY_APPROVED": null,
+          "APP_BRAVO_SECONDARY_APPROVED": "true",
+          "APP_BRAVO_PRIMARY_SOURCE": "",
+          "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+          "APP_BRAVO_EXTRA_PATH": null
+        },
+        "deviation_cost": 3,
+        "first_difference": [
+          {
+            "path": "repo.bravo.selection",
+            "old": "secondary",
+            "new": ""
+          },
+          {
+            "path": "repo.bravo.source_file.outcome.ok.items",
+            "old": [
+              "bravo-secondary-checkpoint"
+            ],
+            "new": null
+          },
+          {
+            "path": "repo.bravo.source_file.outcome.ok.source",
+            "old": "secondary",
+            "new": null
+          },
+          {
+            "path": "repo.bravo.source_file.path",
+            "old": "repos/bravo/sources/secondary.json",
+            "new": "repos/bravo/sources/.json"
+          }
+        ]
+      },
+      "canonical_both_approved_divergence": {
+        "scenario_index": 56,
+        "assignment": {
+          "APP_BRAVO_PRIMARY_APPROVED": "true",
+          "APP_BRAVO_SECONDARY_APPROVED": "true",
+          "APP_BRAVO_PRIMARY_SOURCE": "primary",
+          "APP_BRAVO_SECONDARY_SOURCE": "secondary",
+          "APP_BRAVO_EXTRA_PATH": null
+        },
+        "deviation_cost": 4,
+        "first_difference": [
+          {
+            "path": "repo.bravo.selection",
+            "old": "secondary",
+            "new": "primary"
+          },
+          {
+            "path": "repo.bravo.source_file.outcome.ok.items",
+            "old": [
+              "bravo-secondary-checkpoint"
+            ],
+            "new": [
+              "bravo-primary-checkpoint"
+            ]
+          },
+          {
+            "path": "repo.bravo.source_file.outcome.ok.source",
+            "old": "secondary",
+            "new": "primary"
+          },
+          {
+            "path": "repo.bravo.source_file.path",
+            "old": "repos/bravo/sources/secondary.json",
+            "new": "repos/bravo/sources/primary.json"
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "divergent_scenarios": 18,
+    "replayed_scenarios": 162
+  }
+}

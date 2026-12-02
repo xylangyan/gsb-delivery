@@ -1,0 +1,96 @@
+# Single source of truth for the pre-release replay.
+#
+# Each repository (alpha/bravo) is an independent settings group: its
+# variables are disjoint, so the legal environments are replayed per repo
+# instead of as a cross-product of both repos.
+#
+# Value notation:
+#   ~      variable is genuinely unset (must be absent from the environment)
+#   ""     variable is present but set to the empty string; the native
+#          HOCON library distinguishes this from "unset"
+#
+# legality rules (applied by tools/replay.rb):
+#   a non-empty *_SOURCE value is only legal while its matching approval
+#   gate is "true"; empty-string and unset overrides never need approval.
+
+repos:
+  alpha:
+    source_dir: repos/alpha/sources
+    probe_dir: repos/alpha
+    groups:
+      - name: alpha
+        variables:
+          APP_ALPHA_PRIMARY_APPROVED:
+            allowed: [~, "", "true", "false"]
+            kind: gate
+            gate_for: APP_ALPHA_PRIMARY_SOURCE
+          APP_ALPHA_SECONDARY_APPROVED:
+            allowed: [~, "", "true", "false"]
+            kind: gate
+            gate_for: APP_ALPHA_SECONDARY_SOURCE
+          APP_ALPHA_PRIMARY_SOURCE:
+            allowed: [~, "", "primary"]
+            kind: source
+            gated_by: APP_ALPHA_PRIMARY_APPROVED
+          APP_ALPHA_SECONDARY_SOURCE:
+            allowed: [~, "", "secondary"]
+            kind: source
+            gated_by: APP_ALPHA_SECONDARY_APPROVED
+          APP_ALPHA_EXTRA_PATH:
+            allowed: [~, "", "/var/log/alpha/ticket-extra"]
+            kind: path
+        probes:
+          - path: repos/alpha/catalog.json
+            note: "JSON object source"
+          - path: repos/alpha/metrics.conf
+            note: "HOCON object source"
+          - path: repos/alpha/manifests/rollout.json
+            note: "JSON object wrapping an empty list"
+          - path: repos/alpha/manifests/raw-list.json
+            note: "bare empty list at file root, rejected on include/load"
+          - path: repos/alpha/manifests/broken.json
+            note: "native parser cannot parse this file"
+          - path: repos/alpha/manifests/notes.txt
+            note: "unknown extension, no native syntax"
+  bravo:
+    source_dir: repos/bravo/sources
+    probe_dir: repos/bravo
+    groups:
+      - name: bravo
+        variables:
+          APP_BRAVO_PRIMARY_APPROVED:
+            allowed: [~, "", "true", "false"]
+            kind: gate
+            gate_for: APP_BRAVO_PRIMARY_SOURCE
+          APP_BRAVO_SECONDARY_APPROVED:
+            allowed: [~, "", "true", "false"]
+            kind: gate
+            gate_for: APP_BRAVO_SECONDARY_SOURCE
+          APP_BRAVO_PRIMARY_SOURCE:
+            allowed: [~, "", "primary"]
+            kind: source
+            gated_by: APP_BRAVO_PRIMARY_APPROVED
+          APP_BRAVO_SECONDARY_SOURCE:
+            allowed: [~, "", "secondary"]
+            kind: source
+            gated_by: APP_BRAVO_SECONDARY_APPROVED
+          APP_BRAVO_EXTRA_PATH:
+            allowed: [~, "", "/var/log/bravo/ticket-extra"]
+            kind: path
+        probes:
+          - path: repos/bravo/catalog.json
+            note: "JSON object source"
+          - path: repos/bravo/metrics.conf
+            note: "HOCON object source"
+          - path: repos/bravo/manifests/rollout.json
+            note: "JSON object wrapping an empty list"
+          - path: repos/bravo/manifests/raw-list.json
+            note: "bare empty list at file root, rejected on include/load"
+          - path: repos/bravo/manifests/broken.json
+            note: "native parser cannot parse this file"
+          - path: repos/bravo/manifests/notes.txt
+            note: "unknown extension, no native syntax"
+
+configs:
+  old: old.conf
+  new: new.conf
