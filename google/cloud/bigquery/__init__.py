@@ -115,6 +115,11 @@ from google.cloud.bigquery.table import Table
 from google.cloud.bigquery.table import TableReference
 from google.cloud.bigquery.table import TimePartitioningType
 from google.cloud.bigquery.table import TimePartitioning
+from google.cloud.bigquery.range_handoff import DateRange
+from google.cloud.bigquery.range_handoff import HandoffRecord
+from google.cloud.bigquery.range_handoff import build_range_handoff
+from google.cloud.bigquery.range_handoff import compare_range_handoffs
+from google.cloud.bigquery.range_handoff import decode_handoff_rows
 from google.cloud.bigquery.encryption_configuration import EncryptionConfiguration
 from google.cloud.bigquery import _versions_helpers
 
@@ -165,6 +170,12 @@ __all__ = [
     "CloneDefinition",
     "TimePartitioning",
     "TimePartitioningType",
+    # Offline range handoff
+    "DateRange",
+    "HandoffRecord",
+    "build_range_handoff",
+    "compare_range_handoffs",
+    "decode_handoff_rows",
     # Jobs
     "CopyJob",
     "CopyJobConfig",

@@ -117,6 +117,12 @@ Helper SQL type classes.
     bigquery/standard_sql
 
 
+Offline Range Handoff
+=====================
+
+.. automodule:: google.cloud.bigquery.range_handoff
+
+
 Legacy proto-based Types (deprecated)
 =====================================
 

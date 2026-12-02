@@ -1,0 +1,58 @@
+{
+  "schema": {
+    "fields": [
+      {"name": "warehouse", "type": "STRING", "mode": "NULLABLE"},
+      {"name": "item_id", "type": "STRING", "mode": "NULLABLE"},
+      {"name": "revision", "type": "INTEGER", "mode": "NULLABLE"},
+      {
+        "name": "effective_range",
+        "type": "RANGE",
+        "mode": "NULLABLE",
+        "rangeElementType": {"type": "DATE"}
+      },
+      {
+        "name": "suspensions",
+        "type": "RANGE",
+        "mode": "REPEATED",
+        "rangeElementType": {"type": "DATE"}
+      },
+      {"name": "published_at", "type": "DATE", "mode": "NULLABLE"},
+      {"name": "voided", "type": "BOOL", "mode": "NULLABLE"}
+    ]
+  },
+  "rows": [
+    {
+      "f": [
+        {"v": "NORTH"},
+        {"v": "A"},
+        {"v": "1"},
+        {"v": "[UNBOUNDED, 2026-01-08)"},
+        {"v": [{"v": "[2026-01-04, 2026-01-07)"}]},
+        {"v": "2026-01-03"},
+        {"v": "false"}
+      ]
+    },
+    {
+      "f": [
+        {"v": "NORTH"},
+        {"v": "B"},
+        {"v": "1"},
+        {"v": "[2026-01-06, 2026-01-09)"},
+        {"v": []},
+        {"v": "2026-01-03"},
+        {"v": "false"}
+      ]
+    },
+    {
+      "f": [
+        {"v": "NORTH"},
+        {"v": "C"},
+        {"v": "1"},
+        {"v": null},
+        {"v": []},
+        {"v": "2026-01-03"},
+        {"v": "false"}
+      ]
+    }
+  ]
+}
