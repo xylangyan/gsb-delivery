@@ -55,5 +55,6 @@ Limitations:
     messages
     cfmessage
     dataset
+    station_wind
     xarray_store
     xarray_to_grib

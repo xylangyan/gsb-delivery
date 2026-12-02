@@ -27,6 +27,15 @@ from .dataset import (
     open_from_index,
 )
 from .messages import FieldsetIndex, FileStream, Message
+from .station_wind import (
+    ApprovedPair,
+    MissingBitmap,
+    RegularGrid,
+    SourceField,
+    Station,
+    WindPlanner,
+    WindTable,
+)
 
 # NOTE: xarray is not a hard dependency, but let's provide helpers if it is available.
 try:
