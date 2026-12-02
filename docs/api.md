@@ -13,10 +13,13 @@ stream-unzip exposes a single Python module: `stream_unzip`.
 
 ## Functions
 
-The `stream_unzip` module exposes two functions:
+The `stream_unzip` module exposes the streaming unzip functions:
 
 - [`stream_unzip.stream_unzip`](/api/functions/#stream-unzip-stream-unzip)
 - [`stream_unzip.async_stream_unzip`](/api/functions/#stream-unzip-async-stream-unzip)
+- [`stream_unzip.stream_unzip_with_directory_check`](/api/functions/#stream-unzip-stream-unzip-with-directory-check) — an explicitly opt-in directory-to-local-header reconciliation usage that returns the same member triples plus a [`DirectoryReceipt`](/api/functions/#stream-unzip-stream-unzip-with-directory-check) 回条
+
+The directory check can also be enabled directly on `stream_unzip` and `async_stream_unzip` by passing a `DirectoryReceipt` as the `directory_receipt` (or `receipt`) keyword argument. When it is not enabled, the functions behave exactly as documented above.
 
 
 ## Encryption types

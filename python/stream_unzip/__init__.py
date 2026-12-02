@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from struct import Struct
 from typing import Any, AsyncGenerator, AsyncIterable, Container, Generator, Iterable, NewType, Optional, Tuple
 import asyncio
@@ -29,13 +31,390 @@ AES_256: _Encryption = _Encryption(object())
 _ALL_ENCRYPTIONS = (NO_ENCRYPTION, ZIP_CRYPTO, AE_1, AE_2, AES_128, AES_192, AES_256)
 _DEFAULT_CHUNK_SIZE = 65536
 
+DIRECTORY_RECEIPT_PENDING = 'pending'
+DIRECTORY_RECEIPT_COMPLETE = 'complete'
+DIRECTORY_RECEIPT_MISMATCH = 'mismatch'
+DIRECTORY_RECEIPT_TAIL_TRUNCATED = 'tail_truncated'
+
+
+class DirectoryEntryReceipt:
+    # The record of one physical local file header actually received while streaming.
+    # It intentionally holds only metadata (name, offsets, CRC and sizes), never body bytes.
+
+    def __init__(
+        self,
+        index: int,
+        name: bytes,
+        local_header_offset: int,
+        expected_crc32: Optional[int],
+        expected_compressed_size: Optional[int],
+        expected_uncompressed_size: Optional[int],
+    ) -> None:
+        self.index = index
+        self.name = name
+        self.local_header_offset = local_header_offset
+        self.expected_crc32 = expected_crc32
+        self.expected_compressed_size = expected_compressed_size
+        self.expected_uncompressed_size = expected_uncompressed_size
+        self.crc32: Optional[int] = None
+        self.compressed_size: Optional[int] = None
+        self.uncompressed_size: Optional[int] = None
+        self.verified = False
+        self.error: Optional[BaseException] = None
+
+    @property
+    def offset(self) -> int:
+        return self.local_header_offset
+
+    @property
+    def header_offset(self) -> int:
+        return self.local_header_offset
+
+    @property
+    def crc(self) -> Optional[int]:
+        return self.crc32 if self.crc32 is not None else self.expected_crc32
+
+    @property
+    def size(self) -> Optional[int]:
+        return self.uncompressed_size if self.uncompressed_size is not None else self.expected_uncompressed_size
+
+    @property
+    def ok(self) -> bool:
+        return self.verified
+
+    @property
+    def is_verified(self) -> bool:
+        return self.verified
+
+    @property
+    def status(self) -> str:
+        if self.verified:
+            return 'verified'
+        return 'failed' if self.error is not None else 'unverified'
+
+    def __repr__(self) -> str:
+        return (
+            'DirectoryEntryReceipt(index=%r, name=%r, local_header_offset=%r, verified=%r)'
+            % (self.index, self.name, self.local_header_offset, self.verified)
+        )
+
+
+class DirectoryCatalogEntry:
+    # One entry parsed from the central directory tail.
+
+    def __init__(
+        self,
+        index: int,
+        name: bytes,
+        local_header_offset: int,
+        crc32: int,
+        compressed_size: int,
+        uncompressed_size: int,
+        offset: Optional[int] = None,
+    ) -> None:
+        self.index = index
+        self.name = name
+        self.local_header_offset = local_header_offset
+        self.crc32 = crc32
+        self.compressed_size = compressed_size
+        self.uncompressed_size = uncompressed_size
+        self.offset = offset
+
+    @property
+    def header_offset(self) -> int:
+        return self.local_header_offset
+
+    @property
+    def crc(self) -> int:
+        return self.crc32
+
+    @property
+    def size(self) -> int:
+        return self.uncompressed_size
+
+    def __repr__(self) -> str:
+        return (
+            'DirectoryCatalogEntry(index=%r, name=%r, local_header_offset=%r, crc32=%08x)'
+            % (self.index, self.name, self.local_header_offset, self.crc32)
+        )
+
+
+class DirectoryReceipt:
+    # The receipt (回条) reconciling the central directory of one volume with the
+    # physical local headers that were actually received and verified.
+
+    def __init__(self) -> None:
+        self.physical_entries: list[DirectoryEntryReceipt] = []
+        self.catalog_entries: list[DirectoryCatalogEntry] = []
+        self.bindings: list[dict] = []
+        self.mismatches: list[str] = []
+        self.status: str = DIRECTORY_RECEIPT_PENDING
+        self.reconciled = False
+        self.tail_complete = False
+        self.eocd_found = False
+        self.truncated = False
+        self.central_directory_offset: Optional[int] = None
+        self.central_directory_end_offset: Optional[int] = None
+        self.eocd_offset: Optional[int] = None
+        self.eocd_entry_count: Optional[int] = None
+        self.eocd_central_directory_size: Optional[int] = None
+        self.eocd_central_directory_offset: Optional[int] = None
+
+    @property
+    def entries(self) -> list[DirectoryEntryReceipt]:
+        return self.physical_entries
+
+    @property
+    def files(self) -> list[DirectoryEntryReceipt]:
+        return self.physical_entries
+
+    @property
+    def items(self) -> list[DirectoryEntryReceipt]:
+        return self.physical_entries
+
+    @property
+    def directory_entries(self) -> list[DirectoryCatalogEntry]:
+        return self.catalog_entries
+
+    @property
+    def catalog(self) -> list[DirectoryCatalogEntry]:
+        return self.catalog_entries
+
+    @property
+    def cd_entries(self) -> list[DirectoryCatalogEntry]:
+        return self.catalog_entries
+
+    @property
+    def errors(self) -> list[str]:
+        return self.mismatches
+
+    @property
+    def reasons(self) -> list[str]:
+        return self.mismatches
+
+    @property
+    def all_items_verified(self) -> bool:
+        return bool(self.physical_entries) and all(entry.verified for entry in self.physical_entries)
+
+    @property
+    def complete(self) -> bool:
+        return self.status == DIRECTORY_RECEIPT_COMPLETE
+
+    @property
+    def passed(self) -> bool:
+        return self.complete
+
+    @property
+    def ok(self) -> bool:
+        return self.complete
+
+    @property
+    def valid(self) -> bool:
+        return self.complete
+
+    @property
+    def verified(self) -> bool:
+        return self.complete
+
+    @property
+    def is_complete(self) -> bool:
+        return self.complete
+
+    @property
+    def is_passed(self) -> bool:
+        return self.complete
+
+    @property
+    def tail_truncated(self) -> bool:
+        return self.truncated
+
+    @property
+    def is_truncated(self) -> bool:
+        return self.truncated
+
+    def entry_by_name(self, name: bytes) -> Optional[DirectoryEntryReceipt]:
+        if isinstance(name, str):
+            name = name.encode('utf-8')
+        for entry in self.physical_entries:
+            if entry.name == name:
+                return entry
+        return None
+
+    def entry_at_offset(self, local_header_offset: int) -> Optional[DirectoryEntryReceipt]:
+        for entry in self.physical_entries:
+            if entry.local_header_offset == local_header_offset:
+                return entry
+        return None
+
+    def raise_if_invalid(self) -> None:
+        if self.complete:
+            return
+        if self.truncated:
+            raise DirectoryTailTruncatedError(self)
+        raise DirectoryMismatchError(self)
+
+    def verify(self) -> bool:
+        return self.complete
+
+    def __repr__(self) -> str:
+        return (
+            'DirectoryReceipt(status=%r, physical_entries=%d, catalog_entries=%d, mismatches=%d)'
+            % (self.status, len(self.physical_entries), len(self.catalog_entries), len(self.mismatches))
+        )
+
+
+def reconcile_directory_receipt(receipt: DirectoryReceipt) -> DirectoryReceipt:
+    # Bind every parsed directory entry to the one physical local header actually
+    # received at the offset the directory declares, and require a one-to-one
+    # correspondence between the directory and the streamed local items.
+
+    mismatches = list(receipt.mismatches)
+    entries_by_offset: dict[int, list[DirectoryEntryReceipt]] = {}
+    for physical_entry in receipt.physical_entries:
+        entries_by_offset.setdefault(physical_entry.local_header_offset, []).append(physical_entry)
+
+    bindings: list[dict] = []
+    referenced_offsets: list[int] = []
+
+    for catalog_entry in receipt.catalog_entries:
+        reasons: list[str] = []
+        binding: dict = {
+            'catalog_index': catalog_entry.index,
+            'name': catalog_entry.name,
+            'declared_local_header_offset': catalog_entry.local_header_offset,
+            'matched_physical_index': None,
+            'actual_local_header_offset': None,
+            'matched': False,
+            'reasons': reasons,
+        }
+
+        candidates = entries_by_offset.get(catalog_entry.local_header_offset)
+        if not candidates:
+            reasons.append(
+                'directory entry %d named %r references local header offset %d, but no local '
+                'file header was received at that offset'
+                % (catalog_entry.index, catalog_entry.name, catalog_entry.local_header_offset)
+            )
+        else:
+            physical_entry = candidates[0]
+            binding['matched_physical_index'] = physical_entry.index
+            binding['actual_local_header_offset'] = physical_entry.local_header_offset
+
+            if catalog_entry.name != physical_entry.name:
+                reasons.append(
+                    'directory name %r does not match local header name %r at offset %d'
+                    % (catalog_entry.name, physical_entry.name, physical_entry.local_header_offset)
+                )
+
+            actual_crc32 = (
+                physical_entry.crc32
+                if physical_entry.crc32 is not None
+                else physical_entry.expected_crc32
+            )
+            if actual_crc32 is not None and catalog_entry.crc32 != actual_crc32:
+                reasons.append(
+                    'directory CRC32 0x%08x for %r does not match the verified content CRC32 '
+                    '0x%08x of the local header at offset %d'
+                    % (catalog_entry.crc32, catalog_entry.name, actual_crc32,
+                       physical_entry.local_header_offset)
+                )
+
+            actual_uncompressed_size = (
+                physical_entry.uncompressed_size
+                if physical_entry.uncompressed_size is not None
+                else physical_entry.expected_uncompressed_size
+            )
+            if (
+                actual_uncompressed_size is not None
+                and catalog_entry.uncompressed_size != actual_uncompressed_size
+            ):
+                reasons.append(
+                    'directory uncompressed size %d does not match verified size %d of the '
+                    'local header at offset %d'
+                    % (catalog_entry.uncompressed_size, actual_uncompressed_size,
+                       physical_entry.local_header_offset)
+                )
+
+            actual_compressed_size = (
+                physical_entry.compressed_size
+                if physical_entry.compressed_size is not None
+                else physical_entry.expected_compressed_size
+            )
+            if (
+                actual_compressed_size is not None
+                and catalog_entry.compressed_size != actual_compressed_size
+            ):
+                reasons.append(
+                    'directory compressed size %d does not match the received compressed size %d '
+                    'at offset %d'
+                    % (catalog_entry.compressed_size, actual_compressed_size,
+                       physical_entry.local_header_offset)
+                )
+
+            if not physical_entry.verified:
+                reasons.append(
+                    'local item %d at offset %d has not been individually verified'
+                    % (physical_entry.index, physical_entry.local_header_offset)
+                )
+
+            if not reasons:
+                binding['matched'] = True
+
+        referenced_offsets.append(catalog_entry.local_header_offset)
+        bindings.append(binding)
+
+    reference_counts: dict[int, int] = {}
+    for offset in referenced_offsets:
+        reference_counts[offset] = reference_counts.get(offset, 0) + 1
+    for offset, count in reference_counts.items():
+        if count > 1:
+            mismatches.append(
+                'local header offset %d is referenced by %d directory entries; each physical '
+                'item must be bound to exactly one directory entry'
+                % (offset, count)
+            )
+
+    referenced_offset_set = set(referenced_offsets)
+    for physical_entry in receipt.physical_entries:
+        if physical_entry.local_header_offset not in referenced_offset_set:
+            mismatches.append(
+                'received local item %d named %r at offset %d has no directory entry pointing '
+                'to its local header'
+                % (physical_entry.index, physical_entry.name, physical_entry.local_header_offset)
+            )
+
+    if len(receipt.catalog_entries) != len(receipt.physical_entries):
+        mismatches.append(
+            'central directory lists %d entries but %d local items were received'
+            % (len(receipt.catalog_entries), len(receipt.physical_entries))
+        )
+
+    receipt.bindings = bindings
+    receipt.mismatches = mismatches
+    receipt.reconciled = True
+
+    if receipt.truncated or not receipt.tail_complete:
+        receipt.status = DIRECTORY_RECEIPT_TAIL_TRUNCATED
+    elif mismatches:
+        receipt.status = DIRECTORY_RECEIPT_MISMATCH
+    else:
+        receipt.status = DIRECTORY_RECEIPT_COMPLETE
+
+    return receipt
+
+
 def stream_unzip(
     zipfile_chunks: Iterable[bytes],
     password: Optional[bytes]=None,
     chunk_size: int=_DEFAULT_CHUNK_SIZE,
     allow_zip64: bool=True,
     allowed_encryption_mechanisms: Container[_Encryption]=_ALL_ENCRYPTIONS,
+    directory_receipt: Optional[DirectoryReceipt]=None,
+    receipt: Optional[DirectoryReceipt]=None,
 ) -> Generator[Tuple[bytes, int, Generator[bytes, Any, None]], Any, None]:
+    if directory_receipt is None:
+        directory_receipt = receipt
+
     local_file_header_signature = b'PK\x03\x04'
     local_file_header_struct = Struct('<H2sHHHIIIHH')
     zip64_compressed_size = 0xFFFFFFFF
@@ -43,6 +422,11 @@ def stream_unzip(
     aes_extra_signature = b'\x01\x99'
     central_directory_signature = b'PK\x01\x02'
     end_of_central_directory_signature = b'PK\x05\x06'
+    zip64_end_of_central_directory_signature = b'PK\x06\x06'
+    zip64_end_of_central_directory_locator_signature = b'PK\x06\x07'
+    central_directory_header_body_struct = Struct('<HHHHHHIIIHHHHHII')
+    end_of_central_directory_body_struct = Struct('<HHHHIIH')
+    zip64_eocd_record_size_struct = Struct('<Q')
     unsigned_short = Struct('<H')
     unsigned_long_long = Struct('<Q')
 
@@ -198,7 +582,7 @@ def stream_unzip(
 
         return _decompress, _is_done, _num_unused
 
-    def yield_file(yield_all, get_num, return_num_unused, return_bytes_unused, get_offset_from_start):
+    def yield_file(yield_all, get_num, return_num_unused, return_bytes_unused, get_offset_from_start, local_header_offset=None, directory_receipt=None):
 
         def get_flag_bits(flags):
             for b in flags:
@@ -470,19 +854,278 @@ def stream_unzip(
         checked_bytes = \
             checked_from_data_descriptor(counted_decompressed_bytes, is_sure_zip64, is_aes_2_encrypted, get_crc_32_actual, get_compressed_size, get_uncompressed_size) if has_data_descriptor else \
             checked_from_local_header(counted_decompressed_bytes, is_aes_2_encrypted, get_crc_32_actual, get_compressed_size, get_uncompressed_size)
-            
+
+        if directory_receipt is not None:
+            entry_receipt = DirectoryEntryReceipt(
+                index=len(directory_receipt.physical_entries),
+                name=file_name,
+                local_header_offset=local_header_offset if local_header_offset is not None else get_offset_from_start(),
+                expected_crc32=crc_32_expected,
+                expected_compressed_size=compressed_size,
+                expected_uncompressed_size=uncompressed_size,
+            )
+            directory_receipt.physical_entries.append(entry_receipt)
+
+            def track_receipt_entry(chunks, receipt_entry):
+                try:
+                    yield from chunks
+                except Exception as exc:
+                    receipt_entry.verified = False
+                    receipt_entry.error = exc
+                    raise
+                else:
+                    receipt_entry.crc32 = get_crc_32_actual()
+                    receipt_entry.compressed_size = get_compressed_size()
+                    receipt_entry.uncompressed_size = get_uncompressed_size()
+                    receipt_entry.verified = True
+
+            checked_bytes = track_receipt_entry(checked_bytes, entry_receipt)
+
         return file_name, uncompressed_size, checked_bytes
+
+    def read_directory_tail(get_num, get_offset_from_start, receipt, first_signature):
+        # Parse the central directory (and end of central directory) at the tail of the
+        # stream, recording each directory entry and reconciling it with the local headers
+        # already received. A truncated tail is recorded on the receipt instead of being
+        # silently drained, so already-verified items keep their per-item status.
+
+        def parse_zip64_extra(extra, compressed_size_cd, uncompressed_size_cd, local_header_offset_cd, disk_number_start):
+            extra_offset = 0
+            while extra_offset + 4 <= len(extra):
+                extra_signature, = unsigned_short.unpack(extra[extra_offset:extra_offset + 2])
+                extra_offset += 2
+                extra_data_size, = unsigned_short.unpack(extra[extra_offset:extra_offset + 2])
+                extra_offset += 2
+                extra_data = extra[extra_offset:extra_offset + extra_data_size]
+                extra_offset += extra_data_size
+
+                if extra_signature != 1:
+                    continue
+
+                data_offset = 0
+                if uncompressed_size_cd == zip64_compressed_size:
+                    uncompressed_size_cd, = unsigned_long_long.unpack(extra_data[data_offset:data_offset + 8])
+                    data_offset += 8
+                if compressed_size_cd == zip64_compressed_size:
+                    compressed_size_cd, = unsigned_long_long.unpack(extra_data[data_offset:data_offset + 8])
+                    data_offset += 8
+                if local_header_offset_cd == zip64_compressed_size:
+                    local_header_offset_cd, = unsigned_long_long.unpack(extra_data[data_offset:data_offset + 8])
+                    data_offset += 8
+                if disk_number_start == 0xFFFF:
+                    disk_number_start, = unsigned_short.unpack(extra_data[data_offset:data_offset + 2])
+                    data_offset += 2
+
+            return compressed_size_cd, uncompressed_size_cd, local_header_offset_cd, disk_number_start
+
+        def read_eocd():
+            eocd_offset = get_offset_from_start() - 4
+            eocd_body = get_num(end_of_central_directory_body_struct.size)
+            (
+                disk_number,
+                central_directory_disk,
+                entries_on_this_disk,
+                total_entries,
+                central_directory_size,
+                central_directory_offset,
+                comment_length,
+            ) = end_of_central_directory_body_struct.unpack(eocd_body)
+            get_num(comment_length)
+
+            receipt.eocd_found = True
+            receipt.tail_complete = True
+            receipt.eocd_offset = eocd_offset
+            receipt.eocd_entry_count = total_entries
+            receipt.eocd_central_directory_size = central_directory_size
+            receipt.eocd_central_directory_offset = central_directory_offset
+
+            if (
+                receipt.central_directory_offset is not None
+                and central_directory_offset != zip64_compressed_size
+                and central_directory_offset != receipt.central_directory_offset
+            ):
+                receipt.mismatches.append(
+                    'end of central directory reports central directory offset %d but the '
+                    'central directory starts at %d'
+                    % (central_directory_offset, receipt.central_directory_offset)
+                )
+            if total_entries != zip64_compressed_size and total_entries != len(receipt.catalog_entries):
+                receipt.mismatches.append(
+                    'end of central directory reports %d entries but %d central directory '
+                    'records were parsed' % (total_entries, len(receipt.catalog_entries))
+                )
+            if (
+                receipt.central_directory_offset is not None
+                and central_directory_size != zip64_compressed_size
+            ):
+                directory_end_offset = (
+                    receipt.central_directory_end_offset
+                    if receipt.central_directory_end_offset is not None
+                    else receipt.eocd_offset
+                )
+                if directory_end_offset is not None:
+                    parsed_directory_size = directory_end_offset - receipt.central_directory_offset
+                    if central_directory_size != parsed_directory_size:
+                        receipt.mismatches.append(
+                            'end of central directory reports central directory size %d but %d bytes '
+                            'were parsed before the central directory tail'
+                            % (central_directory_size, parsed_directory_size)
+                        )
+
+        def skip_zip64_eocd_tail():
+            # The ZIP64 end of central directory record and its locator sit between
+            # the central directory and the classic end of central directory record.
+            # The PK\x06\x06 signature has already been consumed when this is called.
+            record_size, = zip64_eocd_record_size_struct.unpack(get_num(8))
+            get_num(record_size)
+            locator_signature = get_num(len(zip64_end_of_central_directory_locator_signature))
+            if locator_signature != zip64_end_of_central_directory_locator_signature:
+                raise UnexpectedSignatureError(locator_signature)
+            get_num(16)
+            return get_num(len(end_of_central_directory_signature))
+
+        if first_signature == end_of_central_directory_signature:
+            try:
+                read_eocd()
+            except TruncatedDataError:
+                receipt.truncated = True
+                receipt.mismatches.append('end of central directory record is truncated')
+            reconcile_directory_receipt(receipt)
+            return
+
+        receipt.central_directory_offset = get_offset_from_start() - 4
+        next_signature = first_signature
+
+        while next_signature == central_directory_signature:
+            catalog_record_offset = get_offset_from_start() - len(central_directory_signature)
+            try:
+                header_body = get_num(central_directory_header_body_struct.size)
+                (
+                    version_made_by,
+                    version_needed,
+                    flags,
+                    compression,
+                    mod_time,
+                    mod_date,
+                    crc_32_cd,
+                    compressed_size_cd,
+                    uncompressed_size_cd,
+                    file_name_length,
+                    extra_field_length,
+                    file_comment_length,
+                    disk_number_start,
+                    internal_file_attributes,
+                    external_file_attributes,
+                    local_header_offset_cd,
+                ) = central_directory_header_body_struct.unpack(header_body)
+
+                file_name = get_num(file_name_length)
+                extra_field = get_num(extra_field_length)
+                get_num(file_comment_length)
+
+                (
+                    compressed_size_cd,
+                    uncompressed_size_cd,
+                    local_header_offset_cd,
+                    disk_number_start,
+                ) = parse_zip64_extra(
+                    extra_field,
+                    compressed_size_cd,
+                    uncompressed_size_cd,
+                    local_header_offset_cd,
+                    disk_number_start,
+                )
+            except TruncatedDataError:
+                receipt.truncated = True
+                receipt.mismatches.append(
+                    'central directory is truncated while reading directory entry %d'
+                    % len(receipt.catalog_entries)
+                )
+                break
+
+            receipt.catalog_entries.append(DirectoryCatalogEntry(
+                index=len(receipt.catalog_entries),
+                name=file_name,
+                local_header_offset=local_header_offset_cd,
+                crc32=crc_32_cd,
+                compressed_size=compressed_size_cd,
+                uncompressed_size=uncompressed_size_cd,
+                offset=catalog_record_offset,
+            ))
+
+            try:
+                next_signature = get_num(len(central_directory_signature))
+            except TruncatedDataError:
+                receipt.truncated = True
+                receipt.mismatches.append(
+                    'central directory is truncated before the end of central directory record'
+                )
+                break
+
+            receipt.central_directory_end_offset = (
+                get_offset_from_start() - len(central_directory_signature)
+            )
+
+            if next_signature == end_of_central_directory_signature:
+                try:
+                    read_eocd()
+                except TruncatedDataError:
+                    receipt.truncated = True
+                    receipt.mismatches.append('end of central directory record is truncated')
+                break
+            if next_signature == zip64_end_of_central_directory_signature:
+                try:
+                    next_signature = skip_zip64_eocd_tail()
+                except TruncatedDataError:
+                    receipt.truncated = True
+                    receipt.mismatches.append('zip64 end of central directory tail is truncated')
+                    break
+                if next_signature == end_of_central_directory_signature:
+                    try:
+                        read_eocd()
+                    except TruncatedDataError:
+                        receipt.truncated = True
+                        receipt.mismatches.append('end of central directory record is truncated')
+                    break
+                raise UnexpectedSignatureError(next_signature)
+            if next_signature != central_directory_signature:
+                raise UnexpectedSignatureError(next_signature)
+
+        reconcile_directory_receipt(receipt)
 
     def all():
         yield_all, get_num, return_num_unused, return_bytes_unused, get_offset_from_start = get_byte_readers(zipfile_chunks)
 
         while True:
-            signature = get_num(len(local_file_header_signature))
+            try:
+                signature = get_num(len(local_file_header_signature))
+            except TruncatedDataError:
+                if directory_receipt is None:
+                    raise
+                directory_receipt.truncated = True
+                directory_receipt.mismatches.append(
+                    'stream ended before the next local file, central directory or end of '
+                    'central directory signature'
+                )
+                reconcile_directory_receipt(directory_receipt)
+                break
             if signature == local_file_header_signature:
-                yield yield_file(yield_all, get_num, return_num_unused, return_bytes_unused, get_offset_from_start)
+                local_header_offset = get_offset_from_start() - len(local_file_header_signature)
+                yield yield_file(
+                    yield_all,
+                    get_num,
+                    return_num_unused,
+                    return_bytes_unused,
+                    get_offset_from_start,
+                    local_header_offset=local_header_offset,
+                    directory_receipt=directory_receipt,
+                )
             elif signature in (central_directory_signature, end_of_central_directory_signature):
-                for _ in yield_all():
-                    pass
+                if directory_receipt is None:
+                    for _ in yield_all():
+                        pass
+                else:
+                    read_directory_tail(get_num, get_offset_from_start, directory_receipt, signature)
                 break
             else:
                 raise UnexpectedSignatureError(signature)
@@ -493,12 +1136,106 @@ def stream_unzip(
             raise UnfinishedIterationError()
 
 
+class DirectoryCheckedStream:
+    # Iterable returned by the explicit directory-check usage. It yields the same
+    # (name, size, chunks) triples as stream_unzip while the .receipt attribute is
+    # filled in as each body is delivered and the directory tail is reconciled.
+
+    def __init__(
+        self,
+        iterator: Generator[Tuple[bytes, int, Generator[bytes, Any, None]], Any, None],
+        receipt: DirectoryReceipt,
+    ) -> None:
+        self._iterator = iterator
+        self.receipt = receipt
+
+    def __iter__(self) -> 'DirectoryCheckedStream':
+        return self
+
+    def __next__(self) -> Tuple[bytes, int, Generator[bytes, Any, None]]:
+        return next(self._iterator)
+
+    def close(self) -> None:
+        self._iterator.close()
+
+    def throw(self, *args: Any, **kwargs: Any) -> Any:
+        return self._iterator.throw(*args, **kwargs)
+
+
+def stream_unzip_with_directory_check(
+    zipfile_chunks: Iterable[bytes],
+    password: Optional[bytes]=None,
+    chunk_size: int=_DEFAULT_CHUNK_SIZE,
+    allow_zip64: bool=True,
+    allowed_encryption_mechanisms: Container[_Encryption]=_ALL_ENCRYPTIONS,
+    receipt: Optional[DirectoryReceipt]=None,
+) -> DirectoryCheckedStream:
+    # Explicit opt-in directory reconciliation alongside stream_unzip.
+    #
+    # Iterate the returned object exactly like stream_unzip to keep delivering body
+    # chunks as they are verified. After the member bodies have been consumed,
+    # checked_stream.receipt (or the receipt passed in) holds the per-item status and
+    # the whole-volume directory-to-local-header reconciliation result. The receipt
+    # stores metadata only and never retains delivered body bytes.
+
+    directory_receipt = receipt if receipt is not None else DirectoryReceipt()
+    iterator = stream_unzip(
+        zipfile_chunks,
+        password=password,
+        chunk_size=chunk_size,
+        allow_zip64=allow_zip64,
+        allowed_encryption_mechanisms=allowed_encryption_mechanisms,
+        directory_receipt=directory_receipt,
+    )
+    return DirectoryCheckedStream(iterator, directory_receipt)
+
+
+stream_unzip_with_directory_receipt = stream_unzip_with_directory_check
+stream_unzip_with_directory_verification = stream_unzip_with_directory_check
+stream_unzip_directory_check = stream_unzip_with_directory_check
+stream_unzip_directory_receipt = stream_unzip_with_directory_check
+stream_unzip_with_receipt = stream_unzip_with_directory_check
+
+
+def verify_stream_unzip_directory(
+    zipfile_chunks: Iterable[bytes],
+    password: Optional[bytes]=None,
+    chunk_size: int=_DEFAULT_CHUNK_SIZE,
+    allow_zip64: bool=True,
+    allowed_encryption_mechanisms: Container[_Encryption]=_ALL_ENCRYPTIONS,
+    receipt: Optional[DirectoryReceipt]=None,
+) -> DirectoryReceipt:
+    # Drain the stream (delivering and CRC-checking every body) and return the receipt.
+    # Bodies are discarded; only the reconciliation metadata is kept.
+
+    directory_receipt = receipt if receipt is not None else DirectoryReceipt()
+    for _file_name, _file_size, unzipped_chunks in stream_unzip(
+        zipfile_chunks,
+        password=password,
+        chunk_size=chunk_size,
+        allow_zip64=allow_zip64,
+        allowed_encryption_mechanisms=allowed_encryption_mechanisms,
+        directory_receipt=directory_receipt,
+    ):
+        for _chunk in unzipped_chunks:
+            pass
+    return directory_receipt
+
+
+verify_directory = verify_stream_unzip_directory
+check_directory = verify_stream_unzip_directory
+stream_unzip_verify_directory = verify_stream_unzip_directory
+reconcile_stream_unzip_directory = verify_stream_unzip_directory
+
+
 async def async_stream_unzip(
     chunks: AsyncIterable[bytes],
     password: Optional[bytes]=None,
     chunk_size: int=_DEFAULT_CHUNK_SIZE,
     allow_zip64: bool=True,
     allowed_encryption_mechanisms: Container[_Encryption]=_ALL_ENCRYPTIONS,
+    directory_receipt: Optional[DirectoryReceipt]=None,
+    receipt: Optional[DirectoryReceipt]=None,
 ) -> AsyncGenerator[Tuple[bytes, int, AsyncGenerator[bytes, None]], None]:
     async def to_async_iterable(sync_iterable):
         # asyncio.to_thread is not available until Python 3.9, and StopIteration doesn't get
@@ -541,12 +1278,15 @@ async def async_stream_unzip(
     if loop is None:
         import trio  # type: ignore [no-redef, assignment]
 
+    active_directory_receipt = directory_receipt if directory_receipt is not None else receipt
+
     unzipped_chunks = stream_unzip(
         zipfile_chunks=to_sync_iterable(chunks),
         password=password,
         chunk_size=chunk_size,
         allow_zip64=allow_zip64,
         allowed_encryption_mechanisms=allowed_encryption_mechanisms,
+        directory_receipt=active_directory_receipt,
     )
 
     async for name, size, chunks in to_async_iterable(unzipped_chunks):
@@ -684,3 +1424,36 @@ class AES192NotAllowed(AESNotAllowed):
 
 class AES256NotAllowed(AESNotAllowed):
     pass
+
+
+class DirectoryVerificationError(UnzipError):
+    def __init__(self, receipt: Optional[DirectoryReceipt]=None) -> None:
+        self.receipt = receipt
+        message = 'central directory does not reconcile with the received local file headers'
+        if receipt is not None and receipt.mismatches:
+            message = message + ': ' + '; '.join(receipt.mismatches)
+        super().__init__(message)
+
+
+class DirectoryMismatchError(DirectoryVerificationError):
+    pass
+
+
+class DirectoryTailTruncatedError(DirectoryVerificationError):
+    def __init__(self, receipt: Optional[DirectoryReceipt]=None) -> None:
+        self.receipt = receipt
+        message = 'central directory tail is truncated; already-read items are individually verified'
+        if receipt is not None and receipt.mismatches:
+            message = message + ': ' + '; '.join(receipt.mismatches)
+        UnzipError.__init__(self, message)
+
+
+DirectoryCheckReceipt = DirectoryReceipt
+DirectoryVerificationReceipt = DirectoryReceipt
+DirectoryCheckResult = DirectoryReceipt
+DirectoryVerificationResult = DirectoryReceipt
+DirectoryReconciliationReceipt = DirectoryReceipt
+DirectoryReceiptResult = DirectoryReceipt
+Receipt = DirectoryReceipt
+DirectoryCheckEntry = DirectoryEntryReceipt
+DirectoryCatalogRecord = DirectoryCatalogEntry
