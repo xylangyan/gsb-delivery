@@ -36,8 +36,11 @@ class Representer:
         if not isinstance(data, Data):  # pragma: no cover
             raise TypeError(f"{type(data)}")
         tag = "!" + self.tag
-        if data.mapping_params:
-            return dumper.represent_mapping(tag, {"urlpath": data.urlpath, **data.mapping_params})
+        mapping = dict(data.mapping_params)
+        if data.flatten:
+            mapping["flatten"] = True
+        if mapping:
+            return dumper.represent_mapping(tag, {"urlpath": data.urlpath, **mapping})
         if data.sequence_params:
             return dumper.represent_sequence(tag, chain((data.urlpath,), data.sequence_params))
         return dumper.represent_scalar(tag, data.urlpath)

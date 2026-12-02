@@ -1,0 +1,2 @@
+items: &items !inc {urlpath: "main.d/*.yml", flatten: true}
+alias: *items

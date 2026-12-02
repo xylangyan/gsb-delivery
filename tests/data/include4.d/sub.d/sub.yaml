@@ -1,0 +1,1 @@
+values: !inc {urlpath: "sub.d/values.d/*.yml", flatten: true, open: {mode: r}}

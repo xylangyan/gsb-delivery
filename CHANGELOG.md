@@ -4,6 +4,9 @@
 
 - ❎ Breaking Changes:
   - Drop support for Python 3.8 and below
+- Bug fix:
+  - Preserve the `flatten` option when serializing :class:`yaml_include.Data` include statements, so deferred
+    declarations round-trip through YAML without changing the expanded result.
 
 ## 2.2
 
