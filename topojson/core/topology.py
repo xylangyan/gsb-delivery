@@ -31,6 +31,7 @@ from ..utils import (
     serialize_as_topojson,
 )
 from . import incremental
+from .dissolve import dissolve as dissolve_topology
 from .extract import Extract
 from .hashmap import Hashmap
 
@@ -780,6 +781,65 @@ class Topology(Hashmap):
         if hashes is not None:
             topo._source_hashes = dict(hashes)
         return topo
+
+    def dissolve(
+        self,
+        key: str = "id",
+        object_name: str | int | None = None,
+        region_name: str = "regions",
+        patrol_name: str = "patrols",
+        inplace: bool = False,
+    ) -> Self | None:
+        """
+        Merge the polygons of the topology into regions, using its existing arcs.
+
+        The polygons are grouped by the feature `key` (a geometry id or a
+        property). Polygons of the same group that share an arc become one face;
+        polygons that only touch at a point stay separate faces. The internal
+        seams are removed, while the outer boundaries and the hole boundaries keep
+        the original arc references, including their direction. The arcs,
+        transform and bbox of the topology are not changed and the original object
+        stays readable. Two new objects are added to the returned topology:
+
+        - the region object holds one Polygon or MultiPolygon per group;
+        - the patrol object holds, for every pair of regions that share a border,
+          a MultiLineString with one line per shared arc and a `borders` property
+          with the arc index, its length and the signed reference of each side.
+
+        Parameters
+        ----------
+        key : str, optional
+            Geometry id (`"id"`) or property that names the group. Defaults to
+            `"id"`.
+        object_name : str, int, optional
+            Name or index of the object to dissolve. The only object if omitted.
+        region_name : str, optional
+            Name of the object with the dissolved regions. Defaults to `"regions"`.
+        patrol_name : str, optional
+            Name of the object with the shared borders. Defaults to `"patrols"`.
+        inplace : bool, optional
+            If `True`, add the objects to this topology and return `None`.
+            Defaults to `False`.
+
+        Returns
+        -------
+        Topology or None
+            A new topology with the dissolved regions if `inplace` is `False`,
+            otherwise `None`.
+        """
+        output = dissolve_topology(
+            self.output,
+            key=key,
+            object_name=object_name,
+            region_name=region_name,
+            patrol_name=patrol_name,
+        )
+        if inplace:
+            self.output = output
+            return None
+        result = self._copy()
+        result.output = output
+        return result
 
     def add(self, data: Any, object_name: str | None = None) -> Self:
         """
