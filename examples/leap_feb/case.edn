@@ -1,0 +1,48 @@
+;; GSB1109 示例情形三：闰年二月月末 + 跨月窗口。
+;; 2024 是闰年：#inst "2024-02" 的可取范围必须到 2024-02-29；
+;; 跨月窗 [2024-02-28, 2024-03-01] 覆盖 2/28、2/29、3/1 三天。
+;; 签 S-F29 把 DING（正式条 2024-02-29）固定在闰日，并迫使 BING 落到 2/28；
+;; 跨月签 S-CROSS 签收 2 件正好成立。
+{:name "leap-feb-2024"
+
+ :receipts
+ [{:receipt-id "R-BING-M"
+   :source-id "BING"
+   :venue "V2"
+   :kind :original
+   :date #inst "2024-02"}
+
+  {:receipt-id "R-DING-D"
+   :source-id "DING"
+   :venue "V2"
+   :kind :original
+   :date #inst "2024-02-29"}]
+
+ :policy
+ {:windows [[#inst "2024-02-28" #inst "2024-03-01"]]
+  :venues #{"V2"}
+  :source-ids #{"BING" "DING"}}
+
+ :signs
+ [{:sign-id "S-F29"
+   :window [#inst "2024-02-29" #inst "2024-02-29"]
+   :filter {:sources ["BING" "DING"]}
+   :quantity 1}
+
+  {:sign-id "S-CROSS"
+   :window [#inst "2024-02-28" #inst "2024-03-01"]
+   :filter {:venues ["V2"]}
+   :quantity 2}]
+
+ :work-orders
+ [{:work-order-id "WO-FEB-LEAP"
+   :segments [#inst "2024-02"]
+   :filter {:sources ["BING" "DING"]}}
+
+  {:work-order-id "WO-MAR-1"
+   :segments [#inst "2024-03-01" #inst "2024-03-01"]
+   :filter {:venues ["V2"]}}
+
+  {:work-order-id "WO-CROSS"
+   :segments [[#inst "2024-02-28" #inst "2024-03-01"]]
+   :filter {:sources ["BING" "DING"]}}]}

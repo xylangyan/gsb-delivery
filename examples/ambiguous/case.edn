@@ -1,0 +1,61 @@
+;; GSB1109 示例情形四：多份签的日期窗与原件组相交，结果仍有多个可能。
+;; 甲的年条+月条与允许窗相交后可取 1/1、1/2、1/3；乙的正式条钉在 1/1。
+;; S1（1/1，组{甲,乙}，签收1）迫使甲离开 1/1；
+;; S2（1/2–1/3，组{甲}，签收1）只把甲限制在这两天；
+;; S3（1/1–1/3，组{甲,乙}，签收2）恒成立。
+;; 于是甲可能在 1/2 或 1/3 —— 出两份完整见证；
+;; 工单 WO-D2（只圈 1/2，组{甲,乙}）的收件数为下界 0、上界 1。
+{:name "ambiguous-overlap"
+
+ :receipts
+ [{:receipt-id "R-JIA-Y"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :original
+   :date #inst "2024"}
+
+  {:receipt-id "R-JIA-M"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :supplement
+   :date #inst "2024-01"}
+
+  {:receipt-id "R-YI-D"
+   :source-id "YI"
+   :venue "V1"
+   :kind :original
+   :date #inst "2024-01-01"}]
+
+ :policy
+ {:windows [[#inst "2024-01-01" #inst "2024-01-03"]]
+  :venues #{"V1"}
+  :source-ids #{"JIA" "YI"}}
+
+ :signs
+ [{:sign-id "S1"
+   :window [#inst "2024-01-01" #inst "2024-01-01"]
+   :filter {:sources ["JIA" "YI"]}
+   :quantity 1}
+
+  {:sign-id "S2"
+   :window [#inst "2024-01-02" #inst "2024-01-03"]
+   :filter {:sources ["JIA"]}
+   :quantity 1}
+
+  {:sign-id "S3"
+   :window [#inst "2024-01-01" #inst "2024-01-03"]
+   :filter {:sources ["JIA" "YI"]}
+   :quantity 2}]
+
+ :work-orders
+ [{:work-order-id "WO-D2"
+   :segments [#inst "2024-01-02" #inst "2024-01-02"]
+   :filter {:sources ["JIA" "YI"]}}
+
+  {:work-order-id "WO-23"
+   :segments [[#inst "2024-01-02" #inst "2024-01-03"]]
+   :filter {:sources ["JIA" "YI"]}}
+
+  {:work-order-id "WO-ALL"
+   :segments [[#inst "2024-01-01" #inst "2024-01-03"]]
+   :filter {:venues ["V1"]}}]}

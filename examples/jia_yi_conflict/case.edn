@@ -1,0 +1,52 @@
+;; GSB1109 示例情形二：在情形一基础上“再加一张甲确在 1 月 1 日的交场票”。
+;; 甲被钉到 2024-01-01，乙的正式条也在 2024-01-01；
+;; 于是 S-D1（1 月 1 日签收 1 件）至少要装 2 件、S-D2（1 月 2 日 1 件）无人可装，
+;; 引擎必须报出共同不能成立的原件日期与实盘签，而不是把补条/首日读数硬凑成总数。
+{:name "jia-yi-conflict"
+
+ :receipts
+ [{:receipt-id "R-JIA-Y"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :original
+   :date #inst "2024"}
+
+  {:receipt-id "R-JIA-M"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :supplement
+   :date #inst "2024-01"}
+
+  {:receipt-id "R-YI-D"
+   :source-id "YI"
+   :venue "V1"
+   :kind :original
+   :date #inst "2024-01-01"}
+
+  ;; 新增：甲确在 1 月 1 日的交场票（带自己的原文位置）
+  {:receipt-id "R-JIA-TICKET"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :delivery-ticket
+   :date #inst "2024-01-01"}]
+
+ :policy
+ {:windows [[#inst "2024-01-01" #inst "2024-01-02"]]
+  :venues #{"V1"}
+  :source-ids #{"JIA" "YI"}}
+
+ :signs
+ [{:sign-id "S-D1"
+   :window [#inst "2024-01-01" #inst "2024-01-01"]
+   :filter {:sources ["JIA" "YI"]}
+   :quantity 1}
+
+  {:sign-id "S-D2"
+   :window [#inst "2024-01-02" #inst "2024-01-02"]
+   :filter {:sources ["JIA" "YI"]}
+   :quantity 1}]
+
+ :work-orders
+ [{:work-order-id "WO-JAN"
+   :segments [#inst "2024-01"]
+   :filter {:sources ["JIA" "YI"]}}]}

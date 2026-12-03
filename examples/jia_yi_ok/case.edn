@@ -1,0 +1,54 @@
+;; GSB1109 示例情形一：甲/乙两日窗 + 两张逐日实盘签（一致，唯一安排）
+;; 三条 EDN 原条经旧 edn_format.loads 都会读成 2024-01-01，
+;; 但本核对保留 #inst 原串精度：甲=整年再补整月，乙=单日。
+{:name "jia-yi-ok"
+
+ :receipts
+ [;; 甲的原条：只报年
+  {:receipt-id "R-JIA-Y"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :original
+   :date #inst "2024"}
+
+  ;; 后来同一件甲补的月条（同一原件的重复收据，只算一件）
+  {:receipt-id "R-JIA-M"
+   :source-id "JIA"
+   :venue "V1"
+   :kind :supplement
+   :date #inst "2024-01"}
+
+  ;; 乙的正式条：给足年月日
+  {:receipt-id "R-YI-D"
+   :source-id "YI"
+   :venue "V1"
+   :kind :original
+   :date #inst "2024-01-01"}]
+
+ ;; 另行给出的允许入仓日历窗、场地、原件号
+ :policy
+ {:windows [[#inst "2024-01-01" #inst "2024-01-02"]]
+  :venues #{"V1"}
+  :source-ids #{"JIA" "YI"}}
+
+ ;; 两张“两天签的各一件”：1 月 1 日、1 月 2 日各签收 1 件
+ :signs
+ [{:sign-id "S-D1"
+   :window [#inst "2024-01-01" #inst "2024-01-01"]
+   :filter {:sources ["JIA" "YI"]}
+   :quantity 1}
+
+  {:sign-id "S-D2"
+   :window [#inst "2024-01-02" #inst "2024-01-02"]
+   :filter {:sources ["JIA" "YI"]}
+   :quantity 1}]
+
+ ;; 工单：2024 年 1 月整月，原件集合 {甲, 乙}
+ :work-orders
+ [{:work-order-id "WO-JAN"
+   :segments [#inst "2024-01"]
+   :filter {:sources ["JIA" "YI"]}}
+
+  {:work-order-id "WO-JIA-SEG"
+   :segments [#inst "2024-01-01" #inst "2024-01-02"]
+   :filter {:sources ["JIA"]}}]}
