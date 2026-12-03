@@ -1,0 +1,161 @@
+========================================================================
+PART 2 -- linked ticket, [payload] + [maintenance] on one page
+========================================================================
+
+--- original page (numbered) ---
+  1 | [registry]
+  2 | site = north-7
+  3 | token
+  4 | empty =
+  5 | 
+  6 | [payload]
+  7 | load = top
+  8 |   first
+  9 | 
+ 10 | # equipment
+ 11 |   second = on
+ 12 | 
+ 13 | [maintenance]
+ 14 | mode = auto
+ 15 |   diag
+ 16 | 
+ 17 | # equipment
+ 18 |   second = on
+ 19 |   token
+ 20 | note =
+
+--- read-back of ORIGINAL, both real entry points ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst\n\nsecond = on'
+  [maintenance] mode = 'auto\ndiag\n\nsecond = on\ntoken'
+  [maintenance] note = ''
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst'
+  [payload] second = 'on'
+  [maintenance] mode = 'auto\ndiag'
+  [maintenance] second = 'on'
+  [maintenance] token = None
+  [maintenance] note = ''
+  [FAIL] R1 strict payload.second == 'off'
+  [FAIL] R2 loose  payload.load contains 'second = off'
+  [FAIL] R3 loose  maintenance.mode contains 'second = off'
+  [FAIL] R4 loose  maintenance.token is None (no-value key, not swallowed)
+  [FAIL] R5 strict maintenance.second == 'off'
+  [PASS] R6 strict maintenance.note == '' (explicit empty string)
+  [PASS] R7 frozen [registry] intact: token None, empty '', site north-7
+
+--- NAIVE per-section minimum: gear lines 11+18 only (2 lines) ---
+--- a/page2.ini
++++ b/page2.ini
+@@ -8,13 +8,13 @@
+   first
+ 
+ # equipment
+-  second = on
++  second = off
+ 
+ [maintenance]
+ mode = auto
+   diag
+ 
+ # equipment
+-  second = on
++  second = off
+   token
+ note =
+
+Each section passes in its own read end (R1/R2 strict+loose for payload,
+R3 loose for maintenance), but the combined page fails R4: the loose end
+swallows the indented no-value `token` into `mode`'s continuation -- in loose
+mode an empty line does NOT end a multiline value, so every indented
+line after `mode = auto` belongs to `mode`.
+
+--- read-back of NAIVE page, both real entry points ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst\n\nsecond = off'
+  [maintenance] mode = 'auto\ndiag\n\nsecond = off\ntoken'
+  [maintenance] note = ''
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst'
+  [payload] second = 'off'
+  [maintenance] mode = 'auto\ndiag'
+  [maintenance] second = 'off'
+  [maintenance] token = None
+  [maintenance] note = ''
+  [PASS] R1 strict payload.second == 'off'
+  [PASS] R2 loose  payload.load contains 'second = off'
+  [PASS] R3 loose  maintenance.mode contains 'second = off'
+  [FAIL] R4 loose  maintenance.token is None (no-value key, not swallowed)
+  [PASS] R5 strict maintenance.second == 'off'
+  [PASS] R6 strict maintenance.note == '' (explicit empty string)
+  [PASS] R7 frozen [registry] intact: token None, empty '', site north-7
+
+--- SHIPPED whole page: gear lines 11+18 plus dedent of line 19 (3 lines) ---
+--- a/page2.ini
++++ b/page2.ini
+@@ -8,13 +8,13 @@
+   first
+ 
+ # equipment
+-  second = on
++  second = off
+ 
+ [maintenance]
+ mode = auto
+   diag
+ 
+ # equipment
+-  second = on
+-  token
++  second = off
++token
+ note =
+
+
+--- read-back of SHIPPED page, both real entry points ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst\n\nsecond = off'
+  [maintenance] mode = 'auto\ndiag\n\nsecond = off'
+  [maintenance] token = None
+  [maintenance] note = ''
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst'
+  [payload] second = 'off'
+  [maintenance] mode = 'auto\ndiag'
+  [maintenance] second = 'off'
+  [maintenance] token = None
+  [maintenance] note = ''
+  [PASS] R1 strict payload.second == 'off'
+  [PASS] R2 loose  payload.load contains 'second = off'
+  [PASS] R3 loose  maintenance.mode contains 'second = off'
+  [PASS] R4 loose  maintenance.token is None (no-value key, not swallowed)
+  [PASS] R5 strict maintenance.second == 'off'
+  [PASS] R6 strict maintenance.note == '' (explicit empty string)
+  [PASS] R7 frozen [registry] intact: token None, empty '', site north-7
+
+Minimality: R3 forces line 18 to stay an indented continuation carrying
+'second = off' (dedenting it would drop the gear line from `mode`); R1/R5 force
+the gear value 'off' on lines 11 and 18.  With line 19 indented, the loose end
+always reads it as part of `mode` (empty lines do not reset a loose value), so
+R4 can only be met by dedenting line 19 to column 0.  Hence 3 changed lines is
+the minimum, and the three changes must ship together: 11+18 alone break R4,
+19 alone leaves the gears at 'on' (R1/R3/R5 fail).  Line count and the frozen
+[registry] section are byte-identical to the original.

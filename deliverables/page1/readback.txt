@@ -1,0 +1,90 @@
+========================================================================
+PART 1 -- single page, [payload] gear line, two real read ends
+========================================================================
+
+--- original page (numbered) ---
+  1 | [registry]
+  2 | site = north-7
+  3 | token
+  4 | empty =
+  5 | 
+  6 | [payload]
+  7 | load = top
+  8 |   first
+  9 | 
+ 10 | # equipment
+ 11 |   second = on
+
+--- read-back of ORIGINAL, both real entry points ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst\n\nsecond = on'
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst'
+  [payload] second = 'on'
+
+Note: loose `load` continuation contains `second = on`; the column-0
+`# equipment` comment appears in no parsed value; strict exposes
+`second` as its own key.  registry.token (no-value) and registry.empty
+(explicit `=`) read as None vs '' on both ends.
+
+--- TICKET 1: unify `second` gear to 'off' (permit: line 11 only) ---
+diff (exactly one approved line changes):
+--- a/page1.ini
++++ b/page1.ini
+@@ -8,4 +8,4 @@
+   first
+ 
+ # equipment
+-  second = on
++  second = off
+
+--- read-back of SHIPPED page, both real entry points ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst\n\nsecond = off'
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [registry] site = 'north-7'
+  [registry] token = None
+  [registry] empty = ''
+  [payload] load = 'top\nfirst'
+  [payload] second = 'off'
+signed-target checks:
+  [PASS] loose  payload.load contains 'second = off'
+  [PASS] strict payload.second == 'off'
+  [PASS] loose  registry.token is None (no-value item)
+  [PASS] strict registry.token is None (no-value item)
+  [PASS] loose  registry.empty == '' (explicit empty string)
+  [PASS] strict registry.empty == '' (explicit empty string)
+  [PASS] loose  registry.empty is not registry.token ('' vs None distinct)
+
+--- TICKET B: loose `load` must keep 'second = on' AND strict `second` must read 'off' ---
+Permit covers only line 11 (value or indent).  Full option space:
+  option keep  '  second = on'  (indent 2, value on)
+    loose  payload.load = 'top\nfirst\n\nsecond = on'
+    strict payload.second = 'on'
+    keeps 'second = on' in loose load: True; strict reads 'off': False  -> cannot satisfy both
+  option value '  second = off' (indent 2, value off)
+    loose  payload.load = 'top\nfirst\n\nsecond = off'
+    strict payload.second = 'off'
+    keeps 'second = on' in loose load: False; strict reads 'off': True  -> cannot satisfy both
+  option dedent 'second = on'   (indent 0, value on)
+    loose  payload.load = 'top\nfirst'
+    strict payload.second = 'on'
+    keeps 'second = on' in loose load: False; strict reads 'off': False  -> cannot satisfy both
+  option both   'second = off'  (indent 0, value off)
+    loose  payload.load = 'top\nfirst'
+    strict payload.second = 'off'
+    keeps 'second = on' in loose load: False; strict reads 'off': True  -> cannot satisfy both
+CONFLICT: the loose requirement forces line 11 to stay an indented
+`second = on` continuation (dedenting drops it from `load` entirely, so the loose
+end would miss a registered item), while the strict requirement forces the same
+physical line to carry `off`.  One physical line cannot hold both literals;
+ticket B is held, no shipment.

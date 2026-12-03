@@ -1,0 +1,133 @@
+========================================================================
+PART 3 -- multi-page batch, joint tickets, local propagation
+========================================================================
+
+--- page 'payload' (read ends: loose + strict) ---
+  1 | [registry]
+  2 | site = north-7
+  3 | 
+  4 | [payload]
+  5 | load = top
+  6 |   first
+  7 | 
+  8 | # equipment
+  9 |   second = on
+
+--- page 'maintenance' (read ends: loose + strict) ---
+  1 | [maintenance]
+  2 | mode = auto
+  3 |   password = <redacted>
+  4 |   line1
+  5 |   line2
+  6 | note =
+
+--- page 'fleet' (read ends: strict only) ---
+  1 | [fleet]
+  2 | site = north-7
+  3 | stride = 1
+
+--- tickets (all occurrences share one approval option) ---
+  ticket 3 option apply: fleet:L3 -> 'stride = 2'
+  ticket 3 option keep: (no-op)
+  ticket 5 option apply: payload:L2 -> 'site = north-9', fleet:L2 -> 'site = north-9'
+  ticket 5 option keep: (no-op)
+  ticket 7 option apply: payload:L9 -> '  second = off', maintenance:L3 -> 'password = <redacted>'
+  ticket 7 option keep: (no-op)
+
+--- registered reads (signed per page) ---
+  PP1: page=payload end=strict -> strict payload.second == 'off' (new gear value)
+  PP2: page=payload end=loose -> loose payload.load contains 'second = off'
+  PR1: page=payload end=strict -> strict registry.site == 'north-9'
+  MP1: page=maintenance end=loose -> loose maintenance.mode still contains the two following lines
+  MP2: page=maintenance end=strict -> strict maintenance.note == ''
+  FS1: page=fleet end=strict -> strict fleet.stride == '2'
+  FS2: page=fleet end=strict -> strict fleet.site == 'north-9'
+
+--- solving (arc consistency, page-local real reads) ---
+  propagate: read PP1 on page 'payload' narrows ticket 7 ['apply', 'keep'] -> ['apply']
+  propagate: read PR1 on page 'payload' narrows ticket 5 ['apply', 'keep'] -> ['apply']
+  propagate: read MP1 on page 'maintenance' narrows ticket 7 ['apply'] -> []
+  propagate: read FS1 on page 'fleet' narrows ticket 3 ['apply', 'keep'] -> ['apply']
+  fixpoint after 2 sweep(s); real parser reads so far: 14
+  domains at fixpoint: {3: ['apply'], 5: ['apply'], 7: []}
+  (global cartesian would be 8 assignments x 3 pages; solver used 14 local page reads instead)
+
+--- CONFLICT: ticket(s) [7] have no jointly satisfiable option ---
+witness for ticket 7:
+  option apply:
+    payload/loose: {'registry.site': 'north-7', 'payload.load': 'top\nfirst\n\nsecond = off'}
+    payload/strict: {'registry.site': 'north-7', 'payload.load': 'top\nfirst', 'payload.second': 'off'}
+    maintenance/loose: {'maintenance.mode': 'auto', 'maintenance.password': '<redacted>\nline1\nline2', 'maintenance.note': ''}
+    maintenance/strict: {'maintenance.mode': 'auto', 'maintenance.password': '<redacted>\nline1\nline2', 'maintenance.note': ''}
+  option keep:
+    payload/loose: {'registry.site': 'north-7', 'payload.load': 'top\nfirst\n\nsecond = on'}
+    payload/strict: {'registry.site': 'north-7', 'payload.load': 'top\nfirst', 'payload.second': 'on'}
+    maintenance/loose: {'maintenance.mode': 'auto\npassword = <redacted>\nline1\nline2', 'maintenance.note': ''}
+    maintenance/strict: {'maintenance.mode': 'auto\npassword = <redacted>\nline1\nline2', 'maintenance.note': ''}
+  requirements in play:
+    PP1 (page payload, end strict): strict payload.second == 'off' (new gear value)
+    PP2 (page payload, end loose): loose payload.load contains 'second = off'
+    PR1 (page payload, end strict): strict registry.site == 'north-9'
+    MP1 (page maintenance, end loose): loose maintenance.mode still contains the two following lines
+    MP2 (page maintenance, end strict): strict maintenance.note == ''
+  ticket 7: PP1 forces option 'apply' (payload strict needs the new
+  second value), MP1 forces option 'keep' (dedenting the password line makes
+  `line1`/`line2` attach to the new `password` key, so the loose end reads them
+  under the wrong key).  One ticket, one option, two contradictory physical
+  outcomes -> held, no shipment for ticket 7.
+
+--- shippable tickets (singleton domains): {3: 'apply', 5: 'apply'} ---
+--- a/payload_page.ini
++++ b/payload_page.ini
+@@ -1,5 +1,5 @@
+ [registry]
+-site = north-7
++site = north-9
+ 
+ [payload]
+ load = top
+
+--- a/fleet_page.ini
++++ b/fleet_page.ini
+@@ -1,3 +1,3 @@
+ [fleet]
+-site = north-7
+-stride = 1
++site = north-9
++stride = 2
+
+total changed physical lines: 3
+
+--- verification of shipped pages against every registered read ---
+  [HELD] PP1: strict payload.second == 'off' (new gear value)
+  [HELD] PP2: loose payload.load contains 'second = off'
+  [PASS] PR1: strict registry.site == 'north-9'
+  [PASS] MP1: loose maintenance.mode still contains the two following lines
+  [PASS] MP2: strict maintenance.note == ''
+  [PASS] FS1: strict fleet.stride == '2'
+  [PASS] FS2: strict fleet.site == 'north-9'
+
+--- shipped page 'payload', read-back both ends ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [registry] site = 'north-9'
+  [payload] load = 'top\nfirst\n\nsecond = on'
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [registry] site = 'north-9'
+  [payload] load = 'top\nfirst'
+  [payload] second = 'on'
+
+--- shipped page 'maintenance', read-back both ends ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [maintenance] mode = 'auto\npassword = <redacted>\nline1\nline2'
+  [maintenance] note = ''
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [maintenance] mode = 'auto\npassword = <redacted>\nline1\nline2'
+  [maintenance] note = ''
+
+--- shipped page 'fleet', read-back both ends ---
+end=loose (allow_no_value=True, empty_lines_in_values=True)
+  [fleet] site = 'north-9'
+  [fleet] stride = '2'
+end=strict (allow_no_value=True, empty_lines_in_values=False)
+  [fleet] site = 'north-9'
+  [fleet] stride = '2'
