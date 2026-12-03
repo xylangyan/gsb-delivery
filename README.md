@@ -44,6 +44,62 @@ meta.set_author_list_from_string('Isaac Azimov, Arthur Charles Clarke')
 ebookmeta.set_metadata('test.epub', meta)  # Set epub metadata from Metadata class
 ```
 
+## Offline cover patch for multi-OPF EPUB
+
+Some delivery volumes bundle several OPF files: the first OPF still has to
+open with the unmodified ebookmeta reader, while signed legacy and
+distribution OPFs keep their original package members. Two read ports exist
+for a manifest href and they must not be conflated:
+
+* the native ebookmeta port opens the literal href (EPUB3 cover-image item)
+  or the once-decoded href (EPUB2 path), joined to the OPF directory;
+* the warehouse reviewer port percent-decodes the href exactly once, joins
+  it to the OPF directory and matches the member case-sensitively.
+
+Historical archives can contain both the percent-encoded literal member and
+its decoded counterpart, so member names are never bulk-decoded or
+deduplicated. `patch_epub_covers` only writes an href whose literal and
+decoded resolution is the same permitted member, keeping both ports in
+agreement.
+
+```python
+import ebookmeta
+from ebookmeta import CoverTicket, patch_epub_covers, read_manifest_ports
+
+# Check sheet: which member each port actually reads, before and after.
+reads = read_manifest_ports('volume.epub', 'OPS/main.opf', 'cover')
+print(reads[0].native.member, reads[0].reviewer.member)
+
+ticket = CoverTicket(
+    opf='OPS/main.opf',
+    manifest_item_id='cover',
+    image_data=new_image_bytes,
+    allowed_hrefs=['p.jpg', 'q.jpg'],
+    allowed_members=[],                 # existing members allowed to change
+    new_members=['OPS/p.jpg', 'OPS/q.jpg'],
+)
+result = patch_epub_covers('volume.epub', [ticket], 'volume.patched.epub')
+print(result.image_member_cost)        # new/changed image members only
+print(result.assignments)              # chosen href and member per OPF
+print(result.after_reads)              # both ports re-read on the output
+```
+
+Tickets are signed instructions: only the listed OPF manifest item changes,
+only listed existing members may be rewritten, and new members can only be
+created at listed positions. Unsigned manifest items and members stay
+byte-for-byte identical and the OPF order in the ZIP is preserved. Several
+tickets may share one new member only when the image bytes are identical;
+different images approved for the same member name raise
+`NoCoverPlanError` carrying every involved OPF, manifest item and signed
+member. The planner minimizes the number of physical image members created
+or content-changed; OPF href rewrites are free.
+
+`verify_native_cover('volume.patched.epub', 'OPS/legacy.opf')` runs the real
+ebookmeta reader against any OPF, building a throwaway test copy that points
+the container at a non-first OPF. Delivery volumes themselves are never
+reordered this way.
+
+
 ## Metadata class
 
 ### Attributes

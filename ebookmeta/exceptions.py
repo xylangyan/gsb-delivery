@@ -31,3 +31,17 @@ class UnknownFormatException(Error):
 
 class BadEpubVersionException(Error):
     pass
+
+
+class CoverPatchError(Error):
+    pass
+
+
+class TicketValidationError(CoverPatchError):
+    pass
+
+
+class NoCoverPlanError(CoverPatchError):
+    def __init__(self, msg='', conflicts=None):
+        Error.__init__(self, msg)
+        self.conflicts = conflicts or []

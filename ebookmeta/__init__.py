@@ -1,11 +1,35 @@
 from .metadata import Metadata
 from .exceptions import BadFormat, UnknownFormatException
+from .exceptions import CoverPatchError, NoCoverPlanError, TicketValidationError
 from .fb2 import Fb2
 from .epub2 import Epub2
 from .epub3 import Epub3
+from .coverpatch import (
+    CoverTicket,
+    CoverPatchResult,
+    ManifestRead,
+    MemberRead,
+    native_member_for,
+    reviewer_member_for,
+    first_opf_member,
+    rewrite_container_first_opf,
+    verify_native_cover,
+    patch_epub_covers,
+    patch_epub_covers_in_place,
+    read_manifest_ports,
+)
 from .utils import get_file_creation_time, get_file_modified_time
 
-__all__ = ['get_metadata', 'set_metadata', 'Metadata', 'get_filename_from_pattern']
+__all__ = [
+    'get_metadata', 'set_metadata', 'Metadata', 'get_filename_from_pattern',
+    'CoverTicket', 'CoverPatchResult', 'ManifestRead', 'MemberRead',
+    'native_member_for', 'reviewer_member_for',
+    'first_opf_member', 'rewrite_container_first_opf',
+    'verify_native_cover',
+    'patch_epub_covers', 'patch_epub_covers_in_place',
+    'read_manifest_ports',
+    'CoverPatchError', 'NoCoverPlanError', 'TicketValidationError',
+]
 
 
 def _get_ebook(file):
