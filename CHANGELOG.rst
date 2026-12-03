@@ -1,6 +1,14 @@
 Change Log
 ----------
 
+Version 1.9.0 (unreleased):
+
+- Add explicit compound layouts (``h5netcdf.CompoundLayout`` /
+ ``h5netcdf.CompoundMember``) for netCDF compound variables.  Member roles
+ (fixed width text, raw byte cells with exact shape, numeric values) and the
+ original offsets and record size are stored with the data and read back per
+ variable, without inferring roles from dtype names or array lengths.
+
 Version 1.8.3 (November 11th, 2026):
 
 - Fix HDF 1.10 compatibility CI run, which broke with ubuntu-26.04, use GCC 13 in CI (:pull:`336`) by `Kai Mühlbauer <https://github.com/kmuehlbauer>`_

@@ -13,4 +13,8 @@ except Exception:
     # Disable minimum version checks on downstream libraries.
     __version__ = "999"
 
+from .compound import COMPOUND_LAYOUT_ATTR as COMPOUND_LAYOUT_ATTR  # noqa
+from .compound import CompoundLayout as CompoundLayout  # noqa
+from .compound import CompoundMember as CompoundMember  # noqa
+from .compound import CompoundSchema as CompoundSchema  # noqa
 from .core import CompatibilityError, Dimension, File, Group, Variable  # noqa

@@ -287,6 +287,88 @@ encoding detector or a general conversion for correctly decoded attributes.
 The recovery does not modify the file. Where possible, ask the data provider to
 correct the attribute's encoding metadata.
 
+.. _compound layouts:
+
+Explicit compound layouts
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A netCDF compound variable can mix fixed width text, raw one byte cells and
+numeric members.  The HDF5 type alone does not say which member is which: a
+three cell run may be a short fixed width name or three raw cells.  h5netcdf
+therefore never guesses member roles from the type short name or from array
+lengths.  Instead, an explicit :class:`h5netcdf.CompoundLayout` is stored with
+the variable (and optionally its committed type) when the variable is created.
+
+.. code-block:: python
+
+  import numpy as np
+  import h5netcdf
+
+  physical = np.dtype(
+      {
+          "names": ["name", "grid", "value"],
+          "formats": [np.dtype(("S1", (3,))), np.dtype(("S1", (2, 3))), "<i2"],
+          "offsets": [0, 4, 12],
+          "itemsize": 16,
+      }
+  )
+  layout = h5netcdf.CompoundLayout(
+      members=[
+          h5netcdf.CompoundMember("name", 0, "text", width=3),
+          h5netcdf.CompoundMember("grid", 4, "bytes", shape=(2, 3)),
+          h5netcdf.CompoundMember("value", 12, "number", dtype="<i2"),
+      ],
+      itemsize=16,
+  )
+
+  with h5netcdf.File("mydata.nc", "w") as f:
+      f.dimensions["record"] = 2
+      f.create_variable(
+          "samples", ("record",), dtype=physical, compound_layout=layout
+      )
+
+The layout keeps the original member order, the exact byte offsets and the
+total record size.  Padding bytes are preserved as opaque space; their content
+is not interpreted.  Reads through h5netcdf return fixed width strings for
+``text`` members, exact ``S1`` arrays (with every dimension and byte, including
+zero bytes) for ``bytes`` members, and the stored values for ``number``
+members.
+
+Role declarations are per variable.  Two variables may share one physical
+compound type but declare different roles, for example one reading offset 0 as
+a fixed width name and another reading the same three cells as raw bytes:
+
+.. code-block:: python
+
+  layout_raw = h5netcdf.CompoundLayout(
+      members=[
+          h5netcdf.CompoundMember("name", 0, "bytes", shape=(3,)),
+          h5netcdf.CompoundMember("grid", 4, "bytes", shape=(2, 3)),
+          h5netcdf.CompoundMember("value", 12, "number", dtype="<i2"),
+      ],
+      itemsize=16,
+  )
+
+  with h5netcdf.File("mydata.nc", "w") as f:
+      f.dimensions["record"] = 2
+      cmptype = f.create_cmptype(physical, "samples_t", compound_layout=layout)
+      f.create_variable("samples", ("record",), dtype=cmptype, compound_layout=layout)
+      f.create_variable(
+          "samples_raw", ("record",), dtype=cmptype, compound_layout=layout_raw
+      )
+
+A reader retrieves the approval belonging to the actual variable, not to the
+shared type:
+
+.. code-block:: python
+
+  with h5netcdf.File("mydata.nc", "r") as f:
+      f["samples"].compound_layout  # the text approval above
+      f["samples_raw"].member_kind("name")  # "bytes"
+
+Existing compound variables created without ``compound_layout`` keep their
+previous behavior; no layout is attached and nothing is reinterpreted.
+
 .. _phony dims:
 
 Datasets with missing dimension scales

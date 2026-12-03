@@ -1,5 +1,6 @@
 import gc
 import io
+import os
 import random
 import re
 import string
@@ -3152,6 +3153,255 @@ def test_compoundtype_creation(tmp_local_or_remote_netcdf, netcdf_write_module):
         assert array_equal(ds["data"][:], cmp_array)
         assert ds["data"].datatype == cmptype
         assert ds["data"].dtype == cmptype.dtype
+
+
+# -- explicit compound layout handling -------------------------------------
+
+_LAYOUT_PHYSICAL = np.dtype(
+    {
+        "names": ["name", "grid", "value"],
+        "formats": [np.dtype(("S1", (3,))), np.dtype(("S1", (2, 3))), "<i2"],
+        "offsets": [0, 4, 12],
+        "itemsize": 16,
+    }
+)
+_LAYOUT_GRID = np.array([[0x41, 0x00, 0x42], [0x00, 0x43, 0x44]], dtype="u1").view("S1")
+_LAYOUT_TEXT = h5netcdf.CompoundLayout(
+    members=[
+        h5netcdf.CompoundMember("name", 0, "text", width=3),
+        h5netcdf.CompoundMember("grid", 4, "bytes", shape=(2, 3)),
+        h5netcdf.CompoundMember("value", 12, "number", dtype="<i2"),
+    ],
+    itemsize=16,
+)
+_LAYOUT_RAW = h5netcdf.CompoundLayout(
+    members=[
+        h5netcdf.CompoundMember("name", 0, "bytes", shape=(3,)),
+        h5netcdf.CompoundMember("grid", 4, "bytes", shape=(2, 3)),
+        h5netcdf.CompoundMember("value", 12, "number", dtype="<i2"),
+    ],
+    itemsize=16,
+)
+
+
+def _layout_records(layout):
+    arr = np.zeros(2, dtype=layout.view_dtype(_LAYOUT_PHYSICAL))
+    if layout.kind("name") == "text":
+        arr["name"][0] = b"Q"
+        arr["name"][1] = b"Q"
+    else:
+        arr["name"][0] = np.array([0x51, 0x00, 0x00], dtype="u1").view("S1")
+        arr["name"][1] = np.array([0x51, 0x00, 0x00], dtype="u1").view("S1")
+    arr["grid"][0] = _LAYOUT_GRID
+    arr["grid"][1] = _LAYOUT_GRID
+    arr["value"] = [17, 29]
+    return arr
+
+
+def _write_layout_file(path):
+    with h5netcdf.File(path, "w") as f:
+        f.dimensions["record"] = 2
+        f.create_variable(
+            "samples",
+            ("record",),
+            dtype=_LAYOUT_PHYSICAL,
+            data=_layout_records(_LAYOUT_TEXT),
+            compound_layout=_LAYOUT_TEXT,
+        )
+        f.create_variable(
+            "samples_raw",
+            ("record",),
+            dtype=_LAYOUT_PHYSICAL,
+            data=_layout_records(_LAYOUT_RAW),
+            compound_layout=_LAYOUT_RAW,
+        )
+
+
+def test_compound_layout_roles_are_explicit():
+    # Roles come from the layout, never from member names or array lengths.
+    assert _LAYOUT_TEXT.kind("name") == "text"
+    assert _LAYOUT_TEXT.kind("grid") == "bytes"
+    assert _LAYOUT_TEXT.kind("value") == "number"
+    assert _LAYOUT_RAW.kind("name") == "bytes"
+    assert _LAYOUT_TEXT.view_dtype(_LAYOUT_PHYSICAL)["name"] == np.dtype("S3")
+    assert _LAYOUT_RAW.view_dtype(_LAYOUT_PHYSICAL)["name"] == np.dtype(("S1", (3,)))
+
+
+def test_compound_layout_roundtrip(tmp_local_netcdf):
+    _write_layout_file(tmp_local_netcdf)
+
+    with h5netcdf.File(tmp_local_netcdf, "r") as f:
+        v = f["samples"]
+        # offsets and total record size survive reopening
+        assert v.dtype.itemsize == 16
+        assert v.dtype.fields["name"][1] == 0
+        assert v.dtype.fields["grid"][1] == 4
+        assert v.dtype.fields["value"][1] == 12
+
+        # per-variable approvals are read back explicitly
+        layout = v.compound_layout
+        assert [m.name for m in layout] == ["name", "grid", "value"]
+        assert [m.offset for m in layout] == [0, 4, 12]
+        assert layout.itemsize == 16
+        assert v.member_kind("name") == "text"
+        assert v.member_kind("grid") == "bytes"
+        assert v.member_kind("value") == "number"
+
+        raw = f["samples_raw"]
+        assert raw.member_kind("name") == "bytes"
+        assert raw.compound_layout.itemsize == 16
+
+        text = v[:]
+        # text member is a fixed width string
+        assert text.dtype["name"] == np.dtype("S3")
+        assert text["name"][0] == b"Q"
+        # raw byte member keeps every dimension and byte
+        assert text.dtype["grid"].base == np.dtype("S1")
+        assert text["grid"].shape == (2, 2, 3)
+        np.testing.assert_equal(text[0]["grid"], _LAYOUT_GRID)
+        # numeric member keeps its value
+        np.testing.assert_equal(text["value"], [17, 29])
+        # second record keeps its 16 byte stride
+        first = text[0].tobytes()
+        second = text[1].tobytes()
+        assert len(first) == len(second) == 16
+        assert np.frombuffer(second[-4:], dtype="<i2")[0] == 29
+
+
+def test_compound_layout_modify_one_record(tmp_local_netcdf):
+    _write_layout_file(tmp_local_netcdf)
+
+    with h5netcdf.File(tmp_local_netcdf, "a") as f:
+        v = f["samples"]
+        record = v[1:2].copy()
+        record["grid"][0, 1, 1] = b"E"
+        v[1:2] = record
+
+    with h5netcdf.File(tmp_local_netcdf, "r") as f:
+        text = f["samples"][:]
+        raw = f["samples_raw"][:]
+        # only the requested cell in the second record changed
+        np.testing.assert_equal(
+            text[1]["grid"], np.array([[b"A", b"", b"B"], [b"", b"E", b"D"]])
+        )
+        np.testing.assert_equal(text[0]["grid"], _LAYOUT_GRID)
+        np.testing.assert_equal(text["value"], [17, 29])
+        # the other column and its byte roles are untouched
+        np.testing.assert_equal(raw["grid"], np.broadcast_to(_LAYOUT_GRID, (2, 2, 3)))
+        assert raw["name"][0].tolist() == [b"Q", b"", b""]
+        assert raw["name"][1].tolist() == [b"Q", b"", b""]
+        assert f["samples_raw"].member_kind("name") == "bytes"
+
+
+def test_compound_layout_fixture_plain_hdf5(tmp_local_netcdf):
+    import shutil
+
+    fixture = os.path.join(os.path.dirname(__file__), "data", "compound-layout.nc")
+    shutil.copy(fixture, tmp_local_netcdf)
+
+    h5py = pytest.importorskip("h5py")
+    with h5py.File(tmp_local_netcdf, "r") as f:
+        for name in ("samples", "samples_raw"):
+            d = f[name]
+            assert d.dtype.itemsize == 16
+            type_id = d.id.get_type()
+            offsets = [
+                type_id.get_member_offset(i) for i in range(type_id.get_nmembers())
+            ]
+            assert offsets == [0, 4, 12]
+            assert [d.dtype.fields[n][1] for n in ("name", "grid", "value")] == [
+                0,
+                4,
+                12,
+            ]
+
+    with h5netcdf.File(tmp_local_netcdf, "r") as f:
+        text = f["samples"][:]
+        raw = f["samples_raw"][:]
+        assert text.dtype["name"] == np.dtype("S3")
+        assert raw.dtype["name"] == np.dtype(("S1", (3,)))
+        np.testing.assert_equal(text["grid"], raw["grid"])
+        np.testing.assert_equal(text["value"], [17, 29])
+
+
+def test_compound_layout_fixture_netcdf4(tmp_local_netcdf):
+    netCDF4 = pytest.importorskip("netCDF4")
+    import shutil
+
+    fixture = os.path.join(os.path.dirname(__file__), "data", "compound-layout.nc")
+    shutil.copy(fixture, tmp_local_netcdf)
+
+    with netCDF4.Dataset(tmp_local_netcdf, "r") as ds:
+        for name in ("samples", "samples_raw"):
+            v = ds[name]
+            assert v.dtype["name"].base == np.dtype("S1")
+            assert v.dtype["grid"].base == np.dtype("S1")
+            assert v.dtype["grid"].shape == (2, 3)
+            assert v.dtype["value"] == np.dtype("<i2")
+            np.testing.assert_equal(
+                v[:]["grid"], np.broadcast_to(_LAYOUT_GRID, (2, 2, 3))
+            )
+            np.testing.assert_equal(v[:]["value"], [17, 29])
+
+
+def test_compound_layout_shared_type_per_variable(tmp_local_netcdf):
+    with h5netcdf.File(tmp_local_netcdf, "w") as f:
+        f.dimensions["record"] = 2
+        cmptype = f.create_cmptype(
+            _LAYOUT_PHYSICAL, "samples_t", compound_layout=_LAYOUT_TEXT
+        )
+        f.create_variable(
+            "samples",
+            ("record",),
+            dtype=cmptype,
+            data=_layout_records(_LAYOUT_TEXT),
+        )
+        f.create_variable(
+            "samples_raw",
+            ("record",),
+            dtype=cmptype,
+            data=_layout_records(_LAYOUT_RAW),
+            compound_layout=_LAYOUT_RAW,
+        )
+
+    with h5netcdf.File(tmp_local_netcdf, "r") as f:
+        # same physical type, different per-variable approvals
+        assert f["samples"].dtype == f["samples_raw"].dtype
+        assert f["samples"].member_kind("name") == "text"
+        assert f["samples_raw"].member_kind("name") == "bytes"
+        assert f["samples"][0]["name"] == b"Q"
+        assert f["samples_raw"][0]["name"].tolist() == [b"Q", b"", b""]
+
+
+def test_compound_layout_existing_calls_unchanged(tmp_local_netcdf):
+    # A compound variable created without a layout keeps the previous behavior.
+    compound = np.dtype(
+        [
+            ("time", np.int32),
+            ("station_name", "S1", 10),
+            ("temperature", np.float32),
+        ]
+    )
+    data = np.zeros((1,), dtype=compound)
+    data["time"] = 1
+    cells = np.array([66, 111, 117, 108, 100, 101, 114] + [0] * 3, dtype="u1").view(
+        "S1"
+    )
+    data["station_name"][0] = cells
+    data["temperature"] = 2.0
+    with h5netcdf.File(tmp_local_netcdf, "w") as f:
+        f.dimensions["x"] = 1
+        v = f.create_variable("data", ("x",), dtype=compound, data=data)
+        assert v.compound_layout is None
+        with raises(KeyError):
+            v.member_kind("station_name")
+
+    with h5netcdf.File(tmp_local_netcdf, "r") as f:
+        v = f["data"]
+        assert v.compound_layout is None
+        assert [c.tobytes().decode() for c in v[0]["station_name"][:7]] == list(
+            "Boulder"
+        )
 
 
 @requires_netCDF4_ge_1_7_0

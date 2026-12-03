@@ -19,5 +19,7 @@ This page provides an auto-generated summary of h5netcdf's new API.
    Dimension
    Variable
    CompoundType
+   CompoundLayout
+   CompoundMember
    EnumType
    VLType

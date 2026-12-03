@@ -11,6 +11,11 @@ from packaging import version
 
 from . import __version__
 from .attrs import Attributes
+from .compound import (
+    COMPOUND_LAYOUT_ATTR,
+    CompoundLayout,
+    _coerce_layout,
+)
 from .dimensions import Dimension, Dimensions, _check_classic_unlimited
 from .utils import (
     CompatibilityError,
@@ -368,6 +373,57 @@ def _char_array_to_string_dtype(dtype):
     )
 
 
+def _coerce_compound_value(value, layout, dtype):
+    """Bring user supplied data to the exact layout view dtype."""
+    arr = np.asanyarray(value)
+    if arr.dtype == layout.view_dtype(dtype):
+        return arr
+    view = layout.view_dtype(dtype)
+    if arr.dtype.names == view.names:
+        try:
+            return arr.view(view)
+        except (TypeError, ValueError):
+            pass
+    out = np.zeros(arr.shape, dtype=view)
+    for member in layout.members:
+        if member.name not in arr.dtype.names:
+            raise ValueError(f"data is missing compound member {member.name!r}")
+        values = arr[member.name]
+        if member.kind == "text":
+            out[member.name] = np.asarray(values).astype(f"S{member.width}")
+        else:
+            out[member.name] = values
+    return out
+
+
+def _compound_view_to_physical(data, layout, dtype):
+    """Convert a layout read view into the exact physical storage dtype."""
+    if data.dtype != dtype:
+        try:
+            data = data.view(dtype)
+        except (TypeError, ValueError):
+            out = np.zeros(data.shape, dtype=dtype)
+            for member in layout.members:
+                out[member.name] = data[member.name]
+            data = out
+    return data
+
+
+def _h5types_equal(h5obj, usertype):
+    """Return True if the dataset uses the given committed compound type."""
+    root = usertype._root
+    if root._h5py.__name__ != "h5py":
+        return False
+    try:
+        dataset_type = h5obj.id.get_type()
+    except Exception:
+        return False
+    try:
+        return dataset_type.equal(usertype._h5ds.id)
+    except Exception:
+        return False
+
+
 class CompoundType(UserType):
     _cls_name = "h5netcdf.CompoundType"
 
@@ -375,11 +431,32 @@ class CompoundType(UserType):
     def dtype_view(self):
         return _char_array_to_string_dtype(self.dtype)
 
+    @property
+    def layout(self):
+        """Return the explicitly stored compound layout, if any.
+
+        The layout is read from the committed datatype it belongs to.  It is
+        only present when the type was created with an explicit
+        ``compound_layout``; no member role is inferred from the dtype.
+        """
+        return self._root._get_compound_layout(self._h5ds, self.dtype)
+
+    def member_kind(self, name):
+        """Return the explicitly declared role of the member ``name``."""
+        layout = self.layout
+        if layout is None:
+            raise KeyError(
+                f"compound type {self.name!r} has no explicit layout for member "
+                f"{name!r}"
+            )
+        return layout.kind(name)
+
 
 class BaseVariable(BaseObject):
-    def __init__(self, parent, name, dimensions=None):
+    def __init__(self, parent, name, dimensions=None, compound_layout=None):
         super().__init__(parent, name)
         self._dimensions = dimensions
+        self._compound_layout = _coerce_layout(compound_layout)
         self._initialized = True
 
     @property
@@ -627,6 +704,24 @@ class BaseVariable(BaseObject):
 
         return self.dtype
 
+    @property
+    def compound_layout(self):
+        """Return the explicit compound layout attached to this variable.
+
+        Only an explicitly declared layout is returned.  Nothing is inferred
+        from dtype kinds, type short names or array lengths.
+        """
+        return self._root._get_compound_layout(self._h5ds, self.dtype)
+
+    layout = compound_layout
+
+    def member_kind(self, name):
+        """Return the explicitly declared role of a compound member."""
+        layout = self.compound_layout
+        if layout is None:
+            raise KeyError(f"variable {self.name!r} has no explicit compound layout")
+        return layout.kind(name)
+
     def _get_padding(self, key):
         """Return padding if needed, defaults to False."""
         padding = False
@@ -719,6 +814,11 @@ class BaseVariable(BaseObject):
         else:
             h5ds = self._h5ds
 
+        layout = self._root._get_compound_layout(self._h5ds, self.dtype)
+        if layout is not None:
+            data = h5ds[key]
+            return data.view(layout.view_dtype(self.dtype))
+
         if (
             isinstance(self.datatype, CompoundType)
             and (view := self.datatype.dtype_view) is not None
@@ -747,25 +847,32 @@ class BaseVariable(BaseObject):
             # resize on write only for legacy API
             self._maybe_resize_dimensions(key, value)
 
-        if (
-            isinstance(self.datatype, CompoundType)
-            and (view := _string_to_char_array_dtype(self.datatype.dtype)) is not None
-        ):
-            self._h5ds[key] = value.view(view)
-        else:
-            # write with low-level API for CLASSIC format
-            if (
-                self._root._format == "NETCDF4_CLASSIC"
-                and self.dtype.kind in ["S", "U"]
-                and self._root._h5py.__name__ == "h5py"
-            ):
-                # h5py expects np.ndarray
-                value = np.asanyarray(value)
-                self._h5ds.id.write(
-                    h5py.h5s.ALL, h5py.h5s.ALL, value, mtype=self._h5ds.id.get_type()
-                )
+        layout = self._root._get_compound_layout(self._h5ds, self.dtype)
+        if layout is not None:
+            dtype = layout.validate(self.dtype)
+            value = _coerce_compound_value(value, layout, dtype)
+            data = np.asanyarray(value)
+            self._h5ds[key] = _compound_view_to_physical(data, layout, dtype)
+            return
+        if isinstance(self.datatype, CompoundType):
+            if (view := _string_to_char_array_dtype(self.datatype.dtype)) is not None:
+                self._h5ds[key] = value.view(view)
             else:
                 self._h5ds[key] = value
+            return
+        # write with low-level API for CLASSIC format
+        if (
+            self._root._format == "NETCDF4_CLASSIC"
+            and self.dtype.kind in ["S", "U"]
+            and self._root._h5py.__name__ == "h5py"
+        ):
+            # h5py expects np.ndarray
+            value = np.asanyarray(value)
+            self._h5ds.id.write(
+                h5py.h5s.ALL, h5py.h5s.ALL, value, mtype=self._h5ds.id.get_type()
+            )
+        else:
+            self._h5ds[key] = value
 
     @property
     def attrs(self):
@@ -1270,6 +1377,47 @@ class Group(Mapping):
         self._groups[name] = self._group_cls(self, name)
         return self._groups[name]
 
+    def _get_compound_layout(self, h5obj, physical_dtype=None):
+        """Return the explicit compound layout stored with ``h5obj``.
+
+        The layout is looked up on the variable itself first and then on the
+        committed compound type it uses.  A stored layout is validated against
+        the physical dtype and returned unchanged; there is no fallback which
+        guesses member roles from the type.
+        """
+        if not hasattr(h5obj, "attrs"):
+            return None
+        if physical_dtype is None:
+            physical_dtype = getattr(h5obj, "dtype", None)
+        if physical_dtype is None or np.dtype(physical_dtype).names is None:
+            return None
+
+        layout = None
+        if COMPOUND_LAYOUT_ATTR in h5obj.attrs:
+            layout = CompoundLayout.decode(h5obj.attrs[COMPOUND_LAYOUT_ATTR])
+        else:
+            for usertype in self._iter_compound_types():
+                if _h5types_equal(h5obj, usertype):
+                    if COMPOUND_LAYOUT_ATTR in usertype._h5ds.attrs:
+                        layout = CompoundLayout.decode(
+                            usertype._h5ds.attrs[COMPOUND_LAYOUT_ATTR]
+                        )
+                    break
+        if layout is None:
+            return None
+        layout.validate(physical_dtype)
+        return layout
+
+    def _iter_compound_types(self):
+        """Yield all committed compound types visible to this group."""
+        seen = {}
+        for mapping in self._all_cmptypes.maps:
+            for name, usertype in mapping.items():
+                if name in seen:
+                    continue
+                seen[name] = usertype
+                yield usertype
+
     def _require_child_group(self, name):
         try:
             return self._groups[name]
@@ -1302,12 +1450,32 @@ class Group(Mapping):
         fillvalue,
         chunks,
         chunking_heuristic,
+        compound_layout=None,
         **kwargs,
     ):
         if name in self:
             raise ValueError(
                 f"unable to create variable {name!r} (name already exists)"
             )
+        layout = _coerce_layout(compound_layout)
+        if layout is None and isinstance(dtype, CompoundType):
+            layout = dtype.layout
+        if layout is not None and dtype is None and data is None:
+            raise ValueError(
+                "creating a compound variable with an explicit layout requires "
+                "either dtype or data"
+            )
+        if layout is not None:
+            if dtype is not None and np.dtype(dtype).names is None:
+                raise TypeError("compound_layout requires a structured compound dtype")
+            if dtype is not None:
+                dtype = layout.validate(dtype)
+            else:
+                dtype = layout.storage_dtype(data=data)
+            if data is not None:
+                data = _coerce_compound_value(data, layout, np.dtype(dtype))
+                data = _compound_view_to_physical(data, layout, np.dtype(dtype))
+
         if data is not None:
             data = np.asarray(data)
 
@@ -1401,6 +1569,10 @@ class Group(Mapping):
             # use low level API for creating ENUMS
             _create_enum_dataset(self, h5name, shape, dtype, h5fillvalue)
         else:
+            # Keep the exact numpy compound dtype (with its offsets and
+            # itemsize) when writing through the high-level API.
+            if layout is not None and isinstance(dtype, CompoundType):
+                dtype = dtype.dtype
             self._h5group.create_dataset(
                 h5name,
                 shape,
@@ -1412,8 +1584,14 @@ class Group(Mapping):
             )
 
         # create variable class instance
-        variable = self._variable_cls(self, h5name, dimensions)
+        variable = self._variable_cls(self, h5name, dimensions, layout)
         self._variables[h5name] = variable
+
+        # Always store the effective layout on the variable itself.  This
+        # keeps the per-variable approval independent of the committed type,
+        # even when several variables share one physical type.
+        if layout is not None:
+            variable._h5ds.attrs[COMPOUND_LAYOUT_ATTR] = layout.encode()
 
         # need to put coordinate variable into dimensions
         if need_dim_adding:
@@ -1457,6 +1635,7 @@ class Group(Mapping):
         fillvalue=None,
         chunks=None,
         chunking_heuristic=None,
+        compound_layout=None,
         **kwargs,
     ):
         """Creates a new variable.
@@ -1525,6 +1704,7 @@ class Group(Mapping):
                 fillvalue,
                 chunks,
                 chunking_heuristic,
+                compound_layout=compound_layout,
                 **kwargs,
             )
         # else split groups and iterate child groups
@@ -1549,6 +1729,7 @@ class Group(Mapping):
             fillvalue,
             chunks,
             chunking_heuristic,
+            compound_layout=compound_layout,
             **kwargs,
         )
 
@@ -1733,23 +1914,32 @@ class Group(Mapping):
         self._vltypes[datatype_name] = vltype
         return vltype
 
-    def create_cmptype(self, datatype, datatype_name):
+    def create_cmptype(self, datatype, datatype_name, compound_layout=None):
         """Create CompoundType.
 
         datatype: np.dtype
             A numpy dtype object describing the structured type.
         datatype_name: string
             A Python string containing a description of the compound data type.
+        compound_layout: CompoundLayout, optional
+            Explicit description of the member roles and physical record
+            layout.  When given, the type is committed with the layout's
+            offsets and itemsize and the layout is stored on the type.
         """
+        layout = _coerce_layout(compound_layout)
         # wrap in numpy dtype first
-        datatype = np.dtype(datatype)
-        if (new_dtype := _string_to_char_array_dtype(datatype)) is not None:
+        dtype = np.dtype(datatype)
+        if layout is not None:
+            dtype = layout.validate(dtype)
+        elif (new_dtype := _string_to_char_array_dtype(dtype)) is not None:
             # "SN" -> ("S1", (N,))
-            datatype = new_dtype
-        self._h5group[datatype_name] = datatype
+            dtype = new_dtype
+        self._h5group[datatype_name] = dtype
         # create compound class instance
         cmptype = self._cmptype_cls(self, datatype_name)
         self._cmptypes[datatype_name] = cmptype
+        if layout is not None:
+            cmptype._h5ds.attrs[COMPOUND_LAYOUT_ATTR] = layout.encode()
         return cmptype
 
 
