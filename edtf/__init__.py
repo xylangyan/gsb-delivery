@@ -25,6 +25,20 @@ from edtf.parser import (
     is_valid_edtf,
     parse_edtf,
 )
+from edtf.release import (
+    AddDeclaration,
+    AddSuspension,
+    Declaration,
+    IncompleteBatchError,
+    ReleaseDay,
+    ReleaseError,
+    ReleaseLedger,
+    ReleaseWindow,
+    RemoveDeclaration,
+    RemoveSuspension,
+    ReplaceDeclaration,
+    Suspension,
+)
 
 from .convert import (
     dt_to_struct_time,
@@ -72,4 +86,17 @@ __all__ = [
     "Level2Interval",
     "Level2Season",
     "ExponentialYear",
+    # release
+    "ReleaseLedger",
+    "ReleaseWindow",
+    "ReleaseDay",
+    "ReleaseError",
+    "IncompleteBatchError",
+    "Declaration",
+    "Suspension",
+    "AddDeclaration",
+    "RemoveDeclaration",
+    "ReplaceDeclaration",
+    "AddSuspension",
+    "RemoveSuspension",
 ]

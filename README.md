@@ -449,6 +449,76 @@ False
 
 Two EDTF dates are considered equal if their `str()` representations are the same. An EDTF date is considered greater than another if its `lower_strict` value is later.
 
+## Release schedules
+
+`edtf.release` derives releasable calendar days from signed EDTF declarations. A
+day is released when at least two *different* institutions approve it and no
+recurring suspension covers it. Duplicate declarations from the same institution
+never count as a second approval.
+
+```python
+>>> from edtf import Declaration, ReleaseLedger, Suspension
+>>> ledger = ReleaseLedger([
+...     Declaration('甲', '200X-02-29'),
+...     Declaration('乙', '[2000-02-29,2004-02-28,2008-02-29]'),
+... ])
+>>> window = ledger.query(2000, 2009)
+>>> window.count()
+2
+>>> [day.isoformat() for day in window]
+['2000-02-29', '2008-02-29']
+>>> window.nth(1).isoformat()   # 1-based
+'2000-02-29'
+```
+
+Both `[...]` and `{...}` lists are treated as the union of their members. Omitted
+year, month, or day components expand to every valid Gregorian completion; the
+library's `X` masks are expanded the same way. Questioned (`?`), approximate
+(`~`), significant-digit, and open (`..`) endpoints are excluded from release
+eligibility.
+
+Queries take two inclusive *year* endpoints, plain or `Y`-prefixed, and cover each
+whole year, including astronomical year zero. Counts and nth-day lookups are
+arithmetic, so very large `Y` ranges do not build a day table:
+
+```python
+>>> large = ReleaseLedger(
+...     [Declaration('甲', '2000/2009'), Declaration('乙', '2000/2009')]
+... )
+>>> window = large.query('Y-1000000', 'Y1000000')
+>>> window.count()              # just the approved decade, no enumeration
+3653
+```
+
+Suspensions repeat a real month/day only within their year range, and only in
+years where that date exists:
+
+```python
+>>> ledger = ReleaseLedger(
+...     [Declaration('甲', '1900/2100'), Declaration('乙', '1900/2100')],
+...     suspensions=[Suspension(2, 29, 1900, 2100)],
+... )
+>>> ledger.query(2004, 2004).explain((2004, 2, 29)).reason
+'suspended'
+>>> ledger.query(2100, 2100).explain((2100, 2, 29)).reason
+'invalid_date'
+```
+
+Versions are immutable. Amendment slips are collected in a batch, and the active
+version changes only once every expected slip has arrived:
+
+```python
+>>> from edtf import AddSuspension, RemoveDeclaration
+>>> batch = ledger.begin_batch('amendment', 2)
+>>> ledger.add_slip('amendment', RemoveDeclaration(institution='甲', edtf='200X-02-29'))
+>>> ledger.pending_slips('amendment')
+1
+>>> ledger.complete_batch('amendment', 'v2')   # raises IncompleteBatchError here
+```
+
+`window.explain(date)` reports the reason a day is or is not eligible, along with
+the original declarations that approve it.
+
 ## Django ORM field
 
 The `edtf.fields.EDTFField` implements a simple Django field that stores an EDTF object in the database.
