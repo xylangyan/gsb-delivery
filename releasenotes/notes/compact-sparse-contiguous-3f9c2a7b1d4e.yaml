@@ -1,0 +1,11 @@
+---
+features:
+  - |
+    Add ``ddsketch.pb.compact.compact_ddsketch`` to produce the smallest
+    serialized DDSketch protobuf that keeps every input bin exact for
+    protocol-faithful readers while preserving authorized quantile readings
+    for the legacy reader, which only decodes contiguous bin counts. Input
+    bin weights may be split into non-negative sparse and contiguous parts;
+    the planner never moves weight between bin indexes, bounds contiguous
+    intervals by the byte budget, and distinguishes incompatible signatures
+    from byte-budget failures.
