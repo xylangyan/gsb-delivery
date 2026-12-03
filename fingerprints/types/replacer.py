@@ -1,7 +1,7 @@
 import re
 import logging
 from functools import lru_cache
-from typing import Callable, Dict, Match, Optional
+from typing import Callable, Dict, List, Match, Optional
 from normality import WS
 
 from fingerprints.cleanup import clean_name_ascii
@@ -26,6 +26,16 @@ class Replacer(object):
         if self.remove:
             return WS
         return self.replacements.get(match.group(1), match.group(1))
+
+    def find_matches(self, text: str) -> List[Match[str]]:
+        """Return all non-overlapping legal form matches in the text."""
+        return list(self.matcher.finditer(text))
+
+    def canonical_for(self, matched: str) -> str:
+        """Return the canonical form a matched legal form is folded to."""
+        if self.remove:
+            return WS
+        return self.replacements.get(matched, matched)
 
     def __call__(self, text: str) -> str:
         return self.matcher.sub(self.get_canonical, text)

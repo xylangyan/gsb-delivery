@@ -21,6 +21,32 @@ fp = fingerprints.generate('New York, New York')
 assert fp == 'new york'
 ```
 
+## Provenance receipts
+
+`fingerprint_trace()` is an optional companion to `generate()`/`fingerprint()`.
+It keeps the fingerprint value exactly as the original API returns it and adds
+a receipt describing how the name was formed: every result word lists the
+literal occurrences it was folded from, with non-overlapping, half-open UTF-8
+byte ranges measured against the complete original name.
+
+```python
+from fingerprints import fingerprint_trace
+
+trace = fingerprint_trace('Fóo (Depot) Foo International Limited')
+trace.fingerprint  # 'foo intl ltd'
+trace.words[0].word              # 'foo'
+trace.words[0].sources           # SourceSpan(0, 4, 'Fóo'), SourceSpan(13, 16, 'Foo')
+trace.deletions                  # DeletionSpan(5, 12, '(Depot)', reason='brackets')
+```
+
+With `keep_order=True`, repeated words stay separate and keep their own
+occurrence; with `keep_brackets=True`, bracketed words enter the fingerprint
+with their own ranges instead of being recorded as bracket deletions. The
+receipt is descriptive only: it never merges legal entities based on word
+shapes. `preview_correction()` keeps the receipt of the original name and
+previews the occurrences and result words added or withdrawn by a controlled
+byte-range correction, re-checking neighbouring words whose positions moved.
+
 ## Company type names
 
 A significant part of what `fingerprints` does it to recognize company legal form
