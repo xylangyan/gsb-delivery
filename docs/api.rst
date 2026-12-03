@@ -193,3 +193,89 @@ Common Used Record Objects
 
         TODO: Document SDK profile and update link
 
+
+Session Sport Redaction
+-----------------------
+
+.. module:: fitparse.redaction
+
+The redaction helper issues desensitized FIT session summaries without
+copying whole payloads into candidate files. The source bytes are framed once
+into definition and data records; trying an approved ``sport`` code renders a
+new byte string on demand and reopens it through the normal
+:class:`fitparse.FitFile` entry point, including CRC validation. Only the one
+``sport`` enum byte (session field 5) of an approved data message may change.
+All other fields keep their raw bytes, order and definition, and no unit
+conversion is applied.
+
+.. class:: RedactionEngine(fileish)
+
+    Frames a source FIT file and pairs each framed data record with the
+    :class:`DataMessage` produced by :class:`fitparse.FitFile`.
+
+    .. method:: evidence(record_index)
+
+        Returns :class:`FieldEvidence` for every field of one source message.
+        Each item carries the resolved (possibly subfield) name, parent field
+        alias, value, raw value, units and the field's original byte position.
+
+    .. method:: variant(record_index, raw_code)
+
+        Returns a fully parsed :class:`fitparse.FitFile` in which one sport
+        byte is replaced by ``raw_code``. Variants are memoized, so trying
+        several approved codes does not duplicate the source payload.
+
+    .. method:: evaluate_receipt(record_index, raw_code, receipt)
+
+        Reads the rendered variant through exactly the receiver port modeled
+        by :class:`Receipt` and returns a :class:`ReceiptResult` containing the
+        observed key, value, units and position.
+
+    .. method:: render(assignments)
+
+        Builds reopenable FIT bytes from ``{record_index: raw_code}``,
+        recomputing only the CRC of each touched file span.
+
+.. class:: Receipt(label, mode, key, require_present=True, value=None, raw_value=None, units=None, name=None)
+
+    One delivery ticket checked against a real read path. ``mode`` is one of:
+
+    * ``Receipt.FIELD_NUMBER`` -- ``message.get(key)`` using an original field
+      number,
+    * ``Receipt.NAME`` -- ``message.get(key)`` by name, including parent field
+      aliases and activated subfield names,
+    * ``Receipt.VALUES_KEY`` -- the actual column key in
+      ``message.get_values()``.
+
+    Any check left as ``None`` is not required, so a ticket may demand only a
+    name, a unit, presence/absence, or a value.
+
+.. class:: License(label, mesg_num, field_def_num, allowed_codes)
+
+    The approved replacement codes for one field on one message type. Code
+    order is significant: when plans tie on the number of real byte changes,
+    the earlier licensed code wins.
+
+.. class:: SummaryRequest(label, record_index, license, receipts)
+
+    An approved summary (a framed data message) together with its license and
+    all receipts it must satisfy.
+
+.. class:: RedactionPlanner(engine)
+
+    Selects minimum-change approved codes.
+
+    .. method:: plan_summary(request)
+    .. method:: plan_separate(requests)
+
+        Plan one summary, or issue each summary independently under its own
+        request. Returns a :class:`RedactionPlan` whose ``changed_count`` is
+        the number of sport bytes that actually differ from the source.
+
+    .. method:: plan_group(requests)
+
+        Force every summary in one license group onto a shared external code.
+        When no single code satisfies every receipt, the returned plan has
+        ``feasible`` set to ``False`` and ``conflict`` lists, per receipt, the
+        codes that satisfy it -- making the mutually exclusive read paths
+        explicit.
