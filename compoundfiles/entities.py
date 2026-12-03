@@ -222,6 +222,16 @@ class CompoundFileEntity(object):
                 if modified != 0 else None)
 
     @property
+    def index(self):
+        """
+        The directory entry number of this entity within its compound file.
+
+        This is the stable identifier of an entry: unlike a path it is not
+        affected by renames, normalization, or case-insensitive lookups.
+        """
+        return self._index
+
+    @property
     def isfile(self):
         return self._entry_type == DIR_STREAM
 

@@ -14,6 +14,7 @@ Table of Contents
    quickstart
    compliance
    api
+   migration
    changelog
    license
 

@@ -318,9 +318,22 @@ class CompoundFileReader(object):
         or a string representing the path to one (using ``/`` separators), this
         method returns an instance of :class:`CompoundFileStream` which can be
         used to read the content of the stream.
+
+        Passing a path resolves it exactly the way the original (frozen)
+        library does: component-wise, with ``latin-1`` byte paths decoded and
+        with ASCII-only case-insensitive name matching. This is kept separate
+        from any destination naming rules so that an extraction receipt
+        naming a directory entry can always be checked against source bytes.
         """
         if isinstance(filename_or_entity, bytes):
             filename_or_entity = filename_or_entity.decode(FILENAME_ENCODING)
+        if isinstance(filename_or_entity, int):
+            try:
+                filename_or_entity = self._entries[filename_or_entity]
+            except IndexError:
+                raise CompoundFileNotFoundError(
+                        'unable to locate directory entry %s in compound '
+                        'file' % filename_or_entity)
         if isinstance(filename_or_entity, str):
             entity = self.root
             for name in filename_or_entity.split('/'):
@@ -555,6 +568,10 @@ class CompoundFileReader(object):
                 for index in range(stream._length // DIR_HEADER.size)
                 ]
         self.root = entries[0]
+        # Keep every entry (including the root and entries not reachable from
+        # the root) so that callers can address a stream by its directory
+        # entry number without re-reading the payload by path.
+        self._entries = list(entries)
         # Blank out the root entry; necessary to ensure cycle detection works
         # properly in the _build_tree method
         entries[0] = None
