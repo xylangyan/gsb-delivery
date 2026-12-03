@@ -1,0 +1,254 @@
+{
+  "rule": "License keys are exact (source_version, block_id, physical_row, machine, db_string). A grant on blk-59928-1 at local row N never matches blk-59928-2 at the same local row N.",
+  "locked_with_block1_licenses": {
+    "summary": {
+      "row_count": 6,
+      "null_count": 1,
+      "category_counts": {
+        "clock_exact_within_day": 2,
+        "true_null": 1,
+        "clock_time_read_but_ticks_lost": 1,
+        "clock_cannot_fit_negative": 1,
+        "clock_cannot_fit_over_one_day": 1
+      },
+      "category_counts_zh": {
+        "clock_exact_within_day": "日内钟点且 tick 无损",
+        "true_null": "真空值",
+        "clock_time_read_but_ticks_lost": "能取钟点对象但损失亚微秒 tick",
+        "clock_cannot_fit_negative": "负 tick，放不进日内钟点",
+        "clock_cannot_fit_over_one_day": "超过一日，放不进日内钟点"
+      },
+      "decision_counts_by_machine": {
+        "clock": {
+          "released_object": 2,
+          "null_passthrough": 1,
+          "pending_verification": 3
+        },
+        "duration": {
+          "released_object": 2,
+          "null_passthrough": 1,
+          "pending_verification": 3
+        }
+      },
+      "confirmed_count_by_machine": {
+        "clock": 3,
+        "duration": 3
+      },
+      "pending_count_by_machine": {
+        "clock": 3,
+        "duration": 3
+      }
+    },
+    "rows": [
+      {
+        "physical_row": 0,
+        "case_id": "zero",
+        "tick": 0,
+        "clock_decision": "released_object",
+        "clock_license": null,
+        "duration_decision": "released_object",
+        "duration_license": null
+      },
+      {
+        "physical_row": 1,
+        "case_id": "true_null",
+        "tick": null,
+        "clock_decision": "null_passthrough",
+        "clock_license": null,
+        "duration_decision": "null_passthrough",
+        "duration_license": null
+      },
+      {
+        "physical_row": 2,
+        "case_id": "t1500_lossy_sub_micro",
+        "tick": 1500,
+        "clock_decision": "pending_verification",
+        "clock_license": null,
+        "duration_decision": "pending_verification",
+        "duration_license": null
+      },
+      {
+        "physical_row": 3,
+        "case_id": "neg1500_signed_duration",
+        "tick": -1500,
+        "clock_decision": "pending_verification",
+        "clock_license": null,
+        "duration_decision": "pending_verification",
+        "duration_license": null
+      },
+      {
+        "physical_row": 4,
+        "case_id": "over_one_day_plus_one_ns",
+        "tick": 86400000000001,
+        "clock_decision": "pending_verification",
+        "clock_license": null,
+        "duration_decision": "pending_verification",
+        "duration_license": null
+      },
+      {
+        "physical_row": 5,
+        "case_id": "plain_2000_exact_micro",
+        "tick": 2000,
+        "clock_decision": "released_object",
+        "clock_license": null,
+        "duration_decision": "released_object",
+        "duration_license": null
+      }
+    ]
+  },
+  "cross_block_borrow_attempts": [
+    {
+      "block2_physical_row": 2,
+      "case_id": "t1500_lossy_sub_micro",
+      "tick": 1500,
+      "machine": "clock",
+      "block2_license_match_under_block1_ledger": null,
+      "block1_same_local_row_license": "LIC-59928-CLK-BLK1-R2-STRING",
+      "cross_block_borrow_allowed": false
+    },
+    {
+      "block2_physical_row": 2,
+      "case_id": "t1500_lossy_sub_micro",
+      "tick": 1500,
+      "machine": "duration",
+      "block2_license_match_under_block1_ledger": null,
+      "block1_same_local_row_license": null,
+      "cross_block_borrow_allowed": false
+    },
+    {
+      "block2_physical_row": 3,
+      "case_id": "neg1500_signed_duration",
+      "tick": -1500,
+      "machine": "clock",
+      "block2_license_match_under_block1_ledger": null,
+      "block1_same_local_row_license": null,
+      "cross_block_borrow_allowed": false
+    },
+    {
+      "block2_physical_row": 3,
+      "case_id": "neg1500_signed_duration",
+      "tick": -1500,
+      "machine": "duration",
+      "block2_license_match_under_block1_ledger": null,
+      "block1_same_local_row_license": "LIC-59928-DUR-BLK1-R3-STRING",
+      "cross_block_borrow_allowed": false
+    },
+    {
+      "block2_physical_row": 4,
+      "case_id": "over_one_day_plus_one_ns",
+      "tick": 86400000000001,
+      "machine": "clock",
+      "block2_license_match_under_block1_ledger": null,
+      "block1_same_local_row_license": "LIC-59928-CLK-BLK1-R4-STRING",
+      "cross_block_borrow_allowed": false
+    },
+    {
+      "block2_physical_row": 4,
+      "case_id": "over_one_day_plus_one_ns",
+      "tick": 86400000000001,
+      "machine": "duration",
+      "block2_license_match_under_block1_ledger": null,
+      "block1_same_local_row_license": null,
+      "cross_block_borrow_allowed": false
+    }
+  ],
+  "scope_violations": [],
+  "after_separate_block2_grants": {
+    "summary": {
+      "row_count": 6,
+      "null_count": 1,
+      "category_counts": {
+        "clock_exact_within_day": 2,
+        "true_null": 1,
+        "clock_time_read_but_ticks_lost": 1,
+        "clock_cannot_fit_negative": 1,
+        "clock_cannot_fit_over_one_day": 1
+      },
+      "category_counts_zh": {
+        "clock_exact_within_day": "日内钟点且 tick 无损",
+        "true_null": "真空值",
+        "clock_time_read_but_ticks_lost": "能取钟点对象但损失亚微秒 tick",
+        "clock_cannot_fit_negative": "负 tick，放不进日内钟点",
+        "clock_cannot_fit_over_one_day": "超过一日，放不进日内钟点"
+      },
+      "decision_counts_by_machine": {
+        "clock": {
+          "released_object": 2,
+          "null_passthrough": 1,
+          "released_string": 2,
+          "pending_verification": 1
+        },
+        "duration": {
+          "released_object": 2,
+          "null_passthrough": 1,
+          "pending_verification": 2,
+          "released_string": 1
+        }
+      },
+      "confirmed_count_by_machine": {
+        "clock": 5,
+        "duration": 4
+      },
+      "pending_count_by_machine": {
+        "clock": 1,
+        "duration": 2
+      }
+    },
+    "rows": [
+      {
+        "physical_row": 0,
+        "case_id": "zero",
+        "tick": 0,
+        "clock_decision": "released_object",
+        "clock_license": null,
+        "duration_decision": "released_object",
+        "duration_license": null
+      },
+      {
+        "physical_row": 1,
+        "case_id": "true_null",
+        "tick": null,
+        "clock_decision": "null_passthrough",
+        "clock_license": null,
+        "duration_decision": "null_passthrough",
+        "duration_license": null
+      },
+      {
+        "physical_row": 2,
+        "case_id": "t1500_lossy_sub_micro",
+        "tick": 1500,
+        "clock_decision": "released_string",
+        "clock_license": "LIC-59928-CLK-BLK2-R2-STRING",
+        "duration_decision": "pending_verification",
+        "duration_license": null
+      },
+      {
+        "physical_row": 3,
+        "case_id": "neg1500_signed_duration",
+        "tick": -1500,
+        "clock_decision": "pending_verification",
+        "clock_license": null,
+        "duration_decision": "released_string",
+        "duration_license": "LIC-59928-DUR-BLK2-R3-STRING"
+      },
+      {
+        "physical_row": 4,
+        "case_id": "over_one_day_plus_one_ns",
+        "tick": 86400000000001,
+        "clock_decision": "released_string",
+        "clock_license": "LIC-59928-CLK-BLK2-R4-STRING",
+        "duration_decision": "pending_verification",
+        "duration_license": null
+      },
+      {
+        "physical_row": 5,
+        "case_id": "plain_2000_exact_micro",
+        "tick": 2000,
+        "clock_decision": "released_object",
+        "clock_license": null,
+        "duration_decision": "released_object",
+        "duration_license": null
+      }
+    ]
+  }
+}

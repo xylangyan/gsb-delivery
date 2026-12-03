@@ -1,0 +1,396 @@
+{
+  "checkpoint_after_segment_1": {
+    "ok": true,
+    "receipt_count": 4,
+    "withdrawn_count": 0,
+    "checks": [
+      {
+        "check": "hash_chain",
+        "ok": true,
+        "detail": "4 receipts chained"
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00001",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 0,
+        "tick": 0
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00001",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00002",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 0,
+        "tick": 0
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00002",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00003",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 1,
+        "tick": 2000
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00003",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00004",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 1,
+        "tick": 2000
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00004",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": false
+      }
+    ],
+    "errors": []
+  },
+  "checkpoint_after_uniform_switch": {
+    "ok": true,
+    "receipt_count": 16,
+    "withdrawn_count": 4,
+    "checks": [
+      {
+        "check": "hash_chain",
+        "ok": true,
+        "detail": "16 receipts chained"
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00001",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 0,
+        "tick": 0
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00001",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": true
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00002",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 0,
+        "tick": 0
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00002",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": true
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00003",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 1,
+        "tick": 2000
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00003",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": true
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00004",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 1,
+        "tick": 2000
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00004",
+        "ok": true,
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "detail": "native object write-back equals original tick",
+        "withdrawn": true
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00005",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 0,
+        "tick": 1500
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00005",
+        "ok": true,
+        "rule_id": "LIC-59928-CLK-SEG2-R0-STRING",
+        "rule_kind": "cell_license_db_string",
+        "detail": "license LIC-59928-CLK-SEG2-R0-STRING scoped to exact coordinate; string reparses to 1500",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00006",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 1,
+        "tick": -1500
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00006",
+        "ok": true,
+        "rule_id": "LIC-59928-DUR-SEG2-R1-STRING",
+        "rule_kind": "cell_license_db_string",
+        "detail": "license LIC-59928-DUR-SEG2-R1-STRING scoped to exact coordinate; string reparses to -1500",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00007",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 2,
+        "tick": 86400000000001
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00007",
+        "ok": true,
+        "rule_id": "LIC-59928-CLK-SEG2-R2-STRING",
+        "rule_kind": "cell_license_db_string",
+        "detail": "license LIC-59928-CLK-SEG2-R2-STRING scoped to exact coordinate; string reparses to 86400000000001",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00008",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 3,
+        "tick": null
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00008",
+        "ok": true,
+        "rule_id": "RULE-TRUE-NULL-BITMAP",
+        "rule_kind": "true_null_bitmap",
+        "detail": "null bitmap rule",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00009",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 3,
+        "tick": null
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00009",
+        "ok": true,
+        "rule_id": "RULE-TRUE-NULL-BITMAP",
+        "rule_kind": "true_null_bitmap",
+        "detail": "null bitmap rule",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00010",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 0,
+        "tick": 0
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00010",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-CLK-batch-seg-1-R0-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-CLK-batch-seg-1-R0-STRING scoped to exact coordinate; string reparses to 0",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00011",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 0,
+        "tick": 0
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00011",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-DUR-batch-seg-1-R0-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-DUR-batch-seg-1-R0-STRING scoped to exact coordinate; string reparses to 0",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00012",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 1,
+        "tick": 2000
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00012",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-CLK-batch-seg-1-R1-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-CLK-batch-seg-1-R1-STRING scoped to exact coordinate; string reparses to 2000",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00013",
+        "ok": true,
+        "block_id": "batch-seg-1",
+        "physical_row": 1,
+        "tick": 2000
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00013",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-DUR-batch-seg-1-R1-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-DUR-batch-seg-1-R1-STRING scoped to exact coordinate; string reparses to 2000",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00014",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 0,
+        "tick": 1500
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00014",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-DUR-batch-seg-2-R0-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-DUR-batch-seg-2-R0-STRING scoped to exact coordinate; string reparses to 1500",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00015",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 1,
+        "tick": -1500
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00015",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-CLK-batch-seg-2-R1-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-CLK-batch-seg-2-R1-STRING scoped to exact coordinate; string reparses to -1500",
+        "withdrawn": false
+      },
+      {
+        "check": "ledger_coordinate_and_tick",
+        "receipt": "RCP-00016",
+        "ok": true,
+        "block_id": "batch-seg-2",
+        "physical_row": 2,
+        "tick": 86400000000001
+      },
+      {
+        "check": "signing_rule",
+        "receipt": "RCP-00016",
+        "ok": true,
+        "rule_id": "LIC-SUP-BATCH-GSB59928-DUR-batch-seg-2-R2-STRING",
+        "rule_kind": "batch_supplement_db_string",
+        "detail": "license LIC-SUP-BATCH-GSB59928-DUR-batch-seg-2-R2-STRING scoped to exact coordinate; string reparses to 86400000000001",
+        "withdrawn": false
+      },
+      {
+        "check": "withdrawal_references",
+        "withdrawal_id": "WDR-BATCH-GSB59928-0001",
+        "ok": true,
+        "receipt_ids": [
+          "RCP-00001",
+          "RCP-00002",
+          "RCP-00003",
+          "RCP-00004"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "plan_reconciliation": {
+    "ok": true,
+    "active_receipt_count": 12,
+    "plan_item_count": 12,
+    "covered_coordinates": 12,
+    "problems": []
+  },
+  "source_forward_once": {
+    "segments_read": [
+      "batch-seg-1",
+      "batch-seg-2"
+    ],
+    "rows_read_total": 6,
+    "committed_rows": 6,
+    "each_segment_read_once": true,
+    "no_reread_possible": true
+  }
+}

@@ -1,0 +1,276 @@
+[
+  {
+    "batch_id": "BATCH-GSB59928",
+    "segment_seq": 1,
+    "block_id": "batch-seg-1",
+    "rows_in_segment": 2,
+    "source_rows_read_total": 2,
+    "confirmed_by_machine": {
+      "clock": [
+        {
+          "receipt_id": "RCP-00001",
+          "seq": 1,
+          "prev_hash": "GENESIS",
+          "receipt_hash": "e43b964b5c0298581f8c6282f18c6c9fdd2ec5e5cf2827cfcece447776bb9884",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 1,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-1",
+          "physical_row": 0,
+          "case_id": "zero",
+          "tick": 0,
+          "machine": "clock",
+          "issued_format": "py_time",
+          "value_repr": "datetime.time(0, 0)",
+          "roundtrip_ticks": 0,
+          "exact": true,
+          "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+          "rule_kind": "native_object_scale9_exact",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        },
+        {
+          "receipt_id": "RCP-00003",
+          "seq": 3,
+          "prev_hash": "3c1f4d4f867cc7a718cc566aac3dae793fa1041d19ef5ceef87fdf49b17884a7",
+          "receipt_hash": "29973036b86004020213e631a15106a86f17fd4e1a5d0bf726583a54e32cf602",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 1,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-1",
+          "physical_row": 1,
+          "case_id": "plain_2000_exact_micro",
+          "tick": 2000,
+          "machine": "clock",
+          "issued_format": "py_time",
+          "value_repr": "datetime.time(0, 0, 0, 2)",
+          "roundtrip_ticks": 2000,
+          "exact": true,
+          "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+          "rule_kind": "native_object_scale9_exact",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        }
+      ],
+      "duration": [
+        {
+          "receipt_id": "RCP-00002",
+          "seq": 2,
+          "prev_hash": "e43b964b5c0298581f8c6282f18c6c9fdd2ec5e5cf2827cfcece447776bb9884",
+          "receipt_hash": "3c1f4d4f867cc7a718cc566aac3dae793fa1041d19ef5ceef87fdf49b17884a7",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 1,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-1",
+          "physical_row": 0,
+          "case_id": "zero",
+          "tick": 0,
+          "machine": "duration",
+          "issued_format": "py_timedelta",
+          "value_repr": "datetime.timedelta(0)",
+          "roundtrip_ticks": 0,
+          "exact": true,
+          "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+          "rule_kind": "native_object_scale9_exact",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        },
+        {
+          "receipt_id": "RCP-00004",
+          "seq": 4,
+          "prev_hash": "29973036b86004020213e631a15106a86f17fd4e1a5d0bf726583a54e32cf602",
+          "receipt_hash": "24f19149a1bc7b6884634b39d0bdd44ee7a75847ba3d448b6639bb7d524dd960",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 1,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-1",
+          "physical_row": 1,
+          "case_id": "plain_2000_exact_micro",
+          "tick": 2000,
+          "machine": "duration",
+          "issued_format": "py_timedelta",
+          "value_repr": "datetime.timedelta(microseconds=2)",
+          "roundtrip_ticks": 2000,
+          "exact": true,
+          "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+          "rule_kind": "native_object_scale9_exact",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        }
+      ]
+    },
+    "pending_by_machine": {
+      "clock": [],
+      "duration": []
+    },
+    "continuation": {
+      "batch_id": "BATCH-GSB59928",
+      "segment_seq": 1,
+      "cursor_block_id": "batch-seg-1",
+      "cursor_physical_row": 1,
+      "next_read_hint": "advance forward to the next unread segment; source is never reread",
+      "receipts_total": 4
+    }
+  },
+  {
+    "batch_id": "BATCH-GSB59928",
+    "segment_seq": 2,
+    "block_id": "batch-seg-2",
+    "rows_in_segment": 4,
+    "source_rows_read_total": 6,
+    "confirmed_by_machine": {
+      "clock": [
+        {
+          "receipt_id": "RCP-00005",
+          "seq": 5,
+          "prev_hash": "24f19149a1bc7b6884634b39d0bdd44ee7a75847ba3d448b6639bb7d524dd960",
+          "receipt_hash": "3120f6b8bd4f484e5f65b0ec328baf94f026f3d6082f65a41d8ea9c510d653a8",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 2,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-2",
+          "physical_row": 0,
+          "case_id": "t1500_lossy_sub_micro",
+          "tick": 1500,
+          "machine": "clock",
+          "issued_format": "db_string",
+          "value_repr": "000:00:00.000001500",
+          "roundtrip_ticks": 1500,
+          "exact": true,
+          "rule_id": "LIC-59928-CLK-SEG2-R0-STRING",
+          "rule_kind": "cell_license_db_string",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        },
+        {
+          "receipt_id": "RCP-00007",
+          "seq": 7,
+          "prev_hash": "7ec816d56ba6b3f8f27a0e281c24f4e1f0ab308cd3cbdd4a035e755dbd2b76dc",
+          "receipt_hash": "700f11b88328249d35510c7ad5d66944bafe49e25706bc8fd48199f75b43cc34",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 2,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-2",
+          "physical_row": 2,
+          "case_id": "over_one_day_plus_one_ns",
+          "tick": 86400000000001,
+          "machine": "clock",
+          "issued_format": "db_string",
+          "value_repr": "024:00:00.000000001",
+          "roundtrip_ticks": 86400000000001,
+          "exact": true,
+          "rule_id": "LIC-59928-CLK-SEG2-R2-STRING",
+          "rule_kind": "cell_license_db_string",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        },
+        {
+          "receipt_id": "RCP-00008",
+          "seq": 8,
+          "prev_hash": "700f11b88328249d35510c7ad5d66944bafe49e25706bc8fd48199f75b43cc34",
+          "receipt_hash": "3e6d7334bbbf16af5ed20cc234e5967e5d30c8a89e29722108203f04e15e72a8",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 2,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-2",
+          "physical_row": 3,
+          "case_id": "true_null",
+          "tick": null,
+          "machine": "clock",
+          "issued_format": "null",
+          "value_repr": null,
+          "roundtrip_ticks": null,
+          "exact": true,
+          "rule_id": "RULE-TRUE-NULL-BITMAP",
+          "rule_kind": "true_null_bitmap",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        }
+      ],
+      "duration": [
+        {
+          "receipt_id": "RCP-00006",
+          "seq": 6,
+          "prev_hash": "3120f6b8bd4f484e5f65b0ec328baf94f026f3d6082f65a41d8ea9c510d653a8",
+          "receipt_hash": "7ec816d56ba6b3f8f27a0e281c24f4e1f0ab308cd3cbdd4a035e755dbd2b76dc",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 2,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-2",
+          "physical_row": 1,
+          "case_id": "neg1500_signed_duration",
+          "tick": -1500,
+          "machine": "duration",
+          "issued_format": "db_string",
+          "value_repr": "-000:00:00.000001500",
+          "roundtrip_ticks": -1500,
+          "exact": true,
+          "rule_id": "LIC-59928-DUR-SEG2-R1-STRING",
+          "rule_kind": "cell_license_db_string",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        },
+        {
+          "receipt_id": "RCP-00009",
+          "seq": 9,
+          "prev_hash": "3e6d7334bbbf16af5ed20cc234e5967e5d30c8a89e29722108203f04e15e72a8",
+          "receipt_hash": "6040b91da7c03e8cf685d61160ea88cdde5a9cad4abf4ff22c12f76a2735cfc8",
+          "batch_id": "BATCH-GSB59928",
+          "segment_seq": 2,
+          "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+          "block_id": "batch-seg-2",
+          "physical_row": 3,
+          "case_id": "true_null",
+          "tick": null,
+          "machine": "duration",
+          "issued_format": "null",
+          "value_repr": null,
+          "roundtrip_ticks": null,
+          "exact": true,
+          "rule_id": "RULE-TRUE-NULL-BITMAP",
+          "rule_kind": "true_null_bitmap",
+          "replaces_receipt_id": null,
+          "withdrawal_id": null
+        }
+      ]
+    },
+    "pending_by_machine": {
+      "clock": [
+        {
+          "block_id": "batch-seg-2",
+          "physical_row": 1,
+          "case_id": "neg1500_signed_duration",
+          "tick": -1500,
+          "reason_code": "PENDING_OBJECT_UNAVAILABLE_NO_STRING_LICENSE",
+          "reason_zh": "钟点机无法给出 py_time 对象（ValueError: Ticks value -1500 is outside valid range for datetime.time object.），且该原版/原块/原行没有发给本机的 db_string 回退许可，列入待核，不得用截断对象顶替。"
+        }
+      ],
+      "duration": [
+        {
+          "block_id": "batch-seg-2",
+          "physical_row": 0,
+          "case_id": "t1500_lossy_sub_micro",
+          "tick": 1500,
+          "reason_code": "PENDING_OBJECT_LOSSY_NO_STRING_LICENSE",
+          "reason_zh": "时长机的 py_timedelta 对象写回 1000，与原 tick 1500 相差 500；该行没有发给本机的 db_string 许可，列入待核。"
+        },
+        {
+          "block_id": "batch-seg-2",
+          "physical_row": 2,
+          "case_id": "over_one_day_plus_one_ns",
+          "tick": 86400000000001,
+          "reason_code": "PENDING_OBJECT_LOSSY_NO_STRING_LICENSE",
+          "reason_zh": "时长机的 py_timedelta 对象写回 86400000000000，与原 tick 86400000000001 相差 1；该行没有发给本机的 db_string 许可，列入待核。"
+        }
+      ]
+    },
+    "continuation": {
+      "batch_id": "BATCH-GSB59928",
+      "segment_seq": 2,
+      "cursor_block_id": "batch-seg-2",
+      "cursor_physical_row": 3,
+      "next_read_hint": "advance forward to the next unread segment; source is never reread",
+      "receipts_total": 9
+    }
+  }
+]

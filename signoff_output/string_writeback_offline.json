@@ -1,0 +1,73 @@
+{
+  "check": "canonical string -> Time64(9) parse -> Native Int64 cell -> format",
+  "driver_backed": true,
+  "all_same_tick_writeback": true,
+  "items": [
+    {
+      "block_id": "blk-59928-1",
+      "physical_row": 0,
+      "case_id": "zero",
+      "submitted_string_9_decimals": "000:00:00.000000000",
+      "original_tick": 0,
+      "driver_string_parse_ticks": 0,
+      "native_int64_le_roundtrip_tick": 0,
+      "reformatted_string": "000:00:00.000000000",
+      "licensed_release_machines": [],
+      "same_tick_writeback": true
+    },
+    {
+      "block_id": "blk-59928-1",
+      "physical_row": 2,
+      "case_id": "t1500_lossy_sub_micro",
+      "submitted_string_9_decimals": "000:00:00.000001500",
+      "original_tick": 1500,
+      "driver_string_parse_ticks": 1500,
+      "native_int64_le_roundtrip_tick": 1500,
+      "reformatted_string": "000:00:00.000001500",
+      "licensed_release_machines": [
+        "clock"
+      ],
+      "same_tick_writeback": true
+    },
+    {
+      "block_id": "blk-59928-1",
+      "physical_row": 3,
+      "case_id": "neg1500_signed_duration",
+      "submitted_string_9_decimals": "-000:00:00.000001500",
+      "original_tick": -1500,
+      "driver_string_parse_ticks": -1500,
+      "native_int64_le_roundtrip_tick": -1500,
+      "reformatted_string": "-000:00:00.000001500",
+      "licensed_release_machines": [
+        "duration"
+      ],
+      "same_tick_writeback": true
+    },
+    {
+      "block_id": "blk-59928-1",
+      "physical_row": 4,
+      "case_id": "over_one_day_plus_one_ns",
+      "submitted_string_9_decimals": "024:00:00.000000001",
+      "original_tick": 86400000000001,
+      "driver_string_parse_ticks": 86400000000001,
+      "native_int64_le_roundtrip_tick": 86400000000001,
+      "reformatted_string": "024:00:00.000000001",
+      "licensed_release_machines": [
+        "clock"
+      ],
+      "same_tick_writeback": true
+    },
+    {
+      "block_id": "blk-59928-1",
+      "physical_row": 5,
+      "case_id": "plain_2000_exact_micro",
+      "submitted_string_9_decimals": "000:00:00.000002000",
+      "original_tick": 2000,
+      "driver_string_parse_ticks": 2000,
+      "native_int64_le_roundtrip_tick": 2000,
+      "reformatted_string": "000:00:00.000002000",
+      "licensed_release_machines": [],
+      "same_tick_writeback": true
+    }
+  ]
+}

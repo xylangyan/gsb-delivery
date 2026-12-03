@@ -1,0 +1,41 @@
+{
+  "license_count": 3,
+  "licenses": [
+    {
+      "license_id": "LIC-59928-CLK-BLK1-R2-STRING",
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "blk-59928-1",
+      "physical_row": 2,
+      "machine": "clock",
+      "machine_label_zh": "钟点机",
+      "signing_format": "db_string",
+      "batch_id": null,
+      "grant_kind": "cell",
+      "note": "小列原许可：钟点机对 1500 格允许回退九位小数字符串"
+    },
+    {
+      "license_id": "LIC-59928-CLK-BLK1-R4-STRING",
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "blk-59928-1",
+      "physical_row": 4,
+      "machine": "clock",
+      "machine_label_zh": "钟点机",
+      "signing_format": "db_string",
+      "batch_id": null,
+      "grant_kind": "cell",
+      "note": "小列原许可：钟点机对 86400000000001 超一日格允许回退字符串"
+    },
+    {
+      "license_id": "LIC-59928-DUR-BLK1-R3-STRING",
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "blk-59928-1",
+      "physical_row": 3,
+      "machine": "duration",
+      "machine_label_zh": "时长机",
+      "signing_format": "db_string",
+      "batch_id": null,
+      "grant_kind": "cell",
+      "note": "小列原许可：时长机对 -1500 负值格允许回退字符串"
+    }
+  ]
+}

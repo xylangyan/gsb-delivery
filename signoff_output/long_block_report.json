@@ -1,0 +1,452 @@
+{
+  "block_id": "blk-59928-long",
+  "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+  "row_count": 20006,
+  "null_count": 1178,
+  "ledger_sha256": "8f1f0a5e5a78ba8a257b7396afac7a3f6471d33636343c2c042487e3454b393f",
+  "isolation": "each row is decoded and certified independently; a row whose datetime.time conversion raises (negative or over-day) is captured as a per-row reading failure and never aborts the block or the other machine's result set",
+  "summary": {
+    "row_count": 20006,
+    "null_count": 1178,
+    "category_counts": {
+      "clock_exact_within_day": 1556,
+      "true_null": 1178,
+      "clock_time_read_but_ticks_lost": 4715,
+      "clock_cannot_fit_negative": 6587,
+      "clock_cannot_fit_over_one_day": 5970
+    },
+    "category_counts_zh": {
+      "clock_exact_within_day": "日内钟点且 tick 无损",
+      "true_null": "真空值",
+      "clock_time_read_but_ticks_lost": "能取钟点对象但损失亚微秒 tick",
+      "clock_cannot_fit_negative": "负 tick，放不进日内钟点",
+      "clock_cannot_fit_over_one_day": "超过一日，放不进日内钟点"
+    },
+    "decision_counts_by_machine": {
+      "clock": {
+        "released_object": 1556,
+        "null_passthrough": 1178,
+        "pending_verification": 17272
+      },
+      "duration": {
+        "released_object": 2530,
+        "null_passthrough": 1178,
+        "pending_verification": 16298
+      }
+    },
+    "confirmed_count_by_machine": {
+      "clock": 2734,
+      "duration": 3708
+    },
+    "pending_count_by_machine": {
+      "clock": 17272,
+      "duration": 16298
+    }
+  },
+  "edge_records_first_six": [
+    {
+      "source_row": {
+        "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+        "block_id": "blk-59928-long",
+        "physical_row": 0,
+        "case_id": "edge-zero",
+        "tick": 0,
+        "null_bitmap": 0
+      },
+      "true_tick_or_null": 0,
+      "category": "clock_exact_within_day",
+      "category_zh": "日内钟点且 tick 无损",
+      "classification_bucket": "exact",
+      "string_reading": {
+        "format": "db_string",
+        "canonical_text_9_decimals": "000:00:00.000000000",
+        "reparsed_ticks": 0,
+        "exact_roundtrip": true
+      },
+      "clock_machine": {
+        "machine": "clock",
+        "machine_label_zh": "钟点机",
+        "object_reading": {
+          "machine": "clock",
+          "machine_label_zh": "钟点机",
+          "format": "py_time",
+          "object_available": true,
+          "actual_value": "datetime.time(0, 0)",
+          "python_type": "time",
+          "writeback_ticks_at_scale_9": 0,
+          "lossless_at_original_scale": true,
+          "dropped_ticks_original_minus_writeback": 0,
+          "conversion_error": null
+        },
+        "decision": "released_object",
+        "decision_label_zh": "直接准出 Python 对象（无损）",
+        "issued_format": "py_time",
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "license_id": null,
+        "reason_code": "NATIVE_OBJECT_LOSSLESS",
+        "reason_zh": "该 py_time 对象按 Time64(9) 原 scale 写回为 0，与原 tick 0 完全一致，可直接准出，不借用任何字符串许可。"
+      },
+      "duration_machine": {
+        "machine": "duration",
+        "machine_label_zh": "时长机",
+        "object_reading": {
+          "machine": "duration",
+          "machine_label_zh": "时长机",
+          "format": "py_timedelta",
+          "object_available": true,
+          "actual_value": "datetime.timedelta(0)",
+          "python_type": "timedelta",
+          "writeback_ticks_at_scale_9": 0,
+          "lossless_at_original_scale": true,
+          "dropped_ticks_original_minus_writeback": 0,
+          "conversion_error": null
+        },
+        "decision": "released_object",
+        "decision_label_zh": "直接准出 Python 对象（无损）",
+        "issued_format": "py_timedelta",
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "license_id": null,
+        "reason_code": "NATIVE_OBJECT_LOSSLESS",
+        "reason_zh": "该 py_timedelta 对象按 Time64(9) 原 scale 写回为 0，与原 tick 0 完全一致，可直接准出，不借用任何字符串许可。"
+      }
+    },
+    {
+      "source_row": {
+        "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+        "block_id": "blk-59928-long",
+        "physical_row": 1,
+        "case_id": "edge-true_null",
+        "tick": null,
+        "null_bitmap": 1
+      },
+      "true_tick_or_null": null,
+      "category": "true_null",
+      "category_zh": "真空值",
+      "classification_bucket": "true_null",
+      "string_reading": null,
+      "clock_machine": {
+        "machine": "clock",
+        "machine_label_zh": "钟点机",
+        "object_reading": {
+          "machine": "clock",
+          "machine_label_zh": "钟点机",
+          "format": "py_time",
+          "object_available": true,
+          "actual_value": "None",
+          "python_type": "NoneType",
+          "writeback_ticks_at_scale_9": null,
+          "lossless_at_original_scale": true,
+          "dropped_ticks_original_minus_writeback": null,
+          "conversion_error": null
+        },
+        "decision": "null_passthrough",
+        "decision_label_zh": "真实空值并列放行",
+        "issued_format": "null",
+        "rule_id": "RULE-TRUE-NULL-BITMAP",
+        "rule_kind": "true_null_bitmap",
+        "license_id": null,
+        "reason_code": "TRUE_NULL_PARALLEL",
+        "reason_zh": "空值位图独立标记为真空，按 null 并列交付，不需要字符串许可。"
+      },
+      "duration_machine": {
+        "machine": "duration",
+        "machine_label_zh": "时长机",
+        "object_reading": {
+          "machine": "duration",
+          "machine_label_zh": "时长机",
+          "format": "py_timedelta",
+          "object_available": true,
+          "actual_value": "None",
+          "python_type": "NoneType",
+          "writeback_ticks_at_scale_9": null,
+          "lossless_at_original_scale": true,
+          "dropped_ticks_original_minus_writeback": null,
+          "conversion_error": null
+        },
+        "decision": "null_passthrough",
+        "decision_label_zh": "真实空值并列放行",
+        "issued_format": "null",
+        "rule_id": "RULE-TRUE-NULL-BITMAP",
+        "rule_kind": "true_null_bitmap",
+        "license_id": null,
+        "reason_code": "TRUE_NULL_PARALLEL",
+        "reason_zh": "空值位图独立标记为真空，按 null 并列交付，不需要字符串许可。"
+      }
+    },
+    {
+      "source_row": {
+        "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+        "block_id": "blk-59928-long",
+        "physical_row": 2,
+        "case_id": "edge-t1500_lossy_sub_micro",
+        "tick": 1500,
+        "null_bitmap": 0
+      },
+      "true_tick_or_null": 1500,
+      "category": "clock_time_read_but_ticks_lost",
+      "category_zh": "能取钟点对象但损失亚微秒 tick",
+      "classification_bucket": "time_object_but_ticks_lost",
+      "string_reading": {
+        "format": "db_string",
+        "canonical_text_9_decimals": "000:00:00.000001500",
+        "reparsed_ticks": 1500,
+        "exact_roundtrip": true
+      },
+      "clock_machine": {
+        "machine": "clock",
+        "machine_label_zh": "钟点机",
+        "object_reading": {
+          "machine": "clock",
+          "machine_label_zh": "钟点机",
+          "format": "py_time",
+          "object_available": true,
+          "actual_value": "datetime.time(0, 0, 0, 1)",
+          "python_type": "time",
+          "writeback_ticks_at_scale_9": 1000,
+          "lossless_at_original_scale": false,
+          "dropped_ticks_original_minus_writeback": 500,
+          "conversion_error": null
+        },
+        "decision": "pending_verification",
+        "decision_label_zh": "待核：无已批准的无损签发格式",
+        "issued_format": null,
+        "rule_id": null,
+        "rule_kind": null,
+        "license_id": null,
+        "reason_code": "PENDING_OBJECT_LOSSY_NO_STRING_LICENSE",
+        "reason_zh": "钟点机的 py_time 对象写回 1000，与原 tick 1500 相差 500；该行没有发给本机的 db_string 许可，列入待核。"
+      },
+      "duration_machine": {
+        "machine": "duration",
+        "machine_label_zh": "时长机",
+        "object_reading": {
+          "machine": "duration",
+          "machine_label_zh": "时长机",
+          "format": "py_timedelta",
+          "object_available": true,
+          "actual_value": "datetime.timedelta(microseconds=1)",
+          "python_type": "timedelta",
+          "writeback_ticks_at_scale_9": 1000,
+          "lossless_at_original_scale": false,
+          "dropped_ticks_original_minus_writeback": 500,
+          "conversion_error": null
+        },
+        "decision": "pending_verification",
+        "decision_label_zh": "待核：无已批准的无损签发格式",
+        "issued_format": null,
+        "rule_id": null,
+        "rule_kind": null,
+        "license_id": null,
+        "reason_code": "PENDING_OBJECT_LOSSY_NO_STRING_LICENSE",
+        "reason_zh": "时长机的 py_timedelta 对象写回 1000，与原 tick 1500 相差 500；该行没有发给本机的 db_string 许可，列入待核。"
+      }
+    },
+    {
+      "source_row": {
+        "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+        "block_id": "blk-59928-long",
+        "physical_row": 3,
+        "case_id": "edge-neg1500_signed_duration",
+        "tick": -1500,
+        "null_bitmap": 0
+      },
+      "true_tick_or_null": -1500,
+      "category": "clock_cannot_fit_negative",
+      "category_zh": "负 tick，放不进日内钟点",
+      "classification_bucket": "cannot_fit_within_day_time",
+      "string_reading": {
+        "format": "db_string",
+        "canonical_text_9_decimals": "-000:00:00.000001500",
+        "reparsed_ticks": -1500,
+        "exact_roundtrip": true
+      },
+      "clock_machine": {
+        "machine": "clock",
+        "machine_label_zh": "钟点机",
+        "object_reading": {
+          "machine": "clock",
+          "machine_label_zh": "钟点机",
+          "format": "py_time",
+          "object_available": false,
+          "actual_value": null,
+          "python_type": null,
+          "writeback_ticks_at_scale_9": null,
+          "lossless_at_original_scale": false,
+          "dropped_ticks_original_minus_writeback": null,
+          "conversion_error": "ValueError: Ticks value -1500 is outside valid range for datetime.time object."
+        },
+        "decision": "pending_verification",
+        "decision_label_zh": "待核：无已批准的无损签发格式",
+        "issued_format": null,
+        "rule_id": null,
+        "rule_kind": null,
+        "license_id": null,
+        "reason_code": "PENDING_OBJECT_UNAVAILABLE_NO_STRING_LICENSE",
+        "reason_zh": "钟点机无法给出 py_time 对象（ValueError: Ticks value -1500 is outside valid range for datetime.time object.），且该原版/原块/原行没有发给本机的 db_string 回退许可，列入待核，不得用截断对象顶替。"
+      },
+      "duration_machine": {
+        "machine": "duration",
+        "machine_label_zh": "时长机",
+        "object_reading": {
+          "machine": "duration",
+          "machine_label_zh": "时长机",
+          "format": "py_timedelta",
+          "object_available": true,
+          "actual_value": "datetime.timedelta(days=-1, seconds=86399, microseconds=999999)",
+          "python_type": "timedelta",
+          "writeback_ticks_at_scale_9": -1000,
+          "lossless_at_original_scale": false,
+          "dropped_ticks_original_minus_writeback": -500,
+          "conversion_error": null
+        },
+        "decision": "pending_verification",
+        "decision_label_zh": "待核：无已批准的无损签发格式",
+        "issued_format": null,
+        "rule_id": null,
+        "rule_kind": null,
+        "license_id": null,
+        "reason_code": "PENDING_OBJECT_LOSSY_NO_STRING_LICENSE",
+        "reason_zh": "时长机的 py_timedelta 对象写回 -1000，与原 tick -1500 相差 -500；该行没有发给本机的 db_string 许可，列入待核。"
+      }
+    },
+    {
+      "source_row": {
+        "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+        "block_id": "blk-59928-long",
+        "physical_row": 4,
+        "case_id": "edge-over_one_day_plus_one_ns",
+        "tick": 86400000000001,
+        "null_bitmap": 0
+      },
+      "true_tick_or_null": 86400000000001,
+      "category": "clock_cannot_fit_over_one_day",
+      "category_zh": "超过一日，放不进日内钟点",
+      "classification_bucket": "cannot_fit_within_day_time",
+      "string_reading": {
+        "format": "db_string",
+        "canonical_text_9_decimals": "024:00:00.000000001",
+        "reparsed_ticks": 86400000000001,
+        "exact_roundtrip": true
+      },
+      "clock_machine": {
+        "machine": "clock",
+        "machine_label_zh": "钟点机",
+        "object_reading": {
+          "machine": "clock",
+          "machine_label_zh": "钟点机",
+          "format": "py_time",
+          "object_available": false,
+          "actual_value": null,
+          "python_type": null,
+          "writeback_ticks_at_scale_9": null,
+          "lossless_at_original_scale": false,
+          "dropped_ticks_original_minus_writeback": null,
+          "conversion_error": "ValueError: Ticks value 86400000000001 is outside valid range for datetime.time object."
+        },
+        "decision": "pending_verification",
+        "decision_label_zh": "待核：无已批准的无损签发格式",
+        "issued_format": null,
+        "rule_id": null,
+        "rule_kind": null,
+        "license_id": null,
+        "reason_code": "PENDING_OBJECT_UNAVAILABLE_NO_STRING_LICENSE",
+        "reason_zh": "钟点机无法给出 py_time 对象（ValueError: Ticks value 86400000000001 is outside valid range for datetime.time object.），且该原版/原块/原行没有发给本机的 db_string 回退许可，列入待核，不得用截断对象顶替。"
+      },
+      "duration_machine": {
+        "machine": "duration",
+        "machine_label_zh": "时长机",
+        "object_reading": {
+          "machine": "duration",
+          "machine_label_zh": "时长机",
+          "format": "py_timedelta",
+          "object_available": true,
+          "actual_value": "datetime.timedelta(days=1)",
+          "python_type": "timedelta",
+          "writeback_ticks_at_scale_9": 86400000000000,
+          "lossless_at_original_scale": false,
+          "dropped_ticks_original_minus_writeback": 1,
+          "conversion_error": null
+        },
+        "decision": "pending_verification",
+        "decision_label_zh": "待核：无已批准的无损签发格式",
+        "issued_format": null,
+        "rule_id": null,
+        "rule_kind": null,
+        "license_id": null,
+        "reason_code": "PENDING_OBJECT_LOSSY_NO_STRING_LICENSE",
+        "reason_zh": "时长机的 py_timedelta 对象写回 86400000000000，与原 tick 86400000000001 相差 1；该行没有发给本机的 db_string 许可，列入待核。"
+      }
+    },
+    {
+      "source_row": {
+        "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+        "block_id": "blk-59928-long",
+        "physical_row": 5,
+        "case_id": "edge-plain_2000_exact_micro",
+        "tick": 2000,
+        "null_bitmap": 0
+      },
+      "true_tick_or_null": 2000,
+      "category": "clock_exact_within_day",
+      "category_zh": "日内钟点且 tick 无损",
+      "classification_bucket": "exact",
+      "string_reading": {
+        "format": "db_string",
+        "canonical_text_9_decimals": "000:00:00.000002000",
+        "reparsed_ticks": 2000,
+        "exact_roundtrip": true
+      },
+      "clock_machine": {
+        "machine": "clock",
+        "machine_label_zh": "钟点机",
+        "object_reading": {
+          "machine": "clock",
+          "machine_label_zh": "钟点机",
+          "format": "py_time",
+          "object_available": true,
+          "actual_value": "datetime.time(0, 0, 0, 2)",
+          "python_type": "time",
+          "writeback_ticks_at_scale_9": 2000,
+          "lossless_at_original_scale": true,
+          "dropped_ticks_original_minus_writeback": 0,
+          "conversion_error": null
+        },
+        "decision": "released_object",
+        "decision_label_zh": "直接准出 Python 对象（无损）",
+        "issued_format": "py_time",
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "license_id": null,
+        "reason_code": "NATIVE_OBJECT_LOSSLESS",
+        "reason_zh": "该 py_time 对象按 Time64(9) 原 scale 写回为 2000，与原 tick 2000 完全一致，可直接准出，不借用任何字符串许可。"
+      },
+      "duration_machine": {
+        "machine": "duration",
+        "machine_label_zh": "时长机",
+        "object_reading": {
+          "machine": "duration",
+          "machine_label_zh": "时长机",
+          "format": "py_timedelta",
+          "object_available": true,
+          "actual_value": "datetime.timedelta(microseconds=2)",
+          "python_type": "timedelta",
+          "writeback_ticks_at_scale_9": 2000,
+          "lossless_at_original_scale": true,
+          "dropped_ticks_original_minus_writeback": 0,
+          "conversion_error": null
+        },
+        "decision": "released_object",
+        "decision_label_zh": "直接准出 Python 对象（无损）",
+        "issued_format": "py_timedelta",
+        "rule_id": "RULE-NATIVE-OBJECT-EXACT-SCALE9",
+        "rule_kind": "native_object_scale9_exact",
+        "license_id": null,
+        "reason_code": "NATIVE_OBJECT_LOSSLESS",
+        "reason_zh": "该 py_timedelta 对象按 Time64(9) 原 scale 写回为 2000，与原 tick 2000 完全一致，可直接准出，不借用任何字符串许可。"
+      }
+    }
+  ],
+  "results_file": "long_block_results.json"
+}

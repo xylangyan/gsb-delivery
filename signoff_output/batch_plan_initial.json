@@ -1,0 +1,147 @@
+{
+  "plan_id": "PLAN-BATCH-GSB59928-uniform-string-before-supplement",
+  "batch_id": "BATCH-GSB59928",
+  "required_column_signing_type": "db_string",
+  "unification_rule": "one column for the batch uses one signing type; per-row string substitution is allowed only with an exact (version, block, physical row, machine) db_string license",
+  "feasible": false,
+  "item_count": 5,
+  "missing_grants": [
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-1",
+      "physical_row": 0,
+      "case_id": "zero",
+      "tick": 0,
+      "machine": "clock",
+      "missing_format": "db_string",
+      "string_exact": true
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-1",
+      "physical_row": 0,
+      "case_id": "zero",
+      "tick": 0,
+      "machine": "duration",
+      "missing_format": "db_string",
+      "string_exact": true
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-1",
+      "physical_row": 1,
+      "case_id": "plain_2000_exact_micro",
+      "tick": 2000,
+      "machine": "clock",
+      "missing_format": "db_string",
+      "string_exact": true
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-1",
+      "physical_row": 1,
+      "case_id": "plain_2000_exact_micro",
+      "tick": 2000,
+      "machine": "duration",
+      "missing_format": "db_string",
+      "string_exact": true
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 0,
+      "case_id": "t1500_lossy_sub_micro",
+      "tick": 1500,
+      "machine": "duration",
+      "missing_format": "db_string",
+      "string_exact": true
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 1,
+      "case_id": "neg1500_signed_duration",
+      "tick": -1500,
+      "machine": "clock",
+      "missing_format": "db_string",
+      "string_exact": true
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 2,
+      "case_id": "over_one_day_plus_one_ns",
+      "tick": 86400000000001,
+      "machine": "duration",
+      "missing_format": "db_string",
+      "string_exact": true
+    }
+  ],
+  "notes": [
+    "native datetime.time and datetime.timedelta objects are microsecond limited and cannot unify the special rows across both receivers at scale 9",
+    "the uniform batch signing type is the database canonical string with exactly nine fractional digits",
+    "true null rows are carried as null alongside the string column and need no string license"
+  ],
+  "items": [
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 0,
+      "case_id": "t1500_lossy_sub_micro",
+      "tick": 1500,
+      "machine": "clock",
+      "issued_format": "db_string",
+      "value_text": "000:00:00.000001500",
+      "license_id": "LIC-59928-CLK-SEG2-R0-STRING",
+      "rule_id": "LIC-59928-CLK-SEG2-R0-STRING"
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 1,
+      "case_id": "neg1500_signed_duration",
+      "tick": -1500,
+      "machine": "duration",
+      "issued_format": "db_string",
+      "value_text": "-000:00:00.000001500",
+      "license_id": "LIC-59928-DUR-SEG2-R1-STRING",
+      "rule_id": "LIC-59928-DUR-SEG2-R1-STRING"
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 2,
+      "case_id": "over_one_day_plus_one_ns",
+      "tick": 86400000000001,
+      "machine": "clock",
+      "issued_format": "db_string",
+      "value_text": "024:00:00.000000001",
+      "license_id": "LIC-59928-CLK-SEG2-R2-STRING",
+      "rule_id": "LIC-59928-CLK-SEG2-R2-STRING"
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 3,
+      "case_id": "true_null",
+      "tick": null,
+      "machine": "clock",
+      "issued_format": "null",
+      "value_text": null,
+      "license_id": null,
+      "rule_id": "RULE-TRUE-NULL-BITMAP"
+    },
+    {
+      "source_version": "GSB1109-PERSONAL-59928/time64(9)/v1",
+      "block_id": "batch-seg-2",
+      "physical_row": 3,
+      "case_id": "true_null",
+      "tick": null,
+      "machine": "duration",
+      "issued_format": "null",
+      "value_text": null,
+      "license_id": null,
+      "rule_id": "RULE-TRUE-NULL-BITMAP"
+    }
+  ]
+}
