@@ -1,0 +1,199 @@
+GSB1109-PERSONAL-59970 archive acceptance
+output directory: /Users/guo/Documents/GSB/1109/batches/personal-116-20261204/control/questions/GSB1109-PERSONAL-59970/retry-2/workspace/fixtures/gsb59970
+
+==============================================================================
+1. Required short slices (queried through the byte archive)
+==============================================================================
+catalog prescan: real per-slice extents and sparse checkpoints
+  slice=yi          lines=   5 intervals=   1 checkpoints= 3 firstStartTime=90.0 explicit=True explicitBase=True deducedBase=0.0
+    real absolute extent [94.000000, 96.000000)  slice-relative extent [4.000000, 6.000000)
+  slice=jia         lines=   5 intervals=   1 checkpoints= 3 firstStartTime=100.0 explicit=True explicitBase=True deducedBase=0.0
+    real absolute extent [104.000000, 106.000000)  slice-relative extent [4.000000, 6.000000)
+  slice=bing        lines=   4 intervals=   1 checkpoints= 2 firstStartTime=1700000000.0 explicit=True explicitBase=False deducedBase=1700000000.0
+    real absolute extent [1700000004.000000, 1700000006.000000)  slice-relative extent [4.000000, 6.000000)
+  slice=reset       lines=   7 intervals=   2 checkpoints= 4 firstStartTime=100.0 explicit=True explicitBase=True deducedBase=0.0
+    real absolute extent [104.000000, 206.000000)  slice-relative extent [4.000000, 106.000000)
+  slice=daily-alpha lines=1204 intervals=1201 checkpoints=11 firstStartTime=1700000000.0 explicit=True explicitBase=False deducedBase=1700000000.0
+    real absolute extent [1700000004.000000, 1700002200.000000)  slice-relative extent [4.000000, 2200.000000)
+query absolute start window [93, 99] -> 1 hit(s): [('yi', 5, 94.0)]
+[PASS] window [93,99] returns exactly one record -- got [('yi', 94.0)]
+[PASS] [93,99] after 甲 is out of range still finds 乙 -- got yi
+HIT 乙 (yi) in [93,99]:
+  slice=yi  original_line=5  byte_offset=221
+  raw_start=4.0 sec  interval_length=2.0 sec
+  base_used=90.000000 sec  source=explicit  catalog_version=v1
+  absolute window [94.000000, 96.000000) sec  (ms stamps 94000.000..96000.000)
+  slice-relative window [4.000000, 6.000000) sec (anchor first explicit StartTime=90.000000)
+    histogram payload : HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASLw3oAJAFsQBUw=
+    total_count       : 1
+    min/max recorded  : 4320 / 4323
+    mean              : 4322.000000
+    p50/p90/p99       : 4323.000 / 4323.000 / 4323.000
+    tag               : None
+    percentile table  :
+             Value     Percentile TotalCount 1/(1-Percentile)
+      
+          4323.000 0.000000000000          1           1.00
+          4323.000 1.000000000000          1
+      #[Mean    =     4322.000, StdDeviation   =        0.000]
+      #[Max     =     4323.000, TotalCount     =        1.000]
+      #[Buckets =           14, SubBuckets     =         2048]
+  receipt token: eyJhMCI6OTQuMCwiYTEiOjk2LjAsImFpZCI6ImdzYjExMDktNTk5NzAtYnl0ZS1hcmNoaXZlIiwiYmFzZSI6OTAuMCwiYmxuIjpudWxsLCJic3JjIjoiZXhw ...
+[PASS] 乙 absolute window is [94,96) -- [94.0,96.0)
+[PASS] 乙 provenance: line 5, explicit BaseTime 90
+[PASS] 甲 record found at absolute start 104
+HIT 甲 (jia) at its exact start point:
+  slice=jia  original_line=5  byte_offset=223
+  raw_start=4.0 sec  interval_length=2.0 sec
+  base_used=100.000000 sec  source=explicit  catalog_version=v1
+  absolute window [104.000000, 106.000000) sec  (ms stamps 104000.000..106000.000)
+  slice-relative window [4.000000, 6.000000) sec (anchor first explicit StartTime=100.000000)
+    histogram payload : HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASKwWJgJAFnyBOM=
+    total_count       : 1
+    min/max recorded  : 1234 / 1234
+    mean              : 1234.000000
+    p50/p90/p99       : 1234.000 / 1234.000 / 1234.000
+    tag               : None
+    percentile table  :
+             Value     Percentile TotalCount 1/(1-Percentile)
+      
+          1234.000 0.000000000000          1           1.00
+          1234.000 1.000000000000          1
+      #[Mean    =     1234.000, StdDeviation   =        0.000]
+      #[Max     =     1234.000, TotalCount     =        1.000]
+      #[Buckets =           14, SubBuckets     =         2048]
+  receipt token: eyJhMCI6MTA0LjAsImExIjoxMDYuMCwiYWlkIjoiZ3NiMTEwOS01OTk3MC1ieXRlLWFyY2hpdmUiLCJiYXNlIjoxMDAuMCwiYmxuIjpudWxsLCJic3JjIjoi ...
+[PASS] 甲 absolute window is [104,106) -- [104.0,106.0)
+[PASS] 甲 provenance: line 5, explicit BaseTime 100
+[PASS] 丙 record found from its own derived base
+HIT 丙 (bing) -- no in-file BaseTime:
+  slice=bing  original_line=4  byte_offset=184
+  raw_start=4.0 sec  interval_length=2.0 sec
+  base_used=1700000000.000000 sec  source=deduced  catalog_version=v1
+  absolute window [1700000004.000000, 1700000006.000000) sec  (ms stamps 1700000004000.000..1700000006000.000)
+  slice-relative window [4.000000, 6.000000) sec (anchor first explicit StartTime=1700000000.000000)
+    histogram payload : HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASKw3o4JAFpsBRo=
+    total_count       : 1
+    min/max recorded  : 7776 / 7779
+    mean              : 7778.000000
+    p50/p90/p99       : 7779.000 / 7779.000 / 7779.000
+    tag               : None
+    percentile table  :
+             Value     Percentile TotalCount 1/(1-Percentile)
+      
+          7779.000 0.000000000000          1           1.00
+          7779.000 1.000000000000          1
+      #[Mean    =     7778.000, StdDeviation   =        0.000]
+      #[Max     =     7779.000, TotalCount     =        1.000]
+      #[Buckets =           14, SubBuckets     =         2048]
+  receipt token: eyJhMCI6MTcwMDAwMDAwNC4wLCJhMSI6MTcwMDAwMDAwNi4wLCJhaWQiOiJnc2IxMTA5LTU5OTcwLWJ5dGUtYXJjaGl2ZSIsImJhc2UiOjE3MDAwMDAwMDAu ...
+[PASS] 丙 base is the port-derived StartTime (one-year rule), not inherited from 甲's BaseTime 100 -- base=1700000000.0 source=deduced
+[PASS] 丙 absolute window is [1700000004,1700000006) -- [1700000004.0,1700000006.0)
+[PASS] 丙 first interval is original line 4 (version comment, StartTime, legend then record)
+[PASS] equal relative start 4 in different slices returns both -- [('jia', 4.0), ('yi', 4.0)]
+
+==============================================================================
+2. Plain sequential HistogramLogReader reading (unchanged port)
+==============================================================================
+HistogramLogReader head read jia -> [(104.0, 106.0, 1, 1234)]
+[PASS] real reader reads jia standalone slice
+HistogramLogReader head read yi -> [(94.0, 96.0, 1, 4323)]
+[PASS] real reader reads yi standalone slice
+HistogramLogReader head read bing -> [(1700000004.0, 1700000006.0, 1, 7779)]
+[PASS] real reader reads bing standalone slice
+
+==============================================================================
+3. Reset pair: same raw start 4, base rewrite 100 -> 200
+==============================================================================
+[PASS] a formal checkpoint sits exactly on the BaseTime=200 rewrite line -- checkpoint line=6 offset=326 pre-state base=100.0
+archive absolute hits: [(5, 100.0, 104.0, 106.0, 'explicit'), (7, 200.0, 204.0, 206.0, 'explicit')]
+archive relative hits: [(5, 4.0, 6.0), (7, 104.0, 106.0)]
+RESET row before rewrite (original line 5):
+  slice=reset  original_line=5  byte_offset=223
+  raw_start=4.0 sec  interval_length=2.0 sec
+  base_used=100.000000 sec  source=explicit  catalog_version=v1
+  absolute window [104.000000, 106.000000) sec  (ms stamps 104000.000..106000.000)
+  slice-relative window [4.000000, 6.000000) sec (anchor first explicit StartTime=100.000000)
+    histogram payload : HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASJwl5EJAFp8BQs=
+    total_count       : 1
+    min/max recorded  : 111 / 111
+    mean              : 111.000000
+    p50/p90/p99       : 111.000 / 111.000 / 111.000
+    tag               : 'before-reset'
+    percentile table  :
+             Value     Percentile TotalCount 1/(1-Percentile)
+      
+           111.000 0.000000000000          1           1.00
+           111.000 1.000000000000          1
+      #[Mean    =      111.000, StdDeviation   =        0.000]
+      #[Max     =      111.000, TotalCount     =        1.000]
+      #[Buckets =           14, SubBuckets     =         2048]
+  receipt token: eyJhMCI6MTA0LjAsImExIjoxMDYuMCwiYWlkIjoiZ3NiMTEwOS01OTk3MC1ieXRlLWFyY2hpdmUiLCJiYXNlIjoxMDAuMCwiYmxuIjpudWxsLCJic3JjIjoi ...
+RESET row after rewrite (original line 7):
+  slice=reset  original_line=7  byte_offset=372
+  raw_start=4.0 sec  interval_length=2.0 sec
+  base_used=200.000000 sec  source=explicit  catalog_version=v1
+  absolute window [204.000000, 206.000000) sec  (ms stamps 204000.000..206000.000)
+  slice-relative window [104.000000, 106.000000) sec (anchor first explicit StartTime=100.000000)
+    histogram payload : HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASKwm5kJAFoaBOs=
+    total_count       : 1
+    min/max recorded  : 222 / 222
+    mean              : 222.000000
+    p50/p90/p99       : 222.000 / 222.000 / 222.000
+    tag               : 'after-reset'
+    percentile table  :
+             Value     Percentile TotalCount 1/(1-Percentile)
+      
+           222.000 0.000000000000          1           1.00
+           222.000 1.000000000000          1
+      #[Mean    =      222.000, StdDeviation   =        0.000]
+      #[Max     =      222.000, TotalCount     =        1.000]
+      #[Buckets =           14, SubBuckets     =         2048]
+  receipt token: eyJhMCI6MjA0LjAsImExIjoyMDYuMCwiYWlkIjoiZ3NiMTEwOS01OTk3MC1ieXRlLWFyY2hpdmUiLCJiYXNlIjoyMDAuMCwiYmxuIjpudWxsLCJic3JjIjoi ...
+[PASS] reset before-row absolute window [104,106)
+[PASS] reset after-row absolute window [204,206)
+[PASS] reset before-row slice-relative window [4,6)
+[PASS] reset after-row slice-relative window [104,106) (fixed first StartTime=100)
+[PASS] internal base reset is reported per row (100 then 200)
+[PASS] the two reset histograms are the distinct recorded payloads
+sequential HistogramLogReader truth from archive head: [(5, 104.0, 106.0, 4.0, 100.0), (7, 204.0, 206.0, 104.0, 200.0)]
+[PASS] archive checkpoint query matches head-to-tail sequential truth (windows, relative windows, line/offset)
+
+==============================================================================
+4. Sparse checkpoints and point-query read economics
+==============================================================================
+daily-alpha: lines=1204 interval_rows=1201 checkpoints=11 stride=128
+[PASS] checkpoints are sparse (no per-line directory)
+narrow query stats: {'slices_considered': 1, 'segments_visited': 1, 'lines_scanned': 130, 'interval_lines_seen': 128, 'payloads_decoded': 1, 'cache_hits': 0, 'cache_misses': 11, 'elapsed_sec': 0.00026470801094546914}
+[PASS] narrow window hits only the special raw=4 row at line 4
+[PASS] point query touches exactly one checkpoint segment
+[PASS] query does not re-read the slice from its head (scanned 130 of 1204 lines)
+[PASS] only hit payloads are decoded (1 decoded)
+
+==============================================================================
+5. Directory default-base correction, versions and receipts
+==============================================================================
+[PASS] v1 catalog default base applies to the no-explicit-BaseTime daily slice -- base=1700000000.0
+[PASS] correction v2 is signed
+[PASS] v2 replacement default shifts the same raw row to [1700001004.0,1700001006.0)
+[PASS] catalog v1 remains queryable after correction v2
+[PASS] old signed receipt reopens its original v1 interpretation
+[PASS] reopened receipt decodes the original hit histogram
+[PASS] withdrawn default falls back to the real reader deduction
+[PASS] checkpoint cache keys/digests differ across base-policy versions -- v1 digest=090d8ccf6062d153 tag=catalog-default-base | v2 digest=51d2f1b65ee56002 tag=catalog-default-base
+[PASS] cached routing ranges keep the corrected bases separate (v1 segment start=1700000004.0, v2 segment start=1700001004.0)
+[PASS] tampered receipt rejected with verification error
+
+==============================================================================
+6. Byte archive + sidecar reopen (fresh LogArchive)
+==============================================================================
+[PASS] sidecar catalog restores all five slice identities/ranges
+[PASS] reopened byte archive answers [93,99] -> 乙
+[PASS] old receipt verifies and reopens after sidecar reload
+[PASS] reloaded signed correction v3 verifies with the key
+[PASS] reopen by original slice id + original line 5 -> 甲 histogram
+
+==============================================================================
+ACCEPTANCE SUMMARY
+==============================================================================
+RESULT: ALL ACCEPTANCE CHECKS PASSED

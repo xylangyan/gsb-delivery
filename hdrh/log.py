@@ -97,7 +97,7 @@ class HistogramLogWriter():
         '''
         self.log.write("#[StartTime: %f (seconds since epoch), %s]\n" %
                        (float(start_time_msec) / 1000.0,
-                        datetime.fromtimestamp(start_time_msec).iso_format(' ')))
+                        datetime.fromtimestamp(start_time_msec / 1000.0).isoformat(' ')))
 
     def output_base_time(self, base_time_msec):
         '''Log a base time in the log.

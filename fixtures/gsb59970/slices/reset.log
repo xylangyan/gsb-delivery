@@ -1,0 +1,7 @@
+#[Histogram log format version 1.2]
+#[StartTime: 100.000000 (seconds since epoch), acceptance]
+#[BaseTime: 100.000000 (seconds since epoch)]
+"StartTimestamp","Interval_Length","Interval_Max","Interval_Compressed_Histogram"
+Tag=before-reset,4.000000,2.000000,100.000000,HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASJwl5EJAFp8BQs=
+#[BaseTime: 200.000000 (seconds since epoch)]
+Tag=after-reset,4.000000,2.000000,100.000000,HISTFAAAACF4nJNpmSzMwMDAzAABMJoRTM6Y1mD/ASKwm5kJAFoaBOs=
