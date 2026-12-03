@@ -14,6 +14,7 @@ from cjio import (
     cityjson,
     errors,
     utils,
+    archive,
     MODULE_TRIANGLE_AVAILABLE,
     MODULE_PYPROJ_AVAILABLE,
     MODULE_EARCUT_AVAILABLE,
@@ -411,6 +412,146 @@ def validate_cmd():
         return cm
 
     return processor
+
+
+class _InterspersedCommand(click.Command):
+    """Allow options after the positional file pattern in a chained group.
+
+    Click's chained groups disable interspersed options for every subcommand;
+    ``merge_groups`` reads naturally as ``merge_groups 'B*.json' --pair ...``.
+    """
+
+    def make_context(self, info_name, args, parent=None, **extra):
+        extra["allow_interspersed_args"] = True
+        extra["allow_extra_args"] = True
+        return super().make_context(info_name, args, parent=parent, **extra)
+
+
+@cli.command("merge_groups", cls=_InterspersedCommand)
+@click.argument("filepattern")
+@click.option(
+    "--pair",
+    "pair_specs",
+    multiple=True,
+    help="Signed cross-volume group pair, e.g. 'A:p=B:p' or 'A:p=B:p@1' for a review fee.",
+)
+@click.option(
+    "--fee",
+    "fees",
+    multiple=True,
+    type=float,
+    help="Review fee for each --pair, in the same order. Repeatable.",
+)
+@click.option(
+    "--cancel",
+    "cancellations",
+    multiple=True,
+    help="Revoked original relation, e.g. 'B:q->B:p'. Repeatable.",
+)
+@click.option(
+    "--name",
+    "names",
+    multiple=True,
+    help="New identifier for a merged group, e.g. 'A:p=B:p=newid'.",
+)
+@click.option(
+    "--require-all",
+    is_flag=True,
+    help="Only accept if every signed pair can be merged without a group cycle.",
+)
+def merge_groups_cmd(filepattern, pair_specs, fees, cancellations, names, require_all):
+    """
+    Merge inspection archives locally, keeping every original group relation.
+
+    Group identifiers are qualified by archive; the current model is A and
+    each matched file is B, C, ... in glob order. Two groups are identified
+    only when a signed cross-volume --pair says so. The output keeps every
+    original relation (unless explicitly --cancel'led); if the signed pairs
+    would close a group cycle, the cheapest valid subset (sum of review fees
+    for unused permissions) is chosen.
+
+    Usage examples:
+
+    \b
+        cjio A.city.json merge_groups 'B*.city.json' --pair 'A:p=B:p' --fee 1 --pair 'A:q=B:q' --fee 3 save out.city.json
+        cjio B.city.json merge_groups 'A*.city.json' --pair 'B:p=A:p' --cancel 'B:q->B:p' save out.city.json
+    """
+
+    def processor(cm):
+        print_cmd_status("Merging archives locally (group-aware)")
+        lsCMs = []
+        g = glob.glob(filepattern)
+        for i in g:
+            try:
+                f = click.open_file(i, mode="r", encoding="utf-8-sig")
+                base = os.path.basename(i).split(".")[0]
+                lsCMs.append((base, cityjson.reader(f)))
+            except IOError as err:
+                raise click.ClickException('%s: "%s".' % (err, i))
+        if len(lsCMs) == 0:
+            print_cmd_info("WARNING: No files to merge.")
+
+        permits = []
+        for i, spec in enumerate(pair_specs):
+            left, right, inline_fee = _split_pair_spec(spec)
+            entry = {"groups": [left, right]}
+            if inline_fee is not None:
+                entry["fee"] = inline_fee
+            elif i < len(fees):
+                entry["fee"] = fees[i]
+            permits.append(entry)
+
+        cancelled = list(cancellations)
+        explicit_names = {}
+        for spec in names:
+            parts = spec.split("=")
+            if len(parts) != 3:
+                raise click.ClickException(
+                    "A --name must be 'volume:id=volume:id=newid', got '{}'".format(spec)
+                )
+            explicit_names[parts[0]] = parts[2]
+            explicit_names[parts[1]] = parts[2]
+
+        try:
+            result = cm.merge_groups(
+                lsCMs,
+                permits=permits or None,
+                cancelled=cancelled or None,
+                names=explicit_names or None,
+                require_all=require_all,
+            )
+        except archive.GroupCycleError as e:
+            raise click.ClickException(str(e))
+        except archive.ArchiveMergeError as e:
+            raise click.ClickException(str(e))
+        print_cmd_info(result.report())
+        return cm
+
+    return processor
+
+
+def _split_pair_spec(spec):
+    fee = None
+    if "@" in spec:
+        spec, fee_text = spec.rsplit("@", 1)
+        try:
+            fee = float(fee_text)
+        except ValueError:
+            raise click.ClickException(
+                "The fee in '{}' is not a number".format(spec)
+            )
+    for sep in ("=", "<->", "~"):
+        if sep in spec:
+            left, right = spec.split(sep, 1)
+            left = left.strip()
+            right = right.strip()
+            if ":" in left and ":" in right:
+                return (left, right, fee)
+    raise click.ClickException(
+        "A --pair must be 'volume:id=volume:id' (optionally '@fee'), got '{}'".format(
+            spec
+        )
+    )
 
 
 @cli.command("merge")

@@ -16,3 +16,11 @@ cjio.models module
    :members:
    :undoc-members:
    :show-inheritance:
+
+cjio.archive module
+-------------------
+
+.. automodule:: cjio.archive
+   :members:
+   :undoc-members:
+   :show-inheritance:

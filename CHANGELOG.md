@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- `merge_groups` CLI command, `CityJSON.merge_groups()` and `cjio.archive.merge_groups()` for local archival merging of models whose CityObjectGroups reuse identifiers. Original `(archive, id)` identities and all group relations are kept; only signed cross-volume pairs are identified, with the cheapest acyclic set of permissions (review fees for declined pairs) selected. Explicitly cancelled relations are supported, and a cycle in a permitted plan is reported with both the offending original relations and the pair choices.
+- `merge` keeps its existing identifier-based behaviour.
+
 ## [0.10.1] – 2025-05-08
 ### Changed
 - The command `medata_remove` was renamed to `metadata_extended_remove` and can be used to remove the deprecated extended metadata from older files

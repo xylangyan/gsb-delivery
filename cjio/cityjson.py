@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from click import progressbar
 
-from cjio import errors, convert, geom_help, subset
+from cjio import errors, convert, geom_help, subset, archive
 from cjio.errors import CJInvalidOperation
 from cjio.floatEncoder import FloatEncoder
 
@@ -1230,6 +1230,65 @@ class CityJSON:
         self.update_bbox()
         self.compress(imp_digits)
         return True
+
+    def merge_groups(
+        self,
+        lsCMs,
+        permits=None,
+        fees=None,
+        cancelled=None,
+        names=None,
+        require_all=False,
+        compress_digits=None,
+        label=None,
+    ):
+        """Archive this model together with ``lsCMs`` without losing group evidence.
+
+        Unlike :meth:`merge`, identifiers from different archives are never
+        conflated implicitly.  The current model is archive ``A`` by default
+        (or its file basename when the model was read from a file); the others
+        are their file basenames, or ``B``, ``C``, ... unless they carry an
+        explicit label.  See :mod:`cjio.archive` for the permit/candidate
+        format.  The merged CityJSON document replaces ``self.j`` and a
+        :class:`cjio.archive.ArchiveMergeResult` is returned (its ``j`` is the
+        same mapping).
+        """
+        if label is None:
+            if self.path:
+                label = os.path.basename(self.path).split(".")[0]
+            else:
+                label = "A"
+        archives = [(label, self.j)]
+        if isinstance(lsCMs, dict):
+            items = list(lsCMs.items())
+        else:
+            items = list(enumerate(lsCMs))
+        for i, item in enumerate(items):
+            if isinstance(lsCMs, dict):
+                other_label, cm = item
+            else:
+                index, cm = item
+                other_label = None
+                if isinstance(cm, (tuple, list)) and len(cm) == 2:
+                    other_label, cm = cm
+            if other_label is None:
+                path = getattr(cm, "path", None)
+                if path:
+                    other_label = os.path.basename(str(path)).split(".")[0]
+                else:
+                    other_label = archive._auto_label(i + 1)
+            archives.append((other_label, cm))
+        result = archive.merge_groups(
+            archives,
+            permits=permits,
+            fees=fees,
+            cancelled=cancelled,
+            names=names,
+            require_all=require_all,
+            compress_digits=compress_digits,
+        )
+        self.j = result.j
+        return result
 
     def upgrade_version_v06_v08(self):
         # -- version

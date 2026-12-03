@@ -87,6 +87,7 @@ possibilities:
         lod_filter                Filter only one LoD for a dataset.
         materials_remove          Remove all materials.
         merge                     Merge the current CityJSON with other ones.
+        merge_groups              Merge inspection archives, keeping all original CityObjectGroup relations.
         metadata_extended_remove  Remove the deprecated +metadata-extended properties.
         metadata_get              Show the metadata of this dataset.
         print                     Print the (pretty formatted) JSON to the to the console.
@@ -146,6 +147,26 @@ Operators like ``info`` and ``validate`` output information in the console and j
     cjio example.city.json remove_textures info
     cjio example.city.json upgrade validate save new.city.json
     cjio myfile.city.json merge '/home/elvis/temp/*.city.json' save all_merged.city.json
+
+
+Inspections archives and CityObjectGroup
+----------------------------------------
+
+``merge`` still merges City Objects by identifier.  When several inspection
+archives reuse group identifiers for different scopes, use ``merge_groups``
+instead: every object stays addressed by its archive and identifier, and two
+groups are identified only when a signed cross-volume ``--pair`` says so.
+
+.. code:: console
+
+    cjio A.city.json merge_groups --pair 'A:p=B:p' --fee 1 --pair 'A:q=B:q' --fee 3 'B*.city.json' save out.city.json
+
+The output keeps every original parent/child relation, and writes the new
+``children``/``parents`` under the resulting group identity.  Each unadopted
+permission is charged its review fee; if adopting every signed pair would close
+a group cycle, the cheapest valid subset is selected instead.  A relation that
+was explicitly revoked is given with ``--cancel 'B:q->B:p'``.  The same API is
+available as ``CityJSON.merge_groups()`` and ``cjio.archive.merge_groups()``.
 
 
 stdin and stdout
