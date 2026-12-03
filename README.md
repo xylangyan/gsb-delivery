@@ -25,7 +25,7 @@ For PostgreSQL, use this:
 
 ## Usage
 ```
-Usage: db-to-sqlite [OPTIONS] CONNECTION PATH
+Usage: db-to-sqlite [OPTIONS] [COMMAND] [ARGS]...
 
   Load data from any database into SQLite.
 
@@ -41,20 +41,25 @@ Usage: db-to-sqlite [OPTIONS] CONNECTION PATH
 
   More: https://docs.sqlalchemy.org/en/13/core/engines.html#database-urls
 
+  Use "export" for the classic export, or "review-build" to publish a redacted review
+  snapshot with opaque, stable ticket surrogates. "review-inspect" describes a published
+  snapshot.
+
 Options:
-  --version                     Show the version and exit.
-  --all                         Detect and copy all tables
-  --table TEXT                  Specific tables to copy
-  --skip TEXT                   When using --all skip these tables
-  --redact TEXT...              (table, column) pairs to redact with ***
-  --sql TEXT                    Optional SQL query to run
-  --output TEXT                 Table in which to save --sql query results
-  --pk TEXT                     Optional column to use as a primary key
-  --index-fks / --no-index-fks  Should foreign keys have indexes? Default on
-  -p, --progress                Show progress bar
-  --postgres-schema TEXT        PostgreSQL schema to use
-  --help                        Show this message and exit.
+  --version   Show the version and exit.
+  -h, --help  Show this message and exit.
+
+Commands:
+  export          Load data from any database into SQLite.
+  review-build    Build an externally reviewable SQLite snapshot with opaque ticket...
+  review-inspect  Inspect review metadata and pending details in a published snapshot.
+
 ```
+
+The historical invocation without a command name still works and is treated
+as `export`:
+
+    db-to-sqlite CONNECTION PATH --all
 
 For example, to save the content of the `blog_entry` table from a PostgreSQL database to a local file called `blog.db` you could do this:
 
@@ -82,6 +87,58 @@ If you want to save the results of a custom SQL query, do this:
         --pk=id
 
 The `--output` option specifies the table that should contain the results of the query.
+
+## Review snapshots for external checking
+
+`review-build` publishes an SQLite file in which every work ticket has an
+opaque surrogate key. The source ticket number and every detail column that
+refers to it are still displayed as `***`, exactly as `--redact` does today, but
+the surrogate lets details JOIN back to a ticket and keeps two tickets with
+identical visible values as two rows.
+
+Surrogates are scoped to a delivery id and persisted in a sidecar state
+database. A supplemental import that reads source rows in a different order,
+or only updates one ticket, reuses the same surrogate. A different delivery
+gets its own surrogate space. The published file is built in a temporary file
+and atomically renamed, so an interrupted build leaves the previous signed
+file untouched.
+
+    db-to-sqlite review-build review.db \
+        --manifest manifest.json \
+        --batch-id 2026-12-01
+
+    db-to-sqlite review-inspect review.db --json
+
+A manifest is JSON:
+
+    {
+      "source": "source.db",
+      "target": "review.db",
+      "state": "review-state.sqlite",
+      "delivery_id": "D-2026-12",
+      "ticket": {"table": "work_tickets", "pk": "id"},
+      "allowance": {
+        "table": "allowances",
+        "pk": "id",
+        "ticket_fk": "ticket_id"
+      },
+      "allowed_references": {"tickets": [101, 202], "allowances": [1, 2]},
+      "rekeys": [
+        {"old": 101, "new": 901, "approval": "APPROVAL-77", "approved": true}
+      ]
+    }
+
+`allowed_references` lists which references may be exposed in this batch. A
+detail whose target ticket is missing is published as `pending_target`; a
+detail that is not permitted is published as `not_permitted`. A detail with a
+NULL reference is `no_reference` and keeps a NULL surrogate, never `***`, so it
+cannot accidentally JOIN to a ticket.
+
+`rekeys` links an old and a new source key for the same ticket after an
+approved primary-key change. The original surrogate is retained, including for
+late details that still carry the old source key. If the candidate new key is
+already issued to a different ticket, the link stays pending and the two
+tickets remain separate. Equal visible values alone never merge tickets.
 
 ## Using db-to-sqlite with PostgreSQL schemas
 
