@@ -30,6 +30,9 @@ from fasteners.process_lock import interprocess_read_locked
 from fasteners.process_lock import interprocess_write_locked
 from fasteners.process_lock import InterProcessLock
 from fasteners.process_lock import InterProcessReaderWriterLock
+from fasteners.process_lock import SharedReadCredential
+from fasteners.process_lock import SharedReadDenialReceipt
+from fasteners.process_lock import SharedReadReleaseReceipt
 
 from fasteners.version import _VERSION as __version__
 
@@ -45,4 +48,7 @@ __all__ = [
     'interprocess_write_locked',
     'InterProcessLock',
     'InterProcessReaderWriterLock',
+    'SharedReadCredential',
+    'SharedReadDenialReceipt',
+    'SharedReadReleaseReceipt',
 ]

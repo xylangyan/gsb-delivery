@@ -4,6 +4,12 @@
 
 ::: fasteners.process_lock.InterProcessReaderWriterLock
 
+::: fasteners.process_lock.SharedReadCredential
+
+::: fasteners.process_lock.SharedReadReleaseReceipt
+
+::: fasteners.process_lock.SharedReadDenialReceipt
+
 ## Decorators
 
 ::: fasteners.process_lock.interprocess_locked

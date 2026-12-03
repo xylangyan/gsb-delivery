@@ -3,6 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
+  - Add an opt-in POSIX in-process shared read credential API
+    (`acquire_shared_read`) to `InterProcessReaderWriterLock`. Independent
+    credentials on the same real lock-file inode (hard links included) share
+    one OS shared lock that is released only when the last credential leaves.
+    Same-process write attempts are gated while any credential is held.
 
 ## [0.20]
   - InterProcessLock now catches OSError and handles BlockingIOError correctly.

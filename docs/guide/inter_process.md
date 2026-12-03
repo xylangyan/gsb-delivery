@@ -69,6 +69,66 @@ def do_something_exclusive():
   ...
 ```
 
+## In-process shared readers (POSIX opt-in)
+
+On POSIX, a record lock belongs to the *process*, not to the open file
+descriptor. Two `InterProcessReaderWriterLock` instances in the same process
+that both take a read lock are therefore not independent: closing or
+unlocking either one can drop the whole process's lock, and the process still
+appears to hold only a single reader to an external writer.
+
+When several in-process workers must each hold their own read hold on one
+index while a single OS shared lock stays held until the *last* of them
+leaves, use the opt-in credential API:
+
+```python
+import fasteners
+
+lock = fasteners.InterProcessReaderWriterLock('path/to/index.lock')
+cred_a = lock.acquire_shared_read(blocking=False)
+cred_b = lock.acquire_shared_read(blocking=False)
+
+assert cred_a and cred_b            # two independent credentials
+assert cred_a.inode == cred_b.inode  # same real file (hard links included)
+
+receipt_a = cred_a.release()
+# receipt_a.last is False: the OS shared lock is still held for cred_b
+receipt_a   # SharedReadReleaseReceipt(released=True, last=False, ...)
+
+receipt_b = cred_b.release()
+# receipt_b.last is True: this was the final hold; the OS lock is gone
+```
+
+Key points:
+
+* Credentials are keyed by the real lock-file `(device, inode)` identity, so
+  ordinary paths and hard links to the same file share one hold count.
+* The OS shared lock is acquired once, kept for as long as any credential
+  for that inode exists, and released exactly when the last credential leaves.
+  Releasing or re-closing an already-released credential never affects the
+  others.
+* While any credential is held, a same-process non-blocking write attempt
+  reports not acquired (`last_write_attempt.reason == 'shared-read-held'`)
+  instead of silently replacing the process's shared lock. External writers
+  in other processes continue to be excluded by the real POSIX lock until the
+  final release.
+* `SharedReadReleaseReceipt` reports `released`, `last` (exact final
+  release), `remaining`, `status` (`reader-released`,
+  `last-reader-released`, or `already-released`) and any `error`.
+  `shared_read_state()` exposes the current in-process count for diagnostics;
+  it is only a local view and is not proof that an external writer is
+  excluded — use a real separate process to verify that.
+
+Limitations (by design):
+
+* POSIX only.
+* Every in-process user of a given lock file must use this entry point; the
+  single-holder `read_lock`/`write_lock` API remains for non-shared usage.
+* The lock file must not be renamed or replaced (its inode must not change)
+  while credentials are held.
+* It is meant for small local trials; it does not coordinate threads that
+  bypass fasteners or other lock libraries.
+
 ## (Lack of) Features
 
 The intersection of fcntl and LockFileEx features is quite small, hence you
