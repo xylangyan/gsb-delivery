@@ -11,6 +11,7 @@ uv run python examples/repair_llm_output.py
 uv run python examples/chinese_llm_output.py
 uv run python examples/pydantic_schema.py
 uv run python examples/stream_stable.py
+uv run python examples/stream_signoff.py
 ```
 
 The FastAPI example needs extra dependencies:
@@ -26,4 +27,5 @@ uv run uvicorn examples.fastapi_app:app --reload
 - [chinese_llm_output.py](chinese_llm_output.py): Repair Chinese-language JSON while preserving non-Latin characters in the final output.
 - [pydantic_schema.py](pydantic_schema.py): Use a Pydantic v2 model as schema guidance, then validate the repaired object.
 - [stream_stable.py](stream_stable.py): Keep a stable best-effort JSON snapshot while a streamed response is still incomplete.
+- [stream_signoff.py](stream_signoff.py): Derive provisional, signable field values and conflict witnesses from a finite plan of continuation tickets.
 - [fastapi_app.py](fastapi_app.py): Repair and validate model output inside a FastAPI endpoint before returning a typed response.
