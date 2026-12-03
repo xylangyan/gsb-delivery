@@ -88,6 +88,8 @@ Type "help", "copyright", "credits" or "license" for more information.
 	* Data package based and compatible
 * Processors can be a function (or a class) processing row-by-row, resource-by-resource or a full package
 * A pre-existing decent contrib library of Readers (Collectors) and Processors and Writers
+* One-pass sources can feed several independent views with separate schemas,
+  release/checkpoint state and a bounded record buffer (`from dataflows import views`)
 
 ## Learn more
 

@@ -43,7 +43,63 @@ DataFlows comes with a few built-in processors which do most of the heavy liftin
 - [**duplicate**](#duplicatepy) - Duplicate a single stream of data to make two streams
 - [**delete_resource**](#delete_resourcepy) - Delete one or more resources from the package
 
+### Multiple views over one source
+- [**views**](#views) - Read one physical source through several independent, releasable views
+
 ### API Reference
+
+#### views
+Split a Data Package source that may only be read once into several independent
+views, each with its own schema and logical position.
+
+```python
+from dataflows import Views, SourceContract, from_package
+
+scheduler = Views(capacity=3, contract=SourceContract(
+    revision=1, inference={'a': [1], 'b': [1, 2]}, sample_size=2))
+
+scheduler.add_resource('a', a_rows, headers=['col', 'col'])
+scheduler.add_resource('b', b_rows, headers=['col', 'col'])
+
+audit = scheduler.view('audit', resource='a', positions=[1, 2])
+warehouse = scheduler.view('warehouse', resource='b', positions=[1, 2])
+
+row = audit.read_one()
+audit.release(row)          # allow this original row to leave the buffer
+cp = audit.checkpoint()     # valid while its target has not been released
+```
+
+Or build the scheduler directly from a package, opening each source once:
+
+```python
+scheduler = from_package('datapackage.json', capacity=3,
+                         contract=SourceContract(inference={'b': [1, 2]}))
+```
+
+- `positions` - Physical 1-based column positions inside one resource. A column's
+  identity is always `(resource, position)`; equal titles in the same resource,
+  or across resources, never share a registration.
+- `fields` - Optional subset/reorder of already-registered physical positions.
+- `skip` - Set of source records this view chooses not to read. Skipped records
+  are still tracked by physical row number and do not release rows another
+  view has not read.
+- `on_error` - `'raise'` (default) or `'skip'` for failed records and empty
+  records. Physical row numbers are retained for every yielded and skipped row.
+- `strict_types` - Use the registered/inferred field types to parse values.
+  A value that cannot be parsed is returned unchanged, never rewritten to `None`.
+- `contract` - A revisioned `SourceContract`. `inference` restricts which
+  physical columns may be typed from a bounded header sample; `fields` pins
+  properties for one resource without affecting another.
+- `revision` - Views created from a later contract only see that contract.
+  Earlier views keep their schema and contract.
+- `capacity` - Maximum number of source records buffered per resource. On
+  overflow, `BufferOverflowError` reports the requesting view, the paused views
+  holding unread records, and the buffered row range, without pulling more data.
+- `checkpoint` / `resume` - Continue only from a checkpoint whose next position
+  has not been released; `ReleasedCheckpointError` is raised otherwise.
+- `release` / `release_all` - A paused view keeps its last delivered row until
+  it advances or explicitly releases it. Advancing releases rows already
+  delivered; no view can release a row another view has not read.
 
 #### load
 Loads data from various source types (local files, remote URLS, Google Spreadsheets, databases...)
