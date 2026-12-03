@@ -1,0 +1,195 @@
+{
+  "status": "conflict",
+  "minimum_announcement_count": 0,
+  "selected_announcements": [],
+  "tie_break": "No announcement set satisfies every signed check; conflict evidence produced.",
+  "checks": [
+    {
+      "cid": "T1",
+      "region": "LOCAL",
+      "date": "2025-01-08",
+      "expected_closed": true,
+      "expected_holder": "A",
+      "resolved_holder_id": "A",
+      "actual_closed": true,
+      "actual_holder": "A",
+      "closed_reason": "makeup:makeup:A",
+      "status_ok": true,
+      "holder_ok": true,
+      "passed": true
+    },
+    {
+      "cid": "T2",
+      "region": "LOCAL",
+      "date": "2025-01-09",
+      "expected_closed": true,
+      "expected_holder": "B",
+      "resolved_holder_id": "B",
+      "actual_closed": true,
+      "actual_holder": "B",
+      "closed_reason": "makeup:makeup:B",
+      "status_ok": true,
+      "holder_ok": true,
+      "passed": true
+    },
+    {
+      "cid": "T3",
+      "region": "OTHER",
+      "date": "2025-01-06",
+      "expected_closed": false,
+      "expected_holder": null,
+      "resolved_holder_id": null,
+      "actual_closed": true,
+      "actual_holder": null,
+      "closed_reason": "temp_closure:D1",
+      "status_ok": false,
+      "holder_ok": true,
+      "passed": false
+    }
+  ],
+  "regions": {
+    "LOCAL": {
+      "region": "LOCAL",
+      "year": 2025,
+      "weekend_weekdays": [
+        5,
+        6
+      ],
+      "entries": [
+        {
+          "id": "A",
+          "kind": "original",
+          "date": "2025-01-04",
+          "source": "A",
+          "name": "A"
+        },
+        {
+          "id": "B",
+          "kind": "original",
+          "date": "2025-01-05",
+          "source": "B",
+          "name": "B"
+        },
+        {
+          "id": "D1",
+          "kind": "temp_closure",
+          "date": "2025-01-06",
+          "source": "D1",
+          "name": "草案一：1月6日固定停办"
+        },
+        {
+          "id": "D2",
+          "kind": "temp_closure",
+          "date": "2025-01-07",
+          "source": "D2",
+          "name": "草案二：1月7日固定停办"
+        },
+        {
+          "id": "makeup:A",
+          "kind": "makeup",
+          "date": "2025-01-08",
+          "source": "A",
+          "name": "A"
+        },
+        {
+          "id": "makeup:B",
+          "kind": "makeup",
+          "date": "2025-01-09",
+          "source": "B",
+          "name": "B"
+        }
+      ],
+      "holiday_effective_dates": [
+        {
+          "holiday_id": "A",
+          "original_date": "2025-01-04",
+          "makeup_date": "2025-01-08",
+          "makeup_id": "makeup:A",
+          "status": "makeup_assigned"
+        },
+        {
+          "holiday_id": "B",
+          "original_date": "2025-01-05",
+          "makeup_date": "2025-01-09",
+          "makeup_id": "makeup:B",
+          "status": "makeup_assigned"
+        }
+      ]
+    },
+    "OTHER": {
+      "region": "OTHER",
+      "year": 2025,
+      "weekend_weekdays": [
+        5,
+        6
+      ],
+      "entries": [
+        {
+          "id": "D1",
+          "kind": "temp_closure",
+          "date": "2025-01-06",
+          "source": "D1",
+          "name": "草案一：1月6日固定停办"
+        }
+      ],
+      "holiday_effective_dates": []
+    }
+  },
+  "conflicts": [
+    {
+      "type": "check_conflict",
+      "component": [
+        "D1",
+        "D2"
+      ],
+      "selection_attempt": [
+        "D1",
+        "D2"
+      ],
+      "check": {
+        "cid": "T3",
+        "region": "OTHER",
+        "date": "2025-01-06",
+        "expected_closed": false,
+        "expected_holder": null
+      },
+      "actual": {
+        "closed": true,
+        "holder": null,
+        "state_source": "temp_closure:D1"
+      },
+      "replayed_entries": [
+        {
+          "id": "D1",
+          "kind": "temp_closure",
+          "date": "2025-01-06",
+          "source": "D1",
+          "name": "草案一：1月6日固定停办"
+        }
+      ],
+      "message": "签单 OTHER 2025-01-06 要求 营业；在候选组合 ['D1', 'D2'] 下实际为 停办（来源：temp_closure:D1），该公告组不存在能同时满足全部已核条件的整条采用方案。"
+    },
+    {
+      "type": "cross_region_atomic_conflict",
+      "forced_announcement": "D1",
+      "forced_by_region": "LOCAL",
+      "forced_minimum_selection": [
+        "D1",
+        "D2"
+      ],
+      "violated_region": "OTHER",
+      "check": {
+        "cid": "T3",
+        "date": "2025-01-06",
+        "expected_closed": false,
+        "expected_holder": null
+      },
+      "actual": {
+        "closed": true,
+        "holder": null,
+        "state_source": "temp_closure:D1"
+      },
+      "message": "公告 D1 同时适用于 LOCAL 与 OTHER，必须整条采用或整条不采用；LOCAL 的已核条件要求最少采用 ['D1', 'D2']（含 D1），但 OTHER 签单在 2025-01-06 要求 营业，采用 D1 后该日实际为 停办（temp_closure:D1），两份签单没有共同解释。"
+    }
+  ]
+}
