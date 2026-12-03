@@ -201,6 +201,40 @@ pkg.length = 4
 pkg.data = [10, 20, 30, 40]
 ```
 
+### Flexible array views are per-instance
+
+A flexible-array length set by one record does not leak into another
+instance, even when instances are created in sequence or an older view is
+re-read after newer records have been opened.
+
+```python
+first = Pkg(data, flexible_array_length=2)
+assert len(first) == 8
+second = Pkg(other_data, flexible_array_length=0)
+assert len(second) == 4
+assert len(first) == 8
+```
+
+### Signed approval of a shared volume
+
+`cstruct.certify_volume` selects one byte string for a volume shared by a
+packed reader (`LITTLE_ENDIAN`) and a native-layout reader (`NATIVE_ORDER`).
+Each side supplies its signed record table; tickets may replace fixed
+intervals with one of several complete byte choices at a listed cost.  The
+cheapest selection which verifies both sides is returned together with each
+reader's record starts and the source of every checked field.
+
+```python
+from cstruct import LITTLE_ENDIAN, NATIVE_ORDER, certify_volume
+
+original = bytes([1, 2, 0, 0, 7, 2, 0, 0])
+side_a = [{"records": [{"samples": (0, 7)}, {"samples_len": 0}], "count": 2}]
+side_b = [{"records": [{"kind": 1}, {"kind": 7}], "count": 2}]
+result = certify_volume(original, [(0, 8)], (side_a, side_b), [])
+assert result.cost == 0
+assert result.a_records[-1].end == result.b_records[-1].end == 8
+```
+
 ### Python object attributes
 
 In struct definition, you can access Python object attributes using `self`.

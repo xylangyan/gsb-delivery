@@ -91,9 +91,9 @@ class AbstractCStruct(metaclass=CStructMeta):
     def __init__(
         self, buffer: Optional[Union[bytes, BinaryIO]] = None, flexible_array_length: Optional[int] = None, **kargs: Dict[str, Any]
     ) -> None:
-        self.set_flexible_array_length(flexible_array_length)
         self.__fields__ = [x for x in self.__fields__]  # Create a copy
         self.__fields_types__ = OrderedDict({k: v.copy() for k, v in self.__fields_types__.items()})  # Create a copy
+        self.set_flexible_array_length(flexible_array_length)
         if buffer is not None:
             self.unpack(buffer)
         else:

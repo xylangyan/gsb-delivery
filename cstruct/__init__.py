@@ -30,6 +30,7 @@ __date__ = "15 August 2013"
 from typing import Any, Dict, Optional, Type, Union
 
 from .abstract import AbstractCEnum, AbstractCStruct, CStructMeta
+from .attestation import certify_volume, read_side
 from .base import (
     BIG_ENDIAN,
     CHAR_ZERO,
@@ -61,6 +62,8 @@ __all__ = [
     "get_type",
     "sizeof",
     "parse",
+    "certify_volume",
+    "read_side",
 ]
 
 
