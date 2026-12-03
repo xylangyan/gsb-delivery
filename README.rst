@@ -361,6 +361,62 @@ Microdata extraction
                    'work': 'http://www.example.com/images/mailbox.jpeg'},
     'type': 'http://n.whatwg.org/work'}]
 
+Warranty archive and field change orders
+++++++++++++++++++++++++++++++++++++++++
+
+The plain Microdata extractor keeps returning one value per extraction path
+(for example the same warranty note reached both from the product body and
+from an ``itemref``).  When a product library tracks warranty descriptions
+across page versions it needs a deduplicated *archive view* and a typed
+*change receipt*.  ``extruct.warranty`` builds a stable-id graph on top of the
+same Microdata parsing rules; the original ``MicrodataExtractor`` output is
+unchanged.
+
+Node identity uses the supplier cross-version stable number (the HTML ``id``
+that ``itemref`` resolves, or ``data-stable-id`` / Microdata ``itemid``).
+Within each Product scope every ``(description node, property name)`` is one
+occurrence, and every simple reachable path (no repeated node) is preserved as
+finite, auditable edge records::
+
+  >>> from extruct.warranty import build_archive, diff_archives
+  >>> v1 = build_archive(page_v1_html, version="v1", base_url=base_url)
+  >>> v2 = build_archive(page_v2_html, version="v2", base_url=base_url)
+  >>> v1.scope_node_count("product-jia", "warranty")   # stable nodes per card
+  2
+  >>> v1.scope_path_count("product-jia", "warranty")    # direct + itemref paths
+  3
+  >>> receipt = diff_archives(v1, v2, "v1", "v2")
+  >>> receipt.summary()["counts"]
+  {'path_invalidated': 1}
+
+Receipt entries are typed and distinguish ``value_changed`` (same stable node,
+new text), ``node_removed`` (the stable note disappears from the page),
+``path_invalidated`` (the occurrence survives but an edge/path is removed) and
+``source_changed`` (an ``itemref`` is repointed to a different stable node
+that may carry identical text/type/link).  Cycles between nested products are
+reported through the participating edges only; dangling references are
+reported as missing sources and never replaced by an equal-value node.
+
+The same verified fields can be produced by reading a whole page or by
+applying editor edits to the last confirmed archive, and a ledger keeps old
+versions recheckable with their original references::
+
+  >>> from extruct.warranty import WarrantyLedger, ChangeSet
+  >>> ledger = WarrantyLedger(base_url=base_url)
+  >>> ledger.ingest_page("v1", page_v1_html)
+  >>> ledger.apply_change_set("v2", ChangeSet.remove_itemref("product-jia", "warranty-a"))
+  >>> ledger.warranty_fields("v2") == full_read_ledger.warranty_fields("v2")
+  True
+  >>> ledger.recheck("v1").original_refs("product-jia")
+  ['warranty-a']
+
+A runnable end-to-end scenario (two Product scopes 甲/乙, notes A/B, versions
+v1-v3 and the cycle/missing-source cases) is built in and printed as JSON::
+
+  $ python -m extruct.warranty scenario --cycle
+  $ python -m extruct.warranty scan page.html
+  $ python -m extruct.warranty diff page-v1.html page-v2.html
+
 JSON-LD extraction
 ++++++++++++++++++
 ::
