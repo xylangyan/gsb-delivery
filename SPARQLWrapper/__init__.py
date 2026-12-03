@@ -17,6 +17,16 @@ __agent__: str = f"sparqlwrapper/{__version__} (rdflib.github.io/sparqlwrapper)"
 
 from .SmartWrapper import SPARQLWrapper2
 from .sparql_dataframe import get_sparql_dataframe
+from .SPARQLExceptions import (
+    NegotiationEndPointInternalError,
+    NegotiationEndPointNotFound,
+    NegotiationError,
+    NegotiationHTTPError,
+    NegotiationNetworkError,
+    NegotiationQueryBadFormed,
+    NegotiationUnauthorized,
+    NegotiationURITooLong,
+)
 from .Wrapper import (
     ASK,
     BASIC,
@@ -34,11 +44,14 @@ from .Wrapper import (
     POSTDIRECTLY,
     RDF,
     RDFXML,
+    RESULTS_JSON,
+    RESULTS_XML,
     SELECT,
     TSV,
     TURTLE,
     URLENCODED,
     XML,
+    AttemptReceipt,
     QueryResult,
     SPARQLWrapper,
 )
@@ -62,11 +75,22 @@ __all__ = [
     "POSTDIRECTLY",
     "RDF",
     "RDFXML",
+    "RESULTS_JSON",
+    "RESULTS_XML",
     "SELECT",
     "TSV",
     "TURTLE",
     "URLENCODED",
     "XML",
+    "AttemptReceipt",
     "QueryResult",
     "SPARQLWrapper",
+    "NegotiationError",
+    "NegotiationHTTPError",
+    "NegotiationQueryBadFormed",
+    "NegotiationUnauthorized",
+    "NegotiationEndPointNotFound",
+    "NegotiationURITooLong",
+    "NegotiationEndPointInternalError",
+    "NegotiationNetworkError",
 ]

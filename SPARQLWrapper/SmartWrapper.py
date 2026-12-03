@@ -20,7 +20,7 @@
 """
 
 
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from SPARQLWrapper.Wrapper import JSON, SELECT, QueryResult
 from SPARQLWrapper.Wrapper import SPARQLWrapper as SW
@@ -330,7 +330,10 @@ class SPARQLWrapper2(SW):
         """
         pass
 
-    def query(self) -> Union[Bindings, QueryResult]:  # type: ignore[override]
+    def query(  # type: ignore[override]
+        self,
+        formats: Optional[Union[str, Sequence[str]]] = None,
+    ) -> Union[Bindings, QueryResult]:
         """
         Execute the query and do an automatic conversion.
 
@@ -340,10 +343,11 @@ class SPARQLWrapper2(SW):
         If the query type is *not* SELECT, the method falls back to the
         :meth:`corresponding method in the superclass<SPARQLWrapper.Wrapper.SPARQLWrapper.query>`.
 
+        :param formats: optional ordered negotiation formats (:data:`JSON`/:data:`XML`).
         :return: query result
         :rtype: :class:`Bindings` instance
         """
-        res = super(SPARQLWrapper2, self).query()
+        res = super(SPARQLWrapper2, self).query(formats)
 
         if self.queryType == SELECT:
             return Bindings(res)

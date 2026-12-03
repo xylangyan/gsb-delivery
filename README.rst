@@ -350,6 +350,41 @@ For example, in the code below:
 the value of ``d`` is a Python dictionary of the query result, based on the `SPARQL Query Results JSON Format <http://www.w3.org/TR/rdf-sparql-json-res/>`_.
 
 
+Negotiating SPARQL Results formats
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some endpoints answer ``406 Not Acceptable`` for a JSON ``SELECT``/``ASK`` request, while others return HTTP 200 but
+put an ASK boolean into a SELECT response (or the other way round).  To cover both, the retrieval entry point can
+try an ordered list of SPARQL Results media types:
+
+.. code-block:: python
+
+    from SPARQLWrapper import JSON, SPARQLWrapper, XML
+
+    sparql = SPARQLWrapper("http://example.org/sparql")
+    sparql.setQuery("ASK { ?s ?p ?o }")
+    sparql.setNegotiationFormats([JSON, XML])
+    result = sparql.query()
+
+Only SPARQL Results JSON (``application/sparql-results+json`` and its aliases) and SPARQL Results XML
+(``application/sparql-results+xml`` and ``application/xml``/``text/xml``) participate.  Each format is sent at most
+once, and an attempt is accepted only when the response declares one of the requested media types, the body parses in
+that declared format, and the result kind matches the query type (a boolean for ASK, a result table for SELECT).
+A well-formed ASK ``false`` and an empty SELECT result are accepted normally.
+
+A ``406`` is the only retryable HTTP status; a body that parses but holds the wrong result kind is also retried.  A
+missing or unlisted ``Content-Type``, a body that does not match its declared format, network errors, and any other
+HTTP error stop the query immediately.  Successful requests also record their actual (possibly server-selected) format
+for the endpoint/query-type pair, and later queries of the same kind try that format first.  Rejected attempts never
+update this record, and the record is only replaced by a newer logical query that itself succeeds.
+
+The returned :class:`~SPARQLWrapper.Wrapper.QueryResult` exposes the ordered receipts as ``result.attempts`` (each with
+``format``, ``method``, ``query``, ``parameters``, ``content_type``, ``response_format``, ``accepted`` and ``reason``); a
+failed negotiation raises :class:`~SPARQLWrapper.SPARQLExceptions.NegotiationError` with the same ``attempts`` list and a
+``reason`` code.  ``sparql.setNegotiationFormats(None)`` disables negotiation and keeps the legacy ``query()`` behaviour
+untouched.
+
+
 Partial interpretation of the results
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -22,6 +22,8 @@ SPARQL Wrapper exceptions
 
 from typing import Optional
 
+import urllib.error
+
 
 class SPARQLWrapperException(Exception):
     """
@@ -92,3 +94,113 @@ class URITooLong(SPARQLWrapperException):
         "The URI requested by the client is longer than the server is willing to interpret. "
         "Check if the request was sent using GET method instead of POST method."
     )
+
+
+class NegotiationError(SPARQLWrapperException):
+    """
+    A negotiated query could not obtain an acceptable SPARQL Results response.
+
+    The :attr:`reason` attribute contains a stable machine-readable reason, while
+    :attr:`detail` contains a human-readable explanation.  The :attr:`attempts`
+    attribute is the ordered receipt of every HTTP request that was sent.
+
+    .. versionadded:: 2.0.1
+    """
+
+    msg = "No acceptable response could be obtained during format negotiation"
+
+    def __init__(
+        self,
+        detail: Optional[str] = None,
+        attempts: Optional[list] = None,
+        reason: Optional[str] = None,
+        response: Optional[bytes] = None,
+    ):
+        super().__init__(response)
+        self.reason = reason
+        self.detail = detail
+        self.attempts = list(attempts or ())
+        self.receipt = self.attempts
+
+    def __str__(self) -> str:
+        base = super().__str__()
+        if self.reason or self.detail:
+            return "%s [%s] %s" % (base, self.reason or "", self.detail or "")
+        return base
+
+
+# HTTP failures encountered while negotiating remain compatible with the legacy
+# exception hierarchy, so existing callers keep catching the same classes.
+class NegotiationHTTPError(NegotiationError, SPARQLWrapperException):
+    """Negotiated request aborted because of an HTTP status error."""
+
+    def __init__(self, code: int, payload: Optional[bytes], detail: str, attempts: list):
+        NegotiationError.__init__(
+            self,
+            detail=detail,
+            attempts=attempts,
+            reason="http-error",
+            response=payload,
+        )
+        self.code = code
+        self.status = code
+
+    def __str__(self) -> str:
+        return "HTTP status %s: %s" % (self.code, self.detail)
+
+
+class NegotiationQueryBadFormed(NegotiationHTTPError, QueryBadFormed):
+    """Negotiated request aborted by HTTP ``400``."""
+
+    def __init__(self, payload: Optional[bytes], detail: str, attempts: list):
+        NegotiationHTTPError.__init__(self, 400, payload, detail, attempts)
+        self.reason = "http-error"
+
+
+class NegotiationUnauthorized(NegotiationHTTPError, Unauthorized):
+    """Negotiated request aborted by HTTP ``401``."""
+
+    def __init__(self, payload: Optional[bytes], detail: str, attempts: list):
+        NegotiationHTTPError.__init__(self, 401, payload, detail, attempts)
+
+
+class NegotiationEndPointNotFound(NegotiationHTTPError, EndPointNotFound):
+    """Negotiated request aborted by HTTP ``404``."""
+
+    def __init__(self, payload: Optional[bytes], detail: str, attempts: list):
+        NegotiationHTTPError.__init__(self, 404, payload, detail, attempts)
+
+
+class NegotiationURITooLong(NegotiationHTTPError, URITooLong):
+    """Negotiated request aborted by HTTP ``414``."""
+
+    def __init__(self, payload: Optional[bytes], detail: str, attempts: list):
+        NegotiationHTTPError.__init__(self, 414, payload, detail, attempts)
+
+
+class NegotiationEndPointInternalError(NegotiationHTTPError, EndPointInternalError):
+    """Negotiated request aborted by HTTP ``500``."""
+
+    def __init__(self, payload: Optional[bytes], detail: str, attempts: list):
+        NegotiationHTTPError.__init__(self, 500, payload, detail, attempts)
+
+
+class NegotiationNetworkError(NegotiationError, urllib.error.URLError):
+    """Negotiated request aborted by a network/transport failure."""
+
+    def __init__(self, error: object, attempts: list):
+        NegotiationError.__init__(
+            self,
+            detail="Network error while contacting the endpoint: %r" % (error,),
+            attempts=attempts,
+            reason="network-error",
+        )
+        self.error = error
+
+    def __str__(self) -> str:
+        return self.detail or NegotiationError.msg
+
+
+# Convenient aliases, so callers can use the name that best matches their code.
+NegotiationFailed = NegotiationError
+SPARQLNegotiationError = NegotiationError

@@ -25,12 +25,27 @@
 import base64
 import json
 import re
+import socket
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
 import warnings
+import xml.etree.ElementTree as ElementTree
 from http.client import HTTPResponse
-from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Tuple, Union, cast
+from io import BytesIO
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Dict,
+    Iterator,
+    List,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+    cast,
+)
 from urllib.request import (
     urlopen as urlopener,
 )  # don't change the name: tests override it
@@ -47,6 +62,13 @@ from .KeyCaseInsensitiveDict import KeyCaseInsensitiveDict
 from .SPARQLExceptions import (
     EndPointInternalError,
     EndPointNotFound,
+    NegotiationEndPointInternalError,
+    NegotiationEndPointNotFound,
+    NegotiationError,
+    NegotiationNetworkError,
+    NegotiationQueryBadFormed,
+    NegotiationUnauthorized,
+    NegotiationURITooLong,
     QueryBadFormed,
     Unauthorized,
     URITooLong,
@@ -176,6 +198,8 @@ _RDF_POSSIBLE = _RDF_XML + _RDF_N3 + _XML + _RDF_JSONLD
 
 _SPARQL_PARAMS = ["query"]
 
+_UPDATE_QUERY_TYPES = [INSERT, DELETE, CREATE, CLEAR, DROP, LOAD, COPY, MOVE, ADD]
+
 # This is very ugly. The fact is that the key for the choice of the output format is not defined.
 # Virtuoso uses 'format', joseki uses 'output', rasqual seems to use "results", etc. Lee Feigenbaum
 # told me that virtuoso also understand 'output' these days, so I removed 'format'. I do not have
@@ -183,6 +207,485 @@ _SPARQL_PARAMS = ["query"]
 # future release, I can get rid of that. However, these processors are (hopefully) oblivious to the
 # parameters they do not understand. So: just repeat all possibilities in the final URI. UGLY!!!!!!!
 _returnFormatSetting = ["format", "output", "results"]
+
+# --- Format negotiation ---------------------------------------------------------------------------
+#
+# The constants below define the (deliberately small) vocabulary used by the optional negotiated
+# retrieval path.  Only the two SPARQL Results JSON/XML media types are negotiable; everything else
+# keeps using the legacy code paths unchanged.
+
+RESULTS_JSON = JSON
+"""Negotiable `SPARQL Query Results JSON` format (alias of :data:`JSON`)."""
+RESULTS_XML = XML
+"""Negotiable `SPARQL Query Results XML` format (alias of :data:`XML`)."""
+
+_NEGOTIABLE_FORMATS = [JSON, XML]
+
+_NEGOTIABLE_MEDIA_TYPES = {
+    JSON: [
+        "application/sparql-results+json",
+        "application/json",
+        "text/javascript",
+        "application/javascript",
+        "application/x-sparqlstar-results+json",
+    ],
+    XML: ["application/sparql-results+xml", "application/xml", "text/xml"],
+}
+
+_FORMAT_LABEL = {JSON: "JSON", XML: "XML"}
+
+_ACCEPT_HEADER = {
+    JSON: ",".join(_NEGOTIABLE_MEDIA_TYPES[JSON]),
+    XML: ",".join(_NEGOTIABLE_MEDIA_TYPES[XML]),
+}
+
+# Stable rejection reason codes surfaced through the attempt receipts and the exception.
+REASON_NO_CONTENT_TYPE = "missing-content-type"
+REASON_CONTENT_TYPE_NOT_ALLOWED = "content-type-not-allowed"
+REASON_MALFORMED_BODY = "malformed-body"
+REASON_WRONG_RESULT_KIND = "wrong-result-kind"
+REASON_RETRYABLE_HTTP = "retryable-http-status"
+REASON_HTTP_ERROR = "http-error"
+REASON_NETWORK_ERROR = "network-error"
+
+_OUTCOME_ACCEPTED = "accepted"
+_OUTCOME_REJECTED = "rejected"
+
+_KIND_OK = "ok"
+_KIND_WRONG = "wrong-kind"
+_KIND_MALFORMED = "malformed"
+_MALFORMED_BODY = object()
+
+
+def _normalize_media_type(content_type: Optional[str]) -> Optional[str]:
+    """Return the bare, lower-cased media type of a Content-Type header."""
+    if not content_type:
+        return None
+    media = content_type.split(",", 1)[0].split(";", 1)[0].strip().lower()
+    return media or None
+
+
+def _negotiated_format_for_media(media: Optional[str]) -> Optional[str]:
+    """Map a media type to a negotiable format, or ``None`` if it is not one."""
+    if not media:
+        return None
+    for format_name, media_types in _NEGOTIABLE_MEDIA_TYPES.items():
+        if media in media_types:
+            return format_name
+    return None
+
+
+def _headers_from_response(response: Any) -> Dict[str, str]:
+    headers: Dict[str, str] = {}
+
+    info = getattr(response, "info", None)
+    if callable(info):
+        try:
+            info = info()
+        except Exception:
+            info = None
+    else:
+        info = None
+
+    source = info
+    if source is None:
+        source = getattr(response, "headers", None)
+    if source is None:
+        source = getattr(response, "hdrs", None)
+    if source is None:
+        return headers
+
+    try:
+        items = source.items()
+    except AttributeError:
+        try:
+            items = dict(source).items()
+        except Exception:
+            return headers
+    for key, value in items:
+        headers[str(key)] = str(value)
+    return headers
+
+
+def _header_value(headers: Dict[str, str], name: str) -> Optional[str]:
+    lowered = name.lower()
+    for key, value in headers.items():
+        if key.lower() == lowered:
+            return value
+    return None
+
+
+def _status_from_response(response: Any) -> int:
+    code = getattr(response, "code", None)
+    if code is None:
+        getcode = getattr(response, "getcode", None)
+        if callable(getcode):
+            try:
+                code = getcode()
+            except Exception:
+                code = None
+    try:
+        return int(code) if code is not None else 200
+    except (TypeError, ValueError):
+        return 200
+
+
+def _decode_json(body: bytes) -> Any:
+    try:
+        return json.loads(body.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError):
+        return _MALFORMED_BODY
+
+
+def _json_shape(value: Any, query_type: str) -> str:
+    # Anything that is not a JSON object cannot be a SPARQL Results document.
+    if not isinstance(value, dict):
+        return _KIND_MALFORMED
+    if "boolean" in value:
+        if not isinstance(value["boolean"], bool):
+            return _KIND_MALFORMED
+        return _KIND_OK if query_type == ASK else _KIND_WRONG
+    if "head" in value and "results" in value:
+        head = value["head"]
+        results = value["results"]
+        if not isinstance(head, dict) or not isinstance(results, dict):
+            return _KIND_MALFORMED
+        if "vars" in head and not isinstance(head["vars"], list):
+            return _KIND_MALFORMED
+        if not isinstance(results.get("bindings"), list):
+            return _KIND_MALFORMED
+        return _KIND_OK if query_type == SELECT else _KIND_WRONG
+    # A JSON object that looks like no SPARQL Results document at all.
+    return _KIND_MALFORMED
+
+
+def _local_name(tag: Any) -> str:
+    if not isinstance(tag, str):
+        return ""
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def _xml_shape(body: bytes, query_type: str) -> str:
+    try:
+        root = ElementTree.fromstring(body)
+    except ElementTree.ParseError:
+        return _KIND_MALFORMED
+    if _local_name(root.tag) != "sparql":
+        return _KIND_MALFORMED
+    children = {_local_name(child.tag): child for child in list(root)}
+    if "boolean" in children:
+        value = (children["boolean"].text or "").strip().lower()
+        if value not in ("true", "false"):
+            return _KIND_MALFORMED
+        return _KIND_OK if query_type == ASK else _KIND_WRONG
+    if "head" in children and "results" in children:
+        return _KIND_OK if query_type == SELECT else _KIND_WRONG
+    return _KIND_MALFORMED
+
+
+def _result_shape(format_name: str, body: bytes, query_type: str) -> str:
+    if format_name == JSON:
+        value = _decode_json(body)
+        if value is _MALFORMED_BODY:
+            return _KIND_MALFORMED
+        return _json_shape(value, query_type)
+    if format_name == XML:
+        return _xml_shape(body, query_type)
+    return _KIND_MALFORMED
+
+
+def _negotiation_applies(query_type: Optional[str]) -> bool:
+    """Negotiation is defined for the two SPARQL Results query forms."""
+    return query_type in (SELECT, ASK)
+
+
+def _negotiation_error(receipts: "Sequence[AttemptReceipt]") -> "NegotiationError":
+    receipts = list(receipts)
+    last = receipts[-1] if receipts else None
+    return NegotiationError(
+        detail=last.detail if last else None,
+        attempts=receipts,
+        reason=last.reason if last else None,
+    )
+
+
+def _normalize_negotiation_formats(
+    formats: Optional[Union[str, Sequence[str]]],
+) -> Optional[List[str]]:
+    """Normalise and validate a caller supplied negotiation preference list."""
+    if formats is None:
+        return None
+    if isinstance(formats, str):
+        raw_formats: Sequence[str] = [formats]
+    else:
+        raw_formats = list(formats)
+
+    aliases = {
+        "json": JSON,
+        "application/sparql-results+json": JSON,
+        "application/json": JSON,
+        "xml": XML,
+        "application/sparql-results+xml": XML,
+        "application/xml": XML,
+        "text/xml": XML,
+    }
+    result: List[str] = []
+    for format_name in raw_formats:
+        if not isinstance(format_name, str):
+            raise ValueError("Negotiation formats must be strings")
+        normalized = aliases.get(format_name.strip().lower())
+        if normalized is None:
+            media = _normalize_media_type(format_name)
+            normalized = _negotiated_format_for_media(media)
+        if normalized is None or normalized not in _NEGOTIABLE_FORMATS:
+            raise ValueError(
+                "Unsupported negotiation format %r; allowed formats are %s"
+                % (format_name, ", ".join(_NEGOTIABLE_FORMATS))
+            )
+        if normalized not in result:
+            result.append(normalized)
+    if not result:
+        raise ValueError("At least one negotiation format is required")
+    return result
+
+
+class AttemptReceipt:
+    """One HTTP attempt made while negotiating a query result format.
+
+    Instances support attribute access (``receipt.format``,
+    ``receipt.content_type`` ...), mapping access (``receipt["format"]``),
+    iteration over the payload keys, and ``==`` against plain dictionaries.
+    They are appended in the actual order the requests were sent.
+    """
+
+    _ALIASES = {
+        "format": "format",
+        "sent_format": "format",
+        "requested_format": "format",
+        "query_type": "query_type",
+        "method": "method",
+        "query": "query",
+        "url": "url",
+        "parameters": "parameters",
+        "http_status": "http_status",
+        "status": "http_status",
+        "status_code": "http_status",
+        "content_type": "content_type",
+        "response_type": "content_type",
+        "response_format": "response_format",
+        "declared_format": "response_format",
+        "accepted": "accepted",
+        "outcome": "outcome",
+        "reason": "reason",
+        "detail": "detail",
+        "error": "error",
+    }
+
+    def __init__(
+        self,
+        index: int,
+        format_name: str,
+        query_type: str,
+        method: str,
+        query: str,
+        url: str,
+    ) -> None:
+        self.index = index
+        self.format = format_name
+        self.sent_format = format_name
+        self.requested_format = format_name
+        self.query_type = query_type
+        self.method = method
+        self.query = query
+        self.url = url
+        self.parameters: Dict[str, List[str]] = {}
+        self.http_status: Optional[int] = None
+        self.status: Optional[int] = None
+        self.content_type: Optional[str] = None
+        self.response_type: Optional[str] = None
+        self.response_format: Optional[str] = None
+        self.accepted = False
+        self.outcome: Optional[str] = None
+        self.reason: Optional[str] = None
+        self.detail: Optional[str] = None
+        self.error: Optional[str] = None
+
+    def reject(self, reason: str, detail: str, status: Optional[int] = None) -> None:
+        self.accepted = False
+        self.outcome = _OUTCOME_REJECTED
+        self.reason = reason
+        self.detail = detail
+        if status is not None:
+            self.http_status = status
+            self.status = status
+
+    def accept(self) -> None:
+        self.accepted = True
+        self.outcome = _OUTCOME_ACCEPTED
+        self.reason = None
+        self.detail = None
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {
+            "index": self.index,
+            "format": self.format,
+            "query_type": self.query_type,
+            "method": self.method,
+            "query": self.query,
+            "url": self.url,
+            "parameters": {name: list(values) for name, values in self.parameters.items()},
+            "graph_parameters": {
+                name: list(values)
+                for name, values in self.parameters.items()
+                if name in ("default-graph-uri", "named-graph-uri")
+            },
+            "http_status": self.http_status,
+            "content_type": self.content_type,
+            "response_format": self.response_format,
+            "accepted": self.accepted,
+            "outcome": self.outcome,
+            "reason": self.reason,
+            "detail": self.detail,
+            "error": self.error,
+        }
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return self.as_dict().get(key, default)
+
+    def __getitem__(self, key: str) -> Any:
+        payload = self.as_dict()
+        if key in payload:
+            return payload[key]
+        try:
+            attribute = self._ALIASES[key]
+        except KeyError:
+            raise KeyError(key)
+        return getattr(self, attribute)
+
+    def __contains__(self, key: object) -> bool:
+        if not isinstance(key, str):
+            return False
+        return key in self.as_dict() or key in self._ALIASES
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.as_dict())
+
+    def __len__(self) -> int:
+        return len(self.as_dict())
+
+    def keys(self) -> Any:
+        return self.as_dict().keys()
+
+    def items(self) -> Any:
+        return self.as_dict().items()
+
+    def values(self) -> Any:
+        return self.as_dict().values()
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, AttemptReceipt):
+            return self.as_dict() == other.as_dict()
+        if isinstance(other, dict):
+            return self.as_dict() == other
+        return NotImplemented
+
+    def __repr__(self) -> str:
+        return (
+            "<AttemptReceipt #%d format=%r status=%r outcome=%r reason=%r>"
+            % (self.index, self.format, self.http_status, self.outcome, self.reason)
+        )
+
+
+class _BufferedResponse:
+    """A single-read response body kept in memory for the returned QueryResult."""
+
+    def __init__(
+        self,
+        body: bytes,
+        headers: Dict[str, str],
+        url: str,
+        status: int,
+        request: Any = None,
+    ) -> None:
+        self._body = body
+        self._position = 0
+        self._headers = KeyCaseInsensitiveDict(headers)
+        self._url = url
+        self._status = status
+        self.request = request
+        self._negotiation_body: Optional[bytes] = body
+
+    def info(self) -> KeyCaseInsensitiveDict[str]:
+        return self._headers
+
+    def geturl(self) -> str:
+        return self._url
+
+    def getcode(self) -> int:
+        return self._status
+
+    @property
+    def code(self) -> int:
+        return self._status
+
+    def read(self, amount: Optional[int] = None) -> bytes:
+        if amount is None:
+            chunk = self._body[self._position :]
+            self._position = len(self._body)
+            return chunk
+        if amount < 0:
+            amount = 0
+        chunk = self._body[self._position : self._position + amount]
+        self._position += len(chunk)
+        return chunk
+
+    def readline(self, limit: int = -1) -> bytes:
+        if self._position >= len(self._body):
+            return b""
+        end = self._body.find(b"\n", self._position)
+        if end == -1 or (limit >= 0 and end - self._position >= limit):
+            end = len(self._body) if limit < 0 else self._position + limit
+        else:
+            end += 1
+        chunk = self._body[self._position : end]
+        self._position = end
+        return chunk
+
+    def __iter__(self) -> Iterator[bytes]:
+        while self._position < len(self._body):
+            yield self.readline()
+
+    def __next__(self) -> bytes:
+        line = self.readline()
+        if not line:
+            raise StopIteration
+        return line
+
+
+class _NegotiatedSnapshot:
+    """Immutable copy of everything needed to (re)send one logical query."""
+
+    def __init__(self, wrapper: "SPARQLWrapper") -> None:
+        self.endpoint = wrapper.endpoint
+        self.query_string = wrapper.queryString
+        self.query_type = wrapper.queryType
+        self.method = wrapper.method
+        self.request_method = wrapper.requestMethod
+        self.only_conneg = wrapper.onlyConneg
+        self.parameters = {name: list(values) for name, values in wrapper.parameters.items()}
+        self.custom_http_headers = dict(wrapper.customHttpHeaders)
+        self.user = wrapper.user
+        self.passwd = wrapper.passwd
+        self.http_auth = wrapper.http_auth
+        self.realm = getattr(wrapper, "realm", "SPARQL")
+        self.agent = wrapper.agent
+        self.timeout = wrapper.timeout
+        self.formats = wrapper._configured_formats()
+        self.sequence = 0
+        self.preference: Optional[str] = None
+
+    def preference_key(self) -> Tuple[str, str]:
+        return (self.endpoint, self.query_type)
 
 #######################################################################################################
 
@@ -313,6 +816,16 @@ class SPARQLWrapper(object):
         self.customHttpHeaders: Dict[str, str] = {}
         self.timeout: Optional[int]
 
+        # Negotiated retrieval state.  ``_negotiation_lock`` guards both the logical dispatch
+        # sequence and the accepted-format record.
+        self._negotiation_lock = threading.Lock()
+        self._negotiation_sequence = 0
+        self._format_preferences: Dict[Tuple[str, str], Tuple[int, str]] = {}
+        self._configured_negotiation_formats: Optional[List[str]] = None
+        self.last_attempts: List[AttemptReceipt] = []
+        self.last_receipts: List[AttemptReceipt] = self.last_attempts
+        self._last_error: Optional[NegotiationError] = None
+
         if returnFormat in _allowedFormats:
             self._defaultReturnFormat = returnFormat
         else:
@@ -333,6 +846,86 @@ class SPARQLWrapper(object):
         self.setQuery("""SELECT * WHERE{ ?s ?p ?o }""")
         self.timeout = None
         self.requestMethod = URLENCODED
+        self._active_negotiation_formats: Optional[List[str]] = None
+        self._active_preference: Optional[str] = None
+
+    def setNegotiationFormats(
+        self, formats: Optional[Union[str, Sequence[str]]]
+    ) -> None:
+        """Set the ordered list of formats that negotiated queries may try.
+
+        Only the SPARQL Results JSON (:data:`JSON`) and XML (:data:`XML`) formats
+        can be negotiated.  Passing ``None`` disables negotiation, restoring the
+        legacy behaviour.  The list is stored on the instance and is not reset by
+        :meth:`resetQuery`; an empty list is rejected.
+
+        .. versionadded:: 2.0.1
+
+        :param formats: an ordered sequence of :data:`JSON` and/or :data:`XML`.
+        :type formats: list
+        :raises ValueError: If the list is empty or contains an unsupported format.
+        """
+        normalized = _normalize_negotiation_formats(formats)
+        if formats is None:
+            self._configured_negotiation_formats = None
+        else:
+            self._configured_negotiation_formats = normalized
+
+    # British spelling used by some callers.
+    setNegotiationFormats = setNegotiationFormats
+
+    def getNegotiationFormats(self) -> Optional[List[str]]:
+        """Return the configured negotiation formats (or ``None`` when disabled).
+
+        .. versionadded:: 2.0.1
+        """
+        if self._configured_negotiation_formats is None:
+            return None
+        return list(self._configured_negotiation_formats)
+
+    def _configured_formats(self) -> Optional[List[str]]:
+        formats = getattr(self, "_configured_negotiation_formats", None)
+        return list(formats) if formats else None
+
+    def _begin_negotiation(self) -> Optional[_NegotiatedSnapshot]:
+        """Snapshot the logical query and pin its position in the dispatch order."""
+        formats = self._configured_formats()
+        if formats is None:
+            return None
+        if not _negotiation_applies(self.queryType):
+            # Negotiation only covers SPARQL Results documents (SELECT and ASK).
+            return None
+        return self._negotiate_snapshot(formats)
+
+    def _negotiate_snapshot(
+        self, formats: Union[str, Sequence[str]]
+    ) -> _NegotiatedSnapshot:
+        snapshot = _NegotiatedSnapshot(self)
+        snapshot.formats = list(formats)
+        with self._negotiation_lock:
+            self._negotiation_sequence += 1
+            snapshot.sequence = self._negotiation_sequence
+            preference = self._format_preferences.get(snapshot.preference_key())
+        if preference is not None and preference[1] in formats:
+            snapshot.preference = preference[1]
+        self._active_negotiation_formats = list(formats)
+        self._active_preference = snapshot.preference
+        return snapshot
+
+    def _record_preference(self, snapshot: _NegotiatedSnapshot, format_name: str) -> None:
+        """Record an accepted format, unless a newer logical query already has."""
+        with self._negotiation_lock:
+            key = snapshot.preference_key()
+            current = self._format_preferences.get(key)
+            if current is None or current[0] < snapshot.sequence:
+                self._format_preferences[key] = (snapshot.sequence, format_name)
+
+    def _negotiation_order(self, snapshot: _NegotiatedSnapshot) -> List[str]:
+        order = list(snapshot.formats or [])
+        if snapshot.preference in order:
+            order.remove(snapshot.preference)
+            order.insert(0, snapshot.preference)
+        return order
 
     def setReturnFormat(self, format: str) -> None:
         """Set the return format. If the one set is not an allowed value, the setting is ignored.
@@ -906,6 +1499,302 @@ class SPARQLWrapper(object):
 
         return request
 
+    def _createNegotiatedRequest(
+        self, snapshot: _NegotiatedSnapshot, format_name: str
+    ) -> urllib.request.Request:
+        """Build one negotiated attempt entirely from the immutable snapshot."""
+        uri = snapshot.endpoint
+        is_update = snapshot.query_type in _UPDATE_QUERY_TYPES
+
+        def encoded_parameters(query: Optional[Tuple[str, str]] = None) -> str:
+            query_parameters = {
+                name: list(values) for name, values in snapshot.parameters.items()
+            }
+            if query and isinstance(query, tuple) and len(query) == 2:
+                query_parameters[query[0]] = [query[1]]
+            if not is_update and not snapshot.only_conneg:
+                for setting in _returnFormatSetting:
+                    query_parameters[setting] = [format_name]
+            pairs = (
+                "%s=%s"
+                % (
+                    urllib.parse.quote_plus(param.encode("UTF-8"), safe="/"),
+                    urllib.parse.quote_plus(value.encode("UTF-8"), safe="/"),
+                )
+                for param, values in query_parameters.items()
+                for value in values
+            )
+            return "&".join(pairs)
+
+        if is_update:
+            if snapshot.request_method == POSTDIRECTLY:
+                request = urllib.request.Request(uri + "?" + encoded_parameters())
+                request.add_header("Content-Type", "application/sparql-update")
+                request.data = snapshot.query_string.encode("UTF-8")
+            else:
+                request = urllib.request.Request(uri)
+                request.add_header("Content-Type", "application/x-www-form-urlencoded")
+                request.data = encoded_parameters(
+                    ("update", snapshot.query_string)
+                ).encode("ascii")
+        elif snapshot.method == POST:
+            if snapshot.request_method == POSTDIRECTLY:
+                request = urllib.request.Request(uri + "?" + encoded_parameters())
+                request.add_header("Content-Type", "application/sparql-query")
+                request.data = snapshot.query_string.encode("UTF-8")
+            else:
+                request = urllib.request.Request(uri)
+                request.add_header("Content-Type", "application/x-www-form-urlencoded")
+                request.data = encoded_parameters(
+                    ("query", snapshot.query_string)
+                ).encode("ascii")
+        else:
+            request = urllib.request.Request(
+                uri + "?" + encoded_parameters(("query", snapshot.query_string))
+            )
+
+        request.add_header("User-Agent", snapshot.agent)
+        request.add_header("Accept", _ACCEPT_HEADER[format_name])
+        if snapshot.user and snapshot.passwd:
+            if snapshot.http_auth == BASIC:
+                credentials = "%s:%s" % (snapshot.user, snapshot.passwd)
+                request.add_header(
+                    "Authorization",
+                    "Basic %s"
+                    % base64.b64encode(credentials.encode("utf-8")).decode("utf-8"),
+                )
+            elif snapshot.http_auth == DIGEST:
+                pwd_mgr = urllib.request.HTTPPasswordMgr()
+                pwd_mgr.add_password(
+                    snapshot.realm, uri, snapshot.user, snapshot.passwd
+                )
+                opener = urllib.request.build_opener()
+                opener.add_handler(urllib.request.HTTPDigestAuthHandler(pwd_mgr))
+                urllib.request.install_opener(opener)
+            else:
+                valid_types = ", ".join(_allowedAuth)
+                raise NotImplementedError(
+                    "Expecting one of: {0}, but received: {1}".format(
+                        valid_types, snapshot.http_auth
+                    )
+                )
+
+        for header_name, header_value in snapshot.custom_http_headers.items():
+            request.add_header(header_name, header_value)
+
+        return request
+
+    def _negotiation_failure(
+        self, snapshot: _NegotiatedSnapshot, receipts: List[AttemptReceipt]
+    ) -> "QueryResult":
+        error = _negotiation_error(receipts)
+        self._last_error = error
+        raise error
+
+    @staticmethod
+    def _http_failure_for_status(code: int) -> Optional[object]:
+        """Return the legacy exception factory matching an HTTP status, if any."""
+        return {
+            400: NegotiationQueryBadFormed,
+            401: NegotiationUnauthorized,
+            404: NegotiationEndPointNotFound,
+            414: NegotiationURITooLong,
+            500: NegotiationEndPointInternalError,
+        }.get(code)
+
+    def _negotiated_query(self, snapshot: _NegotiatedSnapshot) -> "QueryResult":
+        """Run an ordered negotiation and return the first accepted result."""
+        receipts: List[AttemptReceipt] = []
+        self.last_attempts = receipts
+        self._last_error = None
+        order = self._negotiation_order(snapshot)
+
+        for index, format_name in enumerate(order):
+            receipt = AttemptReceipt(
+                index=index,
+                format_name=format_name,
+                query_type=snapshot.query_type,
+                method=snapshot.method,
+                query=snapshot.query_string,
+                url=snapshot.endpoint,
+            )
+            receipt.parameters = {
+                name: list(values)
+                for name, values in snapshot.parameters.items()
+            }
+            receipts.append(receipt)
+            self.last_attempts = list(receipts)
+
+            request = self._createNegotiatedRequest(snapshot, format_name)
+            receipt.url = request.get_full_url()
+            try:
+                if snapshot.timeout:
+                    response = urlopener(request, timeout=snapshot.timeout)
+                else:
+                    response = urlopener(request)
+            except urllib.error.HTTPError as error:
+                status = error.code
+                receipt.http_status = status
+                receipt.status = status
+                headers = _headers_from_response(error)
+                receipt.content_type = _header_value(headers, "Content-Type")
+                try:
+                    error_body = error.read()
+                except Exception:
+                    error_body = b""
+                if status == 406:
+                    receipt.reject(
+                        REASON_RETRYABLE_HTTP,
+                        "Endpoint returned HTTP 406 for the %s format"
+                        % _FORMAT_LABEL[format_name],
+                        status,
+                    )
+                    continue
+                receipt.reject(
+                    REASON_HTTP_ERROR,
+                    "Endpoint returned HTTP %s, which is not retryable" % status,
+                    status,
+                )
+                self.last_attempts = receipts
+                failure = self._http_failure_for_status(status)
+                if failure is not None:
+                    raised: Exception = failure(error_body, receipt.detail or "", list(receipts))
+                else:
+                    raised = NegotiationError(
+                        detail=receipt.detail,
+                        attempts=list(receipts),
+                        reason=REASON_HTTP_ERROR,
+                        response=error_body,
+                    )
+                self._last_error = raised  # type: ignore[assignment]
+                raise raised
+            except urllib.error.URLError as error:
+                receipt.reject(
+                    REASON_NETWORK_ERROR, "Network error: %r" % (error.reason,)
+                )
+                self.last_attempts = receipts
+                self._last_error = NegotiationNetworkError(error.reason, list(receipts))
+                raise self._last_error
+            except (OSError, socket.error) as error:
+                receipt.reject(REASON_NETWORK_ERROR, "Network error: %r" % (error,))
+                self.last_attempts = receipts
+                self._last_error = NegotiationNetworkError(error, list(receipts))
+                raise self._last_error
+
+            status = _status_from_response(response)
+            receipt.http_status = status
+            receipt.status = status
+            if status >= 400:
+                headers = _headers_from_response(response)
+                receipt.content_type = _header_value(headers, "Content-Type")
+                body = b""
+                try:
+                    body = response.read()
+                except Exception:
+                    body = b""
+                if status == 406:
+                    receipt.reject(
+                        REASON_RETRYABLE_HTTP,
+                        "Endpoint returned HTTP 406 for the %s format"
+                        % _FORMAT_LABEL[format_name],
+                        status,
+                    )
+                    continue
+                receipt.reject(
+                    REASON_HTTP_ERROR,
+                    "Endpoint returned HTTP %s, which is not retryable" % status,
+                    status,
+                )
+                self.last_attempts = receipts
+                failure = self._http_failure_for_status(status)
+                if failure is not None:
+                    raised = failure(body, receipt.detail or "", list(receipts))
+                else:
+                    raised = NegotiationError(
+                        detail=receipt.detail,
+                        attempts=list(receipts),
+                        reason=REASON_HTTP_ERROR,
+                        response=body,
+                    )
+                self._last_error = raised  # type: ignore[assignment]
+                raise raised
+
+            headers = _headers_from_response(response)
+            content_type = _header_value(headers, "Content-Type")
+            receipt.content_type = content_type
+            media = _normalize_media_type(content_type)
+            declared_format = _negotiated_format_for_media(media)
+            receipt.response_format = declared_format
+            if content_type is None or media is None:
+                receipt.reject(
+                    REASON_NO_CONTENT_TYPE,
+                    "Response did not declare a Content-Type",
+                    status,
+                )
+                self.last_attempts = receipts
+                self._negotiation_failure(snapshot, receipts)
+            if declared_format is None or declared_format not in snapshot.formats:
+                receipt.reject(
+                    REASON_CONTENT_TYPE_NOT_ALLOWED,
+                    "Content-Type %r is not in the allowed negotiation list"
+                    % (content_type,),
+                    status,
+                )
+                self.last_attempts = receipts
+                self._negotiation_failure(snapshot, receipts)
+
+            try:
+                body = response.read()
+            except Exception as error:
+                receipt.reject(
+                    REASON_NETWORK_ERROR,
+                    "Could not read the response body: %r" % (error,),
+                    status,
+                )
+                self.last_attempts = receipts
+                raise NegotiationNetworkError(error, list(receipts))
+
+            shape = _result_shape(declared_format, body, snapshot.query_type)
+            if shape == _KIND_MALFORMED:
+                receipt.reject(
+                    REASON_MALFORMED_BODY,
+                    "Body does not match its declared %s format"
+                    % _FORMAT_LABEL[declared_format],
+                    status,
+                )
+                self.last_attempts = receipts
+                self._negotiation_failure(snapshot, receipts)
+            if shape == _KIND_WRONG:
+                receipt.reject(
+                    REASON_WRONG_RESULT_KIND,
+                    "Body is a %s result but a %s query was requested"
+                    % (
+                        "SELECT/boolean",
+                        "ASK" if snapshot.query_type == ASK else "SELECT",
+                    ),
+                    status,
+                )
+                if index == len(order) - 1:
+                    self.last_attempts = receipts
+                    self._negotiation_failure(snapshot, receipts)
+                continue
+
+            receipt.accept()
+            self.last_attempts = receipts
+            self._record_preference(snapshot, declared_format)
+            buffered = _BufferedResponse(
+                body, headers, request.get_full_url(), status, request
+            )
+            result = QueryResult((buffered, declared_format))
+            result.attempts = list(receipts)
+            result.receipts = result.attempts
+            result.responseFormat = declared_format
+            result.acceptedFormat = declared_format
+            return result
+
+        self._negotiation_failure(snapshot, receipts)
+        raise AssertionError("unreachable")
+
     def _query(self) -> Tuple[HTTPResponse, str]:
         """Internal method to execute the query. Returns the output of the
         :func:`urllib2.urlopen` method of the :mod:`urllib2` Python library
@@ -940,9 +1829,19 @@ class SPARQLWrapper(object):
             else:
                 raise e
 
-    def query(self) -> "QueryResult":
+    def query(
+        self, formats: Optional[Union[str, Sequence[str]]] = None
+    ) -> "QueryResult":
         """
         Execute the query.
+
+        If negotiation formats have been configured with
+        :meth:`setNegotiationFormats` (or ``formats`` is supplied directly), the
+        query is executed through the optional negotiation path: each allowed
+        format may be tried at most once, and the first response whose declared
+        media type and body shape are acceptable is returned.  In every other case
+        the legacy behaviour is preserved.
+
         Exceptions can be raised if either the URI is wrong or the HTTP sends back an error (this is also the
         case when the query is syntactically incorrect, leading to an HTTP error sent back by the SPARQL endpoint).
         The usual urllib2 exceptions are raised, which therefore cover possible SPARQL errors, too.
@@ -955,10 +1854,61 @@ class SPARQLWrapper(object):
         back to one of the "meaningful" formats, but it is up to the specific implementation to choose which
         one that is.)
 
+        .. versionchanged:: 2.0.1
+           The optional ``formats`` argument enables format negotiation for this call.
+
+        :param formats: ordered list of :data:`JSON` and/or :data:`XML`.
         :return: query result
         :rtype: :class:`QueryResult` instance
         """
-        return QueryResult(self._query())
+        return self._query_internal(formats)
+
+    def _query_internal(
+        self, formats: Optional[Union[str, Sequence[str]]]
+    ) -> "QueryResult":
+        if formats is None:
+            snapshot = self._begin_negotiation()
+        else:
+            normalized = _normalize_negotiation_formats(formats)
+            if normalized is None:
+                return QueryResult(self._query())
+            if not _negotiation_applies(self.queryType):
+                raise ValueError(
+                    "Format negotiation is only defined for SELECT and ASK queries"
+                )
+            snapshot = self._negotiate_snapshot(normalized)
+        if snapshot is None:
+            return QueryResult(self._query())
+        try:
+            return self._negotiated_query(snapshot)
+        finally:
+            self._active_negotiation_formats = None
+            self._active_preference = None
+
+    def negotiate(
+        self,
+        formats: Optional[Union[str, Sequence[str]]] = None,
+    ) -> "QueryResult":
+        """Execute the query with the optional result-format negotiation.
+
+        This is a convenience wrapper around :meth:`query` that allows the
+        negotiation formats to be supplied for a single call.  When ``formats``
+        is given it takes precedence over :meth:`setNegotiationFormats` for this
+        query; the instance configuration itself is left untouched.
+
+        .. versionadded:: 2.0.1
+
+        :param formats: ordered list of :data:`JSON` and/or :data:`XML`.
+        :return: query result
+        :rtype: :class:`QueryResult` instance
+        """
+        return self._query_internal(formats)
+
+    def queryNegotiated(
+        self, formats: Union[str, Sequence[str]]
+    ) -> "QueryResult":
+        """Alias of :meth:`negotiate` with a required format list."""
+        return self._query_internal(formats)
 
     def queryAndConvert(self) -> "QueryResult.ConvertResult":
         """Macro like method: issue a query and return the converted results.
@@ -1017,11 +1967,19 @@ class QueryResult(object):
         :param result: HTTP response stemming from a :func:`SPARQLWrapper.query` call, or a tuple with the expected
         format: (response, format).
         """
+        self.attempts: List[AttemptReceipt] = []
+        self.receipts: List[AttemptReceipt] = self.attempts
+        self.responseFormat: Optional[str] = None
+        self.acceptedFormat: Optional[str] = None
         if isinstance(result, tuple):
             self.response = result[0]
             self.requestedFormat = result[1]
         else:
             self.response = result
+
+    def get_attempts(self) -> List[AttemptReceipt]:
+        """Return the ordered receipts of the negotiated attempts, if any."""
+        return list(self.attempts)
 
     def geturl(self) -> str:
         """Return the URL of the original call.
