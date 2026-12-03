@@ -1,0 +1,5 @@
+# Generated issuance artifacts (volumes, catalogs, audits)
+_demo_output/
+authorized_output/
+__pycache__/
+*.pyc
