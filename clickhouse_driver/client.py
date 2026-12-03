@@ -11,7 +11,8 @@ from .connection import Connection
 from .log import log_block
 from .protocol import ServerPacketTypes
 from .result import (
-    IterQueryResult, ProgressQueryResult, QueryResult, QueryInfo
+    IterQueryResult, ProgressQueryResult, ProvenanceQueryResult,
+    QueryResult, QueryInfo
 )
 from .util.escape import escape_params
 from .util.helpers import column_chunks, chunks, parse_url
@@ -79,7 +80,8 @@ class Client(object):
         'quota_key',
         'input_format_null_as_default',
         'namedtuple_as_json',
-        'server_side_params'
+        'server_side_params',
+        'datetime_provenance'
     )
 
     def __init__(self, *args, **kwargs):
@@ -115,6 +117,9 @@ class Client(object):
             ),
             'server_side_params': self.settings.pop(
                 'server_side_params', False
+            ),
+            'datetime_provenance': self.settings.pop(
+                'datetime_provenance', False
             )
         }
 
@@ -424,6 +429,60 @@ class Client(object):
                     query_id=query_id, types_check=types_check,
                     columnar=columnar
                 )
+            self.last_query.store_elapsed(time() - start_time)
+            return rv
+
+    def execute_with_datetime_provenance(
+            self, query, params=None, with_column_types=False,
+            external_tables=None, query_id=None, settings=None,
+            types_check=False):
+        """Companion of :meth:`execute` for SELECT queries.
+
+        Runs the query with the ``datetime_provenance`` client setting
+        enabled for this call only and returns the ordinary rows together
+        with per-cell source evidence. Insert ordering and pairing logic can
+        then use the original ticks instead of the display datetimes.
+
+        :return: a tuple ``(rows, provenance)``, or when
+                 ``with_column_types=True``
+                 ``(rows, columns_with_types, provenance)``. ``provenance``
+                 is one list per row; each entry is a
+                 :class:`~.columns.datetime_provenance.DateTimeTickProvenance`
+                 for a datetime cell or ``None`` for any other column. A real
+                 ``NULL`` is reported as a null provenance record even though
+                 its stored integer slot may be ``0``.
+        """
+        if self.client_settings['use_numpy']:
+            raise errors.LogicalError(
+                'datetime provenance is not supported with use_numpy=True'
+            )
+
+        if isinstance(params, (list, tuple, types.GeneratorType)):
+            raise errors.LogicalError(
+                'datetime provenance is only supported for SELECT queries'
+            )
+
+        query_settings = dict(settings or {})
+        query_settings['datetime_provenance'] = True
+
+        start_time = time()
+        with self.disconnect_on_error(query, query_settings):
+            if params is not None:
+                query = self.substitute_params(
+                    query, params, self.connection.context
+                )
+            self.connection.send_query(
+                query, query_id=query_id, params=params
+            )
+            self.connection.send_external_tables(
+                external_tables, types_check=types_check
+            )
+            result = ProvenanceQueryResult(
+                self.packet_generator(),
+                with_column_types=with_column_types,
+                columnar=False,
+            )
+            rv = result.get_result()
             self.last_query.store_elapsed(time() - start_time)
             return rv
 

@@ -170,6 +170,25 @@ def read_column(context, column_spec, n_items, buf, use_numpy=None,
     return col.read_data(n_items, buf)
 
 
+def read_column_with_provenance(context, column_spec, n_items, buf,
+                                use_numpy=None,
+                                has_custom_serialization=False):
+    """Read a column and also return its datetime provenance, if any.
+
+    Returns ``(data, provenance)`` where ``provenance`` is a tuple of
+    :class:`~.datetime_provenance.DateTimeTickProvenance` for datetime
+    columns read with provenance enabled, and ``None`` otherwise.
+    """
+    column_options = {
+        'context': context,
+        'has_custom_serialization': has_custom_serialization
+    }
+    col = get_column_by_spec(column_spec, column_options, use_numpy=use_numpy)
+    col.read_state_prefix(buf)
+    data = col.read_data(n_items, buf)
+    return data, getattr(col, 'last_provenance', None)
+
+
 def write_column(context, column_name, column_spec, items, buf,
                  types_check=False):
     column_options = {

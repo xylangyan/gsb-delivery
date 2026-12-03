@@ -1,7 +1,9 @@
 import logging
 
 from ..block import ColumnOrientedBlock, BlockInfo
-from ..columns.service import read_column, write_column
+from ..columns.service import (
+    read_column, read_column_with_provenance, write_column
+)
 from ..reader import read_binary_str, read_binary_uint8
 from ..varint import write_varint, read_varint
 from ..writer import write_binary_str, write_binary_uint8
@@ -72,6 +74,10 @@ class BlockInputStream(object):
         n_rows = read_varint(self.fin)
 
         data, names, types = [], [], []
+        provenance_enabled = bool(
+            self.context.client_settings.get('datetime_provenance', False)
+        )
+        datetime_provenance = [] if (provenance_enabled and n_rows) else None
 
         for i in range(n_columns):
             column_name = read_binary_str(self.fin)
@@ -86,11 +92,19 @@ class BlockInputStream(object):
 
             if n_rows:
                 logger.debug('Reading column %s', column_name)
-                column = read_column(
-                    self.context, column_type, n_rows,
-                    self.fin, use_numpy=use_numpy,
-                    has_custom_serialization=has_custom_serialization
-                )
+                if provenance_enabled:
+                    column, column_provenance = read_column_with_provenance(
+                        self.context, column_type, n_rows,
+                        self.fin, use_numpy=use_numpy,
+                        has_custom_serialization=has_custom_serialization
+                    )
+                    datetime_provenance.append(column_provenance)
+                else:
+                    column = read_column(
+                        self.context, column_type, n_rows,
+                        self.fin, use_numpy=use_numpy,
+                        has_custom_serialization=has_custom_serialization
+                    )
                 data.append(column)
 
         if self.context.client_settings['use_numpy']:
@@ -103,6 +117,7 @@ class BlockInputStream(object):
             columns_with_types=list(zip(names, types)),
             data=data,
             info=info,
+            datetime_provenance=datetime_provenance,
         )
 
         return block

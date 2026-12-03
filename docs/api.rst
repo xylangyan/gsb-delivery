@@ -54,3 +54,24 @@ IterQueryResult
 .. autoclass:: clickhouse_driver.result.IterQueryResult
    :members:
    :inherited-members:
+
+
+.. _datetime-provenance:
+
+DateTime provenance and clock-archive attestation
+--------------------------------------------------
+
+.. autoclass:: clickhouse_driver.columns.datetime_provenance.DateTimeTickProvenance
+   :members:
+
+.. autoclass:: clickhouse_driver.clockarchive.ClockArchiveAttestor
+   :members:
+
+.. autoclass:: clickhouse_driver.clockarchive.ClockReading
+   :members:
+
+.. autoclass:: clickhouse_driver.clockarchive.ColumnDefinitionErratum
+   :members:
+
+.. autoclass:: clickhouse_driver.clockarchive.PairVerdict
+   :members:

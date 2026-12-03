@@ -48,12 +48,24 @@ class SparseSerialization(CommonSerialization):
 
     def apply_sparse(self, items):
         default = self.column.null_value
-        if self.column.after_read_items:
+        read_default = getattr(self.column, 'read_default_item', None)
+        if read_default is not None:
+            default = read_default()
+        elif self.column.after_read_items:
             default = self.column.after_read_items([default])[0]
 
         rv = [default] * (self.items_total - 1)
         for item_number, i in enumerate(self.sparse_indexes):
             rv[i - 1] = items[item_number]
+
+        provenance = getattr(self.column, 'last_provenance', None)
+        default_provenance = getattr(
+            self.column, 'provenance_for_default', None)
+        if provenance is not None and default_provenance is not None:
+            provenance_rv = [default_provenance()] * (self.items_total - 1)
+            for item_number, i in enumerate(self.sparse_indexes):
+                provenance_rv[i - 1] = provenance[item_number]
+            self.column.last_provenance = tuple(provenance_rv)
 
         return rv
 

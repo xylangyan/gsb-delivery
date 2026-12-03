@@ -33,11 +33,14 @@ class BlockInfo(object):
 
 class BaseBlock(object):
     def __init__(self, columns_with_types=None, data=None,
-                 info=None, types_check=False):
+                 info=None, types_check=False, datetime_provenance=None):
         self.columns_with_types = columns_with_types or []
         self.types_check = types_check
         self.info = info or BlockInfo()
         self.data = self.normalize(data or [])
+        # One entry per column: a tuple of DateTimeTickProvenance for
+        # datetime columns read with provenance enabled, otherwise None.
+        self.datetime_provenance = datetime_provenance
 
         super(BaseBlock, self).__init__()
 

@@ -73,6 +73,30 @@ You can cast DateTime column to integers if you are facing performance issues wh
 
 Due to Python's current limitations minimal DateTime64 resolution is one microsecond.
 
+Optional source provenance
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The ordinary SELECT returns display datetimes and discards the underlying
+evidence. Around a DST transition two distinct instants can render to the same
+local wall time (for example ``02:30`` twice, once at ``+02:00`` and once at
+``+01:00``), so the display value alone cannot identify a row.
+
+``Client.execute_with_datetime_provenance`` is an opt-in companion of
+``execute`` for SELECT queries. It returns the usual rows plus, for every
+datetime cell, a ``DateTimeTickProvenance`` carrying:
+
+* the original integer ``tick`` and its ``scale`` (precision);
+* the timezone name actually used and whether it came from the column, the
+  server timezone fallback, or local interpretation;
+* the per-row UTC offset, even when the display datetime is offset-naive;
+* an explicit null flag. A real ``Nullable`` NULL stays ``None`` and reports
+  ``tick=None`` even though its stored integer slot is ``0``; a genuine tick
+  of ``0`` remains a normal value.
+
+Provenance never changes the regular result and is off by default. Two blocks
+may reuse a column name while declaring different types; each block keeps its
+own definition and evidence, with no cross-block leakage.
+
 
 String/FixedString(N)
 ---------------------

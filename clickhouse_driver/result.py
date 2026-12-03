@@ -125,6 +125,48 @@ class IterQueryResult(object):
             return block.get_rows()
 
 
+class ProvenanceQueryResult(QueryResult):
+    """Collects the ordinary rows together with per-row datetime provenance.
+
+    The regular result is built exactly as in :class:`QueryResult`. In
+    addition every result row gets a parallel list: one entry per column,
+    either a ``DateTimeTickProvenance`` for a datetime cell or ``None`` for
+    any other column. A real ``NULL`` yields a provenance record marked as
+    null rather than a value fabricated from the underlying integer slot.
+    """
+
+    def __init__(self, *args, **kwargs):
+        self.provenance = []
+        super(ProvenanceQueryResult, self).__init__(*args, **kwargs)
+
+    def store(self, packet):
+        block = getattr(packet, 'block', None)
+        if block is None:
+            return
+
+        if block.num_rows:
+            column_provenance = block.datetime_provenance
+            if column_provenance is None:
+                width = len(block.columns_with_types)
+                column_provenance = [None] * width
+
+            rows = block.get_rows()
+            for row_index in range(block.num_rows):
+                self.provenance.append([
+                    None if column is None else column[row_index]
+                    for column in column_provenance
+                ])
+
+        super(ProvenanceQueryResult, self).store(packet)
+
+    def get_result(self):
+        result = super(ProvenanceQueryResult, self).get_result()
+        if self.with_column_types:
+            data, columns_with_types = result
+            return data, columns_with_types, self.provenance
+        return result, self.provenance
+
+
 class QueryInfo(object):
     def __init__(self):
         self.profile_info = BlockStreamProfileInfo()
