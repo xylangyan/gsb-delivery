@@ -1,3 +1,16 @@
+1.6:
+    - New merge entry point `f90nml.merge` for namelists which reuse the
+      same group name for repeated schedules.  Issued versions are
+      archived in a `MergeArchive` with their original text and the
+      identity of every group occurrence; work orders (`WorkOrder` with
+      `SetOp`, `RemoveOp` and `InsertOp` operations) registered against
+      any archived version can then be merged into a complete namelist
+      with a change receipt.  Conflicting edits without a known approval
+      order are left for review and the merge fails, leaving the base
+      version in effect.  Untouched groups and comments between groups
+      are preserved, and the existing `f90nml.patch` behaviour is
+      unchanged.
+
 1.5:
     - The scanner is now a more formally constructed DFA.  This has led to
       several internal changes.

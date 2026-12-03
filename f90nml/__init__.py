@@ -5,6 +5,8 @@
 """
 from f90nml.namelist import Namelist
 from f90nml.parser import Parser
+from f90nml.merge import (MergeArchive, MergeResult, WorkOrder,
+                          SetOp, RemoveOp, InsertOp, merge)
 from f90nml.version import __version__
 
 
