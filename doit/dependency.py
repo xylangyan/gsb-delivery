@@ -84,13 +84,17 @@ class JsonDB:
         finally:
             db_file.close()
 
-    def dump(self):
-        """save DB content in file"""
+    def flush(self):
+        """save current DB content in file without closing it"""
+        db_file = open(self.name, 'w')
         try:
-            db_file = open(self.name, 'w')
             db_file.write(self.codec.encode(self._db))
         finally:
             db_file.close()
+
+    def dump(self):
+        """save DB content in file"""
+        self.flush()
 
     def set(self, task_id, dependency, value):
         """Store value in the DB."""
@@ -173,10 +177,18 @@ class DbmDB:
         self._db = {}
         self.dirty = set()
 
-    def dump(self):
-        """save/close DBM file"""
+    def flush(self):
+        """write dirty items into the DBM file without closing it"""
         for task_id in self.dirty:
             self._dbm[task_id] = self.codec.encode(self._db[task_id])
+        sync = getattr(self._dbm, 'sync', None)
+        if callable(sync):
+            sync()
+        self.dirty.clear()
+
+    def dump(self):
+        """save/close DBM file"""
+        self.flush()
         self._dbm.close()
 
 
@@ -322,14 +334,18 @@ class SqliteDB:
             return True
         return False
 
-    def dump(self):
-        """save/close sqlite3 DB file"""
+    def flush(self):
+        """commit pending changes to the sqlite file without closing it"""
         for task_id in self._dirty:
             self._conn.execute('insert or replace into doit values (?,?)',
                                (task_id, self.codec.encode(self._cache[task_id])))
         self._conn.commit()
-        self._conn.close()
         self._dirty = set()
+
+    def dump(self):
+        """save/close sqlite3 DB file"""
+        self.flush()
+        self._conn.close()
 
     def remove(self, task_id):
         """remove saved dependencies from DB for taskId"""
@@ -497,7 +513,20 @@ class Dependency:
 
     :ivar string name: filepath of the DB file
     :ivar bool _closed: DB was flushed to file
+
+    Every task receipt keeps a monotonic ``gen:`` run generation. A completion
+    is only accepted when its generation is not older than the generation
+    already saved for the task, so a late completion from a stale executor
+    can not roll a newer result back. Receipts written before generations
+    existed have no ``gen:`` key and are interpreted as generation
+    ``LEGACY_GENERATION`` (0), keeping their last valid result readable.
     """
+
+    # key used inside a task receipt for the accepted run generation
+    GEN_KEY = 'gen:'
+    # generation assigned to legal success records created before tracking
+    LEGACY_GENERATION = 0
+
     def __init__(self, db_class, backend_name, checker_cls=MD5Checker,
                  codec_cls=JSONCodec, module_name=None):
         self._closed = False
@@ -517,25 +546,84 @@ class Dependency:
             self.backend.dump()
             self._closed = True
 
+    def commit(self):
+        """Flush pending changes to the backend file, keeping it open.
+
+        This makes a completed task's receipt durable at the commit boundary
+        (before downstream tasks are notified). It is safe to call several
+        times; ``close()`` still performs the final flush and releases the
+        backend. Backends implementing only the historical ``dump()``
+        interface keep their previous behavior (data is written on close).
+        """
+        if self._closed:
+            return
+        flush = getattr(self.backend, 'flush', None)
+        if callable(flush):
+            flush()
+
+    def get_generation(self, task_name):
+        """Return the run generation of the last accepted completion.
+
+        Old records without generation information are reported as
+        ``LEGACY_GENERATION`` so they keep being read as valid state without
+        forcing downstream tasks to re-run.
+        """
+        generation = self._get(task_name, self.GEN_KEY)
+        if generation is None:
+            return self.LEGACY_GENERATION
+        return int(generation)
+
+    def next_generation(self, task_name):
+        """Mint the next scheduler-approved update generation for a task."""
+        return self.get_generation(task_name) + 1
 
     ####### task specific
 
-    def save_success(self, task, result_hash=None):
+    def save_success(self, task, result_hash=None, generation=None):
         """save info after a task is successfully executed
 
-        :param str result_hash: explicitly set result_hash
+        :param str result_hash: explicitly set result_hash (the original
+            entry point used by ``reset-dep``); when given it is stored
+            verbatim as the task ``result:``.
+        :param int generation: run generation approved for this execution.
+            Completions older than the generation already accepted for the
+            task are stale and rejected (the receipt is left untouched).
+            A completion replayed with the same generation is idempotent.
+            When omitted the next generation is automatically assigned.
+        :return bool: True if the completion was accepted, False if it was
+            rejected as a stale completion.
         """
+        current_generation = self.get_generation(task.name)
+        if generation is None:
+            task_generation = getattr(task, 'run_generation', None)
+            if task_generation is None:
+                task_generation = current_generation + 1
+            generation = task_generation
+        generation = int(generation)
+        if generation < current_generation:
+            # late result from an executor started against an older state:
+            # never overwrite the newer valid receipt
+            return False
+
         # save task values
         self._set(task.name, "_values_:", task.values)
 
-        # save task result md5
+        # save task result. Only a result the action interface explicitly
+        # produced (a string or a mapping, including an empty one) replaces
+        # the previous concrete result. When the task succeeded but the
+        # interface gave no result (python action returned None/True) the
+        # previously saved valid result is preserved.
         if result_hash is not None:
             self._set(task.name, "result:", result_hash)
-        elif task.result:
-            if isinstance(task.result, dict):
-                self._set(task.name, "result:", task.result)
-            else:
-                self._set(task.name, "result:", get_md5(task.result))
+        else:
+            task_result = task.result
+            if isinstance(task_result, dict):
+                self._set(task.name, "result:", task_result)
+            elif isinstance(task_result, str):
+                self._set(task.name, "result:", get_md5(task_result))
+
+        # record the accepted run generation on the receipt
+        self._set(task.name, self.GEN_KEY, generation)
 
         # file-dep
         self._set(task.name, 'checker:', self.checker.__class__.__name__)
@@ -546,6 +634,7 @@ class Dependency:
 
         # save list of file_deps
         self._set(task.name, 'deps:', tuple(task.file_dep))
+        return True
 
     def get_values(self, task_name):
         """get all saved values from a task

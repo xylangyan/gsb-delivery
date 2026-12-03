@@ -68,10 +68,15 @@ class Runner():
 
         called whenever there is an error before executing a task or
         its execution is not successful.
+
+        The dependency receipt of the task (and of downstream tasks that
+        were waiting on it) is never deleted here: the last legally saved
+        success stays readable so a failed attempt can not erase a valid
+        result or the ``result_dep`` markers. The next run re-evaluates the
+        real state and retries the task as needed.
         """
         assert isinstance(base_fail, BaseFail)
         node.run_status = "failure"
-        self.dep_manager.remove_success(node.task)
         self.reporter.add_failure(node.task, base_fail)
         # only return FAILURE if no errors happened.
         if isinstance(base_fail, TaskFailed) and self.final_result != ERROR:
@@ -176,6 +181,10 @@ class Runner():
             self._handle_task_error(node, DependencyError(msg))
             return False
 
+        # the scheduler approves the update generation this execution is
+        # allowed to commit; the completion carries it for fencing against
+        # late results from older executors
+        task.run_generation = self.dep_manager.next_generation(task.name)
         return True
 
 
@@ -197,15 +206,25 @@ class Runner():
         if base_fail is None:
             task.save_extra_values()
             try:
-                self.dep_manager.save_success(task)
+                accepted = self.dep_manager.save_success(
+                    task, generation=getattr(task, 'run_generation', None))
+                # durable commit boundary: the receipt is on disk before the
+                # dispatcher wakes/notifies downstream tasks
+                self.dep_manager.commit()
             except FileNotFoundError as exception:
                 msg = (f"ERROR: Task '{task.name}' saving success: "
                        f"Dependent file '{exception.filename}' does not exist.")
                 base_fail = DependencyError(msg)
             else:
-                node.run_status = "successful"
-                self.reporter.add_success(task)
-                return
+                if accepted:
+                    node.run_status = "successful"
+                    self.reporter.add_success(task)
+                    return
+                # the completion was rejected as stale; do not report the
+                # task as a new successful update
+                base_fail = TaskFailed(
+                    f"Task '{task.name}' completion generation is stale "
+                    "and was not accepted")
         # task error
         self._handle_task_error(node, base_fail)
 

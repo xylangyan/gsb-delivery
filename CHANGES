@@ -27,6 +27,16 @@ Changes
 - fix #446: run all selected tasks with ``--single`` without parsing their
   arguments twice; retain selected order and skip their task dependencies.
 - fix #362: ``config_changed`` error on non JSON-serializable config now names the task.
+- fix: ``result_dep`` now honors an explicitly returned empty result (``{}`` or ``""``)
+  when replacing a previous concrete result; a successful run whose action produced no
+  result (python action returning ``None``/``True``) keeps the last saved result.
+- fix: a failed task attempt no longer removes the task's dependency receipt, so the
+  last valid successful result and ``result_dep`` markers stay readable.
+- add: dependency receipts carry a monotonic ``gen:`` run generation; completions older
+  than the accepted generation are rejected as stale (same-generation replay is
+  idempotent), and ``result_dep`` records the upstream generation its cached result is
+  based on. Legacy records without ``gen:`` are read as generation 0 and do not trigger
+  downstream re-runs. ``Dependency.commit()`` flushes a receipt without closing the DB.
 
 
 0.37.0 (*2026-02-09*)

@@ -240,6 +240,9 @@ class Task:
         self.subtask_of = subtask_of
         self.has_subtask = has_subtask
         self.result = None
+        # run generation approved by the scheduler for this execution;
+        # None means the dependency manager assigns the next generation
+        self.run_generation = None
         self.values = {}
         self.verbosity = verbosity
         self.custom_title = title
@@ -625,6 +628,9 @@ class result_dep(UptodateCalculator):
         self.dep_name = dep_task_name
         self.setup_dep = setup_dep
         self.result_name = '_result:%s' % self.dep_name
+        # traceable run generation of the upstream completion the cached
+        # result was based on; legacy receipts without it read as generation 0
+        self.result_gen_name = '_result_gen:%s' % self.dep_name
 
     def configure_task(self, task):
         """to be called by doit when create the task"""
@@ -657,6 +663,19 @@ class result_dep(UptodateCalculator):
             dep_result = self._result_group(dep_task)
         return dep_result
 
+    def _get_dep_generation(self, dep_task):
+        """generation of the upstream receipt the current result comes from"""
+        if not dep_task.has_subtask:
+            generation = self.get_val(self.dep_name, 'gen:')
+            return 0 if generation is None else int(generation)
+        # a group result aggregates the receipts of all its sub-tasks
+        prefix = dep_task.name + ":"
+        generations = {}
+        for sub in dep_task.task_dep:
+            if sub.startswith(prefix):
+                generation = self.get_val(sub, 'gen:')
+                generations[sub] = 0 if generation is None else int(generation)
+        return generations
 
     def __call__(self, task, values):
         """return True if result is the same as last run"""
@@ -665,7 +684,8 @@ class result_dep(UptodateCalculator):
 
         def result_saver():
             # get latest value after execution of dependent task
-            return {self.result_name: self._get_dep_result(dep_task)}
+            return {self.result_name: self._get_dep_result(dep_task),
+                    self.result_gen_name: self._get_dep_generation(dep_task)}
         task.value_savers.append(result_saver)
 
         last_success = values.get(self.result_name)

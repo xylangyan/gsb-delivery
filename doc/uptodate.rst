@@ -40,6 +40,26 @@ by its last action.
 The content for python-action is the value of the returned string or dict.
 For cmd-actions it is the output send to stdout plus stderr.
 
+An explicitly returned empty result is a real result: a python action
+returning ``{}`` (or an empty string) replaces the previously saved concrete
+result, so downstream ``result_dep`` tasks are re-evaluated and run once for
+the new empty state. A successful action that does not produce a result
+(python callable returning ``None`` or ``True``) does not overwrite the last
+valid result. A failed attempt never deletes the last saved successful
+receipt.
+
+Each task receipt stores a monotonic run generation (``gen:``). A completion
+carrying an older generation than the one already accepted is treated as a
+stale completion from an older executor and does not roll the saved result
+back; replaying the same generation (for example after a crash between the
+SQLite commit and the downstream notification) is idempotent. The
+``result_dep`` marker saved on the downstream task also records the upstream
+generation the cached result was based on (``_result_gen:<task>``). Database
+records created before generations existed have no ``gen:`` key and are read
+as generation ``0``; they keep working unchanged and do not cause downstream
+tasks to re-run. The explicit ``result_hash`` entry point of
+``Dependency.save_success`` (used by ``doit reset-dep``) is unchanged.
+
 `result_dep` also supports group-tasks. In this case it will check that the
 result of all subtasks did not change. And also the existing sub-tasks are
 the same.
