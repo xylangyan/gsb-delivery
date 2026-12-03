@@ -1,0 +1,51 @@
+签收记录  archive merge U+E001 / U+E002
+============================================================
+一、可重开性（TTFont 重开短卷）
+  old_archive.ttf          重开OK  字形数=2  unitsPerEm=1000
+  new_archive.ttf          重开OK  字形数=3  unitsPerEm=1000
+  merged_archive.ttf       重开OK  字形数=6  unitsPerEm=1000
+  merged_P_only.ttf        重开OK  字形数=4  unitsPerEm=1000
+  merged_Q_only.ttf        重开OK  字形数=4  unitsPerEm=1000
+  control_naive_merge.ttf  重开OK  字形数=5  unitsPerEm=1000
+  control_permission_withdrawn.ttf 重开OK  字形数=6  unitsPerEm=1000
+
+二、真正的名义 cmap（合卷）
+  U+E001 -> box      GID=1
+  U+E002 -> boxQ     GID=5
+
+三、变体记录 U+E002 U+FE0F
+  显式条目（非默认）: 'box' -> GID=1
+  旧卷原条目为默认条目（None），实际同样到 box GID=1
+  朴素合卷对照条目: None（默认，随名义映射漂移，不签收）
+
+四、cyrl 默认语言单替换 locl（编译后实际字形）
+  box      -> paintP   GID 1 -> 3
+  boxQ     -> paintQ   GID 5 -> 4
+  新台验收 U+E001: 名义 box      经 locl 后 -> paintP   GID=3
+  新台验收 U+E002: 名义 boxQ     经 locl 后 -> paintQ   GID=4
+
+五、锁住的实际 GID（旧卷编号在合卷中不变）
+  U+E001 名义      旧卷GID=1  合卷GID=1  [OK]
+  U+E002+FE0F    旧卷GID=1  合卷GID=1  [OK]
+
+六、图样来源（轮廓指令与 advance 对照）
+  box      轮廓一致=True  advance一致=True  来源: 旧卷 box
+  boxQ     轮廓一致=True  advance一致=True  来源: 新增别名（旧卷 box 副本）
+  paintP   轮廓一致=True  advance一致=True  来源: 新卷 paintP
+  paintQ   轮廓一致=True  advance一致=True  来源: 新卷 paintQ
+
+七、单码位对照合档（各自只放一种 locl 替换）
+  merged_P_only.ttf    U+E001 box -> locl -> paintP GID=3  替换表={'box': 'paintP'}
+  merged_Q_only.ttf    U+E002 box -> locl -> paintQ GID=3  替换表={'box': 'paintQ'}
+
+八、朴素合卷失败对照（未做签批修补，不出件）
+  U+E001 名义 box 经 locl 后 -> paintP（两码位塌缩到同一新符号）
+  U+E002 名义 box 经 locl 后 -> paintP（两码位塌缩到同一新符号）
+  合并器日志: Dropped mapping from codepoint 0XE002 to glyphId 'paintQ'
+
+九、撤回变体许可对照（默认条目随名义映射漂移，不出件）
+  默认条目 None 令 U+E002 U+FE0F 实际到 boxQ GID=5（锁定要求 box GID=1）
+  结论: 撤回显式 box 条目许可即失守，故本件按签批保留显式 box 条目。
+
+结论: 仅新增 1 个字形 boxQ（box 的同坐标同 advance 别名）；
+      box 锁定 GID 1 不变，变体条目已显式钉到 box，cyrl locl 双替换验收通过。
