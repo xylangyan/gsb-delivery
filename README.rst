@@ -108,6 +108,55 @@ In the case of aggregation, the decode_and_add method can be used:
 
      aggregation_histogram.decode_and_add(histoblob)
 
+Signed correction work orders
+-----------------------------
+
+An already issued histogram can be corrected with a grouped work order rather
+than individual recordings. Each correction carries an actual observed value
+and a signed count: positive counts add recordings, negative counts withdraw a
+previous false positive. Every value is bucketed with the histogram current
+configuration and the order is accepted only when the final count of each
+target bucket stays within the counter word size range (zero to 2**(8*word_size)-1).
+A bucket that transiently leaves the range while the order is replayed is fine
+as long as a later correction in the same order offsets it.
+
+.. code::
+
+     from hdrh.workorder import WorkOrderRejectedException
+
+     try:
+         result = histogram.submit_work_order(
+             [(101, 2), (103, -1), (104, -3)], ticket='WO-42')
+     except WorkOrderRejectedException as rejected:
+         # rejected.result gives the base count, line items and the final
+         # out-of-bound reason for every violating bucket; the histogram and
+         # its encoding are left untouched
+         pass
+
+A rejected order never writes an intermediate (possibly wrapped) counter, so a
+wrap cannot be hidden behind an adjusted total count. A ticket makes the order
+idempotent: re-submitting the same ticket returns the stored result and the
+original line items can be traced back from the per-bucket result.
+
+Multi-station calibration migrations
+------------------------------------
+
+Observations can be migrated between station histograms that use different
+significant figures or counter word sizes, with the exit and entry belonging
+to a single traceable order. Each leg is validated against its own station
+configuration before either leg is committed, so a target station net overflow
+rejects the whole order instead of performing the exit only.
+
+.. code::
+
+     from hdrh.calibration import submit_migration
+
+     submit_migration(source_histogram, target_histogram,
+                      [(source_value, target_value, count)], ticket='CAL-7')
+
+Concurrent migrations into the same target are serialized, so each order is
+checked against the counts committed by the previous one.
+
 If you want to print the histogram in a plotter-friendly percentile tabular format (.hgrm):
 
 .. code::

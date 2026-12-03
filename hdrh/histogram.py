@@ -22,12 +22,16 @@ limitations under the License.
 from __future__ import division, print_function
 import math
 import sys
+import threading
 from hdrh.iterators import AllValuesIterator
 from hdrh.iterators import RecordedIterator
 from hdrh.iterators import PercentileIterator
 from hdrh.iterators import LinearIterator
 from hdrh.iterators import LogIterator
 from hdrh.codec import HdrHistogramEncoder
+from hdrh.workorder import get_work_order_result
+from hdrh.workorder import has_work_order
+from hdrh.workorder import submit_work_order
 
 def get_bucket_count(value, subb_count, unit_mag):
     smallest_untrackable_value = subb_count << unit_mag
@@ -136,6 +140,9 @@ class HdrHistogram():
         self.end_time_stamp_msec = 0
         # no tag by default
         self.tag = None
+        # serializes work order validation and application so each order is
+        # checked against the counts currently committed, not a stale snapshot
+        self._work_order_lock = threading.RLock()
 
     def _clz(self, value):
         """calculate the leading zeros, equivalent to C __builtin_clzll()
@@ -386,13 +393,17 @@ class HdrHistogram():
     def reset(self):
         '''Reset the histogram to a pristine state
         '''
-        for index in range(self.counts_len):
-            self.counts[index] = 0
-        self.total_count = 0
-        self.min_value = sys.maxsize
-        self.max_value = 0
-        self.start_time_stamp_msec = sys.maxsize
-        self.end_time_stamp_msec = 0
+        with self._work_order_lock:
+            for index in range(self.counts_len):
+                self.counts[index] = 0
+            self.total_count = 0
+            self.min_value = sys.maxsize
+            self.max_value = 0
+            self.start_time_stamp_msec = sys.maxsize
+            self.end_time_stamp_msec = 0
+            ledger = getattr(self, '_work_order_ledger', None)
+            if ledger is not None:
+                ledger.clear()
 
     def __iter__(self):
         '''Returns the recorded iterator if iter(self) is called
@@ -560,6 +571,25 @@ class HdrHistogram():
         '''
         other_hist = HdrHistogram.decode(encoded_histogram, self.b64_wrap)
         self.add(other_hist)
+
+    def submit_work_order(self, items, ticket=None):
+        '''Apply an optional signed correction work order to this histogram.
+
+        Corrections are bucketed with this histogram configuration and the
+        order is accepted only when every target bucket's final count stays
+        within the counter word size range. Rejected orders leave the
+        histogram untouched. See :func:`hdrh.workorder.submit_work_order`.
+        '''
+        with self._work_order_lock:
+            return submit_work_order(self, items, ticket)
+
+    def has_work_order(self, ticket):
+        '''Return True if an order with this ticket was accepted.'''
+        return has_work_order(self, ticket)
+
+    def get_work_order_result(self, ticket):
+        '''Return the stored result for an accepted ticket, or None.'''
+        return get_work_order_result(self, ticket)
 
     @staticmethod
     def decode(encoded_histogram, b64_wrap=True):
