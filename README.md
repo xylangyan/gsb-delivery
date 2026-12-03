@@ -106,6 +106,10 @@ The << operator defaults to secure injection by renaming references to avoid con
 pdf.pages(nil, false).each {|page| page << stamp_page}
 ```
 
+Resource renaming is token aware and scoped by resource category: a name used with `Tf` is only renamed in the Font dictionary, and the same name used with `Do` is only renamed in the XObject dictionary. Literal strings, inline-image bytes, and resources declared inside nested Form XObjects keep their original names. Forms also remain Forms, so text they draw stays Form-local rather than being lifted into the page content.
+
+Content streams must be unencoded or Flate encoded without predictors. If a stream can't be rewritten safely (for example, a filtered inline image or an unsupported filter), CombinePDF raises `CombinePDF::UnsafeContentStreamError` with the content-stream index, the source object id when available, and the decoded byte offset. The page and its resources are left unmodified, so a failed overlay never produces a partially rewritten page.
+
 ## Page Numbering
 
 adding page numbers to a PDF object or file is as simple as can be:

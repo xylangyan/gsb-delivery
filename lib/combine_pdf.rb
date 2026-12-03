@@ -13,6 +13,7 @@ require 'rc4'
 
 require 'combine_pdf/api'
 require 'combine_pdf/renderer'
+require 'combine_pdf/content_rewriter'
 require 'combine_pdf/page_methods'
 require 'combine_pdf/basic_writer'
 require 'combine_pdf/decrypt'

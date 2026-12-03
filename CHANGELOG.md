@@ -1,5 +1,15 @@
 # Change Log
 
+#### Unreleased
+
+**Fix / Feature**: page overlays with conflicting resource names now rename resources through a token-aware, category-scoped content-stream rewriter. Page-level names used with `Tf`, `Do`, `gs`, `sh`, `CS`/`cs`, `scn`/`SCN` and `BDC`/`DP` are rewritten only in the matching resource dictionary, so the same name can safely mean a Font on one page and a Form XObject on another. Literal strings, inline-image data, longer names such as `/R0`, and the self-contained resources of Form XObjects are left untouched.
+
+**Fix**: inline images are skipped by computing their data length from `/W`, `/H`, `/BPC` and the color space, rather than scanning for the letters `EI`. Filtered inline images, unsupported filters and predictors are reported instead of guessed at.
+
+**Fix**: page copies no longer mutate the source page while preparing a secure copy.
+
+**Feature**: `CombinePDF::UnsafeContentStreamError` reports the content-stream index, source object id when available, and decoded byte offset. A failed secure copy leaves the page and its resources unmodified, so an overlay is never emitted half-renamed.
+
 #### Change log v.1.0.31 (2025-04-08)
 
 **Fix**: RangeError: index out of range errors occurred with some malformed PDFs, when the number of bytes in a PDF `stream` didn't match the number of bytes expected according to the `Length` property. Credit to @Laykou and others for opening multiple issues (i.e., #205), as well as @julitrows, @mtwzim, and @Kaiito630, for pushing on this.

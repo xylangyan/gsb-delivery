@@ -635,24 +635,26 @@ module CombinePDF
     def copy(secure = false)
       # since only the Content streams are modified (Resource hashes are created anew),
       # it should be safe (and a lot faster) to create a deep copy only for the content hashes and streams.
-      delete :Parent
-      prep_content_array
       page_copy = clone
-      page_copy[:Contents] = page_copy[:Contents].map do |obj|
-        obj = obj.dup
-        obj[:referenced_object] = obj[:referenced_object].dup if obj[:referenced_object]
-        obj[:referenced_object][:raw_stream_content] = obj[:referenced_object][:raw_stream_content].dup if obj[:referenced_object] && obj[:referenced_object][:raw_stream_content]
-        obj
-      end
+      page_copy.delete :Parent
+      page_copy[:Contents] = duplicate_contents(self[:Contents])
       if page_copy[:Resources]
         page_res = page_copy[:Resources] = page_copy[:Resources].dup
-        page_res = page_copy[:Resources][:referenced_object] = page_copy[:Resources][:referenced_object].dup if page_copy[:Resources][:referenced_object]
+        if page_res[:referenced_object]
+          page_res = page_copy[:Resources][:referenced_object] = page_res[:referenced_object].dup
+        end
         page_res.each do |k, v|
+          next if PDF::PRIVATE_HASH_KEYS.include?(k)
           v = page_res[k] = v.dup if v.is_a?(Array) || v.is_a?(Hash)
           v = v[:referenced_object] = v[:referenced_object].dup if v.is_a?(Hash) && v[:referenced_object]
         end
       end
-      page_copy.instance_exec(secure || @secure_injection) { |s| secure_for_copy if s; init_contents; self }
+      page_copy.instance_exec(secure || @secure_injection) do |s|
+        prep_content_array_raw
+        secure_for_copy if s
+        init_contents
+        self
+      end
     end
 
     ###################################
@@ -702,10 +704,19 @@ module CombinePDF
     def prep_content_array
       return self if self[:Contents].is_a?(Array)
       init_contents
-      # self[:Contents] = self[:Contents][:referenced_object] if self[:Contents].is_a?(Hash) && self[:Contents][:referenced_object] && self[:Contents][:referenced_object].is_a?(Array)
-      # self[:Contents] = self[:Contents][:indirect_without_dictionary] if self[:Contents].is_a?(Hash) && self[:Contents][:indirect_without_dictionary] && self[:Contents][:indirect_without_dictionary].is_a?(Array)
-      # self[:Contents] = [self[:Contents]] unless self[:Contents].is_a?(Array)
-      # self[:Contents].compact!
+      self
+    end
+
+    # Normalizes :Contents to an Array of streams without wrapping new streams
+    # or initializing a cached content string. Used when securing a page copy
+    # so the source page's layout is not modified.
+    def prep_content_array_raw
+      self[:Contents] = self[:Contents][:referenced_object][:indirect_without_dictionary] if self[:Contents].is_a?(Hash) && self[:Contents][:referenced_object] && self[:Contents][:referenced_object].is_a?(Hash) && self[:Contents][:referenced_object][:indirect_without_dictionary]
+      self[:Contents] = [self[:Contents]] unless self[:Contents].is_a?(Array)
+      # un-nest any referenced arrays, but keep every element as a stream hash.
+      self[:Contents].map! { |s| actual_value(s).is_a?(Array) ? actual_value(s) : s }
+      self[:Contents].flatten!
+      self[:Contents].compact!
       self
     end
 
@@ -841,45 +852,116 @@ module CombinePDF
     # makes a deep copy of the page (Ruby defaults to pointers, so this will copy the memory).
     #
     # then it will rewrite the content stream with renamed resources, so as to avoid name conflicts.
+    #
+    # resource names are rewritten by lexical category. A page level /R used with Tf
+    # is only renamed in the Font dictionary, while a page level /R used with Do is
+    # only renamed in the XObject dictionary. Names inside strings, inline image
+    # data, nested Form streams and longer names such as /R0 are left untouched.
     def secure_for_copy
-      # initiate dictionary from old names to new names
-      names_dictionary = {}
-
-      # travel every dictionary to pick up names (keys), change them and add them to the dictionary
+      # build per-category name maps without modifying anything yet.
+      resource_renames = {}
+      new_dictionaries = {}
+      new_name = 'Combine' + SecureRandom.hex(7) + 'PDF'
+      i = 1
       res = resources
       res.each do |k, v|
-        next unless actual_value(v).is_a?(Hash)
-        # if k == :XObject
-        # 	self[:Resources][k] = v.dup
-        # 	next
-        # end
+        next if PDF::PRIVATE_HASH_KEYS.include?(k)
+        actual = actual_value(v)
+        next unless actual.is_a?(Hash)
+        mapping = {}
         new_dictionary = {}
-        new_name = 'Combine' + SecureRandom.hex(7) + 'PDF'
-        i = 1
-        actual_value(v).each do |old_key, value|
-          new_key = (new_name + i.to_s).to_sym
-          names_dictionary[old_key] = new_key
-          new_dictionary[new_key] = value
+        actual.each do |old_key, value|
+          next unless old_key.is_a?(Symbol)
+          next if PDF::PRIVATE_HASH_KEYS.include?(old_key)
+          mapped_key = (new_name + i.to_s).to_sym
+          mapping[old_key] = mapped_key
+          new_dictionary[mapped_key] = value
           i += 1
         end
-        res[k] = new_dictionary
+        resource_renames[k] = mapping
+        new_dictionaries[k] = new_dictionary
       end
 
-      # now that we have replaced the names in the resources dictionaries,
-      # it is time to replace the names inside the stream
-      # we will need to make sure we have access to the stream injected
-      # we will user PDFFilter.inflate_object
-      self[:Contents].each do |c|
-        stream = actual_value(c)
-        PDFFilter.inflate_object stream
-        names_dictionary.each do |old_key, new_key|
-          stream[:raw_stream_content].gsub! object_to_pdf(old_key), object_to_pdf(new_key) ##### PRAY(!) that the parsed datawill be correctly reproduced!
-        end
-        # # # the following code isn't needed now that we wrap both the existing and incoming content streams.
-        # # patch back to PDF defaults, for OCRed PDF files.
-        # stream[:raw_stream_content] = "q\n0 0 0 rg\n0 0 0 RG\n0 Tr\n1 0 0 1 0 0 cm\n%s\nQ\n" % stream[:raw_stream_content]
+      # first prepare every own content stream. this raises before any resource
+      # dictionary is replaced, so an unsafe stream cannot produce partial output.
+      prepared_streams = prepare_content_streams(resource_renames)
+
+      # only after every stream was rewritten successfully, swap in the new
+      # resource dictionaries and stream bytes.
+      res.each do |k, v|
+        next unless new_dictionaries.key?(k)
+        res[k] = new_dictionaries[k]
+      end
+      prepared_streams.each do |stream, data|
+        stream[:raw_stream_content] = data
+        stream.delete :Filter
+        stream.delete :DecodeParms
+        stream[:Length] = data.bytesize
       end
       self
+    end
+
+    # duplicates the page's content array so that neither the source page nor
+    # a shared content stream is modified by later injection or rewriting.
+    def duplicate_contents(contents)
+      create_deep_copy(contents)
+    end
+
+    # returns an Array of [stream_hash, rewritten_content_bytes].
+    #
+    # raises UnsafeContentStreamError when a stream uses an unsupported filter,
+    # cannot be inflated, or contains lexical constructs whose end cannot be
+    # determined safely.
+    def prepare_content_streams(resource_renames)
+      self[:Contents].each_with_index.map do |content, stream_index|
+        stream = actual_value(content)
+        unless stream.is_a?(Hash) && stream[:raw_stream_content].is_a?(String)
+          source_object_id = stream[:indirect_reference_id] if stream.is_a?(Hash)
+          raise UnsafeContentStreamError.new('content stream is not a stream object', stream_index: stream_index, source_object_id: source_object_id)
+        end
+        data = inflate_content_stream(stream, stream_index, stream[:indirect_reference_id])
+        rewritten = ContentStreamRewriter.rewrite(data, resource_renames, stream_index: stream_index, source_object_id: stream[:indirect_reference_id])
+        [stream, rewritten]
+      end
+    end
+
+    # Inflates an unencoded or Flate encoded content stream, preserving its
+    # original stream index for diagnostics. Predictors and any other filter or
+    # decode parameter are rejected rather than guessed at.
+    def inflate_content_stream(stream, stream_index, source_object_id = nil)
+      filters = actual_value(stream[:Filter])
+      filters = [filters] if filters.is_a?(Symbol)
+      filters = [] if filters.nil?
+      unless filters.is_a?(Array)
+        raise UnsafeContentStreamError.new('unknown content stream filter structure', stream_index: stream_index, source_object_id: source_object_id)
+      end
+      params = actual_value(stream[:DecodeParms])
+      params = [params] unless params.is_a?(Array) || params.nil?
+      unless params.nil? || params.empty?
+        params.each do |param|
+          param = actual_value(param)
+          next if param.nil?
+          next if param.is_a?(Hash) && param.keys.all? { |key| key == :Predictor && param[key].to_i <= 1 }
+          raise UnsafeContentStreamError.new('unsupported content stream decode parameters', stream_index: stream_index, source_object_id: source_object_id)
+        end
+      end
+      data = stream[:raw_stream_content]
+      return data if filters.empty?
+      if filters.length != 1 || actual_value(filters[0]) != :FlateDecode
+        raise UnsafeContentStreamError.new("unsupported content stream filter #{filters.inspect}", stream_index: stream_index, source_object_id: source_object_id)
+      end
+      inflator = Zlib::Inflate.new
+      begin
+        out = inflator.inflate(data)
+        # A truncated or otherwise incomplete Flate stream must not be treated
+        # as valid content: `finish` raising means the output is only partial.
+        inflator.finish
+        out
+      rescue Zlib::Error => error
+        raise UnsafeContentStreamError.new("couldn't inflate content stream: #{error.message}", stream_index: stream_index, source_object_id: source_object_id)
+      ensure
+        inflator.close rescue nil
+      end
     end
 
     # @return [true, false] returns true if there are two different resources sharing the same named reference.
