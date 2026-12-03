@@ -53,11 +53,45 @@ def default_remove(paths):
             pass
     
 
+def _datetime_meta_dtype(numpy_type):
+    """Parse a pandas datetime numpy type string, including tz-aware ones.
+
+    Pandas records tz-aware datetime columns as e.g. ``datetime64[ns, UTC]``;
+    ``np.dtype`` cannot parse the timezone suffix, so handle those explicitly.
+    Returns ``(unit, tz)`` where ``tz`` is None for naive columns.
+    """
+    text = str(numpy_type)
+    if text.startswith("datetime64[") and text.endswith("]"):
+        inner = text[len("datetime64["):-1]
+        parts = [p.strip() for p in inner.split(",")]
+        unit = parts[0] or "ns"
+        tz = parts[1] if len(parts) > 1 and parts[1] else None
+        return unit, tz
+    return None, None
+
+
 def val_from_meta(x, meta):
     try:
         if meta['pandas_type'] == 'categorical':
             return x
-        t = np.dtype(meta['numpy_type'])
+        numpy_type = meta['numpy_type']
+        unit, tz = _datetime_meta_dtype(numpy_type)
+        if tz is not None:
+            # Physical hive directories use path_string()/isoformat(), so the
+            # value already carries its offset (e.g.
+            # ``2026-04-02T00:00:00+00:00``). Parse back as a tz-aware
+            # Timestamp instead of going through np.dtype().
+            ts = pd.Timestamp(x)
+            if ts.tz is None:
+                ts = ts.tz_localize(tz)
+            elif str(ts.tz) != tz:
+                ts = ts.tz_convert(tz)
+            return ts
+        t = np.dtype(numpy_type)
+        if t.kind == "M" and unit is not None:
+            # np.dtype("datetime64[ns]").type works, but constructing through
+            # the dtype keeps the recorded resolution.
+            return t.type(x)
         if t == "bool":
             return x in [True, "true", "True", 't', "T", 1, "1"]
         return np.dtype(t).type(x)

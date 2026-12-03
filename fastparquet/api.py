@@ -1,6 +1,7 @@
 """parquet - read parquet files."""
 import ast
 from collections import OrderedDict, defaultdict
+import os
 import re
 import struct
 
@@ -582,6 +583,19 @@ class ParquetFile(object):
                 self._write_common_metadata(open_with)
         self._set_attrs()
 
+    def _rename_file(self, src, dst):
+        """Rename a data file, using the dataset filesystem when available.
+
+        Plain ``open_with`` doubles (e.g. controllable local file doubles) do
+        not provide an fsspec filesystem on ``self.fs``; fall back to atomic
+        local rename in that case.
+        """
+        fs = getattr(self, "fs", None)
+        if fs is not None and hasattr(fs, "rename"):
+            fs.rename(src, dst)
+        else:
+            os.replace(src, dst)
+
     def _sort_part_names(self, write_fmd:bool=True, open_with=default_open):
         """Align parquet files id to that of the first row group they contain.
 
@@ -613,7 +627,7 @@ class ParquetFile(object):
                 src = f'{basepath}/{fname}'
                 parts = partitions(fname)
                 dst = join_path(basepath, parts, f'part.{rgid}.parquet.tmp')
-                self.fs.rename(src, dst)
+                self._rename_file(src, dst)
             # Give definitive names in a 2nd pass.
             for pid in pids:
                 item = pids[pid]
@@ -622,7 +636,7 @@ class ParquetFile(object):
                 src = join_path(basepath, parts, f'part.{rgid}.parquet.tmp')
                 dst_part = join_path(parts, f'part.{rgid}.parquet')
                 dst = join_path(basepath, dst_part)
-                self.fs.rename(src, dst)
+                self._rename_file(src, dst)
                 for col in self.fmd.row_groups[rgid].columns:
                     col.file_path = dst_part
             if write_fmd:

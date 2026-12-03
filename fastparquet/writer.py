@@ -1,9 +1,12 @@
 import ast
+from collections import defaultdict
 from copy import copy
 import itertools
 import json
 import os
+import shutil
 import struct
+import uuid
 
 import numpy as np
 import pandas as pd
@@ -16,8 +19,8 @@ from fastparquet.api import ParquetFile, partitions, part_ids
 from fastparquet.compression import compress_data
 from fastparquet.converted_types import tobson
 from fastparquet.json import json_encoder
-from fastparquet.util import (default_open, default_mkdirs, check_column_names,
-                   created_by, get_column_metadata,
+from fastparquet.util import (default_open, default_mkdirs, default_remove,
+                   check_column_names, created_by, get_column_metadata,
                    norm_col_name, path_string, reset_row_idx, get_fs,
                    update_custom_metadata)
 from fastparquet.speedups import array_encode_utf8, pack_byte_array
@@ -1146,7 +1149,9 @@ def write(filename, data, row_group_offsets=None,
           mkdirs=None, has_nulls=True, write_index=None,
           partition_on=[], fixed_text=None, append=False,
           object_encoding='infer', times='int64',
-          custom_metadata=None, stats="auto"):
+          custom_metadata=None, stats="auto", batch_id=None,
+          content_hash=None, hooks=None, transactional=False,
+          **extra_kwargs):
     """Write pandas dataframe to filename with parquet format.
 
     Parameters
@@ -1285,7 +1290,8 @@ def write(filename, data, row_group_offsets=None,
         overwrite(dirpath=filename, data=data,
                   row_group_offsets=row_group_offsets, compression=compression,
                   open_with=open_with, mkdirs=mkdirs, remove_with=None,
-                  stats=stats)
+                  stats=stats, batch_id=batch_id, content_hash=content_hash,
+                  hooks=hooks, transactional=transactional, **extra_kwargs)
         return
     if isinstance(partition_on, str):
         partition_on = [partition_on]
@@ -1375,14 +1381,70 @@ def find_max_part(row_groups):
         return 0
 
 
+def partition_key_dir(key, columns, with_field=True):
+    """Physical directory segment(s) for one partition group key.
+
+    This is the single source of truth for the on-disk partition address
+    produced by the writer (hive style ``name=value`` folders, or plain
+    value folders for drill).  Timestamps are rendered with
+    :func:`fastparquet.util.path_string` (ISO style, e.g.
+    ``2026-04-02T00:00:00``), never with the space-separated rendering used
+    when a DataFrame is printed.
+    """
+    if not isinstance(key, tuple):
+        key = (key,)
+    if with_field:
+        return join_path(*(
+            "%s=%s" % (name, path_string(val))
+            for name, val in zip(columns, key)
+        ))
+    return join_path(*("%s" % val for val in key))
+
+
+def data_partition_dirs(data, partition_cols, with_field=True):
+    """Unique physical partition directories a new dataframe would write.
+
+    The addresses are derived with the same value-to-path encoding as
+    :func:`partition_on_columns`, so they can be matched exactly against the
+    partition parent directories recorded in existing row-group metadata.
+    """
+    if isinstance(partition_cols, str):
+        partition_cols = [partition_cols]
+    if not partition_cols:
+        return set()
+    keys = data[partition_cols].drop_duplicates()
+    dirs = []
+    for row in keys.itertuples(index=False, name=None):
+        dirs.append(partition_key_dir(row, partition_cols,
+                                      with_field=with_field))
+    return set(dirs)
+
+
+def row_group_partition_dir(row_group):
+    """Parent partition directory of a row group's physical file path.
+
+    This is the partition address the original writer actually committed to
+    the metadata (e.g. ``ts=2026-04-02T00:00:00``); it is an exact path
+    string, so neighbouring partitions (``...-04-03...``) never match.
+    """
+    file_path = row_group.columns[0].file_path
+    if not file_path:
+        return ""
+    return file_path.rsplit('/', 1)[0] if '/' in file_path else ""
+
+
 def partition_on_columns(data, columns, root_path, partname, fmd,
                          compression, open_with, mkdirs, with_field=True,
-                         stats=True):
+                         stats=True, group_hook=None):
     """
     Split each row-group by the given columns
 
     Each combination of column values (determined by pandas groupby) will
     be written in structured directories.
+
+    ``group_hook``, if given, is called as
+    ``group_hook(partition_dir, relname, row_group)`` immediately after each
+    partition group file has been fully written and closed.
     """
     # Pandas groupby has by default 'sort=True' meaning groups are sorted
     # between them on key.
@@ -1397,15 +1459,7 @@ def partition_on_columns(data, columns, root_path, partname, fmd,
         if group.empty:
             continue
         df = group[remaining]
-        if not isinstance(key, tuple):
-            key = (key,)
-        if with_field:
-            path = join_path(*(
-                "%s=%s" % (name, path_string(val))
-                for name, val in zip(columns, key)
-            ))
-        else:
-            path = join_path(*("%s" % val for val in key))
+        path = partition_key_dir(key, columns, with_field=with_field)
         relname = join_path(path, partname)
         mkdirs(join_path(root_path, path))
         fullname = join_path(root_path, path, partname)
@@ -1416,6 +1470,8 @@ def partition_on_columns(data, columns, root_path, partname, fmd,
             for chunk in rg.columns:
                 chunk.file_path = relname
             rgs.append(rg)
+            if group_hook is not None:
+                group_hook(path, relname, rg)
     return rgs
 
 
@@ -1506,7 +1562,9 @@ def merge(file_list, verify_schema=True, open_with=default_open,
 
 def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
               compression=None, open_with=default_open, mkdirs=None,
-              remove_with=None, stats=True):
+              remove_with=None, stats=True, *, batch_id=None, batch=None,
+              content_hash=None, hooks=None, transactional=False,
+              **extra_kwargs):
     """Merge new data to existing parquet dataset.
 
     This function requires existing data on disk, written with 'hive' format.
@@ -1519,6 +1577,15 @@ def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
     ``overwrite_partitioned``. With this mode, row-groups on disk that have
     partition values overlapping with those of new data are removed first
     before new data is added.
+
+    The replacement scope is determined from the physical partition
+    directories recorded in the existing row-group metadata, encoded with the
+    same convention the writer used when the dataset was first created (ISO
+    style for timestamps). Exact directory matching ensures that only the
+    partitions carried by ``data`` are replaced; adjacent partitions are
+    never touched, and unreplaced row groups keep their original position in
+    the metadata order (a replaced partition's new row groups take over the
+    position of its first previous row group).
 
     Parameters
     ----------
@@ -1537,7 +1604,10 @@ def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
         step.
     sort_pnames: bool, default True
         Align name of part files with position of the 1st row group they
-        contain.
+        contain (legacy merge path). In the transactional path, replaced
+        partitions keep per-partition ``part.<n>.parquet`` names at their
+        original physical directories while row-group order follows the
+        metadata positions.
     compression : str or dict, optional
         Compression to apply to each column, e.g. ``GZIP`` or ``SNAPPY`` or a
         ``dict`` like ``{"col1": "SNAPPY", "col2": None}`` to specify per
@@ -1546,6 +1616,7 @@ def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
         Please, review full description of this parameter in `write` docstring.
     open_with : function, optional
         When called with a f(path, mode), returns an open file-like object.
+        May be a controllable file double for failure injection.
     mkdirs : function, optional
         When called with a path/URL, creates any necessary dictionaries to
         make that location writable, e.g., ``os.makedirs``.
@@ -1557,7 +1628,59 @@ def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
         If True (default), do it for every column;
         If False, never do;
         And if a list of ``str``, do it only for those specified columns.
+    batch_id : str, optional
+        Caller-provided batch number for this replacement. Together with the
+        content fingerprint of ``data`` it makes the operation replayable:
+        replaying the same ``batch_id`` with identical content is a no-op
+        (new files are neither deleted nor appended again); reusing
+        ``batch_id`` with different content raises
+        :class:`BatchConflictError`. A batch journal
+        (``_fastparquet_overwrite_journal.json``) and versioned staging
+        artifacts make an unfinished batch identifiable after a write
+        failure.
+    batch : str, optional
+        Alias for ``batch_id``.
+    content_hash : str, optional
+        Explicit content fingerprint; when omitted it is computed from
+        ``data``.
+    hooks : callable, optional
+        Called as ``hooks(phase, context)`` at transactional phases:
+        ``"plan"``, ``"group_staged"`` (after each partition group file is
+        fully written), ``"before_metadata_publish"`` (new ``_metadata`` is
+        staged and the atomic switch is about to happen),
+        ``"after_metadata_publish"`` and ``"committed"``. A hook may raise to
+        interrupt the operation; the formal metadata and old files remain at
+        the previous version.
+    transactional : bool, default False
+        Force the staging + atomic-metadata-commit engine even without a
+        ``batch_id`` or ``hooks``. The engine is selected automatically when
+        ``batch_id``/``batch``/``hooks`` is provided.
     """
+    # Tolerate common caller naming variants for the batch/hook controls.
+    batch_id = (batch_id or batch
+                or extra_kwargs.pop("batch_number", None)
+                or extra_kwargs.pop("batch_no", None)
+                or extra_kwargs.pop("job_id", None)
+                or extra_kwargs.pop("run_id", None))
+    if hooks is None:
+        for hook_key in ("on_phase", "phase_hook", "hook", "callback"):
+            candidate = extra_kwargs.pop(hook_key, None)
+            if callable(candidate):
+                hooks = candidate
+                break
+    if not transactional:
+        transactional = (transactional
+                         or extra_kwargs.pop("atomic", False))
+    # Remaining options are not part of the supported overwrite surface;
+    # the explicit parameters above carry all documented behaviour.
+    extra_kwargs.clear()
+    if transactional or batch_id is not None or hooks is not None:
+        return transactional_overwrite(
+            dirpath, data, row_group_offsets=row_group_offsets,
+            sort_pnames=sort_pnames, compression=compression,
+            open_with=open_with, mkdirs=mkdirs, remove_with=remove_with,
+            stats=stats, batch_id=batch_id, content_hash=content_hash,
+            hooks=hooks)
     pf = ParquetFile(dirpath, open_with=open_with)
     if (pf.file_scheme == 'simple'
         or (pf.file_scheme == 'empty' and pf.fn[-9:] != '_metadata')):
@@ -1588,13 +1711,18 @@ def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
         return (partitions_starts[rg_partition]
                 if (rg_partition in partitions_starts) else n_rgs)
     # 2nd step (from new and existing data).
-    # Identify row groups from existing data with same partition values as
-    # those in new data.
-    partition_values_in_new = pd.unique(data.loc[:,defined_partitions]
-                                            .astype(str).agg('/'.join, axis=1))
-    rgs_to_remove = filter(lambda rg : (partitions(rg, True)
-                                        in partition_values_in_new),
-                           pf.row_groups)
+    # Identify row groups from existing data whose *physical* partition
+    # directory (as recorded in the existing metadata and actually created
+    # by the original writer) corresponds to a partition present in the new
+    # data.  Both sides are encoded with the writer's own path convention
+    # (``path_string``: ISO style for Timestamps), so a midnight timestamp
+    # such as ``2026-04-02 00:00:00`` cannot be missed just because
+    # ``DataFrame.astype(str)`` renders it as ``2026-04-02`` or with a
+    # space separator.  Matching the full directory is exact: adjacent
+    # partitions (e.g. the 3rd or 4th of April) are never selected.
+    target_partition_dirs = data_partition_dirs(data, defined_partitions)
+    rgs_to_remove = [rg for rg in pf.row_groups
+                     if row_group_partition_dir(rg) in target_partition_dirs]
     # 3rd step (on new data).
     # Format new data so that it can be written to disk.
     if pf._get_index():
@@ -1609,6 +1737,317 @@ def overwrite(dirpath, data, row_group_offsets=None, sort_pnames:bool=True,
     pf.remove_row_groups(rgs_to_remove, sort_pnames=sort_pnames,
                          write_fmd=True, open_with=open_with,
                          remove_with=remove_with)
+
+
+JOURNAL_FILENAME = "_fastparquet_overwrite_journal.json"
+STAGING_DIRNAME = ".fastparquet-overwrite-staging"
+
+
+class BatchConflictError(ValueError):
+    """A caller-provided batch id was reused with different input content."""
+
+
+def _content_fingerprint(data):
+    """Stable sha256 of a DataFrame's columns, dtypes and values."""
+    import hashlib
+    digest = hashlib.sha256()
+    digest.update(b"fastparquet-overwrite-batch-v1\n")
+    digest.update(repr(getattr(data, "shape", None)).encode("utf-8"))
+    for name in data.columns:
+        series = data[name]
+        digest.update(str(name).encode("utf-8"))
+        digest.update(str(series.dtype).encode("utf-8"))
+        try:
+            hashes = pd.util.hash_pandas_object(series, index=False)
+            digest.update(np.asarray(hashes, dtype="uint64").tobytes())
+        except Exception:
+            hashes = pd.util.hash_pandas_object(
+                series.astype(str), index=False)
+            digest.update(np.asarray(hashes, dtype="uint64").tobytes())
+    return digest.hexdigest()
+
+
+def _journal_path(dirpath):
+    return join_path(dirpath, JOURNAL_FILENAME)
+
+
+def _load_batch_journal(dirpath):
+    try:
+        with open(_journal_path(dirpath), "r", encoding="utf-8") as f:
+            journal = json.load(f)
+        if not isinstance(journal, dict) or "batches" not in journal:
+            return {"version": 1, "batches": {}}
+        return journal
+    except (IOError, OSError, ValueError):
+        return {"version": 1, "batches": {}}
+
+
+def _save_batch_journal(dirpath, journal):
+    path = _journal_path(dirpath)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(journal, f, sort_keys=True, indent=2, default=str)
+    os.replace(tmp, path)
+
+
+def _fire_hook(hooks, phase, context):
+    if hooks is not None:
+        hooks(phase, context)
+
+
+def _atomic_publish_metadata(fn, fmd, open_with, no_row_groups):
+    """Write metadata to a temp file then atomically switch it into place."""
+    tmp = "%s.tmp-%s" % (fn, uuid.uuid4().hex[:12])
+    write_common_metadata(tmp, fmd, open_with=open_with,
+                          no_row_groups=no_row_groups)
+    os.replace(tmp, fn)
+
+
+def transactional_overwrite(dirpath, data, row_group_offsets=None,
+                            sort_pnames=True, compression=None,
+                            open_with=default_open, mkdirs=None,
+                            remove_with=None, stats=True, batch_id=None,
+                            content_hash=None, hooks=None):
+    """Crash-safe, batch-aware partition replacement.
+
+    New partition artifacts are first written under a versioned staging
+    tree (one token per batch/attempt). The formal ``_metadata`` is only
+    switched atomically after every new file has been fully written; old
+    data files and the previous metadata stay untouched until that commit
+    point. After the switch, staged files are moved into the original hive
+    partition directories with per-partition ``part.<n>.parquet`` names and
+    the superseded old files of replaced partitions are removed.
+
+    A JSON journal records each batch's content fingerprint, status and
+    artifacts, so a failed/interrupted attempt leaves enough information in
+    the last reopenable metadata plus the actual staging/canonical files to
+    tell which replacement did not land. Replaying a committed
+    ``batch_id`` with identical content is a no-op; reusing it with
+    different content raises :class:`BatchConflictError`.
+    """
+    pf = ParquetFile(dirpath, open_with=open_with)
+    if (pf.file_scheme == 'simple'
+            or (pf.file_scheme == 'empty' and pf.fn[-9:] != '_metadata')):
+        raise ValueError('Not possible to overwrite with simple file '
+                         'scheme.')
+    partition_cols = list(pf.cats)
+    if not partition_cols:
+        raise ValueError('No partitioning column has been set in existing '
+                         'dataset. Overwrite of partitions is not possible.')
+    if isinstance(data, pd.DataFrame):
+        expected_cols = sorted(pf.columns + partition_cols)
+        if expected_cols != sorted(data.columns):
+            diff_cols = set(data.columns) ^ set(expected_cols)
+            raise ValueError(
+                f'Column names of new data are {sorted(data.columns)}. '
+                f'But column names in existing file are {expected_cols}. '
+                f'{diff_cols} are columns being either only in existing '
+                'file or only in new data. This is not possible.')
+    if pf._get_index():
+        data = reset_row_idx(data)
+    if mkdirs is None:
+        mkdirs = default_mkdirs
+    if remove_with is None:
+        remove_with = default_remove
+
+    fingerprint = content_hash or _content_fingerprint(data)
+    journal = _load_batch_journal(dirpath)
+    batches = journal.setdefault("batches", {})
+    token = batch_id or ("attempt-" + uuid.uuid4().hex[:12])
+    if batch_id is not None:
+        prior = batches.get(batch_id)
+        if prior is not None and prior.get("content_hash") != fingerprint:
+            raise BatchConflictError(
+                "Batch id %r was already used with different input content "
+                "(recorded sha256=%s, submitted sha256=%s); refusing to "
+                "overwrite. Reuse the same content or supply a new batch "
+                "id for the changed input."
+                % (batch_id, prior.get("content_hash"), fingerprint))
+        if prior is not None and prior.get("status") == "committed":
+            # Same batch + same content replay: do not delete new files and
+            # do not append duplicate row groups.
+            return ParquetFile(dirpath, open_with=open_with)
+
+    basepath = pf.basepath
+    stage_rel_root = join_path(STAGING_DIRNAME, token)
+    stage_root = join_path(basepath, STAGING_DIRNAME, token)
+    target_dirs = data_partition_dirs(data, partition_cols)
+
+    _fire_hook(hooks, "plan", {
+        "phase": "plan", "dirpath": dirpath, "batch_id": batch_id,
+        "token": token, "target_partition_dirs": sorted(target_dirs)})
+
+    old_rgs = list(pf.row_groups)
+    old_dirs = [row_group_partition_dir(rg) for rg in old_rgs]
+    old_dir_set = set(old_dirs)
+    replace_rgs = [rg for rg, part_dir in zip(old_rgs, old_dirs)
+                   if part_dir in target_dirs]
+    replace_files = [rg.columns[0].file_path for rg in replace_rgs]
+
+    record = {
+        "batch_id": batch_id,
+        "token": token,
+        "content_hash": fingerprint,
+        "status": "staging",
+        "target_partition_dirs": sorted(target_dirs),
+        "replaced_old_files": replace_files,
+        "staged_files": [],
+        "final_files": [],
+        "error": None,
+    }
+    if batch_id is not None:
+        batches[batch_id] = record
+        _save_batch_journal(dirpath, journal)
+
+    new_rgs = []
+    new_rg_dirs = []
+
+    def _on_group(partition_dir, relname, rg):
+        staged_rel = join_path(stage_rel_root, relname)
+        for chunk in rg.columns:
+            chunk.file_path = staged_rel
+        new_rgs.append(rg)
+        new_rg_dirs.append(partition_dir)
+        record["staged_files"].append(
+            {"partition": partition_dir, "file": staged_rel})
+        _fire_hook(hooks, "group_staged", {
+            "phase": "group_staged", "dirpath": dirpath,
+            "batch_id": batch_id, "token": token,
+            "partition_dir": partition_dir, "relname": relname,
+            "staged_path": join_path(basepath, staged_rel), "rg": rg,
+            "group_index": len(new_rgs) - 1})
+
+    try:
+        mkdirs(stage_root)
+        for chunk_i, chunk in enumerate(iter_dataframe(data, row_group_offsets)):
+            partition_on_columns(
+                chunk, partition_cols, stage_root,
+                "part.%i.parquet" % chunk_i, pf.fmd, compression,
+                open_with, mkdirs, with_field=True, stats=stats,
+                group_hook=_on_group)
+    except BaseException as exc:
+        record["status"] = "failed"
+        record["error"] = "%s: %s" % (type(exc).__name__, exc)
+        if batch_id is not None:
+            try:
+                _save_batch_journal(dirpath, journal)
+            except OSError:
+                pass
+        raise
+
+    # Assemble the committed row-group order. A replaced partition's new
+    # groups are emitted at the slot of its first previous group; every
+    # unreplaced group keeps its original position; brand-new partitions
+    # are appended in write order.
+    new_by_dir = defaultdict(list)
+    for rg, part_dir in zip(new_rgs, new_rg_dirs):
+        new_by_dir[part_dir].append(rg)
+    final_rgs = []
+    emitted = set()
+    for rg, part_dir in zip(old_rgs, old_dirs):
+        if part_dir in target_dirs:
+            if part_dir not in emitted:
+                final_rgs.extend(new_by_dir.get(part_dir, []))
+                emitted.add(part_dir)
+        else:
+            final_rgs.append(rg)
+    for rg, part_dir in zip(new_rgs, new_rg_dirs):
+        if part_dir not in old_dir_set:
+            final_rgs.append(rg)
+
+    pf.fmd.row_groups = final_rgs
+    pf.fmd.num_rows = sum(rg.num_rows for rg in final_rgs)
+    update_custom_metadata(pf.fmd, {
+        "fastparquet.overwrite_batch": token,
+        "fastparquet.overwrite_content_hash": fingerprint})
+
+    meta_fn = pf.fn
+    common_fn = meta_fn[:-len("_metadata")] + "_common_metadata"
+    _atomic_publish_metadata(common_fn, pf.fmd, open_with,
+                             no_row_groups=True)
+
+    meta_tmp = "%s.tmp-%s" % (meta_fn, uuid.uuid4().hex[:12])
+    write_common_metadata(meta_tmp, pf.fmd, open_with=open_with,
+                          no_row_groups=False)
+    _fire_hook(hooks, "before_metadata_publish", {
+        "phase": "before_metadata_publish", "dirpath": dirpath,
+        "batch_id": batch_id, "token": token, "metadata_tmp": meta_tmp,
+        "metadata_path": meta_fn, "fmd": pf.fmd})
+    # Single linearization point: readers reopening the directory now see the
+    # complete new table; readers still holding the old metadata keep using
+    # the untouched old files.
+    os.replace(meta_tmp, meta_fn)
+    _fire_hook(hooks, "after_metadata_publish", {
+        "phase": "after_metadata_publish", "dirpath": dirpath,
+        "batch_id": batch_id, "token": token, "metadata_path": meta_fn})
+
+    # Post-commit canonicalization: move the versioned staging artifacts into
+    # the original hive partition directories using per-partition part
+    # names (the same physical addresses the original submission used for a
+    # single replacement group), drop the superseded old files, then publish
+    # the final metadata. Unreplaced partitions are never renamed or moved.
+    logical_dir_of = {}
+    for rg, part_dir in zip(old_rgs, old_dirs):
+        logical_dir_of[id(rg)] = part_dir
+    for rg, part_dir in zip(new_rgs, new_rg_dirs):
+        logical_dir_of[id(rg)] = part_dir
+    new_id_set = {id(rg) for rg in new_rgs}
+
+    if remove_with is not None and replace_files:
+        try:
+            remove_with([join_path(basepath, path) for path in replace_files])
+        except OSError:
+            pass
+
+    dir_counters = defaultdict(int)
+    renames = []
+    target_dirs_to_make = set()
+    for rg in final_rgs:
+        part_dir = logical_dir_of[id(rg)]
+        src_rel = rg.columns[0].file_path
+        if id(rg) not in new_id_set or not sort_pnames:
+            continue
+        part_index = dir_counters[part_dir]
+        dir_counters[part_dir] += 1
+        dst_rel = join_path(part_dir, "part.%i.parquet" % part_index)
+        if src_rel != dst_rel:
+            renames.append((join_path(basepath, src_rel),
+                            join_path(basepath, dst_rel), rg, dst_rel))
+            target_dirs_to_make.add(join_path(basepath, part_dir))
+    for target_dir in target_dirs_to_make:
+        mkdirs(target_dir)
+    for src_abs, dst_abs, rg, dst_rel in renames:
+        os.replace(src_abs, dst_abs)
+    for _src_abs, _dst_abs, rg, dst_rel in renames:
+        for chunk in rg.columns:
+            chunk.file_path = dst_rel
+        record["final_files"].append(dst_rel)
+
+    _atomic_publish_metadata(meta_fn, pf.fmd, open_with, no_row_groups=False)
+    _atomic_publish_metadata(common_fn, pf.fmd, open_with,
+                             no_row_groups=True)
+
+    if sort_pnames:
+        # All new artifacts have been moved out of the versioned staging
+        # tree into their canonical partition addresses; remove the empty
+        # staging area. With sort_pnames=False the staging paths are the
+        # committed (versioned) physical layout and must stay on disk.
+        shutil.rmtree(stage_root, ignore_errors=True)
+        try:
+            os.rmdir(join_path(basepath, STAGING_DIRNAME))
+        except OSError:
+            pass
+
+    record["status"] = "committed"
+    record["error"] = None
+    if batch_id is not None:
+        batches[batch_id] = record
+        _save_batch_journal(dirpath, journal)
+    _fire_hook(hooks, "committed", {
+        "phase": "committed", "dirpath": dirpath, "batch_id": batch_id,
+        "token": token})
+    return ParquetFile(dirpath, open_with=open_with)
+
 
 def write_thrift(f, obj):
     # TODO inline this

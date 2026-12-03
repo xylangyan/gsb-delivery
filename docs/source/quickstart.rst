@@ -81,6 +81,14 @@ Further options that may be of interest are:
 #. append to existing data sets with ``append=True``, adding new row-groups. For the specific case of
    "hive"-partitioned data and one file per partition, ``append="overwrite"`` is also allowed, which replaces
    partitions of the data where new data are given, but leaves other existing partitions untouched.
+   Replacement scope is taken from the physical partition directories recorded in the existing metadata and
+   encoded with the writer's own path convention, so midnight timestamp partitions such as
+   ``ts=2026-04-02T00:00:00`` match even when pandas renders the value with a space or trims the time.
+   ``fastparquet.writer.overwrite`` also accepts ``batch_id`` (with a content fingerprint and a
+   ``_fastparquet_overwrite_journal.json`` journal): replaying the same batch with identical content is a
+   no-op, while reusing a batch id with different content raises ``BatchConflictError``. Pass ``hooks``
+   (or ``transactional=True``) for staging-based atomic commits with phase callbacks such as
+   ``group_staged`` and ``before_metadata_publish``.
 
 .. code-block:: python
 
