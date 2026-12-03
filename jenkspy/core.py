@@ -115,6 +115,40 @@ class JenksNaturalBreaks:
         gvf = (sdam - sdcm)/sdam
         return gvf
 
+    def seal(self):
+        """
+        Return the signed :class:`~jenkspy.audit.BreakSeal` of the fitted breaks.
+
+        The seal is the immutable breakpoint signature used by the inspection
+        ledger; later batches are dispatched with it and never trigger a refit.
+        """
+        from .audit import BreakSeal
+        return BreakSeal.from_jnb(self)
+
+    def audit_window(self, x: Sequence[float], start: int = 1, end=None):
+        """
+        Audit a 1-based inclusive interval of ``x`` against the sealed breaks.
+
+        Convenience wrapper around :func:`jenkspy.audit.audit_window` using this
+        fitted classifier's breaks.  The ratio is computed from the actual
+        means of the values inside the interval, not from the training groups.
+        """
+        from .audit import audit_window
+        return audit_window(self, x, start=start, end=end)
+
+    def audit(self, x: Sequence[float], start: int = 1, end=None):
+        """Alias for :meth:`audit_window` (interval inventory against the seal)."""
+        return self.audit_window(x, start=start, end=end)
+
+    def inventory(self, x: Sequence[float], start: int = 1, end=None):
+        """Alias for :meth:`audit_window`."""
+        return self.audit_window(x, start=start, end=end)
+
+    def inspection_ledger(self):
+        """Create an :class:`~jenkspy.audit.InspectionDesk` seeded with this seal."""
+        from .audit import InspectionDesk
+        return InspectionDesk(seal=self.seal())
+
     def get_label_(self, val: float, idx: int = 0) -> int:
         """
         Compute the group label of the given value.

@@ -73,6 +73,81 @@ All value below the min bound will be included in the first group and all value 
 [array([], dtype=float64), array([2.5, 3.5]), array([6.5]), array([], dtype=float64)]
 ```
 
+## Sealed-break inspection ledger (验货台盘点)
+
+Training day seals the breaks with `JenksNaturalBreaks.fit`; later batches are
+audited against that signature **without refitting**. The `jenkspy.audit` module
+(additionally exported from the package root and available via
+`jenkspy.inspection`, `jenkspy.inventory`, `jenkspy.ledger`, `jenkspy.handoff`)
+provides a station ledger for interval inventory checks: per-bin counts,
+within-group sums of squared deviations around each interval's own actual
+means, each bin's first original sample number, and the explained ratio
+
+```
+ratio = (window_total_ss - sum_of_bin_within_ss) / window_total_ss
+```
+
+Empty windows return `ratio=None` with `ratio_status="empty_window"` and
+constant windows return `ratio=None` with `ratio_status="constant_window"`
+(never `NaN`). Sums of squares use stable parallel-Welford summaries, so a large
+common offset cannot cancel a nonzero group spread to zero.
+
+```python
+from jenkspy import JenksNaturalBreaks, InspectionDesk, CountedBatch
+
+# Training day: sealed breaks (inner break is exactly 2; == 2 stays in bin 0)
+jnb = JenksNaturalBreaks(n_classes=2)
+jnb.fit([0, 2, 10, 12])
+seal = jnb.seal()                       # BreakSeal with a SHA-256 signature
+
+desk = InspectionDesk()
+batch = CountedBatch([0, 4, 8, 12])     # optional counter of indexed reads
+desk.register_station("station-1", batch, seal=seal)   # whole batch once
+
+report = desk.audit("station-1", 1, 4)  # 1-based inclusive original numbers
+report.counts            # (1, 3)
+report.total_ss          # 80.0
+report.within_ss         # 32.0
+report.ratio             # 0.6  -> report.ratio_fraction == (3, 5)
+report.first_original_numbers  # (1, 2)
+report.seal.signature    # break signature traceable from the result
+report.audited_original_numbers  # (1, 2, 3, 4)
+
+# Sporadic correction by original number + increasing per-point revision;
+# resending the same (original_no, revision, value) is idempotent.
+desk.correct("station-1", 3, 2, revision=1)   # [0, 4, 2, 12]
+desk.correct("station-1", 3, 2, revision=1)   # duplicate, no state change
+
+fixed = desk.audit("station-1", 1, 4)
+fixed.counts             # (2, 2)
+fixed.total_ss           # 83.0
+fixed.within_ss          # 34.0
+fixed.ratio_fraction     # (49, 83)
+
+# Monthly delivery: reverse-query any window at a station-global submission seq
+# (registration is seq 1, each accepted correction increments the station seq).
+desk.audit("station-1", 1, 4, as_of_seq=1).ratio_fraction  # (3, 5)
+desk.audit("station-1", 1, 4, as_of_seq=2).ratio_fraction  # (49, 83)
+
+# Frozen handoff excerpt, distinguishable from live current results.
+excerpt = desk.save_handoff("station-1", 1, 4, label="monthly handoff")
+excerpt.verify()                 # fingerprint check
+excerpt.to_json()                # JSON-safe, round-trippable via HandoffExcerpt.from_json
+```
+
+Repeated interval queries and point corrections are served by a persistent
+segment tree of mergeable stable moments (`O(n_classes * log n)` per query or
+update); the whole batch is read once at registration and historical points
+share persistent tree nodes instead of copying a batch per revision. Every
+report/receipt carries an `access_scale` block and `desk.access_report()`
+records the actually visited sample/tree scale for first registration, single
+point resend and historical reverse queries. Each `station_id` has independent
+1-based original numbering and its own global sequence, so adjacent stations
+never share corrections. The standalone `jenkspy.audit_window(seal_or_jnb,
+values, start, end)` gives the brute-force reference calculation for one
+interval; `acceptance_gsb1109_59979.py` replays the full acceptance story and
+prints the access-scale record (`32/32` checks).
+
 ## Installation
 
 - **From pypi**
