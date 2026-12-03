@@ -1,0 +1,9 @@
+# 嵌套同名例：两个 route 分属不同子对象，批准范围仅为 inbound_hub
+inbound_hub: {
+
+  desk: intake-01
+}
+outbound_hub: {
+  route: hub-new-beta
+  desk: dispatch-02
+}

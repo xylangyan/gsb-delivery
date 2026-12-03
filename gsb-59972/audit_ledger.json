@@ -1,0 +1,283 @@
+{
+  "main_document": "incoming.hjson",
+  "delivered_document": "redacted.hjson",
+  "approval_decision": "operations needs original old value; hide the later/new ROOT-ROUTE-W02 at physical line 9",
+  "main_route_writes": [
+    {
+      "write_id": "ROOT-ROUTE-W01",
+      "scope": "ROOT",
+      "physical_line": 1,
+      "byte_start": 0,
+      "content_byte_end": 26,
+      "indent_bytes": 0,
+      "field_bytes": 26,
+      "value": "old-route-gsb-59972",
+      "same_key_ordinal": 1
+    },
+    {
+      "write_id": "ROOT-ROUTE-W02",
+      "scope": "ROOT",
+      "physical_line": 9,
+      "byte_start": 265,
+      "content_byte_end": 291,
+      "indent_bytes": 0,
+      "field_bytes": 26,
+      "value": "new-route-gsb-59972",
+      "same_key_ordinal": 2
+    }
+  ],
+  "main_physical_lines": [
+    {
+      "line": 1,
+      "text": "route: old-route-gsb-59972",
+      "byte_start": 0,
+      "content_byte_end": 26,
+      "line_byte_end": 27,
+      "content_bytes": 26,
+      "line_bytes": 27
+    },
+    {
+      "line": 2,
+      "text": "note: 中转说明：正文含 # 井号，# 后的后缀必须原样读回",
+      "byte_start": 27,
+      "content_byte_end": 101,
+      "line_byte_end": 102,
+      "content_bytes": 74,
+      "line_bytes": 75
+    },
+    {
+      "line": 3,
+      "text": "# 真正注释：下一行开始为已签子对象",
+      "byte_start": 102,
+      "content_byte_end": 152,
+      "line_byte_end": 153,
+      "content_bytes": 50,
+      "line_bytes": 51
+    },
+    {
+      "line": 4,
+      "text": "signed: {",
+      "byte_start": 153,
+      "content_byte_end": 162,
+      "line_byte_end": 163,
+      "content_bytes": 9,
+      "line_bytes": 10
+    },
+    {
+      "line": 5,
+      "text": "  writer: dispatch-ops",
+      "byte_start": 163,
+      "content_byte_end": 185,
+      "line_byte_end": 186,
+      "content_bytes": 22,
+      "line_bytes": 23
+    },
+    {
+      "line": 6,
+      "text": "  signed_at: 2026-12-04T09:00:00+08:00",
+      "byte_start": 186,
+      "content_byte_end": 224,
+      "line_byte_end": 225,
+      "content_bytes": 38,
+      "line_bytes": 39
+    },
+    {
+      "line": 7,
+      "text": "  seal: SIGNED-GSB1109-PERSONAL-59972",
+      "byte_start": 225,
+      "content_byte_end": 262,
+      "line_byte_end": 263,
+      "content_bytes": 37,
+      "line_bytes": 38
+    },
+    {
+      "line": 8,
+      "text": "}",
+      "byte_start": 263,
+      "content_byte_end": 264,
+      "line_byte_end": 265,
+      "content_bytes": 1,
+      "line_bytes": 2
+    },
+    {
+      "line": 9,
+      "text": "route: new-route-gsb-59972",
+      "byte_start": 265,
+      "content_byte_end": 291,
+      "line_byte_end": 292,
+      "content_bytes": 26,
+      "line_bytes": 27
+    },
+    {
+      "line": 10,
+      "text": "receiver: new-receiver-config",
+      "byte_start": 292,
+      "content_byte_end": 321,
+      "line_byte_end": 322,
+      "content_bytes": 29,
+      "line_bytes": 30
+    },
+    {
+      "line": 11,
+      "text": "region: cn-east",
+      "byte_start": 322,
+      "content_byte_end": 337,
+      "line_byte_end": 338,
+      "content_bytes": 15,
+      "line_bytes": 16
+    }
+  ],
+  "signed_block_unchanged": {
+    "original": {
+      "start_line": 4,
+      "end_line": 8,
+      "sha256_utf8": "b995da6282d3a703e22ac323d5329f883a3fba3b9396187e95726046beacc587",
+      "bytes": 112
+    },
+    "redacted": {
+      "start_line": 4,
+      "end_line": 8,
+      "sha256_utf8": "b995da6282d3a703e22ac323d5329f883a3fba3b9396187e95726046beacc587",
+      "bytes": 112
+    },
+    "values_and_positions_unchanged": true
+  },
+  "main_patch": {
+    "mode": "blank complete field in its original physical line",
+    "changed_line": 9,
+    "deleted_bytes": 26,
+    "input_file_bytes": 338,
+    "delivered_file_bytes": 312,
+    "total_byte_delta": -26,
+    "physical_line_count_preserved": true,
+    "all_other_lines_unchanged": true,
+    "changed_line_detail": {
+      "line": 9,
+      "original_line": "route: new-route-gsb-59972",
+      "replacement_line": "",
+      "deleted_bytes": 26
+    }
+  },
+  "approval_branch_hide_old_route": {
+    "target_write_id": "ROOT-ROUTE-W01",
+    "target_physical_line": 1,
+    "result_native_dict": {
+      "note": "中转说明：正文含 # 井号，# 后的后缀必须原样读回",
+      "signed": {
+        "writer": "dispatch-ops",
+        "signed_at": "2026-12-04T09:00:00+08:00",
+        "seal": "SIGNED-GSB1109-PERSONAL-59972"
+      },
+      "route": "new-route-gsb-59972",
+      "receiver": "new-receiver-config",
+      "region": "cn-east"
+    },
+    "result_pairs": [
+      [
+        "note",
+        "中转说明：正文含 # 井号，# 后的后缀必须原样读回"
+      ],
+      [
+        "signed",
+        [
+          [
+            "writer",
+            "dispatch-ops"
+          ],
+          [
+            "signed_at",
+            "2026-12-04T09:00:00+08:00"
+          ],
+          [
+            "seal",
+            "SIGNED-GSB1109-PERSONAL-59972"
+          ]
+        ]
+      ],
+      [
+        "route",
+        "new-route-gsb-59972"
+      ],
+      [
+        "receiver",
+        "new-receiver-config"
+      ],
+      [
+        "region",
+        "cn-east"
+      ]
+    ],
+    "patch": {
+      "mode": "blank complete field in its original physical line",
+      "changed_line": 1,
+      "deleted_bytes": 26,
+      "input_file_bytes": 338,
+      "delivered_file_bytes": 312,
+      "total_byte_delta": -26,
+      "physical_line_count_preserved": true,
+      "all_other_lines_unchanged": true,
+      "changed_line_detail": {
+        "line": 1,
+        "original_line": "route: old-route-gsb-59972",
+        "replacement_line": "",
+        "deleted_bytes": 26
+      }
+    }
+  },
+  "hash_in_unquoted_note": {
+    "parsed_value": "中转说明：正文含 # 井号，# 后的后缀必须原样读回",
+    "naive_hash_comment_cut": "中转说明：正文含",
+    "real_hjson_keeps_inline_hash_suffix": true
+  },
+  "nested_same_key_different_subobjects": {
+    "document": "nested_redacted.hjson",
+    "approved_scope": "inbound_hub",
+    "route_occurrences": [
+      {
+        "write_id": "NESTED-ROUTE-W01",
+        "scope": "NESTED",
+        "physical_line": 3,
+        "byte_start": 103,
+        "content_byte_end": 125,
+        "indent_bytes": 2,
+        "field_bytes": 22,
+        "value": "hub-old-alpha",
+        "same_key_ordinal": 1
+      },
+      {
+        "write_id": "NESTED-ROUTE-W02",
+        "scope": "NESTED",
+        "physical_line": 7,
+        "byte_start": 162,
+        "content_byte_end": 183,
+        "indent_bytes": 2,
+        "field_bytes": 21,
+        "value": "hub-new-beta",
+        "same_key_ordinal": 2
+      }
+    ],
+    "patch": {
+      "mode": "blank complete field in its original physical line",
+      "changed_line": 3,
+      "deleted_bytes": 22,
+      "input_file_bytes": 206,
+      "delivered_file_bytes": 184,
+      "total_byte_delta": -22,
+      "physical_line_count_preserved": true,
+      "all_other_lines_unchanged": true,
+      "changed_line_detail": {
+        "line": 3,
+        "original_line": "  route: hub-old-alpha",
+        "replacement_line": "",
+        "deleted_bytes": 22
+      }
+    }
+  },
+  "separator_failure_condition": {
+    "separator_edit_required_after_target_line_deletion": false,
+    "original_unapproved_separator_character": null,
+    "failing_read_port": null,
+    "parser_error": null,
+    "reason": "The documents use Hjson newline separation and no comma or other separator is attached to the deleted complete field; blanking the field line in place parses with the bundled Hjson decoder."
+  }
+}

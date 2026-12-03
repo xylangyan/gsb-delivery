@@ -1,0 +1,114 @@
+{
+  "incoming_native_dict": {
+    "inbound_hub": {
+      "route": "hub-old-alpha",
+      "desk": "intake-01"
+    },
+    "outbound_hub": {
+      "route": "hub-new-beta",
+      "desk": "dispatch-02"
+    }
+  },
+  "incoming_pairs": [
+    [
+      "inbound_hub",
+      [
+        [
+          "route",
+          "hub-old-alpha"
+        ],
+        [
+          "desk",
+          "intake-01"
+        ]
+      ]
+    ],
+    [
+      "outbound_hub",
+      [
+        [
+          "route",
+          "hub-new-beta"
+        ],
+        [
+          "desk",
+          "dispatch-02"
+        ]
+      ]
+    ]
+  ],
+  "redacted_native_dict": {
+    "inbound_hub": {
+      "desk": "intake-01"
+    },
+    "outbound_hub": {
+      "route": "hub-new-beta",
+      "desk": "dispatch-02"
+    }
+  },
+  "redacted_pairs": [
+    [
+      "inbound_hub",
+      [
+        [
+          "desk",
+          "intake-01"
+        ]
+      ]
+    ],
+    [
+      "outbound_hub",
+      [
+        [
+          "route",
+          "hub-new-beta"
+        ],
+        [
+          "desk",
+          "dispatch-02"
+        ]
+      ]
+    ]
+  ],
+  "target_approval_scope": "inbound_hub",
+  "patch": {
+    "mode": "blank complete field in its original physical line",
+    "changed_line": 3,
+    "deleted_bytes": 22,
+    "input_file_bytes": 206,
+    "delivered_file_bytes": 184,
+    "total_byte_delta": -22,
+    "physical_line_count_preserved": true,
+    "all_other_lines_unchanged": true,
+    "changed_line_detail": {
+      "line": 3,
+      "original_line": "  route: hub-old-alpha",
+      "replacement_line": "",
+      "deleted_bytes": 22
+    }
+  },
+  "route_occurrences": [
+    {
+      "write_id": "NESTED-ROUTE-W01",
+      "scope": "NESTED",
+      "physical_line": 3,
+      "byte_start": 103,
+      "content_byte_end": 125,
+      "indent_bytes": 2,
+      "field_bytes": 22,
+      "value": "hub-old-alpha",
+      "same_key_ordinal": 1
+    },
+    {
+      "write_id": "NESTED-ROUTE-W02",
+      "scope": "NESTED",
+      "physical_line": 7,
+      "byte_start": 162,
+      "content_byte_end": 183,
+      "indent_bytes": 2,
+      "field_bytes": 21,
+      "value": "hub-new-beta",
+      "same_key_ordinal": 2
+    }
+  ]
+}

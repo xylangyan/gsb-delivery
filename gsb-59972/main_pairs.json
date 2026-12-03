@@ -1,0 +1,35 @@
+[
+  [
+    "route",
+    "old-route-gsb-59972"
+  ],
+  [
+    "note",
+    "中转说明：正文含 # 井号，# 后的后缀必须原样读回"
+  ],
+  [
+    "signed",
+    [
+      [
+        "writer",
+        "dispatch-ops"
+      ],
+      [
+        "signed_at",
+        "2026-12-04T09:00:00+08:00"
+      ],
+      [
+        "seal",
+        "SIGNED-GSB1109-PERSONAL-59972"
+      ]
+    ]
+  ],
+  [
+    "receiver",
+    "new-receiver-config"
+  ],
+  [
+    "region",
+    "cn-east"
+  ]
+]
