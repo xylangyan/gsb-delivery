@@ -20,6 +20,13 @@ from . import util_numpy
 from . import innerdistance
 from .util import SeriesContainer
 from .exceptions import NumpyException, CythonException
+from .affinity_evidence import (
+    AffinityPairReport,
+    MatrixAudit,
+    PathWitness,
+    analyze_affinity_pairs,
+    audit_existing_affinity_matrix,
+)
 
 
 logger = logging.getLogger("be.kuleuven.dtai.distance")

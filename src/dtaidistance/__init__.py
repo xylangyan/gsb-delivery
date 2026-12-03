@@ -17,6 +17,13 @@ logger = logging.getLogger("be.kuleuven.dtai.distance")
 
 
 from . import dtw
+from .affinity_evidence import (
+    AffinityPairReport,
+    MatrixAudit,
+    PathWitness,
+    analyze_affinity_pairs,
+    audit_existing_affinity_matrix,
+)
 try:
     from . import dtw_cc
 except ImportError:
