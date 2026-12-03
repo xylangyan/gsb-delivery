@@ -1,0 +1,19 @@
+{
+  "batch_id": "PB-20261204-04A",
+  "批件说明": "甲批件：原点东移1",
+  "orders": [
+    {
+      "order_id": "WO-A1",
+      "feature": 1,
+      "path": [
+        0
+      ],
+      "ring": 0,
+      "vertex": 0,
+      "delta": [
+        1,
+        0
+      ]
+    }
+  ]
+}

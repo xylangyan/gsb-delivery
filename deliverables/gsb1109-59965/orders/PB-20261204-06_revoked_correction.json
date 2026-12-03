@@ -1,0 +1,20 @@
+{
+  "batch_id": "PB-20261204-06",
+  "version": "archive-v1",
+  "批件说明": "旧版本对已核准撤销的原(0,8)点（v1序号3）又报更正",
+  "orders": [
+    {
+      "order_id": "WO-REV",
+      "feature": 1,
+      "path": [
+        0
+      ],
+      "ring": 0,
+      "vertex": 3,
+      "delta": [
+        0,
+        1
+      ]
+    }
+  ]
+}

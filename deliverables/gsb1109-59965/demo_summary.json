@@ -1,0 +1,21 @@
+{
+  "task": "GSB1109-PERSONAL-59965",
+  "all_checks_passed": true,
+  "scenarios": [
+    "main_patch",
+    "alias_dedup",
+    "alias_conflict",
+    "multi_batch_conflict",
+    "version_insert_skew",
+    "revoked_conflict"
+  ],
+  "artifacts": {
+    "source_geojson": "deliverables/gsb1109-59965/site_59965.geojson",
+    "previous_package": "deliverables/gsb1109-59965/site_59965_prev.pbf",
+    "handover_package": "deliverables/gsb1109-59965/site_59965_patched.pbf",
+    "receipt_json": "deliverables/gsb1109-59965/patch_receipt.json",
+    "receipt_md": "deliverables/gsb1109-59965/PATCH_RECEIPT.md",
+    "verify_report": "deliverables/gsb1109-59965/verify_report.json",
+    "inventory_original": "deliverables/gsb1109-59965/inventory_original.json"
+  }
+}

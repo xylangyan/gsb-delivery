@@ -69,6 +69,71 @@ Both `encode.py` and `geobuf.encode` accept two optional arguments:
 - **precision** &mdash; max number of digits after the decimal point in coordinates, `6` by default.
 - **dimensions** &mdash; number of dimensions in coordinates, `2` by default.
 
+### Local integer-grid ring patches (`geobuf.patch`)
+
+The package ships a local modification component for applying signed
+integer-grid adjustments (巡测复核工单) to an already-produced Geobuf package
+without re-encoding the source GeoJSON. Records are located by feature
+occurrence number, geometry sub-path, ring and reopened-ring vertex ordinal:
+
+```python
+from geobuf import apply_orders
+
+result = apply_orders(pbf_bytes, batches=[{
+    "batch_id": "PB-01",
+    "orders": [
+        {"order_id": "WO-01", "feature": 1, "path": [0], "ring": 0,
+         "vertex": 0, "delta": [1, 0]},   # integer units of the stored grid
+        {"order_id": "WO-02", "feature": 1, "path": [0], "ring": 0,
+         "vertex": 1, "delta": [1, 0]},
+    ],
+}])
+
+patched_pbf = result.pbf          # reopenable by the ordinary Decoder
+receipt = result.receipt          # locations, before/after quantized coords,
+                                  # ring lengths, raw delta diffs, duplicate ids
+```
+
+Conventions and guarantees:
+
+- `feature` is the 1-based occurrence in the `FeatureCollection` (`feature_index`
+  is the 0-based alternative); `path` is the geometry sub-path (polygon index
+  inside a `MultiPolygon`, with `GeometryCollection` indices first); `ring` is
+  the ring index; `vertex` is the 0-based ordinal in the reopened ring.
+- The final reopened ordinal (`vertex == stored_length`) is the regenerated
+  seam closure and is the same actual point as the origin (`vertex == 0`).
+  Identical signatures through either alias merge into one edit; incompatible
+  targets raise `PatchConflictError` (or return a conflict receipt with
+  `strict=False`) naming every signing position, across batches as well.
+- Deltas are integer units of the package's existing quantisation grid;
+  precision, dimensions, keys, property values and their encoding types are
+  untouched. Only the targeted delta entries are rewritten (own delta plus the
+  boundary compensation), so later untouched absolute vertices never drift;
+  protobuf re-serialisation may change message length.
+- Orders may declare `version` plus an archive manifest
+  (`PatchSession.snapshot` / `insert_vertex` / `delete_vertex`): approved
+  insertions/revocations keep stable point identities, so a late old-version
+  order resolves to the original point instead of a newly inserted point at
+  the same display ordinal; corrections for revoked points are reported as
+  `point_revoked` conflicts and the previous approved volume is kept.
+- Only confirmed closed ring components are edited; no topology repair is
+  attempted and all other Geobuf packages keep working unchanged.
+
+The CLI exposes the same workflow:
+
+```bash
+geobuf patch inspect  site.pbf
+geobuf patch apply --package prev.pbf --orders orders.json \
+    --output patched.pbf --receipt receipt.json
+geobuf patch verify   patched.pbf receipt.json
+```
+
+A worked end-to-end scenario for GSB1109-PERSONAL-59965 (the precision-0
+Multipolygon with the `(1,0),(9,0),(8,8),(0,8),(1,0)` acceptance sequence,
+alias/conflict and version-skew cases) is reproducible with
+`.venv/bin/python tools/gsb59965_demo.py`; its package and 回条 land in
+`deliverables/gsb1109-59965/`.
+
 ### Tests
 
 ```bash

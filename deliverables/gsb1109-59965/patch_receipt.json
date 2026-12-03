@@ -1,0 +1,665 @@
+{
+  "format": "geobuf-patch-receipt/1",
+  "tool": "geobuf.patch",
+  "task": "GSB1109-PERSONAL-59965",
+  "input_package": "site_59965_prev.pbf",
+  "output_package": "site_59965_patched.pbf",
+  "precision": 0,
+  "dimensions": 2,
+  "batch_count": 1,
+  "batches": [
+    {
+      "batch_id": "PB-20261204-01",
+      "version": null,
+      "order_count": 2
+    }
+  ],
+  "feature_count": 2,
+  "duplicate_ids": [
+    {
+      "id": "SITE-59965",
+      "occurrences": [
+        1,
+        2
+      ]
+    }
+  ],
+  "applied_changes": [
+    {
+      "point_uid": "f0:SITE-59965:0:r0#pt0",
+      "location": {
+        "point_uid": "f0:SITE-59965:0:r0#pt0",
+        "feature_occurrence": 1,
+        "feature_index": 0,
+        "feature_id": "SITE-59965",
+        "geometry_type": "MultiPolygon",
+        "geometry_path": [
+          0
+        ],
+        "ring": 0,
+        "current_slot": 0,
+        "current_ordinal": 0,
+        "signed_vertex": 0,
+        "signed_role": "origin",
+        "declared_version": null,
+        "base_quantized": [
+          0,
+          0
+        ]
+      },
+      "delta_applied": [
+        1,
+        0
+      ],
+      "quantized_before": [
+        0,
+        0
+      ],
+      "quantized_after": [
+        1,
+        0
+      ],
+      "merged_signatures": [
+        {
+          "batch_id": "PB-20261204-01",
+          "order_id": "WO-01",
+          "version": null,
+          "feature_occurrence": 1,
+          "feature_index": 0,
+          "feature_id": "SITE-59965",
+          "geometry_path": [
+            0
+          ],
+          "ring": 0,
+          "vertex": 0,
+          "signed_role": "origin",
+          "alias_of_origin": false,
+          "delta": [
+            1,
+            0
+          ],
+          "target": null,
+          "effective_delta": [
+            1,
+            0
+          ],
+          "base_quantized": [
+            0,
+            0
+          ],
+          "note": "外环首点(0,0)东移1"
+        }
+      ],
+      "merged_once": false,
+      "raw_delta_perturbation": [
+        {
+          "segment_index": 0,
+          "vertex_slot": 0,
+          "axis": "x",
+          "delta_added": 1,
+          "role": "own_delta"
+        },
+        {
+          "segment_index": 2,
+          "vertex_slot": 1,
+          "axis": "x",
+          "delta_added": -1,
+          "role": "boundary_compensation"
+        }
+      ],
+      "ring_raw_delta_diff": [
+        {
+          "segment_index": 0,
+          "vertex_slot": 0,
+          "axis": "x",
+          "before": 0,
+          "after": 1
+        },
+        {
+          "segment_index": 4,
+          "vertex_slot": 2,
+          "axis": "x",
+          "before": 0,
+          "after": -1
+        }
+      ],
+      "ring_length_before": 4,
+      "ring_length_after": 4
+    },
+    {
+      "point_uid": "f0:SITE-59965:0:r0#pt1",
+      "location": {
+        "point_uid": "f0:SITE-59965:0:r0#pt1",
+        "feature_occurrence": 1,
+        "feature_index": 0,
+        "feature_id": "SITE-59965",
+        "geometry_type": "MultiPolygon",
+        "geometry_path": [
+          0
+        ],
+        "ring": 0,
+        "current_slot": 1,
+        "current_ordinal": 1,
+        "signed_vertex": 1,
+        "signed_role": "distinct",
+        "declared_version": null,
+        "base_quantized": [
+          8,
+          0
+        ]
+      },
+      "delta_applied": [
+        1,
+        0
+      ],
+      "quantized_before": [
+        8,
+        0
+      ],
+      "quantized_after": [
+        9,
+        0
+      ],
+      "merged_signatures": [
+        {
+          "batch_id": "PB-20261204-01",
+          "order_id": "WO-02",
+          "version": null,
+          "feature_occurrence": 1,
+          "feature_index": 0,
+          "feature_id": "SITE-59965",
+          "geometry_path": [
+            0
+          ],
+          "ring": 0,
+          "vertex": 1,
+          "signed_role": "distinct",
+          "alias_of_origin": false,
+          "delta": [
+            1,
+            0
+          ],
+          "target": null,
+          "effective_delta": [
+            1,
+            0
+          ],
+          "base_quantized": [
+            8,
+            0
+          ],
+          "note": "外环第二点(8,0)东移1"
+        }
+      ],
+      "merged_once": false,
+      "raw_delta_perturbation": [
+        {
+          "segment_index": 2,
+          "vertex_slot": 1,
+          "axis": "x",
+          "delta_added": 1,
+          "role": "own_delta"
+        },
+        {
+          "segment_index": 4,
+          "vertex_slot": 2,
+          "axis": "x",
+          "delta_added": -1,
+          "role": "boundary_compensation"
+        }
+      ],
+      "ring_raw_delta_diff": [
+        {
+          "segment_index": 0,
+          "vertex_slot": 0,
+          "axis": "x",
+          "before": 0,
+          "after": 1
+        },
+        {
+          "segment_index": 4,
+          "vertex_slot": 2,
+          "axis": "x",
+          "before": 0,
+          "after": -1
+        }
+      ],
+      "ring_length_before": 4,
+      "ring_length_after": 4
+    }
+  ],
+  "alias_alignments": [],
+  "conflicts": [],
+  "ok": true,
+  "inventory_before": [
+    {
+      "ring_uid": "f0:SITE-59965:0:r0",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        0
+      ],
+      "ring": 0,
+      "lengths_leaf_index": 2,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "raw_deltas": [
+        0,
+        0,
+        8,
+        0,
+        0,
+        8,
+        -8,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:0:r0#pt0",
+        "f0:SITE-59965:0:r0#pt1",
+        "f0:SITE-59965:0:r0#pt2",
+        "f0:SITE-59965:0:r0#pt3"
+      ]
+    },
+    {
+      "ring_uid": "f0:SITE-59965:0:r1",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        0
+      ],
+      "ring": 1,
+      "lengths_leaf_index": 3,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "raw_deltas": [
+        2,
+        2,
+        4,
+        0,
+        0,
+        4,
+        -4,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:0:r1#pt0",
+        "f0:SITE-59965:0:r1#pt1",
+        "f0:SITE-59965:0:r1#pt2",
+        "f0:SITE-59965:0:r1#pt3"
+      ]
+    },
+    {
+      "ring_uid": "f0:SITE-59965:1:r0",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        1
+      ],
+      "ring": 0,
+      "lengths_leaf_index": 5,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "raw_deltas": [
+        10,
+        10,
+        2,
+        0,
+        0,
+        2,
+        -2,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:1:r0#pt0",
+        "f0:SITE-59965:1:r0#pt1",
+        "f0:SITE-59965:1:r0#pt2",
+        "f0:SITE-59965:1:r0#pt3"
+      ]
+    }
+  ],
+  "inventory_after": [
+    {
+      "ring_uid": "f0:SITE-59965:0:r0",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        0
+      ],
+      "ring": 0,
+      "lengths_leaf_index": 2,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          1,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          1,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "raw_deltas": [
+        1,
+        0,
+        8,
+        0,
+        -1,
+        8,
+        -8,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:0:r0#pt0",
+        "f0:SITE-59965:0:r0#pt1",
+        "f0:SITE-59965:0:r0#pt2",
+        "f0:SITE-59965:0:r0#pt3"
+      ]
+    },
+    {
+      "ring_uid": "f0:SITE-59965:0:r1",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        0
+      ],
+      "ring": 1,
+      "lengths_leaf_index": 3,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "raw_deltas": [
+        2,
+        2,
+        4,
+        0,
+        0,
+        4,
+        -4,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:0:r1#pt0",
+        "f0:SITE-59965:0:r1#pt1",
+        "f0:SITE-59965:0:r1#pt2",
+        "f0:SITE-59965:0:r1#pt3"
+      ]
+    },
+    {
+      "ring_uid": "f0:SITE-59965:1:r0",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        1
+      ],
+      "ring": 0,
+      "lengths_leaf_index": 5,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "raw_deltas": [
+        10,
+        10,
+        2,
+        0,
+        0,
+        2,
+        -2,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:1:r0#pt0",
+        "f0:SITE-59965:1:r0#pt1",
+        "f0:SITE-59965:1:r0#pt2",
+        "f0:SITE-59965:1:r0#pt3"
+      ]
+    }
+  ],
+  "manifests": {}
+}

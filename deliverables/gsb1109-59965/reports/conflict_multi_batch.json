@@ -1,0 +1,99 @@
+{
+  "conflicts": [
+    {
+      "code": "incompatible_targets",
+      "message": "同一实际点 f0:SITE-59965:0:r0#pt0 被多个原位置双签且目标互不相容: 批件PB-20261204-04A/工单WO-A1 要素出现号#1(id=SITE-59965) 子路径[0] 环0 序号0[原点(顶点0)] / 批件PB-20261204-04B/工单WO-B1 要素出现号#1(id=SITE-59965) 子路径[0] 环0 序号4[接缝末点/闭合别名(顶点4)]",
+      "point": {
+        "point_uid": "f0:SITE-59965:0:r0#pt0",
+        "feature_occurrence": 1,
+        "feature_index": 0,
+        "feature_id": "SITE-59965",
+        "geometry_type": "MultiPolygon",
+        "geometry_path": [
+          0
+        ],
+        "ring": 0,
+        "current_slot": 0,
+        "current_ordinal": 0,
+        "signed_vertex": 0,
+        "signed_role": "origin",
+        "declared_version": null,
+        "base_quantized": [
+          0,
+          0
+        ]
+      },
+      "alias_origin_seam_pair": true,
+      "proposed_deltas": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "signatures": [
+        {
+          "batch_id": "PB-20261204-04A",
+          "order_id": "WO-A1",
+          "version": null,
+          "feature_occurrence": 1,
+          "feature_index": 0,
+          "feature_id": "SITE-59965",
+          "geometry_path": [
+            0
+          ],
+          "ring": 0,
+          "vertex": 0,
+          "signed_role": "origin",
+          "alias_of_origin": false,
+          "delta": [
+            1,
+            0
+          ],
+          "target": null,
+          "effective_delta": [
+            1,
+            0
+          ],
+          "base_quantized": [
+            0,
+            0
+          ],
+          "note": null
+        },
+        {
+          "batch_id": "PB-20261204-04B",
+          "order_id": "WO-B1",
+          "version": null,
+          "feature_occurrence": 1,
+          "feature_index": 0,
+          "feature_id": "SITE-59965",
+          "geometry_path": [
+            0
+          ],
+          "ring": 0,
+          "vertex": 4,
+          "signed_role": "seam_closure",
+          "alias_of_origin": true,
+          "delta": [
+            2,
+            0
+          ],
+          "target": null,
+          "effective_delta": [
+            2,
+            0
+          ],
+          "base_quantized": [
+            0,
+            0
+          ],
+          "note": null
+        }
+      ]
+    }
+  ]
+}

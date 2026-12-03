@@ -1,0 +1,20 @@
+{
+  "batch_id": "PB-20261204-05",
+  "version": "archive-v1",
+  "批件说明": "晚到的旧归档版本工单：v1 显示序号1 指原(8,0)，要求东移1",
+  "orders": [
+    {
+      "order_id": "WO-LATE",
+      "feature": 1,
+      "path": [
+        0
+      ],
+      "ring": 0,
+      "vertex": 1,
+      "delta": [
+        1,
+        0
+      ]
+    }
+  ]
+}

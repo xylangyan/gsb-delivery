@@ -1,0 +1,357 @@
+{
+  "format": "geobuf-inspection/1",
+  "precision": 0,
+  "dimensions": 2,
+  "data_type": "feature_collection",
+  "feature_count": 2,
+  "features": [
+    {
+      "feature_index": 0,
+      "feature_occurrence": 1,
+      "id": "SITE-59965",
+      "has_geometry": true
+    },
+    {
+      "feature_index": 1,
+      "feature_occurrence": 2,
+      "id": "SITE-59965",
+      "has_geometry": true
+    }
+  ],
+  "duplicate_ids": [
+    {
+      "id": "SITE-59965",
+      "occurrences": [
+        1,
+        2
+      ]
+    }
+  ],
+  "rings": [
+    {
+      "ring_uid": "f0:SITE-59965:0:r0",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        0
+      ],
+      "ring": 0,
+      "lengths_leaf_index": 2,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "raw_deltas": [
+        0,
+        0,
+        8,
+        0,
+        0,
+        8,
+        -8,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:0:r0#pt0",
+        "f0:SITE-59965:0:r0#pt1",
+        "f0:SITE-59965:0:r0#pt2",
+        "f0:SITE-59965:0:r0#pt3"
+      ]
+    },
+    {
+      "ring_uid": "f0:SITE-59965:0:r1",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        0
+      ],
+      "ring": 1,
+      "lengths_leaf_index": 3,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "raw_deltas": [
+        2,
+        2,
+        4,
+        0,
+        0,
+        4,
+        -4,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:0:r1#pt0",
+        "f0:SITE-59965:0:r1#pt1",
+        "f0:SITE-59965:0:r1#pt2",
+        "f0:SITE-59965:0:r1#pt3"
+      ]
+    },
+    {
+      "ring_uid": "f0:SITE-59965:1:r0",
+      "feature_occurrence": 1,
+      "feature_index": 0,
+      "feature_id": "SITE-59965",
+      "geometry_type": "MultiPolygon",
+      "geometry_path": [
+        1
+      ],
+      "ring": 0,
+      "lengths_leaf_index": 5,
+      "stored_length": 4,
+      "reopened_length": 5,
+      "closed": true,
+      "quantized": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "reopened_quantized": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "raw_deltas": [
+        10,
+        10,
+        2,
+        0,
+        0,
+        2,
+        -2,
+        0
+      ],
+      "point_uids": [
+        "f0:SITE-59965:1:r0#pt0",
+        "f0:SITE-59965:1:r0#pt1",
+        "f0:SITE-59965:1:r0#pt2",
+        "f0:SITE-59965:1:r0#pt3"
+      ]
+    }
+  ],
+  "decoded": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "SITE-59965",
+        "geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  0.0,
+                  0.0
+                ],
+                [
+                  8.0,
+                  0.0
+                ],
+                [
+                  8.0,
+                  8.0
+                ],
+                [
+                  0.0,
+                  8.0
+                ],
+                [
+                  0.0,
+                  0.0
+                ]
+              ],
+              [
+                [
+                  2.0,
+                  2.0
+                ],
+                [
+                  6.0,
+                  2.0
+                ],
+                [
+                  6.0,
+                  6.0
+                ],
+                [
+                  2.0,
+                  6.0
+                ],
+                [
+                  2.0,
+                  2.0
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  10.0,
+                  10.0
+                ],
+                [
+                  12.0,
+                  10.0
+                ],
+                [
+                  12.0,
+                  12.0
+                ],
+                [
+                  10.0,
+                  12.0
+                ],
+                [
+                  10.0,
+                  10.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "点位名称": "一号外环巡测段",
+          "环节编号": 59965,
+          "偏移系数": 1.25,
+          "已复核": true,
+          "备注": [
+            "整数格",
+            "精度0",
+            "闭合环"
+          ],
+          "复核时间": "2026-12-04"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "SITE-59965",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            3.0,
+            3.0
+          ]
+        },
+        "properties": {
+          "点位名称": "同ID备查点",
+          "用途": "重复ID核对"
+        }
+      }
+    ],
+    "name": "GSB1109-59965-巡测样卷"
+  }
+}

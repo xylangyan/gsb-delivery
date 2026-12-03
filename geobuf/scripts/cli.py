@@ -17,6 +17,7 @@ import sys
 import click
 
 import geobuf
+from geobuf.scripts.patch_cli import patch as patch_cmd
 
 
 logging.basicConfig(stream=sys.stderr, level=logging.INFO)
@@ -36,6 +37,9 @@ def print_version(ctx, param, value):
               help="Print Pygeobuf version.")
 def cli():
     """Create a context for this command group."""
+
+
+cli.add_command(patch_cmd)
 
 
 @cli.command(short_help="Encode a GeoJSON feature collection.")

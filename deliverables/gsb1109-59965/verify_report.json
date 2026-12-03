@@ -1,0 +1,253 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "check": "precision_preserved",
+      "ok": true,
+      "detail": {
+        "package": 0,
+        "receipt": 0
+      }
+    },
+    {
+      "check": "dimensions_preserved",
+      "ok": true,
+      "detail": {
+        "package": 2,
+        "receipt": 2
+      }
+    },
+    {
+      "check": "duplicate_ids_match",
+      "ok": true,
+      "detail": {
+        "package": [
+          {
+            "id": "SITE-59965",
+            "occurrences": [
+              1,
+              2
+            ]
+          }
+        ],
+        "receipt": [
+          {
+            "id": "SITE-59965",
+            "occurrences": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "check": "ring_count_match",
+      "ok": true,
+      "detail": {
+        "package_rings": 3,
+        "receipt_rings": 3
+      }
+    },
+    {
+      "check": "changed_quantized:f0:SITE-59965:0:r0#pt0",
+      "ok": true,
+      "detail": {
+        "actual": [
+          1,
+          0
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "check": "ring_length:f0:SITE-59965:0:r0",
+      "ok": true,
+      "detail": {
+        "actual": 4,
+        "receipt": 4
+      }
+    },
+    {
+      "check": "changed_quantized:f0:SITE-59965:0:r0#pt1",
+      "ok": true,
+      "detail": {
+        "actual": [
+          9,
+          0
+        ],
+        "expected": [
+          9,
+          0
+        ]
+      }
+    },
+    {
+      "check": "ring_length:f0:SITE-59965:0:r0",
+      "ok": true,
+      "detail": {
+        "actual": 4,
+        "receipt": 4
+      }
+    },
+    {
+      "check": "untouched_raw_sequence:f0:SITE-59965:0:r1",
+      "ok": true,
+      "detail": {
+        "before": [
+          2,
+          2,
+          4,
+          0,
+          0,
+          4,
+          -4,
+          0
+        ],
+        "after": [
+          2,
+          2,
+          4,
+          0,
+          0,
+          4,
+          -4,
+          0
+        ]
+      }
+    },
+    {
+      "check": "untouched_quantized:f0:SITE-59965:0:r1",
+      "ok": true,
+      "detail": {
+        "before": [
+          [
+            2,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "after": [
+          [
+            2,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "check": "closure:f0:SITE-59965:0:r1",
+      "ok": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "check": "untouched_raw_sequence:f0:SITE-59965:1:r0",
+      "ok": true,
+      "detail": {
+        "before": [
+          10,
+          10,
+          2,
+          0,
+          0,
+          2,
+          -2,
+          0
+        ],
+        "after": [
+          10,
+          10,
+          2,
+          0,
+          0,
+          2,
+          -2,
+          0
+        ]
+      }
+    },
+    {
+      "check": "untouched_quantized:f0:SITE-59965:1:r0",
+      "ok": true,
+      "detail": {
+        "before": [
+          [
+            10,
+            10
+          ],
+          [
+            12,
+            10
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            10,
+            12
+          ]
+        ],
+        "after": [
+          [
+            10,
+            10
+          ],
+          [
+            12,
+            10
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            10,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "check": "closure:f0:SITE-59965:1:r0",
+      "ok": true,
+      "detail": [
+        10,
+        10
+      ]
+    }
+  ],
+  "summary": {
+    "total": 14,
+    "failed": 0
+  }
+}
