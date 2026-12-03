@@ -1,0 +1,179 @@
+{
+  "ledger_id": "gsb1109-sample-xiaoyang",
+  "title": "GSB1109 小样清册：A/B/C 三家目录按书号回执",
+  "task_ref": "GSB1109-PERSONAL-59977",
+  "approval_threshold": 2,
+  "note": "所有书一律按 isbnlib 可验证的 ISBN-13 立账；ISBN-10 等价写法并入同一册。核对不分方向，核准按一对书记。",
+  "books": {
+    "9780826497529": {
+      "label": "A",
+      "name": "小样书 A（旧版口径）",
+      "isbn10": "0826497527"
+    },
+    "9780132350884": {
+      "label": "B",
+      "name": "小样书 B（中间版）",
+      "isbn10": "0132350882"
+    },
+    "9780201616224": {
+      "label": "C",
+      "name": "小样书 C（现版口径）",
+      "isbn10": "020161622X"
+    }
+  },
+  "sources": [
+    {"source_id": "red", "name": "红目录", "code": "RED"},
+    {"source_id": "blue", "name": "蓝目录", "code": "BLUE"},
+    {"source_id": "green", "name": "绿目录", "code": "GREEN"}
+  ],
+  "attributions": [
+    {
+      "export_id": "red:isbn13-feed",
+      "source_id": "red",
+      "format": "json",
+      "signoff_id": "SIGNOFF-RED-01",
+      "note": "红目录主出口，ISBN-13 口径"
+    },
+    {
+      "export_id": "red:isbn10-feed",
+      "source_id": "red",
+      "format": "xml",
+      "signoff_id": "SIGNOFF-RED-01",
+      "note": "红目录交来的第二份格式不同的出口；签批表 SIGNOFF-RED-01 指出它同属红目录，只算一家"
+    },
+    {
+      "export_id": "blue:feed",
+      "source_id": "blue",
+      "format": "json",
+      "signoff_id": "SIGNOFF-BLUE-01",
+      "note": "蓝目录唯一出口"
+    },
+    {
+      "export_id": "green:feed",
+      "source_id": "green",
+      "format": "csv",
+      "signoff_id": "SIGNOFF-GREEN-01",
+      "note": "绿目录唯一出口"
+    }
+  ],
+  "receipts": [
+    {
+      "receipt_id": "R-RED-A-AB-001",
+      "source_id": "red",
+      "export_id": "red:isbn13-feed",
+      "occurrence_no": "RED-FAX-2026-0001",
+      "queried_isbn": "9780826497529",
+      "returned_isbns": ["9780132350884"],
+      "submitted_at": "2026-11-20T09:00:00+08:00",
+      "signed": true,
+      "note": "红目录报 A 与 B（ISBN-13 原口径）"
+    },
+    {
+      "receipt_id": "R-RED-A-AB-I10-002",
+      "source_id": "red",
+      "export_id": "red:isbn10-feed",
+      "occurrence_no": "RED-FAX-2026-0002",
+      "queried_isbn": "0826497527",
+      "returned_isbns": ["0132350882"],
+      "submitted_at": "2026-11-20T09:05:00+08:00",
+      "signed": true,
+      "note": "红目录另一格式出口把 A 写作 0826497527（=9780826497529）、B 写作 0132350882（=9780132350884）；等价并书，仍是红目录同一条 A-B 凭据的原凭证，不添一家、不重复计来源"
+    },
+    {
+      "receipt_id": "R-RED-B-EMPTY-003",
+      "source_id": "red",
+      "export_id": "red:isbn13-feed",
+      "occurrence_no": "RED-FAX-2026-0003",
+      "queried_isbn": "9780132350884",
+      "returned_isbns": [],
+      "submitted_at": "2026-11-21T10:00:00+08:00",
+      "signed": true,
+      "note": "红目录针对 B 的首次回执：物理回执已交、实际返回序列为空（已交空回执），不产生异书边"
+    },
+    {
+      "receipt_id": "R-BLUE-A-AB-004",
+      "source_id": "blue",
+      "export_id": "blue:feed",
+      "occurrence_no": "BLUE-FAX-2026-0010",
+      "queried_isbn": "9780826497529",
+      "returned_isbns": ["9780132350884"],
+      "submitted_at": "2026-11-20T11:00:00+08:00",
+      "signed": true,
+      "note": "蓝目录报 A 与 B"
+    },
+    {
+      "receipt_id": "R-BLUE-B-BC-005",
+      "source_id": "blue",
+      "export_id": "blue:feed",
+      "occurrence_no": "BLUE-FAX-2026-0011",
+      "queried_isbn": "9780132350884",
+      "returned_isbns": ["9780201616224"],
+      "submitted_at": "2026-11-20T11:05:00+08:00",
+      "signed": true,
+      "note": "蓝目录报 B 与 C"
+    },
+    {
+      "receipt_id": "R-GREEN-B-BC-006",
+      "source_id": "green",
+      "export_id": "green:feed",
+      "occurrence_no": "GREEN-FAX-2026-0020",
+      "queried_isbn": "9780132350884",
+      "returned_isbns": ["9780201616224"],
+      "submitted_at": "2026-11-20T12:00:00+08:00",
+      "signed": true,
+      "note": "绿目录只报 B 与 C"
+    }
+  ],
+  "expected_slots": [
+    {
+      "slot_id": "E-GREEN-A-001",
+      "source_id": "green",
+      "export_id": "green:feed",
+      "occurrence_no": "GREEN-FAX-2026-0021",
+      "queried_isbn": "9780826497529",
+      "state": "missing",
+      "note": "绿目录就 A 的回执应交未交：这是缺一份回执，与 R-RED-B-EMPTY-003 那张已交的空回执分开记账"
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "K-RED-B-ADD-C-001",
+      "seq": 1,
+      "kind": "correction",
+      "issued_at": "2026-11-25T09:00:00+08:00",
+      "title": "红目录针对 B 的勘误：实际返回添上 C",
+      "basis": "红目录勘误改单 K-RED-B-ADD-C-001，明确替代回执号 R-RED-B-EMPTY-003；勘误回执 R-RED-B-BC-ERR-007 沿用原发生号 RED-FAX-2026-0003-ERR1",
+      "supersedes": ["R-RED-B-EMPTY-003"],
+      "replacement_receipts": [
+        {
+          "receipt_id": "R-RED-B-BC-ERR-007",
+          "source_id": "red",
+          "export_id": "red:isbn13-feed",
+          "occurrence_no": "RED-FAX-2026-0003-ERR1",
+          "queried_isbn": "9780132350884",
+          "returned_isbns": ["9780201616224"],
+          "submitted_at": "2026-11-25T09:00:00+08:00",
+          "signed": true,
+          "note": "勘误后红目录针对 B 的实际返回序列添上 C；红家自此可用 A-B（原回执）接 B-C（本勘误）连成 A 到 C 的自家链"
+        }
+      ],
+      "affected_isbns": ["9780132350884", "9780201616224"]
+    },
+    {
+      "order_id": "K-BLUE-REVOKE-AB-002",
+      "seq": 2,
+      "kind": "revocation",
+      "issued_at": "2026-11-28T15:00:00+08:00",
+      "title": "撤销蓝目录 A 到 B 的凭据，保留蓝目录 B 到 C",
+      "basis": "签批撤回单 K-BLUE-REVOKE-AB-002 明确替代回执号 R-BLUE-A-AB-004（蓝目录 A→B 凭据）；R-BLUE-B-BC-005（蓝目录 B→C）仍为已签有效",
+      "supersedes": ["R-BLUE-A-AB-004"],
+      "replacement_receipts": [],
+      "affected_isbns": ["9780826497529", "9780132350884"]
+    }
+  ],
+  "watchlist": [
+    {"pair_id": "W-AB", "old_isbn": "9780826497529", "new_isbn": "9780132350884", "label": "A-B", "published": true, "watched": true},
+    {"pair_id": "W-BC", "old_isbn": "9780132350884", "new_isbn": "9780201616224", "label": "B-C", "published": true, "watched": true},
+    {"pair_id": "W-AC", "old_isbn": "9780826497529", "new_isbn": "9780201616224", "label": "A-C", "published": true, "watched": true}
+  ]
+}

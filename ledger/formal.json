@@ -1,0 +1,191 @@
+{
+  "ledger_id": "gsb1109-formal-catalog",
+  "title": "正式目录清册：出口授权批量更正与已关注旧书号对任务",
+  "task_ref": "GSB1109-PERSONAL-59977",
+  "approval_threshold": 2,
+  "note": "批量更正整单原子生效：只对变更实际涉及的来源与已关注书对复核；移除一条物理回执不等于撤掉同目录另一份原回执证明的边。",
+  "books": {
+    "9780321888884": {"label": "D", "name": "正式小样旧版书 D"},
+    "9780134685991": {"label": "E", "name": "版次链中间书 E"},
+    "9780596517748": {"label": "F", "name": "正式小样现版书 F"},
+    "9781491927281": {"label": "K", "name": "甲目录更正后实际返回 K"},
+    "9787111407010": {"label": "L", "name": "乙目录更正后实际返回 L"},
+    "9787121363450": {"label": "M", "name": "无关关注对旧书 M"},
+    "9780012345672": {"label": "N", "name": "无关关注对新书 N"}
+  },
+  "sources": [
+    {"source_id": "jia", "name": "甲目录", "code": "JIA"},
+    {"source_id": "yi", "name": "乙目录", "code": "YI"},
+    {"source_id": "ding", "name": "丁目录", "code": "DING"}
+  ],
+  "attributions": [
+    {
+      "export_id": "jia:marc",
+      "source_id": "jia",
+      "format": "MARC21",
+      "signoff_id": "SIGNOFF-JIA-01",
+      "note": "甲目录 MARC 出口；批量更正 BATCH-AUTH-20261204-01 覆盖该出口的授权"
+    },
+    {
+      "export_id": "jia:csv",
+      "source_id": "jia",
+      "format": "CSV",
+      "signoff_id": "SIGNOFF-JIA-01",
+      "note": "甲目录交来的第二份格式不同的出口；签批表确认同属甲目录，只算一家，其原回执不受 MARC 出口更正牵连"
+    },
+    {
+      "export_id": "yi:json",
+      "source_id": "yi",
+      "format": "JSON",
+      "signoff_id": "SIGNOFF-YI-01",
+      "note": "乙目录 JSON 出口"
+    },
+    {
+      "export_id": "ding:csv",
+      "source_id": "ding",
+      "format": "CSV",
+      "signoff_id": "SIGNOFF-DING-01",
+      "note": "丁目录 CSV 出口，本批更正不涉及"
+    }
+  ],
+  "receipts": [
+    {
+      "receipt_id": "R-JIA-DE-MARC-1001",
+      "source_id": "jia",
+      "export_id": "jia:marc",
+      "occurrence_no": "JIA-MARC-1001",
+      "queried_isbn": "9780321888884",
+      "returned_isbns": ["9780134685991"],
+      "submitted_at": "2026-11-10T08:00:00+08:00",
+      "signed": true,
+      "note": "甲目录 MARC 出口：D 核到 E；本批 ITEM-1 明确替代这一条物理回执"
+    },
+    {
+      "receipt_id": "R-JIA-DE-CSV-2002",
+      "source_id": "jia",
+      "export_id": "jia:csv",
+      "occurrence_no": "JIA-CSV-2002",
+      "queried_isbn": "9780321888884",
+      "returned_isbns": ["9780134685991"],
+      "submitted_at": "2026-11-10T08:10:00+08:00",
+      "signed": true,
+      "note": "甲目录 CSV 出口（另一格式）的原回执同样证明 D-E；MARC 回执被移除后，本条仍使甲目录保住 D-E 凭据"
+    },
+    {
+      "receipt_id": "R-YI-DE-JSON-4000",
+      "source_id": "yi",
+      "export_id": "yi:json",
+      "occurrence_no": "YI-JSON-4000",
+      "queried_isbn": "9780321888884",
+      "returned_isbns": ["9780134685991"],
+      "submitted_at": "2026-11-10T09:00:00+08:00",
+      "signed": true,
+      "note": "乙目录独立证明 D-E，使 D-E 在批量前后都保持双来源核准"
+    },
+    {
+      "receipt_id": "R-JIA-DF-CSV-2009",
+      "source_id": "jia",
+      "export_id": "jia:csv",
+      "occurrence_no": "JIA-CSV-2009",
+      "queried_isbn": "9780321888884",
+      "returned_isbns": ["9780596517748"],
+      "submitted_at": "2026-11-11T08:00:00+08:00",
+      "signed": true,
+      "note": "D-F 两条冗余关键回执之一（甲目录直核 F）；单独移除它时乙目录那条仍在，路不断"
+    },
+    {
+      "receipt_id": "R-YI-DF-JSON-4010",
+      "source_id": "yi",
+      "export_id": "yi:json",
+      "occurrence_no": "YI-JSON-4010",
+      "queried_isbn": "9780321888884",
+      "returned_isbns": ["9780596517748"],
+      "submitted_at": "2026-11-11T09:00:00+08:00",
+      "signed": true,
+      "note": "D-F 两条冗余关键回执之二（乙目录直核 F）；单独移除它时甲目录那条仍在，路不断"
+    },
+    {
+      "receipt_id": "R-DING-MN-CSV-5001",
+      "source_id": "ding",
+      "export_id": "ding:csv",
+      "occurrence_no": "DING-CSV-5001",
+      "queried_isbn": "9787121363450",
+      "returned_isbns": ["9780012345672"],
+      "submitted_at": "2026-11-12T08:00:00+08:00",
+      "signed": true,
+      "note": "丁目录 M-N 回执，与本批更正完全无关，增量重查不得遍历它"
+    }
+  ],
+  "expected_slots": [],
+  "orders": [
+    {
+      "order_id": "BATCH-AUTH-20261204-01",
+      "seq": 1,
+      "kind": "batch_authority",
+      "issued_at": "2026-12-04T06:30:00+08:00",
+      "title": "覆盖甲目录 MARC 出口授权的批量更正，并跨多份回执合并替换 D-F 凭据",
+      "basis": "批量更正单 BATCH-AUTH-20261204-01：ITEM-1 处理甲 MARC 出口授权；ITEM-2/ITEM-3 对两条 D-F 回执做合并替换。整单合并后才生效，不按逐笔中间结果更新签发/核准状态",
+      "scope_export_ids": ["jia:marc"],
+      "export_authority_changes": [
+        {
+          "export_id": "jia:marc",
+          "action": "authority_corrected",
+          "basis": "BATCH-AUTH-20261204-01 / 签批表 SIGNOFF-JIA-01 附批",
+          "note": "该出口授权被批量更正覆盖；其名下物理回执 R-JIA-DE-MARC-1001 被替代"
+        }
+      ],
+      "items": [
+        {
+          "item_id": "ITEM-1",
+          "supersedes": ["R-JIA-DE-MARC-1001"],
+          "replacement_receipts": [],
+          "note": "移除甲 MARC 物理回执；D-E 边仍由同目录另一份原回执 R-JIA-DE-CSV-2002（CSV 出口）证明，甲目录来源见证不消失"
+        },
+        {
+          "item_id": "ITEM-2",
+          "supersedes": ["R-JIA-DF-CSV-2009"],
+          "replacement_receipts": [
+            {
+              "receipt_id": "R-JIA-DF-CSV-2009-REV1",
+              "source_id": "jia",
+              "export_id": "jia:csv",
+              "occurrence_no": "JIA-CSV-2009-REV1",
+              "queried_isbn": "9780321888884",
+              "returned_isbns": ["9781491927281"],
+              "submitted_at": "2026-12-04T06:30:00+08:00",
+              "signed": true,
+              "note": "合并替换：甲目录更正后 D 的实际返回序列为 K，不再返回 F"
+            }
+          ],
+          "note": "合并替换第一条 D-F 关键回执"
+        },
+        {
+          "item_id": "ITEM-3",
+          "supersedes": ["R-YI-DF-JSON-4010"],
+          "replacement_receipts": [
+            {
+              "receipt_id": "R-YI-DF-JSON-4010-REV1",
+              "source_id": "yi",
+              "export_id": "yi:json",
+              "occurrence_no": "YI-JSON-4010-REV1",
+              "queried_isbn": "9780321888884",
+              "returned_isbns": ["9787111407010"],
+              "submitted_at": "2026-12-04T06:30:00+08:00",
+              "signed": true,
+              "note": "合并替换：乙目录更正后 D 的实际返回序列为 L，不再返回 F"
+            }
+          ],
+          "note": "合并替换第二条 D-F 关键回执"
+        }
+      ],
+      "supersedes": ["R-JIA-DE-MARC-1001", "R-JIA-DF-CSV-2009", "R-YI-DF-JSON-4010"],
+      "replacement_receipts": [],
+      "affected_isbns": ["9780321888884", "9780134685991", "9780596517748", "9781491927281", "9787111407010"]
+    }
+  ],
+  "watchlist": [
+    {"pair_id": "W-DE", "old_isbn": "9780321888884", "new_isbn": "9780134685991", "label": "D-E", "published": true, "watched": true, "note": "已发布且受关注的旧书号对：甲双出口+乙见证，批后见证回执变化但核准不撤"},
+    {"pair_id": "W-DF", "old_isbn": "9780321888884", "new_isbn": "9780596517748", "label": "D-F", "published": true, "watched": true, "note": "已发布且受关注的旧书号对：两条回执冗余，单撤其一仍有路，合并替换后才真断开并撤回核准"},
+    {"pair_id": "W-MN", "old_isbn": "9787121363450", "new_isbn": "9780012345672", "label": "M-N", "published": true, "watched": true, "note": "已发布且受关注但与本批无关：增量重查应跳过，不遍历丁目录"}
+  ]
+}
