@@ -16,6 +16,11 @@ Usage:
           (ID_OR_NAME ... | --all) ([-O JSONL_OUTPUT] | [-D DIRECTORY])
           [-p PROCESSES] [-qwz --include-private --include-drafts --include-deleted --datastore-fields --resource-views]
           [[-c CONFIG] [-u USER] | -r SITE_URL [-a APIKEY] [-g] [--insecure]]
+  ckanapi dump datasets
+          (--manifest=APPLICATION | --order-file=APPLICATION)
+          [--state=STATE_FILE | --checkpoint=STATE_FILE]
+          [-O JSONL_OUTPUT] [-p PROCESSES] [-qwz]
+          [[-c CONFIG] [-u USER] | -r SITE_URL [-a APIKEY] [-g] [--insecure]]
   ckanapi dump (groups | organizations | users | related)
           (ID_OR_NAME ... | --all) ([-O JSONL_OUTPUT] | [-D DIRECTORY])
           [-p PROCESSES] [-qwzU]
@@ -52,6 +57,19 @@ Options:
   --version                 show version
   -a --apikey=APIKEY        API key to use for remote actions
   --all                     all the things
+  --manifest=APPLICATION    ordered application manifest (申请单) for
+                            datasets dump: a JSON file with an ordered
+                            "slots" list of fixed ids or name aliases with
+                            round-approved {"id", "version"} bindings.
+                            Enables per-slot checkpoint/resume export with
+                            ordered JSONL envelopes; approved bindings are
+                            pinned even when live names change later.
+                            (alias: --order-file)
+  --state=STATE_FILE        checkpoint file for a --manifest export,
+                            recording only confirmed deliveries and
+                            attributed replies. Defaults to
+                            APPLICATION.checkpoint.json next to the manifest
+                            (alias: --checkpoint)
   -c --config=CONFIG        CKAN configuration file for local actions,
                             defaults to $CKAN_INI or development.ini
   -d --datastore-fields     export datastore field information along with

@@ -1,5 +1,17 @@
 # ckanapi Changelog
 
+## Unreleased
+
+* Add ordered application-manifest export (`ckanapi dump datasets --manifest`)
+  with per-slot approved id/version bindings for name aliases, durable
+  per-slot checkpoints (`--state`), crash/resume that never redirects an
+  approved alias to a later same-named dataset, deduplicated shared bodies
+  while preserving every slot identity, ordered envelope JSONL with
+  response versions and concrete missing-evidence replies. Includes a
+  stateful local CKAN stand-in, an end-to-end cut/resume scenario driver
+  (`examples/ordered_export_scenario.py`) and tests in
+  `ckanapi/tests/test_ordered_export.py` (duplicate delivery, a new
+  application explicitly approving D, and the legacy plain dump).
 
 ## v4.11 - 2026-03-20
 

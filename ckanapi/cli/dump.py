@@ -36,6 +36,11 @@ def dump_things(ckan, thing, arguments,
     if arguments['--worker']:
         return dump_things_worker(ckan, thing, arguments)
 
+    if arguments.get('--manifest') or arguments.get('--order-file'):
+        from ckanapi.cli.ordered import run_manifest_dump
+        return run_manifest_dump(ckan, arguments,
+            stdout=stdout, stderr=stderr, worker_pool=worker_pool)
+
     log = None
     if arguments['--log']:
         log = open(arguments['--log'], 'ab')
@@ -162,22 +167,35 @@ def dump_things_worker(ckan, thing, arguments,
         'related':'related_show'
         }[thing]
 
-    def reply(error, record=None):
+    def reply(error, record=None, detail=None):
         """
         format messages to be sent back to parent process
+
+        The legacy three-element reply is ``[timestamp, error, record]``.
+        Application-manifest jobs may append a fourth element with the
+        concrete error detail used as missing-evidence in the checkpoint.
         """
-        stdout.write(compact_json([
+        message = [
             datetime.now().isoformat(),
             error,
-            record]) + b'\n')
+            record]
+        if detail:
+            message.append(detail)
+        stdout.write(compact_json(message) + b'\n')
         stdout.flush()
 
     for line in iter(stdin.readline, b''):
         try:
-            name = json.loads(line.decode('utf-8'))
+            job = json.loads(line.decode('utf-8'))
         except UnicodeDecodeError as e:
             reply('UnicodeDecodeError')
             continue
+
+        if isinstance(job, dict) and job.get('__ckanapi_app_job__'):
+            _dump_application_job(ckan, thing, arguments, job, reply)
+            continue
+
+        name = job
 
         try:
             requests_kwargs = None
@@ -206,6 +224,71 @@ def dump_things_worker(ckan, thing, arguments,
             if thing == 'users' and arguments['--api-tokens']:
                 populate_api_tokens(ckan, obj)
             reply(None, obj)
+
+
+def _error_detail(exc):
+    """Extract a concrete, JSON-safe message from a ckanapi error."""
+    message = getattr(exc, 'extra_msg', None)
+    if isinstance(message, str) and message.strip():
+        return message
+    if isinstance(message, dict):
+        try:
+            return compact_json(message).decode('utf-8')
+        except (TypeError, ValueError):
+            pass
+    try:
+        text = str(exc)
+    except Exception:
+        return type(exc).__name__
+    return text or type(exc).__name__
+
+
+def _dump_application_job(ckan, thing, arguments, job, reply):
+    """
+    Handle one ordered-application job message.
+
+    The job carries the exact package_show parameters approved by the
+    manifest slot (e.g. ``{'id': 'A', 'version': 7}``); alias slots are
+    resolved to their approved binding by the parent before dispatch, so
+    the worker never performs a live name lookup for them.
+    """
+    thing_show = {
+        'datasets': 'package_show',
+        'groups': 'group_show',
+        'organizations': 'organization_show',
+        'users': 'user_show',
+        'related': 'related_show'
+        }[thing]
+
+    params = dict(job.get('params') or {})
+    params.setdefault('include_datasets', False)
+    params.setdefault('include_password_hash', True)
+    if arguments.get('--include-users'):
+        params['include_users'] = True
+
+    requests_kwargs = {'verify': False} if arguments.get('--insecure') else None
+    try:
+        obj = ckan.call_action(thing_show, params,
+            requests_kwargs=requests_kwargs)
+    except NotFound as exc:
+        reply('NotFound', detail=_error_detail(exc))
+        return
+    except NotAuthorized as exc:
+        reply('NotAuthorized', detail=_error_detail(exc))
+        return
+    except CKANAPIError as exc:
+        reply(type(exc).__name__, detail=_error_detail(exc))
+        return
+
+    if thing == 'datasets' and arguments.get('--datastore-fields'):
+        for res in obj.get('resources', []):
+            populate_datastore_res_fields(ckan, res)
+    if thing == 'datasets' and arguments.get('--resource-views'):
+        for res in obj.get('resources', []):
+            populate_res_views(ckan, res)
+    if thing == 'users' and arguments.get('--api-tokens'):
+        populate_api_tokens(ckan, obj)
+    reply(None, obj)
 
 
 def _worker_command_line(thing, arguments):

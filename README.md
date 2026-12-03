@@ -244,6 +244,74 @@ in the datapackage.json file but the actual resource data will not be downloaded
 $ ckanapi dump datasets --all --datapackages=./output_directory/ -r http://sourceckan.example.com
 ```
 
+#### 🔧 Ordered application export with approved aliases and checkpoint resume
+
+When an export follows an ordered application form (申请单) — a list of
+catalog slots, some naming fixed dataset ids and some naming aliases with
+a binding that was approved for the current round — use
+`--manifest=APPLICATION.json`.  Each slot keeps its original identity and
+approval for the whole run: an alias slot is fetched through its approved
+`{"id", "version"}` binding (a pinned `package_show` call), never through
+the live name, so a same-named dataset created later cannot fill an
+unfinished slot after a restart.
+
+```
+$ ckanapi dump datasets --manifest application.json \
+    --state application.checkpoint.json -O ordered.jsonl \
+    -p 3 -r http://localhost:8912
+```
+
+The manifest is a JSON object with an ordered `slots` list; slot ids are
+optional (defaults to `slot-001`, ...) and the request may be written in
+either nested or flat form:
+
+```json
+{
+  "application_id": "GSB1109-four-tickets",
+  "slots": [
+    {"slot": "t1", "request": {"kind": "id", "id": "A", "version": 7}},
+    {"slot": "t2", "request": {"kind": "alias", "name": "garden",
+                              "binding": {"id": "A", "version": 7}}},
+    {"slot": "t3", "request": {"kind": "id", "id": "B"}},
+    {"slot": "t4", "request": {"kind": "alias", "name": "grove",
+                               "binding": {"id": "C", "version": 3}}}
+  ]
+}
+```
+
+Behavior guarantees:
+
+* Fast replies are recorded as they arrive, but `ordered.jsonl` contains
+  one envelope per slot **in manifest order**, each carrying the original
+  request, the resolved `id`/`version`, a body sha256 and the full
+  `package_show` record (or concrete error evidence for a terminal
+  `NotFound`/`NotAuthorized` reply).
+* The checkpoint file records only confirmable complete deliveries and
+  attributed replies in a per-slot map — completed slots are not assumed
+  to be a contiguous prefix.  A half-received reply or a killed worker
+  leaves the affected slots `pending`; re-running the same command with
+  the same `--manifest` and `--state` resumes them.  Already settled slots
+  (including a middle ticket such as B) are reconstructed from the
+  checkpoint without another API call and keep their original reply
+  identity.
+* Slots that explicitly approve the same `(id, version)` share one
+  stored body and one fetch per target; every slot still emits its own
+  envelope with its own slot identity (`shared_body`/`shared_from` mark
+  the deduplication).
+* A checkpoint is bound to its manifest (application id + digest); reusing
+  it with a different application is refused.  A brand-new manifest that
+  explicitly approves a later dataset (for example `garden` bound to `D`)
+  is a separate application and exports `D` normally.
+* The legacy `ckanapi dump datasets ID_OR_NAME ...` and `--all` paths are
+  unchanged and still emit raw ordered JSONL records.
+
+The state file defaults to `APPLICATION.checkpoint.json` next to the
+manifest.  The scenario in `examples/ordered_export_scenario.py` drives a
+stateful local CKAN stand-in (`ckanapi/tests/mock/order_ckan.py`) through
+the four-ticket cut-and-resume story; `ckanapi/tests/test_ordered_export.py`
+covers the scenario plus duplicate delivery, a new application approving
+`D`, and the ordinary dump path.
+
 ### Batch Actions
 
 Run a set of actions from a JSON lines file. For local actions this is much faster than running
