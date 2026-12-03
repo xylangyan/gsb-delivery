@@ -304,6 +304,111 @@ class TemplateMinerTest(unittest.TestCase):
                     self.assertListEqual([parameter.mask_name for parameter in extracted_parameters],
                                          expected_mask_names)
 
+    def test_extract_parameters_strict_backreferences(self):
+        # Same mask name with two legal patterns: an unnamed back-reference and
+        # a named-group back-reference. Each slot must validate on its own capture.
+        config = TemplateMinerConfig()
+        config.masking_instructions.append(MaskingInstruction(r"([A-Z]{2})-\1", "TAG"))
+        config.masking_instructions.append(MaskingInstruction(r"(?P<x>[A-Z]{2}):(?P=x)", "TAG"))
+        template_miner = TemplateMiner(None, config)
+
+        result = template_miner.add_log_message("slot AB-AB again CD-CD")
+        template = result["template_mined"]
+        self.assertEqual("slot <TAG> again <TAG>", template)
+
+        def strict_values(message):
+            extracted = template_miner.extract_parameters(template, message, exact_matching=True)
+            if extracted is None:
+                return None
+            return [(parameter.value, parameter.mask_name) for parameter in extracted]
+
+        # ordered values and mask names
+        self.assertEqual([("AB-AB", "TAG"), ("CD-CD", "TAG")],
+                         strict_values("slot AB-AB again CD-CD"))
+
+        # the second half of every slot must repeat that slot's own first half
+        self.assertIsNone(strict_values("slot AB-AC again CD-CD"))
+        self.assertIsNone(strict_values("slot AB-AB again CD-AB"))
+        self.assertIsNone(strict_values("slot AB:AB again CD:AB"))
+
+        # both slots use the named-group pattern
+        self.assertEqual([("GH:GH", "TAG"), ("EF:EF", "TAG")],
+                         strict_values("slot GH:GH again EF:EF"))
+
+        # the two slots independently select the matching pattern for their value
+        self.assertEqual([("AB-AB", "TAG"), ("EF:EF", "TAG")],
+                         strict_values("slot AB-AB again EF:EF"))
+
+        # a slot value that satisfies neither pattern is rejected
+        self.assertIsNone(strict_values("slot AB-AB again EF-EG"))
+
+        # approximate matching keeps its legacy lenient behavior on the same template
+        approximate = template_miner.extract_parameters(
+            template, "slot AB-AC again CD-CD", exact_matching=False)
+        self.assertIsNotNone(approximate)
+        self.assertEqual(["AB-AC", "CD-CD"], [parameter.value for parameter in approximate])
+
+    def test_rewrite_masking_pattern_preserves_escapes(self):
+        import re as _re
+        from drain3.template_miner import _rewrite_masking_pattern
+
+        def rewrite(pattern):
+            counter = [0]
+
+            def next_name():
+                counter[0] += 1
+                return f"g_{counter[0]}"
+
+            return _rewrite_masking_pattern(pattern, next_name)
+
+        # octal escapes inside character classes and literal backslash-digit sequences
+        # must stay byte-for-byte identical and keep matching exactly like the originals
+        for pattern, matching, non_matching in [
+            (r"X[\7]Y", "X\x07Y", "X1Y"),
+            (r"[\012]z", "\nz", "1z"),
+            (r"a\\1b", r"a\1b", "a1b"),
+            (r"(\w)\1-end", "aa-end", "ab-end"),
+            (r"((?P<p_0>[*_])\2{0,2}).*?\1", "___very___", "__x_y"),
+            (r"(?P<a>(x)(?P<b>y))\1\2\3(?P=a)(?P=b)", "xyxyxyxyy", "xyxyxyxyx"),
+        ]:
+            rewritten = rewrite(pattern)
+            original_regex = _re.compile(pattern)
+            rewritten_regex = _re.compile(rewritten)
+            self.assertIsNotNone(original_regex.fullmatch(matching), pattern)
+            self.assertIsNotNone(rewritten_regex.fullmatch(matching), rewritten)
+            self.assertIsNone(original_regex.fullmatch(non_matching), pattern)
+            self.assertIsNone(rewritten_regex.fullmatch(non_matching), rewritten)
+
+        # patterns without back-references gain uniquely named capturing groups
+        self.assertEqual(r"(?P<g_1>\d{1,3}\.){3}\d{1,3}", rewrite(r"(\d{1,3}\.){3}\d{1,3}"))
+
+        # an invalid back-reference remains invalid, as it would be standalone
+        with self.assertRaises(_re.error):
+            _re.compile(rewrite(r"back\1slash"))
+
+    def test_extract_parameters_strict_escape_masks_end_to_end(self):
+        config = TemplateMinerConfig()
+        config.drain_extra_delimiters = ["_"]
+        config.masking_instructions.append(MaskingInstruction(r"a\\1b", "LIT"))
+        config.masking_instructions.append(MaskingInstruction(r"X[\7]Y", "OCT"))
+        template_miner = TemplateMiner(None, config)
+
+        result = template_miner.add_log_message(f"hit a\\1b and X\x07Y done")
+        template = result["template_mined"]
+        self.assertEqual("hit <LIT> and <OCT> done", template)
+
+        extracted = template_miner.extract_parameters(
+            template, f"hit_a\\1b and X\x07Y done", exact_matching=True)
+        self.assertEqual([("a\\1b", "LIT"), ("X\x07Y", "OCT")],
+                         [(parameter.value, parameter.mask_name) for parameter in extracted])
+
+        self.assertIsNone(
+            template_miner.extract_parameters(template, "hit a1b and X\x07Y done",
+                                              exact_matching=True))
+        self.assertIsNone(
+            template_miner.extract_parameters(template, "hit a\\1b and X1Y done",
+                                              exact_matching=True))
+
     def test_match_only(self):
         config = TemplateMinerConfig()
         config.drain_extra_delimiters = ["_"]

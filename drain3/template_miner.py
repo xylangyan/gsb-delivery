@@ -5,7 +5,7 @@ import logging
 import re
 import time
 import zlib
-from typing import Optional, Mapping, MutableMapping, NamedTuple, Sequence, Tuple, Union
+from typing import Callable, Optional, Mapping, MutableMapping, NamedTuple, Sequence, Tuple, Union
 
 import jsonpickle  # type: ignore[import]
 from cachetools import LRUCache, cachedmethod
@@ -22,6 +22,120 @@ logger = logging.getLogger(__name__)
 config_filename = 'drain3.ini'
 
 ExtractedParameter = NamedTuple("ExtractedParameter", [("value", str), ("mask_name", str)])
+
+_NAMED_GROUP_OPEN_RE = re.compile(r"\(\?P<([A-Za-z_]\w*)>")
+_NAMED_GROUP_BACKREF_RE = re.compile(r"\(\?P=([A-Za-z_]\w*)\)")
+_CHARACTER_CLASS_RE = re.compile(r"\[(?:\]|\\.|[^\\\]])*\]")
+_OCTAL_DIGITS = frozenset("01234567")
+
+
+def _rewrite_masking_pattern(pattern: str, get_next_param_name: Callable[[], str]) -> str:
+    """
+    Rewrite a masking regex so it can be embedded as one slot of a template regex.
+
+    Every capturing group (numbered or named) becomes a uniquely named group and
+    every back-reference is repointed to the corresponding fresh name. Group
+    numbering follows Python's global ordering across numbered and named groups,
+    so a back-reference always repeats a capture made inside its own slot, even
+    when the same mask occurs multiple times in one template.
+
+    Octal escapes (including those inside character classes, e.g. `[\\7]`) and
+    literal backslashes followed by digits (e.g. `a\\\\1b`) are copied verbatim
+    and never interpreted as back-references, matching the semantics of the
+    original pattern when compiled standalone.
+    """
+    result = []
+    group_counter = 0
+    group_num_to_name = {}
+    named_group_renames = {}
+
+    index = 0
+    length = len(pattern)
+    while index < length:
+        char = pattern[index]
+
+        if char == "\\":
+            next_char = pattern[index + 1] if index + 1 < length else ""
+            if next_char == "":
+                result.append("\\")
+                index += 1
+                continue
+            if next_char == "0":
+                # \0 up to \077: always an octal escape, never a group reference.
+                match = re.match(r"[0-7]{0,2}", pattern[index + 2:])
+                result.append(pattern[index:index + 2 + match.end()])
+                index += 2 + match.end()
+                continue
+            if next_char in "123456789":
+                digits = next_char
+                index += 2
+                if index < length and pattern[index].isdigit():
+                    digits += pattern[index]
+                    index += 1
+                # Three leading octal digits make an octal escape, not a back-reference.
+                if len(digits) == 2 and digits[0] in _OCTAL_DIGITS and digits[1] in _OCTAL_DIGITS \
+                        and index < length and pattern[index] in _OCTAL_DIGITS:
+                    digits += pattern[index]
+                    index += 1
+                    result.append("\\" + digits)
+                    continue
+                group_name = group_num_to_name.get(int(digits))
+                if group_name is not None:
+                    result.append(f"(?P={group_name})")
+                else:
+                    # No such group: keep the original text, preserving the
+                    # compile error the standalone pattern would raise.
+                    result.append("\\" + digits)
+                continue
+            # Any other escape (\d, \w, \\, \A, \b, ...) keeps its meaning verbatim.
+            result.append("\\" + next_char)
+            index += 2
+            continue
+
+        if char == "[":
+            match = _CHARACTER_CLASS_RE.match(pattern, index)
+            # Everything inside a character class is literal syntax; copy it as-is,
+            # so in-class octal escapes and escaped backslashes stay untouched.
+            result.append(match.group(0))
+            index = match.end()
+            continue
+
+        if char == "(":
+            match = _NAMED_GROUP_BACKREF_RE.match(pattern, index)
+            if match:
+                original_name = match.group(1)
+                fresh_name = named_group_renames.get(original_name, original_name)
+                result.append(f"(?P={fresh_name})")
+                index = match.end()
+                continue
+            match = _NAMED_GROUP_OPEN_RE.match(pattern, index)
+            if match:
+                original_name = match.group(1)
+                group_counter += 1
+                fresh_name = get_next_param_name()
+                group_num_to_name[group_counter] = fresh_name
+                named_group_renames[original_name] = fresh_name
+                result.append(f"(?P<{fresh_name}>")
+                index = match.end()
+                continue
+            if pattern.startswith("(?", index):
+                # Non-capturing constructs: (?:...), (?=...), (?!...), (?#...), flags, etc.
+                # They do not create groups, so the two characters are copied verbatim.
+                result.append("(?")
+                index += 2
+                continue
+            # Plain capturing group: assign the next global group number.
+            group_counter += 1
+            fresh_name = get_next_param_name()
+            group_num_to_name[group_counter] = fresh_name
+            result.append(f"(?P<{fresh_name}>")
+            index += 1
+            continue
+
+        result.append(char)
+        index += 1
+
+    return "".join(result)
 
 
 class TemplateMiner:
@@ -212,9 +326,14 @@ class TemplateMiner:
 
         For most accurate results, it is recommended that
         - Each `MaskingInstruction` has a unique `mask_with` value,
-        - No `MaskingInstruction` has a `mask_with` value of `*`,
-        - The regex-patterns of `MaskingInstruction` do not use unnamed back-references;
-          instead use back-references to named groups e.g. `(?P=some-name)`.
+        - No `MaskingInstruction` has a `mask_with` value of `*`.
+
+        In exact-matching mode, each masking pattern is embedded as-is, including
+        its capturing groups and back-references: groups are renamed to unique
+        names and back-references are repointed to them, so a back-reference only
+        repeats content captured inside its own slot. Numeric and named
+        back-references are both supported; octal escapes (e.g. `[\\7]`) and
+        literal backslashes (e.g. `a\\\\1b`) are never mistaken for back-references.
 
         :param log_template: log template corresponding to the log message
         :param log_message: log message to extract parameters from
@@ -267,29 +386,14 @@ class TemplateMiner:
                 # get all possible regex patterns from masking instructions that match this mask name
                 masking_instructions = self.masker.instructions_by_mask_name(_mask_name)
                 for mi in masking_instructions:
-                    # MaskingInstruction may already contain named groups.
-                    # We replace group names in those named groups, to avoid conflicts due to duplicate names.
                     if hasattr(mi, 'regex') and hasattr(mi, 'pattern'):
-                        mi_groups = mi.regex.groupindex.keys()
-                        pattern: str = mi.pattern
+                        # Rename every group/back-reference to unique names so the
+                        # pattern keeps its original semantics when embedded into
+                        # the template regex (possibly more than once).
+                        pattern = _rewrite_masking_pattern(mi.pattern, get_next_param_name)
                     else:
                         # non regex masking instructions - support only non-exact matching
-                        mi_groups = []
                         pattern = ".+?"
-
-                    for group_name in mi_groups:
-                        param_group_name = get_next_param_name()
-
-                        def replace_captured_param_name(param_pattern: str) -> str:
-                            _search_str = param_pattern.format(group_name)
-                            _replace_str = param_pattern.format(param_group_name)
-                            return pattern.replace(_search_str, _replace_str)
-
-                        pattern = replace_captured_param_name("(?P={}")
-                        pattern = replace_captured_param_name("(?P<{}>")
-
-                    # support unnamed back-references in masks (simple cases only)
-                    pattern = re.sub(r"\\(?!0)\d{1,2}", r"(?:.+?)", pattern)
                     allowed_patterns.append(pattern)
 
             if not exact_matching or _mask_name == "*":
