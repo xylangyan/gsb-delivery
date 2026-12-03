@@ -1,0 +1,8 @@
+# newpar id = orphan-p
+# sent_id = ORPHAN-1
+# text = 缺少newdoc祖先的句子（文件直接从段落标记开始）
+1	孤	孤	ADJ	_	_	0	root	_	_
+
+# sent_id = ORPHAN-2
+# text = 继承该段落但仍无文档锚点的已批准句
+1	儿	儿	NOUN	_	_	0	root	_	_

@@ -1,0 +1,32 @@
+# newdoc id = D
+# newpar id = p1
+# sent_id = H-A-2
+# text = 同一批准原句 APPROVED：A第2句，D/p1同段继续
+1	批	批	VERB	_	_	0	root	0:root	_
+2	准	准	VERB	_	_	1	compound	1:compound	_
+3	句	句	NOUN	_	_	1	obj	1:obj	_
+4	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# newdoc id = D
+# newpar id = p1
+# sent_id = H-B-1
+# text = 交接源B：显示名D/p1，原范围独立于A
+1	乙	乙	PRON	_	_	2	nsubj	2:nsubj	_
+2	源	源	NOUN	_	_	0	root	0:root	_
+3	。	。	PUNCT	_	_	2	punct	2:punct	_
+
+# newdoc id = D
+# newpar id = p2
+# sent_id = H-A-3
+# text = A第3句：D文档内换p2
+1	换	换	VERB	_	_	0	root	0:root	_
+2	段	段	NOUN	_	_	1	obj	1:obj	_
+3	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = H-A-4
+# text = A第4句：D/p2普通同段句
+1	普	普	ADJ	_	_	2	amod	2:amod	_
+2	通	通	ADJ	_	_	0	root	0:root	_
+3	句	句	NOUN	_	_	2	dep	2:dep	_
+4	。	。	PUNCT	_	_	2	punct	2:punct	_
+

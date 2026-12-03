@@ -1,0 +1,10 @@
+# newdoc id = X
+# newpar id = x1
+# sent_id = DUP-ID
+# text = 重复sent_id的第一处原范围
+1	一	一	NUM	_	_	0	root	_	_
+
+# newpar id = x2
+# sent_id = DUP-ID
+# text = 重复sent_id的第二处原范围
+1	二	二	NUM	_	_	0	root	_	_

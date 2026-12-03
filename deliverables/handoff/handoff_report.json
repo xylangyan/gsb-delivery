@@ -1,0 +1,224 @@
+{
+  "products": {
+    "jia": {
+      "prefix_signature": {
+        "schema": "gsb-spotcheck-prefix/1",
+        "product": "jia",
+        "prefix_length": 2,
+        "prefix_sha256": "d57868d0f3e362daeb9d69d8bf4b9f35525559c6fd42e416233815e03a31e431",
+        "prefix_refs": [
+          {
+            "position": 0,
+            "source": "A",
+            "sentence_index": 1,
+            "sent_id": "H-A-2",
+            "block_sha256": "712e328e2563effa8928dc9cb2e8d51dd48a94df3e1826daccf972145866a529"
+          },
+          {
+            "position": 1,
+            "source": "B",
+            "sentence_index": 0,
+            "sent_id": "H-B-1",
+            "block_sha256": "69a8eaaa72bda3f5e48da01e40a25ad586572dfbe7662b7fe8de8a3ee0953a93"
+          }
+        ],
+        "end_doc_key": [
+          "B",
+          0,
+          0
+        ],
+        "end_par_key": [
+          "B",
+          0,
+          1
+        ],
+        "sheet_sha256": "2f036509035aefdf190db6987c3f1e669fc3f4c76b9cadc1c54fad42fdda90df"
+      },
+      "published_product": "handoff/run/jia/products/jia.v1.conllu",
+      "replace_output": "handoff/run/jia/products/jia.replace_middle.conllu",
+      "restore_output": "handoff/run/jia/products/jia.restore_old_sentence.conllu",
+      "replace_equivalence_with_full_reopen": {
+        "equal": true,
+        "differences": []
+      },
+      "restore_byte_equals_published_v1": true,
+      "replace_conllu_readback_ok": true,
+      "context_check": {
+        "prefix_intact_in_current_product": true,
+        "breakpoint": {
+          "prefix_length": 2,
+          "end_doc_key": [
+            "B",
+            0,
+            0
+          ],
+          "end_par_key": [
+            "B",
+            0,
+            1
+          ]
+        }
+      },
+      "same_sentence_Y_position": 2,
+      "Y_emitted_scope_lines": [
+        "# newdoc id = E",
+        "# newpar id = q1"
+      ],
+      "Y_marker_anchors": [
+        [
+          "A",
+          4,
+          0
+        ],
+        [
+          "A",
+          4,
+          1
+        ]
+      ],
+      "Y_block_text": "# newdoc id = E\n# newpar id = q1\n# sent_id = H-A-6\n# text = 同一更替原句Y：E/q1普通同段继续句\n1\t更\t更\tADV\t_\t_\t2\tadvmod\t2:advmod\t_\n2\t替\t替\tVERB\t_\t_\t0\troot\t0:root\t_\n3\t句\t句\tNOUN\t_\t_\t2\tobj\t2:obj\t_\n4\t。\t。\tPUNCT\t_\t_\t2\tpunct\t2:punct\t_"
+    },
+    "yi": {
+      "prefix_signature": {
+        "schema": "gsb-spotcheck-prefix/1",
+        "product": "yi",
+        "prefix_length": 3,
+        "prefix_sha256": "9eb930716debd689876a867c2920725179d9e58d1c887f0db6d05525829d01ee",
+        "prefix_refs": [
+          {
+            "position": 0,
+            "source": "A",
+            "sentence_index": 1,
+            "sent_id": "H-A-2",
+            "block_sha256": "712e328e2563effa8928dc9cb2e8d51dd48a94df3e1826daccf972145866a529"
+          },
+          {
+            "position": 1,
+            "source": "A",
+            "sentence_index": 2,
+            "sent_id": "H-A-3",
+            "block_sha256": "1578ec9407b541e5aa4377bc54a4a5017e52f8c99ded575e4ae70f212dcfe25c"
+          },
+          {
+            "position": 2,
+            "source": "A",
+            "sentence_index": 4,
+            "sent_id": "H-A-5",
+            "block_sha256": "bc4ed94bae9fa33f949839d16ae337cbfc9562402e80587afa85869b85669832"
+          }
+        ],
+        "end_doc_key": [
+          "A",
+          4,
+          0
+        ],
+        "end_par_key": [
+          "A",
+          4,
+          1
+        ],
+        "sheet_sha256": "f1c9a086bd3c1a35fb28f30dcb1c1bbc6f863ec4a3315e5e2fe02ababbb6e763"
+      },
+      "published_product": "handoff/run/yi/products/yi.v1.conllu",
+      "replace_output": "handoff/run/yi/products/yi.replace_middle.conllu",
+      "restore_output": "handoff/run/yi/products/yi.restore_old_sentence.conllu",
+      "replace_equivalence_with_full_reopen": {
+        "equal": true,
+        "differences": []
+      },
+      "restore_byte_equals_published_v1": true,
+      "replace_conllu_readback_ok": true,
+      "context_check": {
+        "prefix_intact_in_current_product": true,
+        "breakpoint": {
+          "prefix_length": 3,
+          "end_doc_key": [
+            "A",
+            4,
+            0
+          ],
+          "end_par_key": [
+            "A",
+            4,
+            1
+          ]
+        }
+      },
+      "same_sentence_Y_position": 3,
+      "Y_emitted_scope_lines": [],
+      "Y_marker_anchors": [],
+      "Y_block_text": "# sent_id = H-A-6\n# text = 同一更替原句Y：E/q1普通同段继续句\n1\t更\t更\tADV\t_\t_\t2\tadvmod\t2:advmod\t_\n2\t替\t替\tVERB\t_\t_\t0\troot\t0:root\t_\n3\t句\t句\tNOUN\t_\t_\t2\tobj\t2:obj\t_\n4\t。\t。\tPUNCT\t_\t_\t2\tpunct\t2:punct\t_"
+    }
+  },
+  "halt_demo": {
+    "status": "halted",
+    "product": "jia",
+    "code": "boundary_inside_frozen_prefix",
+    "message": "revision changes signed prefix position 0; markers may only change at approved positions",
+    "details": {
+      "position": 0,
+      "signed_ref": {
+        "position": 0,
+        "source": "A",
+        "sentence_index": 1,
+        "sent_id": "H-A-2",
+        "block_sha256": "712e328e2563effa8928dc9cb2e8d51dd48a94df3e1826daccf972145866a529"
+      },
+      "new_ref": {
+        "source": "A",
+        "sentence_index": 2
+      }
+    },
+    "artifacts_untouched": true
+  },
+  "checks": [
+    {
+      "name": "jia_replace_equivalence",
+      "ok": true
+    },
+    {
+      "name": "jia_restore_matches_v1",
+      "ok": true
+    },
+    {
+      "name": "jia_replace_readback",
+      "ok": true
+    },
+    {
+      "name": "jia_prefix_intact",
+      "ok": true
+    },
+    {
+      "name": "yi_replace_equivalence",
+      "ok": true
+    },
+    {
+      "name": "yi_restore_matches_v1",
+      "ok": true
+    },
+    {
+      "name": "yi_replace_readback",
+      "ok": true
+    },
+    {
+      "name": "yi_prefix_intact",
+      "ok": true
+    },
+    {
+      "name": "cross_target_same_sentence_boundary_difference",
+      "ok": true,
+      "detail": {
+        "jia_Y": [
+          "# newdoc id = E",
+          "# newpar id = q1"
+        ],
+        "yi_Y": []
+      }
+    },
+    {
+      "name": "frozen_prefix_change_halted",
+      "ok": true
+    }
+  ],
+  "all_passed": true
+}

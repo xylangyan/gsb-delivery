@@ -1,0 +1,7 @@
+# newdoc id = D
+# newpar id = p1
+# sent_id = H-B-1
+# text = 交接源B：显示名D/p1，原范围独立于A
+1	乙	乙	PRON	_	_	2	nsubj	2:nsubj	_
+2	源	源	NOUN	_	_	0	root	0:root	_
+3	。	。	PUNCT	_	_	2	punct	2:punct	_

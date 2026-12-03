@@ -1,0 +1,319 @@
+{
+  "schema": "gsb-spotcheck-ledger/1",
+  "product": "yi",
+  "sources": {
+    "A": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261204/control/questions/GSB1109-PERSONAL-59933/workspace/deliverables/handoff/project/sources/A.conllu",
+      "sentence_count": 6,
+      "sha256": "eb218ce8fff7a8d7759d9902c4fb678b78cd8e039217b16212e50cd9b395823a"
+    },
+    "B": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261204/control/questions/GSB1109-PERSONAL-59933/workspace/deliverables/handoff/project/sources/B.conllu",
+      "sentence_count": 1,
+      "sha256": "6da6a61378856fb7dc3c54bcc2e20d9003efdb6400446756436f60fe806ab4eb"
+    }
+  },
+  "selection": [
+    {
+      "source": "A",
+      "sentence_index": 1,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 2,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 4,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 3,
+      "sent_id": null
+    }
+  ],
+  "entries": [
+    {
+      "position": 0,
+      "selection": {
+        "source": "A",
+        "sentence_index": 1,
+        "sent_id": null
+      },
+      "source_range": {
+        "source": "A",
+        "sentence_index": 1,
+        "sent_id": "H-A-2",
+        "start_line": 9,
+        "end_line": 14,
+        "byte_start": 231,
+        "byte_end": 465
+      },
+      "intended_scope": {
+        "doc": {
+          "key": [
+            "A",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "file_line": 1
+        },
+        "par": {
+          "key": [
+            "A",
+            0,
+            1
+          ],
+          "kind": "newpar",
+          "display": "p1",
+          "raw": "# newpar id = p1",
+          "file_line": 2
+        }
+      },
+      "marker_actions": [
+        {
+          "action": "injected",
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "anchor": [
+            "A",
+            0,
+            0
+          ],
+          "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)",
+          "target_line_index": 0,
+          "source_line_index": null
+        },
+        {
+          "action": "injected",
+          "kind": "newpar",
+          "display": "p1",
+          "raw": "# newpar id = p1",
+          "anchor": [
+            "A",
+            0,
+            1
+          ],
+          "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)",
+          "target_line_index": 1,
+          "source_line_index": null
+        }
+      ],
+      "block_sha256": "712e328e2563effa8928dc9cb2e8d51dd48a94df3e1826daccf972145866a529",
+      "issues": []
+    },
+    {
+      "position": 1,
+      "selection": {
+        "source": "A",
+        "sentence_index": 2,
+        "sent_id": null
+      },
+      "source_range": {
+        "source": "A",
+        "sentence_index": 2,
+        "sent_id": "H-A-3",
+        "start_line": 16,
+        "end_line": 21,
+        "byte_start": 466,
+        "byte_end": 643
+      },
+      "intended_scope": {
+        "doc": {
+          "key": [
+            "A",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "file_line": 1
+        },
+        "par": {
+          "key": [
+            "A",
+            2,
+            0
+          ],
+          "kind": "newpar",
+          "display": "p2",
+          "raw": "# newpar id = p2",
+          "file_line": 16
+        }
+      },
+      "marker_actions": [
+        {
+          "action": "kept",
+          "kind": "newpar",
+          "display": "p2",
+          "raw": "# newpar id = p2",
+          "anchor": [
+            "A",
+            2,
+            0
+          ],
+          "reason": "original scope marker is required at this target position and is reused verbatim",
+          "target_line_index": 0,
+          "source_line_index": 0
+        }
+      ],
+      "block_sha256": "1578ec9407b541e5aa4377bc54a4a5017e52f8c99ded575e4ae70f212dcfe25c",
+      "issues": []
+    },
+    {
+      "position": 2,
+      "selection": {
+        "source": "A",
+        "sentence_index": 4,
+        "sent_id": null
+      },
+      "source_range": {
+        "source": "A",
+        "sentence_index": 4,
+        "sent_id": "H-A-5",
+        "start_line": 30,
+        "end_line": 37,
+        "byte_start": 842,
+        "byte_end": 1091
+      },
+      "intended_scope": {
+        "doc": {
+          "key": [
+            "A",
+            4,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "E",
+          "raw": "# newdoc id = E",
+          "file_line": 30
+        },
+        "par": {
+          "key": [
+            "A",
+            4,
+            1
+          ],
+          "kind": "newpar",
+          "display": "q1",
+          "raw": "# newpar id = q1",
+          "file_line": 31
+        }
+      },
+      "marker_actions": [
+        {
+          "action": "kept",
+          "kind": "newdoc",
+          "display": "E",
+          "raw": "# newdoc id = E",
+          "anchor": [
+            "A",
+            4,
+            0
+          ],
+          "reason": "original scope marker is required at this target position and is reused verbatim",
+          "target_line_index": 0,
+          "source_line_index": 0
+        },
+        {
+          "action": "kept",
+          "kind": "newpar",
+          "display": "q1",
+          "raw": "# newpar id = q1",
+          "anchor": [
+            "A",
+            4,
+            1
+          ],
+          "reason": "original scope marker is required at this target position and is reused verbatim",
+          "target_line_index": 1,
+          "source_line_index": 1
+        }
+      ],
+      "block_sha256": "bc4ed94bae9fa33f949839d16ae337cbfc9562402e80587afa85869b85669832",
+      "issues": []
+    },
+    {
+      "position": 3,
+      "selection": {
+        "source": "A",
+        "sentence_index": 3,
+        "sent_id": null
+      },
+      "source_range": {
+        "source": "A",
+        "sentence_index": 3,
+        "sent_id": "H-A-4",
+        "start_line": 23,
+        "end_line": 28,
+        "byte_start": 644,
+        "byte_end": 841
+      },
+      "intended_scope": {
+        "doc": {
+          "key": [
+            "A",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "file_line": 1
+        },
+        "par": {
+          "key": [
+            "A",
+            2,
+            0
+          ],
+          "kind": "newpar",
+          "display": "p2",
+          "raw": "# newpar id = p2",
+          "file_line": 16
+        }
+      },
+      "marker_actions": [
+        {
+          "action": "injected",
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "anchor": [
+            "A",
+            0,
+            0
+          ],
+          "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)",
+          "target_line_index": 0,
+          "source_line_index": null
+        },
+        {
+          "action": "injected",
+          "kind": "newpar",
+          "display": "p2",
+          "raw": "# newpar id = p2",
+          "anchor": [
+            "A",
+            2,
+            0
+          ],
+          "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)",
+          "target_line_index": 1,
+          "source_line_index": null
+        }
+      ],
+      "block_sha256": "901858ed923f4262b5e64d3fc018c509e3593dd533844705ad1363a2c75bf6bc",
+      "issues": []
+    }
+  ],
+  "issues": []
+}

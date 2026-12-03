@@ -1,0 +1,44 @@
+{
+  "schema": "gsb-spotcheck-review-sheet/1",
+  "sources": {
+    "A": "sources/A.conllu",
+    "B": "sources/B.conllu"
+  },
+  "readers": {
+    "jia": {
+      "description": "甲：A第2句、B第1句、A第3句",
+      "selection": [
+        {
+          "source": "A",
+          "sentence_index": 1,
+          "sent_id": null
+        },
+        {
+          "source": "B",
+          "sentence_index": 0,
+          "sent_id": null
+        },
+        {
+          "source": "A",
+          "sentence_index": 2,
+          "sent_id": null
+        }
+      ]
+    },
+    "yi": {
+      "description": "乙：A第2句、A第3句",
+      "selection": [
+        {
+          "source": "A",
+          "sentence_index": 1,
+          "sent_id": null
+        },
+        {
+          "source": "A",
+          "sentence_index": 2,
+          "sent_id": null
+        }
+      ]
+    }
+  }
+}

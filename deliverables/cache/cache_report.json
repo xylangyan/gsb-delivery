@@ -1,0 +1,177 @@
+{
+  "schema": "gsb-spotcheck-cache-demo/1",
+  "source": "cache/long_A.conllu",
+  "cache": "cache/long_A.index.json",
+  "sentence_count": 120,
+  "segment_count": 3,
+  "segments": [
+    {
+      "segment_id": "LONG:0",
+      "source": "LONG",
+      "start_sentence": 0,
+      "end_sentence": 39,
+      "doc_key": [
+        "LONG",
+        0,
+        0
+      ],
+      "par_key": [
+        "LONG",
+        0,
+        1
+      ],
+      "doc_display": "LONG-D",
+      "par_display": "LONG-p1",
+      "anchor_markers": [
+        {
+          "key": [
+            "LONG",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "LONG-D",
+          "raw": "# newdoc id = LONG-D",
+          "file_line": 1
+        },
+        {
+          "key": [
+            "LONG",
+            0,
+            1
+          ],
+          "kind": "newpar",
+          "display": "LONG-p1",
+          "raw": "# newpar id = LONG-p1",
+          "file_line": 2
+        }
+      ],
+      "sentence_count": 40
+    },
+    {
+      "segment_id": "LONG:1",
+      "source": "LONG",
+      "start_sentence": 40,
+      "end_sentence": 79,
+      "doc_key": [
+        "LONG",
+        0,
+        0
+      ],
+      "par_key": [
+        "LONG",
+        40,
+        0
+      ],
+      "doc_display": "LONG-D",
+      "par_display": "LONG-p2",
+      "anchor_markers": [
+        {
+          "key": [
+            "LONG",
+            40,
+            0
+          ],
+          "kind": "newpar",
+          "display": "LONG-p2",
+          "raw": "# newpar id = LONG-p2",
+          "file_line": 203
+        },
+        {
+          "key": [
+            "LONG",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "LONG-D",
+          "raw": "# newdoc id = LONG-D",
+          "file_line": 1
+        }
+      ],
+      "sentence_count": 40
+    },
+    {
+      "segment_id": "LONG:2",
+      "source": "LONG",
+      "start_sentence": 80,
+      "end_sentence": 119,
+      "doc_key": [
+        "LONG",
+        80,
+        0
+      ],
+      "par_key": [
+        "LONG",
+        80,
+        1
+      ],
+      "doc_display": "LONG-E",
+      "par_display": "LONG-q1",
+      "anchor_markers": [
+        {
+          "key": [
+            "LONG",
+            80,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "LONG-E",
+          "raw": "# newdoc id = LONG-E",
+          "file_line": 404
+        },
+        {
+          "key": [
+            "LONG",
+            80,
+            1
+          ],
+          "kind": "newpar",
+          "display": "LONG-q1",
+          "raw": "# newpar id = LONG-q1",
+          "file_line": 405
+        }
+      ],
+      "sentence_count": 40
+    }
+  ],
+  "cache_reuse_second_build": true,
+  "query_without_replay": {
+    "sentence_index": 95,
+    "sent_id": "LONG-096",
+    "matches_indexed_block": true,
+    "byte_span": [
+      11110,
+      11225
+    ]
+  },
+  "scope_change_query_index_40": {
+    "sent_id": "LONG-041",
+    "first_scope_lines": [
+      "# newpar id = LONG-p2"
+    ]
+  },
+  "checks": [
+    {
+      "name": "cache_built",
+      "ok": true
+    },
+    {
+      "name": "three_scope_segments",
+      "ok": true
+    },
+    {
+      "name": "cache_reused",
+      "ok": true
+    },
+    {
+      "name": "seek_query_matches_block",
+      "ok": true
+    },
+    {
+      "name": "query_finds_p2_marker",
+      "ok": true
+    }
+  ],
+  "all_passed": true
+}

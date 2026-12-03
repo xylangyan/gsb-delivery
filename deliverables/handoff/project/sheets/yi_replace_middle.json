@@ -1,0 +1,26 @@
+{
+  "product": "yi",
+  "revision": "replace_middle",
+  "selection": [
+    {
+      "source": "A",
+      "sentence_index": 1,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 2,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 4,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 5,
+      "sent_id": null
+    }
+  ]
+}

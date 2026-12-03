@@ -1,0 +1,163 @@
+{
+  "schema": "gsb-spotcheck-ledger/1",
+  "product": "yi",
+  "sources": {
+    "A": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261204/control/questions/GSB1109-PERSONAL-59933/workspace/deliverables/sample/sources/A.conllu",
+      "sentence_count": 3,
+      "sha256": "49fede042fd2b3b2da89bea018956d66e3c6249dd1286eceebb57a9e2f56713c"
+    },
+    "B": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261204/control/questions/GSB1109-PERSONAL-59933/workspace/deliverables/sample/sources/B.conllu",
+      "sentence_count": 1,
+      "sha256": "88f4203113b8c0f966a46bd102c65e8a8fc719aae3fd4630cb078b1893988739"
+    }
+  },
+  "selection": [
+    {
+      "source": "A",
+      "sentence_index": 1,
+      "sent_id": null
+    },
+    {
+      "source": "A",
+      "sentence_index": 2,
+      "sent_id": null
+    }
+  ],
+  "entries": [
+    {
+      "position": 0,
+      "selection": {
+        "source": "A",
+        "sentence_index": 1,
+        "sent_id": null
+      },
+      "source_range": {
+        "source": "A",
+        "sentence_index": 1,
+        "sent_id": "A-2",
+        "start_line": 11,
+        "end_line": 18,
+        "byte_start": 310,
+        "byte_end": 621
+      },
+      "intended_scope": {
+        "doc": {
+          "key": [
+            "A",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "file_line": 1
+        },
+        "par": {
+          "key": [
+            "A",
+            0,
+            1
+          ],
+          "kind": "newpar",
+          "display": "p1",
+          "raw": "# newpar id = p1",
+          "file_line": 2
+        }
+      },
+      "marker_actions": [
+        {
+          "action": "injected",
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "anchor": [
+            "A",
+            0,
+            0
+          ],
+          "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)",
+          "target_line_index": 0,
+          "source_line_index": null
+        },
+        {
+          "action": "injected",
+          "kind": "newpar",
+          "display": "p1",
+          "raw": "# newpar id = p1",
+          "anchor": [
+            "A",
+            0,
+            1
+          ],
+          "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)",
+          "target_line_index": 1,
+          "source_line_index": null
+        }
+      ],
+      "block_sha256": "efa1870b1610bf278545d5d0eb037d86e110c22ec82ffeb721d30495aa04d5f8",
+      "issues": []
+    },
+    {
+      "position": 1,
+      "selection": {
+        "source": "A",
+        "sentence_index": 2,
+        "sent_id": null
+      },
+      "source_range": {
+        "source": "A",
+        "sentence_index": 2,
+        "sent_id": "A-3",
+        "start_line": 20,
+        "end_line": 26,
+        "byte_start": 622,
+        "byte_end": 858
+      },
+      "intended_scope": {
+        "doc": {
+          "key": [
+            "A",
+            0,
+            0
+          ],
+          "kind": "newdoc",
+          "display": "D",
+          "raw": "# newdoc id = D",
+          "file_line": 1
+        },
+        "par": {
+          "key": [
+            "A",
+            2,
+            0
+          ],
+          "kind": "newpar",
+          "display": "p2",
+          "raw": "# newpar id = p2",
+          "file_line": 20
+        }
+      },
+      "marker_actions": [
+        {
+          "action": "kept",
+          "kind": "newpar",
+          "display": "p2",
+          "raw": "# newpar id = p2",
+          "anchor": [
+            "A",
+            2,
+            0
+          ],
+          "reason": "original scope marker is required at this target position and is reused verbatim",
+          "target_line_index": 0,
+          "source_line_index": 0
+        }
+      ],
+      "block_sha256": "ecbff6d354085bf04e47256b3a7a5880c0faa7cca0cdfe7bcf3574759f8c0cfb",
+      "issues": []
+    }
+  ],
+  "issues": []
+}

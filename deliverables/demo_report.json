@@ -1,0 +1,157 @@
+{
+  "schema": "gsb-spotcheck-demo-report/1",
+  "out_root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261204/control/questions/GSB1109-PERSONAL-59933/workspace/deliverables",
+  "sample": {
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "jia_conllu_readback",
+        "ok": true
+      },
+      {
+        "name": "jia_no_issues",
+        "ok": true
+      },
+      {
+        "name": "yi_conllu_readback",
+        "ok": true
+      },
+      {
+        "name": "yi_no_issues",
+        "ok": true
+      },
+      {
+        "name": "jia_three_ranges_correct_markers",
+        "ok": true
+      },
+      {
+        "name": "yi_only_paragraph_switch_at_second",
+        "ok": true
+      },
+      {
+        "name": "jia_markers_borrowed_from_unselected_A_sentence_1",
+        "ok": true,
+        "detail": [
+          {
+            "position": 0,
+            "kind": "newdoc",
+            "anchor": {
+              "source": "A",
+              "sentence_index": 0,
+              "marker_line_index": 0
+            }
+          },
+          {
+            "position": 0,
+            "kind": "newpar",
+            "anchor": {
+              "source": "A",
+              "sentence_index": 0,
+              "marker_line_index": 1
+            }
+          },
+          {
+            "position": 2,
+            "kind": "newdoc",
+            "anchor": {
+              "source": "A",
+              "sentence_index": 0,
+              "marker_line_index": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "handoff": {
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "jia_replace_equivalence",
+        "ok": true
+      },
+      {
+        "name": "jia_restore_matches_v1",
+        "ok": true
+      },
+      {
+        "name": "jia_replace_readback",
+        "ok": true
+      },
+      {
+        "name": "jia_prefix_intact",
+        "ok": true
+      },
+      {
+        "name": "yi_replace_equivalence",
+        "ok": true
+      },
+      {
+        "name": "yi_restore_matches_v1",
+        "ok": true
+      },
+      {
+        "name": "yi_replace_readback",
+        "ok": true
+      },
+      {
+        "name": "yi_prefix_intact",
+        "ok": true
+      },
+      {
+        "name": "cross_target_same_sentence_boundary_difference",
+        "ok": true,
+        "detail": {
+          "jia_Y": [
+            "# newdoc id = E",
+            "# newpar id = q1"
+          ],
+          "yi_Y": []
+        }
+      },
+      {
+        "name": "frozen_prefix_change_halted",
+        "ok": true
+      }
+    ]
+  },
+  "pending": {
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "ambiguous_duplicate_sent_id_recorded",
+        "ok": true
+      },
+      {
+        "name": "missing_ancestor_recorded",
+        "ok": true
+      }
+    ]
+  },
+  "cache": {
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "cache_built",
+        "ok": true
+      },
+      {
+        "name": "three_scope_segments",
+        "ok": true
+      },
+      {
+        "name": "cache_reused",
+        "ok": true
+      },
+      {
+        "name": "seek_query_matches_block",
+        "ok": true
+      },
+      {
+        "name": "query_finds_p2_marker",
+        "ok": true
+      }
+    ]
+  },
+  "all_passed": true
+}

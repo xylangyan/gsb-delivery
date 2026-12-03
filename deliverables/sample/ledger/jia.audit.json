@@ -1,0 +1,162 @@
+{
+  "borrowed_markers_from_unselected_sentences": [
+    {
+      "product": "jia",
+      "output_position": 0,
+      "action": "injected",
+      "kind": "newdoc",
+      "display": "D",
+      "marker_line": "# newdoc id = D",
+      "anchor": {
+        "source": "A",
+        "sentence_index": 0,
+        "marker_line_index": 0
+      },
+      "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)"
+    },
+    {
+      "product": "jia",
+      "output_position": 0,
+      "action": "injected",
+      "kind": "newpar",
+      "display": "p1",
+      "marker_line": "# newpar id = p1",
+      "anchor": {
+        "source": "A",
+        "sentence_index": 0,
+        "marker_line_index": 1
+      },
+      "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)"
+    },
+    {
+      "product": "jia",
+      "output_position": 2,
+      "action": "injected",
+      "kind": "newdoc",
+      "display": "D",
+      "marker_line": "# newdoc id = D",
+      "anchor": {
+        "source": "A",
+        "sentence_index": 0,
+        "marker_line_index": 0
+      },
+      "reason": "ancestor scope marker reused from its original marker sentence (not carried by the selected block)"
+    }
+  ],
+  "attribution": [
+    {
+      "position": 0,
+      "source": "A",
+      "sentence_index": 1,
+      "sent_id": "A-2",
+      "start_line": 11,
+      "end_line": 18,
+      "doc_anchor": [
+        "A",
+        0,
+        0
+      ],
+      "par_anchor": [
+        "A",
+        0,
+        1
+      ],
+      "marker_actions": [
+        {
+          "action": "injected",
+          "anchor": [
+            "A",
+            0,
+            0
+          ],
+          "target_line_index": 0
+        },
+        {
+          "action": "injected",
+          "anchor": [
+            "A",
+            0,
+            1
+          ],
+          "target_line_index": 1
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "source": "B",
+      "sentence_index": 0,
+      "sent_id": "B-1",
+      "start_line": 1,
+      "end_line": 8,
+      "doc_anchor": [
+        "B",
+        0,
+        0
+      ],
+      "par_anchor": [
+        "B",
+        0,
+        1
+      ],
+      "marker_actions": [
+        {
+          "action": "kept",
+          "anchor": [
+            "B",
+            0,
+            0
+          ],
+          "target_line_index": 0
+        },
+        {
+          "action": "kept",
+          "anchor": [
+            "B",
+            0,
+            1
+          ],
+          "target_line_index": 1
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "source": "A",
+      "sentence_index": 2,
+      "sent_id": "A-3",
+      "start_line": 20,
+      "end_line": 26,
+      "doc_anchor": [
+        "A",
+        0,
+        0
+      ],
+      "par_anchor": [
+        "A",
+        2,
+        0
+      ],
+      "marker_actions": [
+        {
+          "action": "injected",
+          "anchor": [
+            "A",
+            0,
+            0
+          ],
+          "target_line_index": 0
+        },
+        {
+          "action": "kept",
+          "anchor": [
+            "A",
+            2,
+            0
+          ],
+          "target_line_index": 1
+        }
+      ]
+    }
+  ]
+}

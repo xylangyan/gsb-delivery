@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "conllu_parse",
+      "ok": true,
+      "detail": "conllu parsed 2 sentences, plan has 2"
+    },
+    {
+      "name": "token_rows_unchanged[0]",
+      "ok": true,
+      "detail": "6 token/deps rows preserved verbatim"
+    },
+    {
+      "name": "sent_id_preserved[0]",
+      "ok": true,
+      "detail": "source sent_id='A-2', read back='A-2'"
+    },
+    {
+      "name": "scope_marker_lines[0]",
+      "ok": true,
+      "detail": "emitted scope lines match the planned minimal marker sequence"
+    },
+    {
+      "name": "scope_state[0]",
+      "ok": true,
+      "detail": "cumulative replay doc='D' par='p1'"
+    },
+    {
+      "name": "token_rows_unchanged[1]",
+      "ok": true,
+      "detail": "4 token/deps rows preserved verbatim"
+    },
+    {
+      "name": "sent_id_preserved[1]",
+      "ok": true,
+      "detail": "source sent_id='A-3', read back='A-3'"
+    },
+    {
+      "name": "scope_marker_lines[1]",
+      "ok": true,
+      "detail": "emitted scope lines match the planned minimal marker sequence"
+    },
+    {
+      "name": "scope_state[1]",
+      "ok": true,
+      "detail": "cumulative replay doc='D' par='p2'"
+    }
+  ],
+  "conllu_sentence_count": 2,
+  "block_count": 2
+}

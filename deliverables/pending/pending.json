@@ -1,0 +1,35 @@
+{
+  "schema": "gsb-spotcheck-pending/1",
+  "pending": [
+    {
+      "code": "ambiguous_source_range",
+      "message": "sent_id='DUP-ID' matches 2 sentences in source 'AMB'; coordinate index is required to distinguish the ranges",
+      "product": "pending-ambiguous",
+      "position": 0,
+      "ref": {
+        "source": "AMB",
+        "sent_id": "DUP-ID",
+        "matching_indices": [
+          0,
+          1
+        ]
+      },
+      "details": {}
+    },
+    {
+      "code": "missing_ancestor_marker",
+      "message": "pending-orphan position 0: selected sentence ORPHAN#1 has no # newdoc ancestor in its source archive; its document scope cannot be anchored and no adjacent document will be borrowed",
+      "product": "pending-orphan",
+      "position": 0,
+      "ref": {
+        "source": "ORPHAN",
+        "sentence_index": 1,
+        "sent_id": "ORPHAN-2"
+      },
+      "details": {
+        "missing": "newdoc"
+      }
+    }
+  ],
+  "rule": "record for verification; never borrow markers from adjacent documents"
+}

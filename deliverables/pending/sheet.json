@@ -1,0 +1,19 @@
+{
+  "schema": "gsb-spotcheck-review-sheet/1",
+  "sources": {
+    "AMB": "sources/ambiguous.conllu",
+    "ORPHAN": "sources/orphan.conllu"
+  },
+  "case_ambiguous_sent_id": [
+    {
+      "source": "AMB",
+      "sent_id": "DUP-ID"
+    }
+  ],
+  "case_missing_ancestor": [
+    {
+      "source": "ORPHAN",
+      "sentence_index": 1
+    }
+  ]
+}

@@ -1,0 +1,605 @@
+# newdoc id = LONG-D
+# newpar id = LONG-p1
+# sent_id = LONG-001
+# text = 长档第1句
+1	词1	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-002
+# text = 长档第2句
+1	词2	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-003
+# text = 长档第3句
+1	词3	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-004
+# text = 长档第4句
+1	词4	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-005
+# text = 长档第5句
+1	词5	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-006
+# text = 长档第6句
+1	词6	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-007
+# text = 长档第7句
+1	词7	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-008
+# text = 长档第8句
+1	词8	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-009
+# text = 长档第9句
+1	词9	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-010
+# text = 长档第10句
+1	词10	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-011
+# text = 长档第11句
+1	词11	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-012
+# text = 长档第12句
+1	词12	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-013
+# text = 长档第13句
+1	词13	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-014
+# text = 长档第14句
+1	词14	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-015
+# text = 长档第15句
+1	词15	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-016
+# text = 长档第16句
+1	词16	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-017
+# text = 长档第17句
+1	词17	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-018
+# text = 长档第18句
+1	词18	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-019
+# text = 长档第19句
+1	词19	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-020
+# text = 长档第20句
+1	词20	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-021
+# text = 长档第21句
+1	词21	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-022
+# text = 长档第22句
+1	词22	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-023
+# text = 长档第23句
+1	词23	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-024
+# text = 长档第24句
+1	词24	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-025
+# text = 长档第25句
+1	词25	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-026
+# text = 长档第26句
+1	词26	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-027
+# text = 长档第27句
+1	词27	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-028
+# text = 长档第28句
+1	词28	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-029
+# text = 长档第29句
+1	词29	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-030
+# text = 长档第30句
+1	词30	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-031
+# text = 长档第31句
+1	词31	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-032
+# text = 长档第32句
+1	词32	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-033
+# text = 长档第33句
+1	词33	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-034
+# text = 长档第34句
+1	词34	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-035
+# text = 长档第35句
+1	词35	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-036
+# text = 长档第36句
+1	词36	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-037
+# text = 长档第37句
+1	词37	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-038
+# text = 长档第38句
+1	词38	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-039
+# text = 长档第39句
+1	词39	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-040
+# text = 长档第40句
+1	词40	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# newpar id = LONG-p2
+# sent_id = LONG-041
+# text = 长档第41句
+1	词41	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-042
+# text = 长档第42句
+1	词42	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-043
+# text = 长档第43句
+1	词43	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-044
+# text = 长档第44句
+1	词44	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-045
+# text = 长档第45句
+1	词45	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-046
+# text = 长档第46句
+1	词46	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-047
+# text = 长档第47句
+1	词47	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-048
+# text = 长档第48句
+1	词48	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-049
+# text = 长档第49句
+1	词49	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-050
+# text = 长档第50句
+1	词50	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-051
+# text = 长档第51句
+1	词51	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-052
+# text = 长档第52句
+1	词52	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-053
+# text = 长档第53句
+1	词53	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-054
+# text = 长档第54句
+1	词54	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-055
+# text = 长档第55句
+1	词55	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-056
+# text = 长档第56句
+1	词56	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-057
+# text = 长档第57句
+1	词57	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-058
+# text = 长档第58句
+1	词58	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-059
+# text = 长档第59句
+1	词59	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-060
+# text = 长档第60句
+1	词60	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-061
+# text = 长档第61句
+1	词61	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-062
+# text = 长档第62句
+1	词62	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-063
+# text = 长档第63句
+1	词63	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-064
+# text = 长档第64句
+1	词64	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-065
+# text = 长档第65句
+1	词65	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-066
+# text = 长档第66句
+1	词66	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-067
+# text = 长档第67句
+1	词67	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-068
+# text = 长档第68句
+1	词68	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-069
+# text = 长档第69句
+1	词69	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-070
+# text = 长档第70句
+1	词70	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-071
+# text = 长档第71句
+1	词71	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-072
+# text = 长档第72句
+1	词72	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-073
+# text = 长档第73句
+1	词73	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-074
+# text = 长档第74句
+1	词74	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-075
+# text = 长档第75句
+1	词75	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-076
+# text = 长档第76句
+1	词76	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-077
+# text = 长档第77句
+1	词77	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-078
+# text = 长档第78句
+1	词78	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-079
+# text = 长档第79句
+1	词79	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-080
+# text = 长档第80句
+1	词80	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# newdoc id = LONG-E
+# newpar id = LONG-q1
+# sent_id = LONG-081
+# text = 长档第81句
+1	词81	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-082
+# text = 长档第82句
+1	词82	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-083
+# text = 长档第83句
+1	词83	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-084
+# text = 长档第84句
+1	词84	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-085
+# text = 长档第85句
+1	词85	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-086
+# text = 长档第86句
+1	词86	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-087
+# text = 长档第87句
+1	词87	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-088
+# text = 长档第88句
+1	词88	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-089
+# text = 长档第89句
+1	词89	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-090
+# text = 长档第90句
+1	词90	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-091
+# text = 长档第91句
+1	词91	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-092
+# text = 长档第92句
+1	词92	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-093
+# text = 长档第93句
+1	词93	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-094
+# text = 长档第94句
+1	词94	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-095
+# text = 长档第95句
+1	词95	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-096
+# text = 长档第96句
+1	词96	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-097
+# text = 长档第97句
+1	词97	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-098
+# text = 长档第98句
+1	词98	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-099
+# text = 长档第99句
+1	词99	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-100
+# text = 长档第100句
+1	词100	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-101
+# text = 长档第101句
+1	词101	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-102
+# text = 长档第102句
+1	词102	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-103
+# text = 长档第103句
+1	词103	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-104
+# text = 长档第104句
+1	词104	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-105
+# text = 长档第105句
+1	词105	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-106
+# text = 长档第106句
+1	词106	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-107
+# text = 长档第107句
+1	词107	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-108
+# text = 长档第108句
+1	词108	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-109
+# text = 长档第109句
+1	词109	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-110
+# text = 长档第110句
+1	词110	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-111
+# text = 长档第111句
+1	词111	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-112
+# text = 长档第112句
+1	词112	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-113
+# text = 长档第113句
+1	词113	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-114
+# text = 长档第114句
+1	词114	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-115
+# text = 长档第115句
+1	词115	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-116
+# text = 长档第116句
+1	词116	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-117
+# text = 长档第117句
+1	词117	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-118
+# text = 长档第118句
+1	词118	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-119
+# text = 长档第119句
+1	词119	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+
+# sent_id = LONG-120
+# text = 长档第120句
+1	词120	词	NOUN	_	_	0	root	_	_
+2	。	。	PUNCT	_	_	1	punct	1:punct	_
+

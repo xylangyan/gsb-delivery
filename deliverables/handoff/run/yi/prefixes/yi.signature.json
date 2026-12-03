@@ -1,0 +1,40 @@
+{
+  "schema": "gsb-spotcheck-prefix/1",
+  "product": "yi",
+  "prefix_length": 3,
+  "prefix_sha256": "9eb930716debd689876a867c2920725179d9e58d1c887f0db6d05525829d01ee",
+  "prefix_refs": [
+    {
+      "position": 0,
+      "source": "A",
+      "sentence_index": 1,
+      "sent_id": "H-A-2",
+      "block_sha256": "712e328e2563effa8928dc9cb2e8d51dd48a94df3e1826daccf972145866a529"
+    },
+    {
+      "position": 1,
+      "source": "A",
+      "sentence_index": 2,
+      "sent_id": "H-A-3",
+      "block_sha256": "1578ec9407b541e5aa4377bc54a4a5017e52f8c99ded575e4ae70f212dcfe25c"
+    },
+    {
+      "position": 2,
+      "source": "A",
+      "sentence_index": 4,
+      "sent_id": "H-A-5",
+      "block_sha256": "bc4ed94bae9fa33f949839d16ae337cbfc9562402e80587afa85869b85669832"
+    }
+  ],
+  "end_doc_key": [
+    "A",
+    4,
+    0
+  ],
+  "end_par_key": [
+    "A",
+    4,
+    1
+  ],
+  "sheet_sha256": "f1c9a086bd3c1a35fb28f30dcb1c1bbc6f863ec4a3315e5e2fe02ababbb6e763"
+}

@@ -1,0 +1,19 @@
+# newdoc id = D
+# newpar id = p1
+# sent_id = A-2
+# text = 小样源A第2句：继承D/p1，无作用域标记
+1	它	它	PRON	_	Case=Nom	2	nsubj	2:nsubj	_
+2	继承	继承	VERB	_	Mood=Ind	0	root	0:root	_
+3	同	同	DET	_	_	4	det	4:det	_
+4	段	段	NOUN	_	_	2	obj	2:obj	_
+5	落	落	PART	_	_	2	advmod	2:advmod	_
+6	。	。	PUNCT	_	_	2	punct	2:punct	_
+
+# newpar id = p2
+# sent_id = A-3
+# text = 小样源A第3句：换到p2段
+1	第3	第3	NUM	_	NumType=Ord	2	nummod	2:nummod	_
+2	句	句	NOUN	_	_	0	root	0:root	_
+3	换段	换段	VERB	_	_	2	dep	2:dep	_
+4	。	。	PUNCT	_	_	2	punct	2:punct	_
+
