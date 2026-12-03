@@ -16,7 +16,7 @@ import os
 
 from .header import Header, DTB_BEGIN_NODE, DTB_END_NODE, DTB_PROP, DTB_END, DTB_NOP
 from .items import new_property, Property, PropBytes, PropWords, PropStrings, PropIncBin, Node
-from .misc import strip_comments, split_to_lines, get_version_info, extract_string
+from .misc import strip_comments, split_to_lines, get_version_info, BoundedReader
 
 __author__  = "Martin Olejar"
 __contact__ = "martin.olejar@gmail.com"
@@ -37,7 +37,13 @@ __all__     = [
     # core methods
     'parse_dts',
     'parse_dtb',
-    'diff'
+    'diff',
+    # concatenated volumes
+    'DTBVolume',
+    'MutableDirectory',
+    'QueryResult',
+    'CorrectionReceipt',
+    'build_package'
 ]
 
 
@@ -60,18 +66,23 @@ class FDT:
     def empty(self):
         return self.root.empty
 
-    def __init__(self, header=None, entries=[]):
+    def __init__(self, header=None, entries=None):
         """
         FDT class constructor
 
         :param header:
+        :param entries: Memory reserve entries; each call gets its own list
         """
-        self.entries = entries
+        self.entries = [] if entries is None else list(entries)
         self.header = Header() if header is None else header
         self.root = Node('/')
         self.last_handle = 0
         self.label_to_handle = {}
         self.handle_to_label = {}
+        # provenance of the bytes this object was parsed from (optional)
+        self.source_package = None
+        self.source_offset = None
+        self.source_length = None
 
 
     def __str__(self):
@@ -542,39 +553,48 @@ def parse_dts(text: str, root_dir: str = '') -> FDT:
     return fdt_obj
 
 
-def parse_dtb(data: bytes, offset: int = 0) -> FDT:
+def parse_dtb(data: bytes, offset: int = 0, length: int = None) -> FDT:
     """
     Parse FDT Binary Blob and create FDT Object
-    
+
+    Every access is relative to ``offset`` and bounded to the package's own
+    ``length`` bytes, so a DTB embedded inside a concatenated volume can only
+    read its own header, structure, strings and memory reserve map.
+
     :param data: FDT Binary Blob in bytes
-    :param offset: The offset of input data
+    :param offset: Absolute start of the target DTB inside ``data``
+    :param length: Number of bytes belonging to the target DTB; the rest of
+                   ``data`` (e.g. the following package) is invisible to it
     """
     assert isinstance(data, (bytes, bytearray)), "Invalid argument type"
 
-    from struct import unpack_from
+    if length is None:
+        length = len(data) - offset
+
+    reader = BoundedReader(data, offset, length)
 
     fdt_obj = FDT()
-    # parse header
-    fdt_obj.header = Header.parse(data)
-    # parse entries
+    fdt_obj.source_offset = offset
+    fdt_obj.source_length = length
+    # parse header from this package's own start
+    fdt_obj.header = Header.parse_reader(reader)
+    # parse memory reserve entries at package-relative offset
     index = fdt_obj.header.off_mem_rsvmap
     while True:
-        entrie = dict(zip(('address', 'size'), unpack_from(">QQ", data, offset + index)))
+        address, size = reader.u64_pair(index)
         index += 16
-        if entrie['address'] == 0 and entrie['size'] == 0:
+        if address == 0 and size == 0:
             break
-        fdt_obj.entries.append(entrie)
+        fdt_obj.entries.append({'address': address, 'size': size})
     # parse nodes
     current_node = None
     fdt_obj.root = None
     index = fdt_obj.header.off_dt_struct
     while True:
-        if len(data) < (offset + index + 4):
-            raise Exception("Index out of range !")
-        tag = unpack_from(">I", data, offset + index)[0]
+        tag = reader.u32(index)
         index += 4
         if tag == DTB_BEGIN_NODE:
-            node_name = extract_string(data, offset + index)
+            node_name = reader.string(index)
             index = ((index + len(node_name) + 4) & ~3)
             if not node_name: node_name = '/'
             new_node = Node(node_name)
@@ -587,14 +607,15 @@ def parse_dtb(data: bytes, offset: int = 0) -> FDT:
             if current_node is not None:
                 current_node = current_node.parent
         elif tag == DTB_PROP:
-            prop_size, prop_string_pos, = unpack_from(">II", data, offset + index)
+            prop_size, prop_string_pos = reader.u32_pair(index)
             prop_start = index + 8
             if fdt_obj.header.version < 16 and prop_size >= 8:
                 prop_start = ((prop_start + 7) & ~0x7)
-            prop_name = extract_string(data, fdt_obj.header.off_dt_strings + prop_string_pos)
-            prop_raw_value = data[offset + prop_start : offset + prop_start + prop_size]
+            # strings table position is relative to this package's own start
+            prop_name = reader.string(fdt_obj.header.off_dt_strings + prop_string_pos)
+            prop_raw_value = reader.byte_slice(prop_start, prop_size)
             index = prop_start + prop_size
-            index = ((index + 3) & ~0x3)
+            index = ((index + 3) & ~3)
             if current_node is not None:
                 current_node.append(new_property(prop_name, prop_raw_value))
         elif tag == DTB_END:
@@ -681,3 +702,12 @@ def diff(fdt1: FDT, fdt2: FDT) -> tuple:
                 fdt_b.add_item(prop_b.copy(), path)
 
     return fdt_same, fdt_a, fdt_b
+
+
+from .volume import (
+    DTBVolume,
+    MutableDirectory,
+    QueryResult,
+    CorrectionReceipt,
+    build_package,
+)

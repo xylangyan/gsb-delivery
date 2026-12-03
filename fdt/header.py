@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from struct import unpack_from, pack
+from struct import pack
 
 
 ########################################################################################################################
@@ -120,34 +120,41 @@ class Header:
         :param data:
         :param offset:
         """
-        if len(data) < (offset + cls.MIN_SIZE):
-            raise ValueError('Data size too small !')
+        from .misc import BoundedReader
+        return cls.parse_reader(BoundedReader(data, offset, len(data) - offset))
+
+    @classmethod
+    def parse_reader(cls, reader):
+        """
+        Parse a header through a bounded reader; all offsets are interpreted
+        relative to the start of the reader's own package.
+        """
+        reader.check(0, cls.MIN_SIZE)
 
         header = cls()
-        (magic_number,
-         header.total_size,
-         header.off_dt_struct,
-         header.off_dt_strings,
-         header.off_mem_rsvmap,
-         header.version,
-         header.last_comp_version) = unpack_from('>7I', data, offset)
-        offset += cls.MIN_SIZE
+        magic_number = reader.u32(0)
+        header.total_size = reader.u32(4)
+        header.off_dt_struct = reader.u32(8)
+        header.off_dt_strings = reader.u32(12)
+        header.off_mem_rsvmap = reader.u32(16)
+        header.version = reader.u32(20)
+        header.last_comp_version = reader.u32(24)
 
         if magic_number != cls.MAGIC_NUMBER:
             raise Exception('Invalid Magic Number')
         if header.last_comp_version > cls.MAX_VERSION - 1:
             raise Exception('Invalid last compatible Version {}'.format(header.last_comp_version))
 
+        rel = cls.MIN_SIZE
         if header.version >= 2:
-            header.boot_cpuid_phys = unpack_from('>I', data, offset)[0]
-            offset += 4
+            header.boot_cpuid_phys = reader.u32(rel)
+            rel += 4
 
         if header.version >= 3:
-            header.size_dt_strings = unpack_from('>I', data, offset)[0]
-            offset += 4
+            header.size_dt_strings = reader.u32(rel)
+            rel += 4
 
         if header.version >= 17:
-            header.size_dt_struct = unpack_from('>I', data, offset)[0]
-            offset += 4
+            header.size_dt_struct = reader.u32(rel)
 
         return header

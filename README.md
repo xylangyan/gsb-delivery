@@ -216,6 +216,53 @@ Compare two dtb/dts files and generate 3 dts files (same in 1 and 2, specific fo
 
 ```bash
 pydtc diff test1.dtb test2.dtb
-    
+
 Output saved into: diff_out
+```
+
+## Concatenated DTB Volumes
+
+Several ordinary DTB blobs can be stored back to back in one physical blob. A
+directory records the reliable start offset and length of every package and
+each read is bounded to that package's own bytes, so the header, structure,
+strings table and memory reserve map of one result never borrow state from
+another package.
+
+```python
+import fdt
+
+# build two small standalone version-17 DTB packages
+first = fdt.build_package('alpha', 11, 4096)   # /box { alpha = <11>; }, rsv @4096
+second = fdt.build_package('bravo', 22, 8192)  # /box { bravo = <22>; }, rsv @8192
+
+volume = fdt.DTBVolume.from_packages([first, second])
+result = volume.query(1, '/box', 'bravo')
+print(result.package_index)     # 1
+print(result.property_path)     # /box/bravo
+print(result.property.value)    # 22
+print(result.reserve_entries)   # [{'address': 8192, 'size': 256}]
+
+# a signed physical range may also be sliced into bytes and parsed directly
+entry = volume.manifest(1)
+tree = fdt.parse_dtb(volume.data, entry.offset, entry.length)
+
+# an ordinary standalone DTB still opens at offset zero
+tree = fdt.parse_dtb(first)
+```
+
+### Reversible package corrections
+
+The signed volume stays read-only. A correction workspace rebuilds only the
+target package as a standard standalone DTB; a longer property name moves
+every following package, and the returned receipt records both directory
+positions so the change can be undone. A string offset shared with another
+property keeps that property's real name, and a receipt can never modify a
+different property.
+
+```python
+workspace = fdt.MutableDirectory.from_volume(volume)
+receipt = workspace.correct(0, '/box', 'alpha', 'alpha-longer-name')
+print(receipt.old_position, receipt.new_position)
+# ... later ...
+workspace.rollback_receipt(receipt)
 ```

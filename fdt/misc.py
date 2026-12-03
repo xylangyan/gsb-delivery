@@ -13,7 +13,61 @@
 # limitations under the License.
 
 import re
+from struct import unpack_from
 from string import printable
+
+
+class BoundedReader:
+    """
+    Read-only view over a fixed byte range of a larger blob.
+
+    Every offset is relative to the package start and every access is checked
+    against the package boundary, so a DTB embedded inside a concatenated
+    volume can never read bytes belonging to another package.
+    """
+
+    def __init__(self, data, start: int, length: int):
+        if not isinstance(data, (bytes, bytearray)):
+            raise TypeError("Invalid argument type")
+        if start < 0 or length <= 0 or start + length > len(data):
+            raise ValueError("Bounded range is outside of the input buffer !")
+        self.data = data
+        self.start = start
+        self.length = length
+        self.end = start + length
+
+    def check(self, rel: int, size: int = 1):
+        """ Raise when [rel, rel+size) is outside of the package. """
+        if rel < 0 or size < 0 or rel + size > self.length:
+            raise ValueError(
+                "Access at package offset {} ({} bytes) exceeds DTB boundary {}".format(
+                    rel, size, self.length))
+
+    def u32(self, rel: int) -> int:
+        self.check(rel, 4)
+        return unpack_from('>I', self.data, self.start + rel)[0]
+
+    def u32_pair(self, rel: int) -> tuple:
+        self.check(rel, 8)
+        return unpack_from('>II', self.data, self.start + rel)
+
+    def u64_pair(self, rel: int) -> tuple:
+        self.check(rel, 16)
+        return unpack_from('>QQ', self.data, self.start + rel)
+
+    def byte_slice(self, rel: int, size: int) -> bytes:
+        self.check(rel, size)
+        return bytes(self.data[self.start + rel:self.start + rel + size])
+
+    def string(self, rel: int) -> str:
+        """ Read a NUL terminated string at package-relative offset. """
+        end = rel
+        while True:
+            self.check(end, 1)
+            if self.data[self.start + end] == 0:
+                break
+            end += 1
+        return self.byte_slice(rel, end - rel).decode("ascii")
 
 
 def is_string(data):
