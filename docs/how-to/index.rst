@@ -40,6 +40,7 @@ How-to Guide
     Outliers <outliers>
     Phone Numbers <phone-numbers>
     Re-order Acceptances <reorder-acceptances>
+    Judge Tolerance Migrations by Difference <tolerance-rule-by-difference>
     Sequences <sequences>
 
 
