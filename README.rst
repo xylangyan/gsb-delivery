@@ -75,6 +75,38 @@ Example
     asyncio.run(main())
 
 
+Stop-intake (drain)
+-------------------
+
+``DrainableQueue`` wraps the same sync/async design with a stop-intake entry
+point for work-order change-overs.  Producer threads submit numbered
+``DrainReceipt`` objects; when intake must stop, ``begin_drain()`` decides
+per receipt whether an already admitted receipt is transferred to a sibling
+re-ticketing queue (waiting for a free slot, exactly once) or abolished by
+permit.  Producers still waiting for a slot receive an explicit
+``DrainRejected`` instead, and new work can never enter the old queue again.
+
+.. code:: python
+
+    import janus
+    from janus import DrainInstruction
+
+    old = janus.DrainableQueue(maxsize=2)
+    ticket = janus.DrainableQueue(maxsize=1)
+
+    old.begin_drain(
+        {"V": DrainInstruction.TRANSFER, "W": DrainInstruction.ABOLISH},
+        ticket,
+    )
+    result = old.wait_drain()  # blocks until every transfer is really signed
+
+Each receipt exposes its original enqueue sequence (``seq``), execution
+``state`` and final sign-off through ``receipt_for()``; the returned
+``DrainResult`` is the actual business disposition (admitted, transferred,
+abolished, acknowledged, rejected).  The ordinary ``shutdown()``,
+``close()`` and ``join()`` semantics are unchanged.
+
+
 Limitations
 ===========
 

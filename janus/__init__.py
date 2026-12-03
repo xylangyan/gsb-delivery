@@ -40,6 +40,15 @@ __all__ = (
     "AsyncQueueFull",
     "AsyncQueueShutDown",
     "BaseQueue",
+    "DrainableQueue",
+    "DrainReceipt",
+    "DrainResult",
+    "DrainState",
+    "DrainInstruction",
+    "DrainError",
+    "DrainRejected",
+    "DrainStateError",
+    "DrainAcknowledgementError",
 )
 
 
@@ -243,6 +252,22 @@ class Queue(Generic[T]):
         self._put(item)
         self._unfinished_tasks += 1
 
+    def _admission_gate_locked(self, item: T) -> BaseException | None:
+        """Hook for subclasses to reject a put while the mutex is held.
+
+        Returning an exception makes the proxy put raise it instead of
+        enqueuing the item; ``None`` means the put may proceed.
+        """
+        return None
+
+    def _after_get_locked(self, item: T) -> tuple[Any, ...]:
+        """Hook invoked with the mutex held right after a successful get.
+
+        Returns an iterable of objects whose ``_on_target_space()`` callback
+        must run once the mutex is released.
+        """
+        return ()
+
     async def _do_async_notifier(self, method: Callable[[], None]) -> None:
         async with self._async_mutex:
             method()
@@ -402,6 +427,9 @@ class _SyncQueueProxy(SyncQueue[T]):
                             parent._sync_not_full_waiting -= 1
                         if parent._is_shutdown:
                             raise SyncQueueShutDown
+            rejection = parent._admission_gate_locked(item)
+            if rejection is not None:
+                raise rejection
             parent._put_internal(item)
             if parent._sync_not_empty_waiting:
                 parent._sync_not_empty.notify()
@@ -451,11 +479,14 @@ class _SyncQueueProxy(SyncQueue[T]):
                     if parent._is_shutdown and not parent._qsize():
                         raise SyncQueueShutDown
             item = parent._get()
+            space_callbacks = parent._after_get_locked(item)
             if parent._sync_not_full_waiting:
                 parent._sync_not_full.notify()
             if parent._async_not_full_waiting:
                 parent._notify_async(parent._async_not_full.notify)
-            return item
+        for callback in space_callbacks:
+            callback._on_target_space()
+        return item
 
     def put_nowait(self, item: T) -> None:
         """Put an item into the queue without blocking.
@@ -561,6 +592,9 @@ class _AsyncQueueProxy(AsyncQueue[T]):
                     if parent._is_shutdown:
                         raise AsyncQueueShutDown
 
+                rejection = parent._admission_gate_locked(item)
+                if rejection is not None:
+                    raise rejection
                 parent._put_internal(item)
                 if parent._async_not_empty_waiting:
                     parent._async_not_empty.notify()
@@ -581,6 +615,9 @@ class _AsyncQueueProxy(AsyncQueue[T]):
             if 0 < parent._maxsize <= parent._qsize():
                 raise AsyncQueueFull
 
+            rejection = parent._admission_gate_locked(item)
+            if rejection is not None:
+                raise rejection
             parent._put_internal(item)
             if parent._async_not_empty_waiting:
                 parent._notify_async(parent._async_not_empty.notify)
@@ -612,11 +649,14 @@ class _AsyncQueueProxy(AsyncQueue[T]):
                         raise AsyncQueueShutDown
 
                 item = parent._get()
+                space_callbacks = parent._after_get_locked(item)
                 if parent._async_not_full_waiting:
                     parent._async_not_full.notify()
                 if parent._sync_not_full_waiting:
                     parent._sync_not_full.notify()
-                return item
+        for callback in space_callbacks:
+            callback._on_target_space()
+        return item
 
     def get_nowait(self) -> T:
         """Remove and return an item from the queue.
@@ -632,11 +672,14 @@ class _AsyncQueueProxy(AsyncQueue[T]):
 
             parent._get_loop()
             item = parent._get()
+            space_callbacks = parent._after_get_locked(item)
             if parent._async_not_full_waiting:
                 parent._notify_async(parent._async_not_full.notify)
             if parent._sync_not_full_waiting:
                 parent._sync_not_full.notify()
-            return item
+        for callback in space_callbacks:
+            callback._on_target_space()
+        return item
 
     def task_done(self) -> None:
         """Indicate that a formerly enqueued task is complete.
@@ -732,3 +775,16 @@ class LifoQueue(Queue[T]):
 
     def _get(self) -> T:
         return self._queue.pop()
+
+
+from .drain import (  # noqa: E402
+    DrainableQueue,
+    DrainAcknowledgementError,
+    DrainError,
+    DrainInstruction,
+    DrainReceipt,
+    DrainRejected,
+    DrainResult,
+    DrainState,
+    DrainStateError,
+)

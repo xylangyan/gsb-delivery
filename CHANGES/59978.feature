@@ -1,0 +1,1 @@
+Added ``DrainableQueue`` with a stop-intake (drain) entry point that transfers admitted receipts to a re-ticketing queue exactly once or abolishes them by permit, rejects producers still waiting for a slot with ``DrainRejected``, and exposes per-receipt enqueue sequence, execution stage and final sign-off through a single close-out receipt.
