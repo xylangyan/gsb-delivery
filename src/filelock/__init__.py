@@ -120,6 +120,15 @@ _LAZY_ATTRIBUTES: Final[dict[str, str]] = {
     "AsyncUnixFileLock": ".asyncio",
     "AsyncWindowsFileLock": ".asyncio",
     "BaseAsyncFileLock": ".asyncio",
+    "BatchAliasError": ".batch",
+    "BatchClaim": ".batch",
+    "BatchFileLock": ".batch",
+    "BatchLock": ".batch",
+    "BatchOrderError": ".batch",
+    "BatchResource": ".batch",
+    "BatchTimeout": ".batch",
+    "batch": ".batch",
+    "batch_lock": ".batch",
     "CompromiseReason": "._soft",
     "LeaseClaim": "._soft",
     "LeaseCompromise": "._soft",
@@ -147,7 +156,7 @@ def __getattr__(
         raise AttributeError(msg)
     try:
         module = import_module(module_name, __name__)
-        if name == "asyncio":
+        if name in {"asyncio", "batch"}:
             value = module
         else:
             value = getattr(module, f"Async{_FileLock.__name__}" if name == "AsyncFileLock" else name)
@@ -182,6 +191,13 @@ __all__ = [
     "AsyncWindowsFileLock",
     "BaseAsyncFileLock",
     "BaseFileLock",
+    "BatchAliasError",
+    "BatchClaim",
+    "BatchFileLock",
+    "BatchLock",
+    "BatchOrderError",
+    "BatchResource",
+    "BatchTimeout",
     "CloseErrorPolicy",
     "CompromiseReason",
     "ContextErrorPolicy",
@@ -212,6 +228,8 @@ __all__ = [
     "WindowsFileLock",
     "__version__",
     "asyncio",
+    "batch",
+    "batch_lock",
     "has_fcntl",
     "lock_descriptor",
     "unlock_descriptor",

@@ -1732,3 +1732,50 @@ Both functions raise ``OSError`` with :data:`errno.ENOSYS` when the Python build
 The :class:`FileLock <filelock.FileLock>` and :class:`AsyncFileLock <filelock.AsyncFileLock>` aliases continue to select
 their soft implementations on those builds. For timeout, reentrancy, singleton, lifetime, or stale-break behavior, use
 :class:`FileLock <filelock.FileLock>`.
+
+**********************************************
+ Hold several locks as one ordered batch
+**********************************************
+
+When one operation must coordinate several lock files - for example an index
+lock and a detail lock that must be read together at one data version - acquire
+them through :class:`~filelock.batch.BatchLock`. The batch resolves an
+approved alias table and filesystem identity (device/inode, so a symlink or
+hard link counts) to distinct physical locks, sorts the group by an explicit
+total order, and takes the ordinary :class:`~filelock.FileLock` instances in
+that order. Every cooperating publisher that names the same group walks the
+locks in the same direction (``A < B < C``), so two sides can never each hold
+half the group and wait on each other.
+
+.. code-block:: python
+
+    from filelock import BatchLock
+
+    paths = {"A": "locks/A.lock", "B": "locks/B.lock", "C": "locks/C.lock"}
+    aliases = {"A-alias": "A"}  # locks/A-alias.lock is a symlink to locks/A.lock
+
+    with BatchLock(
+        ["C", "A-alias", "B", "A"],  # list order is irrelevant; repeats collapse
+        aliases=aliases,
+        order=["A", "B", "C"],        # canonical acquisition order
+        resource_paths=paths,
+        timeout=2.0,                  # one shared budget for the whole batch
+    ) as batch:
+        ...  # A, B and C are all held as one group
+
+If any resource cannot be acquired before the shared deadline,
+:class:`~filelock.batch.BatchTimeout` (a :class:`~filelock.Timeout` subclass) is
+raised and every level the failed attempt added is released in reverse order.
+A batch nested inside an outer batch reuses the process-wide reentrant lock
+instance for the same physical resource and releases only its own nesting
+level, so the outer read view stays held. The ``trace`` callback receives
+acquire/release events, including whether a release was the final physical
+unlock. A forked child must construct its own batch: the fork hook resets
+inherited batch and lock state in the child, and releasing an inherited batch
+object is a safe no-op there.
+
+A complete runnable local sample - real A/B/C locks, one approved A alias, a
+forked read-only checker, reverse-order cross-process publishers, a timed
+contention comparison, overlapping batches, an atomic release pointer and
+exact work-order idempotency - lives in ``samples/batch_release``. Run it with
+``python run_batch_acceptance.py`` or the matching tests under ``tests/batch``.

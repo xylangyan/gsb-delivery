@@ -17,7 +17,9 @@ a build without ``fcntl``. The shared ``acquire`` / ``release`` / ``timeout`` in
                       AsyncAcquireSoftReadWriteReturnProxy, BaseFileLock, BaseAsyncFileLock, AsyncReadWriteLock,
                       AsyncSoftReadWriteLock, FileLockContext, ReadWriteLock, SoftReadWriteLock, StrictSoftFileLock,
                       CloseErrorPolicy, CompromiseReason, ContextErrorPolicy, OwnerMode, StrictSoftFileClaimState,
-                      AcquireWait, InFlight, LeaseClaim, LeaseHeartbeat, StrictRelease, __version__
+                      AcquireWait, InFlight, LeaseClaim, LeaseHeartbeat, StrictRelease, __version__,
+                      BatchAliasError, BatchClaim, BatchFileLock, BatchLock, BatchOrderError, BatchResource,
+                      BatchTimeout, batch, batch_lock
 
 .. autodata:: filelock.__version__
     :no-value:
@@ -50,6 +52,19 @@ a build without ``fcntl``. The shared ``acquire`` / ``release`` / ``timeout`` in
 
 .. autoclass:: filelock.BaseAsyncFileLock
     :members: acquire, run_in_executor, executor, release, loop
+
+Batch locks (multiple resources)
+================================
+
+The batch layer groups ordinary :class:`~filelock.FileLock` resources into one
+ordered, budgeted acquisition with approved-alias de-duplication and
+fork/overlap-safe claim accounting. See :doc:`how-to` for the inbound release
+walkthrough and ``samples/batch_release`` for a runnable acceptance sample.
+
+.. automodule:: filelock.batch
+    :members: BatchLock, BatchFileLock, batch_lock, BatchResource, BatchClaim, ResourceStatus,
+              BatchTimeout, BatchAliasError, BatchOrderError, resolve_batch_resources
+    :show-inheritance:
 
 .. autoclass:: filelock.AsyncReadWriteLock
     :members:
