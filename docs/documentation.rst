@@ -63,6 +63,25 @@ MinHash LSH Forest
     :members:
     :special-members:
 
+Release tickets for LSH Forest
+------------------------------
+
+.. autoclass:: datasketch.ReleaseTicket
+    :members:
+    :special-members:
+
+.. autoclass:: datasketch.ReleaseMatch
+    :members:
+
+.. autoclass:: datasketch.BandMatch
+    :members:
+
+.. autoclass:: datasketch.Release
+    :members:
+
+.. autoclass:: datasketch.ManifestEntry
+    :members:
+
 MinHash LSH Ensemble
 --------------------
 

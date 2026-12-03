@@ -16,7 +16,14 @@ from datasketch.lean_minhash import LeanMinHash
 from datasketch.lsh import MinHashLSH
 from datasketch.lsh_bloom import MinHashLSHBloom
 from datasketch.lshensemble import MinHashLSHEnsemble
-from datasketch.lshforest import MinHashLSHForest
+from datasketch.lshforest import (
+    BandMatch,
+    ManifestEntry,
+    MinHashLSHForest,
+    Release,
+    ReleaseMatch,
+    ReleaseTicket,
+)
 from datasketch.minhash import MinHash
 from datasketch.weighted_minhash import WeightedMinHash, WeightedMinHashGenerator
 
@@ -27,14 +34,19 @@ WeightedMinHashLSHForest = MinHashLSHForest
 __all__ = [
     "HNSW",
     "AsyncMinHashLSH",
+    "BandMatch",
     "HyperLogLog",
     "HyperLogLogPlusPlus",
     "LeanMinHash",
+    "ManifestEntry",
     "MinHash",
     "MinHashLSH",
     "MinHashLSHBloom",
     "MinHashLSHEnsemble",
     "MinHashLSHForest",
+    "Release",
+    "ReleaseMatch",
+    "ReleaseTicket",
     "WeightedMinHash",
     "WeightedMinHashGenerator",
     "WeightedMinHashLSH",

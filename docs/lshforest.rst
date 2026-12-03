@@ -55,6 +55,101 @@ method -- keys are not searchable until then.
     result = forest.query(m1, 2)
     print("Top 2 candidates", result)
 
+Release-point queries: versioned releases and tickets
+------------------------------------------------------
+
+The ordinary ``add`` / ``index`` / ``query`` flow above is a *live* index:
+after ``index``, every later ``add`` appends its key directly into the same
+bucket lists that ``query`` reads. When a not-yet-published draft happens to
+share an existing bucket prefix, a formal query can therefore return that
+draft key before the end-of-shift catalog round.
+
+For workloads where queries must be pinned to a published catalog point,
+``MinHashLSHForest`` additionally keeps a **release catalog**. Each
+``publish_release`` call cuts an immutable release (a numbered edition with a
+manifest of every business key's real generation and registration order),
+builds the release's own band prefix indexes once, and returns a
+:class:`datasketch.ReleaseTicket`. A ticket only reads the release it was
+issued for, so subsequent ``add``, ``index``, replacement or revocation
+rounds never change an already issued query. New forest-level queries default
+to the latest published release:
+
+.. code:: python
+
+    import numpy as np
+    from datasketch import MinHash, MinHashLSHForest
+
+    def signature(values, scheme="affine32"):
+        return MinHash(
+            hashvalues=np.array(values, dtype=np.uint32), scheme=scheme
+        )
+
+    forest = MinHashLSHForest(num_perm=4, l=2)
+    forest.add("A", signature([1, 2, 3, 4]))
+    forest.add("R", signature([1, 5, 6, 7]))
+    ticket_v1 = forest.publish_release()   # release v1
+
+    # Draft B has exactly A's signature and lands in A's old buckets.
+    forest.add("B", signature([1, 2, 3, 4]))
+
+    # The v1 ticket cannot see the unpublished draft B.
+    ticket_v1.query(signature([1, 2, 3, 4]), k=10)
+    # [ReleaseMatch(key='A', version=1, generation=1, prefix_length=2,
+    #                band=0, bucket=b'\x00\x00\x00\x01\x00\x00\x00\x02', ...),
+    #  ReleaseMatch(key='R', version=1, generation=1, prefix_length=1, ...)]
+
+    ticket_v2 = forest.publish_release()   # release v2 now includes B
+    ticket_v2.query(signature([1, 2, 3, 4]), k=10)
+    # A and B tie at prefix_length=2; registration order inside v2 puts A
+    # (seq=1) before B (seq=3).
+
+Each :class:`datasketch.ReleaseMatch` reports the candidate's actual
+``version`` (the edition it was matched in), ``generation`` (the business
+key's generation on that release's manifest), ``seq`` (registration order
+used to break ties), ``prefix_length`` (the deepest matched prefix in hash
+values), ``band`` and ``bucket`` (the original full-depth bucket key that was
+hit; ``bucket_hex`` is its hex rendering), plus ``bands`` with every
+band-level best hit and ``prefix_values`` with the decoded prefix integers.
+Use ``ticket.query_keys(...)`` for plain key lists, or
+``forest.query_release(minhash, k, version=None)`` to query the latest
+release (or a specific version) without holding a ticket;
+``forest.release_ticket(version)`` returns the cached ticket for an edition,
+and ``forest.release_manifest(version)`` inspects its 发布单.
+
+Changing the signature of an already registered business key or withdrawing
+it goes through the approved catalog paths instead of the duplicate-rejecting
+``add`` entry:
+
+.. code:: python
+
+    # Approved replacement: A moves to a new generation (v3).
+    forest.replace_key("A", signature([8, 8, 9, 9]), approved=True)
+    ticket_v3 = forest.publish_release()
+
+    # Querying v3 with A's OLD values reaches B (same old signature) but not
+    # the current A generation: A's new bands [8,8] and [9,9] share no prefix
+    # start with [1,2]/[3,4] at any depth.
+    ticket_v3.query(signature([1, 2, 3, 4]), k=10)
+
+    # The v1 ticket is unaffected and still returns the original A generation.
+    ticket_v1.query(signature([1, 2, 3, 4]), k=10)
+
+    # Approved revocation records a revoked generation on the new manifest;
+    # older tickets keep returning the key.
+    forest.revoke_key("R", approved=True)
+    ticket_v4 = forest.publish_release()
+
+Replacing or revoking without ``approved=True`` raises ``ValueError``, and a
+query sketch built with a different permutation scheme (for example
+``scheme="legacy"`` against an ``"affine32"`` release) is rejected with a
+clear ``ValueError``. Ticket indexes are retained per version and built only
+once per release: issuing more catalog rounds reuses existing tickets and
+never rebuilds older editions. The runnable version of the scenario above is
+``examples/lshforest_release_ticket_example.py``, and
+``test/test_versioned_lshforest.py`` cross-checks every reachable prefix
+depth against the original :meth:`MinHashLSHForest.query` entry on tiny
+arrays.
+
 Benchmarks
 ----------
 
