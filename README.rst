@@ -44,6 +44,47 @@ Please consult `DAWG`_ docs for detailed usage. Some features
 (like constructor parameters or ``save`` method) are intentionally
 unsupported.
 
+Reconciling back-to-back scans
+==============================
+
+A scanner sometimes writes several part numbers on one line with no
+separator.  ``reconcile_box`` cuts each line into keys of an
+``IntCompletionDAWG`` (a key maps to one integer part class; aliases may
+share a class) and checks whether the lines of a whole box can be segmented
+so the totals match the part count and per-class counts from the warehouse::
+
+    import dawg_python
+
+    dawg = dawg_python.IntCompletionDAWG().load('parts.dawg')
+    result = dawg_python.reconcile_box(
+        dawg,
+        lines=['ABC', 'BC'],
+        expected_count=3,
+        expected_classes={7: 1, 8: 1, 9: 1},
+        cut_points=[(0, 2)],
+    )
+
+The result exposes:
+
+* ``status`` -- ``"unique"``, ``"ambiguous"`` or ``"conflict"``;
+* ``certain_parts`` / ``uncertain_parts`` -- ``(line_index, Part)`` edges
+  that occur in every / only some legal whole-box cuttings.  A ``Part`` keeps
+  its integer ``part_class``, its literal ``key`` and the half-open byte
+  range ``(start, end)`` inside the original line;
+* ``cut_evidence`` -- for each signed cut point, whether it is present in
+  some / guaranteed in every legal cutting, the concrete edges around it, and
+  traceable proof segmentations;
+* ``cuttings`` -- up to two concrete whole-box cuttings for review;
+* ``conflict`` -- when no joint interpretation exists, the clashing component
+  counts, per-line evidence and any line that cannot be fully covered.
+
+Two different literal keys are always counted as two independent parts, even
+when they return the same integer, and all boundary math uses raw bytes so
+the reported ranges are true character boundaries.  The decision is made with
+count-vector dynamic programming rather than by enumerating every whole-box
+explanation, so a single line can be audited on its own; ordinary
+``dawg[key]`` / ``dawg.get`` look-up is unchanged.
+
 Benchmarks
 ==========
 

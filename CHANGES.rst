@@ -2,6 +2,18 @@
 Changes
 =======
 
+Unreleased
+----------
+
+- Add :func:`dawg_python.reconcile_box` for reconciling a whole box of
+  back-to-back scans stored in an ``IntCompletionDAWG``.  It enumerates the
+  legal byte-accurate cuttings of every line, matches them against the
+  expected part count and per-class counts, and reports the part classes that
+  are certain in every legal whole-box interpretation together with original
+  byte ranges and signed cut-point evidence.  Two literal keys that map to the
+  same integer stay independent occurrences.  Direct dictionary look-up is
+  unchanged.
+
 0.7.2 (2015-04-18)
 ------------------
 
