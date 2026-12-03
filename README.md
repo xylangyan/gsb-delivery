@@ -477,6 +477,7 @@ Both option classes are frozen dataclasses that validate on construction and rai
 | `timeout_seconds`     | `None`        | Wall-clock cap on reading; exceeding it raises`LimitExceededError`          |
 | `encoding`            | `None`        | Force a text encoding instead of detecting it (CSV and TSV only)              |
 | `delimiter`           | `None`        | Force a delimiter instead of detecting it (CSV only)                          |
+| `stable_names`        | `False`       | Stable column names plus per-cell origin receipts for ingest pipelines        |
 
 Validated on construction: `locale` must be `"us"` or `"eu"`; `merge_policy` must be
 `"propagate"` or `"blank"`; `blank_row_gap` and `min_table_rows` must be at least 1;
@@ -800,6 +801,70 @@ For an audit pass where the hidden content matters:
 
 ```python
 blocks = excelplumber.parse("report.xlsx", include_hidden=True)
+```
+
+## Stable names and delivery contracts
+
+For ingest pipelines that load rows into a database while reading, `stable_names=True`
+opts into two guarantees on top of the normal parse. Every physical column gets one
+stable name for the whole stream, and every row is a `StableRow` — a plain `dict` that
+also carries a receipt (`row.origin(name)` -> `CellOrigin` with sheet, 0-indexed
+row/column, and an A1-style `address`) for each cell it actually provided.
+
+Naming rules (comparison trims whitespace and ignores case):
+
+- A genuine title claims its original name first; among columns sharing one display
+  name, the first column claims the base name.
+- Any other column takes suffixes from `_2` up, skipping every name already assigned
+  or reserved by a genuine title anywhere in the header — so a supplier's real
+  `箱数_2` title keeps `箱数_2` and a duplicated `箱数` becomes `箱数_3`.
+- An untitled column is named `column_N` by its absolute 1-based Excel column index;
+  conflicts use the same suffix rule.
+- A column discovered mid-stream (a ragged row wider than the header) joins under
+  these rules without disturbing names already delivered, and rows emitted earlier
+  are never rewritten.
+
+`TableStream.column_bindings` records each name's owner: the absolute source column
+and the original title text. Streams stay lazy — a column that first appears halfway
+through a large table is named when it shows up, not by pre-reading the file.
+
+```python
+from excelplumber import iter_tables, ParseOptions
+
+for ts in iter_tables("receipts.xlsx", ParseOptions(stable_names=True)):
+    for row in ts.rows:               # batch as you go
+        load(row)                     # dict of stable name -> value
+        audit(row.origin("箱数_2"))   # e.g. CellOrigin(sheet='收货', row=3, col=2)
+```
+
+When several source tables (say, quarterly drops with different header layouts) write
+one target, `excelplumber.signoff` adds versioned sign-off contracts on top:
+
+- `SourceColumnId(table, column)` is a stable source identity (absolute column key,
+  never a name), so a genuinely new column that reuses an old title is never merged
+  into the old field.
+- A `Contract` binds confirmed source identities to target fields and records the
+  published names for audit. Sources not explicitly bound can still resolve
+  provisionally through published names — that is how a new quarter is first read
+  per the old sign-off — and identity bindings always win over name matches.
+- `DeliveryRegistry.seal_batch(version, rows)` freezes original cell values (keyed
+  by source identity, with origins) against a contract. Shipped batches stay
+  interpretable under their own version; `retarget_pending(version)` re-points only
+  unshipped batches when a correction is approved; `replay(batch, version)` renders
+  late-arriving cells under any approved contract without touching the batch.
+- `deliveries_from_row(table, bindings, row)` builds the per-row deliveries from a
+  stable-mode parse; columns a row never provided produce no delivery.
+
+```python
+from excelplumber import Contract, DeliveryRegistry, deliveries_from_row
+
+registry = DeliveryRegistry()
+registry.approve(Contract(version="v1", bindings={...}, published={...}))
+batch = registry.seal_batch("v1", [deliveries_from_row("q1", ts.column_bindings, row)
+                                   for row in ts.rows])
+batch.ship()                          # frozen under v1 forever
+registry.approve(Contract(version="v2", bindings={...}, published={...}))
+registry.retarget_pending("v2")       # only unshipped batches move
 ```
 
 ## Extension points

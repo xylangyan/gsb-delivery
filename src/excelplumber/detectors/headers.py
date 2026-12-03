@@ -32,6 +32,7 @@ class ResolvedHeader:
     footer_row_indexes: list[int] = field(default_factory=list)
     warnings: list[ParseWarning] = field(default_factory=list)
     confidence: float = 1.0
+    raw_names: list[str] = field(default_factory=list)  # pre-dedupe titles, "" = blank
 
 
 def _text(v: object) -> str:
@@ -96,6 +97,7 @@ def resolve_header(region: TableRegion, opts: ParseOptions) -> ResolvedHeader:
             footer_row_indexes=[title_rows + i for i in footer_idx],
             warnings=warnings,
             confidence=0.4,
+            raw_names=[""] * len(names),
         )
 
     if confidence < opts.min_confidence:
@@ -109,7 +111,7 @@ def resolve_header(region: TableRegion, opts: ParseOptions) -> ResolvedHeader:
             )
         )
 
-    names, col_index = _flatten_header(
+    names, raw_names, col_index = _flatten_header(
         body[:header_span], region, warnings
     )
     footer_idx = (
@@ -126,6 +128,7 @@ def resolve_header(region: TableRegion, opts: ParseOptions) -> ResolvedHeader:
         footer_row_indexes=[title_rows + header_span + i for i in footer_idx],
         warnings=warnings,
         confidence=confidence,
+        raw_names=raw_names,
     )
 
 
@@ -290,8 +293,12 @@ def _flatten_header(
     header_rows: list[list[Cell]],
     region: TableRegion,
     warnings: list[ParseWarning],
-) -> tuple[list[str], dict[int, int]]:
-    """Top-down join of header rows with forward fill across merges."""
+) -> tuple[list[str], list[str], dict[int, int]]:
+    """Top-down join of header rows with forward fill across merges.
+
+    Returns the deduped names, the pre-dedupe raw titles ("" where a column
+    has no title), and the absolute-column -> position map.
+    """
     cols = sorted(
         {
             c.col
@@ -327,7 +334,7 @@ def _flatten_header(
         cols.pop()
     names_raw = [" | ".join(dict.fromkeys(parts[c])) if parts[c] else "" for c in cols]
     names = _dedupe_names(names_raw, region, warnings)
-    return names, {col: i for i, col in enumerate(cols)}
+    return names, names_raw, {col: i for i, col in enumerate(cols)}
 
 
 def _dedupe_names(

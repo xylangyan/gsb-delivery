@@ -15,6 +15,7 @@ from .errors import StructureError
 from .models import Column, ParseWarning, TableBlock, WarningCode
 from .readers import open_source
 from .readers.base import Cell
+from .stable import CellOrigin, ColumnBinding, NameAllocator, StableRow
 
 # Footer rows are trailing only, so an 8-row lag buffer is enough to
 # withhold candidates until the stream ends without buffering the table.
@@ -36,6 +37,7 @@ class TableStream:
     footer_rows: list[dict] = field(default_factory=list)  # populated after rows is drained
     dtypes: dict[str, str] = field(default_factory=dict)
     units: dict[str, str] = field(default_factory=dict)
+    column_bindings: list[ColumnBinding] = field(default_factory=list)
 
 
 def iter_tables(path: str | Path, options: ParseOptions | None = None) -> Iterator[TableStream]:
@@ -94,6 +96,7 @@ def parse(path: str | Path, options: ParseOptions | None = None, **kwargs) -> li
                 table_name=ts.table_name,
                 footer_rows=ts.footer_rows,
                 row_range=ts.row_range,
+                column_bindings=ts.column_bindings,
             )
         )
     return blocks
@@ -109,6 +112,25 @@ def _build_table(
     if not header.names:
         return None
     warnings = extra_warnings + region.warnings + header.warnings
+
+    allocator: NameAllocator | None = None
+    bindings: list[ColumnBinding] = []
+    if opts.stable_names:
+        allocator = NameAllocator()
+        # Genuine titles claim their original names first, wherever they sit.
+        for raw in header.raw_names:
+            allocator.reserve(raw)
+        cols_by_pos = sorted(header.col_index, key=header.col_index.get)
+        stable = []
+        for col in cols_by_pos:
+            pos = header.col_index[col]
+            raw = header.raw_names[pos] if pos < len(header.raw_names) else ""
+            name = allocator.name_for(col, raw)
+            stable.append(name)
+            bindings.append(
+                ColumnBinding(name=name, source_col=col, header=raw.strip() or None)
+            )
+        header.names = stable
 
     data_rows = [
         row
@@ -135,12 +157,13 @@ def _build_table(
         row_range=(region.first_row, region.last_row),
         dtypes={p.name: p.dtype for p in profiles.values()},
         units={p.name: p.unit for p in profiles.values() if p.unit},
+        column_bindings=bindings,
     )
     stream.footer_rows = [
         _raw_row_dict(r, header, region.sheet) for r in footer_cell_rows
     ]
     stream.rows = _normalized_rows(
-        data_rows, header, profiles, region, opts, warnings, stream
+        data_rows, header, profiles, region, opts, warnings, stream, allocator
     )
     return stream
 
@@ -184,6 +207,7 @@ def _normalized_rows(
     opts: ParseOptions,
     warnings: list[ParseWarning],
     stream: "TableStream",
+    allocator: NameAllocator | None = None,
 ) -> Iterator[dict]:
     names = header.names
     col_index = dict(header.col_index)
@@ -193,12 +217,18 @@ def _normalized_rows(
     def emit(row: list[Cell]) -> dict:
         nonlocal ragged_warned
         d = {n: None for n in names}
+        origins: dict[str, CellOrigin] = {}
         for cell in row:
             pos = col_index.get(cell.col)
             if pos is None:
                 # Ragged row wider than the header: synthesize a name once.
                 pos = len(names)
-                name = f"column_{pos + 1}"
+                if allocator is not None:
+                    # Stable mode: absolute column_N, skipping taken names;
+                    # the whole column keeps this name from now on.
+                    name = allocator.name_for(cell.col, None)
+                else:
+                    name = f"column_{pos + 1}"
                 names.append(name)
                 col_index[cell.col] = pos
                 if not ragged_warned:
@@ -215,6 +245,10 @@ def _normalized_rows(
                 profiles[cell.col] = ColumnProfile(name=name, dtype="text")
                 stream.columns.append(Column(name=name, dtype="text"))
                 stream.dtypes[name] = "text"
+                if allocator is not None:
+                    stream.column_bindings.append(
+                        ColumnBinding(name=name, source_col=cell.col, header=None)
+                    )
             name = names[pos]
             profile = profiles[cell.col]
             value, warning = normalize_cell(cell.value, profile, region.sheet, cell.row)
@@ -233,6 +267,9 @@ def _normalized_rows(
             if warning is not None:
                 warnings.append(warning)
             d[name] = value
+            origins[name] = CellOrigin(sheet=region.sheet, row=cell.row, col=cell.col)
+        if allocator is not None:
+            return StableRow(d, origins)
         return d
 
     for row in data_rows:

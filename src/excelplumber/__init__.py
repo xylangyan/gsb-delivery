@@ -30,6 +30,15 @@ from .models import (
 from .normalizers import register_normalizer
 from .parser import iter_tables, parse
 from .readers import register_reader
+from .signoff import (
+    Batch,
+    Contract,
+    Delivery,
+    DeliveryRegistry,
+    SourceColumnId,
+    deliveries_from_row,
+)
+from .stable import CellOrigin, ColumnBinding, NameAllocator, StableRow
 from .tokens import TokenCounter, estimate_tokens
 
 __version__ = "0.1.0"
@@ -59,5 +68,15 @@ __all__ = [
     "register_reader",
     "register_normalizer",
     "register_serializer",
+    "CellOrigin",
+    "ColumnBinding",
+    "NameAllocator",
+    "StableRow",
+    "SourceColumnId",
+    "Delivery",
+    "Contract",
+    "Batch",
+    "DeliveryRegistry",
+    "deliveries_from_row",
     "__version__",
 ]

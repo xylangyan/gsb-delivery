@@ -31,6 +31,7 @@ class ParseOptions:
     timeout_seconds: float | None = None
     encoding: str | None = None
     delimiter: str | None = None
+    stable_names: bool = False  # stable column names + original-cell receipts
 
     def __post_init__(self) -> None:
         if self.locale not in ("us", "eu"):

@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from enum import Enum
 
+from .stable import ColumnBinding
+
 
 class WarningCode(str, Enum):
     """Stable warning identifiers; part of the public API surface."""
@@ -78,6 +80,7 @@ class TableBlock:
     table_name: str | None = None
     footer_rows: list[dict] = field(default_factory=list)
     row_range: tuple[int, int] = (0, 0)
+    column_bindings: list[ColumnBinding] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
