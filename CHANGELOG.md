@@ -8,6 +8,10 @@
   - YAML support
   - New database classes: `Database`, `UuidDatabase`, `YamlDatabase`, `YamlUuidDatabase`
   - Add lint to GitHub Actions
+  - Added an optional local query index for `getByQuery` (`JsonDatabase(query_index=True)`, `pysondb.QueryIndex`): indexed results match the plain scan in values and order, with Python equality semantics (`True == 1 == 1.0`, order-independent objects, order-sensitive arrays) and separate missing-field vs `null` handling
+  - The index is versioned and checksummed against the database content signature; stale or foreign indexes are rebuilt instead of filtering records, and interrupted updates recover locally via atomic writes and temp-file cleanup
+  - Write paths maintain the index incrementally for small corrections; added versioned result tickets (`issue_query_ticket` / `read_ticket`)
+  - Added the `tests/test_query_index.py` acceptance suite and `scripts/query_index_check.py` comparison report
 
 - `0.6.0`
 

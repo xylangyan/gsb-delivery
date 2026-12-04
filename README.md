@@ -57,6 +57,28 @@ Documentation updates
 ```
 * See its simple..
 
+## Optional Query Index
+
+Repeated `getByQuery` calls on the same fields no longer need to rescan the
+whole JSON file when you opt in to the local query index:
+
+```python
+from pysondb import getDb
+
+db = getDb("ledger.json", query_index=True)
+db.getByQuery({"x": 1})          # index-backed; same values and order as the plain scan
+db.getByQuery({"x": 1}, use_index=False)  # force the legacy scan
+```
+
+The index (`ledger.json.query-index.json`) is versioned and checksummed:
+writes that bypass the index are detected by a database content signature and
+the index is rebuilt automatically; interrupted updates recover locally;
+small corrections update only the affected postings. Equality follows
+Python semantics (`True == 1 == 1.0`, order-independent dicts,
+order-sensitive arrays), and a missing field stays distinct from `null`.
+See [docs/query_index.md](docs/query_index.md) for details, tickets and the
+verification suite.
+
 ## Quick Links
 
 
@@ -68,6 +90,7 @@ Documentation updates
 * [Search data](https://pysondb.github.io/pysonDB/re_search) 
 * [Update Data](https://pysondb.github.io/pysonDB/update) 
 * [Delete Data](https://pysondb.github.io/pysonDB/delete)
+* [Query Index (optional local index)](docs/query_index.md)
 
 ## Install
 

@@ -1,0 +1,526 @@
+{
+  "artifact": "pysondb-query-index-comparison",
+  "description": "Indexed getByQuery vs original plain getByQuery: values and order.",
+  "python": "3.12.13",
+  "checks_total": 8,
+  "checks_passed": 8,
+  "all_match": true,
+  "checks": [
+    {
+      "id": "five_ledgers_x_eq_1",
+      "description": "x values true/1/1.0/null/missing; query x=1 keeps first three in order",
+      "query": {
+        "x": 1
+      },
+      "reference": {
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "values": [
+          {
+            "id": 1,
+            "x": true
+          },
+          {
+            "id": 2,
+            "x": 1
+          },
+          {
+            "id": 3,
+            "x": 1.0
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "values": [
+          {
+            "id": 1,
+            "x": true
+          },
+          {
+            "id": 2,
+            "x": 1
+          },
+          {
+            "id": 3,
+            "x": 1.0
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "five_ledgers_x_is_null",
+      "description": "query x=null matches only the explicit null row, not the missing field",
+      "query": {
+        "x": null
+      },
+      "reference": {
+        "ids": [
+          4
+        ],
+        "values": [
+          {
+            "id": 4,
+            "x": null
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          4
+        ],
+        "values": [
+          {
+            "id": 4,
+            "x": null
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "deep_dicts_key_order_and_1_vs_true",
+      "description": "different dict key order and [1,3] vs [True,3.0] still compare equal",
+      "query": {
+        "top": {
+          "a": {
+            "q": "z",
+            "items": [
+              true,
+              3.0
+            ]
+          },
+          "b": 2
+        }
+      },
+      "reference": {
+        "ids": [
+          101,
+          102
+        ],
+        "values": [
+          {
+            "id": 101,
+            "kind": "deep",
+            "top": {
+              "b": 2,
+              "a": {
+                "items": [
+                  1,
+                  3
+                ],
+                "q": "z"
+              }
+            }
+          },
+          {
+            "id": 102,
+            "kind": "deep",
+            "top": {
+              "a": {
+                "q": "z",
+                "items": [
+                  true,
+                  3.0
+                ]
+              },
+              "b": 2
+            }
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          101,
+          102
+        ],
+        "values": [
+          {
+            "id": 101,
+            "kind": "deep",
+            "top": {
+              "b": 2,
+              "a": {
+                "items": [
+                  1,
+                  3
+                ],
+                "q": "z"
+              }
+            }
+          },
+          {
+            "id": 102,
+            "kind": "deep",
+            "top": {
+              "a": {
+                "q": "z",
+                "items": [
+                  true,
+                  3.0
+                ]
+              },
+              "b": 2
+            }
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "reversed_array_order_does_not_match",
+      "description": "truly reversed array element order must not hit the equal pair",
+      "query": {
+        "top": {
+          "b": 2,
+          "a": {
+            "items": [
+              3,
+              1
+            ],
+            "q": "z"
+          }
+        }
+      },
+      "reference": {
+        "ids": [
+          103
+        ],
+        "values": [
+          {
+            "id": 103,
+            "kind": "deep",
+            "top": {
+              "a": {
+                "items": [
+                  3,
+                  1
+                ],
+                "q": "z"
+              },
+              "b": 2
+            }
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          103
+        ],
+        "values": [
+          {
+            "id": 103,
+            "kind": "deep",
+            "top": {
+              "a": {
+                "items": [
+                  3,
+                  1
+                ],
+                "q": "z"
+              },
+              "b": 2
+            }
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "after_correction_current_query",
+      "description": "third x corrected 1.0 -> 2; current x=1 returns first two rows",
+      "query": {
+        "x": 1
+      },
+      "reference": {
+        "ids": [
+          1,
+          2
+        ],
+        "values": [
+          {
+            "id": 1,
+            "x": true
+          },
+          {
+            "id": 2,
+            "x": 1
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          1,
+          2
+        ],
+        "values": [
+          {
+            "id": 1,
+            "x": true
+          },
+          {
+            "id": 2,
+            "x": 1
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "old_result_ticket_reads_old_version",
+      "description": "the saved ticket still returns the old three rows with old x values",
+      "query": {
+        "x": 1
+      },
+      "reference": {
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "values": [
+          {
+            "id": 1,
+            "x": true
+          },
+          {
+            "id": 2,
+            "x": 1
+          },
+          {
+            "id": 3,
+            "x": 1.0
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "values": [
+          {
+            "id": 1,
+            "x": true
+          },
+          {
+            "id": 2,
+            "x": 1
+          },
+          {
+            "id": 3,
+            "x": 1.0
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "delete_first_shifts_order_duplicates_survive",
+      "description": "after deleting row 1 the three real duplicate-x rows survive in shift order",
+      "query": {
+        "x": 1
+      },
+      "reference": {
+        "ids": [
+          2,
+          3,
+          4
+        ],
+        "values": [
+          {
+            "id": 2,
+            "name": "row-2",
+            "x": 1
+          },
+          {
+            "id": 3,
+            "name": "row-3",
+            "x": 1
+          },
+          {
+            "id": 4,
+            "name": "row-4",
+            "x": 1
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          2,
+          3,
+          4
+        ],
+        "values": [
+          {
+            "id": 2,
+            "name": "row-2",
+            "x": 1
+          },
+          {
+            "id": 3,
+            "name": "row-3",
+            "x": 1
+          },
+          {
+            "id": 4,
+            "name": "row-4",
+            "x": 1
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    },
+    {
+      "id": "unobserved_delete_index_version_rebuild",
+      "description": "index that did not run the delete detects the version and rebuilds",
+      "query": {
+        "x": 1
+      },
+      "reference": {
+        "ids": [
+          2,
+          3,
+          4
+        ],
+        "values": [
+          {
+            "id": 2,
+            "x": 1
+          },
+          {
+            "id": 3,
+            "x": 1
+          },
+          {
+            "id": 4,
+            "x": 1
+          }
+        ]
+      },
+      "indexed": {
+        "ids": [
+          2,
+          3,
+          4
+        ],
+        "values": [
+          {
+            "id": 2,
+            "x": 1
+          },
+          {
+            "id": 3,
+            "x": 1
+          },
+          {
+            "id": 4,
+            "x": 1
+          }
+        ]
+      },
+      "order_match": true,
+      "values_match": true,
+      "match": true
+    }
+  ],
+  "events": [
+    {
+      "event": "five_ledger_index_keys",
+      "numeric_bucket": [
+        1,
+        2,
+        3
+      ],
+      "null_bucket": [
+        4
+      ],
+      "missing_x": [
+        5
+      ]
+    },
+    {
+      "event": "ticket_versioning",
+      "ticket_ids": [
+        1,
+        2,
+        3
+      ],
+      "ticket_revision": 1,
+      "old_db_snapshot_ids": [
+        1,
+        2,
+        3
+      ],
+      "incremental_rebuilds": 1,
+      "incremental_updates": 1,
+      "correction_used_incremental": true
+    },
+    {
+      "event": "stale_index_rebuild",
+      "rebuilds_before": 1,
+      "rebuilds_after": 2
+    },
+    {
+      "event": "foreign_index_rejected",
+      "returned_ids": [
+        2
+      ],
+      "rebuild_count": 1,
+      "foreign_b_ids_never_used": [
+        10,
+        11
+      ]
+    },
+    {
+      "event": "interrupted_update_recovery",
+      "recovered": true,
+      "reason": "index_corrupt",
+      "removed_temp": [],
+      "records": 5,
+      "index_path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-60041-S-1/tmp/pysondb_index_check_557375ga/recover.json.query-index.json"
+    },
+    {
+      "event": "leftover_temp_cleanup",
+      "recovered": false,
+      "reason": "ok",
+      "removed_temp": [
+        "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-60041-S-1/tmp/pysondb_index_check_557375ga/recover.json.query-index.json.tmp"
+      ],
+      "records": 5,
+      "index_path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-60041-S-1/tmp/pysondb_index_check_557375ga/recover.json.query-index.json"
+    },
+    {
+      "event": "timing_warm_repeated_queries",
+      "records": 3000,
+      "iterations": 200,
+      "plain_scan_seconds": 0.3354,
+      "indexed_seconds": 0.0646,
+      "speedup": 5.19,
+      "matched_rows": 81
+    }
+  ]
+}
