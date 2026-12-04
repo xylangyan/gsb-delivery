@@ -246,6 +246,73 @@ Skip syncing sequences with:
 pgsync --no-sequences
 ```
 
+## Label Sequence Handoff
+
+When several tables draw numbers from the same database sequence inside one
+label domain, a partial PgSync run can leave gaps between retained rows,
+unsynced tables, reserved number ranges, and the rows copied in this run. The
+label handoff repositions each physical sequence so the next values are
+guaranteed to be contiguous, in phase, and free of every occupied number.
+
+Only fixed, positive, non-cycling `CACHE 1` sequences are eligible, and the
+application must be write-stopped with no old session still holding cached
+values. Anything else is rejected during planning, before data or sequences
+are touched.
+
+Write a handoff sheet:
+
+```yml
+write_stopped: true
+no_cached_sessions: true
+label_domain: warehouse-a
+sequences:
+  # one entry per physical sequence, even when several tables share it
+  - sequence: public.seq_a
+    guarantee: 2
+    claims:
+      - table: public.orders
+        count: 1
+      - table: public.invoices
+        count: 1
+    # retained rows, unsynced tables, and claimed-but-unposted numbers
+    occupancy:
+      - table: public.orders
+        column: label_id
+    # still-valid reserved ranges (may cover billions of numbers)
+    reserved:
+      - [8, 10]
+  - sequence: public.seq_b
+    guarantee: 2
+    claims:
+      - table: public.receipts
+        count: 2
+    occupancy:
+      - table: public.receipts
+        column: label_id
+    reserved: []
+```
+
+Preview the plan without touching the database:
+
+```sh
+pgsync --label-handoff-plan handoff.yml --to pgsync_test2
+```
+
+The plan explains each chosen start and lists the earlier starts that were
+blocked by occupancy or by another sequence's window. Apply it inside one
+transaction (advisory locks, an occupancy/state re-check, `setval`, and a
+verification against the real next value — never the `setval` return):
+
+```sh
+pgsync --label-handoff handoff.yml --to pgsync_test2
+```
+
+The planner never enumerates individual numbers: a reservation spanning
+billions of values is one arithmetic block, and each sequence is advanced only
+in whole steps from its original next value (derived from `last_value` and
+`is_called`), never moved backward or off phase. If no in-cap window exists,
+the handoff is refused and nothing is committed.
+
 ## Append-Only Tables
 
 For extremely large, append-only tables, sync in batches.

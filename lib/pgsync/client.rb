@@ -95,6 +95,11 @@ module PgSync
       o.boolean "--no-rules", "don't apply data rules", default: false
       o.boolean "--no-sequences", "don't sync sequences", default: false
 
+      o.separator ""
+      o.separator "Label sequence handoff options:"
+      o.string "--label-handoff", "handoff sheet: position sequences and verify the plan"
+      o.string "--label-handoff-plan", "handoff sheet: print the plan without touching data or sequences"
+
       # not shown in help
       # o.separator ""
       # o.separator "Append-only table options:"

@@ -13,6 +13,11 @@ module PgSync
       args = @arguments
       opts = @options
 
+      if opts[:label_handoff] || opts[:label_handoff_plan]
+        perform_label_handoff
+        return
+      end
+
       # only resolve commands from config, not CLI arguments
       [:to, :from].each do |opt|
         opts[opt] ||= resolve_source(config[opt.to_s])
@@ -72,6 +77,29 @@ module PgSync
     end
 
     private
+
+    def perform_label_handoff
+      opts = @options
+      if opts[:label_handoff] && opts[:label_handoff_plan]
+        raise Error, "Specify either --label-handoff or --label-handoff-plan, not both"
+      end
+
+      opts[:to] ||= resolve_source(config["to"])
+      opts[:to_safe] ||= config["to_safe"]
+      raise Error, "No destination" unless destination.exists?
+      unless opts[:to_safe] || destination.local?
+        raise Error, "Danger! Add `to_safe: true` to `.pgsync.yml` if the destination is not localhost or 127.0.0.1"
+      end
+
+      print_description("To", destination)
+
+      manifest_path = opts[:label_handoff] || opts[:label_handoff_plan]
+      LabelSequence::Handoff.new(
+        destination: destination,
+        manifest_path: manifest_path,
+        apply: !opts[:label_handoff_plan]
+      ).perform
+    end
 
     def config
       @config ||= begin
