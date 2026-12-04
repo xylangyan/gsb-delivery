@@ -1079,18 +1079,71 @@ the earlier recorded starting position), stores it, and returns a token
 \'CCODE\' containing all of that text. When returning the token, the
 lexing state is restored back to its initial state.
 
+### Chunked (Continuation) Scanning
+
+The normal `input()`/`token()` API scans one complete string.  For data
+that arrives in chunks (a local read port, a socket, a pipeline), PLY
+also provides an opt-in continuation scanner, `ply.lex.ContinuationScanner`.
+It drives the *same* compiled master regular expressions, state machine
+and user `t_*` rule/error/EOF callbacks as `Lexer.token()`; the ordinary
+one-shot API is unchanged.
+
+The scanner keeps only the unconfirmed tail of the stream in a rolling
+buffer.  A token or rejection is dispatched only when it can be proved
+complete with the bytes currently available; matches that reach the
+end of a chunk (a greedy run, an escape sequence, the first character of
+a multi-character marker, or a split CRLF) are retained until the next
+chunk.  Confirmed tokens are compacted away, so a long stream is never
+replayed from its first character and complete parts are handed out as
+soon as they are finished.  Chunk boundaries never call `t_eof()`; call
+`finish()` once when no more chunks are coming to run EOF finalization
+exactly once.  All token and trace positions are absolute offsets in the
+concatenated stream.
+
+There are three equivalent entry points:
+
+    import ply.lex as lex
+
+    lexer = lex.lex(module=my_rules)          # any normally-built lexer
+
+    # 1) Explicit scanner (recommended; keeps the event trace)
+    scan = lex.ContinuationScanner(lexer)
+    for chunk in read_chunks():
+        tokens = scan.feed(chunk)           # list of complete LexTokens
+        for tok in tokens:
+            ...
+    tokens = scan.finish()                  # EOF finalization, once
+    print(scan.render_trace())              # position-accurate event table
+
+    # 2) Thin Lexer wrappers using a lazily-created scanner
+    for chunk in read_chunks():
+        lexer.feed(chunk)
+    lexer.finish()
+
+    # 3) Generator over an iterable of chunks
+    for tok in lex.scan_chunks(lexer, read_chunks()):
+        ...
+
+`scan.events` records `feed`, `hold` (cross-chunk retention with the
+reason and the rule that may still complete), `token`, `callback`,
+`error` and `eof` records with absolute positions.  The scanner is
+conservative: when a buffered prefix might still be extended by a later
+chunk it waits; at `finish()` the remaining buffer is drained with the
+ordinary engine semantics, so the resulting token/callback/error/EOF
+stream is identical to running the same lexer over the whole input at
+once.
+
 ### Miscellaneous Issues
 
 -   The lexer requires input to be supplied as a single input string.
     Since most machines have more than enough memory, this rarely
     presents a performance concern. However, it means that the lexer
     currently can\'t be used with streaming data such as open files or
-    sockets. This limitation is primarily a side-effect of using the
-    `re` module. You might be able to work around this by implementing
-    an appropriate `def t_eof()` end-of-file handling rule. The main
-    complication here is that you\'ll probably need to ensure that data
-    is fed to the lexer in a way so that it doesn\'t split in the
-    middle of a token.
+    sockets through the ordinary `input()`/`token()` API. Use the
+    opt-in `ContinuationScanner` described above for chunked input; the
+    older workaround is to implement an appropriate `def t_eof()`
+    end-of-file handling rule and feed data in pieces that do not split
+    tokens.
 
 -   If you need to supply optional flags to the ``re.compile()`` function,
     supply the ``reflags`` option to lex. For example:

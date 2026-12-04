@@ -118,6 +118,9 @@ class Lexer:
         self.lexliterals = ''         # Literal characters that can be passed through
         self.lexmodule = None         # Module
         self.lineno = 1               # Current line number
+        self.lexstaterules = {}       # Ordered per-state rule metadata used by
+                                      # the opt-in ContinuationScanner
+        self._continuation_scanner = None  # Lazy scanner backing feed()/finish()
 
     def clone(self, object=None):
         c = copy.copy(self)
@@ -312,6 +315,664 @@ class Lexer:
         if t is None:
             raise StopIteration
         return t
+
+    # ------------------------------------------------------------
+    # continuation() / feed() / finish() - Opt-in chunked scanning
+    #
+    # These methods implement the optional continuation (streaming) scan.
+    # They never change the behavior of input()/token(): the chunk scanner
+    # drives the same compiled regular expressions, state machine and user
+    # rule/error/EOF callbacks as token(), but only dispatches a callback
+    # once a token or rejection is provably complete with the bytes that
+    # have arrived.  Chunk boundaries never invoke the t_eof callback;
+    # finish() is the explicit "no more chunks" signal that runs EOF
+    # finalization exactly once.
+    # ------------------------------------------------------------
+    def continuation(self, **options):
+        """Return a ContinuationScanner bound to this lexer."""
+        return ContinuationScanner(self, **options)
+
+    def feed(self, chunk):
+        """Feed one text chunk to the opt-in continuation scan.
+
+        Returns the list of tokens that became provably complete while
+        processing this chunk.  Rule/error callbacks for those tokens are
+        invoked exactly once.  Tokens that may be extended by a later chunk
+        are retained internally and are not reported yet.
+        """
+        if self._continuation_scanner is None:
+            self._continuation_scanner = ContinuationScanner(self)
+        return self._continuation_scanner.feed(chunk)
+
+    def finish(self):
+        """Declare that no further chunks will arrive and run EOF
+        finalization.  Returns any tokens produced by the final drain and
+        the (single) EOF callback result."""
+        if self._continuation_scanner is None:
+            self._continuation_scanner = ContinuationScanner(self)
+        return self._continuation_scanner.finish()
+
+# -----------------------------------------------------------------------------
+#                ==== Continuation (chunked) Scan Engine ====
+#
+# ContinuationScanner is an opt-in incremental frontend for a lexer built
+# by lex().  It reuses the lexer's compiled master regular expressions,
+# its state tables and the exact rule/error/EOF callables collected by
+# the builder.  The rolling buffer only retains the unconfirmed tail of
+# the stream: confirmed tokens are compacted away, so a long stream is
+# never replayed from its first character and complete parts are handed
+# out as soon as they are provably finished.
+#
+# Completeness rule (streaming mode):
+#   * A PLY match whose span reaches the end of the currently available
+#     buffer is held back, because the chunk may have cut inside a greedy
+#     run, an escape sequence or a multi-character marker.
+#   * Before committing any decision, rules with higher PLY priority at
+#     the same start position are checked for a viable buffered prefix;
+#     if one could still be completed by a later chunk the decision is
+#     held as well.
+#   * A rejection (no regex/literal match) is dispatched through t_error
+#     only when no rule of the current state can still start at the
+#     offending position.
+#   * finish() disables the hold gate and drains the remaining buffer with
+#     the ordinary engine semantics, after which the state's t_eof
+#     callback runs exactly once.
+#
+# All positions reported on tokens and trace events are absolute offsets
+# in the concatenated stream, even though matching runs against the
+# compacted rolling buffer.
+# -----------------------------------------------------------------------------
+
+# Regex parser opcodes used by the conservative leading-prefix probe.
+try:
+    from re import _parser as _re_parser
+    _HAS_RE_PARSER = True
+except Exception:  # pragma: no cover - very old/alternative Python
+    _HAS_RE_PARSER = False
+
+
+def _regex_leading_prefixes(pattern, flags=0):
+    """Return the mandatory literal prefix(es) a regex rule can start with.
+
+    The result is a list of strings (one per top-level alternative where
+    applicable).  An empty string means the first consumed construct is
+    variable (a character class, repetition, assertion, ...), in which
+    case prefix compatibility is treated as always possible.  The probe
+    is deliberately conservative: it may report a prefix as compatible when
+    a later construct would still fail, but it never rejects a buffered
+    prefix that a rule could actually extend.
+    """
+    if not _HAS_RE_PARSER:
+        return ['']
+    try:
+        tree = _re_parser.parse(pattern, flags)
+    except Exception:
+        return ['']
+
+    def seq_prefixes(nodes):
+        prefix = ''
+        index = 0
+        while index < len(nodes):
+            op, value = nodes[index]
+            if op == _re_parser.AT:
+                # Zero-width anchor/assertion marker; skip it.
+                index += 1
+                continue
+            if op == _re_parser.LITERAL:
+                prefix += chr(value)
+                index += 1
+                continue
+            if op == _re_parser.BRANCH:
+                _, branches = value
+                result = []
+                for branch in branches:
+                    for sub in seq_prefixes(branch):
+                        result.append(prefix + sub)
+                return result
+            if op == _re_parser.SUBPATTERN:
+                _, _, data = value
+                inner = seq_prefixes(data)
+                return [prefix + sub for sub in inner]
+            if op in (_re_parser.MAX_REPEAT, _re_parser.MIN_REPEAT,
+                      getattr(_re_parser, 'POSSESSIVE_REPEAT', -1)):
+                _, _, sub = value
+                inner = seq_prefixes(sub)
+                return [prefix + sub for sub in inner]
+            # ANY / IN / NOT_LITERAL / CATEGORY / ASSERT / GROUPREF / ...
+            # The first consumed construct is not a fixed literal.
+            return [prefix]
+        return [prefix]
+
+    return seq_prefixes(tree.data)
+
+
+def _prefix_compatible(prefixes, text):
+    """True if ``text`` could be the start of a match whose mandatory
+    leading literal prefix is one of ``prefixes``."""
+    for prefix in prefixes:
+        if not prefix:
+            return True
+        overlap = min(len(prefix), len(text))
+        if prefix[:overlap] == text[:overlap]:
+            return True
+    return False
+
+
+def _regex_first_chars(pattern, flags=0):
+    """Possible first consumed codepoints of a regex rule.
+
+    Returns a frozenset of integer codepoints, or ``None`` when the first
+    atom is variable/unknown (callers must treat ``None`` as "may start
+    with anything").  This lets the completeness gate reject a rule that
+    is provably contradicted by the very first buffered character (for
+    example a ``[a-z]+`` rule facing a digit).
+    """
+    if not _HAS_RE_PARSER:
+        return None
+    try:
+        tree = _re_parser.parse(pattern, flags)
+    except Exception:
+        return None
+
+    def charset_first(items):
+        union = frozenset()
+        for item_op, item_val in items:
+            if item_op == _re_parser.NEGATE:
+                return None  # negated class matches a broad set
+            if item_op == _re_parser.LITERAL:
+                union |= frozenset((item_val,))
+            elif item_op == _re_parser.RANGE:
+                lo, hi = item_val
+                if hi - lo > 100000:
+                    return None
+                union |= frozenset(range(lo, hi + 1))
+            elif item_op in (_re_parser.CATEGORY, _re_parser.CATEGORIES):
+                return None  # \d \w \s ...
+            else:
+                return None
+        return union
+
+    def seq_first(nodes):
+        index = 0
+        while index < len(nodes):
+            op, value = nodes[index]
+            if op == _re_parser.AT:
+                index += 1
+                continue
+            if op == _re_parser.LITERAL:
+                return frozenset((value,))
+            if op in (_re_parser.NOT_LITERAL, _re_parser.ANY,
+                      _re_parser.CATEGORY, _re_parser.CATEGORIES,
+                      _re_parser.ASSERT, _re_parser.ASSERT_NOT):
+                return None
+            if op == _re_parser.IN:
+                return charset_first(value)
+            if op == _re_parser.BRANCH:
+                _marker, branches = value
+                union = frozenset()
+                for branch in branches:
+                    first = seq_first(branch)
+                    if first is None:
+                        return None
+                    union |= first
+                return union
+            if op == _re_parser.SUBPATTERN:
+                _gid, _flags, data = value
+                return seq_first(data)
+            if op in (_re_parser.MAX_REPEAT, _re_parser.MIN_REPEAT,
+                      getattr(_re_parser, 'POSSESSIVE_REPEAT', -1)):
+                _mn, _mx, sub = value
+                return seq_first(sub)
+            return None
+        return frozenset()
+
+    return seq_first(tree.data)
+
+
+class ContinuationScanner(object):
+    """Chunked/continuation scan over a built PLY :class:`Lexer`.
+
+    Typical usage::
+
+        lexer = ply.lex.lex(module=my_rules)
+        scan = ContinuationScanner(lexer)
+        for chunk in chunks:
+            tokens = scan.feed(chunk)
+            ...
+        tokens = scan.finish()
+
+    The same scanner also works through :meth:`Lexer.feed` /
+    :meth:`Lexer.finish` or the :func:`scan_chunks` generator.
+    """
+
+    def __init__(self, lexer, record_trace=True):
+        self.lexer = lexer
+        self.record_trace = record_trace
+        self.events = []          # Position-accurate trace records
+        self.tokens = []          # Every token handed out, in order
+        self._buf = ''            # Retained unconfirmed rolling buffer
+        self._base = 0           # Absolute stream offset of _buf[0]
+        self._stream_len = 0     # Total characters accepted via feed()
+        self._feed_index = 0
+        self._finished = False
+        self._eof_called = False
+        self._prefix_cache = {}  # (state, group) -> literal prefix list
+        self._first_cache = {}   # (state, group) -> first-char set/None
+
+    # ----------------------------------------------------------
+    # Public API
+    # ----------------------------------------------------------
+    def feed(self, chunk):
+        """Append one text chunk and drain all provably complete tokens.
+
+        Returns the list of tokens emitted by this chunk.  Rule and error
+        callbacks associated with those decisions have already run once.
+        Tokens that may be extended by a later chunk are retained internally
+        and are not reported yet.
+        """
+        if self._finished:
+            raise RuntimeError('continuation scan already finished; '
+                               'call feed() only before finish()')
+        if not isinstance(chunk, str):
+            raise TypeError('continuation chunks must be str (the PLY '
+                            'string rules are compiled from str patterns)')
+
+        self._feed_index += 1
+        feed_index = self._feed_index
+        abs_start = self._stream_len
+        self._buf += chunk
+        self._stream_len += len(chunk)
+        self._event('feed', feed=feed_index, abs_start=abs_start,
+                    abs_end=self._stream_len, chars=len(chunk), text=chunk)
+
+        produced, stop_pos, hold = self._drain(final=False, feed=feed_index)
+
+        # Absolute hold position is known in the pre-compaction coordinates.
+        hold_abs = self._base + hold['pos'] if hold is not None else None
+
+        # Compact away everything before the hold frontier so confirmed
+        # callbacks/tokens are never replayed on a later chunk.
+        if stop_pos:
+            self._buf = self._buf[stop_pos:]
+            self._base += stop_pos
+        if hold is not None:
+            self._event('hold', feed=feed_index, abs_pos=hold_abs,
+                        reason=hold['reason'], rule=hold.get('rule'),
+                        pending_rule=hold.get('pending_rule'),
+                        text=hold.get('text', ''))
+        return produced
+
+    def finish(self):
+        """Signal that no more chunks are coming; drain the retained tail
+        with ordinary engine semantics and invoke the EOF callback once."""
+        if self._finished:
+            return []
+        self._finished = True
+
+        produced, _stop, _hold = self._drain(final=True,
+                                            feed=self._feed_index)
+
+        lexer = self.lexer
+        abs_end = self._base + len(self._buf)
+        if lexer.lexeoff is not None and not self._eof_called:
+            self._eof_called = True
+            eof_tok = LexToken()
+            eof_tok.type = 'eof'
+            eof_tok.value = ''
+            eof_tok.lineno = lexer.lineno
+            eof_tok.lexpos = abs_end
+            eof_tok.lexer = lexer
+            lexer.lexpos = len(self._buf)
+            self._event('eof', feed=self._feed_index, lexpos=abs_end,
+                        lineno=lexer.lineno)
+            newtok = lexer.lexeoff(eof_tok)
+            if newtok is not None:
+                self._collect_token(newtok, feed=self._feed_index)
+                produced.append(newtok)
+        elif lexer.lexeoff is None:
+            # Mirror Lexer.token()'s no-EOF bookkeeping.
+            lexer.lexpos = len(self._buf) + 1
+
+        self._event('finish', feed=self._feed_index,
+                    stream_len=self._stream_len, lineno=lexer.lineno)
+        return produced
+
+    def close(self):
+        """Alias for :meth:`finish`."""
+        return self.finish()
+
+    @property
+    def pending_text(self):
+        """The retained, not-yet-confirmed tail of the stream."""
+        return self._buf
+
+    @property
+    def pending_length(self):
+        return len(self._buf)
+
+    def render_trace(self):
+        """Return a human-readable, position-accurate trace table."""
+        lines = []
+        for ev in self.events:
+            kind = ev['kind']
+            if kind == 'feed':
+                snippet = _short(ev.get('text', ''))
+                lines.append(
+                    f"chunk #{ev['feed']:>2} [{ev['abs_start']}:{ev['abs_end']}) "
+                    f"{ev['chars']} chars {snippet}")
+            elif kind == 'hold':
+                detail = f"reason={ev['reason']}"
+                if ev.get('rule'):
+                    detail += f" rule={ev['rule']}"
+                if ev.get('pending_rule'):
+                    detail += f" pending={ev['pending_rule']}"
+                lines.append(
+                    f"    hold  @{ev['abs_pos']:<5} "
+                    f"{detail}"
+                    + f" text={_short(ev.get('text', ''))}")
+            elif kind == 'token':
+                lines.append(
+                    f"    token {str(ev['type']):<12} "
+                    f"{_short(ev['value'])!r:<24} "
+                    f"line={ev['lineno']} pos={ev['lexpos']}..{ev['end']}")
+            elif kind == 'callback':
+                lines.append(
+                    f"    call  {str(ev['rule']):<16} line={ev['lineno']} "
+                    f"pos={ev['lexpos']}")
+            elif kind == 'error':
+                lines.append(
+                    f"    error @{ev['lexpos']:<5} handler={ev['handler']} "
+                    f"char={ev.get('char')!r}")
+            elif kind == 'eof':
+                lines.append(
+                    f"    eof   @{ev['lexpos']:<5} line={ev['lineno']} "
+                    f"(callback invoked once)")
+            elif kind == 'finish':
+                lines.append(
+                    f"finish  stream={ev['stream_len']} chars "
+                    f"final_lineno={ev['lineno']}")
+        return '\n'.join(lines)
+
+    # ----------------------------------------------------------
+    # Internal engine
+    # ----------------------------------------------------------
+    def _event(self, kind, **fields):
+        if not self.record_trace:
+            return
+        record = {'kind': kind}
+        record.update(fields)
+        self.events.append(record)
+
+    def _abs(self, rel_pos):
+        return self._base + rel_pos
+
+    def _state_rules(self, state):
+        rules = getattr(self.lexer, 'lexstaterules', None) or {}
+        return rules.get(state, [])
+
+    def _prefixes_for(self, state, group, pattern):
+        key = (state, group or pattern)
+        if key not in self._prefix_cache:
+            flags = getattr(self.lexer, 'lexreflags', 0) or 0
+            self._prefix_cache[key] = _regex_leading_prefixes(pattern, flags)
+        return self._prefix_cache[key]
+
+    def _first_chars_for(self, state, group, pattern):
+        key = (state, group or pattern)
+        if key not in self._first_cache:
+            flags = getattr(self.lexer, 'lexreflags', 0) or 0
+            self._first_cache[key] = _regex_first_chars(pattern, flags)
+        return self._first_cache[key]
+
+    def _viable_rule_at(self, state, rel_pos, before_group=None):
+        """Return the group name of a rule that can still match at
+        ``rel_pos`` once more bytes arrive, or None.  This is a
+        conservative viability probe: it may report a rule as viable when
+        a later part of its pattern would still fail, but it never misses
+        a rule that could be completed by a later chunk."""
+        text = self._buf[rel_pos:]
+        rules = self._state_rules(state)
+        if before_group is not None:
+            index = None
+            for i, (group, _pattern, _func, _tokname) in enumerate(rules):
+                if group == before_group:
+                    index = i
+                    break
+            candidates = rules[:index] if index is not None else rules
+        else:
+            candidates = rules
+        first_codepoint = ord(text[0]) if text else None
+        for group, pattern, _func, _tokname in candidates:
+            first_chars = self._first_chars_for(state, group, pattern)
+            if first_chars is not None and first_codepoint not in first_chars:
+                # The very first buffered character contradicts the rule.
+                continue
+            prefixes = self._prefixes_for(state, group, pattern)
+            if _prefix_compatible(prefixes, text):
+                return group
+        return None
+
+    def _rule_viable_at(self, state, rel_pos, before_group=None):
+        return self._viable_rule_at(state, rel_pos, before_group) is not None
+
+    def _collect_token(self, tok, feed):
+        self.tokens.append(tok)
+        value = getattr(tok, 'value', '') or ''
+        end = getattr(tok, 'lexpos', 0) + len(value) if isinstance(value, str) \
+            else getattr(tok, 'lexpos', 0)
+        self._event('token', feed=feed, type=getattr(tok, 'type', None),
+                    value=value, lineno=getattr(tok, 'lineno', None),
+                    lexpos=getattr(tok, 'lexpos', None), end=end)
+        return tok
+
+    def _drain(self, final, feed):
+        """Run the PLY-style matching loop over the rolling buffer.
+
+        Returns ``(produced_tokens, stop_pos, hold)`` where ``stop_pos``
+        is the buffer-relative scan position at which processing stopped
+        (the hold frontier, or the buffer length when fully drained).
+        """
+        lexer = self.lexer
+        produced = []
+        buf = self._buf
+        length = len(buf)
+        pos = 0
+        hold = None
+
+        # Keep the shared Lexer's data/position coordinates aligned with the
+        # rolling buffer so rule actions using skip()/lexpos behave exactly
+        # as they do in Lexer.token().  Token.lexpos itself is reported in
+        # absolute stream coordinates (see self._abs).
+        lexer.lexdata = buf
+
+        while pos < length:
+            # The ignore-character fast path is identical to Lexer.token().
+            if buf[pos] in lexer.lexignore:
+                pos += 1
+                lexer.lexpos = pos
+                continue
+
+            match_decision = None
+            for lexre, lexindexfunc in lexer.lexre:
+                match = lexre.match(buf, pos)
+                if not match:
+                    continue
+                group_index = match.lastindex
+                func, toktype = lexindexfunc[group_index]
+                match_decision = (match, func, toktype, match.lastgroup)
+                break
+
+            if match_decision is not None:
+                match, func, toktype, group_name = match_decision
+                end = match.end()
+                start = pos
+
+                if not final:
+                    if end == length:
+                        hold = {'pos': start, 'reason': 'frontier-match',
+                                'rule': group_name,
+                                'text': buf[start:length]}
+                        break
+                    pending = self._viable_rule_at(lexer.lexstate, start,
+                                                    before_group=group_name)
+                    if pending is not None:
+                        hold = {'pos': start,
+                                'reason': 'higher-priority-prefix',
+                                'rule': group_name,
+                                'pending_rule': pending,
+                                'text': buf[start:length]}
+                        break
+
+                tok = LexToken()
+                tok.value = match.group()
+                tok.lineno = lexer.lineno
+                tok.lexpos = self._abs(start)
+                tok.type = toktype
+
+                if func is None:
+                    if tok.type:
+                        # Plain string rule: PLY returns the token directly.
+                        lexer.lexpos = end
+                        self._collect_token(tok, feed)
+                        produced.append(tok)
+                        pos = end
+                        continue
+                    # Defensive equivalent of PLY's (None, None) ignored
+                    # alternative: consume the match and keep scanning.
+                    pos = end
+                    lexer.lexpos = end
+                    continue
+
+                # Function/action rule: dispatch through the exact same
+                # callable and token plumbing as Lexer.token().
+                tok.lexer = lexer
+                lexer.lexmatch = match
+                lexer.lexpos = end
+                self._event('callback', feed=feed, rule=group_name or
+                           getattr(func, '__name__', 'rule'),
+                           lexpos=self._abs(start), lineno=tok.lineno)
+                newtok = func(tok)
+                del tok.lexer
+                del lexer.lexmatch
+
+                if lexer.lexdata is not buf:
+                    # A rule replaced the input via Lexer.input(); adopt
+                    # the new data as the rolling buffer.  This is the
+                    # interactive EOF-style pattern; normal chunk rules
+                    # only use skip()/state changes.
+                    buf = lexer.lexdata or ''
+                    self._buf = buf
+                    length = len(buf)
+                    self._base = self._stream_len - length
+                    pos = lexer.lexpos
+                    continue
+
+                if not newtok:
+                    # Action produced no token (e.g. newline counting).
+                    pos = lexer.lexpos
+                    continue
+
+                self._collect_token(newtok, feed)
+                produced.append(newtok)
+                pos = lexer.lexpos
+                continue
+
+            # No regular-expression match: PLY next tries literals.
+            if buf[pos] in lexer.lexliterals:
+                if not final:
+                    pending = self._viable_rule_at(lexer.lexstate, pos)
+                    if pending is not None:
+                        hold = {'pos': pos, 'reason': 'literal-prefix-pending',
+                                'rule': pending, 'text': buf[pos:length]}
+                        break
+                tok = LexToken()
+                tok.value = buf[pos]
+                tok.lineno = lexer.lineno
+                tok.type = tok.value
+                tok.lexpos = self._abs(pos)
+                lexer.lexpos = pos + 1
+                self._collect_token(tok, feed)
+                produced.append(tok)
+                pos += 1
+                continue
+
+            # No match and not a literal: t_error() or the hard LexError.
+            if not final:
+                pending = self._viable_rule_at(lexer.lexstate, pos)
+                if pending is not None:
+                    hold = {'pos': pos, 'reason': 'partial-rule-pending',
+                            'rule': pending, 'text': buf[pos:length]}
+                    break
+
+            if lexer.lexerrorf:
+                err_tok = LexToken()
+                err_tok.value = buf[pos:]
+                err_tok.lineno = lexer.lineno
+                err_tok.type = 'error'
+                err_tok.lexpos = self._abs(pos)
+                err_tok.lexer = lexer
+                lexer.lexpos = pos
+                handler = getattr(lexer.lexerrorf, '__name__', 't_error')
+                self._event('error', feed=feed,
+                            lexpos=self._abs(pos), handler=handler,
+                            char=buf[pos], text=buf[pos:])
+                newtok = lexer.lexerrorf(err_tok)
+                if pos == lexer.lexpos:
+                    raise LexError(
+                        f"Scanning error. Illegal character {buf[pos]!r}",
+                        buf[pos:])
+                pos = lexer.lexpos
+                if not newtok:
+                    continue
+                self._collect_token(newtok, feed)
+                produced.append(newtok)
+                continue
+
+            lexer.lexpos = pos
+            raise LexError(
+                f"Illegal character {buf[pos]!r} at index {self._abs(pos)}",
+                buf[pos:])
+
+        return produced, pos, hold
+
+
+def _short(text, limit=24):
+    text = str(text)
+    text = text.replace('\r', '\\r').replace('\n', '\\n').replace('\t', '\\t')
+    if len(text) > limit:
+        return text[:limit - 1] + '…'
+    return text
+
+
+def scan_chunks(lexer, chunks, **options):
+    """Generator that feeds ``chunks`` to a :class:`ContinuationScanner`
+    and yields every provably complete token in stream order.
+
+    After the last chunk the scan is finished (EOF finalization runs once).
+    Pass ``record_trace=True`` (default) and inspect the scanner via the
+    optional ``scanner=`` keyword if you need the event trace::
+
+        scanner = ply.lex.ContinuationScanner(lexer)
+        tokens = list(scan_chunks(lexer, chunks, scanner=scanner))
+    """
+    scanner = options.pop('scanner', None)
+    if scanner is None:
+        scanner = ContinuationScanner(lexer, **options)
+    for chunk in chunks:
+        for tok in scanner.feed(chunk):
+            yield tok
+    for tok in scanner.finish():
+        yield tok
+    return scanner
+
+
+# Naming-friendly aliases for the opt-in scanner.
+ContinuationScan = ContinuationScanner
+ContinuationLexer = ContinuationScanner
+
+# Short alias for the chunk generator.
+scan = scan_chunks
+continuation_scan = scan_chunks
 
 # -----------------------------------------------------------------------------
 #                           ==== Lex Builder ===
@@ -777,20 +1438,26 @@ def lex(*, module=None, object=None, debug=False,
     # Build the master regular expressions
     for state in stateinfo:
         regex_list = []
+        rule_meta = []
 
         # Add rules defined by functions first
         for fname, f in linfo.funcsym[state]:
             regex_list.append('(?P<%s>%s)' % (fname, _get_regex(f)))
+            rule_meta.append((fname, _get_regex(f), f, linfo.toknames[fname]))
             if debug:
                 debuglog.info("lex: Adding rule %s -> '%s' (state '%s')", fname, _get_regex(f), state)
 
         # Now add all of the simple rules
         for name, r in linfo.strsym[state]:
             regex_list.append('(?P<%s>%s)' % (name, r))
+            rule_meta.append((name, r, None, linfo.toknames[name]))
             if debug:
                 debuglog.info("lex: Adding rule %s -> '%s' (state '%s')", name, r, state)
 
         regexs[state] = regex_list
+        # Ordered (group name, raw regex, callable or None, token name)
+        # metadata used by the opt-in ContinuationScanner completeness gate.
+        lexobj.lexstaterules[state] = rule_meta
 
     # Build the master regular expressions
 

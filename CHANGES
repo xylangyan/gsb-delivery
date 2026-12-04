@@ -6,6 +6,25 @@ maintained as a mature library.  No new major features are planned, but
 issues reported for bugs are still welcome. Any changes to the 
 software will be noted here.
 
+Unreleased (continuation scan)
+------------------------------
+12/05/26  Added an opt-in chunked/continuation scanning path to ply.lex:
+          ply.lex.ContinuationScanner, Lexer.continuation(),
+          Lexer.feed()/Lexer.finish(), and the scan_chunks() generator.
+          The scanner drives the same compiled master regular
+          expressions, lexer state machine and user t_* rule/error/EOF
+          callbacks as Lexer.token(), but keeps only the unconfirmed
+          tail of the stream and dispatches a token or callback only
+          when it is provably complete.  Split multi-character markers,
+          backslash escapes and CRLF sequences are held across chunk
+          boundaries; chunk boundaries never call t_eof(), and
+          finish() runs EOF finalization exactly once.  Reported
+          positions are absolute stream offsets and the chunked result
+          matches one-shot scanning of the whole input.  The ordinary
+          input()/token() API is unchanged.  See doc/ply.md
+          "Chunked (Continuation) Scanning" and
+          tests/test_continuation_scan.py.
+
 Version 2022.10.27
 ------------------
 10/27/22  Reoganization/modernization of the build process. PLY continues
@@ -1375,12 +1394,12 @@ Version 1.2
 10/30/02: beazley
           Fixed error messages to use "filename:line: message" instead
           of "filename:line. message".  This makes error reporting more
-          friendly to emacs. Patch submitted by François Pinard.
+          friendly to emacs. Patch submitted by Franï¿½ois Pinard.
 
 10/30/02: beazley
           Improvements to parser.out file.  Terminals and nonterminals
           are sorted instead of being printed in random order.
-          Patch submitted by François Pinard.
+          Patch submitted by Franï¿½ois Pinard.
 
 10/30/02: beazley
           Improvements to parser.out file output.  Rules are now printed
@@ -1442,7 +1461,7 @@ Version 1.1   October 25, 2001
 
 10/25/01: beazley
           Fixed a bug in lex.py that sometimes caused illegal characters to be
-          reported incorrectly.  Reported by Sverre Jørgensen.
+          reported incorrectly.  Reported by Sverre Jï¿½rgensen.
 
 7/8/01  : beazley
           Added a reference to the underlying lexer object when tokens are handled by
