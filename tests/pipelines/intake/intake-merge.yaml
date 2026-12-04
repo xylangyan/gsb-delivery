@@ -1,0 +1,60 @@
+# Nested Mapping/list merge under tracking, contrasted with the built-in
+# contextmerge, which keeps its original, untracked semantics.
+steps:
+  - name: pypyr.steps.set
+    in:
+      set:
+        sourceId: MERGE-1
+        bucket: review
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        context['tables'] = {'review': ['seed']}
+        context['name'] = 'old'
+  - name: pypyr.steps.intakemerge
+    in:
+      intakeMerge:
+        source: '{sourceId}'
+        merge:
+          name: new
+          tables:
+            '{bucket}': ['f']
+  # built-in merge is untouched and does not write to the intake ledger
+  - name: pypyr.steps.contextmerge
+    in:
+      contextMerge:
+        plain: ['a']
+  - name: pypyr.steps.contextmerge
+    in:
+      contextMerge:
+        plain: ['b']
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        assert context['tables']['review'] == ['seed', 'f']
+        assert context['name'] == 'new'
+        assert context['plain'] == ['a', 'b']
+  - name: pypyr.steps.intakerevoke
+    in:
+      intakeRevoke:
+        source: '{sourceId}'
+        raiseOnConflict: False
+  - name: pypyr.steps.intakeaudit
+    in:
+      intakeAudit: {}
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        # tracked merge is undone...
+        assert context['tables']['review'] == ['seed']
+        assert context['name'] == 'old'
+        # ...while the untracked built-in merge result is left as-is
+        assert context['plain'] == ['a', 'b']
+        entries = context['intakeAuditResult']
+        assert {e['key'] for e in entries} == {'name', 'tables'}
+        nested = [e for e in entries if e['key'] == 'tables'][0]
+        assert nested['path'] == ['tables', 'review']
+        assert all(e['status'] == 'revoked' for e in entries)
+  - name: pypyr.steps.echo
+    in:
+      echoMe: merge rollback ok

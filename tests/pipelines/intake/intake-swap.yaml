@@ -1,0 +1,61 @@
+# Second worked example: a step really replaces review with a brand new list.
+# Revoking it must not drag the later-committed archive onto that new list,
+# and the previous binding must stay visible in the prior run's audit record.
+steps:
+  - name: pypyr.steps.set
+    in:
+      set:
+        sourceId: SWAP-1
+        bucket: review
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        old_list = []
+        context['review'] = old_list
+        context['archive'] = old_list
+  - name: pypyr.steps.intakeset
+    in:
+      intakeSet:
+        source: '{sourceId}'
+        key: review
+        value: ['new-list']
+        pipeline: child.swap
+  - name: pypyr.steps.intakeappend
+    in:
+      intakeAppend:
+        source: SWAP-2
+        key: archive
+        addMe: committed
+        pipeline: parallel.check
+  - name: pypyr.steps.py
+    in:
+      py: raise RuntimeError('post-swap validation failed')
+
+on_failure:
+  - name: pypyr.steps.intakerevoke
+    in:
+      intakeRevoke:
+        source: '{sourceId}'
+        raiseOnConflict: False
+  - name: pypyr.steps.intakeaudit
+    in:
+      intakeAudit:
+        source: '{sourceId}'
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        # archive's later commit stays on the original list, never migrated
+        assert context['archive'] == ['committed']
+        # review rolls back to its own previous binding and re-aliases archive
+        assert context['review'] is context['archive']
+        assert context['review'] == ['committed']
+        entry = context['intakeAuditResult'][0]
+        assert entry['status'] == 'revoked'
+        # the previous binding is inspectable from the prior run's ledger
+        assert entry['beforeType'] == 'list'
+        assert entry['beforeRepr'] == '[]'
+        assert entry['afterRepr'] == "['new-list']"
+        assert entry['pipeline'] == 'child.swap'
+  - name: pypyr.steps.echo
+    in:
+      echoMe: swap rollback ok

@@ -1,0 +1,70 @@
+# Parent intake process. Acquires an intake number, calls the child pipeline
+# with shared context, then a later validation step fails. The on_failure
+# group revokes only this intake's registration and audits the result.
+steps:
+  - name: pypyr.steps.set
+    in:
+      set:
+        sourceId: MAIL-2026-001
+        bucket: review
+  # review and archive are two aliases of the same live path table
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        shared = []
+        context['review'] = shared
+        context['archive'] = shared
+  - name: pypyr.steps.pype
+    in:
+      pype:
+        name: intake-child
+        useParentContext: True
+  # a qualified parallel check logs f2 under archive...
+  - name: pypyr.steps.intakeappend
+    in:
+      intakeAppend:
+        source: MAIL-2026-002
+        key: archive
+        addMe: f2
+        pipeline: parallel.check
+  # ...and then moves the bucket pointer
+  - name: pypyr.steps.set
+    in:
+      set:
+        bucket: next
+  # the child step's follow-up validation fails
+  - name: pypyr.steps.py
+    in:
+      py: raise RuntimeError('subsequent validation failed')
+
+on_failure:
+  - name: pypyr.steps.intakerevoke
+    in:
+      intakeRevoke:
+        source: '{sourceId}'
+        raiseOnConflict: False
+  - name: pypyr.steps.intakeaudit
+    in:
+      intakeAudit:
+        source: '{sourceId}'
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        # only f is taken back; the parallel f2 stays on the shared list
+        assert context['review'] == ['f2'], context['review']
+        assert context['archive'] == ['f2']
+        assert context['review'] is context['archive']
+        # the current context is not blindly replayed: 'next' stays untouched
+        assert context['bucket'] == 'next'
+        assert 'next' not in context
+        result = context['intakeRevokeResult']
+        assert result['conflicts'] == []
+        assert len(result['revoked']) == 1
+        audit = context['intakeAuditResult']
+        assert len(audit) == 1
+        assert audit[0]['key'] == 'review'
+        assert audit[0]['pipeline'] == 'intake-child'
+        assert audit[0]['status'] == 'revoked'
+  - name: pypyr.steps.echo
+    in:
+      echoMe: intake rollback ok

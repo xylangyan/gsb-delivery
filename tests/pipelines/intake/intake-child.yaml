@@ -1,0 +1,14 @@
+# Child pipeline: register attachment paths on the parent's pending list.
+# Runs in the parent's context via pype, so the intake ledger is shared.
+steps:
+  - name: pypyr.steps.intakeappend
+    in:
+      intakeAppend:
+        source: '{sourceId}'
+        # {bucket} formats to the key that is really written at run time
+        key: '{bucket}'
+        addMe: f
+        pipeline: intake-child
+  - name: pypyr.steps.py
+    in:
+      pycode: assert context['review'] == ['f']

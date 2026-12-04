@@ -1,0 +1,35 @@
+# A later independent replacement at the same location is surfaced as a
+# conflict instead of being overwritten by the revocation.
+steps:
+  - name: pypyr.steps.set
+    in:
+      set:
+        sourceId: CONFLICT-1
+  - name: pypyr.steps.intakeset
+    in:
+      intakeSet:
+        source: '{sourceId}'
+        key: review
+        value: ['from-intake']
+  # an independent run rebinds review before the revocation runs
+  - name: pypyr.steps.py
+    in:
+      pycode: context['review'] = ['rebound-by-other-run']
+  - name: pypyr.steps.intakerevoke
+    in:
+      intakeRevoke:
+        source: '{sourceId}'
+        raiseOnConflict: False
+  - name: pypyr.steps.py
+    in:
+      pycode: |
+        report = context['intakeRevokeResult']
+        assert len(report['conflicts']) == 1
+        assert report['conflicts'][0]['reason'] == 'binding-replaced'
+        assert report['revoked'] == []
+        # the later independent binding is preserved, not rolled back
+        assert context['review'] == ['rebound-by-other-run']
+        assert context['_intakeLedger'][0]['status'] == 'conflict'
+  - name: pypyr.steps.echo
+    in:
+      echoMe: conflict feedback ok

@@ -46,6 +46,31 @@ class ContextError(Error):
     """Error in the pypyr context."""
 
 
+class IntakeConflictError(Error):
+    """Revoking an intake failed because another run changed the same spot.
+
+    Attributes:
+        source (str): The source/intake number the revocation was scoped to.
+        conflicts (list[dict]): Human-readable descriptions of the entries that
+            could not be revoked. Each dict contains the keys 'path', 'reason'
+            and 'detail'.
+        revoked (list[dict]): Entries that were revoked before the first
+            conflict was encountered. Same structure as the audit ledger
+            entries.
+    """
+
+    def __init__(self, source, conflicts, revoked=None):
+        """Initialize the conflict error with the entries involved."""
+        self.source = source
+        self.conflicts = conflicts
+        self.revoked = revoked if revoked is not None else []
+        locations = ', '.join(str(c['path']) for c in conflicts)
+        super().__init__(
+            f"intake {source!r} could not fully revoke: {locations}. "
+            "Another run replaced the registered binding in the meantime; "
+            "see the 'conflicts' attribute for details.")
+
+
 class HandledError(Error):
     """Error that has already been saved to errors context collection."""
 
