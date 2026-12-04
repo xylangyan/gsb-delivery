@@ -35,6 +35,8 @@ COMMAND_HELP_STRING = """<Commands>
   l : List contents of archive
   t : Test integrity of archive
   x : eXtract files with full paths
+  times : Show raw FILETIME presence and 64-bit values per member
+  reissue : Rewrite approved header times without recompressing payload
 """
 
 

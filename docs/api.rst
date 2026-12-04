@@ -62,6 +62,51 @@ Functions
    and collections of files.
 
 
+.. _reissue-api:
+
+Local Manifest Re-issue
+=======================
+
+The :mod:`py7zr.reissue` module supports the archival re-submission workflow in
+which an existing 7z archive only needs its approved ``FILETIME`` manifest values
+corrected.  It accepts archives that py7zr can open, with unencrypted member
+names and all time properties stored as raw TLVs inside a plain ``kHeader``
+block.  The compressed payload bands (the archived body streams) are copied
+byte-for-byte; only the creation/access/write time properties are rebuilt, and
+the signature header's next-header size/CRC and start-header CRC are recomputed.
+The new archive is built in a temporary file, re-parsed and verified, and only
+then atomically published; unsupported or incomplete headers raise before any
+destination file is written.
+
+The CLI exposes the same inspection and re-issue operations as
+``py7zr times ARCHIVE [--json]`` and
+``py7zr reissue SOURCE DESTINATION --spec edits.json [--check]``.
+
+.. autofunction:: py7zr.inspect_time_evidence
+
+.. autofunction:: py7zr.reissue_timestamps
+
+.. autofunction:: py7zr.write_time_manifest
+
+.. autoclass:: py7zr.TimeEvidence
+   :members:
+
+.. autoclass:: py7zr.MemberTimeEvidence
+   :members:
+
+.. autoclass:: py7zr.TimeState
+   :members:
+
+.. autoclass:: py7zr.ReissueResult
+   :members:
+
+.. autoexception:: py7zr.ReissueError
+
+.. autoexception:: py7zr.UnsupportedReissue
+
+.. autoexception:: py7zr.TimeEditError
+
+
 .. _io-interfaces:
 
 I/O Interfaces

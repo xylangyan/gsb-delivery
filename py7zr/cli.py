@@ -21,6 +21,7 @@ import argparse
 import getpass
 import inspect
 import io
+import json
 import lzma
 import os
 import pathlib
@@ -143,6 +144,34 @@ class Cli:
         test_parser.add_argument("arcfile", help="7z archive file")
         info_parser = subparsers.add_parser("i")
         info_parser.set_defaults(func=self.run_info)
+        times_parser = subparsers.add_parser(
+            "times",
+            help="Show per-member creation/access/write presence and raw FILETIME integers",
+        )
+        times_parser.set_defaults(func=self.run_times)
+        times_parser.add_argument("arcfile", type=pathlib.Path, help="7z archive file")
+        times_parser.add_argument("--json", action="store_true", help="emit evidence as JSON")
+        reissue_parser = subparsers.add_parser(
+            "reissue",
+            help="Rewrite approved FILETIME values in the header without recompressing payload",
+        )
+        reissue_parser.set_defaults(func=self.run_reissue)
+        reissue_parser.add_argument("source", type=pathlib.Path, help="source 7z archive")
+        reissue_parser.add_argument("destination", type=pathlib.Path, help="new 7z archive path")
+        reissue_parser.add_argument(
+            "--spec",
+            help="JSON edit specification file (edits/creation/access/write/remove_kinds)",
+        )
+        reissue_parser.add_argument(
+            "--json",
+            dest="json_spec",
+            help="inline JSON edit specification",
+        )
+        reissue_parser.add_argument(
+            "--check",
+            action="store_true",
+            help="decompress every member of the output to verify integrity",
+        )
         parser.add_argument("--version", action="store_true", help="Show version")
         parser.set_defaults(func=self.show_help)
         return parser
@@ -277,6 +306,87 @@ class Cli:
                 )
             file.write("------------------- ----- ------------ ------------  ------------------------\n")
 
+        return 0
+
+    def run_times(self, args: argparse.Namespace) -> int:
+        """Show raw FILETIME presence and 64-bit values for each member."""
+        target = args.arcfile
+        if not py7zr.is_7zfile(target):
+            print("not a 7z file")
+            return 1
+        try:
+            evidence = py7zr.inspect_time_evidence(target)
+        except py7zr.ReissueError as exc:
+            print(f"Cannot read time evidence: {exc}")
+            return 1
+        except py7zr.exceptions.Bad7zFile as exc:
+            print(f"Header is corrupted. Cannot read as 7z file: {exc}")
+            return 1
+        if args.json:
+            print(json.dumps(evidence.to_dict(), ensure_ascii=False, indent=2))
+            return 0
+        print(
+            f"Archive: {evidence.source}  members={evidence.num_files}  "
+            f"header_offset={evidence.header_offset}  header_size={evidence.header_size}"
+        )
+        print(f"{'#':>3}  {'name':<42} {'creation':<20} {'access':<20} {'write':<20}")
+        print("-" * 108)
+
+        def cell(state) -> str:
+            return str(state.value) if state.present else "-"
+
+        for member in evidence.members:
+            print(
+                f"{member.index:>3}  {member.name[:42]:<42} "
+                f"{cell(member.creation):<20} {cell(member.access):<20} {cell(member.write):<20}"
+            )
+        return 0
+
+    def run_reissue(self, args: argparse.Namespace) -> int:
+        """Re-issue an archive with corrected header times, payload untouched."""
+        source = args.source
+        destination = args.destination
+        if not py7zr.is_7zfile(source):
+            print("not a 7z file")
+            return 1
+        if args.spec:
+            try:
+                spec_text = pathlib.Path(args.spec).read_text(encoding="utf-8")
+            except OSError as exc:
+                print(f"Cannot read spec file {args.spec}: {exc}")
+                return 1
+        elif args.json_spec:
+            spec_text = args.json_spec
+        else:
+            print("reissue requires --spec <file.json> or --json '<spec>'")
+            return 2
+        try:
+            spec = py7zr.load_edit_spec(spec_text)
+            result = py7zr.reissue_timestamps(
+                source,
+                destination,
+                edits=spec.get("edits"),
+                creation=spec.get("creation"),
+                access=spec.get("access"),
+                write=spec.get("write"),
+                remove_kinds=spec.get("remove_kinds", ()) or (),
+                check_decompression=args.check,
+            )
+        except py7zr.ReissueError as exc:
+            print(f"Re-issue aborted; no new archive published: {exc}", file=sys.stderr)
+            return 1
+        except py7zr.exceptions.Bad7zFile as exc:
+            print(f"Header is corrupted. Re-issue aborted: {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"Re-issued {source} -> {destination}\n"
+            f"  members={result.num_files} header {result.old_header_size} -> "
+            f"{result.new_header_size} bytes (crc {result.old_header_crc:08x} -> "
+            f"{result.new_header_crc:08x})\n"
+            f"  payload {result.payload_bytes} bytes sha256={result.payload_sha256} "
+            f"identical={result.payload_identical}\n"
+            f"  edits: {', '.join(result.edit_summary) or '(none)'}"
+        )
         return 0
 
     @staticmethod

@@ -1175,6 +1175,42 @@ class SevenZipFile(contextlib.AbstractContextManager):
             )
         return alist
 
+    def time_evidence(self):
+        """Return raw FILETIME presence and 64-bit values for every member.
+
+        Unlike :meth:`list`, which exposes human-readable datetimes derived
+        from the last-write time, this verification surface reports each of
+        the creation, last-access and last-write properties independently:
+        for every archive member it gives ``present`` and the exact unsigned
+        64-bit ``FILETIME`` integer stored in the header (``None`` when the
+        member's presence bit is clear).
+
+        :return: A :class:`py7zr.reissue.TimeEvidence` object in archive order.
+        """
+        from py7zr.reissue import evidence_from_sevenzip
+
+        return evidence_from_sevenzip(self)
+
+    def time_records(self):
+        """Alias of :meth:`time_evidence` returning raw per-member time evidence."""
+        return self.time_evidence()
+
+    def get_time_evidence(self):
+        """Alias of :meth:`time_evidence`."""
+        return self.time_evidence()
+
+    def reissue_times(self, destination, edits=None, **kwargs):
+        """Write a byte-preserving re-issue of this archive to *destination*.
+
+        See :func:`py7zr.reissue.reissue_timestamps` for the edit specification.
+        The compressed payload bands are copied unchanged and only the header
+        time properties are rebuilt.
+        """
+        from py7zr.reissue import reissue_timestamps
+
+        source = self.filename if self.filename is not None else self.fp
+        return reissue_timestamps(source, destination, edits, **kwargs)
+
     def extractall(
         self,
         path: Any | None = None,
