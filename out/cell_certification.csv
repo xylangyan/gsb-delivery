@@ -1,0 +1,79 @@
+roll_id,machine,shift,line,role,line_raw_hex,layouts_selected_in_minimum_plans,layout_certified,layout,field,dtype,byte_start,byte_end,field_raw_hex,classifications,values_across_minimum_plans,provable,provable_value
+R12A,12AB,H,1,parcel,30313037,A,True,A,num,int,0,2,3031,valid|valid,"[1, 1]",True,1
+R12A,12AB,H,1,parcel,30313037,A,True,A,loc,str,2,4,3037,valid|valid,"[""07"", ""07""]",True,"""07"""
+R12A,12AB,H,2,parcel,30323038,A,True,A,num,int,0,2,3032,valid|valid,"[2, 2]",True,2
+R12A,12AB,H,2,parcel,30323038,A,True,A,loc,str,2,4,3038,valid|valid,"[""08"", ""08""]",True,"""08"""
+R12A,12AB,H,3,sign,58482020,A,True,A,num,int,0,2,5848,bad|bad,"[null, null]",True,
+R12A,12AB,H,3,sign,58482020,A,True,A,loc,str,2,4,2020,blank|blank,"[null, null]",True,
+R12A,12AB,H,4,parcel,20203039,A,True,A,num,int,0,2,2020,blank|blank,"[null, null]",True,
+R12A,12AB,H,4,parcel,20203039,A,True,A,loc,str,2,4,3039,valid|valid,"[""09"", ""09""]",True,"""09"""
+R12A,12AB,H,5,parcel,30333041,A,True,A,num,int,0,2,3033,valid|valid,"[3, 3]",True,3
+R12A,12AB,H,5,parcel,30333041,A,True,A,loc,str,2,4,3041,valid|valid,"[""0A"", ""0A""]",True,"""0A"""
+R12A,12AB,H,6,parcel,30343130,A,True,A,num,int,0,2,3034,valid|valid,"[4, 4]",True,4
+R12A,12AB,H,6,parcel,30343130,A,True,A,loc,str,2,4,3130,valid|valid,"[""10"", ""10""]",True,"""10"""
+R12B,12AB,H,1,parcel,31313031,A,True,A,num,int,0,2,3131,valid|valid,"[11, 11]",True,11
+R12B,12AB,H,1,parcel,31313031,A,True,A,loc,str,2,4,3031,valid|valid,"[""01"", ""01""]",True,"""01"""
+R12B,12AB,H,2,parcel,31323032,A,True,A,num,int,0,2,3132,valid|valid,"[12, 12]",True,12
+R12B,12AB,H,2,parcel,31323032,A,True,A,loc,str,2,4,3032,valid|valid,"[""02"", ""02""]",True,"""02"""
+R12B,12AB,H,3,sign,58482020,A,True,A,num,int,0,2,5848,bad|bad,"[null, null]",True,
+R12B,12AB,H,3,sign,58482020,A,True,A,loc,str,2,4,2020,blank|blank,"[null, null]",True,
+R12B,12AB,H,4,parcel,31333033,A,True,A,num,int,0,2,3133,valid|valid,"[13, 13]",True,13
+R12B,12AB,H,4,parcel,31333033,A,True,A,loc,str,2,4,3033,valid|valid,"[""03"", ""03""]",True,"""03"""
+R12B,12AB,H,5,parcel,20203134,A,True,A,num,int,0,2,2020,blank|blank,"[null, null]",True,
+R12B,12AB,H,5,parcel,20203134,A,True,A,loc,str,2,4,3134,valid|valid,"[""14"", ""14""]",True,"""14"""
+R12B,12AB,H,6,parcel,31353035,A,True,A,num,int,0,2,3135,valid|valid,"[15, 15]",True,15
+R12B,12AB,H,6,parcel,31353035,A,True,A,loc,str,2,4,3035,valid|valid,"[""05"", ""05""]",True,"""05"""
+RXG,XG34,H,1,parcel,20353132,B,True,B,loc,int,1,2,35,valid|valid,"[5, 5]",True,5
+RXG,XG34,H,1,parcel,20353132,B,True,B,num,int,2,4,3132,valid|valid,"[12, 12]",True,12
+RXG,XG34,H,2,parcel,58373038,B,True,B,loc,int,1,2,37,valid|valid,"[7, 7]",True,7
+RXG,XG34,H,2,parcel,58373038,B,True,B,num,int,2,4,3038,valid|valid,"[8, 8]",True,8
+RXG,XG34,H,3,parcel,5a393939,B,True,B,loc,int,1,2,39,valid|valid,"[9, 9]",True,9
+RXG,XG34,H,3,parcel,5a393939,B,True,B,num,int,2,4,3939,valid|valid,"[99, 99]",True,99
+RXG,XG34,H,4,parcel,20303031,B,True,B,loc,int,1,2,30,valid|valid,"[0, 0]",True,0
+RXG,XG34,H,4,parcel,20303031,B,True,B,num,int,2,4,3031,valid|valid,"[1, 1]",True,1
+RXG,XG34,H,5,parcel,51333234,B,True,B,loc,int,1,2,33,valid|valid,"[3, 3]",True,3
+RXG,XG34,H,5,parcel,51333234,B,True,B,num,int,2,4,3234,valid|valid,"[24, 24]",True,24
+RS1,SW,H,1,parcel,30394232,A,True,A,num,int,0,2,3039,valid|valid,"[9, 9]",True,9
+RS1,SW,H,1,parcel,30394232,A,True,A,loc,str,2,4,4232,valid|valid,"[""B2"", ""B2""]",True,"""B2"""
+RS1,SW,H,2,parcel,30384334,A,True,A,num,int,0,2,3038,valid|valid,"[8, 8]",True,8
+RS1,SW,H,2,parcel,30384334,A,True,A,loc,str,2,4,4334,valid|valid,"[""C4"", ""C4""]",True,"""C4"""
+RS1,SW,H,3,sign,58482020,B,True,B,loc,int,1,2,48,bad|bad,"[null, null]",True,
+RS1,SW,H,3,sign,58482020,B,True,B,num,int,2,4,2020,blank|blank,"[null, null]",True,
+RS1,SW,H,4,parcel,58353132,B,True,B,loc,int,1,2,35,valid|valid,"[5, 5]",True,5
+RS1,SW,H,4,parcel,58353132,B,True,B,num,int,2,4,3132,valid|valid,"[12, 12]",True,12
+RS1,SW,H,5,parcel,59363233,B,True,B,loc,int,1,2,36,valid|valid,"[6, 6]",True,6
+RS1,SW,H,5,parcel,59363233,B,True,B,num,int,2,4,3233,valid|valid,"[23, 23]",True,23
+RS1,SW,H,6,parcel,5a373334,B,True,B,loc,int,1,2,37,valid|valid,"[7, 7]",True,7
+RS1,SW,H,6,parcel,5a373334,B,True,B,num,int,2,4,3334,valid|valid,"[34, 34]",True,34
+RS1,SW,H,7,parcel,57383435,B,True,B,loc,int,1,2,38,valid|valid,"[8, 8]",True,8
+RS1,SW,H,7,parcel,57383435,B,True,B,num,int,2,4,3435,valid|valid,"[45, 45]",True,45
+RS1,SW,H,8,parcel,56393536,B,True,B,loc,int,1,2,39,valid|valid,"[9, 9]",True,9
+RS1,SW,H,8,parcel,56393536,B,True,B,num,int,2,4,3536,valid|valid,"[56, 56]",True,56
+RS2,SW,H,1,parcel,30394232,A,True,A,num,int,0,2,3039,valid|valid,"[9, 9]",True,9
+RS2,SW,H,1,parcel,30394232,A,True,A,loc,str,2,4,4232,valid|valid,"[""B2"", ""B2""]",True,"""B2"""
+RS2,SW,H,2,parcel,30374131,A,True,A,num,int,0,2,3037,valid|valid,"[7, 7]",True,7
+RS2,SW,H,2,parcel,30374131,A,True,A,loc,str,2,4,4131,valid|valid,"[""A1"", ""A1""]",True,"""A1"""
+RS2,SW,H,3,sign,58482020,A,True,A,num,int,0,2,5848,bad|bad,"[null, null]",True,
+RS2,SW,H,3,sign,58482020,A,True,A,loc,str,2,4,2020,blank|blank,"[null, null]",True,
+RS2,SW,H,4,parcel,30394232,A,True,A,num,int,0,2,3039,valid|valid,"[9, 9]",True,9
+RS2,SW,H,4,parcel,30394232,A,True,A,loc,str,2,4,4232,valid|valid,"[""B2"", ""B2""]",True,"""B2"""
+RS2,SW,H,5,parcel,30354433,A,True,A,num,int,0,2,3035,valid|valid,"[5, 5]",True,5
+RS2,SW,H,5,parcel,30354433,A,True,A,loc,str,2,4,4433,valid|valid,"[""D3"", ""D3""]",True,"""D3"""
+RS2,SW,H,6,parcel,30364534,A,True,A,num,int,0,2,3036,valid|valid,"[6, 6]",True,6
+RS2,SW,H,6,parcel,30364534,A,True,A,loc,str,2,4,4534,valid|valid,"[""E4"", ""E4""]",True,"""E4"""
+RS2,SW,H,7,parcel,30344635,A,True,A,num,int,0,2,3034,valid|valid,"[4, 4]",True,4
+RS2,SW,H,7,parcel,30344635,A,True,A,loc,str,2,4,4635,valid|valid,"[""F5"", ""F5""]",True,"""F5"""
+RS2,SW,H,8,sign,53572020,B,True,B,loc,int,1,2,57,bad|bad,"[null, null]",True,
+RS2,SW,H,8,sign,53572020,B,True,B,num,int,2,4,2020,blank|blank,"[null, null]",True,
+RS2,SW,H,9,parcel,58353132,B,True,B,loc,int,1,2,35,valid|valid,"[5, 5]",True,5
+RS2,SW,H,9,parcel,58353132,B,True,B,num,int,2,4,3132,valid|valid,"[12, 12]",True,12
+RS2,SW,H,10,parcel,59363233,B,True,B,loc,int,1,2,36,valid|valid,"[6, 6]",True,6
+RS2,SW,H,10,parcel,59363233,B,True,B,num,int,2,4,3233,valid|valid,"[23, 23]",True,23
+R_AMB,SW,,1,parcel,31323334,A|B,False,A,num,int,0,2,3132,valid,[12],True,12
+R_AMB,SW,,1,parcel,31323334,A|B,False,A,loc,str,2,4,3334,valid,"[""34""]",True,"""34"""
+R_AMB,SW,,1,parcel,31323334,A|B,False,B,loc,int,1,2,32,valid,[2],True,2
+R_AMB,SW,,1,parcel,31323334,A|B,False,B,num,int,2,4,3334,valid,[34],True,34
+R_AMB,SW,,2,sign,53572020,A|B,False,A,num,int,0,2,5357,bad,[null],True,
+R_AMB,SW,,2,sign,53572020,A|B,False,A,loc,str,2,4,2020,blank,[null],True,
+R_AMB,SW,,2,sign,53572020,A|B,False,B,loc,int,1,2,57,bad,[null],True,
+R_AMB,SW,,2,sign,53572020,A|B,False,B,num,int,2,4,2020,blank,[null],True,

@@ -1,0 +1,116 @@
+{
+  "name": "GSB1109-PERSONAL-60023 canonical roll recovery",
+  "description": "Reference instance encoding every clause of the brief: A/B four-byte geometry; 12AB only A; XG34 only B; shared shift-H pickup procedure with matching original H lines; A-only field around H with later independent switch sign; XH spaces-vs-letters vacuum contrast; and a 4-line block repeated 1,000,000 times.",
+  "machine_layouts": {
+    "12AB": ["A"],
+    "XG34": ["B"],
+    "SW": ["A", "B"]
+  },
+  "cohorts": [
+    {"id": "H-12AB", "machine": "12AB", "shift": "H", "rolls": ["R12A", "R12B"], "h_line": 3, "raw_match": true},
+    {"id": "H-SW", "machine": "SW", "shift": "H", "rolls": ["RS1", "RS2"], "h_line": 3, "raw_match": true}
+  ],
+  "rolls": [
+    {
+      "id": "R12A",
+      "machine": "12AB",
+      "shift": "H",
+      "note": "Machine 12AB roll: layout A only. H sign line 3 is the valid XH+two-spaces sign and matches R12B line 3 byte-for-byte. Line 4 carries an explicitly empty number attested by original spaces.",
+      "lines": [
+        {"hex": "30313037", "role": "parcel"},
+        {"hex": "30323038", "role": "parcel"},
+        {"hex": "58482020", "role": "sign", "sign": {"marker": "XH", "marker_bytes": "5848", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "cohort:H-12AB", "kind": "h", "shift": "H", "label": "shift-H pickup sign"}},
+        {"hex": "20203039", "role": "parcel", "facts": [{"op": "raw_blank", "span": [0, 2]}, {"op": "field_class", "layout": "A", "field": "num", "cls": "blank"}]},
+        {"hex": "30333041", "role": "parcel"},
+        {"hex": "30343130", "role": "parcel"}
+      ]
+    },
+    {
+      "id": "R12B",
+      "machine": "12AB",
+      "shift": "H",
+      "note": "Second 12AB roll with the same shift H and the same H original line as R12A; same pickup procedure, A-only machine.",
+      "lines": [
+        {"hex": "31313031", "role": "parcel"},
+        {"hex": "31323032", "role": "parcel"},
+        {"hex": "58482020", "role": "sign", "sign": {"marker": "XH", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "cohort:H-12AB", "kind": "h", "shift": "H", "label": "shift-H pickup sign"}},
+        {"hex": "31333033", "role": "parcel"},
+        {"hex": "20203134", "role": "parcel", "facts": [{"op": "raw_blank", "span": [0, 2]}, {"op": "field_class", "layout": "A", "field": "num", "cls": "blank"}]},
+        {"hex": "31353035", "role": "parcel"}
+      ]
+    },
+    {
+      "id": "RXG",
+      "machine": "XG34",
+      "shift": "H",
+      "note": "Machine XG34 roll: layout B only (skip byte, one-byte slot, two-byte number). Lines such as 58373038 are B-valid while their A number slice is bad.",
+      "lines": [
+        {"hex": "20353132", "role": "parcel"},
+        {"hex": "58373038", "role": "parcel"},
+        {"hex": "5A393939", "role": "parcel"},
+        {"hex": "20303031", "role": "parcel"},
+        {"hex": "51333234", "role": "parcel"}
+      ]
+    },
+    {
+      "id": "RS1",
+      "machine": "SW",
+      "shift": "H",
+      "note": "Switch-capable roll in the H-SW cohort. Pre-H lines are A-only (their B number slice is bad); the valid matching H sign at line 3 authorises the coordinated common A->B switch; all later lines are B-only-valid, so the minimum plan switches at H exactly once.",
+      "lines": [
+        {"hex": "30394232", "role": "parcel"},
+        {"hex": "30384334", "role": "parcel"},
+        {"hex": "58482020", "role": "sign", "sign": {"marker": "XH", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "cohort:H-SW", "kind": "h", "shift": "H", "label": "shift-H coordinated A->B sign"}},
+        {"hex": "58353132", "role": "parcel"},
+        {"hex": "59363233", "role": "parcel"},
+        {"hex": "5A373334", "role": "parcel"},
+        {"hex": "57383435", "role": "parcel"},
+        {"hex": "56393536", "role": "parcel"}
+      ]
+    },
+    {
+      "id": "RS2",
+      "machine": "SW",
+      "shift": "H",
+      "note": "Second H-SW roll. Its line 4 immediately after H is A-only (09B2: A number 9 valid; B number B2 is a bad number -> ignore None). It therefore cannot take the common H switch; it keeps A through H and uses its own explicit independent switch sign at line 8 before the B-only tail.",
+      "lines": [
+        {"hex": "30394232", "role": "parcel"},
+        {"hex": "30374131", "role": "parcel"},
+        {"hex": "58482020", "role": "sign", "sign": {"marker": "XH", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "cohort:H-SW", "kind": "h", "shift": "H", "label": "shift-H sign (matching RS1)"}},
+        {"hex": "30394232", "role": "parcel", "facts": [{"op": "parsed_eq", "layout": "A", "field": "num", "value": 9}]},
+        {"hex": "30354433", "role": "parcel"},
+        {"hex": "30364534", "role": "parcel"},
+        {"hex": "30344635", "role": "parcel"},
+        {"hex": "53572020", "role": "sign", "sign": {"marker": "SW", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "independent", "kind": "independent", "label": "later explicit independent A->B switch sign"}},
+        {"hex": "58353132", "role": "parcel"},
+        {"hex": "59363233", "role": "parcel"}
+      ]
+    },
+    {
+      "id": "R_AMB",
+      "machine": "SW",
+      "shift": null,
+      "note": "Un signed neutral cell 31323334 ('1234') is valid under both layouts with different field values; both all-A and all-B zero-switch plans are minimum, so its reading is not provable across all minimum plans and the full value/range disjunction must be delivered.",
+      "lines": [
+        {"hex": "31323334", "role": "parcel"},
+        {"hex": "53572020", "role": "sign", "sign": {"marker": "SW", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "independent", "kind": "independent"}}
+      ]
+    },
+    {
+      "id": "R_BIG",
+      "machine": "SW",
+      "shift": "K",
+      "note": "Compressed large roll: the same 4-line block (A-only line, independent switch sign, B-only line, independent switch sign) with identical local signed values and switch permissions repeated 1,000,000 times. Analysed symbolically; receipt segment is fetched lazily.",
+      "block": {
+        "id": "B4-4lines",
+        "repeats": 1000000,
+        "lines": [
+          {"hex": "30394232", "role": "parcel"},
+          {"hex": "53572020", "role": "sign", "sign": {"marker": "SW", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "independent", "kind": "independent"}},
+          {"hex": "58353132", "role": "parcel"},
+          {"hex": "53572020", "role": "sign", "sign": {"marker": "SW", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "independent", "kind": "independent"}}
+        ]
+      }
+    }
+  ]
+}

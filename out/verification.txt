@@ -1,0 +1,171 @@
+GSB1109-PERSONAL-60023 roll layout recovery — verification evidence
+========================================================================
+
+XH contrast (real parse_lines, type_errors='ignore')
+------------------------------------------------------------------------
+  XH followed by two spaces: raw=58482020 ('XH  ') native={'mark': 'XH', 'value': None} tail=2020 class=blank sign_valid=True
+    verdict: value slot is original blank (all spaces); empty number attested by raw bytes
+  XH followed by two letters (ZZ): raw=58485a5a ('XHZZ') native={'mark': 'XH', 'value': None} tail=5a5a class=bad sign_valid=False
+    verdict: value slot is non-blank bad int bytes 5a5a (ValueError: invalid literal for int() with base 10: 'ZZ'); ignore-None is not a vacuum
+
+Canonical minimum plan
+------------------------------------------------------------------------
+  feasible=True common_switches=1 independent_switches=1 minimum_plans=2
+  plan #0:
+    R12A   AAAAAA  no switches
+    R12B   AAAAAA  no switches
+    RXG    BBBBB  no switches
+    RS1    AABBBBBB  L3:A->B(h)
+    RS2    AAAAAAABBB  L8:A->B(independent)
+    R_AMB  AA  no switches
+  plan #1:
+    R12A   AAAAAA  no switches
+    R12B   AAAAAA  no switches
+    RXG    BBBBB  no switches
+    RS1    AABBBBBB  L3:A->B(h)
+    RS2    AAAAAAABBB  L8:A->B(independent)
+    R_AMB  BB  no switches
+
+Per-cell certification across all minimum plans
+------------------------------------------------------------------------
+  [CERTIFIED] R12A L1 raw=30313037 layouts=['A']
+      A.num span=[0, 2] raw=3031 class=['valid', 'valid'] values=[1, 1] provable=True
+      A.loc span=[2, 4] raw=3037 class=['valid', 'valid'] values=['07', '07'] provable=True
+  [CERTIFIED] R12A L2 raw=30323038 layouts=['A']
+      A.num span=[0, 2] raw=3032 class=['valid', 'valid'] values=[2, 2] provable=True
+      A.loc span=[2, 4] raw=3038 class=['valid', 'valid'] values=['08', '08'] provable=True
+  [CERTIFIED] R12A L4 raw=20203039 layouts=['A']
+      A.num span=[0, 2] raw=2020 class=['blank', 'blank'] values=[None, None] provable=True
+      A.loc span=[2, 4] raw=3039 class=['valid', 'valid'] values=['09', '09'] provable=True
+  [CERTIFIED] R12A L5 raw=30333041 layouts=['A']
+      A.num span=[0, 2] raw=3033 class=['valid', 'valid'] values=[3, 3] provable=True
+      A.loc span=[2, 4] raw=3041 class=['valid', 'valid'] values=['0A', '0A'] provable=True
+  [CERTIFIED] R12A L6 raw=30343130 layouts=['A']
+      A.num span=[0, 2] raw=3034 class=['valid', 'valid'] values=[4, 4] provable=True
+      A.loc span=[2, 4] raw=3130 class=['valid', 'valid'] values=['10', '10'] provable=True
+  [CERTIFIED] R12B L1 raw=31313031 layouts=['A']
+      A.num span=[0, 2] raw=3131 class=['valid', 'valid'] values=[11, 11] provable=True
+      A.loc span=[2, 4] raw=3031 class=['valid', 'valid'] values=['01', '01'] provable=True
+  [CERTIFIED] R12B L2 raw=31323032 layouts=['A']
+      A.num span=[0, 2] raw=3132 class=['valid', 'valid'] values=[12, 12] provable=True
+      A.loc span=[2, 4] raw=3032 class=['valid', 'valid'] values=['02', '02'] provable=True
+  [CERTIFIED] R12B L4 raw=31333033 layouts=['A']
+      A.num span=[0, 2] raw=3133 class=['valid', 'valid'] values=[13, 13] provable=True
+      A.loc span=[2, 4] raw=3033 class=['valid', 'valid'] values=['03', '03'] provable=True
+  [CERTIFIED] R12B L5 raw=20203134 layouts=['A']
+      A.num span=[0, 2] raw=2020 class=['blank', 'blank'] values=[None, None] provable=True
+      A.loc span=[2, 4] raw=3134 class=['valid', 'valid'] values=['14', '14'] provable=True
+  [CERTIFIED] R12B L6 raw=31353035 layouts=['A']
+      A.num span=[0, 2] raw=3135 class=['valid', 'valid'] values=[15, 15] provable=True
+      A.loc span=[2, 4] raw=3035 class=['valid', 'valid'] values=['05', '05'] provable=True
+  [CERTIFIED] RXG L1 raw=20353132 layouts=['B']
+      B.loc span=[1, 2] raw=35 class=['valid', 'valid'] values=[5, 5] provable=True
+      B.num span=[2, 4] raw=3132 class=['valid', 'valid'] values=[12, 12] provable=True
+  [CERTIFIED] RXG L2 raw=58373038 layouts=['B']
+      B.loc span=[1, 2] raw=37 class=['valid', 'valid'] values=[7, 7] provable=True
+      B.num span=[2, 4] raw=3038 class=['valid', 'valid'] values=[8, 8] provable=True
+  [CERTIFIED] RXG L3 raw=5a393939 layouts=['B']
+      B.loc span=[1, 2] raw=39 class=['valid', 'valid'] values=[9, 9] provable=True
+      B.num span=[2, 4] raw=3939 class=['valid', 'valid'] values=[99, 99] provable=True
+  [CERTIFIED] RXG L4 raw=20303031 layouts=['B']
+      B.loc span=[1, 2] raw=30 class=['valid', 'valid'] values=[0, 0] provable=True
+      B.num span=[2, 4] raw=3031 class=['valid', 'valid'] values=[1, 1] provable=True
+  [CERTIFIED] RXG L5 raw=51333234 layouts=['B']
+      B.loc span=[1, 2] raw=33 class=['valid', 'valid'] values=[3, 3] provable=True
+      B.num span=[2, 4] raw=3234 class=['valid', 'valid'] values=[24, 24] provable=True
+  [CERTIFIED] RS1 L1 raw=30394232 layouts=['A']
+      A.num span=[0, 2] raw=3039 class=['valid', 'valid'] values=[9, 9] provable=True
+      A.loc span=[2, 4] raw=4232 class=['valid', 'valid'] values=['B2', 'B2'] provable=True
+  [CERTIFIED] RS1 L2 raw=30384334 layouts=['A']
+      A.num span=[0, 2] raw=3038 class=['valid', 'valid'] values=[8, 8] provable=True
+      A.loc span=[2, 4] raw=4334 class=['valid', 'valid'] values=['C4', 'C4'] provable=True
+  [CERTIFIED] RS1 L4 raw=58353132 layouts=['B']
+      B.loc span=[1, 2] raw=35 class=['valid', 'valid'] values=[5, 5] provable=True
+      B.num span=[2, 4] raw=3132 class=['valid', 'valid'] values=[12, 12] provable=True
+  [CERTIFIED] RS1 L5 raw=59363233 layouts=['B']
+      B.loc span=[1, 2] raw=36 class=['valid', 'valid'] values=[6, 6] provable=True
+      B.num span=[2, 4] raw=3233 class=['valid', 'valid'] values=[23, 23] provable=True
+  [CERTIFIED] RS1 L6 raw=5a373334 layouts=['B']
+      B.loc span=[1, 2] raw=37 class=['valid', 'valid'] values=[7, 7] provable=True
+      B.num span=[2, 4] raw=3334 class=['valid', 'valid'] values=[34, 34] provable=True
+  [CERTIFIED] RS1 L7 raw=57383435 layouts=['B']
+      B.loc span=[1, 2] raw=38 class=['valid', 'valid'] values=[8, 8] provable=True
+      B.num span=[2, 4] raw=3435 class=['valid', 'valid'] values=[45, 45] provable=True
+  [CERTIFIED] RS1 L8 raw=56393536 layouts=['B']
+      B.loc span=[1, 2] raw=39 class=['valid', 'valid'] values=[9, 9] provable=True
+      B.num span=[2, 4] raw=3536 class=['valid', 'valid'] values=[56, 56] provable=True
+  [CERTIFIED] RS2 L1 raw=30394232 layouts=['A']
+      A.num span=[0, 2] raw=3039 class=['valid', 'valid'] values=[9, 9] provable=True
+      A.loc span=[2, 4] raw=4232 class=['valid', 'valid'] values=['B2', 'B2'] provable=True
+  [CERTIFIED] RS2 L2 raw=30374131 layouts=['A']
+      A.num span=[0, 2] raw=3037 class=['valid', 'valid'] values=[7, 7] provable=True
+      A.loc span=[2, 4] raw=4131 class=['valid', 'valid'] values=['A1', 'A1'] provable=True
+  [CERTIFIED] RS2 L4 raw=30394232 layouts=['A']
+      A.num span=[0, 2] raw=3039 class=['valid', 'valid'] values=[9, 9] provable=True
+      A.loc span=[2, 4] raw=4232 class=['valid', 'valid'] values=['B2', 'B2'] provable=True
+  [CERTIFIED] RS2 L5 raw=30354433 layouts=['A']
+      A.num span=[0, 2] raw=3035 class=['valid', 'valid'] values=[5, 5] provable=True
+      A.loc span=[2, 4] raw=4433 class=['valid', 'valid'] values=['D3', 'D3'] provable=True
+  [CERTIFIED] RS2 L6 raw=30364534 layouts=['A']
+      A.num span=[0, 2] raw=3036 class=['valid', 'valid'] values=[6, 6] provable=True
+      A.loc span=[2, 4] raw=4534 class=['valid', 'valid'] values=['E4', 'E4'] provable=True
+  [CERTIFIED] RS2 L7 raw=30344635 layouts=['A']
+      A.num span=[0, 2] raw=3034 class=['valid', 'valid'] values=[4, 4] provable=True
+      A.loc span=[2, 4] raw=4635 class=['valid', 'valid'] values=['F5', 'F5'] provable=True
+  [CERTIFIED] RS2 L9 raw=58353132 layouts=['B']
+      B.loc span=[1, 2] raw=35 class=['valid', 'valid'] values=[5, 5] provable=True
+      B.num span=[2, 4] raw=3132 class=['valid', 'valid'] values=[12, 12] provable=True
+  [CERTIFIED] RS2 L10 raw=59363233 layouts=['B']
+      B.loc span=[1, 2] raw=36 class=['valid', 'valid'] values=[6, 6] provable=True
+      B.num span=[2, 4] raw=3233 class=['valid', 'valid'] values=[23, 23] provable=True
+  [AMBIGUOUS] R_AMB L1 raw=31323334 layouts=['A', 'B']
+      A.num span=[0, 2] raw=3132 class=['valid'] values=[12] provable=True
+      A.loc span=[2, 4] raw=3334 class=['valid'] values=['34'] provable=True
+      B.loc span=[1, 2] raw=32 class=['valid'] values=[2] provable=True
+      B.num span=[2, 4] raw=3334 class=['valid'] values=[34] provable=True
+  [AMBIGUOUS] R_AMB L2 raw=53572020 layouts=['A', 'B']
+      A.num span=[0, 2] raw=5357 class=['bad'] values=[None] provable=True
+      A.loc span=[2, 4] raw=2020 class=['blank'] values=[None] provable=True
+      B.loc span=[1, 2] raw=57 class=['bad'] values=[None] provable=True
+      B.num span=[2, 4] raw=2020 class=['blank'] values=[None] provable=True
+
+Compressed block R_BIG (4-line block x 1,000,000)
+------------------------------------------------------------------------
+  {'repeats_n': 1000000, 'dp_states': ['A', 'B'], 'first_copy_cost_by_end': {'A': 2, 'B': 1}, 'evaluated_minimum_total': 1999999, 'scaling': 'min-plus DP over 2 boundary states, matrix exponentiation O(log N); copies never expanded', 'small_n_cross_check': 'brute_force_expanded_count matches for N=2,3 in tests'}
+  minimum_total_switches=1999999 lazy={'logical_lines': 4000000, 'template_lines_held': 4, 'receipt_line_accesses': 4, 'expanded': False, 'note': 'only the template and the requested receipt segment were touched; DP is O(log N) on 2 states'}
+  receipt segment [3999997, 4000000]
+    g=3999997 copy=999999 off=1 raw=30394232 layout=A native={'num': 9, 'loc': 'B2'}
+    g=3999998 copy=999999 off=2 raw=53572020 layout=B native={'loc': None, 'num': None}
+    g=3999999 copy=999999 off=3 raw=58353132 layout=B native={'loc': 5, 'num': 12}
+    g=4000000 copy=999999 off=4 raw=53572020 layout=B native={'loc': None, 'num': None}
+
+Unsatisfiable package report
+------------------------------------------------------------------------
+  feasible=False
+  [H_PROCEDURE_DEADLOCK] rolls=['RS1', 'RS2']
+    restriction: Cohort H-SW (same machine/shift H): the shared pickup procedure must choose one new version at shift H. Rolls that can take the H A→B switch force the common procedure; a roll whose fields around H only recognise A cannot secretly stay on A at H unless it subsequently has an explicit independent version-switch sign.
+    detail: H-switch-capable rolls=['RS1']; rolls blocked at H without later independent sign=['RS2']
+    field L2 raw=30374131: A num=7 (valid) | B num class=bad (ValueError: invalid literal for int() with base 10: 'A1')
+    field L4 raw=30394232: A num=9 (valid) | B num class=bad (ValueError: invalid literal for int() with base 10: 'B2')
+    meta: {'roll_id': 'RS2', 'h_line': 3, 'has_later_independent_sign': False}
+
+Checks
+------------------------------------------------------------------------
+  [PASS] canonical package feasible
+  [PASS] minimum objective common=1 independent=1
+  [PASS] exactly two minimum plans (R_AMB initial layout ambiguity)
+  [PASS] R12A stays layout A
+  [PASS] R12B stays layout A
+  [PASS] RXG stays layout B (XG34 only B)
+  [PASS] RS1 switches A->B at H line 3 under cohort H-SW
+  [PASS] RS2 defers at H and uses its independent sign at line 8
+  [PASS] R_AMB neutral cell ambiguous across the two minimum plans
+  [PASS] XH+spaces native None but raw blank passes sign
+  [PASS] XH+letters native None but bad number fails sign
+  [PASS] conflict package unsatisfiable
+  [PASS] conflict report contains H_PROCEDURE_DEADLOCK
+  [PASS] deadlock names associated rolls RS1/RS2 and original field 30394232
+  [PASS] block symbolic minimum is 2N-1 = 1999999 for N=1e6
+  [PASS] block handled without expansion (4 accesses, 4 template lines vs 4e6 logical)
+  [PASS] deep receipt segment maps to last copy offsets 0..3
+  [PASS] symbolic formula matches brute-force expansion for N=2,3

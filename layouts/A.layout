@@ -1,0 +1,4 @@
+four-byte layout A (machine 12AB): 2-byte number then 2-byte slot
+# width	datatype	name
+  2	int	num
+  2	str	loc

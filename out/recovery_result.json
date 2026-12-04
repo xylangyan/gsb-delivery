@@ -1,0 +1,4867 @@
+{
+  "generated_at_utc": "2026-12-04T19:05:50.886346+00:00",
+  "tool": "rollrecover (workspace pyfixwidth parse_lines)",
+  "xh_contrast": {
+    "layout": "sign-slot check spec [(2,str,mark),(2,int,value)] via real parse_lines",
+    "cases": [
+      {
+        "case": "XH followed by two spaces",
+        "raw_hex": "58482020",
+        "raw_ascii": "XH  ",
+        "native_parse_lines_type_errors_ignore": {
+          "mark": "XH",
+          "value": null
+        },
+        "tail_2bytes_hex": "2020",
+        "tail_classification": "blank",
+        "tail_converted_value": null,
+        "tail_error": null,
+        "sign_verdict": {
+          "valid": true,
+          "marker_expected": "XH",
+          "marker_found": "XH",
+          "slot_span": [
+            2,
+            4
+          ],
+          "slot_raw_hex": "2020",
+          "slot_classification": "blank",
+          "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+        }
+      },
+      {
+        "case": "XH followed by two letters (ZZ)",
+        "raw_hex": "58485a5a",
+        "raw_ascii": "XHZZ",
+        "native_parse_lines_type_errors_ignore": {
+          "mark": "XH",
+          "value": null
+        },
+        "tail_2bytes_hex": "5a5a",
+        "tail_classification": "bad",
+        "tail_converted_value": null,
+        "tail_error": "ValueError: invalid literal for int() with base 10: 'ZZ'",
+        "sign_verdict": {
+          "valid": false,
+          "marker_expected": "XH",
+          "marker_found": "XH",
+          "slot_span": [
+            2,
+            4
+          ],
+          "slot_raw_hex": "5a5a",
+          "slot_classification": "bad",
+          "reason": "value slot is non-blank bad int bytes 5a5a (ValueError: invalid literal for int() with base 10: 'ZZ'); ignore-None is not a vacuum"
+        }
+      }
+    ],
+    "conclusion": "Both native rows show value=None under type_errors='ignore'. The spaces case is a true original blank (all 0x20) and passes the signed-empty rule; the letter case is a bad int field whose ignore-suppressed None is still a bad field and fails the sign."
+  },
+  "canonical": {
+    "package": "GSB1109-PERSONAL-60023 canonical roll recovery",
+    "feasible": true,
+    "objective": {
+      "common_switch_count": 1,
+      "independent_switch_count": 1,
+      "minimum_plan_count": 2
+    },
+    "plans": [
+      {
+        "plan_index": 0,
+        "common_switch_cohorts": [
+          "H-SW"
+        ],
+        "objective": {
+          "common": 1,
+          "independent": 1
+        },
+        "rolls": [
+          {
+            "roll_id": "R12A",
+            "versions": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "R12B",
+            "versions": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "RXG",
+            "versions": [
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "RS1",
+            "versions": [
+              "A",
+              "A",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ],
+            "transitions": [
+              {
+                "pos": 3,
+                "from": "A",
+                "to": "B",
+                "scope": "cohort:H-SW",
+                "kind": "h",
+                "marker": "XH"
+              }
+            ],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "RS2",
+            "versions": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B"
+            ],
+            "transitions": [
+              {
+                "pos": 8,
+                "from": "A",
+                "to": "B",
+                "scope": "independent",
+                "kind": "independent",
+                "marker": "SW"
+              }
+            ],
+            "independent_count": 1
+          },
+          {
+            "roll_id": "R_AMB",
+            "versions": [
+              "A",
+              "A"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          }
+        ]
+      },
+      {
+        "plan_index": 1,
+        "common_switch_cohorts": null,
+        "objective": {
+          "common": 1,
+          "independent": 1
+        },
+        "rolls": [
+          {
+            "roll_id": "R12A",
+            "versions": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "R12B",
+            "versions": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "RXG",
+            "versions": [
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "RS1",
+            "versions": [
+              "A",
+              "A",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ],
+            "transitions": [
+              {
+                "pos": 3,
+                "from": "A",
+                "to": "B",
+                "scope": "cohort:H-SW",
+                "kind": "h",
+                "marker": "XH"
+              }
+            ],
+            "independent_count": 0
+          },
+          {
+            "roll_id": "RS2",
+            "versions": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B"
+            ],
+            "transitions": [
+              {
+                "pos": 8,
+                "from": "A",
+                "to": "B",
+                "scope": "independent",
+                "kind": "independent",
+                "marker": "SW"
+              }
+            ],
+            "independent_count": 1
+          },
+          {
+            "roll_id": "R_AMB",
+            "versions": [
+              "B",
+              "B"
+            ],
+            "transitions": [],
+            "independent_count": 0
+          }
+        ]
+      }
+    ],
+    "certified_cells": [
+      {
+        "roll_id": "R12A",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 1,
+        "role": "parcel",
+        "raw_hex": "30313037",
+        "raw_ascii": "0107",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3031",
+            "raw_ascii": "01",
+            "values_across_minimum_plans": [
+              1,
+              1
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 1
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3037",
+            "raw_ascii": "07",
+            "values_across_minimum_plans": [
+              "07",
+              "07"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "07"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12A",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 2,
+        "role": "parcel",
+        "raw_hex": "30323038",
+        "raw_ascii": "0208",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3032",
+            "raw_ascii": "02",
+            "values_across_minimum_plans": [
+              2,
+              2
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 2
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3038",
+            "raw_ascii": "08",
+            "values_across_minimum_plans": [
+              "08",
+              "08"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "08"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12A",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 3,
+        "role": "sign",
+        "raw_hex": "58482020",
+        "raw_ascii": "XH  ",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "5848",
+            "raw_ascii": "XH",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "bad",
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          }
+        ]
+      },
+      {
+        "roll_id": "R12A",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 4,
+        "role": "parcel",
+        "raw_hex": "20203039",
+        "raw_ascii": "  09",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3039",
+            "raw_ascii": "09",
+            "values_across_minimum_plans": [
+              "09",
+              "09"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "09"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12A",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 5,
+        "role": "parcel",
+        "raw_hex": "30333041",
+        "raw_ascii": "030A",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3033",
+            "raw_ascii": "03",
+            "values_across_minimum_plans": [
+              3,
+              3
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 3
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3041",
+            "raw_ascii": "0A",
+            "values_across_minimum_plans": [
+              "0A",
+              "0A"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "0A"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12A",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 6,
+        "role": "parcel",
+        "raw_hex": "30343130",
+        "raw_ascii": "0410",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3034",
+            "raw_ascii": "04",
+            "values_across_minimum_plans": [
+              4,
+              4
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 4
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3130",
+            "raw_ascii": "10",
+            "values_across_minimum_plans": [
+              "10",
+              "10"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "10"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12B",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 1,
+        "role": "parcel",
+        "raw_hex": "31313031",
+        "raw_ascii": "1101",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3131",
+            "raw_ascii": "11",
+            "values_across_minimum_plans": [
+              11,
+              11
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 11
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3031",
+            "raw_ascii": "01",
+            "values_across_minimum_plans": [
+              "01",
+              "01"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "01"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12B",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 2,
+        "role": "parcel",
+        "raw_hex": "31323032",
+        "raw_ascii": "1202",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3132",
+            "raw_ascii": "12",
+            "values_across_minimum_plans": [
+              12,
+              12
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 12
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3032",
+            "raw_ascii": "02",
+            "values_across_minimum_plans": [
+              "02",
+              "02"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "02"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12B",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 3,
+        "role": "sign",
+        "raw_hex": "58482020",
+        "raw_ascii": "XH  ",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "5848",
+            "raw_ascii": "XH",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "bad",
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          }
+        ]
+      },
+      {
+        "roll_id": "R12B",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 4,
+        "role": "parcel",
+        "raw_hex": "31333033",
+        "raw_ascii": "1303",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3133",
+            "raw_ascii": "13",
+            "values_across_minimum_plans": [
+              13,
+              13
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 13
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3033",
+            "raw_ascii": "03",
+            "values_across_minimum_plans": [
+              "03",
+              "03"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "03"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12B",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 5,
+        "role": "parcel",
+        "raw_hex": "20203134",
+        "raw_ascii": "  14",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3134",
+            "raw_ascii": "14",
+            "values_across_minimum_plans": [
+              "14",
+              "14"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "14"
+          }
+        ]
+      },
+      {
+        "roll_id": "R12B",
+        "machine": "12AB",
+        "shift": "H",
+        "line": 6,
+        "role": "parcel",
+        "raw_hex": "31353035",
+        "raw_ascii": "1505",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3135",
+            "raw_ascii": "15",
+            "values_across_minimum_plans": [
+              15,
+              15
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 15
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3035",
+            "raw_ascii": "05",
+            "values_across_minimum_plans": [
+              "05",
+              "05"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "05"
+          }
+        ]
+      },
+      {
+        "roll_id": "RXG",
+        "machine": "XG34",
+        "shift": "H",
+        "line": 1,
+        "role": "parcel",
+        "raw_hex": "20353132",
+        "raw_ascii": " 512",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "35",
+            "raw_ascii": "5",
+            "values_across_minimum_plans": [
+              5,
+              5
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 5
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3132",
+            "raw_ascii": "12",
+            "values_across_minimum_plans": [
+              12,
+              12
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 12
+          }
+        ]
+      },
+      {
+        "roll_id": "RXG",
+        "machine": "XG34",
+        "shift": "H",
+        "line": 2,
+        "role": "parcel",
+        "raw_hex": "58373038",
+        "raw_ascii": "X708",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "37",
+            "raw_ascii": "7",
+            "values_across_minimum_plans": [
+              7,
+              7
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 7
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3038",
+            "raw_ascii": "08",
+            "values_across_minimum_plans": [
+              8,
+              8
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 8
+          }
+        ]
+      },
+      {
+        "roll_id": "RXG",
+        "machine": "XG34",
+        "shift": "H",
+        "line": 3,
+        "role": "parcel",
+        "raw_hex": "5a393939",
+        "raw_ascii": "Z999",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "39",
+            "raw_ascii": "9",
+            "values_across_minimum_plans": [
+              9,
+              9
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 9
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3939",
+            "raw_ascii": "99",
+            "values_across_minimum_plans": [
+              99,
+              99
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 99
+          }
+        ]
+      },
+      {
+        "roll_id": "RXG",
+        "machine": "XG34",
+        "shift": "H",
+        "line": 4,
+        "role": "parcel",
+        "raw_hex": "20303031",
+        "raw_ascii": " 001",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "30",
+            "raw_ascii": "0",
+            "values_across_minimum_plans": [
+              0,
+              0
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 0
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3031",
+            "raw_ascii": "01",
+            "values_across_minimum_plans": [
+              1,
+              1
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 1
+          }
+        ]
+      },
+      {
+        "roll_id": "RXG",
+        "machine": "XG34",
+        "shift": "H",
+        "line": 5,
+        "role": "parcel",
+        "raw_hex": "51333234",
+        "raw_ascii": "Q324",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "33",
+            "raw_ascii": "3",
+            "values_across_minimum_plans": [
+              3,
+              3
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 3
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3234",
+            "raw_ascii": "24",
+            "values_across_minimum_plans": [
+              24,
+              24
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 24
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 1,
+        "role": "parcel",
+        "raw_hex": "30394232",
+        "raw_ascii": "09B2",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3039",
+            "raw_ascii": "09",
+            "values_across_minimum_plans": [
+              9,
+              9
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 9
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4232",
+            "raw_ascii": "B2",
+            "values_across_minimum_plans": [
+              "B2",
+              "B2"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "B2"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 2,
+        "role": "parcel",
+        "raw_hex": "30384334",
+        "raw_ascii": "08C4",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3038",
+            "raw_ascii": "08",
+            "values_across_minimum_plans": [
+              8,
+              8
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 8
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4334",
+            "raw_ascii": "C4",
+            "values_across_minimum_plans": [
+              "C4",
+              "C4"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "C4"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 3,
+        "role": "sign",
+        "raw_hex": "58482020",
+        "raw_ascii": "XH  ",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "48",
+            "raw_ascii": "H",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "bad",
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 4,
+        "role": "parcel",
+        "raw_hex": "58353132",
+        "raw_ascii": "X512",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "35",
+            "raw_ascii": "5",
+            "values_across_minimum_plans": [
+              5,
+              5
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 5
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3132",
+            "raw_ascii": "12",
+            "values_across_minimum_plans": [
+              12,
+              12
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 12
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 5,
+        "role": "parcel",
+        "raw_hex": "59363233",
+        "raw_ascii": "Y623",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "36",
+            "raw_ascii": "6",
+            "values_across_minimum_plans": [
+              6,
+              6
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 6
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3233",
+            "raw_ascii": "23",
+            "values_across_minimum_plans": [
+              23,
+              23
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 23
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 6,
+        "role": "parcel",
+        "raw_hex": "5a373334",
+        "raw_ascii": "Z734",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "37",
+            "raw_ascii": "7",
+            "values_across_minimum_plans": [
+              7,
+              7
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 7
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3334",
+            "raw_ascii": "34",
+            "values_across_minimum_plans": [
+              34,
+              34
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 34
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 7,
+        "role": "parcel",
+        "raw_hex": "57383435",
+        "raw_ascii": "W845",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "38",
+            "raw_ascii": "8",
+            "values_across_minimum_plans": [
+              8,
+              8
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 8
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3435",
+            "raw_ascii": "45",
+            "values_across_minimum_plans": [
+              45,
+              45
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 45
+          }
+        ]
+      },
+      {
+        "roll_id": "RS1",
+        "machine": "SW",
+        "shift": "H",
+        "line": 8,
+        "role": "parcel",
+        "raw_hex": "56393536",
+        "raw_ascii": "V956",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "39",
+            "raw_ascii": "9",
+            "values_across_minimum_plans": [
+              9,
+              9
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 9
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3536",
+            "raw_ascii": "56",
+            "values_across_minimum_plans": [
+              56,
+              56
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 56
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 1,
+        "role": "parcel",
+        "raw_hex": "30394232",
+        "raw_ascii": "09B2",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3039",
+            "raw_ascii": "09",
+            "values_across_minimum_plans": [
+              9,
+              9
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 9
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4232",
+            "raw_ascii": "B2",
+            "values_across_minimum_plans": [
+              "B2",
+              "B2"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "B2"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 2,
+        "role": "parcel",
+        "raw_hex": "30374131",
+        "raw_ascii": "07A1",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3037",
+            "raw_ascii": "07",
+            "values_across_minimum_plans": [
+              7,
+              7
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 7
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4131",
+            "raw_ascii": "A1",
+            "values_across_minimum_plans": [
+              "A1",
+              "A1"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "A1"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 3,
+        "role": "sign",
+        "raw_hex": "58482020",
+        "raw_ascii": "XH  ",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "5848",
+            "raw_ascii": "XH",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "bad",
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 4,
+        "role": "parcel",
+        "raw_hex": "30394232",
+        "raw_ascii": "09B2",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3039",
+            "raw_ascii": "09",
+            "values_across_minimum_plans": [
+              9,
+              9
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 9
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4232",
+            "raw_ascii": "B2",
+            "values_across_minimum_plans": [
+              "B2",
+              "B2"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "B2"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 5,
+        "role": "parcel",
+        "raw_hex": "30354433",
+        "raw_ascii": "05D3",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3035",
+            "raw_ascii": "05",
+            "values_across_minimum_plans": [
+              5,
+              5
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 5
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4433",
+            "raw_ascii": "D3",
+            "values_across_minimum_plans": [
+              "D3",
+              "D3"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "D3"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 6,
+        "role": "parcel",
+        "raw_hex": "30364534",
+        "raw_ascii": "06E4",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3036",
+            "raw_ascii": "06",
+            "values_across_minimum_plans": [
+              6,
+              6
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 6
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4534",
+            "raw_ascii": "E4",
+            "values_across_minimum_plans": [
+              "E4",
+              "E4"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "E4"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 7,
+        "role": "parcel",
+        "raw_hex": "30344635",
+        "raw_ascii": "04F5",
+        "layouts_selected_in_minimum_plans": [
+          "A"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3034",
+            "raw_ascii": "04",
+            "values_across_minimum_plans": [
+              4,
+              4
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 4
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "4635",
+            "raw_ascii": "F5",
+            "values_across_minimum_plans": [
+              "F5",
+              "F5"
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "F5"
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 8,
+        "role": "sign",
+        "raw_hex": "53572020",
+        "raw_ascii": "SW  ",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "57",
+            "raw_ascii": "W",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "bad",
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null,
+              null
+            ],
+            "classifications": [
+              "blank",
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 9,
+        "role": "parcel",
+        "raw_hex": "58353132",
+        "raw_ascii": "X512",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "35",
+            "raw_ascii": "5",
+            "values_across_minimum_plans": [
+              5,
+              5
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 5
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3132",
+            "raw_ascii": "12",
+            "values_across_minimum_plans": [
+              12,
+              12
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 12
+          }
+        ]
+      },
+      {
+        "roll_id": "RS2",
+        "machine": "SW",
+        "shift": "H",
+        "line": 10,
+        "role": "parcel",
+        "raw_hex": "59363233",
+        "raw_ascii": "Y623",
+        "layouts_selected_in_minimum_plans": [
+          "B"
+        ],
+        "layout_certified": true,
+        "fields": [
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "36",
+            "raw_ascii": "6",
+            "values_across_minimum_plans": [
+              6,
+              6
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 6
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3233",
+            "raw_ascii": "23",
+            "values_across_minimum_plans": [
+              23,
+              23
+            ],
+            "classifications": [
+              "valid",
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 23
+          }
+        ]
+      },
+      {
+        "roll_id": "R_AMB",
+        "machine": "SW",
+        "shift": null,
+        "line": 1,
+        "role": "parcel",
+        "raw_hex": "31323334",
+        "raw_ascii": "1234",
+        "layouts_selected_in_minimum_plans": [
+          "A",
+          "B"
+        ],
+        "layout_certified": false,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "3132",
+            "raw_ascii": "12",
+            "values_across_minimum_plans": [
+              12
+            ],
+            "classifications": [
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 12
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3334",
+            "raw_ascii": "34",
+            "values_across_minimum_plans": [
+              "34"
+            ],
+            "classifications": [
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": "34"
+          },
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "32",
+            "raw_ascii": "2",
+            "values_across_minimum_plans": [
+              2
+            ],
+            "classifications": [
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 2
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "3334",
+            "raw_ascii": "34",
+            "values_across_minimum_plans": [
+              34
+            ],
+            "classifications": [
+              "valid"
+            ],
+            "provable": true,
+            "provable_value": 34
+          }
+        ]
+      },
+      {
+        "roll_id": "R_AMB",
+        "machine": "SW",
+        "shift": null,
+        "line": 2,
+        "role": "sign",
+        "raw_hex": "53572020",
+        "raw_ascii": "SW  ",
+        "layouts_selected_in_minimum_plans": [
+          "A",
+          "B"
+        ],
+        "layout_certified": false,
+        "fields": [
+          {
+            "layout": "A",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              0,
+              2
+            ],
+            "raw_hex": "5357",
+            "raw_ascii": "SW",
+            "values_across_minimum_plans": [
+              null
+            ],
+            "classifications": [
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "A",
+            "field": "loc",
+            "dtype": "str",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null
+            ],
+            "classifications": [
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "B",
+            "field": "loc",
+            "dtype": "int",
+            "byte_range": [
+              1,
+              2
+            ],
+            "raw_hex": "57",
+            "raw_ascii": "W",
+            "values_across_minimum_plans": [
+              null
+            ],
+            "classifications": [
+              "bad"
+            ],
+            "provable": true,
+            "provable_value": null
+          },
+          {
+            "layout": "B",
+            "field": "num",
+            "dtype": "int",
+            "byte_range": [
+              2,
+              4
+            ],
+            "raw_hex": "2020",
+            "raw_ascii": "  ",
+            "values_across_minimum_plans": [
+              null
+            ],
+            "classifications": [
+              "blank"
+            ],
+            "provable": true,
+            "provable_value": null
+          }
+        ]
+      }
+    ],
+    "conflicts": [],
+    "cohort_reports": [
+      {
+        "cohort_id": "H-12AB",
+        "h_line": 3,
+        "signs_valid": true,
+        "raw_lines_match": true,
+        "h_available": true,
+        "members": [
+          {
+            "roll_id": "R12A",
+            "line": 3,
+            "raw_hex": "58482020",
+            "raw_ascii": "XH  ",
+            "sign": {
+              "marker": "XH",
+              "marker_bytes": "5848",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_type": "int",
+              "expect_empty": true,
+              "scope": "cohort:H-12AB",
+              "kind": "h",
+              "shift": "H",
+              "label": "shift-H pickup sign"
+            },
+            "sign_verdict": {
+              "valid": true,
+              "marker_expected": "XH",
+              "marker_found": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_raw_hex": "2020",
+              "slot_classification": "blank",
+              "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+            }
+          },
+          {
+            "roll_id": "R12B",
+            "line": 3,
+            "raw_hex": "58482020",
+            "raw_ascii": "XH  ",
+            "sign": {
+              "marker": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_type": "int",
+              "expect_empty": true,
+              "scope": "cohort:H-12AB",
+              "kind": "h",
+              "shift": "H",
+              "label": "shift-H pickup sign"
+            },
+            "sign_verdict": {
+              "valid": true,
+              "marker_expected": "XH",
+              "marker_found": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_raw_hex": "2020",
+              "slot_classification": "blank",
+              "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+            }
+          }
+        ]
+      },
+      {
+        "cohort_id": "H-SW",
+        "h_line": 3,
+        "signs_valid": true,
+        "raw_lines_match": true,
+        "h_available": true,
+        "members": [
+          {
+            "roll_id": "RS1",
+            "line": 3,
+            "raw_hex": "58482020",
+            "raw_ascii": "XH  ",
+            "sign": {
+              "marker": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_type": "int",
+              "expect_empty": true,
+              "scope": "cohort:H-SW",
+              "kind": "h",
+              "shift": "H",
+              "label": "shift-H coordinated A->B sign"
+            },
+            "sign_verdict": {
+              "valid": true,
+              "marker_expected": "XH",
+              "marker_found": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_raw_hex": "2020",
+              "slot_classification": "blank",
+              "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+            }
+          },
+          {
+            "roll_id": "RS2",
+            "line": 3,
+            "raw_hex": "58482020",
+            "raw_ascii": "XH  ",
+            "sign": {
+              "marker": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_type": "int",
+              "expect_empty": true,
+              "scope": "cohort:H-SW",
+              "kind": "h",
+              "shift": "H",
+              "label": "shift-H sign (matching RS1)"
+            },
+            "sign_verdict": {
+              "valid": true,
+              "marker_expected": "XH",
+              "marker_found": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_raw_hex": "2020",
+              "slot_classification": "blank",
+              "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+            }
+          }
+        ]
+      }
+    ],
+    "roll_candidates": {
+      "R12A": [
+        {
+          "roll_id": "R12A",
+          "versions": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "transitions": [],
+          "independent_count": 0
+        }
+      ],
+      "R12B": [
+        {
+          "roll_id": "R12B",
+          "versions": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "transitions": [],
+          "independent_count": 0
+        }
+      ],
+      "RXG": [
+        {
+          "roll_id": "RXG",
+          "versions": [
+            "B",
+            "B",
+            "B",
+            "B",
+            "B"
+          ],
+          "transitions": [],
+          "independent_count": 0
+        }
+      ],
+      "RS1": [
+        {
+          "roll_id": "RS1",
+          "versions": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B"
+          ],
+          "transitions": [
+            {
+              "pos": 3,
+              "from": "A",
+              "to": "B",
+              "scope": "cohort:H-SW",
+              "kind": "h",
+              "marker": "XH"
+            }
+          ],
+          "independent_count": 0
+        }
+      ],
+      "RS2": [
+        {
+          "roll_id": "RS2",
+          "versions": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "transitions": [
+            {
+              "pos": 8,
+              "from": "A",
+              "to": "B",
+              "scope": "independent",
+              "kind": "independent",
+              "marker": "SW"
+            }
+          ],
+          "independent_count": 1
+        }
+      ],
+      "R_AMB": [
+        {
+          "roll_id": "R_AMB",
+          "versions": [
+            "A",
+            "A"
+          ],
+          "transitions": [],
+          "independent_count": 0
+        },
+        {
+          "roll_id": "R_AMB",
+          "versions": [
+            "A",
+            "B"
+          ],
+          "transitions": [
+            {
+              "pos": 2,
+              "from": "A",
+              "to": "B",
+              "scope": "independent",
+              "kind": "independent",
+              "marker": "SW"
+            }
+          ],
+          "independent_count": 1
+        },
+        {
+          "roll_id": "R_AMB",
+          "versions": [
+            "B",
+            "A"
+          ],
+          "transitions": [
+            {
+              "pos": 2,
+              "from": "B",
+              "to": "A",
+              "scope": "independent",
+              "kind": "independent",
+              "marker": "SW"
+            }
+          ],
+          "independent_count": 1
+        },
+        {
+          "roll_id": "R_AMB",
+          "versions": [
+            "B",
+            "B"
+          ],
+          "transitions": [],
+          "independent_count": 0
+        }
+      ]
+    }
+  },
+  "canonical_block_R_BIG": {
+    "roll_id": "R_BIG",
+    "block_id": "B4-4lines",
+    "template_size": 4,
+    "repeats": 1000000,
+    "logical_length": 4000000,
+    "feasible": true,
+    "minimum_total_switches": 1999999,
+    "switch_formula": {
+      "repeats_n": 1000000,
+      "dp_states": [
+        "A",
+        "B"
+      ],
+      "first_copy_cost_by_end": {
+        "A": 2,
+        "B": 1
+      },
+      "evaluated_minimum_total": 1999999,
+      "scaling": "min-plus DP over 2 boundary states, matrix exponentiation O(log N); copies never expanded",
+      "small_n_cross_check": "brute_force_expanded_count matches for N=2,3 in tests"
+    },
+    "template_plan": {
+      "minimum_transition_template": {
+        "versions": [
+          "A",
+          "B",
+          "B",
+          "B"
+        ],
+        "transitions": [
+          {
+            "pos": 2,
+            "from": "A",
+            "to": "B",
+            "scope": "independent",
+            "kind": "independent",
+            "marker": "SW"
+          }
+        ]
+      },
+      "all_template_candidates": [
+        {
+          "versions": [
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "transitions": [
+            {
+              "pos": 2,
+              "from": "A",
+              "to": "B",
+              "scope": "independent",
+              "kind": "independent",
+              "marker": "SW"
+            }
+          ],
+          "internal_transitions": 1,
+          "start_version": "A",
+          "end_version": "B"
+        },
+        {
+          "versions": [
+            "A",
+            "B",
+            "B",
+            "A"
+          ],
+          "transitions": [
+            {
+              "pos": 2,
+              "from": "A",
+              "to": "B",
+              "scope": "independent",
+              "kind": "independent",
+              "marker": "SW"
+            },
+            {
+              "pos": 4,
+              "from": "B",
+              "to": "A",
+              "scope": "independent",
+              "kind": "independent",
+              "marker": "SW"
+            }
+          ],
+          "internal_transitions": 2,
+          "start_version": "A",
+          "end_version": "A"
+        }
+      ]
+    },
+    "receipt_example": {
+      "requested_range_1based": [
+        3999997,
+        4000000
+      ],
+      "lines_returned": 4,
+      "parsed": [
+        {
+          "global_index": 3999997,
+          "copy": 999999,
+          "offset_in_block_1based": 1,
+          "raw_hex": "30394232",
+          "raw_ascii": "09B2",
+          "role": "parcel",
+          "selected_layout": "A",
+          "alignment": "final_copy",
+          "native_parse_lines_ignore": {
+            "num": 9,
+            "loc": "B2"
+          },
+          "field_evidence": [
+            {
+              "layout": "A",
+              "name": "num",
+              "dtype": "int",
+              "start": 0,
+              "end": 2,
+              "raw_hex": "3039",
+              "raw_ascii": "09",
+              "native_value": 9,
+              "classification": "valid",
+              "converted_value": 9,
+              "error": null
+            },
+            {
+              "layout": "A",
+              "name": "loc",
+              "dtype": "str",
+              "start": 2,
+              "end": 4,
+              "raw_hex": "4232",
+              "raw_ascii": "B2",
+              "native_value": "B2",
+              "classification": "valid",
+              "converted_value": "B2",
+              "error": null
+            }
+          ]
+        },
+        {
+          "global_index": 3999998,
+          "copy": 999999,
+          "offset_in_block_1based": 2,
+          "raw_hex": "53572020",
+          "raw_ascii": "SW  ",
+          "role": "sign",
+          "selected_layout": "B",
+          "alignment": "final_copy",
+          "native_parse_lines_ignore": {
+            "loc": null,
+            "num": null
+          },
+          "field_evidence": [
+            {
+              "layout": "B",
+              "name": "loc",
+              "dtype": "int",
+              "start": 1,
+              "end": 2,
+              "raw_hex": "57",
+              "raw_ascii": "W",
+              "native_value": null,
+              "classification": "bad",
+              "converted_value": null,
+              "error": "ValueError: invalid literal for int() with base 10: 'W'"
+            },
+            {
+              "layout": "B",
+              "name": "num",
+              "dtype": "int",
+              "start": 2,
+              "end": 4,
+              "raw_hex": "2020",
+              "raw_ascii": "  ",
+              "native_value": null,
+              "classification": "blank",
+              "converted_value": null,
+              "error": null
+            }
+          ]
+        },
+        {
+          "global_index": 3999999,
+          "copy": 999999,
+          "offset_in_block_1based": 3,
+          "raw_hex": "58353132",
+          "raw_ascii": "X512",
+          "role": "parcel",
+          "selected_layout": "B",
+          "alignment": "final_copy",
+          "native_parse_lines_ignore": {
+            "loc": 5,
+            "num": 12
+          },
+          "field_evidence": [
+            {
+              "layout": "B",
+              "name": "loc",
+              "dtype": "int",
+              "start": 1,
+              "end": 2,
+              "raw_hex": "35",
+              "raw_ascii": "5",
+              "native_value": 5,
+              "classification": "valid",
+              "converted_value": 5,
+              "error": null
+            },
+            {
+              "layout": "B",
+              "name": "num",
+              "dtype": "int",
+              "start": 2,
+              "end": 4,
+              "raw_hex": "3132",
+              "raw_ascii": "12",
+              "native_value": 12,
+              "classification": "valid",
+              "converted_value": 12,
+              "error": null
+            }
+          ]
+        },
+        {
+          "global_index": 4000000,
+          "copy": 999999,
+          "offset_in_block_1based": 4,
+          "raw_hex": "53572020",
+          "raw_ascii": "SW  ",
+          "role": "sign",
+          "selected_layout": "B",
+          "alignment": "final_copy",
+          "native_parse_lines_ignore": {
+            "loc": null,
+            "num": null
+          },
+          "field_evidence": [
+            {
+              "layout": "B",
+              "name": "loc",
+              "dtype": "int",
+              "start": 1,
+              "end": 2,
+              "raw_hex": "57",
+              "raw_ascii": "W",
+              "native_value": null,
+              "classification": "bad",
+              "converted_value": null,
+              "error": "ValueError: invalid literal for int() with base 10: 'W'"
+            },
+            {
+              "layout": "B",
+              "name": "num",
+              "dtype": "int",
+              "start": 2,
+              "end": 4,
+              "raw_hex": "2020",
+              "raw_ascii": "  ",
+              "native_value": null,
+              "classification": "blank",
+              "converted_value": null,
+              "error": null
+            }
+          ]
+        }
+      ]
+    },
+    "lazy_guard": {
+      "logical_lines": 4000000,
+      "template_lines_held": 4,
+      "receipt_line_accesses": 4,
+      "expanded": false,
+      "note": "only the template and the requested receipt segment were touched; DP is O(log N) on 2 states"
+    },
+    "conflict": null
+  },
+  "conflict": {
+    "package": "GSB1109-PERSONAL-60023 unsatisfiable H deadlock",
+    "feasible": false,
+    "objective": {
+      "common_switch_count": 0,
+      "independent_switch_count": 0,
+      "minimum_plan_count": 0
+    },
+    "plans": [],
+    "certified_cells": [],
+    "conflicts": [
+      {
+        "code": "H_PROCEDURE_DEADLOCK",
+        "restriction": "Cohort H-SW (same machine/shift H): the shared pickup procedure must choose one new version at shift H. Rolls that can take the H A→B switch force the common procedure; a roll whose fields around H only recognise A cannot secretly stay on A at H unless it subsequently has an explicit independent version-switch sign.",
+        "rolls": [
+          "RS1",
+          "RS2"
+        ],
+        "fields": [
+          {
+            "line": 2,
+            "raw_hex": "30374131",
+            "raw_ascii": "07A1",
+            "a_field": {
+              "layout": "A",
+              "name": "num",
+              "dtype": "int",
+              "start": 0,
+              "end": 2,
+              "raw_hex": "3037",
+              "raw_ascii": "07",
+              "native_value": 7,
+              "classification": "valid",
+              "converted_value": 7,
+              "error": null
+            },
+            "b_field": {
+              "layout": "B",
+              "name": "num",
+              "dtype": "int",
+              "start": 2,
+              "end": 4,
+              "raw_hex": "4131",
+              "raw_ascii": "A1",
+              "native_value": null,
+              "classification": "bad",
+              "converted_value": null,
+              "error": "ValueError: invalid literal for int() with base 10: 'A1'"
+            },
+            "issue": "A reading num=7 is valid at bytes [0:2], while the B reading of the same original range is bad: ValueError: invalid literal for int() with base 10: 'A1'; parse_lines(ignore) yields None for B"
+          },
+          {
+            "line": 4,
+            "raw_hex": "30394232",
+            "raw_ascii": "09B2",
+            "a_field": {
+              "layout": "A",
+              "name": "num",
+              "dtype": "int",
+              "start": 0,
+              "end": 2,
+              "raw_hex": "3039",
+              "raw_ascii": "09",
+              "native_value": 9,
+              "classification": "valid",
+              "converted_value": 9,
+              "error": null
+            },
+            "b_field": {
+              "layout": "B",
+              "name": "num",
+              "dtype": "int",
+              "start": 2,
+              "end": 4,
+              "raw_hex": "4232",
+              "raw_ascii": "B2",
+              "native_value": null,
+              "classification": "bad",
+              "converted_value": null,
+              "error": "ValueError: invalid literal for int() with base 10: 'B2'"
+            },
+            "issue": "A reading num=9 is valid at bytes [0:2], while the B reading of the same original range is bad: ValueError: invalid literal for int() with base 10: 'B2'; parse_lines(ignore) yields None for B"
+          },
+          {
+            "roll_id": "RS2",
+            "h_line": 3,
+            "has_later_independent_sign": false
+          }
+        ],
+        "detail": "H-switch-capable rolls=['RS1']; rolls blocked at H without later independent sign=['RS2']"
+      }
+    ],
+    "cohort_reports": [
+      {
+        "cohort_id": "H-SW",
+        "h_line": 3,
+        "signs_valid": true,
+        "raw_lines_match": true,
+        "h_available": true,
+        "members": [
+          {
+            "roll_id": "RS1",
+            "line": 3,
+            "raw_hex": "58482020",
+            "raw_ascii": "XH  ",
+            "sign": {
+              "marker": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_type": "int",
+              "expect_empty": true,
+              "scope": "cohort:H-SW",
+              "kind": "h",
+              "shift": "H"
+            },
+            "sign_verdict": {
+              "valid": true,
+              "marker_expected": "XH",
+              "marker_found": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_raw_hex": "2020",
+              "slot_classification": "blank",
+              "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+            }
+          },
+          {
+            "roll_id": "RS2",
+            "line": 3,
+            "raw_hex": "58482020",
+            "raw_ascii": "XH  ",
+            "sign": {
+              "marker": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_type": "int",
+              "expect_empty": true,
+              "scope": "cohort:H-SW",
+              "kind": "h",
+              "shift": "H"
+            },
+            "sign_verdict": {
+              "valid": true,
+              "marker_expected": "XH",
+              "marker_found": "XH",
+              "slot_span": [
+                2,
+                4
+              ],
+              "slot_raw_hex": "2020",
+              "slot_classification": "blank",
+              "reason": "value slot is original blank (all spaces); empty number attested by raw bytes"
+            }
+          }
+        ]
+      }
+    ],
+    "roll_candidates": {
+      "RS1": [
+        {
+          "roll_id": "RS1",
+          "versions": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B"
+          ],
+          "transitions": [
+            {
+              "pos": 3,
+              "from": "A",
+              "to": "B",
+              "scope": "cohort:H-SW",
+              "kind": "h",
+              "marker": "XH"
+            }
+          ],
+          "independent_count": 0
+        }
+      ],
+      "RS2": [
+        {
+          "roll_id": "RS2",
+          "versions": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "transitions": [],
+          "independent_count": 0
+        }
+      ]
+    }
+  },
+  "layout_verification_plan0": [
+    {
+      "roll_id": "R12A",
+      "machine": "12AB",
+      "line": 1,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30313037",
+      "raw_ascii": "0107",
+      "native_parse_lines_ignore": {
+        "num": 1,
+        "loc": "07"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3031",
+          "raw_ascii": "01",
+          "native_value": 1,
+          "classification": "valid",
+          "converted_value": 1,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3037",
+          "raw_ascii": "07",
+          "native_value": "07",
+          "classification": "valid",
+          "converted_value": "07",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12A",
+      "machine": "12AB",
+      "line": 2,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30323038",
+      "raw_ascii": "0208",
+      "native_parse_lines_ignore": {
+        "num": 2,
+        "loc": "08"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3032",
+          "raw_ascii": "02",
+          "native_value": 2,
+          "classification": "valid",
+          "converted_value": 2,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3038",
+          "raw_ascii": "08",
+          "native_value": "08",
+          "classification": "valid",
+          "converted_value": "08",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12A",
+      "machine": "12AB",
+      "line": 3,
+      "role": "sign",
+      "selected_layout": "A",
+      "raw_hex": "58482020",
+      "raw_ascii": "XH  ",
+      "native_parse_lines_ignore": {
+        "num": null,
+        "loc": null
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "5848",
+          "raw_ascii": "XH",
+          "native_value": null,
+          "classification": "bad",
+          "converted_value": null,
+          "error": "ValueError: invalid literal for int() with base 10: 'XH'"
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12A",
+      "machine": "12AB",
+      "line": 4,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "20203039",
+      "raw_ascii": "  09",
+      "native_parse_lines_ignore": {
+        "num": null,
+        "loc": "09"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3039",
+          "raw_ascii": "09",
+          "native_value": "09",
+          "classification": "valid",
+          "converted_value": "09",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12A",
+      "machine": "12AB",
+      "line": 5,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30333041",
+      "raw_ascii": "030A",
+      "native_parse_lines_ignore": {
+        "num": 3,
+        "loc": "0A"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3033",
+          "raw_ascii": "03",
+          "native_value": 3,
+          "classification": "valid",
+          "converted_value": 3,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3041",
+          "raw_ascii": "0A",
+          "native_value": "0A",
+          "classification": "valid",
+          "converted_value": "0A",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12A",
+      "machine": "12AB",
+      "line": 6,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30343130",
+      "raw_ascii": "0410",
+      "native_parse_lines_ignore": {
+        "num": 4,
+        "loc": "10"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3034",
+          "raw_ascii": "04",
+          "native_value": 4,
+          "classification": "valid",
+          "converted_value": 4,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3130",
+          "raw_ascii": "10",
+          "native_value": "10",
+          "classification": "valid",
+          "converted_value": "10",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12B",
+      "machine": "12AB",
+      "line": 1,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "31313031",
+      "raw_ascii": "1101",
+      "native_parse_lines_ignore": {
+        "num": 11,
+        "loc": "01"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3131",
+          "raw_ascii": "11",
+          "native_value": 11,
+          "classification": "valid",
+          "converted_value": 11,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3031",
+          "raw_ascii": "01",
+          "native_value": "01",
+          "classification": "valid",
+          "converted_value": "01",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12B",
+      "machine": "12AB",
+      "line": 2,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "31323032",
+      "raw_ascii": "1202",
+      "native_parse_lines_ignore": {
+        "num": 12,
+        "loc": "02"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3132",
+          "raw_ascii": "12",
+          "native_value": 12,
+          "classification": "valid",
+          "converted_value": 12,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3032",
+          "raw_ascii": "02",
+          "native_value": "02",
+          "classification": "valid",
+          "converted_value": "02",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12B",
+      "machine": "12AB",
+      "line": 3,
+      "role": "sign",
+      "selected_layout": "A",
+      "raw_hex": "58482020",
+      "raw_ascii": "XH  ",
+      "native_parse_lines_ignore": {
+        "num": null,
+        "loc": null
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "5848",
+          "raw_ascii": "XH",
+          "native_value": null,
+          "classification": "bad",
+          "converted_value": null,
+          "error": "ValueError: invalid literal for int() with base 10: 'XH'"
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12B",
+      "machine": "12AB",
+      "line": 4,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "31333033",
+      "raw_ascii": "1303",
+      "native_parse_lines_ignore": {
+        "num": 13,
+        "loc": "03"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3133",
+          "raw_ascii": "13",
+          "native_value": 13,
+          "classification": "valid",
+          "converted_value": 13,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3033",
+          "raw_ascii": "03",
+          "native_value": "03",
+          "classification": "valid",
+          "converted_value": "03",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12B",
+      "machine": "12AB",
+      "line": 5,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "20203134",
+      "raw_ascii": "  14",
+      "native_parse_lines_ignore": {
+        "num": null,
+        "loc": "14"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3134",
+          "raw_ascii": "14",
+          "native_value": "14",
+          "classification": "valid",
+          "converted_value": "14",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R12B",
+      "machine": "12AB",
+      "line": 6,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "31353035",
+      "raw_ascii": "1505",
+      "native_parse_lines_ignore": {
+        "num": 15,
+        "loc": "05"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3135",
+          "raw_ascii": "15",
+          "native_value": 15,
+          "classification": "valid",
+          "converted_value": 15,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3035",
+          "raw_ascii": "05",
+          "native_value": "05",
+          "classification": "valid",
+          "converted_value": "05",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RXG",
+      "machine": "XG34",
+      "line": 1,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "20353132",
+      "raw_ascii": " 512",
+      "native_parse_lines_ignore": {
+        "loc": 5,
+        "num": 12
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "35",
+          "raw_ascii": "5",
+          "native_value": 5,
+          "classification": "valid",
+          "converted_value": 5,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3132",
+          "raw_ascii": "12",
+          "native_value": 12,
+          "classification": "valid",
+          "converted_value": 12,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RXG",
+      "machine": "XG34",
+      "line": 2,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "58373038",
+      "raw_ascii": "X708",
+      "native_parse_lines_ignore": {
+        "loc": 7,
+        "num": 8
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "37",
+          "raw_ascii": "7",
+          "native_value": 7,
+          "classification": "valid",
+          "converted_value": 7,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3038",
+          "raw_ascii": "08",
+          "native_value": 8,
+          "classification": "valid",
+          "converted_value": 8,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RXG",
+      "machine": "XG34",
+      "line": 3,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "5a393939",
+      "raw_ascii": "Z999",
+      "native_parse_lines_ignore": {
+        "loc": 9,
+        "num": 99
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "39",
+          "raw_ascii": "9",
+          "native_value": 9,
+          "classification": "valid",
+          "converted_value": 9,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3939",
+          "raw_ascii": "99",
+          "native_value": 99,
+          "classification": "valid",
+          "converted_value": 99,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RXG",
+      "machine": "XG34",
+      "line": 4,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "20303031",
+      "raw_ascii": " 001",
+      "native_parse_lines_ignore": {
+        "loc": 0,
+        "num": 1
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "30",
+          "raw_ascii": "0",
+          "native_value": 0,
+          "classification": "valid",
+          "converted_value": 0,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3031",
+          "raw_ascii": "01",
+          "native_value": 1,
+          "classification": "valid",
+          "converted_value": 1,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RXG",
+      "machine": "XG34",
+      "line": 5,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "51333234",
+      "raw_ascii": "Q324",
+      "native_parse_lines_ignore": {
+        "loc": 3,
+        "num": 24
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "33",
+          "raw_ascii": "3",
+          "native_value": 3,
+          "classification": "valid",
+          "converted_value": 3,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3234",
+          "raw_ascii": "24",
+          "native_value": 24,
+          "classification": "valid",
+          "converted_value": 24,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 1,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30394232",
+      "raw_ascii": "09B2",
+      "native_parse_lines_ignore": {
+        "num": 9,
+        "loc": "B2"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3039",
+          "raw_ascii": "09",
+          "native_value": 9,
+          "classification": "valid",
+          "converted_value": 9,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4232",
+          "raw_ascii": "B2",
+          "native_value": "B2",
+          "classification": "valid",
+          "converted_value": "B2",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 2,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30384334",
+      "raw_ascii": "08C4",
+      "native_parse_lines_ignore": {
+        "num": 8,
+        "loc": "C4"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3038",
+          "raw_ascii": "08",
+          "native_value": 8,
+          "classification": "valid",
+          "converted_value": 8,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4334",
+          "raw_ascii": "C4",
+          "native_value": "C4",
+          "classification": "valid",
+          "converted_value": "C4",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 3,
+      "role": "sign",
+      "selected_layout": "B",
+      "raw_hex": "58482020",
+      "raw_ascii": "XH  ",
+      "native_parse_lines_ignore": {
+        "loc": null,
+        "num": null
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "48",
+          "raw_ascii": "H",
+          "native_value": null,
+          "classification": "bad",
+          "converted_value": null,
+          "error": "ValueError: invalid literal for int() with base 10: 'H'"
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 4,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "58353132",
+      "raw_ascii": "X512",
+      "native_parse_lines_ignore": {
+        "loc": 5,
+        "num": 12
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "35",
+          "raw_ascii": "5",
+          "native_value": 5,
+          "classification": "valid",
+          "converted_value": 5,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3132",
+          "raw_ascii": "12",
+          "native_value": 12,
+          "classification": "valid",
+          "converted_value": 12,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 5,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "59363233",
+      "raw_ascii": "Y623",
+      "native_parse_lines_ignore": {
+        "loc": 6,
+        "num": 23
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "36",
+          "raw_ascii": "6",
+          "native_value": 6,
+          "classification": "valid",
+          "converted_value": 6,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3233",
+          "raw_ascii": "23",
+          "native_value": 23,
+          "classification": "valid",
+          "converted_value": 23,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 6,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "5a373334",
+      "raw_ascii": "Z734",
+      "native_parse_lines_ignore": {
+        "loc": 7,
+        "num": 34
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "37",
+          "raw_ascii": "7",
+          "native_value": 7,
+          "classification": "valid",
+          "converted_value": 7,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3334",
+          "raw_ascii": "34",
+          "native_value": 34,
+          "classification": "valid",
+          "converted_value": 34,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 7,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "57383435",
+      "raw_ascii": "W845",
+      "native_parse_lines_ignore": {
+        "loc": 8,
+        "num": 45
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "38",
+          "raw_ascii": "8",
+          "native_value": 8,
+          "classification": "valid",
+          "converted_value": 8,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3435",
+          "raw_ascii": "45",
+          "native_value": 45,
+          "classification": "valid",
+          "converted_value": 45,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS1",
+      "machine": "SW",
+      "line": 8,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "56393536",
+      "raw_ascii": "V956",
+      "native_parse_lines_ignore": {
+        "loc": 9,
+        "num": 56
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "39",
+          "raw_ascii": "9",
+          "native_value": 9,
+          "classification": "valid",
+          "converted_value": 9,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3536",
+          "raw_ascii": "56",
+          "native_value": 56,
+          "classification": "valid",
+          "converted_value": 56,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 1,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30394232",
+      "raw_ascii": "09B2",
+      "native_parse_lines_ignore": {
+        "num": 9,
+        "loc": "B2"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3039",
+          "raw_ascii": "09",
+          "native_value": 9,
+          "classification": "valid",
+          "converted_value": 9,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4232",
+          "raw_ascii": "B2",
+          "native_value": "B2",
+          "classification": "valid",
+          "converted_value": "B2",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 2,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30374131",
+      "raw_ascii": "07A1",
+      "native_parse_lines_ignore": {
+        "num": 7,
+        "loc": "A1"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3037",
+          "raw_ascii": "07",
+          "native_value": 7,
+          "classification": "valid",
+          "converted_value": 7,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4131",
+          "raw_ascii": "A1",
+          "native_value": "A1",
+          "classification": "valid",
+          "converted_value": "A1",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 3,
+      "role": "sign",
+      "selected_layout": "A",
+      "raw_hex": "58482020",
+      "raw_ascii": "XH  ",
+      "native_parse_lines_ignore": {
+        "num": null,
+        "loc": null
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "5848",
+          "raw_ascii": "XH",
+          "native_value": null,
+          "classification": "bad",
+          "converted_value": null,
+          "error": "ValueError: invalid literal for int() with base 10: 'XH'"
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 4,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30394232",
+      "raw_ascii": "09B2",
+      "native_parse_lines_ignore": {
+        "num": 9,
+        "loc": "B2"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3039",
+          "raw_ascii": "09",
+          "native_value": 9,
+          "classification": "valid",
+          "converted_value": 9,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4232",
+          "raw_ascii": "B2",
+          "native_value": "B2",
+          "classification": "valid",
+          "converted_value": "B2",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 5,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30354433",
+      "raw_ascii": "05D3",
+      "native_parse_lines_ignore": {
+        "num": 5,
+        "loc": "D3"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3035",
+          "raw_ascii": "05",
+          "native_value": 5,
+          "classification": "valid",
+          "converted_value": 5,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4433",
+          "raw_ascii": "D3",
+          "native_value": "D3",
+          "classification": "valid",
+          "converted_value": "D3",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 6,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30364534",
+      "raw_ascii": "06E4",
+      "native_parse_lines_ignore": {
+        "num": 6,
+        "loc": "E4"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3036",
+          "raw_ascii": "06",
+          "native_value": 6,
+          "classification": "valid",
+          "converted_value": 6,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4534",
+          "raw_ascii": "E4",
+          "native_value": "E4",
+          "classification": "valid",
+          "converted_value": "E4",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 7,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "30344635",
+      "raw_ascii": "04F5",
+      "native_parse_lines_ignore": {
+        "num": 4,
+        "loc": "F5"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3034",
+          "raw_ascii": "04",
+          "native_value": 4,
+          "classification": "valid",
+          "converted_value": 4,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "4635",
+          "raw_ascii": "F5",
+          "native_value": "F5",
+          "classification": "valid",
+          "converted_value": "F5",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 8,
+      "role": "sign",
+      "selected_layout": "B",
+      "raw_hex": "53572020",
+      "raw_ascii": "SW  ",
+      "native_parse_lines_ignore": {
+        "loc": null,
+        "num": null
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "57",
+          "raw_ascii": "W",
+          "native_value": null,
+          "classification": "bad",
+          "converted_value": null,
+          "error": "ValueError: invalid literal for int() with base 10: 'W'"
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 9,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "58353132",
+      "raw_ascii": "X512",
+      "native_parse_lines_ignore": {
+        "loc": 5,
+        "num": 12
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "35",
+          "raw_ascii": "5",
+          "native_value": 5,
+          "classification": "valid",
+          "converted_value": 5,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3132",
+          "raw_ascii": "12",
+          "native_value": 12,
+          "classification": "valid",
+          "converted_value": 12,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "RS2",
+      "machine": "SW",
+      "line": 10,
+      "role": "parcel",
+      "selected_layout": "B",
+      "raw_hex": "59363233",
+      "raw_ascii": "Y623",
+      "native_parse_lines_ignore": {
+        "loc": 6,
+        "num": 23
+      },
+      "fields": [
+        {
+          "layout": "B",
+          "name": "loc",
+          "dtype": "int",
+          "start": 1,
+          "end": 2,
+          "raw_hex": "36",
+          "raw_ascii": "6",
+          "native_value": 6,
+          "classification": "valid",
+          "converted_value": 6,
+          "error": null
+        },
+        {
+          "layout": "B",
+          "name": "num",
+          "dtype": "int",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3233",
+          "raw_ascii": "23",
+          "native_value": 23,
+          "classification": "valid",
+          "converted_value": 23,
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R_AMB",
+      "machine": "SW",
+      "line": 1,
+      "role": "parcel",
+      "selected_layout": "A",
+      "raw_hex": "31323334",
+      "raw_ascii": "1234",
+      "native_parse_lines_ignore": {
+        "num": 12,
+        "loc": "34"
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "3132",
+          "raw_ascii": "12",
+          "native_value": 12,
+          "classification": "valid",
+          "converted_value": 12,
+          "error": null
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "3334",
+          "raw_ascii": "34",
+          "native_value": "34",
+          "classification": "valid",
+          "converted_value": "34",
+          "error": null
+        }
+      ]
+    },
+    {
+      "roll_id": "R_AMB",
+      "machine": "SW",
+      "line": 2,
+      "role": "sign",
+      "selected_layout": "A",
+      "raw_hex": "53572020",
+      "raw_ascii": "SW  ",
+      "native_parse_lines_ignore": {
+        "num": null,
+        "loc": null
+      },
+      "fields": [
+        {
+          "layout": "A",
+          "name": "num",
+          "dtype": "int",
+          "start": 0,
+          "end": 2,
+          "raw_hex": "5357",
+          "raw_ascii": "SW",
+          "native_value": null,
+          "classification": "bad",
+          "converted_value": null,
+          "error": "ValueError: invalid literal for int() with base 10: 'SW'"
+        },
+        {
+          "layout": "A",
+          "name": "loc",
+          "dtype": "str",
+          "start": 2,
+          "end": 4,
+          "raw_hex": "2020",
+          "raw_ascii": "  ",
+          "native_value": null,
+          "classification": "blank",
+          "converted_value": null,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "canonical package feasible",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "minimum objective common=1 independent=1",
+      "passed": true,
+      "detail": "{\"common_switch_count\": 1, \"independent_switch_count\": 1, \"minimum_plan_count\": 2}"
+    },
+    {
+      "name": "exactly two minimum plans (R_AMB initial layout ambiguity)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "R12A stays layout A",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "R12B stays layout A",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "RXG stays layout B (XG34 only B)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "RS1 switches A->B at H line 3 under cohort H-SW",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "RS2 defers at H and uses its independent sign at line 8",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "R_AMB neutral cell ambiguous across the two minimum plans",
+      "passed": true,
+      "detail": "[[\"A\", \"num\", [12]], [\"A\", \"loc\", [\"34\"]], [\"B\", \"loc\", [2]], [\"B\", \"num\", [34]]]"
+    },
+    {
+      "name": "XH+spaces native None but raw blank passes sign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "XH+letters native None but bad number fails sign",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "conflict package unsatisfiable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "conflict report contains H_PROCEDURE_DEADLOCK",
+      "passed": true,
+      "detail": "['H_PROCEDURE_DEADLOCK']"
+    },
+    {
+      "name": "deadlock names associated rolls RS1/RS2 and original field 30394232",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "block symbolic minimum is 2N-1 = 1999999 for N=1e6",
+      "passed": true,
+      "detail": "1999999"
+    },
+    {
+      "name": "block handled without expansion (4 accesses, 4 template lines vs 4e6 logical)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deep receipt segment maps to last copy offsets 0..3",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "symbolic formula matches brute-force expansion for N=2,3",
+      "passed": true,
+      "detail": "brute N2=3 N3=5; DP values 3/5"
+    }
+  ]
+}

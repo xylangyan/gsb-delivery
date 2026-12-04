@@ -1,0 +1,5 @@
+four-byte layout B (machine XG34): skip 1 byte, 1-byte slot, last 2 bytes number
+# width	datatype	name
+ -1	str	_skip
+  1	int	loc
+  2	int	num

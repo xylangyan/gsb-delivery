@@ -1,0 +1,40 @@
+{
+  "name": "GSB1109-PERSONAL-60023 unsatisfiable H deadlock",
+  "description": "Same machine SW and shift H: RS1 is forced to take the coordinated common A->B switch at the matching valid H sign, while RS2 has an A-only field immediately after H and has NO later explicit independent switch sign. Per the brief the rolls cannot secretly choose different versions at H, so the package is unsatisfiable; the solver must list the common switch restriction, the associated rolls and the original fields.",
+  "machine_layouts": {
+    "SW": ["A", "B"]
+  },
+  "cohorts": [
+    {"id": "H-SW", "machine": "SW", "shift": "H", "rolls": ["RS1", "RS2"], "h_line": 3, "raw_match": true}
+  ],
+  "rolls": [
+    {
+      "id": "RS1",
+      "machine": "SW",
+      "shift": "H",
+      "lines": [
+        {"hex": "30394232", "role": "parcel"},
+        {"hex": "30384334", "role": "parcel"},
+        {"hex": "58482020", "role": "sign", "sign": {"marker": "XH", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "cohort:H-SW", "kind": "h", "shift": "H"}},
+        {"hex": "58353132", "role": "parcel"},
+        {"hex": "59363233", "role": "parcel"},
+        {"hex": "5A373334", "role": "parcel"}
+      ]
+    },
+    {
+      "id": "RS2",
+      "machine": "SW",
+      "shift": "H",
+      "note": "No independent switch sign after H; every line stays A-valid, but line 4 (09B2) and line 2 (07A1) are A-only under the B placement.",
+      "lines": [
+        {"hex": "30394232", "role": "parcel"},
+        {"hex": "30374131", "role": "parcel"},
+        {"hex": "58482020", "role": "sign", "sign": {"marker": "XH", "slot_span": [2, 4], "slot_type": "int", "expect_empty": true, "scope": "cohort:H-SW", "kind": "h", "shift": "H"}},
+        {"hex": "30394232", "role": "parcel"},
+        {"hex": "30354433", "role": "parcel"},
+        {"hex": "30364534", "role": "parcel"},
+        {"hex": "30344635", "role": "parcel"}
+      ]
+    }
+  ]
+}
