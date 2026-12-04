@@ -24,6 +24,7 @@ __all__ = (
     "MailParserPathError",
     "MailParserReceivedParsingError",
     "MailParserRecursionError",
+    "MailParserAuditError",
 )
 
 
@@ -88,6 +89,18 @@ class MailParserRecursionError(MailParserError):
     ``RecursionError`` into this ``MailParserError`` subclass keeps the crash
     inside the documented exception hierarchy so callers can handle a hostile
     "multipart bomb" instead of the worker dying on an unexpected exception.
+    """
+
+    pass
+
+
+class MailParserAuditError(MailParserError):
+    """Raised when a clock audit input is internally inconsistent.
+
+    The audit fails closed on malformed reference data (unknown clock
+    generations, duplicated sequence numbers, invalid bounds or visa
+    records), because selecting an interpretation from damaged reference
+    evidence would fabricate attribution.
     """
 
     pass

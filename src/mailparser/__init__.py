@@ -16,6 +16,19 @@ See the License for the specific language governing permissions and
 limitations under the License.
 """
 
+from mailparser.clock_audit import (
+    Assignment,
+    AuditEvidence,
+    AuditResult,
+    BoundaryOption,
+    ClockGeneration,
+    ClockVisa,
+    HopClock,
+    RelayEdge,
+    audit_clocks,
+    build_evidence,
+    extract_hop_clocks,
+)
 from mailparser.core import (
     MailParser,
     parse_from_bytes,
@@ -34,4 +47,15 @@ __all__ = [
     "parse_from_file_obj",
     "parse_from_string",
     "get_header",
+    "Assignment",
+    "AuditEvidence",
+    "AuditResult",
+    "BoundaryOption",
+    "ClockGeneration",
+    "ClockVisa",
+    "HopClock",
+    "RelayEdge",
+    "audit_clocks",
+    "build_evidence",
+    "extract_hop_clocks",
 ]

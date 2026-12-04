@@ -192,13 +192,17 @@ def _clause_value(value):
     return "".join(output)
 
 
-def split_received(value, *, defects=None, groups=None):
+def split_received(value, *, defects=None, groups=None, spans=None):
     """Split top-level clauses and date while preserving nested evidence.
 
     Args:
         value (str): complete raw Received field body.
         defects (list): optional destination for recovery reasons.
         groups (list): optional destination for comment/literal spans.
+        spans (list): optional destination for top-level keyword spans as
+            ``(keyword, start, end)`` offsets into ``value``. The offsets
+            let forensic callers point at the physical ``by``/``from``
+            appearance on the original bytes without a second scanner.
 
     Returns:
         tuple: ordered (keyword, value) pairs and a date string or None.
@@ -333,4 +337,10 @@ def split_received(value, *, defects=None, groups=None):
         clauses.append((keyword, _clause_value(value[start:stop])))
     if extra_clause is not None:
         clauses.append(extra_clause)
+    if spans is not None:
+        spans.extend(
+            (keyword, index, clause_end)
+            for index, clause_end, keyword in boundaries
+            if index < end
+        )
     return clauses, date

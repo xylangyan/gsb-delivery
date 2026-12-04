@@ -34,6 +34,7 @@ from mailparser.const import (
     REGXIP,
     REGXIP6,
 )
+from mailparser.clock_audit import build_evidence
 from mailparser.dates import date_diagnostics, parse_mail_date
 from mailparser.exceptions import MailParserRecursionError
 from mailparser.received import helo_argument_spans
@@ -1181,6 +1182,32 @@ class MailParser:
         for i in self.message.get_all("received", []) if self.message else []:
             output.append(decode_header_part(i))
         return output
+
+    def clock_audit_evidence(self, mail_id, sequence):
+        """Extract clock-audit evidence from the original Received bytes.
+
+        Args:
+            mail_id (str): stable identifier used in the audit report.
+            sequence (int): trusted, globally ordered sequence number.
+
+        Returns:
+            mailparser.clock_audit.AuditEvidence: receiving clocks located
+            at the physical ``by`` appearance of each raw field, adjacent
+            relay edges only where both stamps are usable, and undatable
+            headers listed separately. Raw octets come from
+            ``Message.raw_items()``, so folding and invalid bytes are never
+            normalized before the forensic check.
+        """
+        raw_received = (
+            [
+                value
+                for name, value in self.message.raw_items()
+                if name.lower() == "received"
+            ]
+            if self.message
+            else []
+        )
+        return build_evidence(mail_id, sequence, raw_received)
 
     @property
     def body(self):

@@ -408,6 +408,50 @@ retains `:60`. The historical UTC representation for `-0000` and unknown
 alphabetic zones does not establish the sender's local timezone. Dates outside
 Python's datetime range carry `date-out-of-range` diagnostics.
 
+### Clock generation audits
+
+`mailparser.clock_audit` checks whether integer per-generation clock
+corrections can make every `Received` relay delay non-negative. Each physical
+device keeps one correction per clock generation, and a shared clock-change
+record binds every relevant message on that host to a single sequence-number
+boundary; the audit never selects a favourable generation per message.
+
+Evidence is read from the original bytes.
+`MailParser.clock_audit_evidence(mail_id, sequence)` locates the physical
+`by` appearance of each raw field with the same context-aware scanner used
+for parsing, keeps its byte offsets, and lists undatable headers separately
+instead of fabricating a direct edge. `build_evidence()` accepts raw
+`Received` bodies directly. `audit_clocks()` then solves the finite-domain
+constraints over only the hosts the evidence names, so unrelated devices and
+new visa records never trigger a re-parse or an expanded generation search:
+
+```python
+from mailparser.clock_audit import (
+    BoundaryOption,
+    ClockGeneration,
+    ClockVisa,
+    audit_clocks,
+)
+
+evidence = [mail.clock_audit_evidence(mail_id, sequence)]
+generations = {
+    "mx-a": [
+        ClockGeneration("old", (-2, 2)),
+        ClockGeneration("new", (-2, 2)),
+    ],
+}
+boundaries = {"mx-a": [BoundaryOption(17, "new")]}
+visas = [ClockVisa("mx-a", 20, "old", "new", difference=-3)]
+result = audit_clocks(evidence, generations, boundaries, visas)
+```
+
+A feasible result reports the shared boundaries, one correction per
+generation, and the remaining boundary/correction ambiguity. When no
+assignment exists, the result fails closed with the smallest inclusion-minimal
+conflict group and the visa records needed to re-check it. Damaged reference
+data (unknown generations, duplicated boundaries, out-of-range corrections or
+invalid visas) raises `MailParserAuditError` rather than guessing a clock.
+
 ### Inline text and charset recovery
 
 A named `text/plain` or `text/html` part with explicit
