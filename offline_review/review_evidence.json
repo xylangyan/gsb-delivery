@@ -1,0 +1,4300 @@
+{
+  "question_id": "GSB1109-PERSONAL-59997",
+  "algorithm": "sha256",
+  "capacity": 4,
+  "synthetic_digests": {
+    "A": "c690228bbcf8a815f09fb3e8d2950be87a09f61f69ada7b67593ef157da1d14f",
+    "B": "6d2c5543caaf8b4f7e09124eb905c35957ce5e7c13ea1daa375ac469d4110a37",
+    "C": "507b9a3494ff4dec109aa4d0c0f02e37939f660f855d8ad53b6ba2421f33485c",
+    "D": "8cda8ab69ae0ca735493eceb144b114cb4a1de9b53971a76ed7d4ca09ba21685",
+    "E": "8a29ac3523c12f5447eeb2d990bbbd000cbbca132bc3375182f980c4a7afb85e"
+  },
+  "clock_double": "StrictClock strictly increasing UTC ticks per datetime.now",
+  "plans": {
+    "O0_default_shared_no_extra": {
+      "plan": "O0_QA_before_D_no_extra",
+      "backends": {
+        "memory": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": false
+              }
+            ],
+            "extra": []
+          },
+          "final_state": {
+            "backend": "memory",
+            "size": 3,
+            "order_oldest_to_newest": [
+              "C",
+              "A",
+              "D"
+            ]
+          },
+          "clock_calls": null,
+          "db_file": null
+        },
+        "sqlite": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": []
+          },
+          "final_state": {
+            "backend": "sqlite",
+            "count": 4,
+            "rows": [
+              {
+                "id": 1,
+                "label": "A",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:04+00:00"
+              },
+              {
+                "id": 2,
+                "label": "B",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:06+00:00"
+              },
+              {
+                "id": 3,
+                "label": "C",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "id": 4,
+                "label": "D",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:05+00:00"
+              }
+            ]
+          },
+          "clock_calls": [
+            {
+              "tick": 1,
+              "iso": "2026-12-05T00:00:01+00:00"
+            },
+            {
+              "tick": 2,
+              "iso": "2026-12-05T00:00:02+00:00"
+            },
+            {
+              "tick": 3,
+              "iso": "2026-12-05T00:00:03+00:00"
+            },
+            {
+              "tick": 4,
+              "iso": "2026-12-05T00:00:04+00:00"
+            },
+            {
+              "tick": 5,
+              "iso": "2026-12-05T00:00:05+00:00"
+            },
+            {
+              "tick": 6,
+              "iso": "2026-12-05T00:00:06+00:00"
+            }
+          ],
+          "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_O0_QA_before_D_no_extra_sqlite.db"
+        }
+      }
+    },
+    "O0prime_D_before_QA": {
+      "plan": "O0prime_D_then_QA",
+      "backends": {
+        "memory": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": false
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": []
+          },
+          "final_state": {
+            "backend": "memory",
+            "size": 3,
+            "order_oldest_to_newest": [
+              "C",
+              "D",
+              "B"
+            ]
+          },
+          "clock_calls": null,
+          "db_file": null
+        },
+        "sqlite": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": []
+          },
+          "final_state": {
+            "backend": "sqlite",
+            "count": 4,
+            "rows": [
+              {
+                "id": 1,
+                "label": "A",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:05+00:00"
+              },
+              {
+                "id": 2,
+                "label": "B",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:06+00:00"
+              },
+              {
+                "id": 3,
+                "label": "C",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "id": 4,
+                "label": "D",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:04+00:00"
+              }
+            ]
+          },
+          "clock_calls": [
+            {
+              "tick": 1,
+              "iso": "2026-12-05T00:00:01+00:00"
+            },
+            {
+              "tick": 2,
+              "iso": "2026-12-05T00:00:02+00:00"
+            },
+            {
+              "tick": 3,
+              "iso": "2026-12-05T00:00:03+00:00"
+            },
+            {
+              "tick": 4,
+              "iso": "2026-12-05T00:00:04+00:00"
+            },
+            {
+              "tick": 5,
+              "iso": "2026-12-05T00:00:05+00:00"
+            },
+            {
+              "tick": 6,
+              "iso": "2026-12-05T00:00:06+00:00"
+            }
+          ],
+          "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_O0prime_D_then_QA_sqlite.db"
+        }
+      }
+    },
+    "enumeration_zero_extra": {
+      "QA_D_QB": {
+        "plan": "enum_QA_D_QB",
+        "backends": {
+          "memory": {
+            "receipts": {
+              "mandatory": [
+                {
+                  "target": "A",
+                  "receipt": true
+                },
+                {
+                  "target": "B",
+                  "receipt": false
+                }
+              ],
+              "extra": []
+            },
+            "final_state": {
+              "backend": "memory",
+              "size": 3,
+              "order_oldest_to_newest": [
+                "C",
+                "A",
+                "D"
+              ]
+            },
+            "clock_calls": null,
+            "db_file": null
+          },
+          "sqlite": {
+            "receipts": {
+              "mandatory": [
+                {
+                  "target": "A",
+                  "receipt": true
+                },
+                {
+                  "target": "B",
+                  "receipt": true
+                }
+              ],
+              "extra": []
+            },
+            "final_state": {
+              "backend": "sqlite",
+              "count": 4,
+              "rows": [
+                {
+                  "id": 1,
+                  "label": "A",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:04+00:00"
+                },
+                {
+                  "id": 2,
+                  "label": "B",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:06+00:00"
+                },
+                {
+                  "id": 3,
+                  "label": "C",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:03+00:00"
+                },
+                {
+                  "id": 4,
+                  "label": "D",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:05+00:00"
+                }
+              ]
+            },
+            "clock_calls": [
+              {
+                "tick": 1,
+                "iso": "2026-12-05T00:00:01+00:00"
+              },
+              {
+                "tick": 2,
+                "iso": "2026-12-05T00:00:02+00:00"
+              },
+              {
+                "tick": 3,
+                "iso": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "tick": 4,
+                "iso": "2026-12-05T00:00:04+00:00"
+              },
+              {
+                "tick": 5,
+                "iso": "2026-12-05T00:00:05+00:00"
+              },
+              {
+                "tick": 6,
+                "iso": "2026-12-05T00:00:06+00:00"
+              }
+            ],
+            "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_enum_QA_D_QB_sqlite.db"
+          }
+        }
+      },
+      "D_QA_QB": {
+        "plan": "enum_D_QA_QB",
+        "backends": {
+          "memory": {
+            "receipts": {
+              "mandatory": [
+                {
+                  "target": "A",
+                  "receipt": false
+                },
+                {
+                  "target": "B",
+                  "receipt": true
+                }
+              ],
+              "extra": []
+            },
+            "final_state": {
+              "backend": "memory",
+              "size": 3,
+              "order_oldest_to_newest": [
+                "C",
+                "D",
+                "B"
+              ]
+            },
+            "clock_calls": null,
+            "db_file": null
+          },
+          "sqlite": {
+            "receipts": {
+              "mandatory": [
+                {
+                  "target": "A",
+                  "receipt": true
+                },
+                {
+                  "target": "B",
+                  "receipt": true
+                }
+              ],
+              "extra": []
+            },
+            "final_state": {
+              "backend": "sqlite",
+              "count": 4,
+              "rows": [
+                {
+                  "id": 1,
+                  "label": "A",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:05+00:00"
+                },
+                {
+                  "id": 2,
+                  "label": "B",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:06+00:00"
+                },
+                {
+                  "id": 3,
+                  "label": "C",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:03+00:00"
+                },
+                {
+                  "id": 4,
+                  "label": "D",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:04+00:00"
+                }
+              ]
+            },
+            "clock_calls": [
+              {
+                "tick": 1,
+                "iso": "2026-12-05T00:00:01+00:00"
+              },
+              {
+                "tick": 2,
+                "iso": "2026-12-05T00:00:02+00:00"
+              },
+              {
+                "tick": 3,
+                "iso": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "tick": 4,
+                "iso": "2026-12-05T00:00:04+00:00"
+              },
+              {
+                "tick": 5,
+                "iso": "2026-12-05T00:00:05+00:00"
+              },
+              {
+                "tick": 6,
+                "iso": "2026-12-05T00:00:06+00:00"
+              }
+            ],
+            "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_enum_D_QA_QB_sqlite.db"
+          }
+        }
+      },
+      "D_QB_QA": {
+        "plan": "enum_D_QB_QA",
+        "backends": {
+          "memory": {
+            "receipts": {
+              "mandatory": [
+                {
+                  "target": "B",
+                  "receipt": true
+                },
+                {
+                  "target": "A",
+                  "receipt": false
+                }
+              ],
+              "extra": []
+            },
+            "final_state": {
+              "backend": "memory",
+              "size": 3,
+              "order_oldest_to_newest": [
+                "C",
+                "D",
+                "B"
+              ]
+            },
+            "clock_calls": null,
+            "db_file": null
+          },
+          "sqlite": {
+            "receipts": {
+              "mandatory": [
+                {
+                  "target": "B",
+                  "receipt": true
+                },
+                {
+                  "target": "A",
+                  "receipt": true
+                }
+              ],
+              "extra": []
+            },
+            "final_state": {
+              "backend": "sqlite",
+              "count": 4,
+              "rows": [
+                {
+                  "id": 1,
+                  "label": "A",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:06+00:00"
+                },
+                {
+                  "id": 2,
+                  "label": "B",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:05+00:00"
+                },
+                {
+                  "id": 3,
+                  "label": "C",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:03+00:00"
+                },
+                {
+                  "id": 4,
+                  "label": "D",
+                  "algorithm": "sha256",
+                  "last_seen": "2026-12-05T00:00:04+00:00"
+                }
+              ]
+            },
+            "clock_calls": [
+              {
+                "tick": 1,
+                "iso": "2026-12-05T00:00:01+00:00"
+              },
+              {
+                "tick": 2,
+                "iso": "2026-12-05T00:00:02+00:00"
+              },
+              {
+                "tick": 3,
+                "iso": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "tick": 4,
+                "iso": "2026-12-05T00:00:04+00:00"
+              },
+              {
+                "tick": 5,
+                "iso": "2026-12-05T00:00:05+00:00"
+              },
+              {
+                "tick": 6,
+                "iso": "2026-12-05T00:00:06+00:00"
+              }
+            ],
+            "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_enum_D_QB_QA_sqlite.db"
+          }
+        }
+      }
+    },
+    "O1_approved_shared_min_cost": {
+      "plan": "O1_shared_with_one_extra_B",
+      "backends": {
+        "memory": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": [
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ]
+          },
+          "final_state": {
+            "backend": "memory",
+            "size": 3,
+            "order_oldest_to_newest": [
+              "A",
+              "D",
+              "B"
+            ]
+          },
+          "clock_calls": null,
+          "db_file": null
+        },
+        "sqlite": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": [
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ]
+          },
+          "final_state": {
+            "backend": "sqlite",
+            "count": 4,
+            "rows": [
+              {
+                "id": 1,
+                "label": "A",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:04+00:00"
+              },
+              {
+                "id": 2,
+                "label": "B",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:07+00:00"
+              },
+              {
+                "id": 3,
+                "label": "C",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "id": 4,
+                "label": "D",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:06+00:00"
+              }
+            ]
+          },
+          "clock_calls": [
+            {
+              "tick": 1,
+              "iso": "2026-12-05T00:00:01+00:00"
+            },
+            {
+              "tick": 2,
+              "iso": "2026-12-05T00:00:02+00:00"
+            },
+            {
+              "tick": 3,
+              "iso": "2026-12-05T00:00:03+00:00"
+            },
+            {
+              "tick": 4,
+              "iso": "2026-12-05T00:00:04+00:00"
+            },
+            {
+              "tick": 5,
+              "iso": "2026-12-05T00:00:05+00:00"
+            },
+            {
+              "tick": 6,
+              "iso": "2026-12-05T00:00:06+00:00"
+            },
+            {
+              "tick": 7,
+              "iso": "2026-12-05T00:00:07+00:00"
+            }
+          ],
+          "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_O1_shared_with_one_extra_B_sqlite.db"
+        }
+      }
+    },
+    "O1_tie_alternative_order": {
+      "plan": "O1tie_extra_B_before_QA",
+      "backends": {
+        "memory": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": [
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ]
+          },
+          "final_state": {
+            "backend": "memory",
+            "size": 3,
+            "order_oldest_to_newest": [
+              "A",
+              "D",
+              "B"
+            ]
+          },
+          "clock_calls": null,
+          "db_file": null
+        },
+        "sqlite": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": [
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ]
+          },
+          "final_state": {
+            "backend": "sqlite",
+            "count": 4,
+            "rows": [
+              {
+                "id": 1,
+                "label": "A",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:05+00:00"
+              },
+              {
+                "id": 2,
+                "label": "B",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:07+00:00"
+              },
+              {
+                "id": 3,
+                "label": "C",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:03+00:00"
+              },
+              {
+                "id": 4,
+                "label": "D",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:06+00:00"
+              }
+            ]
+          },
+          "clock_calls": [
+            {
+              "tick": 1,
+              "iso": "2026-12-05T00:00:01+00:00"
+            },
+            {
+              "tick": 2,
+              "iso": "2026-12-05T00:00:02+00:00"
+            },
+            {
+              "tick": 3,
+              "iso": "2026-12-05T00:00:03+00:00"
+            },
+            {
+              "tick": 4,
+              "iso": "2026-12-05T00:00:04+00:00"
+            },
+            {
+              "tick": 5,
+              "iso": "2026-12-05T00:00:05+00:00"
+            },
+            {
+              "tick": 6,
+              "iso": "2026-12-05T00:00:06+00:00"
+            },
+            {
+              "tick": 7,
+              "iso": "2026-12-05T00:00:07+00:00"
+            }
+          ],
+          "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_O1tie_extra_B_before_QA_sqlite.db"
+        }
+      }
+    },
+    "O2_approved_remove_C_lever": {
+      "plan": "O2_remove_C_lever",
+      "backends": {
+        "memory": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": []
+          },
+          "final_state": {
+            "backend": "memory",
+            "size": 3,
+            "order_oldest_to_newest": [
+              "A",
+              "D",
+              "B"
+            ]
+          },
+          "clock_calls": null,
+          "db_file": null
+        },
+        "sqlite": {
+          "receipts": {
+            "mandatory": [
+              {
+                "target": "A",
+                "receipt": true
+              },
+              {
+                "target": "B",
+                "receipt": true
+              }
+            ],
+            "extra": []
+          },
+          "final_state": {
+            "backend": "sqlite",
+            "count": 3,
+            "rows": [
+              {
+                "id": 1,
+                "label": "A",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:04+00:00"
+              },
+              {
+                "id": 2,
+                "label": "B",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:06+00:00"
+              },
+              {
+                "id": 4,
+                "label": "D",
+                "algorithm": "sha256",
+                "last_seen": "2026-12-05T00:00:05+00:00"
+              }
+            ]
+          },
+          "clock_calls": [
+            {
+              "tick": 1,
+              "iso": "2026-12-05T00:00:01+00:00"
+            },
+            {
+              "tick": 2,
+              "iso": "2026-12-05T00:00:02+00:00"
+            },
+            {
+              "tick": 3,
+              "iso": "2026-12-05T00:00:03+00:00"
+            },
+            {
+              "tick": 4,
+              "iso": "2026-12-05T00:00:04+00:00"
+            },
+            {
+              "tick": 5,
+              "iso": "2026-12-05T00:00:05+00:00"
+            },
+            {
+              "tick": 6,
+              "iso": "2026-12-05T00:00:06+00:00"
+            }
+          ],
+          "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase1_O2_remove_C_lever_sqlite.db"
+        }
+      }
+    }
+  },
+  "phase2_sqlite_fifth_persistence": {
+    "control_rollback": {
+      "live_count_after_fifth": 3,
+      "live_rows_after_fifth": [
+        "C",
+        "D",
+        "E"
+      ],
+      "external_count_uncommitted": 5,
+      "reopened_count_after_close": 5,
+      "reopened_labels": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "receipts_after_reopen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "E": true
+      },
+      "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase2_control_rollback.db"
+    },
+    "persist_cull": {
+      "live_count_after_fifth": 3,
+      "live_rows_after_fifth": [
+        "C",
+        "D",
+        "E"
+      ],
+      "survivor_read": "C",
+      "survivor_receipt": true,
+      "count_after_survivor_read": 3,
+      "rows_after_read": [
+        {
+          "id": 3,
+          "label": "C",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:06+00:00"
+        },
+        {
+          "id": 4,
+          "label": "D",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:04+00:00"
+        },
+        {
+          "id": 5,
+          "label": "E",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:05+00:00"
+        }
+      ],
+      "external_count_after_commit": 3,
+      "final_reopened_count": 3,
+      "final_reopened_labels": [
+        "C",
+        "D",
+        "E"
+      ],
+      "final_receipts": {
+        "A": false,
+        "B": false,
+        "C": true,
+        "D": true,
+        "E": true
+      },
+      "db_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-59997/workspace/offline_review/artifacts/phase2_persist_cull.db"
+    }
+  },
+  "events": [
+    {
+      "seq": 1,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 2,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 3,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 4,
+      "phase": "phase1",
+      "plan": "O0_QA_before_D_no_extra",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 5,
+      "phase": "phase1",
+      "plan": "O0_QA_before_D_no_extra",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "B",
+        "C",
+        "A"
+      ],
+      "evicted_after_insert": [
+        "B"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "A",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 6,
+      "phase": "phase1",
+      "plan": "O0_QA_before_D_no_extra",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": false,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "A",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 7,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 8,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 9,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 10,
+      "phase": "phase1",
+      "plan": "O0_QA_before_D_no_extra",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 11,
+      "phase": "phase1",
+      "plan": "O0_QA_before_D_no_extra",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 12,
+      "phase": "phase1",
+      "plan": "O0_QA_before_D_no_extra",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 13,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 14,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 15,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 16,
+      "phase": "phase1",
+      "plan": "O0prime_D_then_QA",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [
+        "A"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 17,
+      "phase": "phase1",
+      "plan": "O0prime_D_then_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": false,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 18,
+      "phase": "phase1",
+      "plan": "O0prime_D_then_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 19,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 20,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 21,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 22,
+      "phase": "phase1",
+      "plan": "O0prime_D_then_QA",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 23,
+      "phase": "phase1",
+      "plan": "O0prime_D_then_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 24,
+      "phase": "phase1",
+      "plan": "O0prime_D_then_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 25,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 26,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 27,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 28,
+      "phase": "phase1",
+      "plan": "enum_QA_D_QB",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 29,
+      "phase": "phase1",
+      "plan": "enum_QA_D_QB",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "B",
+        "C",
+        "A"
+      ],
+      "evicted_after_insert": [
+        "B"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "A",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 30,
+      "phase": "phase1",
+      "plan": "enum_QA_D_QB",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": false,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "A",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 31,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 32,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 33,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 34,
+      "phase": "phase1",
+      "plan": "enum_QA_D_QB",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 35,
+      "phase": "phase1",
+      "plan": "enum_QA_D_QB",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 36,
+      "phase": "phase1",
+      "plan": "enum_QA_D_QB",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 37,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 38,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 39,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 40,
+      "phase": "phase1",
+      "plan": "enum_D_QA_QB",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [
+        "A"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 41,
+      "phase": "phase1",
+      "plan": "enum_D_QA_QB",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": false,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 42,
+      "phase": "phase1",
+      "plan": "enum_D_QA_QB",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 43,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 44,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 45,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 46,
+      "phase": "phase1",
+      "plan": "enum_D_QA_QB",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 47,
+      "phase": "phase1",
+      "plan": "enum_D_QA_QB",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 48,
+      "phase": "phase1",
+      "plan": "enum_D_QA_QB",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 49,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 50,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 51,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 52,
+      "phase": "phase1",
+      "plan": "enum_D_QB_QA",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [
+        "A"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 53,
+      "phase": "phase1",
+      "plan": "enum_D_QB_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 54,
+      "phase": "phase1",
+      "plan": "enum_D_QB_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": false,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 55,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 56,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 57,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 58,
+      "phase": "phase1",
+      "plan": "enum_D_QB_QA",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 59,
+      "phase": "phase1",
+      "plan": "enum_D_QB_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 60,
+      "phase": "phase1",
+      "plan": "enum_D_QB_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 61,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 62,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 63,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 64,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 65,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": false,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 66,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "C",
+        "A",
+        "B"
+      ],
+      "evicted_after_insert": [
+        "C"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 67,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 68,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 69,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 70,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 71,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 72,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": false,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 73,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 74,
+      "phase": "phase1",
+      "plan": "O1_shared_with_one_extra_B",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:07+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          }
+        ]
+      },
+      "clock_tick": 7,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 75,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 76,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 77,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 78,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": false,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "C",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 79,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "C",
+          "B",
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 80,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "C",
+        "B",
+        "A"
+      ],
+      "evicted_after_insert": [
+        "C"
+      ],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "A",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 81,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 82,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 83,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 84,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 85,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": false,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 86,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 87,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B",
+        "C"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 88,
+      "phase": "phase1",
+      "plan": "O1tie_extra_B_before_QA",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:07+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          }
+        ]
+      },
+      "clock_tick": 7,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 89,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 1,
+        "order_oldest_to_newest": [
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 90,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "A",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 91,
+      "phase": "phase1",
+      "backend": "memory",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 92,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "memory",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "C",
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 93,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "memory",
+      "kind": "remove",
+      "target": "C",
+      "action": "remove_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "memory",
+        "size": 2,
+        "order_oldest_to_newest": [
+          "B",
+          "A"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "remove_signature DELETE + commit (sign.py:122-124 memory; sign.py:261-271 sqlite)"
+    },
+    {
+      "seq": 94,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "memory",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "B",
+        "A"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "B",
+          "A",
+          "D"
+        ]
+      },
+      "clock_tick": null,
+      "provenance": "Memory store append + _maybe_cull len//4 oldest (sign.py:95-110), cap=4 -> cull 1"
+    },
+    {
+      "seq": 95,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "memory",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "memory",
+        "size": 3,
+        "order_oldest_to_newest": [
+          "A",
+          "D",
+          "B"
+        ]
+      },
+      "clock_tick": null,
+      "clock_tick_delta": null,
+      "provenance": "Memory check hits -> delete+reappend (sign.py:112-120)"
+    },
+    {
+      "seq": 96,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 97,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 98,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 99,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "A",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 100,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "sqlite",
+      "kind": "remove",
+      "target": "C",
+      "action": "remove_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "provenance": "remove_signature DELETE + commit (sign.py:122-124 memory; sign.py:261-271 sqlite)"
+    },
+    {
+      "seq": 101,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "sqlite",
+      "kind": "insert",
+      "target": "D",
+      "action": "store_signature",
+      "receipt": null,
+      "labels_before_insert": [
+        "A",
+        "B"
+      ],
+      "evicted_after_insert": [],
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          }
+        ]
+      },
+      "clock_tick": 5,
+      "provenance": "SQLite INSERT+commit (sign.py:216-231); count n; cull only if n>cache_size (sign.py:234-236)"
+    },
+    {
+      "seq": 102,
+      "phase": "phase1",
+      "plan": "O2_remove_C_lever",
+      "backend": "sqlite",
+      "kind": "check",
+      "target": "B",
+      "action": "check_signature",
+      "mandatory": true,
+      "receipt": true,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:06+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:05+00:00"
+          }
+        ]
+      },
+      "clock_tick": 6,
+      "clock_tick_delta": 1,
+      "provenance": "SQLite check SELECT (sign.py:242), UPDATE last_seen+commit (sign.py:251-258)"
+    },
+    {
+      "seq": 103,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 104,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 105,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 106,
+      "phase": "phase2",
+      "kind": "register",
+      "backend": "sqlite",
+      "target": "D",
+      "action": "store_signature",
+      "note": "complete four initial records A,B,C,D",
+      "state_after": {
+        "count": 4,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          },
+          {
+            "id": 4,
+            "label": "D",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:04+00:00"
+          }
+        ]
+      },
+      "clock_tick": 4,
+      "provenance": "fourth row at cap=4: n=4 not > 4 -> no cull (sign.py:235)"
+    },
+    {
+      "seq": 107,
+      "phase": "phase2",
+      "kind": "insert-fifth",
+      "backend": "sqlite",
+      "target": "E",
+      "action": "store_signature",
+      "live_connection_count": 3,
+      "live_connection_rows": [
+        {
+          "id": 3,
+          "label": "C",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:03+00:00"
+        },
+        {
+          "id": 4,
+          "label": "D",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:04+00:00"
+        },
+        {
+          "id": 5,
+          "label": "E",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:05+00:00"
+        }
+      ],
+      "external_raw_connection_count": 5,
+      "external_raw_rows": [
+        [
+          1,
+          "A"
+        ],
+        [
+          2,
+          "B"
+        ],
+        [
+          3,
+          "C"
+        ],
+        [
+          4,
+          "D"
+        ],
+        [
+          5,
+          "E"
+        ]
+      ],
+      "clock_tick": 5,
+      "cull_sql_param_offset": 3,
+      "note": "cull_db DELETE is executed but never committed inside cull_db (sign.py:273-281)",
+      "provenance": "cull_db sign.py:273-281 (no commit); insert commit sign.py:231"
+    },
+    {
+      "seq": 108,
+      "phase": "phase2",
+      "kind": "close-uncommitted-reopen",
+      "backend": "sqlite",
+      "action": "close + SQLiteSignatureStore(reopen)",
+      "reopened_count": 5,
+      "reopened_rows": [
+        {
+          "id": 1,
+          "label": "A",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:01+00:00"
+        },
+        {
+          "id": 2,
+          "label": "B",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:02+00:00"
+        },
+        {
+          "id": 3,
+          "label": "C",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:03+00:00"
+        },
+        {
+          "id": 4,
+          "label": "D",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:04+00:00"
+        },
+        {
+          "id": 5,
+          "label": "E",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:05+00:00"
+        }
+      ],
+      "receipts_after_reopen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "E": true
+      },
+      "note": "close() rolls back the uncommitted cull DELETE; committed INSERT of E survives",
+      "provenance": "SQLite connection close rolls back open transaction; init_db commits only DDL (sign.py:191-209)"
+    },
+    {
+      "seq": 109,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "A",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          }
+        ]
+      },
+      "clock_tick": 1,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 110,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "B",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          }
+        ]
+      },
+      "clock_tick": 2,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 111,
+      "phase": "phase1",
+      "backend": "sqlite",
+      "kind": "register",
+      "target": "C",
+      "action": "store_signature",
+      "receipt": null,
+      "state_after": {
+        "backend": "sqlite",
+        "count": 3,
+        "rows": [
+          {
+            "id": 1,
+            "label": "A",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:01+00:00"
+          },
+          {
+            "id": 2,
+            "label": "B",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:02+00:00"
+          },
+          {
+            "id": 3,
+            "label": "C",
+            "algorithm": "sha256",
+            "last_seen": "2026-12-05T00:00:03+00:00"
+          }
+        ]
+      },
+      "clock_tick": 3,
+      "provenance": "MemorySignatureStore.store_signature sign.py:95; SQLiteSignatureStore.store_signature sign.py:211 (INSERT+commit sign.py:231)"
+    },
+    {
+      "seq": 112,
+      "phase": "phase2",
+      "kind": "survivor-read-commits-cull",
+      "backend": "sqlite",
+      "target": "C",
+      "action": "check_signature",
+      "receipt": true,
+      "live_count_after_fifth": 3,
+      "live_rows_after_fifth": [
+        "C",
+        "D",
+        "E"
+      ],
+      "count_after_survivor_check_commit": 3,
+      "rows_after_commit": [
+        {
+          "id": 3,
+          "label": "C",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:06+00:00"
+        },
+        {
+          "id": 4,
+          "label": "D",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:04+00:00"
+        },
+        {
+          "id": 5,
+          "label": "E",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:05+00:00"
+        }
+      ],
+      "external_count_after_commit": 3,
+      "clock_tick": 6,
+      "note": "check_signature UPDATE last_seen + commit (sign.py:251-258) also commits the pending cull DELETE",
+      "provenance": "check commit sign.py:258; cull DELETE sign.py:275-280 without own commit"
+    },
+    {
+      "seq": 113,
+      "phase": "phase2",
+      "kind": "final-reopen-verify",
+      "backend": "sqlite",
+      "action": "close + reopen",
+      "final_persisted_count": 3,
+      "final_persisted_rows": [
+        {
+          "id": 3,
+          "label": "C",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:06+00:00"
+        },
+        {
+          "id": 4,
+          "label": "D",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:04+00:00"
+        },
+        {
+          "id": 5,
+          "label": "E",
+          "algorithm": "sha256",
+          "last_seen": "2026-12-05T00:00:05+00:00"
+        }
+      ],
+      "receipts_after_final_reopen": {
+        "A": false,
+        "B": false,
+        "C": true,
+        "D": true,
+        "E": true
+      },
+      "note": "eviction of the two oldest (A,B) is durable after the survivor read committed it",
+      "provenance": "durable state read back from file via new connection"
+    }
+  ]
+}
