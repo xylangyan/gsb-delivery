@@ -1,0 +1,22 @@
+{
+  "tickets": [
+    {
+      "ticket_id": "T-20261205-07",
+      "status": "approved",
+      "issued_date": "2026-12-05",
+      "region_id": "MR-CD-MID",
+      "title": "CD中段养护区获准调整原边区间",
+      "basis": "现场签单复核：CD 原边 [3,7) 起止桩号核定外移，核准调整为 [2,8)；相邻 CD 西南段、东北段及反向 DC 行区间随桩号重新对齐，地图档升版 v2。",
+      "route_unchanged": true,
+      "route_note": "签单只改养护段区间（地图档），不重跑 LeuvenMapMatching、不改 lattice_best 实际路线；v1 里程与路线冻结可调阅。",
+      "segment_changes": [
+        {"edge": "CD", "segment_id": "MS-CD-SW", "old_start": 0.0, "old_end": 3.0, "new_start": 0.0, "new_end": 2.0, "reason": "共享端点 3→2 随中段区间外移重对齐"},
+        {"edge": "CD", "segment_id": "MS-CD-MID", "old_start": 3.0, "old_end": 7.0, "new_start": 2.0, "new_end": 8.0, "reason": "签单核准调整原边区间"},
+        {"edge": "CD", "segment_id": "MS-CD-NE", "old_start": 7.0, "old_end": 10.0, "new_start": 8.0, "new_end": 10.0, "reason": "共享端点 7→8 随中段区间外移重对齐"},
+        {"edge": "DC", "segment_id": "MS-DC-NE", "old_start": 0.0, "old_end": 3.0, "new_start": 0.0, "new_end": 2.0, "reason": "反向有向边镜像重对齐"},
+        {"edge": "DC", "segment_id": "MS-DC-MID", "old_start": 3.0, "old_end": 7.0, "new_start": 2.0, "new_end": 8.0, "reason": "反向有向边镜像签单区间"},
+        {"edge": "DC", "segment_id": "MS-DC-SW", "old_start": 7.0, "old_end": 10.0, "new_start": 8.0, "new_end": 10.0, "reason": "反向有向边镜像重对齐"}
+      ]
+    }
+  ]
+}

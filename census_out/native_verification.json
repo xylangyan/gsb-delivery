@@ -1,0 +1,696 @@
+{
+  "library": "leuvenmapmatching (workspace snapshot, editable import)",
+  "coordinate_convention": "prompt meter (x,y) converted to library (y,x); axis-aligned lengths invariant",
+  "dense_pair_checks": [
+    {
+      "pair_id": "P-01",
+      "native_matcher": "leuvenmapmatching.matcher.distance.DistanceMatcher",
+      "settings": {
+        "max_dist_init": 6.0,
+        "obs_noise": 0.3,
+        "non_emitting_states": true,
+        "only_edges": true,
+        "avoid_goingback": false,
+        "dense_sample_step_m": 1.0
+      },
+      "dense_observations": 13,
+      "declared_chain_m": 12.0,
+      "dense_polyline_m": 12.0,
+      "native_returned_node_path": [
+        "BA",
+        "AB",
+        "BC",
+        "CB",
+        "BA",
+        "AB"
+      ],
+      "native_lattice_edge_sequence": [
+        "BA",
+        "BA",
+        "AB",
+        "BC",
+        "BC",
+        "BC",
+        "BC",
+        "BC",
+        "BC",
+        "CB",
+        "BA",
+        "BA",
+        "AB"
+      ],
+      "expected_canonical_skeleton": [
+        "AB",
+        "BC",
+        "CB",
+        "BA"
+      ],
+      "skeleton_is_subsequence": true,
+      "native_pi_cumulative_m": 12.0,
+      "native_path_pred_distance_m": 50.0,
+      "last_matched_index": 12,
+      "native_states": [
+        {
+          "obs": 0,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.2,
+          "pi_yx": [
+            0.0,
+            8.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 1,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.1,
+          "pi_yx": [
+            0.0,
+            9.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 2,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "AB",
+          "ti": 1.0,
+          "pi_yx": [
+            0.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 3,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.25,
+          "pi_yx": [
+            1.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 4,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.5,
+          "pi_yx": [
+            2.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 5,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.75,
+          "pi_yx": [
+            3.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 6,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 1.0,
+          "pi_yx": [
+            4.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 7,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.75,
+          "pi_yx": [
+            3.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 8,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.5,
+          "pi_yx": [
+            2.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 9,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CB",
+          "ti": 0.75,
+          "pi_yx": [
+            1.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 10,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.0,
+          "pi_yx": [
+            0.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 11,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.1,
+          "pi_yx": [
+            0.0,
+            9.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 12,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "AB",
+          "ti": 0.8,
+          "pi_yx": [
+            0.0,
+            8.0
+          ],
+          "dist_obs": 0.0
+        }
+      ]
+    },
+    {
+      "pair_id": "P-02",
+      "native_matcher": "leuvenmapmatching.matcher.distance.DistanceMatcher",
+      "settings": {
+        "max_dist_init": 6.0,
+        "obs_noise": 0.3,
+        "non_emitting_states": true,
+        "only_edges": true,
+        "avoid_goingback": false,
+        "dense_sample_step_m": 1.0
+      },
+      "dense_observations": 12,
+      "declared_chain_m": 11.0,
+      "dense_polyline_m": 11.0,
+      "native_returned_node_path": [
+        "BA",
+        "AB",
+        "BC",
+        "CD",
+        "DC"
+      ],
+      "native_lattice_edge_sequence": [
+        "BA",
+        "BA",
+        "AB",
+        "BC",
+        "BC",
+        "BC",
+        "BC",
+        "CD",
+        "CD",
+        "CD",
+        "CD",
+        "DC"
+      ],
+      "expected_canonical_skeleton": [
+        "AB",
+        "BC",
+        "CD"
+      ],
+      "skeleton_is_subsequence": true,
+      "native_pi_cumulative_m": 11.0,
+      "native_path_pred_distance_m": 39.0,
+      "last_matched_index": 11,
+      "native_states": [
+        {
+          "obs": 0,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.2,
+          "pi_yx": [
+            0.0,
+            8.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 1,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.1,
+          "pi_yx": [
+            0.0,
+            9.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 2,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "AB",
+          "ti": 1.0,
+          "pi_yx": [
+            0.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 3,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.25,
+          "pi_yx": [
+            1.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 4,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.5,
+          "pi_yx": [
+            2.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 5,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 0.75,
+          "pi_yx": [
+            3.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 6,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BC",
+          "ti": 1.0,
+          "pi_yx": [
+            4.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 7,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.1,
+          "pi_yx": [
+            4.0,
+            11.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 8,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.2,
+          "pi_yx": [
+            4.0,
+            12.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 9,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.3,
+          "pi_yx": [
+            4.0,
+            13.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 10,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.4,
+          "pi_yx": [
+            4.0,
+            14.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 11,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "DC",
+          "ti": 0.5,
+          "pi_yx": [
+            4.0,
+            15.0
+          ],
+          "dist_obs": 0.0
+        }
+      ]
+    },
+    {
+      "pair_id": "P-03",
+      "native_matcher": "leuvenmapmatching.matcher.distance.DistanceMatcher",
+      "settings": {
+        "max_dist_init": 6.0,
+        "obs_noise": 0.3,
+        "non_emitting_states": true,
+        "only_edges": true,
+        "avoid_goingback": false,
+        "dense_sample_step_m": 1.0
+      },
+      "dense_observations": 17,
+      "declared_chain_m": 16.0,
+      "dense_polyline_m": 16.0,
+      "native_returned_node_path": [
+        "CD",
+        "DC",
+        "CB",
+        "BA",
+        "AB"
+      ],
+      "native_lattice_edge_sequence": [
+        "CD",
+        "CD",
+        "CD",
+        "CD",
+        "CD",
+        "DC",
+        "CB",
+        "CB",
+        "CB",
+        "CB",
+        "BA",
+        "BA",
+        "BA",
+        "BA",
+        "BA",
+        "BA",
+        "AB"
+      ],
+      "expected_canonical_skeleton": [
+        "DC",
+        "CB",
+        "BA"
+      ],
+      "skeleton_is_subsequence": true,
+      "native_pi_cumulative_m": 16.0,
+      "native_path_pred_distance_m": 40.0,
+      "last_matched_index": 16,
+      "native_states": [
+        {
+          "obs": 0,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.5,
+          "pi_yx": [
+            4.0,
+            15.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 1,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.4,
+          "pi_yx": [
+            4.0,
+            14.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 2,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.3,
+          "pi_yx": [
+            4.0,
+            13.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 3,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.2,
+          "pi_yx": [
+            4.0,
+            12.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 4,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CD",
+          "ti": 0.1,
+          "pi_yx": [
+            4.0,
+            11.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 5,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "DC",
+          "ti": 1.0,
+          "pi_yx": [
+            4.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 6,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CB",
+          "ti": 0.25,
+          "pi_yx": [
+            3.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 7,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CB",
+          "ti": 0.5,
+          "pi_yx": [
+            2.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 8,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CB",
+          "ti": 0.75,
+          "pi_yx": [
+            1.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 9,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "CB",
+          "ti": 1.0,
+          "pi_yx": [
+            0.0,
+            10.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 10,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.1,
+          "pi_yx": [
+            0.0,
+            9.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 11,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.2,
+          "pi_yx": [
+            0.0,
+            8.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 12,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.3,
+          "pi_yx": [
+            0.0,
+            7.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 13,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.4,
+          "pi_yx": [
+            0.0,
+            6.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 14,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.5,
+          "pi_yx": [
+            0.0,
+            5.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 15,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "BA",
+          "ti": 0.6,
+          "pi_yx": [
+            0.0,
+            4.0
+          ],
+          "dist_obs": 0.0
+        },
+        {
+          "obs": 16,
+          "obs_ne": 0,
+          "emitting": true,
+          "edge": "AB",
+          "ti": 0.3,
+          "pi_yx": [
+            0.0,
+            3.0
+          ],
+          "dist_obs": 0.0
+        }
+      ]
+    }
+  ],
+  "sparse_original_trace": {
+    "observations_yx": [
+      [
+        0.0,
+        8.0
+      ],
+      [
+        0.0,
+        8.0
+      ],
+      [
+        4.0,
+        15.0
+      ],
+      [
+        0.0,
+        3.0
+      ]
+    ],
+    "native_returned_node_path": [
+      "BC",
+      "CB",
+      "BA"
+    ],
+    "native_lattice_edge_sequence": [
+      "BC",
+      "BC",
+      "CB",
+      "BA"
+    ],
+    "last_matched_index": 3,
+    "interpretation": "仅用四个稀疏原观测重跑原生 HMM 时，同点起终的 P-01 会倾向零位移最短状态，不能复现普查冻结的 BC 绕行链；这正是题面声明 lattice_best 已选定、不换路线，并允许以同形本地替身核累计位置与顺序的原因。密集几何回放用于核验同一链形在原生匹配器下的顺序与累计位置。"
+  },
+  "summary": {
+    "all_skeleton_orders_confirmed": true,
+    "all_native_pi_cumulative_within_1m": true
+  }
+}

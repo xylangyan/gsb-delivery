@@ -1,0 +1,43 @@
+{
+  "case_id": "GSB1109-PERSONAL-59986-BROKEN-DEMO",
+  "description": "断链示例（自检夹具）：同一米制地图档上的一个观测对，匹配链从 AB 的 8 米锚点走到 B 后，直接接到 CD 的 C 端锚点（CD@5 观测），中间缺少 B→C（BC）连接链。用于验证断链检测与‘哪段还无证’标注；不影响主案例 P-01..P-03 的冻结链。",
+  "observations": [
+    {"obs_id": "OBS-B1", "seq": 0, "xy": [8.0, 0.0]},
+    {"obs_id": "OBS-B2", "seq": 1, "xy": [15.0, 4.0]}
+  ],
+  "pairs": [
+    {
+      "pair_id": "P-BROKEN",
+      "from_obs": "OBS-B1",
+      "to_obs": "OBS-B2",
+      "states": [
+        {
+          "state_id": "LB-B-0",
+          "prev": null,
+          "obs_seq": 0,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-B1",
+          "role": "pair_start_anchor_AB8",
+          "edge": "AB",
+          "t_from": 8.0,
+          "t_to": 10.0,
+          "edge_m": {"l1": "A", "p1": [0.0, 0.0], "l2": "B", "p2": [10.0, 0.0], "pi": [8.0, 0.0], "ti": 0.8}
+        },
+        {
+          "state_id": "LB-B-1",
+          "prev": "LB-B-0",
+          "obs_seq": 1,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-B2",
+          "role": "pair_end_anchor_CD5_but_connector_BC_missing",
+          "edge": "CD",
+          "t_from": 0.0,
+          "t_to": 5.0,
+          "edge_m": {"l1": "C", "p1": [10.0, 4.0], "l2": "D", "p2": [20.0, 4.0], "pi": [15.0, 4.0], "ti": 0.5}
+        }
+      ]
+    }
+  ]
+}

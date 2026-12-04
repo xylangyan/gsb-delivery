@@ -1,0 +1,165 @@
+{
+  "case_id": "GSB1109-PERSONAL-59986",
+  "artifact": "census_lattice_best_v1",
+  "frozen": true,
+  "catalog_version": "v1",
+  "provenance": "道路普查已用 LeuvenMapMatching 得到实际选出的 lattice_best（按相邻原观测切分）。本文件是该原生状态序列的同形本地替身：每个 state 对齐 leuvenmapmatching.matcher.base.BaseMatching 与 leuvenmapmatching.util.segment.Segment 的字段（obs/obs_ne/is_emitting、edge_m.l1/p1/l2/p2/pi/ti、prev 顺序），并补充记账用的有向边源端遍历区间 t_from/t_to。路线以本冻结链为准，不重新选路。",
+  "native_semantics": {
+    "obs_ne": "0 表示该状态对应某个原始观测（emitting）；>0 表示相邻原观测之间的非发射晶格层（经过地图节点 B/C 等），非发射节点不是新的原观测编号。",
+    "edge": "实际行走方向的有向边 id（地图档 directed_edges.id，如 BC=B→C、CB=C→B）；t_from/t_to 为沿该有向边源端距离计的遍历起止米数，t_to-t_from 即该步有向路段里程。",
+    "anchor": "pair 首/尾 emitting 状态的 pi 为原观测在边上的投影，必等于对应 obs_id 的坐标；中间非发射状态为整边交接。"
+  },
+  "pairs": [
+    {
+      "pair_id": "P-01",
+      "from_obs": "OBS-0001",
+      "to_obs": "OBS-0002",
+      "states": [
+        {
+          "state_id": "LB-P01-0",
+          "prev": null,
+          "obs_seq": 0,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-0001",
+          "role": "pair_start_anchor",
+          "edge": "AB",
+          "t_from": 8.0,
+          "t_to": 10.0,
+          "edge_m": {"l1": "A", "p1": [0.0, 0.0], "l2": "B", "p2": [10.0, 0.0], "pi": [8.0, 0.0], "ti": 0.8}
+        },
+        {
+          "state_id": "LB-P01-1",
+          "prev": "LB-P01-0",
+          "obs_seq": 0,
+          "obs_ne": 1,
+          "is_emitting": false,
+          "emitting_obs_id": null,
+          "role": "non_emitting_junction_B_to_C",
+          "edge": "BC",
+          "t_from": 0.0,
+          "t_to": 4.0,
+          "edge_m": {"l1": "B", "p1": [10.0, 0.0], "l2": "C", "p2": [10.0, 4.0], "pi": null, "ti": null}
+        },
+        {
+          "state_id": "LB-P01-2",
+          "prev": "LB-P01-1",
+          "obs_seq": 0,
+          "obs_ne": 2,
+          "is_emitting": false,
+          "emitting_obs_id": null,
+          "role": "non_emitting_junction_C_to_B_return",
+          "edge": "CB",
+          "t_from": 0.0,
+          "t_to": 4.0,
+          "edge_m": {"l1": "C", "p1": [10.0, 4.0], "l2": "B", "p2": [10.0, 0.0], "pi": null, "ti": null}
+        },
+        {
+          "state_id": "LB-P01-3",
+          "prev": "LB-P01-2",
+          "obs_seq": 1,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-0002",
+          "role": "pair_end_anchor_back_to_AB8",
+          "edge": "BA",
+          "t_from": 0.0,
+          "t_to": 2.0,
+          "edge_m": {"l1": "B", "p1": [10.0, 0.0], "l2": "A", "p2": [0.0, 0.0], "pi": [8.0, 0.0], "ti": 0.2}
+        }
+      ]
+    },
+    {
+      "pair_id": "P-02",
+      "from_obs": "OBS-0002",
+      "to_obs": "OBS-0003",
+      "states": [
+        {
+          "state_id": "LB-P02-0",
+          "prev": null,
+          "obs_seq": 1,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-0002",
+          "role": "pair_start_anchor_AB8_depart_forward",
+          "edge": "AB",
+          "t_from": 8.0,
+          "t_to": 10.0,
+          "edge_m": {"l1": "A", "p1": [0.0, 0.0], "l2": "B", "p2": [10.0, 0.0], "pi": [8.0, 0.0], "ti": 0.8}
+        },
+        {
+          "state_id": "LB-P02-1",
+          "prev": "LB-P02-0",
+          "obs_seq": 1,
+          "obs_ne": 1,
+          "is_emitting": false,
+          "emitting_obs_id": null,
+          "role": "non_emitting_junction_B_to_C",
+          "edge": "BC",
+          "t_from": 0.0,
+          "t_to": 4.0,
+          "edge_m": {"l1": "B", "p1": [10.0, 0.0], "l2": "C", "p2": [10.0, 4.0], "pi": null, "ti": null}
+        },
+        {
+          "state_id": "LB-P02-2",
+          "prev": "LB-P02-1",
+          "obs_seq": 2,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-0003",
+          "role": "pair_end_anchor_C_to_CD5",
+          "edge": "CD",
+          "t_from": 0.0,
+          "t_to": 5.0,
+          "edge_m": {"l1": "C", "p1": [10.0, 4.0], "l2": "D", "p2": [20.0, 4.0], "pi": [15.0, 4.0], "ti": 0.5}
+        }
+      ]
+    },
+    {
+      "pair_id": "P-03",
+      "from_obs": "OBS-0003",
+      "to_obs": "OBS-0004",
+      "states": [
+        {
+          "state_id": "LB-P03-0",
+          "prev": null,
+          "obs_seq": 2,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-0003",
+          "role": "pair_start_anchor_CD5_depart_back_toward_C",
+          "edge": "DC",
+          "t_from": 5.0,
+          "t_to": 10.0,
+          "edge_m": {"l1": "D", "p1": [20.0, 4.0], "l2": "C", "p2": [10.0, 4.0], "pi": [15.0, 4.0], "ti": 0.5}
+        },
+        {
+          "state_id": "LB-P03-1",
+          "prev": "LB-P03-0",
+          "obs_seq": 2,
+          "obs_ne": 1,
+          "is_emitting": false,
+          "emitting_obs_id": null,
+          "role": "non_emitting_junction_C_to_B",
+          "edge": "CB",
+          "t_from": 0.0,
+          "t_to": 4.0,
+          "edge_m": {"l1": "C", "p1": [10.0, 4.0], "l2": "B", "p2": [10.0, 0.0], "pi": null, "ti": null}
+        },
+        {
+          "state_id": "LB-P03-2",
+          "prev": "LB-P03-1",
+          "obs_seq": 3,
+          "obs_ne": 0,
+          "is_emitting": true,
+          "emitting_obs_id": "OBS-0004",
+          "role": "pair_end_anchor_B_to_AB3",
+          "edge": "BA",
+          "t_from": 0.0,
+          "t_to": 7.0,
+          "edge_m": {"l1": "B", "p1": [10.0, 0.0], "l2": "A", "p2": [0.0, 0.0], "pi": [3.0, 0.0], "ti": 0.7}
+        }
+      ]
+    }
+  ]
+}

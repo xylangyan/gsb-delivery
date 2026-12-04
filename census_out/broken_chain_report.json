@@ -1,0 +1,152 @@
+{
+  "case_id": "GSB1109-PERSONAL-59986-BROKEN-DEMO",
+  "pair_id": "P-BROKEN",
+  "issues": [
+    {
+      "severity": "error",
+      "code": "broken_chain",
+      "pair_id": "P-BROKEN",
+      "message": "匹配链在 LB-B-0(AB 末端 B) 与 LB-B-1(CD 始端 C) 之间断开；缺少连接有向边 ['BC']",
+      "detail": {
+        "pair_id": "P-BROKEN",
+        "after_state": "LB-B-0",
+        "before_state": "LB-B-1",
+        "gap_start_xy": [
+          10.0,
+          0.0
+        ],
+        "gap_end_xy": [
+          10.0,
+          4.0
+        ],
+        "from_node": "B",
+        "to_node": "C",
+        "missing_connector_edges": [
+          "BC"
+        ],
+        "unresolved": false
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "pair_id": "P-BROKEN",
+      "after_state": "LB-B-0",
+      "before_state": "LB-B-1",
+      "gap_start_xy": [
+        10.0,
+        0.0
+      ],
+      "gap_end_xy": [
+        10.0,
+        4.0
+      ],
+      "from_node": "B",
+      "to_node": "C",
+      "missing_connector_edges": [
+        "BC"
+      ],
+      "unresolved": false
+    }
+  ],
+  "gap_summary": "1 处断开；缺失连接边 BC",
+  "evidence": [
+    {
+      "region_id": "MR-AB-WEST",
+      "status": "not_traversed",
+      "reason": "本案例冻结链未经过该养护区域（地图档在册但无经过）",
+      "supporting_pass_ids": [],
+      "gap_codes": []
+    },
+    {
+      "region_id": "MR-AB-MID",
+      "status": "not_traversed",
+      "reason": "本案例冻结链未经过该养护区域（地图档在册但无经过）",
+      "supporting_pass_ids": [],
+      "gap_codes": []
+    },
+    {
+      "region_id": "MR-AB-EAST",
+      "status": "traversed",
+      "reason": "冻结 lattice_best 链上存在实际经过记录",
+      "supporting_pass_ids": [
+        "P-BROKEN#LB-B-0#MS-AB-E"
+      ],
+      "gap_codes": []
+    },
+    {
+      "region_id": "MR-BC-SOUTH",
+      "status": "unevidenced_gap",
+      "reason": "该区域所在有向边 ['BC'] 位于断开匹配链缺失的连接段上，没有实际经过证据，不能计里程/归属",
+      "supporting_pass_ids": [],
+      "gap_codes": [
+        "P-BROKEN:LB-B-0->LB-B-1"
+      ]
+    },
+    {
+      "region_id": "MR-BC-COUNTY",
+      "status": "unevidenced_gap",
+      "reason": "该区域所在有向边 ['BC'] 位于断开匹配链缺失的连接段上，没有实际经过证据，不能计里程/归属",
+      "supporting_pass_ids": [],
+      "gap_codes": [
+        "P-BROKEN:LB-B-0->LB-B-1"
+      ]
+    },
+    {
+      "region_id": "MR-BC-NORTH",
+      "status": "unevidenced_gap",
+      "reason": "该区域所在有向边 ['BC'] 位于断开匹配链缺失的连接段上，没有实际经过证据，不能计里程/归属",
+      "supporting_pass_ids": [],
+      "gap_codes": [
+        "P-BROKEN:LB-B-0->LB-B-1"
+      ]
+    },
+    {
+      "region_id": "MR-CD-SW",
+      "status": "traversed",
+      "reason": "冻结 lattice_best 链上存在实际经过记录",
+      "supporting_pass_ids": [
+        "P-BROKEN#LB-B-1#MS-CD-SW"
+      ],
+      "gap_codes": []
+    },
+    {
+      "region_id": "MR-CD-MID",
+      "status": "traversed",
+      "reason": "冻结 lattice_best 链上存在实际经过记录",
+      "supporting_pass_ids": [
+        "P-BROKEN#LB-B-1#MS-CD-MID"
+      ],
+      "gap_codes": []
+    },
+    {
+      "region_id": "MR-CD-NE",
+      "status": "not_traversed",
+      "reason": "本案例冻结链未经过该养护区域（地图档在册但无经过）",
+      "supporting_pass_ids": [],
+      "gap_codes": []
+    }
+  ],
+  "totals": {
+    "route_m": 7.0,
+    "maintenance_gross_m": 7.0,
+    "pass_records": 3
+  },
+  "pair_ledger_summary": [
+    {
+      "pair_id": "P-BROKEN",
+      "total_m": 7.0,
+      "edge_rows": [
+        {
+          "edge": "AB",
+          "length_m": 2.0
+        },
+        {
+          "edge": "CD",
+          "length_m": 5.0
+        }
+      ],
+      "pass_count": 3
+    }
+  ]
+}

@@ -1,0 +1,2365 @@
+{
+  "catalog_file": "census_case/GSB1109-PERSONAL-59986/amendments.json#T-20261205-07",
+  "ticket_id": "T-20261205-07",
+  "note": "受影响观测对按 v2 目录重算；未受影响对直接沿用 ledger_v1 的冻结结果（result_source=v1_retained）。",
+  "recompute_manifest": [
+    {
+      "pair_id": "P-01",
+      "result_source": "v1_retained",
+      "total_m": 12.0,
+      "pass_records": 8
+    },
+    {
+      "pair_id": "P-02",
+      "result_source": "v2_recomputed",
+      "total_m": 11.0,
+      "pass_records": 6
+    },
+    {
+      "pair_id": "P-03",
+      "result_source": "v2_recomputed",
+      "total_m": 16.0,
+      "pass_records": 8
+    }
+  ],
+  "ledger": {
+    "case_id": "GSB1109-PERSONAL-59986",
+    "catalog_version": "v2-ticket-T-20261205-07",
+    "pair_ledgers": [
+      {
+        "pair_id": "P-01",
+        "from_obs": "OBS-0001",
+        "to_obs": "OBS-0002",
+        "title": "AB@8 同点起终；真实链 AB[8→10]→BC 出→CB 返→BA[0→2] 回到 AB@8",
+        "total_m": 12.0,
+        "edge_rows": [
+          {
+            "pair_id": "P-01",
+            "state_id": "LB-P01-0",
+            "edge_id": "AB",
+            "source_node": "A",
+            "target_node": "B",
+            "t_from": 8.0,
+            "t_to": 10.0,
+            "length_m": 2.0,
+            "kind": "emitting_anchor"
+          },
+          {
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "edge_id": "BC",
+            "source_node": "B",
+            "target_node": "C",
+            "t_from": 0.0,
+            "t_to": 4.0,
+            "length_m": 4.0,
+            "kind": "non_emitting_traversal"
+          },
+          {
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "edge_id": "CB",
+            "source_node": "C",
+            "target_node": "B",
+            "t_from": 0.0,
+            "t_to": 4.0,
+            "length_m": 4.0,
+            "kind": "non_emitting_traversal"
+          },
+          {
+            "pair_id": "P-01",
+            "state_id": "LB-P01-3",
+            "edge_id": "BA",
+            "source_node": "B",
+            "target_node": "A",
+            "t_from": 0.0,
+            "t_to": 2.0,
+            "length_m": 2.0,
+            "kind": "emitting_anchor"
+          }
+        ],
+        "edge_summary": [
+          {
+            "edge_id": "AB",
+            "direction": "A->B",
+            "passes": 1,
+            "mileage_m": 2.0,
+            "intervals": [
+              [
+                8.0,
+                10.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "BA",
+            "direction": "B->A",
+            "passes": 1,
+            "mileage_m": 2.0,
+            "intervals": [
+              [
+                0.0,
+                2.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "BC",
+            "direction": "B->C",
+            "passes": 1,
+            "mileage_m": 4.0,
+            "intervals": [
+              [
+                0.0,
+                4.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "CB",
+            "direction": "C->B",
+            "passes": 1,
+            "mileage_m": 4.0,
+            "intervals": [
+              [
+                0.0,
+                4.0
+              ]
+            ]
+          }
+        ],
+        "passes": [
+          {
+            "pass_id": "P-01#LB-P01-0#MS-AB-E",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-0",
+            "pass_order_in_pair": 1,
+            "edge_id": "AB",
+            "edge_direction": "A->B",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-AB-E",
+            "canonical_edge": "AB",
+            "orientation_sign": 1,
+            "edge_interval": [
+              8.0,
+              10.0
+            ],
+            "route_interval_pair": [
+              0.0,
+              2.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              8.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-1#MS-BC-S",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "pass_order_in_pair": 2,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-BC-S",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              2.0,
+              3.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-1#MS-BC-C",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "pass_order_in_pair": 3,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-BC-C",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              3.0,
+              5.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-1#MS-BC-N",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "pass_order_in_pair": 4,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-BC-N",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              5.0,
+              6.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-2#MS-CB-N",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "pass_order_in_pair": 5,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-CB-N",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              6.0,
+              7.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              4.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-2#MS-CB-C",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "pass_order_in_pair": 6,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-CB-C",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              7.0,
+              9.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-2#MS-CB-S",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "pass_order_in_pair": 7,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-CB-S",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              9.0,
+              10.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-3#MS-BA-E",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-3",
+            "pass_order_in_pair": 8,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-E",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              2.0
+            ],
+            "route_interval_pair": [
+              10.0,
+              12.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              8.0,
+              0.0
+            ]
+          }
+        ],
+        "boundary_events": [
+          {
+            "pair_id": "P-01",
+            "route_m": 0.0,
+            "xy": [
+              8.0,
+              0.0
+            ],
+            "event_kind": "entry",
+            "edge_id": "AB",
+            "region_id": "MR-AB-EAST",
+            "segment_id": "MS-AB-E",
+            "shared_with": []
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 2.0,
+            "xy": [
+              10.0,
+              0.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "AB",
+            "region_id": "MR-AB-EAST|MR-BC-SOUTH",
+            "segment_id": "MS-AB-E|MS-BC-S",
+            "shared_with": [
+              "MR-BC-SOUTH"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 3.0,
+            "xy": [
+              10.0,
+              1.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BC",
+            "region_id": "MR-BC-COUNTY|MR-BC-SOUTH",
+            "segment_id": "MS-BC-C|MS-BC-S",
+            "shared_with": [
+              "MR-BC-COUNTY"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 5.0,
+            "xy": [
+              10.0,
+              3.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BC",
+            "region_id": "MR-BC-COUNTY|MR-BC-NORTH",
+            "segment_id": "MS-BC-C|MS-BC-N",
+            "shared_with": [
+              "MR-BC-NORTH"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 6.0,
+            "xy": [
+              10.0,
+              4.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BC",
+            "region_id": "MR-BC-NORTH",
+            "segment_id": "MS-BC-N|MS-CB-N",
+            "shared_with": [
+              "MR-BC-NORTH"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 7.0,
+            "xy": [
+              10.0,
+              3.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CB",
+            "region_id": "MR-BC-COUNTY|MR-BC-NORTH",
+            "segment_id": "MS-CB-C|MS-CB-N",
+            "shared_with": [
+              "MR-BC-COUNTY"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 9.0,
+            "xy": [
+              10.0,
+              1.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CB",
+            "region_id": "MR-BC-COUNTY|MR-BC-SOUTH",
+            "segment_id": "MS-CB-C|MS-CB-S",
+            "shared_with": [
+              "MR-BC-SOUTH"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 10.0,
+            "xy": [
+              10.0,
+              0.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CB",
+            "region_id": "MR-AB-EAST|MR-BC-SOUTH",
+            "segment_id": "MS-BA-E|MS-CB-S",
+            "shared_with": [
+              "MR-AB-EAST"
+            ]
+          },
+          {
+            "pair_id": "P-01",
+            "route_m": 12.0,
+            "xy": [
+              8.0,
+              0.0
+            ],
+            "event_kind": "exit",
+            "edge_id": "BA",
+            "region_id": "MR-AB-EAST",
+            "segment_id": "MS-BA-E",
+            "shared_with": []
+          }
+        ],
+        "coverage_ok": true,
+        "coverage_residual_m": 0.0,
+        "issues": []
+      },
+      {
+        "pair_id": "P-02",
+        "from_obs": "OBS-0002",
+        "to_obs": "OBS-0003",
+        "title": "AB@8 → 经 B、C 非发射节点 → CD@5 交接",
+        "total_m": 11.0,
+        "edge_rows": [
+          {
+            "pair_id": "P-02",
+            "state_id": "LB-P02-0",
+            "edge_id": "AB",
+            "source_node": "A",
+            "target_node": "B",
+            "t_from": 8.0,
+            "t_to": 10.0,
+            "length_m": 2.0,
+            "kind": "emitting_anchor"
+          },
+          {
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "edge_id": "BC",
+            "source_node": "B",
+            "target_node": "C",
+            "t_from": 0.0,
+            "t_to": 4.0,
+            "length_m": 4.0,
+            "kind": "non_emitting_traversal"
+          },
+          {
+            "pair_id": "P-02",
+            "state_id": "LB-P02-2",
+            "edge_id": "CD",
+            "source_node": "C",
+            "target_node": "D",
+            "t_from": 0.0,
+            "t_to": 5.0,
+            "length_m": 5.0,
+            "kind": "emitting_anchor"
+          }
+        ],
+        "edge_summary": [
+          {
+            "edge_id": "AB",
+            "direction": "A->B",
+            "passes": 1,
+            "mileage_m": 2.0,
+            "intervals": [
+              [
+                8.0,
+                10.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "BC",
+            "direction": "B->C",
+            "passes": 1,
+            "mileage_m": 4.0,
+            "intervals": [
+              [
+                0.0,
+                4.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "CD",
+            "direction": "C->D",
+            "passes": 1,
+            "mileage_m": 5.0,
+            "intervals": [
+              [
+                0.0,
+                5.0
+              ]
+            ]
+          }
+        ],
+        "passes": [
+          {
+            "pass_id": "P-02#LB-P02-0#MS-AB-E",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-0",
+            "pass_order_in_pair": 1,
+            "edge_id": "AB",
+            "edge_direction": "A->B",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-AB-E",
+            "canonical_edge": "AB",
+            "orientation_sign": 1,
+            "edge_interval": [
+              8.0,
+              10.0
+            ],
+            "route_interval_pair": [
+              0.0,
+              2.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              8.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-1#MS-BC-S",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "pass_order_in_pair": 2,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-BC-S",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              2.0,
+              3.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-1#MS-BC-C",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "pass_order_in_pair": 3,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-BC-C",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              3.0,
+              5.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-1#MS-BC-N",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "pass_order_in_pair": 4,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-BC-N",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              5.0,
+              6.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-2#MS-CD-SW",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-2",
+            "pass_order_in_pair": 5,
+            "edge_id": "CD",
+            "edge_direction": "C->D",
+            "region_id": "MR-CD-SW",
+            "region_name": "CD西南段养护区",
+            "owner": "市政一段",
+            "admin_level": "市政",
+            "segment_id": "MS-CD-SW",
+            "canonical_edge": "CD",
+            "orientation_sign": 1,
+            "edge_interval": [
+              0.0,
+              2.0
+            ],
+            "route_interval_pair": [
+              6.0,
+              8.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              4.0
+            ],
+            "exit_xy": [
+              12.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-2#MS-CD-MID",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-2",
+            "pass_order_in_pair": 6,
+            "edge_id": "CD",
+            "edge_direction": "C->D",
+            "region_id": "MR-CD-MID",
+            "region_name": "CD中段养护区（含CD源端5米交接观测点）",
+            "owner": "市政二段",
+            "admin_level": "市政",
+            "segment_id": "MS-CD-MID",
+            "canonical_edge": "CD",
+            "orientation_sign": 1,
+            "edge_interval": [
+              2.0,
+              5.0
+            ],
+            "route_interval_pair": [
+              8.0,
+              11.0
+            ],
+            "length_m": 3.0,
+            "entry_xy": [
+              12.0,
+              4.0
+            ],
+            "exit_xy": [
+              15.0,
+              4.0
+            ]
+          }
+        ],
+        "boundary_events": [
+          {
+            "pair_id": "P-02",
+            "route_m": 0.0,
+            "xy": [
+              8.0,
+              0.0
+            ],
+            "event_kind": "entry",
+            "edge_id": "AB",
+            "region_id": "MR-AB-EAST",
+            "segment_id": "MS-AB-E",
+            "shared_with": []
+          },
+          {
+            "pair_id": "P-02",
+            "route_m": 2.0,
+            "xy": [
+              10.0,
+              0.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "AB",
+            "region_id": "MR-AB-EAST|MR-BC-SOUTH",
+            "segment_id": "MS-AB-E|MS-BC-S",
+            "shared_with": [
+              "MR-BC-SOUTH"
+            ]
+          },
+          {
+            "pair_id": "P-02",
+            "route_m": 3.0,
+            "xy": [
+              10.0,
+              1.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BC",
+            "region_id": "MR-BC-COUNTY|MR-BC-SOUTH",
+            "segment_id": "MS-BC-C|MS-BC-S",
+            "shared_with": [
+              "MR-BC-COUNTY"
+            ]
+          },
+          {
+            "pair_id": "P-02",
+            "route_m": 5.0,
+            "xy": [
+              10.0,
+              3.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BC",
+            "region_id": "MR-BC-COUNTY|MR-BC-NORTH",
+            "segment_id": "MS-BC-C|MS-BC-N",
+            "shared_with": [
+              "MR-BC-NORTH"
+            ]
+          },
+          {
+            "pair_id": "P-02",
+            "route_m": 6.0,
+            "xy": [
+              10.0,
+              4.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BC",
+            "region_id": "MR-BC-NORTH|MR-CD-SW",
+            "segment_id": "MS-BC-N|MS-CD-SW",
+            "shared_with": [
+              "MR-CD-SW"
+            ]
+          },
+          {
+            "pair_id": "P-02",
+            "route_m": 8.0,
+            "xy": [
+              12.0,
+              4.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CD",
+            "region_id": "MR-CD-MID|MR-CD-SW",
+            "segment_id": "MS-CD-MID|MS-CD-SW",
+            "shared_with": [
+              "MR-CD-MID"
+            ]
+          },
+          {
+            "pair_id": "P-02",
+            "route_m": 11.0,
+            "xy": [
+              15.0,
+              4.0
+            ],
+            "event_kind": "exit",
+            "edge_id": "CD",
+            "region_id": "MR-CD-MID",
+            "segment_id": "MS-CD-MID",
+            "shared_with": []
+          }
+        ],
+        "coverage_ok": true,
+        "coverage_residual_m": 0.0,
+        "issues": []
+      },
+      {
+        "pair_id": "P-03",
+        "from_obs": "OBS-0003",
+        "to_obs": "OBS-0004",
+        "title": "CD@5 → 经 C、B 非发射节点 → AB@3",
+        "total_m": 16.0,
+        "edge_rows": [
+          {
+            "pair_id": "P-03",
+            "state_id": "LB-P03-0",
+            "edge_id": "DC",
+            "source_node": "D",
+            "target_node": "C",
+            "t_from": 5.0,
+            "t_to": 10.0,
+            "length_m": 5.0,
+            "kind": "emitting_anchor"
+          },
+          {
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "edge_id": "CB",
+            "source_node": "C",
+            "target_node": "B",
+            "t_from": 0.0,
+            "t_to": 4.0,
+            "length_m": 4.0,
+            "kind": "non_emitting_traversal"
+          },
+          {
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "edge_id": "BA",
+            "source_node": "B",
+            "target_node": "A",
+            "t_from": 0.0,
+            "t_to": 7.0,
+            "length_m": 7.0,
+            "kind": "emitting_anchor"
+          }
+        ],
+        "edge_summary": [
+          {
+            "edge_id": "BA",
+            "direction": "B->A",
+            "passes": 1,
+            "mileage_m": 7.0,
+            "intervals": [
+              [
+                0.0,
+                7.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "CB",
+            "direction": "C->B",
+            "passes": 1,
+            "mileage_m": 4.0,
+            "intervals": [
+              [
+                0.0,
+                4.0
+              ]
+            ]
+          },
+          {
+            "edge_id": "DC",
+            "direction": "D->C",
+            "passes": 1,
+            "mileage_m": 5.0,
+            "intervals": [
+              [
+                5.0,
+                10.0
+              ]
+            ]
+          }
+        ],
+        "passes": [
+          {
+            "pass_id": "P-03#LB-P03-0#MS-DC-MID",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-0",
+            "pass_order_in_pair": 1,
+            "edge_id": "DC",
+            "edge_direction": "D->C",
+            "region_id": "MR-CD-MID",
+            "region_name": "CD中段养护区（含CD源端5米交接观测点）",
+            "owner": "市政二段",
+            "admin_level": "市政",
+            "segment_id": "MS-DC-MID",
+            "canonical_edge": "CD",
+            "orientation_sign": -1,
+            "edge_interval": [
+              5.0,
+              8.0
+            ],
+            "route_interval_pair": [
+              0.0,
+              3.0
+            ],
+            "length_m": 3.0,
+            "entry_xy": [
+              15.0,
+              4.0
+            ],
+            "exit_xy": [
+              12.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-0#MS-DC-SW",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-0",
+            "pass_order_in_pair": 2,
+            "edge_id": "DC",
+            "edge_direction": "D->C",
+            "region_id": "MR-CD-SW",
+            "region_name": "CD西南段养护区",
+            "owner": "市政一段",
+            "admin_level": "市政",
+            "segment_id": "MS-DC-SW",
+            "canonical_edge": "CD",
+            "orientation_sign": -1,
+            "edge_interval": [
+              8.0,
+              10.0
+            ],
+            "route_interval_pair": [
+              3.0,
+              5.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              12.0,
+              4.0
+            ],
+            "exit_xy": [
+              10.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-1#MS-CB-N",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "pass_order_in_pair": 3,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-CB-N",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              5.0,
+              6.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              4.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-1#MS-CB-C",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "pass_order_in_pair": 4,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-CB-C",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              6.0,
+              8.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-1#MS-CB-S",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "pass_order_in_pair": 5,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-CB-S",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              8.0,
+              9.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-2#MS-BA-E",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "pass_order_in_pair": 6,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-E",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              2.0
+            ],
+            "route_interval_pair": [
+              9.0,
+              11.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              8.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-2#MS-BA-M",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "pass_order_in_pair": 7,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-MID",
+            "region_name": "AB中段养护区",
+            "owner": "乙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-M",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              2.0,
+              6.0
+            ],
+            "route_interval_pair": [
+              11.0,
+              15.0
+            ],
+            "length_m": 4.0,
+            "entry_xy": [
+              8.0,
+              0.0
+            ],
+            "exit_xy": [
+              4.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-2#MS-BA-W",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "pass_order_in_pair": 8,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-WEST",
+            "region_name": "AB西段养护区",
+            "owner": "甲养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-W",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              6.0,
+              7.0
+            ],
+            "route_interval_pair": [
+              15.0,
+              16.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              4.0,
+              0.0
+            ],
+            "exit_xy": [
+              3.0,
+              0.0
+            ]
+          }
+        ],
+        "boundary_events": [
+          {
+            "pair_id": "P-03",
+            "route_m": 0.0,
+            "xy": [
+              15.0,
+              4.0
+            ],
+            "event_kind": "entry",
+            "edge_id": "DC",
+            "region_id": "MR-CD-MID",
+            "segment_id": "MS-DC-MID",
+            "shared_with": []
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 3.0,
+            "xy": [
+              12.0,
+              4.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "DC",
+            "region_id": "MR-CD-MID|MR-CD-SW",
+            "segment_id": "MS-DC-MID|MS-DC-SW",
+            "shared_with": [
+              "MR-CD-SW"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 5.0,
+            "xy": [
+              10.0,
+              4.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "DC",
+            "region_id": "MR-BC-NORTH|MR-CD-SW",
+            "segment_id": "MS-CB-N|MS-DC-SW",
+            "shared_with": [
+              "MR-BC-NORTH"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 6.0,
+            "xy": [
+              10.0,
+              3.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CB",
+            "region_id": "MR-BC-COUNTY|MR-BC-NORTH",
+            "segment_id": "MS-CB-C|MS-CB-N",
+            "shared_with": [
+              "MR-BC-COUNTY"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 8.0,
+            "xy": [
+              10.0,
+              1.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CB",
+            "region_id": "MR-BC-COUNTY|MR-BC-SOUTH",
+            "segment_id": "MS-CB-C|MS-CB-S",
+            "shared_with": [
+              "MR-BC-SOUTH"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 9.0,
+            "xy": [
+              10.0,
+              0.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "CB",
+            "region_id": "MR-AB-EAST|MR-BC-SOUTH",
+            "segment_id": "MS-BA-E|MS-CB-S",
+            "shared_with": [
+              "MR-AB-EAST"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 11.0,
+            "xy": [
+              8.0,
+              0.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BA",
+            "region_id": "MR-AB-EAST|MR-AB-MID",
+            "segment_id": "MS-BA-E|MS-BA-M",
+            "shared_with": [
+              "MR-AB-MID"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 15.0,
+            "xy": [
+              4.0,
+              0.0
+            ],
+            "event_kind": "entry/exit",
+            "edge_id": "BA",
+            "region_id": "MR-AB-MID|MR-AB-WEST",
+            "segment_id": "MS-BA-M|MS-BA-W",
+            "shared_with": [
+              "MR-AB-WEST"
+            ]
+          },
+          {
+            "pair_id": "P-03",
+            "route_m": 16.0,
+            "xy": [
+              3.0,
+              0.0
+            ],
+            "event_kind": "exit",
+            "edge_id": "BA",
+            "region_id": "MR-AB-WEST",
+            "segment_id": "MS-BA-W",
+            "shared_with": []
+          }
+        ],
+        "coverage_ok": true,
+        "coverage_residual_m": 0.0,
+        "issues": []
+      }
+    ],
+    "region_attributions": [
+      {
+        "region_id": "MR-AB-EAST",
+        "name": "AB东段养护区（含AB源端8米观测点）",
+        "owner": "丙养护工区",
+        "admin_level": "工区",
+        "canonical_edge": "AB",
+        "canonical_interval": [
+          8.0,
+          10.0
+        ],
+        "pass_count": 4,
+        "gross_m": 8.0,
+        "signed_m": 0.0,
+        "passes": [
+          {
+            "pass_id": "P-01#LB-P01-0#MS-AB-E",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-0",
+            "pass_order_in_pair": 1,
+            "edge_id": "AB",
+            "edge_direction": "A->B",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-AB-E",
+            "canonical_edge": "AB",
+            "orientation_sign": 1,
+            "edge_interval": [
+              8.0,
+              10.0
+            ],
+            "route_interval_pair": [
+              0.0,
+              2.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              8.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-3#MS-BA-E",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-3",
+            "pass_order_in_pair": 8,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-E",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              2.0
+            ],
+            "route_interval_pair": [
+              10.0,
+              12.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              8.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-0#MS-AB-E",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-0",
+            "pass_order_in_pair": 1,
+            "edge_id": "AB",
+            "edge_direction": "A->B",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-AB-E",
+            "canonical_edge": "AB",
+            "orientation_sign": 1,
+            "edge_interval": [
+              8.0,
+              10.0
+            ],
+            "route_interval_pair": [
+              0.0,
+              2.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              8.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-2#MS-BA-E",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "pass_order_in_pair": 6,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-EAST",
+            "region_name": "AB东段养护区（含AB源端8米观测点）",
+            "owner": "丙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-E",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              2.0
+            ],
+            "route_interval_pair": [
+              9.0,
+              11.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              8.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-AB-MID",
+        "name": "AB中段养护区",
+        "owner": "乙养护工区",
+        "admin_level": "工区",
+        "canonical_edge": "AB",
+        "canonical_interval": [
+          4.0,
+          8.0
+        ],
+        "pass_count": 1,
+        "gross_m": 4.0,
+        "signed_m": -4.0,
+        "passes": [
+          {
+            "pass_id": "P-03#LB-P03-2#MS-BA-M",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "pass_order_in_pair": 7,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-MID",
+            "region_name": "AB中段养护区",
+            "owner": "乙养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-M",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              2.0,
+              6.0
+            ],
+            "route_interval_pair": [
+              11.0,
+              15.0
+            ],
+            "length_m": 4.0,
+            "entry_xy": [
+              8.0,
+              0.0
+            ],
+            "exit_xy": [
+              4.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-AB-WEST",
+        "name": "AB西段养护区",
+        "owner": "甲养护工区",
+        "admin_level": "工区",
+        "canonical_edge": "AB",
+        "canonical_interval": [
+          0.0,
+          4.0
+        ],
+        "pass_count": 1,
+        "gross_m": 1.0,
+        "signed_m": -1.0,
+        "passes": [
+          {
+            "pass_id": "P-03#LB-P03-2#MS-BA-W",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-2",
+            "pass_order_in_pair": 8,
+            "edge_id": "BA",
+            "edge_direction": "B->A",
+            "region_id": "MR-AB-WEST",
+            "region_name": "AB西段养护区",
+            "owner": "甲养护工区",
+            "admin_level": "工区",
+            "segment_id": "MS-BA-W",
+            "canonical_edge": "AB",
+            "orientation_sign": -1,
+            "edge_interval": [
+              6.0,
+              7.0
+            ],
+            "route_interval_pair": [
+              15.0,
+              16.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              4.0,
+              0.0
+            ],
+            "exit_xy": [
+              3.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-BC-COUNTY",
+        "name": "BC县段 [1,3)",
+        "owner": "县公路段",
+        "admin_level": "县",
+        "canonical_edge": "BC",
+        "canonical_interval": [
+          1.0,
+          3.0
+        ],
+        "pass_count": 4,
+        "gross_m": 8.0,
+        "signed_m": 0.0,
+        "passes": [
+          {
+            "pass_id": "P-01#LB-P01-1#MS-BC-C",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "pass_order_in_pair": 3,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-BC-C",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              3.0,
+              5.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-2#MS-CB-C",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "pass_order_in_pair": 6,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-CB-C",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              7.0,
+              9.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-1#MS-BC-C",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "pass_order_in_pair": 3,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-BC-C",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              3.0,
+              5.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-1#MS-CB-C",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "pass_order_in_pair": 4,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-COUNTY",
+            "region_name": "BC县段 [1,3)",
+            "owner": "县公路段",
+            "admin_level": "县",
+            "segment_id": "MS-CB-C",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              1.0,
+              3.0
+            ],
+            "route_interval_pair": [
+              6.0,
+              8.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-BC-NORTH",
+        "name": "BC北段养护段（市政）",
+        "owner": "C镇市政所",
+        "admin_level": "镇市政",
+        "canonical_edge": "BC",
+        "canonical_interval": [
+          3.0,
+          4.0
+        ],
+        "pass_count": 4,
+        "gross_m": 4.0,
+        "signed_m": 0.0,
+        "passes": [
+          {
+            "pass_id": "P-01#LB-P01-1#MS-BC-N",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "pass_order_in_pair": 4,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-BC-N",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              5.0,
+              6.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-2#MS-CB-N",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "pass_order_in_pair": 5,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-CB-N",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              6.0,
+              7.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              4.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-1#MS-BC-N",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "pass_order_in_pair": 4,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-BC-N",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              5.0,
+              6.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              3.0
+            ],
+            "exit_xy": [
+              10.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-1#MS-CB-N",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "pass_order_in_pair": 3,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-NORTH",
+            "region_name": "BC北段养护段（市政）",
+            "owner": "C镇市政所",
+            "admin_level": "镇市政",
+            "segment_id": "MS-CB-N",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              5.0,
+              6.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              4.0
+            ],
+            "exit_xy": [
+              10.0,
+              3.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-BC-SOUTH",
+        "name": "BC南段养护段（乡道）",
+        "owner": "B乡养护站",
+        "admin_level": "乡",
+        "canonical_edge": "BC",
+        "canonical_interval": [
+          0.0,
+          1.0
+        ],
+        "pass_count": 4,
+        "gross_m": 4.0,
+        "signed_m": 0.0,
+        "passes": [
+          {
+            "pass_id": "P-01#LB-P01-1#MS-BC-S",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-1",
+            "pass_order_in_pair": 2,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-BC-S",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              2.0,
+              3.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-01#LB-P01-2#MS-CB-S",
+            "pair_id": "P-01",
+            "state_id": "LB-P01-2",
+            "pass_order_in_pair": 7,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-CB-S",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              9.0,
+              10.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          },
+          {
+            "pass_id": "P-02#LB-P02-1#MS-BC-S",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-1",
+            "pass_order_in_pair": 2,
+            "edge_id": "BC",
+            "edge_direction": "B->C",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-BC-S",
+            "canonical_edge": "BC",
+            "orientation_sign": 1,
+            "edge_interval": [
+              0.0,
+              1.0
+            ],
+            "route_interval_pair": [
+              2.0,
+              3.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              0.0
+            ],
+            "exit_xy": [
+              10.0,
+              1.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-1#MS-CB-S",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-1",
+            "pass_order_in_pair": 5,
+            "edge_id": "CB",
+            "edge_direction": "C->B",
+            "region_id": "MR-BC-SOUTH",
+            "region_name": "BC南段养护段（乡道）",
+            "owner": "B乡养护站",
+            "admin_level": "乡",
+            "segment_id": "MS-CB-S",
+            "canonical_edge": "BC",
+            "orientation_sign": -1,
+            "edge_interval": [
+              3.0,
+              4.0
+            ],
+            "route_interval_pair": [
+              8.0,
+              9.0
+            ],
+            "length_m": 1.0,
+            "entry_xy": [
+              10.0,
+              1.0
+            ],
+            "exit_xy": [
+              10.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-CD-MID",
+        "name": "CD中段养护区（含CD源端5米交接观测点）",
+        "owner": "市政二段",
+        "admin_level": "市政",
+        "canonical_edge": "CD",
+        "canonical_interval": [
+          2.0,
+          8.0
+        ],
+        "pass_count": 2,
+        "gross_m": 6.0,
+        "signed_m": 0.0,
+        "passes": [
+          {
+            "pass_id": "P-02#LB-P02-2#MS-CD-MID",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-2",
+            "pass_order_in_pair": 6,
+            "edge_id": "CD",
+            "edge_direction": "C->D",
+            "region_id": "MR-CD-MID",
+            "region_name": "CD中段养护区（含CD源端5米交接观测点）",
+            "owner": "市政二段",
+            "admin_level": "市政",
+            "segment_id": "MS-CD-MID",
+            "canonical_edge": "CD",
+            "orientation_sign": 1,
+            "edge_interval": [
+              2.0,
+              5.0
+            ],
+            "route_interval_pair": [
+              8.0,
+              11.0
+            ],
+            "length_m": 3.0,
+            "entry_xy": [
+              12.0,
+              4.0
+            ],
+            "exit_xy": [
+              15.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-0#MS-DC-MID",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-0",
+            "pass_order_in_pair": 1,
+            "edge_id": "DC",
+            "edge_direction": "D->C",
+            "region_id": "MR-CD-MID",
+            "region_name": "CD中段养护区（含CD源端5米交接观测点）",
+            "owner": "市政二段",
+            "admin_level": "市政",
+            "segment_id": "MS-DC-MID",
+            "canonical_edge": "CD",
+            "orientation_sign": -1,
+            "edge_interval": [
+              5.0,
+              8.0
+            ],
+            "route_interval_pair": [
+              0.0,
+              3.0
+            ],
+            "length_m": 3.0,
+            "entry_xy": [
+              15.0,
+              4.0
+            ],
+            "exit_xy": [
+              12.0,
+              4.0
+            ]
+          }
+        ]
+      },
+      {
+        "region_id": "MR-CD-NE",
+        "name": "CD东北段养护区",
+        "owner": "市政三段",
+        "admin_level": "市政",
+        "canonical_edge": "CD",
+        "canonical_interval": [
+          7.0,
+          10.0
+        ],
+        "pass_count": 0,
+        "gross_m": 0,
+        "signed_m": 0,
+        "passes": []
+      },
+      {
+        "region_id": "MR-CD-SW",
+        "name": "CD西南段养护区",
+        "owner": "市政一段",
+        "admin_level": "市政",
+        "canonical_edge": "CD",
+        "canonical_interval": [
+          0.0,
+          3.0
+        ],
+        "pass_count": 2,
+        "gross_m": 4.0,
+        "signed_m": 0.0,
+        "passes": [
+          {
+            "pass_id": "P-02#LB-P02-2#MS-CD-SW",
+            "pair_id": "P-02",
+            "state_id": "LB-P02-2",
+            "pass_order_in_pair": 5,
+            "edge_id": "CD",
+            "edge_direction": "C->D",
+            "region_id": "MR-CD-SW",
+            "region_name": "CD西南段养护区",
+            "owner": "市政一段",
+            "admin_level": "市政",
+            "segment_id": "MS-CD-SW",
+            "canonical_edge": "CD",
+            "orientation_sign": 1,
+            "edge_interval": [
+              0.0,
+              2.0
+            ],
+            "route_interval_pair": [
+              6.0,
+              8.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              10.0,
+              4.0
+            ],
+            "exit_xy": [
+              12.0,
+              4.0
+            ]
+          },
+          {
+            "pass_id": "P-03#LB-P03-0#MS-DC-SW",
+            "pair_id": "P-03",
+            "state_id": "LB-P03-0",
+            "pass_order_in_pair": 2,
+            "edge_id": "DC",
+            "edge_direction": "D->C",
+            "region_id": "MR-CD-SW",
+            "region_name": "CD西南段养护区",
+            "owner": "市政一段",
+            "admin_level": "市政",
+            "segment_id": "MS-DC-SW",
+            "canonical_edge": "CD",
+            "orientation_sign": -1,
+            "edge_interval": [
+              8.0,
+              10.0
+            ],
+            "route_interval_pair": [
+              3.0,
+              5.0
+            ],
+            "length_m": 2.0,
+            "entry_xy": [
+              12.0,
+              4.0
+            ],
+            "exit_xy": [
+              10.0,
+              4.0
+            ]
+          }
+        ]
+      }
+    ],
+    "owner_totals": [
+      {
+        "owner": "B乡养护站",
+        "gross_m": 4.0,
+        "pass_count": 4
+      },
+      {
+        "owner": "C镇市政所",
+        "gross_m": 4.0,
+        "pass_count": 4
+      },
+      {
+        "owner": "丙养护工区",
+        "gross_m": 8.0,
+        "pass_count": 4
+      },
+      {
+        "owner": "乙养护工区",
+        "gross_m": 4.0,
+        "pass_count": 1
+      },
+      {
+        "owner": "县公路段",
+        "gross_m": 8.0,
+        "pass_count": 4
+      },
+      {
+        "owner": "市政一段",
+        "gross_m": 4.0,
+        "pass_count": 2
+      },
+      {
+        "owner": "市政三段",
+        "gross_m": 0.0,
+        "pass_count": 0
+      },
+      {
+        "owner": "市政二段",
+        "gross_m": 6.0,
+        "pass_count": 2
+      },
+      {
+        "owner": "甲养护工区",
+        "gross_m": 1.0,
+        "pass_count": 1
+      }
+    ],
+    "evidence": [
+      {
+        "region_id": "MR-AB-WEST",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-2#MS-BA-W"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-AB-MID",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-2#MS-BA-M"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-AB-EAST",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-2#MS-BA-E"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-BC-SOUTH",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-1#MS-CB-S"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-BC-COUNTY",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-1#MS-CB-C"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-BC-NORTH",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-1#MS-CB-N"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-CD-SW",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-0#MS-DC-SW"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-CD-MID",
+        "status": "traversed",
+        "reason": "冻结 lattice_best 链上存在实际经过记录",
+        "supporting_pass_ids": [
+          "P-03#LB-P03-0#MS-DC-MID"
+        ],
+        "gap_codes": []
+      },
+      {
+        "region_id": "MR-CD-NE",
+        "status": "not_traversed",
+        "reason": "本案例冻结链未经过该养护区域（地图档在册但无经过）",
+        "supporting_pass_ids": [],
+        "gap_codes": []
+      }
+    ],
+    "gaps": [],
+    "totals": {
+      "route_m": 39.0,
+      "maintenance_gross_m": 39.0,
+      "pass_records": 22
+    }
+  }
+}

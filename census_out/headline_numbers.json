@@ -1,0 +1,67 @@
+{
+  "pair_totals_v1": {
+    "P-01": 12.0,
+    "P-02": 11.0,
+    "P-03": 16.0
+  },
+  "county_p1_passes": [
+    {
+      "pass_id": "P-01#LB-P01-1#MS-BC-C",
+      "edge": "BC",
+      "route_interval": [
+        3.0,
+        5.0
+      ],
+      "length_m": 2.0,
+      "entry_xy": [
+        10.0,
+        1.0
+      ],
+      "exit_xy": [
+        10.0,
+        3.0
+      ]
+    },
+    {
+      "pass_id": "P-01#LB-P01-2#MS-CB-C",
+      "edge": "CB",
+      "route_interval": [
+        7.0,
+        9.0
+      ],
+      "length_m": 2.0,
+      "entry_xy": [
+        10.0,
+        3.0
+      ],
+      "exit_xy": [
+        10.0,
+        1.0
+      ]
+    }
+  ],
+  "county_gross_m_v1": 8.0,
+  "scope": {
+    "recomputed": [
+      "P-02",
+      "P-03"
+    ],
+    "retained": [
+      "P-01"
+    ]
+  },
+  "native_summary": {
+    "all_skeleton_orders_confirmed": true,
+    "all_native_pi_cumulative_within_1m": true
+  },
+  "broken_unevidenced": [
+    "MR-BC-SOUTH",
+    "MR-BC-COUNTY",
+    "MR-BC-NORTH"
+  ],
+  "artifacts": {
+    "report": "census_out/census_report.md",
+    "ledger_v1": "census_out/ledger_v1.json",
+    "ledger_v2": "census_out/ledger_v2.json"
+  }
+}

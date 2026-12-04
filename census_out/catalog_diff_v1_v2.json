@@ -1,0 +1,53 @@
+{
+  "ticket_id": "T-20261205-07",
+  "changed_bands": {
+    "CD": [
+      {
+        "edge": "CD",
+        "start": 2.0,
+        "end": 3.0,
+        "old_region_ids": [
+          "MR-CD-SW"
+        ],
+        "new_region_ids": [
+          "MR-CD-MID"
+        ]
+      },
+      {
+        "edge": "CD",
+        "start": 7.0,
+        "end": 8.0,
+        "old_region_ids": [
+          "MR-CD-NE"
+        ],
+        "new_region_ids": [
+          "MR-CD-MID"
+        ]
+      }
+    ],
+    "DC": [
+      {
+        "edge": "DC",
+        "start": 2.0,
+        "end": 3.0,
+        "old_region_ids": [
+          "MR-CD-NE"
+        ],
+        "new_region_ids": [
+          "MR-CD-MID"
+        ]
+      },
+      {
+        "edge": "DC",
+        "start": 7.0,
+        "end": 8.0,
+        "old_region_ids": [
+          "MR-CD-SW"
+        ],
+        "new_region_ids": [
+          "MR-CD-MID"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "ticket_id": "T-20261205-07",
+  "ticket_status": "approved",
+  "ticket_title": "CD中段养护区获准调整原边区间",
+  "catalog_v1": "v1",
+  "catalog_v2": "v2-ticket-T-20261205-07",
+  "changed_edges": [
+    "CD",
+    "DC"
+  ],
+  "changed_region_ids": [
+    "MR-CD-MID",
+    "MR-CD-NE",
+    "MR-CD-SW"
+  ],
+  "recomputed_pairs": [
+    "P-02",
+    "P-03"
+  ],
+  "retained_pairs": [
+    "P-01"
+  ],
+  "pair_scope": [
+    {
+      "pair_id": "P-01",
+      "recomputed": false,
+      "hits": [],
+      "reason": "该对链只经过 ['AB', 'BA', 'BC', 'CB']，不经过变更边 ['CD', 'DC'] 及其片段，沿用 v1 结果"
+    },
+    {
+      "pair_id": "P-02",
+      "recomputed": true,
+      "hits": [
+        {
+          "edge": "CD",
+          "traversal_interval": [
+            0.0,
+            5.0
+          ],
+          "changed_band": [
+            2.0,
+            3.0
+          ],
+          "overlap_m": 1.0,
+          "old_region_ids": [
+            "MR-CD-SW"
+          ],
+          "new_region_ids": [
+            "MR-CD-MID"
+          ]
+        }
+      ],
+      "reason": "链实际经过受影响有向边 ['CD']，并与变更片段带 [[2.0, 3.0]] 相交（1 处裁切），按签单 v2 重算该对"
+    },
+    {
+      "pair_id": "P-03",
+      "recomputed": true,
+      "hits": [
+        {
+          "edge": "DC",
+          "traversal_interval": [
+            5.0,
+            10.0
+          ],
+          "changed_band": [
+            7.0,
+            8.0
+          ],
+          "overlap_m": 1.0,
+          "old_region_ids": [
+            "MR-CD-SW"
+          ],
+          "new_region_ids": [
+            "MR-CD-MID"
+          ]
+        }
+      ],
+      "reason": "链实际经过受影响有向边 ['DC']，并与变更片段带 [[7.0, 8.0]] 相交（1 处裁切），按签单 v2 重算该对"
+    }
+  ],
+  "ledger_v1_artifact_sha256": "58a2370ae7ef1658e62bf6ff1a48e907cbcd1fe370ec150797a624177a013451"
+}

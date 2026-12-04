@@ -1,0 +1,84 @@
+{
+  "case_id": "GSB1109-PERSONAL-59986",
+  "catalog_version": "v1",
+  "description": "道路普查养护段地图档（米制）。每条有向边列出若干按该有向边源端距离计的半开养护段 [start, end)。同一物理边的正、反有向边各列一行镜像区间，region_id 相同，表示同一维修区域。",
+  "coordinate_frame": {
+    "unit": "meter",
+    "axes": ["x_east", "y_north"],
+    "origin_note": "题面用米制图 A=(0,0)、B=(10,0)、C=(10,4)、D=(20,4)。"
+  },
+  "half_open_convention": "区间 [a,b) 含源端边界 a、不含远端边界 b；端点长度为 0，相邻段共享端点不重复计里程。",
+  "nodes": {
+    "A": {"xy": [0.0, 0.0]},
+    "B": {"xy": [10.0, 0.0]},
+    "C": {"xy": [10.0, 4.0]},
+    "D": {"xy": [20.0, 4.0]}
+  },
+  "directed_edges": [
+    {"id": "AB", "source": "A", "target": "B"},
+    {"id": "BA", "source": "B", "target": "A"},
+    {"id": "BC", "source": "B", "target": "C"},
+    {"id": "CB", "source": "C", "target": "B"},
+    {"id": "CD", "source": "C", "target": "D"},
+    {"id": "DC", "source": "D", "target": "C"}
+  ],
+  "regions": {
+    "MR-AB-WEST": {
+      "name": "AB西段养护区", "owner": "甲养护工区", "admin_level": "工区",
+      "canonical_edge": "AB", "canonical_interval": [0.0, 4.0]
+    },
+    "MR-AB-MID": {
+      "name": "AB中段养护区", "owner": "乙养护工区", "admin_level": "工区",
+      "canonical_edge": "AB", "canonical_interval": [4.0, 8.0]
+    },
+    "MR-AB-EAST": {
+      "name": "AB东段养护区（含AB源端8米观测点）", "owner": "丙养护工区", "admin_level": "工区",
+      "canonical_edge": "AB", "canonical_interval": [8.0, 10.0]
+    },
+    "MR-BC-SOUTH": {
+      "name": "BC南段养护段（乡道）", "owner": "B乡养护站", "admin_level": "乡",
+      "canonical_edge": "BC", "canonical_interval": [0.0, 1.0]
+    },
+    "MR-BC-COUNTY": {
+      "name": "BC县段 [1,3)", "owner": "县公路段", "admin_level": "县",
+      "canonical_edge": "BC", "canonical_interval": [1.0, 3.0],
+      "headline": true
+    },
+    "MR-BC-NORTH": {
+      "name": "BC北段养护段（市政）", "owner": "C镇市政所", "admin_level": "镇市政",
+      "canonical_edge": "BC", "canonical_interval": [3.0, 4.0]
+    },
+    "MR-CD-SW": {
+      "name": "CD西南段养护区", "owner": "市政一段", "admin_level": "市政",
+      "canonical_edge": "CD", "canonical_interval": [0.0, 3.0]
+    },
+    "MR-CD-MID": {
+      "name": "CD中段养护区（含CD源端5米交接观测点）", "owner": "市政二段", "admin_level": "市政",
+      "canonical_edge": "CD", "canonical_interval": [3.0, 7.0]
+    },
+    "MR-CD-NE": {
+      "name": "CD东北段养护区", "owner": "市政三段", "admin_level": "市政",
+      "canonical_edge": "CD", "canonical_interval": [7.0, 10.0]
+    }
+  },
+  "maintenance_segments": [
+    {"segment_id": "MS-AB-W", "edge": "AB", "start": 0.0, "end": 4.0, "region_id": "MR-AB-WEST"},
+    {"segment_id": "MS-AB-M", "edge": "AB", "start": 4.0, "end": 8.0, "region_id": "MR-AB-MID"},
+    {"segment_id": "MS-AB-E", "edge": "AB", "start": 8.0, "end": 10.0, "region_id": "MR-AB-EAST"},
+    {"segment_id": "MS-BA-E", "edge": "BA", "start": 0.0, "end": 2.0, "region_id": "MR-AB-EAST"},
+    {"segment_id": "MS-BA-M", "edge": "BA", "start": 2.0, "end": 6.0, "region_id": "MR-AB-MID"},
+    {"segment_id": "MS-BA-W", "edge": "BA", "start": 6.0, "end": 10.0, "region_id": "MR-AB-WEST"},
+    {"segment_id": "MS-BC-S", "edge": "BC", "start": 0.0, "end": 1.0, "region_id": "MR-BC-SOUTH"},
+    {"segment_id": "MS-BC-C", "edge": "BC", "start": 1.0, "end": 3.0, "region_id": "MR-BC-COUNTY"},
+    {"segment_id": "MS-BC-N", "edge": "BC", "start": 3.0, "end": 4.0, "region_id": "MR-BC-NORTH"},
+    {"segment_id": "MS-CB-N", "edge": "CB", "start": 0.0, "end": 1.0, "region_id": "MR-BC-NORTH"},
+    {"segment_id": "MS-CB-C", "edge": "CB", "start": 1.0, "end": 3.0, "region_id": "MR-BC-COUNTY"},
+    {"segment_id": "MS-CB-S", "edge": "CB", "start": 3.0, "end": 4.0, "region_id": "MR-BC-SOUTH"},
+    {"segment_id": "MS-CD-SW", "edge": "CD", "start": 0.0, "end": 3.0, "region_id": "MR-CD-SW"},
+    {"segment_id": "MS-CD-MID", "edge": "CD", "start": 3.0, "end": 7.0, "region_id": "MR-CD-MID"},
+    {"segment_id": "MS-CD-NE", "edge": "CD", "start": 7.0, "end": 10.0, "region_id": "MR-CD-NE"},
+    {"segment_id": "MS-DC-NE", "edge": "DC", "start": 0.0, "end": 3.0, "region_id": "MR-CD-NE"},
+    {"segment_id": "MS-DC-MID", "edge": "DC", "start": 3.0, "end": 7.0, "region_id": "MR-CD-MID"},
+    {"segment_id": "MS-DC-SW", "edge": "DC", "start": 7.0, "end": 10.0, "region_id": "MR-CD-SW"}
+  ]
+}
