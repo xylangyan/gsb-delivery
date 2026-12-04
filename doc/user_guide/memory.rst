@@ -229,6 +229,33 @@ the cached value. It can be pickled for transmission or storage, and
 the printed representation can even be copy-pasted to a different
 python interpreter.
 
+Binding a reference to the computation that produced it
+-------------------------------------------------------
+
+By default, a reference only records the function and the arguments. If
+that same cache entry is later recomputed, reading the old reference
+returns whichever value is currently stored, even though it was produced
+by a different computation. When this matters, opt into generation
+publishing for the decorated function::
+
+    >>> bound_f = memory.cache(f, bind=True)
+    >>> receipt = bound_f.call_and_shelve(4)
+    >>> value, metadata = receipt.get_with_metadata()
+
+Each bound call stages its output and metadata in a dedicated
+generation directory and publishes them through a single atomic pointer.
+A receipt is issued only once both files are complete, and it stays tied
+to that generation: after a newer computation is published, the old
+receipt reports the ``"replaced"`` status instead of silently reading
+the newer value. ``receipt.clear()`` removes a value only while the
+receipt still points to the current generation; a replaced receipt
+leaves the newer value untouched.
+
+The regular cache entry and the plain ``call_and_shelve`` semantics are
+unchanged when ``bind=True`` is not used. This mode is currently limited
+to the local filesystem backend, for results made of plain integers and
+regular NumPy arrays.
+
 .. topic:: Shelving when cache is disabled
 
     In the case where caching is disabled (e.g.

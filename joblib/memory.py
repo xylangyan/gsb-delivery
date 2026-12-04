@@ -25,6 +25,7 @@ import weakref
 
 from . import hashing
 from ._store_backends import (
+    BOUND_CURRENT,
     CacheWarning,  # noqa
     FileSystemStoreBackend,
     StoreBackendBase,
@@ -265,6 +266,192 @@ class MemorizedResult(Logger):
         return state
 
 
+class BoundStatus(str):
+    """String status that is truthy only when the generation is current."""
+
+    def __bool__(self):
+        return str(self) == "current"
+
+
+class BoundResultUnavailable(KeyError):
+    """Raised when a bound receipt no longer points to its generation.
+
+    ``status`` is either ``"replaced"`` (a newer generation was published)
+    or ``"incomplete"`` (the generation never completed or is no longer
+    materialized).
+    """
+
+    def __init__(self, call_id, generation, status):
+        self.call_id = call_id
+        self.generation = generation
+        self.status = BoundStatus(status)
+        super().__init__(
+            "The bound result for call_id {!r} and generation {!r} is {}. "
+            "It was not issued for a different result.".format(
+                call_id, generation, status
+            )
+        )
+
+
+class BoundMemorizedResult(MemorizedResult):
+    """Reference to a specific, completed computation.
+
+    Unlike the regular :class:`MemorizedResult`, which only identifies a
+    cache entry by function and arguments, this receipt is tied to the
+    generation that was actually published when it was issued.  If that entry
+    is recomputed, the receipt reports ``"replaced"`` instead of silently
+    returning the newer value.  ``get`` and ``clear`` only act while the
+    receipt still points to its own current generation.
+    """
+
+    def __init__(
+        self,
+        location,
+        call_id,
+        generation,
+        backend="local",
+        mmap_mode=None,
+        verbose=0,
+        timestamp=None,
+        metadata=None,
+    ):
+        Logger.__init__(self)
+        self._call_id = call_id
+        self.generation = generation
+        self.store_backend = _store_backend_factory(
+            backend,
+            location,
+            verbose=verbose,
+            backend_options=dict(mmap_mode=mmap_mode),
+        )
+        self.mmap_mode = mmap_mode
+        self._metadata = metadata
+        self.metadata = metadata if metadata is not None else {}
+        self.timestamp = timestamp
+        self.verbose = verbose
+        self._valid = True
+        self.duration = self.metadata.get("duration", None)
+
+    @property
+    def func(self):
+        return self.func_id
+
+    @property
+    def func_id(self):
+        return self._call_id[0]
+
+    @property
+    def args_id(self):
+        return self._call_id[1]
+
+    @property
+    def status(self):
+        if not self._valid:
+            return BoundStatus("cleared")
+        return BoundStatus(
+            self.store_backend.bound_status(self._call_id, self.generation)
+        )
+
+    state = status
+
+    @property
+    def metadata(self):
+        return self._metadata if self._metadata is not None else {}
+
+    @metadata.setter
+    def metadata(self, value):
+        self._metadata = value
+
+    def get_metadata(self):
+        status, metadata = self.store_backend.bound_read_metadata(
+            self._call_id, self.generation
+        )
+        if status != BOUND_CURRENT:
+            raise BoundResultUnavailable(self._call_id, self.generation, status)
+        self._metadata = metadata
+        self.metadata = metadata
+        self.duration = metadata.get("duration", None)
+        return metadata
+
+    def get(self):
+        status, value, metadata = self.store_backend.bound_read(
+            self._call_id,
+            self.generation,
+            verbose=self.verbose,
+            timestamp=self.timestamp,
+        )
+        if status != BOUND_CURRENT:
+            raise BoundResultUnavailable(self._call_id, self.generation, status)
+        self._metadata = metadata
+        self.metadata = metadata
+        self.duration = metadata.get("duration", None)
+        self._valid = True
+        return value
+
+    def get_with_metadata(self):
+        """Return the value and metadata of the same completed generation."""
+        status, value, metadata = self.store_backend.bound_read(
+            self._call_id,
+            self.generation,
+            verbose=self.verbose,
+            timestamp=self.timestamp,
+        )
+        if status != BOUND_CURRENT:
+            raise BoundResultUnavailable(self._call_id, self.generation, status)
+        self._metadata = metadata
+        self.metadata = metadata
+        self.duration = metadata.get("duration", None)
+        self._valid = True
+        return value, metadata
+
+    def inspect(self):
+        """Return ``(status, value, metadata)`` without raising.
+
+        ``value`` and ``metadata`` are only populated while the receipt
+        still points to its own current generation.
+        """
+        status, value, metadata = self.store_backend.bound_read(
+            self._call_id,
+            self.generation,
+            verbose=self.verbose,
+            timestamp=self.timestamp,
+        )
+        return BoundStatus(status), value, metadata
+
+    read = inspect
+
+    def get_status(self):
+        return self.status
+
+    def clear(self):
+        """Clear this generation only if it is still the published one.
+
+        Returns the status observed by the compare-and-clear operation:
+        ``"current"`` when the value was removed, ``"replaced"`` or
+        ``"incomplete"`` otherwise.  A replaced generation never clears the
+        newer one.
+        """
+        status = self.store_backend.bound_clear(self._call_id, self.generation)
+        if status == BOUND_CURRENT:
+            self._valid = False
+        return BoundStatus(status)
+
+    def __repr__(self):
+        return (
+            "{}(location={!r}, call_id={!r}, generation={!r})".format(
+                self.__class__.__name__,
+                self.store_backend.location,
+                self._call_id,
+                self.generation,
+            )
+        )
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        state["timestamp"] = None
+        return state
+
+
 class NotMemorizedResult(object):
     """Class representing an arbitrary value.
 
@@ -329,6 +516,10 @@ class NotMemorizedFunc(object):
     def call_and_shelve(self, *args, **kwargs):
         return NotMemorizedResult(self.func(*args, **kwargs))
 
+    call_and_shelve_bound = call_and_shelve
+    bound_call_and_shelve = call_and_shelve
+    bind_call_and_shelve = call_and_shelve
+
     def __repr__(self):
         return "{0}(func={1})".format(self.__class__.__name__, self.func)
 
@@ -352,6 +543,10 @@ class AsyncNotMemorizedFunc(NotMemorizedFunc):
 
     async def call_and_shelve(self, *args, **kwargs):
         return NotMemorizedResult(await self.func(*args, **kwargs))
+
+    call_and_shelve_bound = call_and_shelve
+    bound_call_and_shelve = call_and_shelve
+    bind_call_and_shelve = call_and_shelve
 
 
 ###############################################################################
@@ -405,6 +600,13 @@ class MemorizedFunc(Logger):
         the callback is called with the cache entry's metadata as its sole
         argument. If it returns True, the cached result is returned, else the
         cache for these arguments is cleared and the result is recomputed.
+
+    bind: bool, optional
+        Opt-in generation publishing mode.  When true, ``call_and_shelve``
+        returns a :class:`BoundMemorizedResult` tied to the computation that
+        was actually published for the call instead of a plain
+        :class:`MemorizedResult`.  The regular cache entry and the plain
+        ``call_and_shelve`` semantics are preserved.
     """
 
     # ------------------------------------------------------------------------
@@ -422,12 +624,14 @@ class MemorizedFunc(Logger):
         verbose=1,
         timestamp=None,
         cache_validation_callback=None,
+        bind=False,
     ):
         Logger.__init__(self)
         self.mmap_mode = mmap_mode
         self.compress = compress
         self.func = func
         self.cache_validation_callback = cache_validation_callback
+        self.bind = bind
         self.func_id = _build_func_identifier(func)
         self.ignore = ignore if ignore is not None else []
         self._verbose = verbose
@@ -600,6 +804,11 @@ class MemorizedFunc(Logger):
         to send or store it easily. Call .get() on reference object to get
         result.
 
+        If the decorated function was created with ``bind=True``, this
+        returns a generation-bound receipt, see
+        :meth:`call_and_shelve_bound`.  Otherwise the historical
+        :class:`MemorizedResult` semantics are preserved.
+
         Returns
         -------
         cached_result: MemorizedResult or NotMemorizedResult
@@ -607,8 +816,82 @@ class MemorizedFunc(Logger):
             class "NotMemorizedResult" is used when there is no cache
             activated (e.g. location=None in Memory).
         """
+        if self.bind:
+            return self.call_and_shelve_bound(*args, **kwargs)
         # Return the wrapped output, without the metadata
         return self._cached_call(args, kwargs, shelving=True)[0]
+
+    def call_and_shelve_bound(self, *args, **kwargs):
+        """Compute or reuse a result and return a generation-bound receipt.
+
+        The returned :class:`BoundMemorizedResult` points to the computation
+        that was actually published for this call.  If the same function and
+        arguments are recomputed later, the receipt keeps reporting the
+        replaced status rather than the newer value.
+
+        Notes
+        -----
+        This entry point is intentionally opt-in.  The plain
+        :meth:`call_and_shelve` method keeps its historical semantics.
+        """
+        if not hasattr(self.store_backend, "bound_publish"):
+            raise NotImplementedError(
+                "Generation-bound receipts are only supported by local "
+                "filesystem storage"
+            )
+
+        args_id = self._get_args_id(*args, **kwargs)
+        call_id = (self.func_id, args_id)
+        self._check_previous_func_code(stacklevel=3)
+
+        # A bound receipt is tied to the computation actually performed for
+        # this call.  Even when the regular cache already holds a value for
+        # the same arguments (possibly the same value), a new submission gets
+        # its own generation so older receipts observe the replacement.
+        self._before_call(args, kwargs)
+        start_time = time.time()
+        output = self.func(*args, **kwargs)
+
+        duration = time.time() - start_time
+        if self._verbose > 0:
+            self._print_duration(duration)
+        metadata = self._build_metadata(duration, args, kwargs)
+        generation = self.store_backend.bound_publish(
+            call_id, output, metadata, verbose=self._verbose
+        )
+        metadata = dict(metadata)
+        metadata["bound_generation"] = generation
+        metadata["generation"] = generation
+        if self.mmap_mode is not None:
+            output = self.store_backend.load_item(
+                self.store_backend._bound_generation_call_id(call_id, generation),
+                metadata=metadata,
+                timestamp=self.timestamp,
+                verbose=self._verbose,
+            )
+        return self._make_bound_result(call_id, generation, metadata)
+
+    # Convenience aliases: "bound" describes the receipt, "bind" the action.
+    bound_call_and_shelve = call_and_shelve_bound
+    bind_call_and_shelve = call_and_shelve_bound
+
+    def _make_bound_result(self, call_id, generation, metadata):
+        return BoundMemorizedResult(
+            self.store_backend,
+            call_id,
+            generation,
+            metadata=metadata,
+            timestamp=self.timestamp,
+            verbose=self._verbose - 1,
+        )
+
+    def _build_metadata(self, duration, args, kwargs):
+        argument_dict = filter_args(self.func, self.ignore, args, kwargs)
+        return {
+            "duration": duration,
+            "input_args": dict((k, repr(v)) for k, v in argument_dict.items()),
+            "time": time.time(),
+        }
 
     def __call__(self, *args, **kwargs):
         # Return the output, without the metadata
@@ -842,6 +1125,12 @@ class MemorizedFunc(Logger):
         if self._verbose > 0:
             self._print_duration(duration)
         metadata = self._persist_input(duration, call_id, args, kwargs)
+        # A plain recomputation updates the regular cache entry. Any
+        # previously issued generation-bound receipt must no longer follow
+        # this value: it was not issued for this computation.
+        invalidate = getattr(self.store_backend, "bound_invalidate", None)
+        if invalidate is not None:
+            invalidate(call_id)
         if shelving:
             return self._get_memorized_result(call_id, metadata), metadata
 
@@ -942,9 +1231,42 @@ class AsyncMemorizedFunc(MemorizedFunc):
         return out[0]  # Don't return metadata
 
     async def call_and_shelve(self, *args, **kwargs):
+        if self.bind:
+            return await self.call_and_shelve_bound(*args, **kwargs)
         out = self._cached_call(args, kwargs, shelving=True)
         out = await out if asyncio.iscoroutine(out) else out
         return out[0]  # Don't return metadata
+
+    async def call_and_shelve_bound(self, *args, **kwargs):
+        return await self._bound_cached_call(args, kwargs)
+
+    bound_call_and_shelve = call_and_shelve_bound
+    bind_call_and_shelve = call_and_shelve_bound
+    async def _bound_cached_call(self, args, kwargs):
+        if not hasattr(self.store_backend, "bound_publish"):
+            raise NotImplementedError(
+                "Generation-bound receipts are only supported by local "
+                "filesystem storage"
+            )
+
+        args_id = self._get_args_id(*args, **kwargs)
+        call_id = (self.func_id, args_id)
+        self._check_previous_func_code(stacklevel=3)
+
+        self._before_call(args, kwargs)
+        start_time = time.time()
+        output = await self.func(*args, **kwargs)
+        duration = time.time() - start_time
+        if self._verbose > 0:
+            self._print_duration(duration)
+        metadata = self._build_metadata(duration, args, kwargs)
+        generation = self.store_backend.bound_publish(
+            call_id, output, metadata, verbose=self._verbose
+        )
+        metadata = dict(metadata)
+        metadata["bound_generation"] = generation
+        metadata["generation"] = generation
+        return self._make_bound_result(call_id, generation, metadata)
 
     async def call(self, *args, **kwargs):
         out = super().call(*args, **kwargs)
@@ -1052,6 +1374,7 @@ class Memory(Logger):
         verbose=None,
         mmap_mode=False,
         cache_validation_callback=None,
+        bind=False,
     ):
         """Decorates the given function func to only compute its return
         value for input arguments not cached on disk.
@@ -1101,6 +1424,7 @@ class Memory(Logger):
                 mmap_mode=mmap_mode,
                 verbose=verbose,
                 cache_validation_callback=cache_validation_callback,
+                bind=bind,
             )
         if self.store_backend is None:
             cls = (
@@ -1116,7 +1440,6 @@ class Memory(Logger):
         if isinstance(func, MemorizedFunc):
             func = func.func
         cls = AsyncMemorizedFunc if inspect.iscoroutinefunction(func) else MemorizedFunc
-
         # To reuse backend_options which is not an argument of MemorizedFunc
         # we recreate the store_backend here
         store_backend = self.store_backend
@@ -1144,6 +1467,7 @@ class Memory(Logger):
             verbose=verbose,
             timestamp=self.timestamp,
             cache_validation_callback=cache_validation_callback,
+            bind=bind,
         )
 
     def clear(self, warn=True):

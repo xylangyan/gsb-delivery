@@ -1,6 +1,7 @@
 """Storage providers backends for Memory caching."""
 
 import collections
+import contextlib
 import datetime
 import json
 import operator
@@ -15,6 +16,11 @@ import warnings
 from abc import ABCMeta, abstractmethod
 from pickle import PicklingError
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows fallback
+    fcntl = None
+
 from . import numpy_pickle
 from .backports import concurrency_safe_rename
 from .disk import memstr_to_bytes, mkdirp, rm_subdirs
@@ -27,6 +33,29 @@ class CacheWarning(Warning):
     """Warning to capture dump failures except for PicklingError."""
 
     pass
+
+
+class BoundPublishError(RuntimeError):
+    """Raised when a bound snapshot cannot be completed or published."""
+
+    pass
+
+
+BOUND_CURRENT = "current"
+BOUND_REPLACED = "replaced"
+BOUND_INCOMPLETE = "incomplete"
+
+_BOUND_LOCKS = {}
+_BOUND_LOCKS_GUARD = threading.Lock()
+
+
+def _bound_thread_lock(path):
+    with _BOUND_LOCKS_GUARD:
+        lock = _BOUND_LOCKS.get(path)
+        if lock is None:
+            lock = threading.RLock()
+            _BOUND_LOCKS[path] = lock
+        return lock
 
 
 class StoreBackendBase(metaclass=ABCMeta):
@@ -411,6 +440,482 @@ class StoreBackendMixin(object):
             raise
         else:
             self._move_item(temporary_filename, filename)
+
+    # ------------------------------------------------------------------
+    # Generation-bound snapshots
+    #
+    # A regular cache entry is made of two independent files: output.pkl and
+    # metadata.json.  Two concurrent computations can therefore leave a body
+    # produced by one computation next to metadata produced by the other.
+    # The helpers below stage each computation in its own generation
+    # directory and only make it visible through a single atomic pointer.
+    # They are opt-in: legacy items without a pointer keep using the regular
+    # output.pkl/metadata.json semantics.
+    # ------------------------------------------------------------------
+    BOUND_DIR = "bound_snapshots"
+    BOUND_POINTER = "bound_state.json"
+    BOUND_COMPLETE = "complete.json"
+    BOUND_CLAIM = "publishing"
+    BOUND_LOCK = "bound.lock"
+
+    def _bound_split_call_id(self, call_id):
+        """Call ids as laid out by the backend, including the split directory."""
+        splitter = getattr(self, "_split_id", None)
+        if splitter is None:
+            return tuple(call_id)
+        return tuple(splitter(tuple(call_id)))
+
+    def _bound_item_path(self, call_id):
+        return os.path.join(self.location, *self._bound_split_call_id(call_id))
+
+    @staticmethod
+    def _bound_generation_dirname(generation):
+        """Directory name for a generation, kept unambiguous with the store.
+
+        The file-system backend splits ids whose last segment is a 32
+        hexadecimal hash.  Prefix such generation names so that the staging
+        directory and the id used to write it always agree.
+        """
+        if _check_hex(generation, 32):
+            return "gen-" + generation
+        return generation
+
+    def _bound_generation_path(self, call_id, generation):
+        return os.path.join(
+            self._bound_item_path(call_id),
+            self.BOUND_DIR,
+            self._bound_generation_dirname(generation),
+        )
+
+    def _bound_generation_call_id(self, call_id, generation):
+        return (
+            *self._bound_split_call_id(call_id),
+            self.BOUND_DIR,
+            self._bound_generation_dirname(generation),
+        )
+
+    def _bound_read_json(self, filename):
+        try:
+            with self._open_item(filename, "rb") as f:
+                return json.loads(f.read().decode("utf-8"))
+        except Exception:
+            return None
+
+    def _bound_write_json(self, filename, payload):
+        def write_func(to_write, dest_filename):
+            with self._open_item(dest_filename, "wb") as f:
+                f.write(json.dumps(to_write).encode("utf-8"))
+
+        self._concurrency_safe_write(payload, filename, write_func)
+
+    def _bound_pointer(self, call_id):
+        filename = os.path.join(
+            self._bound_item_path(call_id), self.BOUND_POINTER
+        )
+        return self._bound_read_json(filename)
+
+    @contextlib.contextmanager
+    def _bound_guard(self, call_id):
+        """Serialize pointer checks and pointer updates for one cache entry."""
+        item_path = self._bound_item_path(call_id)
+        thread_lock = _bound_thread_lock(item_path)
+        with thread_lock:
+            self.create_location(item_path)
+            lock_file = None
+            if fcntl is not None:
+                lock_file = self._open_item(
+                    os.path.join(item_path, self.BOUND_LOCK), "a+b"
+                )
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                if lock_file is not None:
+                    try:
+                        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+                    finally:
+                        lock_file.close()
+
+    @staticmethod
+    def _bound_validate_generation(generation):
+        if not isinstance(generation, str) or not generation:
+            raise ValueError(
+                "A bound snapshot generation must be a non-empty string"
+            )
+        if os.path.basename(generation) != generation or "/" in generation:
+            raise ValueError(
+                "Invalid bound snapshot generation: {!r}".format(generation)
+            )
+
+    def _bound_copy_file(self, src, dst):
+        with self._open_item(src, "rb") as f:
+            payload = f.read()
+
+        def write_func(to_write, dest_filename):
+            with self._open_item(dest_filename, "wb") as f:
+                f.write(to_write)
+
+        self._concurrency_safe_write(payload, dst, write_func)
+
+    def _bound_remove_generation(self, call_id, generation):
+        gen_path = self._bound_generation_path(call_id, generation)
+        if self._item_exists(gen_path):
+            self.clear_location(gen_path)
+
+    def _bound_prune(self, call_id, keep):
+        """Remove older published or surrendered generations.
+
+        Completed generations whose publisher is still staging are left
+        alone until that publisher either becomes current or withdraws its
+        claim.
+        """
+        snapshots = os.path.join(self._bound_item_path(call_id), self.BOUND_DIR)
+        if not self._item_exists(snapshots):
+            return
+        try:
+            entries = os.listdir(snapshots)
+        except OSError:
+            return
+        keep_dirname = None if keep is None else self._bound_generation_dirname(keep)
+        for generation in entries:
+            if generation == keep_dirname:
+                continue
+            gen_path = os.path.join(snapshots, generation)
+            complete_path = os.path.join(gen_path, self.BOUND_COMPLETE)
+            if not self._item_exists(complete_path):
+                continue
+            claim_path = os.path.join(gen_path, self.BOUND_CLAIM)
+            if self._item_exists(claim_path):
+                claimed = self._bound_read_json(claim_path) or {}
+                if not claimed.get("surrendered") and claimed.get(
+                    "state", "publishing"
+                ) == "publishing":
+                    continue
+            self.clear_location(gen_path)
+
+    def _bound_mirror_regular_files(self, call_id, generation, verbose=0):
+        """Keep the legacy output.pkl/metadata.json pair usable.
+
+        The bound pointer remains the source of truth for bound receipts. The
+        mirror only lets code paths that use the regular Memory entry points
+        observe the most recently published generation.
+        """
+        gen_path = self._bound_generation_path(call_id, generation)
+        item_path = self._bound_item_path(call_id)
+        self.create_location(item_path)
+        for filename in ("output.pkl", "metadata.json"):
+            src = os.path.join(gen_path, filename)
+            if self._item_exists(src):
+                self._bound_copy_file(src, os.path.join(item_path, filename))
+
+    def bound_publish(self, call_id, item, metadata, generation=None, verbose=1):
+        """Stage an output/metadata pair and publish it atomically.
+
+        The pair becomes visible through the pointer only once both files have
+        been completely written.  A failure leaves the previously published
+        generation untouched.  Returns the generation identifier.
+        """
+        if generation is None:
+            generation = "gen-" + uuid.uuid4().hex
+        self._bound_validate_generation(generation)
+        gen_call_id = self._bound_generation_call_id(call_id, generation)
+        gen_path = self._bound_generation_path(call_id, generation)
+        published_metadata = dict(metadata)
+        published_metadata["bound_generation"] = generation
+        published_metadata["generation"] = generation
+
+        try:
+            self.create_location(gen_path)
+            self._bound_write_json(
+                os.path.join(gen_path, self.BOUND_CLAIM),
+                {
+                    "generation": generation,
+                    "call_id": list(call_id),
+                    "state": "publishing",
+                    "surrendered": False,
+                },
+            )
+            # Go through the regular per-item methods so that tests and
+            # subclasses that instrument persistence still see the writes.
+            # Their legacy error handling is deliberately silent; the
+            # completeness checks below turn a missing or partial write into
+            # an explicit publication failure.
+            self.dump_item(gen_call_id, item, verbose=verbose)
+            self.store_metadata(gen_call_id, published_metadata)
+
+            output_path = os.path.join(gen_path, "output.pkl")
+            if not self._item_exists(output_path):
+                raise BoundPublishError(
+                    "The staged output for generation {!r} is missing".format(
+                        generation
+                    )
+                )
+            staged_metadata = self.get_metadata(gen_call_id)
+            if staged_metadata.get("bound_generation") != generation:
+                raise BoundPublishError(
+                    "The staged metadata for generation {!r} is missing or "
+                    "incomplete".format(generation)
+                )
+
+            complete_path = os.path.join(gen_path, self.BOUND_COMPLETE)
+            self._bound_write_json(
+                complete_path,
+                {
+                    "generation": generation,
+                    "call_id": list(call_id),
+                },
+            )
+        except BaseException:
+            self._bound_surrender(call_id, generation)
+            raise
+
+        with self._bound_guard(call_id):
+            self._bound_write_json(
+                os.path.join(self._bound_item_path(call_id), self.BOUND_POINTER),
+                {
+                    "generation": generation,
+                    "call_id": list(call_id),
+                    "published_at": time.time(),
+                },
+            )
+            claim_path = os.path.join(gen_path, self.BOUND_CLAIM)
+            if self._item_exists(claim_path):
+                self._bound_write_json(
+                    claim_path,
+                    {
+                        "generation": generation,
+                        "call_id": list(call_id),
+                        "state": "published",
+                        "surrendered": False,
+                    },
+                )
+            self._bound_mirror_regular_files(call_id, generation, verbose=verbose)
+            self._bound_prune(call_id, keep=generation)
+
+        return generation
+
+    def _bound_surrender(self, call_id, generation):
+        """Withdraw a generation so that pruning may remove it safely."""
+        gen_path = self._bound_generation_path(call_id, generation)
+        claim_path = os.path.join(gen_path, self.BOUND_CLAIM)
+        if self._item_exists(claim_path):
+            self._bound_write_json(
+                claim_path,
+                {
+                    "generation": generation,
+                    "call_id": list(call_id),
+                    "state": "surrendered",
+                    "surrendered": True,
+                },
+            )
+        self._bound_remove_generation(call_id, generation)
+
+    def bound_read(self, call_id, generation, verbose=0, timestamp=None):
+        """Read a generation and report whether it is still current.
+
+        Returns ``(status, value, metadata)``.  ``value`` and ``metadata``
+        are only non-None when ``status == BOUND_CURRENT`` and both files
+        belong to the requested generation.
+        """
+        self._bound_validate_generation(generation)
+        with self._bound_guard(call_id):
+            pointer = self._bound_pointer(call_id)
+            if pointer is None:
+                return BOUND_INCOMPLETE, None, None
+            if pointer.get("generation") != generation:
+                return BOUND_REPLACED, None, None
+            gen_path = self._bound_generation_path(call_id, generation)
+            if not self._item_exists(os.path.join(gen_path, self.BOUND_COMPLETE)):
+                return BOUND_INCOMPLETE, None, None
+
+            gen_call_id = self._bound_generation_call_id(call_id, generation)
+            try:
+                value = self.load_item(
+                    gen_call_id,
+                    verbose=verbose,
+                    timestamp=timestamp,
+                )
+                metadata = self.get_metadata(gen_call_id)
+            except Exception:
+                return BOUND_INCOMPLETE, None, None
+            if metadata.get("bound_generation") != generation:
+                return BOUND_INCOMPLETE, None, None
+            return BOUND_CURRENT, value, metadata
+
+    def bound_status(self, call_id, generation):
+        """Return the status of a generation without loading its body."""
+        self._bound_validate_generation(generation)
+        with self._bound_guard(call_id):
+            pointer = self._bound_pointer(call_id)
+            if pointer is None:
+                return BOUND_INCOMPLETE
+            if pointer.get("generation") != generation:
+                return BOUND_REPLACED
+            gen_path = self._bound_generation_path(call_id, generation)
+            complete = os.path.join(gen_path, self.BOUND_COMPLETE)
+            output = os.path.join(gen_path, "output.pkl")
+            metadata = os.path.join(gen_path, "metadata.json")
+            if not (
+                self._item_exists(complete)
+                and self._item_exists(output)
+                and self._item_exists(metadata)
+            ):
+                return BOUND_INCOMPLETE
+            return BOUND_CURRENT
+
+    def bound_clear(self, call_id, generation):
+        """Clear a generation only while it is the current one.
+
+        The compare-and-delete is done under the same guard as publication.
+        Returns the status observed at removal time: BOUND_CURRENT when the
+        generation was removed, BOUND_REPLACED or BOUND_INCOMPLETE otherwise.
+        """
+        self._bound_validate_generation(generation)
+        with self._bound_guard(call_id):
+            pointer = self._bound_pointer(call_id)
+            if pointer is None:
+                self._bound_remove_generation(call_id, generation)
+                return BOUND_INCOMPLETE
+
+            if pointer.get("generation") != generation:
+                # Never touch the newly published generation: only remove
+                # leftovers of the generation this receipt was issued for.
+                self._bound_remove_generation(call_id, generation)
+                return BOUND_REPLACED
+
+            gen_path = self._bound_generation_path(call_id, generation)
+            complete = os.path.join(gen_path, self.BOUND_COMPLETE)
+            output = os.path.join(gen_path, "output.pkl")
+            metadata = os.path.join(gen_path, "metadata.json")
+            if not (
+                self._item_exists(complete)
+                and self._item_exists(output)
+                and self._item_exists(metadata)
+            ):
+                # The pointer still names this generation but its materialized
+                # pair is no longer complete: clearing would not be acting on
+                # the published result, so report it and leave it untouched.
+                return BOUND_INCOMPLETE
+
+            self._bound_remove_generation(call_id, generation)
+            pointer_path = os.path.join(
+                self._bound_item_path(call_id), self.BOUND_POINTER
+            )
+            if self._item_exists(pointer_path):
+                self._unlink_item(pointer_path)
+
+            item_path = self._bound_item_path(call_id)
+            for filename in ("output.pkl", "metadata.json"):
+                filename_path = os.path.join(item_path, filename)
+                if self._item_exists(filename_path):
+                    self._unlink_item(filename_path)
+            return BOUND_CURRENT
+
+    def bound_read_metadata(self, call_id, generation):
+        """Return the metadata of a current generation, or its status."""
+        status, _, metadata = self.bound_read(
+            call_id, generation, verbose=0
+        )
+        if status != BOUND_CURRENT:
+            return status, None
+        return status, metadata
+
+    def bound_active(self, call_id):
+        """Whether this cache entry has opted into generation publishing."""
+        item_path = self._bound_item_path(call_id)
+        return self._item_exists(
+            os.path.join(item_path, self.BOUND_POINTER)
+        ) or self._item_exists(os.path.join(item_path, self.BOUND_DIR))
+
+    def bound_invalidate(self, call_id):
+        """Mark any bound generation as replaced after a plain recomputation.
+
+        The regular cache entry keeps its historical semantics; bound receipts
+        issued for older generations must not silently follow the new value.
+        """
+        if not self.bound_active(call_id):
+            return False
+        with self._bound_guard(call_id):
+            pointer = self._bound_pointer(call_id)
+            if pointer is None:
+                return False
+            previous = pointer.get("generation")
+            self._bound_write_json(
+                os.path.join(self._bound_item_path(call_id), self.BOUND_POINTER),
+                {
+                    "generation": None,
+                    "call_id": list(call_id),
+                    "published_at": time.time(),
+                    "replaced_by": "regular",
+                },
+            )
+            if previous:
+                gen_path = self._bound_generation_path(call_id, previous)
+                claim_path = os.path.join(gen_path, self.BOUND_CLAIM)
+                if self._item_exists(claim_path):
+                    self._bound_write_json(
+                        claim_path,
+                        {
+                            "generation": previous,
+                            "call_id": list(call_id),
+                            "state": "published",
+                            "surrendered": False,
+                        },
+                    )
+            self._bound_prune(call_id, keep=None)
+        return True
+
+    def bound_current_generation(self, call_id):
+        """Return the generation currently published for ``call_id``.
+
+        Only a complete generation whose body/metadata pair is still present
+        is returned.  ``None`` means there is nothing currently published for
+        this generation-aware entry.
+        """
+        with self._bound_guard(call_id):
+            pointer = self._bound_pointer(call_id)
+            if pointer is None:
+                return None
+            generation = pointer.get("generation")
+            if not isinstance(generation, str) or not generation:
+                return None
+            gen_path = self._bound_generation_path(call_id, generation)
+            complete = os.path.join(gen_path, self.BOUND_COMPLETE)
+            output = os.path.join(gen_path, "output.pkl")
+            metadata = os.path.join(gen_path, "metadata.json")
+            if not (
+                self._item_exists(complete)
+                and self._item_exists(output)
+                and self._item_exists(metadata)
+            ):
+                return None
+            return generation
+
+    def bound_capture_regular(self, call_id, generation=None, verbose=0):
+        """Publish the current regular output/metadata pair as a generation.
+
+        This is used when a bound receipt is requested for an already cached
+        result without recomputing it.
+        """
+        item_path = self._bound_item_path(call_id)
+        output_path = os.path.join(item_path, "output.pkl")
+        if not self._item_exists(output_path):
+            raise BoundPublishError(
+                "No regular cached output is available to bind for {!r}".format(
+                    call_id
+                )
+            )
+        # Capture the complete pair before publishing it, so the body and
+        # metadata stored together belong to the same regular computation.
+        value = self.load_item(call_id, verbose=verbose)
+        metadata = self.get_metadata(call_id)
+        if not metadata:
+            raise BoundPublishError(
+                "The regular cached metadata for {!r} is missing".format(call_id)
+            )
+        return self.bound_publish(
+            call_id, value, metadata, generation=generation, verbose=verbose
+        )
 
     def __repr__(self):
         """Printable representation of the store location."""

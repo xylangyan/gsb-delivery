@@ -12,6 +12,16 @@ In Development
   array views passed to ``Parallel`` workers.
   https://github.com/joblib/joblib/pull/1872
 
+- Add an opt-in ``bind=True`` mode for ``Memory.cache`` and
+  ``MemorizedFunc.call_and_shelve_bound``. Bound receipts stay tied to the
+  generation that was actually published for their call: a later
+  recomputation is reported as ``"replaced"`` instead of being silently
+  returned, and ``clear`` only removes the value while it is still the
+  current generation. Output and metadata are staged together and published
+  atomically, so concurrent computations can no longer leave one
+  computation's value next to another's metadata. The regular cache and
+  plain ``call_and_shelve`` semantics are unchanged.
+
 - Fix the memory order of contiguous memmap views passed to and returned from
   ``Parallel`` workers, preserving values and shared writes after transposing
   or reshaping the backing mapping.

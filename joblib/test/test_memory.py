@@ -28,6 +28,8 @@ from joblib.hashing import hash
 from joblib.memory import (
     _FUNCTION_HASHES,
     _STORE_BACKENDS,
+    BoundMemorizedResult,
+    BoundResultUnavailable,
     JobLibCollisionWarning,
     MemorizedFunc,
     MemorizedResult,
@@ -1902,3 +1904,372 @@ class TestAutoGitignore:
 
         assert gitignore_file.exists()
         assert gitignore_file.read_text() == existing_content
+
+
+
+###############################################################################
+# Generation-bound receipts
+###############################################################################
+def _bound_publication_node(backend, call_id, generation):
+    return os.path.join(
+        backend._bound_item_path(call_id), backend.BOUND_DIR, generation
+    )
+
+
+def test_bound_receipt_reports_replacement(tmp_path):
+    memory = Memory(location=tmp_path, verbose=0)
+    table = tmp_path.joinpath("table.json")
+    table.write_text('{"value": 11}')
+
+    def lookup():
+        import json
+
+        return json.loads(table.read_text())["value"]
+
+    func = memory.cache(lookup, bind=True)
+
+    first = func.call_and_shelve()
+    assert isinstance(first, BoundMemorizedResult)
+    value, metadata = first.get_with_metadata()
+    assert value == 11
+    assert metadata["generation"] == first.generation
+    assert metadata["input_args"] == {}
+    first_generation = first.generation
+
+    table.write_text('{"value": 11}')
+    second = func.call_and_shelve()
+    second_value, second_metadata = second.get_with_metadata()
+    assert second_value == 11
+    assert second_metadata["generation"] == second.generation
+    assert second.generation != first_generation
+
+    # An older receipt observes the replacement, even if a later value happens
+    # to look the same, rather than reading the newer body.
+    assert first.status == "replaced"
+    with raises(BoundResultUnavailable) as excinfo:
+        first.get()
+    assert excinfo.value.status == "replaced"
+    with raises(BoundResultUnavailable):
+        first.get_metadata()
+
+    # Clearing a replaced receipt must leave the newer generation alone.
+    assert first.clear() == "replaced"
+    assert second.status == "current"
+    assert second.get() == 11
+
+    # Recomputing with the same produced value still replaces the receipt.
+    table.write_text('{"value": 11}')
+    third = func.call_and_shelve()
+    assert third.get() == 11
+    assert third.generation != second.generation
+    assert second.status == "replaced"
+    assert second.clear() == "replaced"
+    assert third.get() == 11
+    assert third.clear() == "current"
+    with raises(BoundResultUnavailable):
+        third.get()
+
+
+def test_bound_receipt_on_cache_marker_distinguishes_generations(tmp_path):
+    memory = Memory(location=tmp_path, verbose=0)
+    calls = []
+
+    def compute():
+        calls.append(len(calls))
+        return len(calls)
+
+    func = memory.cache(compute, bind=True)
+    first = func.call_and_shelve()
+    assert first.get() == 1
+    assert calls == [0]
+
+    # Every bound submission is a real computation tied to its own generation,
+    # even though a plain cache value already exists for these arguments.
+    second = func.call_and_shelve()
+    assert second.get() == 2
+    assert calls == [0, 1]
+    assert first.status == "replaced"
+
+
+def test_bound_interleaved_staging_is_never_mixed(tmp_path, monkeypatch):
+    memory = Memory(location=tmp_path, verbose=0)
+    func = memory.cache(lambda: None, bind=True)
+    backend = func.store_backend
+    call_id = (func.func_id, func._get_args_id())
+
+    import threading
+
+    original_dump = FileSystemStoreBackend.dump_item
+    original_store_metadata = FileSystemStoreBackend.store_metadata
+
+    stage_name = {}
+    value_written_a = threading.Event()
+    release_a = threading.Event()
+    a_metadata_waiting = threading.Event()
+    release_a_metadata = threading.Event()
+    order = []
+    order_lock = threading.Lock()
+
+    def record(kind, generation):
+        with order_lock:
+            order.append((kind, stage_name.get(generation, generation)))
+
+    def dump(self, call_id_arg, item, verbose=1):
+        generation = call_id_arg[-1]
+        record("value", generation)
+        if generation == "gen-test-a":
+            value_written_a.set()
+            assert release_a.wait(10)
+        return original_dump(self, call_id_arg, item, verbose=verbose)
+
+    def store_metadata(self, call_id_arg, metadata):
+        generation = call_id_arg[-1]
+        record("metadata", generation)
+        if generation == "gen-test-a":
+            a_metadata_waiting.set()
+            assert release_a_metadata.wait(10)
+        return original_store_metadata(self, call_id_arg, metadata)
+
+    monkeypatch.setattr(FileSystemStoreBackend, "dump_item", dump)
+    monkeypatch.setattr(FileSystemStoreBackend, "store_metadata", store_metadata)
+
+    stage_name.update({"gen-test-a": "A", "gen-test-b": "B"})
+
+    def publish(generation, value):
+        backend.bound_publish(
+            call_id,
+            value,
+            {"input_args": {}, "time": time.time()},
+            generation=generation,
+        )
+
+    results = {}
+
+    def run_a():
+        results["a"] = publish("gen-test-a", 10)
+
+    thread_a = threading.Thread(target=run_a)
+    thread_a.start()
+    assert value_written_a.wait(10)
+
+    # A has written its value and is blocked before its metadata. B fully
+    # publishes, then A's value/metadata complete last.
+    publish("gen-test-b", 20)
+    release_a.set()
+    assert a_metadata_waiting.wait(10)
+    release_a_metadata.set()
+    thread_a.join(10)
+    assert not thread_a.is_alive()
+
+    assert order[:3] == [
+        ("value", "A"),
+        ("value", "B"),
+        ("metadata", "B"),
+    ]
+    assert order[3] == ("metadata", "A")
+
+    # Whichever computation actually published last is visible as a coherent
+    # pair: never B's value with A's metadata or the other way around.
+    status_a, value_a, metadata_a = backend.bound_read(call_id, "gen-test-a")
+    status_b, value_b, metadata_b = backend.bound_read(call_id, "gen-test-b")
+    current = [
+        (status, value, metadata, generation)
+        for status, value, metadata, generation in (
+            (status_a, value_a, metadata_a, "gen-test-a"),
+            (status_b, value_b, metadata_b, "gen-test-b"),
+        )
+        if status == "current"
+    ]
+    assert len(current) == 1
+    status, value, metadata, generation = current[0]
+    assert metadata["generation"] == generation
+    assert value == (10 if generation == "gen-test-a" else 20)
+
+    # The mirror read by plain cache entry points is also coherent.
+    regular_value = backend.load_item(call_id)
+    regular_metadata = backend.get_metadata(call_id)
+    mirror_generation = regular_metadata.get("generation")
+    assert mirror_generation in {"gen-test-a", "gen-test-b"}
+    expected = 10 if mirror_generation == "gen-test-a" else 20
+    assert regular_value == expected
+
+
+def test_bound_metadata_failure_keeps_previous_generation(tmp_path, monkeypatch):
+    memory = Memory(location=tmp_path, verbose=0)
+    calls = []
+
+    def compute():
+        calls.append(len(calls))
+        return len(calls)
+
+    func = memory.cache(compute, bind=True)
+    first = func.call_and_shelve()
+    assert first.get() == 1
+    first_metadata = first.get_metadata()
+
+    original_store_metadata = FileSystemStoreBackend.store_metadata
+
+    def failing_store_metadata(self, call_id, metadata):
+        if call_id[-1].startswith("gen-"):
+            raise RuntimeError("staging metadata write failed")
+        return original_store_metadata(self, call_id, metadata)
+
+    monkeypatch.setattr(
+        FileSystemStoreBackend, "store_metadata", failing_store_metadata
+    )
+    with raises(RuntimeError, match="staging metadata write failed"):
+        func.call_and_shelve()
+        # If publication raised, the failed staged generation must not be
+        # visible and the previously published one stays valid.
+
+    monkeypatch.setattr(
+        FileSystemStoreBackend, "store_metadata", original_store_metadata
+    )
+
+    status, value, metadata = func.store_backend.bound_read(
+        first._call_id, first.generation
+    )
+    assert status == "current"
+    assert value == 1
+    assert metadata["generation"] == first.generation
+    assert metadata["time"] == first_metadata["time"]
+    assert first.get() == 1
+
+    # No half-finished generation is left behind.
+    backend = func.store_backend
+    snapshots = os.path.join(
+        backend._bound_item_path(first._call_id), backend.BOUND_DIR
+    )
+    for entry in os.listdir(snapshots):
+        if entry == first.generation:
+            continue
+        assert not os.path.exists(
+            os.path.join(snapshots, entry, "complete.json")
+        )
+
+
+def test_bound_clear_checks_and_deletes_under_one_guard(tmp_path, monkeypatch):
+    memory = Memory(location=tmp_path, verbose=0)
+    func = memory.cache(lambda x: x, bind=True)
+
+    first = func.call_and_shelve(1)
+    backend = func.store_backend
+    call_id = first._call_id
+
+    original_bound_clear = FileSystemStoreBackend.bound_clear
+    observed = {}
+
+    def clear_after_replacement(self, call_id_arg, generation):
+        # Replace the entry between the caller's read and the actual delete.
+        backend.bound_publish(
+            call_id_arg, 2, {"time": time.time(), "input_args": {}}, generation="gen-x"
+        )
+        observed["status"] = original_bound_clear(self, call_id_arg, generation)
+        return observed["status"]
+
+    monkeypatch.setattr(FileSystemStoreBackend, "bound_clear", clear_after_replacement)
+    assert first.clear() == "replaced"
+
+    status, value, metadata = backend.bound_read(call_id, "gen-x")
+    assert status == "current"
+    assert value == 2
+    assert metadata["generation"] == "gen-x"
+
+
+def test_bound_regular_semantics_are_preserved(tmp_path):
+    memory = Memory(location=tmp_path, verbose=0)
+    func = memory.cache(lambda x: x**2)
+
+    plain = func.call_and_shelve(3)
+    assert isinstance(plain, MemorizedResult)
+    assert plain.get() == 9
+    plain.clear()
+    with raises(KeyError):
+        plain.get()
+
+    bound_func = memory.cache(lambda x: x**2, bind=True)
+    # bind only changes the credential returned by shelving; plain values and
+    # the regular cache entry semantics stay as before.
+    assert bound_func(3) == 9
+    assert bound_func.check_call_in_cache(3)
+    receipt = bound_func.call_and_shelve(3)
+    assert isinstance(receipt, BoundMemorizedResult)
+    assert receipt.get() == 9
+
+    # The plain Memory.get()/cache entry point can read the published value.
+    assert memory.cache(lambda x: x**2)(3) == 9
+
+    memory.clear(warn=False)
+    assert receipt.status == "incomplete"
+    with raises(BoundResultUnavailable):
+        receipt.get()
+
+
+def test_bound_metadata_write_error_after_value_staging(tmp_path, monkeypatch):
+    memory = Memory(location=tmp_path, verbose=0)
+
+    def compute():
+        return 1
+
+    func = memory.cache(compute, bind=True)
+    first = func.call_and_shelve()
+    assert first.get() == 1
+
+    original_store_metadata = FileSystemStoreBackend.store_metadata
+
+    def failing_store_metadata(self, call_id, metadata):
+        raise RuntimeError("metadata write error")
+
+    monkeypatch.setattr(
+        FileSystemStoreBackend, "store_metadata", failing_store_metadata
+    )
+    with raises(RuntimeError, match="metadata write error"):
+        func.call_and_shelve()
+
+    monkeypatch.setattr(
+        FileSystemStoreBackend, "store_metadata", original_store_metadata
+    )
+
+    # The value was staged, but without metadata it must not have been
+    # published.  The previously readable receipt and the effective
+    # generation both stay consistent.
+    assert first.status == "current"
+    assert first.get() == 1
+    status, value, metadata = func.store_backend.bound_read(
+        first._call_id, first.generation
+    )
+    assert status == "current"
+    assert value == 1
+    assert metadata["generation"] == first.generation
+
+    # No staged generation is left with a complete marker.
+    backend = func.store_backend
+    snapshots = os.path.join(
+        backend._bound_item_path(first._call_id), backend.BOUND_DIR
+    )
+    for entry in os.listdir(snapshots):
+        if entry == first.generation:
+            continue
+        assert not os.path.exists(
+            os.path.join(snapshots, entry, "complete.json")
+        )
+
+
+def test_bound_receipt_helpers_are_consistent(tmp_path):
+    memory = Memory(location=tmp_path, verbose=0)
+    func = memory.cache(lambda x: x**2, bind=True)
+
+    receipt = func.call_and_shelve(2)
+    value, metadata = receipt.get_with_metadata()
+    assert value == 4
+    assert metadata["generation"] == receipt.generation
+    assert receipt.metadata["generation"] == receipt.generation
+    assert receipt.state == receipt.status == "current"
+
+    status, inspected_value, inspected_metadata = receipt.inspect()
+    assert status == "current"
+    assert inspected_value == 4
+    assert inspected_metadata["generation"] == receipt.generation
+
+    # get_metadata is also tied to the same completed generation.
+    assert receipt.get_metadata()["generation"] == receipt.generation
