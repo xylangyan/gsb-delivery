@@ -29,6 +29,21 @@ from .export import (
     to_pandas,
 )
 from .mdfreader import Mdf, MdfInfo
+from .vlsd_pickup import (
+    AuditRow,
+    AuditSheet,
+    DataAreaCatalog,
+    MissingSegmentError,
+    PhysicalBlock,
+    PickupReport,
+    PickupSession,
+    PickResult,
+    SampleRecordIndex,
+    VariableLengthPickup,
+    pick_audit,
+    read_record_at,
+    scan_length_prefixed,
+)
 
 __all__ = [
     'Mdf',
@@ -41,4 +56,17 @@ __all__ = [
     'export_parquet',
     'export_xlsx',
     'to_pandas',
+    'AuditRow',
+    'AuditSheet',
+    'DataAreaCatalog',
+    'MissingSegmentError',
+    'PhysicalBlock',
+    'PickupReport',
+    'PickupSession',
+    'PickResult',
+    'SampleRecordIndex',
+    'VariableLengthPickup',
+    'pick_audit',
+    'read_record_at',
+    'scan_length_prefixed',
 ]
