@@ -1,0 +1,52 @@
+{
+  "datasetJSONCreationDateTime": "2026-12-05T00:00:00+00:00",
+  "datasetJSONVersion": "1.1.0",
+  "fileOID": "FILE.GSB1109.ANON.60001",
+  "originator": "gsb1109-anonymous-fixture",
+  "studyOID": "STUDY.GSB1109.ANON",
+  "metaDataVersionOID": "MDV.GSB1109.ANON.1",
+  "itemGroupOID": "IG.V1.B",
+  "records": 2,
+  "name": "B",
+  "label": "B",
+  "columns": [
+    {
+      "itemOID": "IT.QTY",
+      "name": "QTY",
+      "label": "QTY",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.C",
+      "name": "C",
+      "label": "C",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.SUBJID",
+      "name": "SUBJID",
+      "label": "SUBJID",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.VISIT",
+      "name": "VISIT",
+      "label": "VISIT",
+      "dataType": "string"
+    }
+  ],
+  "rows": [
+    [
+      "0",
+      "B-C1",
+      "ANON-B01",
+      "V1"
+    ],
+    [
+      null,
+      "B-C2",
+      "ANON-B01",
+      "V1"
+    ]
+  ]
+}

@@ -1,0 +1,559 @@
+{
+  "byteRule": "UTF-8 compact JSON array; cost is len(json.dumps(records, separators=(',',':')).encode('utf-8'))",
+  "allowedEvidenceTypes": [
+    "cell_value_with_coordinate",
+    "reusable_column_definition"
+  ],
+  "dependencyRule": "A target is restored only when every required evidence record is selected; partial dependency is not counted.",
+  "coordinateLegend": {
+    "d": "column definition; o=original ItemOID, n=output name, g=scope group OIDs in order, dt=data type",
+    "c": "cell evidence; a=[group alias, visit, source ItemGroupDataSeq, output C slot], v=exact ODM string value, s=a means absent ItemData",
+    "groupAliasA": "IG.V1.A",
+    "groupAliasB": "IG.V1.B",
+    "C0": "first native column whose Dataset-JSON name is C",
+    "C1": "second native column whose Dataset-JSON name is C",
+    "C2": "third native column whose Dataset-JSON name is C"
+  },
+  "sweep": [
+    {
+      "budgetBytes": 64,
+      "optimal": {
+        "selectedIds": [],
+        "attachmentBytes": 2,
+        "restoredTargets": [],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": []
+      }
+    },
+    {
+      "budgetBytes": 80,
+      "optimal": {
+        "selectedIds": [
+          "DA"
+        ],
+        "attachmentBytes": 67,
+        "restoredTargets": [
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": []
+      }
+    },
+    {
+      "budgetBytes": 96,
+      "optimal": {
+        "selectedIds": [
+          "DA"
+        ],
+        "attachmentBytes": 67,
+        "restoredTargets": [
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": []
+      }
+    },
+    {
+      "budgetBytes": 112,
+      "optimal": {
+        "selectedIds": [
+          "DA"
+        ],
+        "attachmentBytes": 67,
+        "restoredTargets": [
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": []
+      }
+    },
+    {
+      "budgetBytes": 124,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "E0"
+        ],
+        "attachmentBytes": 123,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value"
+        ],
+        "missingTargets": [
+          "T02_A_V1_seq2_IT_C_absent",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 128,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "E0"
+        ],
+        "attachmentBytes": 123,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value"
+        ],
+        "missingTargets": [
+          "T02_A_V1_seq2_IT_C_absent",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 144,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA"
+        ],
+        "attachmentBytes": 140,
+        "restoredTargets": [
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+            "required": [
+              "D",
+              "E0"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          },
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 160,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA"
+        ],
+        "attachmentBytes": 140,
+        "restoredTargets": [
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+            "required": [
+              "D",
+              "E0"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          },
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 175,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA"
+        ],
+        "attachmentBytes": 140,
+        "restoredTargets": [
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+            "required": [
+              "D",
+              "E0"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          },
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 192,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "E0"
+        ],
+        "attachmentBytes": 189,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 224,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "DQ"
+        ],
+        "attachmentBytes": 218,
+        "restoredTargets": [
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+            "required": [
+              "D",
+              "E0"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          },
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 256,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "DQ"
+        ],
+        "attachmentBytes": 218,
+        "restoredTargets": [
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+            "required": [
+              "D",
+              "E0"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          },
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 288,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "DQ",
+          "E0"
+        ],
+        "attachmentBytes": 267,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "missingTargets": [
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "budgetBytes": 320,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "DQ",
+          "E0",
+          "E1"
+        ],
+        "attachmentBytes": 317,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "missingTargets": [
+          "T07_A_V1_seq1_IT_SPELL_C_spelling"
+        ],
+        "halfDependencyTargets": []
+      }
+    },
+    {
+      "budgetBytes": 384,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "DQ",
+          "E0",
+          "E1"
+        ],
+        "attachmentBytes": 317,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "missingTargets": [
+          "T07_A_V1_seq1_IT_SPELL_C_spelling"
+        ],
+        "halfDependencyTargets": []
+      }
+    },
+    {
+      "budgetBytes": 480,
+      "optimal": {
+        "selectedIds": [
+          "D",
+          "DA",
+          "DP",
+          "DQ",
+          "E0",
+          "E1"
+        ],
+        "attachmentBytes": 387,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "missingTargets": [],
+        "halfDependencyTargets": []
+      }
+    }
+  ]
+}

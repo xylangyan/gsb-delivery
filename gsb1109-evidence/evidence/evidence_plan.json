@@ -1,0 +1,191 @@
+{
+  "budgetBytes": 124,
+  "selectedAttachment": "evidence/evidence_attachment.json",
+  "measuredAttachmentBytes": 123,
+  "optimizerObjective": "maximize fully restored targets; tie-break by minimum compact attachment bytes",
+  "selectedRecords": [
+    {
+      "t": "d",
+      "id": "D",
+      "o": "IT.C",
+      "n": "C",
+      "g": [
+        "IG.V1.A",
+        "IG.V1.B"
+      ],
+      "dt": "s"
+    },
+    {
+      "t": "c",
+      "id": "E0",
+      "a": [
+        "A",
+        "V1",
+        1,
+        "C0"
+      ],
+      "v": ""
+    }
+  ],
+  "evaluation": {
+    "selectedIds": [
+      "D",
+      "E0"
+    ],
+    "attachmentBytes": 123,
+    "restoredTargets": [
+      "T01_A_V1_seq1_IT_C_explicit_empty",
+      "T03_B_V1_seq1_IT_C_value",
+      "T04_B_V1_seq2_IT_C_value"
+    ],
+    "missingTargets": [
+      "T02_A_V1_seq2_IT_C_absent",
+      "T05_A_V1_seq1_IT_A_C_collision",
+      "T06_A_V1_seq2_IT_A_C_collision",
+      "T07_A_V1_seq1_IT_SPELL_C_spelling",
+      "T08_A_V1_seq2_IT_QTY_zero",
+      "T09_B_V1_seq1_IT_QTY_zero"
+    ],
+    "halfDependencyTargets": [
+      {
+        "target": "T02_A_V1_seq2_IT_C_absent",
+        "required": [
+          "D",
+          "E1"
+        ],
+        "selectedDependencies": [
+          "D"
+        ]
+      }
+    ]
+  },
+  "scenarioBudgets": {
+    "initialComparisonBudgetBytes": 175,
+    "initialOptimalAttachment": "evidence/evidence_attachment_initial_175.json",
+    "initialMeasuredBytes": 140,
+    "initialEvaluation": {
+      "selectedIds": [
+        "D",
+        "DA"
+      ],
+      "attachmentBytes": 140,
+      "restoredTargets": [
+        "T03_B_V1_seq1_IT_C_value",
+        "T04_B_V1_seq2_IT_C_value",
+        "T05_A_V1_seq1_IT_A_C_collision",
+        "T06_A_V1_seq2_IT_A_C_collision"
+      ],
+      "missingTargets": [
+        "T01_A_V1_seq1_IT_C_explicit_empty",
+        "T02_A_V1_seq2_IT_C_absent",
+        "T07_A_V1_seq1_IT_SPELL_C_spelling",
+        "T08_A_V1_seq2_IT_QTY_zero",
+        "T09_B_V1_seq1_IT_QTY_zero"
+      ],
+      "halfDependencyTargets": [
+        {
+          "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+          "required": [
+            "D",
+            "E0"
+          ],
+          "selectedDependencies": [
+            "D"
+          ]
+        },
+        {
+          "target": "T02_A_V1_seq2_IT_C_absent",
+          "required": [
+            "D",
+            "E1"
+          ],
+          "selectedDependencies": [
+            "D"
+          ]
+        }
+      ]
+    },
+    "loweredBudgetBytes": 124,
+    "loweredOptimalAttachment": "evidence/evidence_attachment_lowered_124.json",
+    "loweredMeasuredBytes": 123,
+    "loweredEvaluation": {
+      "selectedIds": [
+        "D",
+        "E0"
+      ],
+      "attachmentBytes": 123,
+      "restoredTargets": [
+        "T01_A_V1_seq1_IT_C_explicit_empty",
+        "T03_B_V1_seq1_IT_C_value",
+        "T04_B_V1_seq2_IT_C_value"
+      ],
+      "missingTargets": [
+        "T02_A_V1_seq2_IT_C_absent",
+        "T05_A_V1_seq1_IT_A_C_collision",
+        "T06_A_V1_seq2_IT_A_C_collision",
+        "T07_A_V1_seq1_IT_SPELL_C_spelling",
+        "T08_A_V1_seq2_IT_QTY_zero",
+        "T09_B_V1_seq1_IT_QTY_zero"
+      ],
+      "halfDependencyTargets": [
+        {
+          "target": "T02_A_V1_seq2_IT_C_absent",
+          "required": [
+            "D",
+            "E1"
+          ],
+          "selectedDependencies": [
+            "D"
+          ]
+        }
+      ]
+    }
+  },
+  "strategyComparison": {
+    "naiveThreeCellCredentials": {
+      "file": "evidence/naive_three_cell_credentials.json",
+      "bytes": 177,
+      "fitsInitialBudget175": false,
+      "coversSelfContainedCells": [
+        "T01_A_V1_seq1_IT_C_explicit_empty",
+        "T02_A_V1_seq2_IT_C_absent",
+        "T03_B_V1_seq1_IT_C_value"
+      ]
+    },
+    "sharedDefinitionPlusTwoCoordinates": {
+      "file": "evidence/shared_def_two_coords.json",
+      "bytes": 173,
+      "fitsInitialBudget175": true,
+      "dependencyClosure": {
+        "selectedIds": [
+          "D",
+          "E0",
+          "E1"
+        ],
+        "attachmentBytes": 173,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value"
+        ],
+        "missingTargets": [
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": []
+      }
+    }
+  },
+  "candidateCosts": {
+    "D": 74,
+    "DA": 67,
+    "DP": 71,
+    "DQ": 79,
+    "E0": 50,
+    "E1": 51
+  }
+}

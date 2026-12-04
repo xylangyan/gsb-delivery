@@ -1,0 +1,68 @@
+{
+  "datasetJSONCreationDateTime": "2026-12-05T00:00:00+00:00",
+  "datasetJSONVersion": "1.1.0",
+  "fileOID": "FILE.GSB1109.ANON.60001",
+  "originator": "gsb1109-anonymous-fixture",
+  "studyOID": "STUDY.GSB1109.ANON",
+  "metaDataVersionOID": "MDV.GSB1109.ANON.1",
+  "itemGroupOID": "IG.V1.A",
+  "records": 2,
+  "name": "A",
+  "label": "A",
+  "columns": [
+    {
+      "itemOID": "IT.VISIT",
+      "name": "VISIT",
+      "label": "VISIT",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.SUBJID",
+      "name": "SUBJID",
+      "label": "SUBJID",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.C",
+      "name": "C",
+      "label": "C",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.A.C",
+      "name": "C",
+      "label": "C",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.SPELL.C",
+      "name": "C",
+      "label": "C",
+      "dataType": "string"
+    },
+    {
+      "itemOID": "IT.QTY",
+      "name": "QTY",
+      "label": "QTY",
+      "dataType": "string"
+    }
+  ],
+  "rows": [
+    [
+      "V1",
+      "ANON-A01",
+      "",
+      "A-C1",
+      "SPELL-1",
+      null
+    ],
+    [
+      "V1",
+      "ANON-A01",
+      null,
+      "A-C2",
+      null,
+      "0"
+    ]
+  ]
+}

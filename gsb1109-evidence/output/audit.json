@@ -1,0 +1,882 @@
+{
+  "taskId": "GSB1109-PERSONAL-60001",
+  "fixtureNote": "No external task sample or numeric budget was readable in the workspace; this script constructs the required anonymous two-group V1 fixture and parameterizes the budget.",
+  "sourceXml": "input/anonymous_v1_c.xml",
+  "nativeLibrary": {
+    "package": "odmlib",
+    "version": "0.2.1"
+  },
+  "conversionWarnings": [],
+  "loadedSourceRows": [
+    {
+      "groupOID": "IG.V1.A",
+      "seq": 1,
+      "items": [
+        [
+          "IT.VISIT",
+          "V1"
+        ],
+        [
+          "IT.SUBJID",
+          "ANON-A01"
+        ],
+        [
+          "IT.C",
+          ""
+        ],
+        [
+          "IT.A.C",
+          "A-C1"
+        ],
+        [
+          "IT.SPELL.C",
+          "SPELL-1"
+        ]
+      ]
+    },
+    {
+      "groupOID": "IG.V1.A",
+      "seq": 2,
+      "items": [
+        [
+          "IT.VISIT",
+          "V1"
+        ],
+        [
+          "IT.SUBJID",
+          "ANON-A01"
+        ],
+        [
+          "IT.A.C",
+          "A-C2"
+        ],
+        [
+          "IT.QTY",
+          "0"
+        ]
+      ]
+    },
+    {
+      "groupOID": "IG.V1.B",
+      "seq": 1,
+      "items": [
+        [
+          "IT.VISIT",
+          "V1"
+        ],
+        [
+          "IT.SUBJID",
+          "ANON-B01"
+        ],
+        [
+          "IT.C",
+          "B-C1"
+        ],
+        [
+          "IT.QTY",
+          "0"
+        ]
+      ]
+    },
+    {
+      "groupOID": "IG.V1.B",
+      "seq": 2,
+      "items": [
+        [
+          "IT.VISIT",
+          "V1"
+        ],
+        [
+          "IT.SUBJID",
+          "ANON-B01"
+        ],
+        [
+          "IT.C",
+          "B-C2"
+        ]
+      ]
+    }
+  ],
+  "productFiles": [
+    "output/v1_group_a.json",
+    "output/v1_group_b.json"
+  ],
+  "productStandardKeyValidation": [
+    {
+      "file": "output/v1_group_a.json",
+      "topLevelKeys": [
+        "columns",
+        "datasetJSONCreationDateTime",
+        "datasetJSONVersion",
+        "fileOID",
+        "itemGroupOID",
+        "label",
+        "metaDataVersionOID",
+        "name",
+        "originator",
+        "records",
+        "rows",
+        "studyOID"
+      ],
+      "topLevelExtraKeys": [],
+      "columnExtraKeys": [],
+      "jsonRoundTripParsed": true,
+      "conformsToDeclaredStandardKeys": true
+    },
+    {
+      "file": "output/v1_group_b.json",
+      "topLevelKeys": [
+        "columns",
+        "datasetJSONCreationDateTime",
+        "datasetJSONVersion",
+        "fileOID",
+        "itemGroupOID",
+        "label",
+        "metaDataVersionOID",
+        "name",
+        "originator",
+        "records",
+        "rows",
+        "studyOID"
+      ],
+      "topLevelExtraKeys": [],
+      "columnExtraKeys": [],
+      "jsonRoundTripParsed": true,
+      "conformsToDeclaredStandardKeys": true
+    }
+  ],
+  "cellAudit": [
+    {
+      "cell_id": "IG.V1.A|V1|seq1|IT.VISIT",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.VISIT",
+      "sourceState": "present",
+      "sourceValue": "V1",
+      "jsonValue": "V1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"V1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "V1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq1|IT.SUBJID",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.SUBJID",
+      "sourceState": "present",
+      "sourceValue": "ANON-A01",
+      "jsonValue": "ANON-A01",
+      "jsonPythonType": "str",
+      "jsonToken": "\"ANON-A01\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "ANON-A01",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq1|IT.C",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.C",
+      "sourceState": "explicit_empty_text",
+      "sourceValue": "",
+      "jsonValue": "",
+      "jsonPythonType": "str",
+      "jsonToken": "\"\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq1|IT.A.C",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.A.C",
+      "sourceState": "present",
+      "sourceValue": "A-C1",
+      "jsonValue": "A-C1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"A-C1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "A-C1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq1|IT.SPELL.C",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.SPELL.C",
+      "sourceState": "present",
+      "sourceValue": "SPELL-1",
+      "jsonValue": "SPELL-1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"SPELL-1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "SPELL-1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq1|IT.QTY",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.QTY",
+      "sourceState": "field_absent",
+      "sourceValue": null,
+      "jsonValue": null,
+      "jsonPythonType": "NoneType",
+      "jsonToken": "null",
+      "jsonNativeMatch": true,
+      "roundtripValue": null,
+      "roundtripPresent": false,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq2|IT.VISIT",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.VISIT",
+      "sourceState": "present",
+      "sourceValue": "V1",
+      "jsonValue": "V1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"V1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "V1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq2|IT.SUBJID",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.SUBJID",
+      "sourceState": "present",
+      "sourceValue": "ANON-A01",
+      "jsonValue": "ANON-A01",
+      "jsonPythonType": "str",
+      "jsonToken": "\"ANON-A01\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "ANON-A01",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq2|IT.C",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.C",
+      "sourceState": "field_absent",
+      "sourceValue": null,
+      "jsonValue": null,
+      "jsonPythonType": "NoneType",
+      "jsonToken": "null",
+      "jsonNativeMatch": true,
+      "roundtripValue": null,
+      "roundtripPresent": false,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq2|IT.A.C",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.A.C",
+      "sourceState": "present",
+      "sourceValue": "A-C2",
+      "jsonValue": "A-C2",
+      "jsonPythonType": "str",
+      "jsonToken": "\"A-C2\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "A-C2",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq2|IT.SPELL.C",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.SPELL.C",
+      "sourceState": "field_absent",
+      "sourceValue": null,
+      "jsonValue": null,
+      "jsonPythonType": "NoneType",
+      "jsonToken": "null",
+      "jsonNativeMatch": true,
+      "roundtripValue": null,
+      "roundtripPresent": false,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.A|V1|seq2|IT.QTY",
+      "groupOID": "IG.V1.A",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.QTY",
+      "sourceState": "numeric_zero_as_odm_string",
+      "sourceValue": "0",
+      "jsonValue": "0",
+      "jsonPythonType": "str",
+      "jsonToken": "\"0\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "0",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq1|IT.VISIT",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.VISIT",
+      "sourceState": "present",
+      "sourceValue": "V1",
+      "jsonValue": "V1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"V1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "V1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq1|IT.SUBJID",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.SUBJID",
+      "sourceState": "present",
+      "sourceValue": "ANON-B01",
+      "jsonValue": "ANON-B01",
+      "jsonPythonType": "str",
+      "jsonToken": "\"ANON-B01\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "ANON-B01",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq1|IT.C",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.C",
+      "sourceState": "present",
+      "sourceValue": "B-C1",
+      "jsonValue": "B-C1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"B-C1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "B-C1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq1|IT.QTY",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 0,
+      "sourceSeq": 1,
+      "itemOID": "IT.QTY",
+      "sourceState": "numeric_zero_as_odm_string",
+      "sourceValue": "0",
+      "jsonValue": "0",
+      "jsonPythonType": "str",
+      "jsonToken": "\"0\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "0",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq2|IT.VISIT",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.VISIT",
+      "sourceState": "present",
+      "sourceValue": "V1",
+      "jsonValue": "V1",
+      "jsonPythonType": "str",
+      "jsonToken": "\"V1\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "V1",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq2|IT.SUBJID",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.SUBJID",
+      "sourceState": "present",
+      "sourceValue": "ANON-B01",
+      "jsonValue": "ANON-B01",
+      "jsonPythonType": "str",
+      "jsonToken": "\"ANON-B01\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "ANON-B01",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq2|IT.C",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.C",
+      "sourceState": "present",
+      "sourceValue": "B-C2",
+      "jsonValue": "B-C2",
+      "jsonPythonType": "str",
+      "jsonToken": "\"B-C2\"",
+      "jsonNativeMatch": true,
+      "roundtripValue": "B-C2",
+      "roundtripPresent": true,
+      "roundtripNativeMatch": true
+    },
+    {
+      "cell_id": "IG.V1.B|V1|seq2|IT.QTY",
+      "groupOID": "IG.V1.B",
+      "visitName": "V1",
+      "rowIndex": 1,
+      "sourceSeq": 2,
+      "itemOID": "IT.QTY",
+      "sourceState": "field_absent",
+      "sourceValue": null,
+      "jsonValue": null,
+      "jsonPythonType": "NoneType",
+      "jsonToken": "null",
+      "jsonNativeMatch": true,
+      "roundtripValue": null,
+      "roundtripPresent": false,
+      "roundtripNativeMatch": true
+    }
+  ],
+  "edgeComparison": {
+    "explicitEmptyCellId": "IG.V1.A|V1|seq1|IT.C",
+    "explicitEmptyJsonToken": "\"\"",
+    "absentCellId": "IG.V1.A|V1|seq2|IT.C",
+    "absentJsonToken": "null",
+    "sameJsonRepresentation": false,
+    "nativeResult": "different: explicit empty text is \"\"; absent ItemData is aligned to null",
+    "zeroCells": [
+      {
+        "cellId": "IG.V1.A|V1|seq1|IT.QTY",
+        "jsonToken": "null",
+        "jsonPythonType": "NoneType",
+        "nativeJsonMatch": true,
+        "roundtripNativeMatch": true
+      },
+      {
+        "cellId": "IG.V1.A|V1|seq2|IT.QTY",
+        "jsonToken": "\"0\"",
+        "jsonPythonType": "str",
+        "nativeJsonMatch": true,
+        "roundtripNativeMatch": true
+      },
+      {
+        "cellId": "IG.V1.B|V1|seq1|IT.QTY",
+        "jsonToken": "\"0\"",
+        "jsonPythonType": "str",
+        "nativeJsonMatch": true,
+        "roundtripNativeMatch": true
+      },
+      {
+        "cellId": "IG.V1.B|V1|seq2|IT.QTY",
+        "jsonToken": "null",
+        "jsonPythonType": "NoneType",
+        "nativeJsonMatch": true,
+        "roundtripNativeMatch": true
+      }
+    ]
+  },
+  "roundtripSummary": [
+    {
+      "groupOID": "IG.V1.A",
+      "roundtripXml": "output/roundtrip/IG_V1_A.roundtrip.xml",
+      "roundtripGroupCount": 2,
+      "roundtripGroupOIDs": [
+        "IG.V1.A",
+        "IG.V1.A"
+      ]
+    },
+    {
+      "groupOID": "IG.V1.B",
+      "roundtripXml": "output/roundtrip/IG_V1_B.roundtrip.xml",
+      "roundtripGroupCount": 2,
+      "roundtripGroupOIDs": [
+        "IG.V1.B",
+        "IG.V1.B"
+      ]
+    }
+  ],
+  "reorderCheck": {
+    "IG.V1.A": {
+      "permutation": [
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "reorderedJson": "output/reorder_check/IG_V1_A.reordered.json",
+      "reorderedRoundtripXml": "output/reorder_check/IG_V1_A.reordered.roundtrip.xml",
+      "allIdentityCellsMatchAfterMetadataAndRowsPermutedTogether": true,
+      "cellChecks": [
+        {
+          "cellId": "IG.V1.A|V1|seq1|IT.VISIT",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq1|IT.SUBJID",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq1|IT.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq1|IT.A.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq1|IT.SPELL.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq1|IT.QTY",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq2|IT.VISIT",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq2|IT.SUBJID",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq2|IT.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq2|IT.A.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq2|IT.SPELL.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.A|V1|seq2|IT.QTY",
+          "match": true
+        }
+      ]
+    },
+    "IG.V1.B": {
+      "permutation": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "reorderedJson": "output/reorder_check/IG_V1_B.reordered.json",
+      "reorderedRoundtripXml": "output/reorder_check/IG_V1_B.reordered.roundtrip.xml",
+      "allIdentityCellsMatchAfterMetadataAndRowsPermutedTogether": true,
+      "cellChecks": [
+        {
+          "cellId": "IG.V1.B|V1|seq1|IT.VISIT",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq1|IT.SUBJID",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq1|IT.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq1|IT.QTY",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq2|IT.VISIT",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq2|IT.SUBJID",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq2|IT.C",
+          "match": true
+        },
+        {
+          "cellId": "IG.V1.B|V1|seq2|IT.QTY",
+          "match": true
+        }
+      ]
+    }
+  },
+  "v1IdentityCheck": {
+    "processedDatasetOrder": [
+      "IG.V1.B",
+      "IG.V1.A"
+    ],
+    "bothVisitNamesAreV1": true,
+    "sharedCByGroup": {
+      "IG.V1.A": {
+        "0": "\"\"",
+        "1": "null"
+      },
+      "IG.V1.B": {
+        "0": "\"B-C1\"",
+        "1": "\"B-C2\""
+      }
+    },
+    "noCrossGroupPlacement": true,
+    "reorderChecks": {
+      "IG.V1.A": {
+        "allIdentityCellsMatch": true
+      },
+      "IG.V1.B": {
+        "allIdentityCellsMatch": true
+      }
+    }
+  },
+  "evidencePlan": {
+    "budgetBytes": 124,
+    "selectedAttachment": "evidence/evidence_attachment.json",
+    "measuredAttachmentBytes": 123,
+    "optimizerObjective": "maximize fully restored targets; tie-break by minimum compact attachment bytes",
+    "selectedRecords": [
+      {
+        "t": "d",
+        "id": "D",
+        "o": "IT.C",
+        "n": "C",
+        "g": [
+          "IG.V1.A",
+          "IG.V1.B"
+        ],
+        "dt": "s"
+      },
+      {
+        "t": "c",
+        "id": "E0",
+        "a": [
+          "A",
+          "V1",
+          1,
+          "C0"
+        ],
+        "v": ""
+      }
+    ],
+    "evaluation": {
+      "selectedIds": [
+        "D",
+        "E0"
+      ],
+      "attachmentBytes": 123,
+      "restoredTargets": [
+        "T01_A_V1_seq1_IT_C_explicit_empty",
+        "T03_B_V1_seq1_IT_C_value",
+        "T04_B_V1_seq2_IT_C_value"
+      ],
+      "missingTargets": [
+        "T02_A_V1_seq2_IT_C_absent",
+        "T05_A_V1_seq1_IT_A_C_collision",
+        "T06_A_V1_seq2_IT_A_C_collision",
+        "T07_A_V1_seq1_IT_SPELL_C_spelling",
+        "T08_A_V1_seq2_IT_QTY_zero",
+        "T09_B_V1_seq1_IT_QTY_zero"
+      ],
+      "halfDependencyTargets": [
+        {
+          "target": "T02_A_V1_seq2_IT_C_absent",
+          "required": [
+            "D",
+            "E1"
+          ],
+          "selectedDependencies": [
+            "D"
+          ]
+        }
+      ]
+    },
+    "scenarioBudgets": {
+      "initialComparisonBudgetBytes": 175,
+      "initialOptimalAttachment": "evidence/evidence_attachment_initial_175.json",
+      "initialMeasuredBytes": 140,
+      "initialEvaluation": {
+        "selectedIds": [
+          "D",
+          "DA"
+        ],
+        "attachmentBytes": 140,
+        "restoredTargets": [
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision"
+        ],
+        "missingTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T01_A_V1_seq1_IT_C_explicit_empty",
+            "required": [
+              "D",
+              "E0"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          },
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      },
+      "loweredBudgetBytes": 124,
+      "loweredOptimalAttachment": "evidence/evidence_attachment_lowered_124.json",
+      "loweredMeasuredBytes": 123,
+      "loweredEvaluation": {
+        "selectedIds": [
+          "D",
+          "E0"
+        ],
+        "attachmentBytes": 123,
+        "restoredTargets": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T03_B_V1_seq1_IT_C_value",
+          "T04_B_V1_seq2_IT_C_value"
+        ],
+        "missingTargets": [
+          "T02_A_V1_seq2_IT_C_absent",
+          "T05_A_V1_seq1_IT_A_C_collision",
+          "T06_A_V1_seq2_IT_A_C_collision",
+          "T07_A_V1_seq1_IT_SPELL_C_spelling",
+          "T08_A_V1_seq2_IT_QTY_zero",
+          "T09_B_V1_seq1_IT_QTY_zero"
+        ],
+        "halfDependencyTargets": [
+          {
+            "target": "T02_A_V1_seq2_IT_C_absent",
+            "required": [
+              "D",
+              "E1"
+            ],
+            "selectedDependencies": [
+              "D"
+            ]
+          }
+        ]
+      }
+    },
+    "strategyComparison": {
+      "naiveThreeCellCredentials": {
+        "file": "evidence/naive_three_cell_credentials.json",
+        "bytes": 177,
+        "fitsInitialBudget175": false,
+        "coversSelfContainedCells": [
+          "T01_A_V1_seq1_IT_C_explicit_empty",
+          "T02_A_V1_seq2_IT_C_absent",
+          "T03_B_V1_seq1_IT_C_value"
+        ]
+      },
+      "sharedDefinitionPlusTwoCoordinates": {
+        "file": "evidence/shared_def_two_coords.json",
+        "bytes": 173,
+        "fitsInitialBudget175": true,
+        "dependencyClosure": {
+          "selectedIds": [
+            "D",
+            "E0",
+            "E1"
+          ],
+          "attachmentBytes": 173,
+          "restoredTargets": [
+            "T01_A_V1_seq1_IT_C_explicit_empty",
+            "T02_A_V1_seq2_IT_C_absent",
+            "T03_B_V1_seq1_IT_C_value",
+            "T04_B_V1_seq2_IT_C_value"
+          ],
+          "missingTargets": [
+            "T05_A_V1_seq1_IT_A_C_collision",
+            "T06_A_V1_seq2_IT_A_C_collision",
+            "T07_A_V1_seq1_IT_SPELL_C_spelling",
+            "T08_A_V1_seq2_IT_QTY_zero",
+            "T09_B_V1_seq1_IT_QTY_zero"
+          ],
+          "halfDependencyTargets": []
+        }
+      }
+    },
+    "candidateCosts": {
+      "D": 74,
+      "DA": 67,
+      "DP": 71,
+      "DQ": 79,
+      "E0": 50,
+      "E1": 51
+    }
+  },
+  "counts": {
+    "sourceLogicalCells": 20,
+    "jsonNativeMatches": 20,
+    "roundtripNativeMatches": 20,
+    "productsWithoutExtraKeys": 2,
+    "reorderGroupsPassed": 2
+  }
+}
