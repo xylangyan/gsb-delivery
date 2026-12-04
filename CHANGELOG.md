@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026/12/05 Version 16.1.1
+
+- 🤖 Fix `pyee.cls.evented` inheritance registration when an instance switches
+  `event_emitter` during construction: parent declarations remain live on the
+  temporary emitter while the child constructor runs and are handed to the
+  final emitter together with child declarations in parent-first order;
+  declarative callbacks added by a construction that raises are rolled back
+  from every emitter touched, while observers registered directly by user
+  code or external callers are left in place.
+
 ## 2026/11/14 Version 16.1.0
 
 - Use modernized Python type annotations

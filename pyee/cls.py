@@ -1,4 +1,5 @@
 from collections.abc import Callable, Iterator
+from contextlib import suppress
 from dataclasses import dataclass
 from functools import wraps
 from inspect import getattr_static
@@ -114,6 +115,72 @@ def _bind(self: Any, method: Any) -> Any:
     return bound
 
 
+@dataclass
+class _Registration:
+    event: str
+    callback: Callable[..., Any]
+    emitter: EventEmitter
+
+
+class _RegistrationSession:
+    """
+    The declarative callbacks registered while one instance is constructed.
+
+    Each wrapped ``__init__`` level joins the session owned by the outermost
+    wrapper of the construction chain. Every framework-owned binding is
+    recorded together with the exact callable used as the emitter key, so the
+    declarations can be handed over to the instance's final emitter or rolled
+    back after a failed construction without touching observers that user code
+    or external callers registered directly.
+    """
+
+    def __init__(self) -> None:
+        self.registrations: list[_Registration] = []
+
+    def add_level(
+        self, emitter: EventEmitter, instance: Any, handlers: list[Handler]
+    ) -> None:
+        for handler in handlers:
+            callback = _bind(instance, handler.method)
+            emitter.on(handler.event, callback)
+            self.registrations.append(
+                _Registration(event=handler.event, callback=callback, emitter=emitter)
+            )
+
+    def rollback(self) -> None:
+        """Remove every framework-owned callback added for this construction."""
+        for registration in reversed(self.registrations):
+            with suppress(Exception):
+                registration.emitter.remove_listener(
+                    registration.event, registration.callback
+                )
+
+    def handoff(self, final_emitter: EventEmitter) -> None:
+        """Move all declarative callbacks onto the final emitter in order.
+
+        Bindings are detached from the emitters they were registered on during
+        construction and then re-registered on the final emitter in collection
+        order. The wrapped ``__init__`` chain registers parent levels before
+        child levels, so this yields parent-first, child-second ordering and
+        leaves exactly one binding per declaration on the final emitter.
+        """
+        for registration in self.registrations:
+            with suppress(Exception):
+                registration.emitter.remove_listener(
+                    registration.event, registration.callback
+                )
+
+        for registration in self.registrations:
+            final_emitter.on(registration.event, registration.callback)
+            registration.emitter = final_emitter
+
+
+# Construction sessions keyed by ``id(instance)``. The outermost wrapped
+# ``__init__`` creates and owns the session; nested wrappers for parent
+# classes join it. Entries are always removed when construction finishes.
+_SESSIONS: dict[int, _RegistrationSession] = {}
+
+
 def evented[Cls: type[Any]](cls: Cls) -> Cls:
     """
     Configure an evented class.
@@ -159,6 +226,20 @@ def evented[Cls: type[Any]](cls: Cls) -> Cls:
             await self.some_async_action(*args, **kwargs)
     ```
 
+    Each decorated class level registers its `on` methods on the
+    `self.event_emitter` that exists when that level's `__init__` wrapper
+    finishes. Parent levels therefore already listen on the emitter produced by
+    parent construction while the child's `__init__` body runs, so events the
+    child explicitly emits to that temporary emitter are handled during
+    construction. If the child reassigns `self.event_emitter` before
+    construction completes, the parent declarations and the child declarations
+    are handed over to the instance's final emitter in parent-first,
+    child-second order, exactly once per declaration. Observers registered
+    directly on an emitter by user constructors or external callers stay on
+    the emitter they were added to and are never moved or removed; if
+    construction raises, the declarative callbacks added for that unfinished
+    instance are rolled back from every emitter they touched.
+
     Args:
         cls: Class to configure. `__init__` is wrapped so each instance
             registers the methods marked with `on`.
@@ -172,12 +253,45 @@ def evented[Cls: type[Any]](cls: Cls) -> Cls:
 
     @wraps(cls.__init__)
     def init(self: Any, *args: Any, **kwargs: Any) -> None:
-        og_init(self, *args, **kwargs)
-        if not hasattr(self, "event_emitter"):
-            self.event_emitter = EventEmitter()
+        existing_session = _SESSIONS.get(id(self))
+        if existing_session is None:
+            session = _RegistrationSession()
+            _SESSIONS[id(self)] = session
+            outermost = True
+        else:
+            session = existing_session
+            outermost = False
 
-        for h in handlers:
-            self.event_emitter.on(h.event, _bind(self, h.method))
+        try:
+            og_init(self, *args, **kwargs)
+            emitter = getattr(self, "event_emitter", None)
+            if emitter is None:
+                emitter = EventEmitter()
+                self.event_emitter = emitter
+
+            # Register this level's declarations on the emitter that exists at
+            # this point in the construction chain. Parent levels register
+            # before the child's user ``__init__`` body runs, so events the
+            # child emits to the temporary emitter are already handled.
+            session.add_level(emitter, self, handlers)
+        except BaseException:
+            if outermost:
+                session.rollback()
+                _SESSIONS.pop(id(self), None)
+            raise
+
+        if outermost:
+            try:
+                # The child may have replaced ``self.event_emitter`` after the
+                # parent level registered on the temporary emitter. Hand the
+                # whole declaration set over to the instance's final emitter,
+                # preserving parent-first ordering.
+                session.handoff(self.event_emitter)
+            except BaseException:
+                session.rollback()
+                raise
+            finally:
+                _SESSIONS.pop(id(self), None)
 
     cls.__init__ = init
 
