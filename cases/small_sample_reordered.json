@@ -1,0 +1,66 @@
+{
+  "case_id": "small-reordered",
+  "title": "小样·回执改为先变化通知后强制零（两拍电平必须相反）",
+  "head_id": "H-small-CD",
+  "step_seconds": 1.0,
+  "origin": {
+    "t": 0.0,
+    "cd": 0,
+    "note": "起始 CD 低"
+  },
+  "status_log_complete": true,
+  "note": "回执顺序改变后不能照搬原顺序的共同判断：变化通知先把基线翻到新电平，其后强制零确认稳定在新电平，故 a 与 b 电平相反。",
+  "timeline": [
+    {
+      "order": 1,
+      "type": "mask_change",
+      "t": 0.5,
+      "mask": 0,
+      "note": "第一拍掩码为零"
+    },
+    {
+      "order": 2,
+      "type": "pin_read",
+      "t": 1.0,
+      "slot": 1,
+      "mask": 0,
+      "forced": false,
+      "trigger": null,
+      "status_byte": null,
+      "sample_id": "beat1",
+      "byte_id": "a",
+      "note": "第一拍普通采样 a；掩码零静默读，桥内部基线推进到 L1"
+    },
+    {
+      "order": 3,
+      "type": "mask_change",
+      "t": 2.0,
+      "mask": 8,
+      "note": "第二拍切到只要 CD 变化位"
+    },
+    {
+      "order": 4,
+      "type": "pin_read",
+      "t": 2.2,
+      "slot": 2,
+      "mask": 8,
+      "forced": false,
+      "trigger": "notify",
+      "status_byte": 8,
+      "note": "回执顺序变体：先到 CD 变化通知；掩码 0x08 只回变化位，不含当前 CD 电平"
+    },
+    {
+      "order": 5,
+      "type": "pin_read",
+      "t": 2.6,
+      "slot": 3,
+      "mask": 8,
+      "forced": true,
+      "trigger": "forced",
+      "status_byte": 0,
+      "sample_id": "beat2",
+      "byte_id": "b",
+      "note": "随后强制回报零；普通采样 b 与该强制读同一物理样次，零值表示相对新基线无变化位"
+    }
+  ]
+}

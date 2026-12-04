@@ -1,0 +1,64 @@
+{
+  "case_id": "small-original-meter",
+  "title": "小样·原回执顺序 + 第二装置独立抄表确认第二拍 CD 高",
+  "head_id": "H-small-CD",
+  "step_seconds": 1.0,
+  "origin": {
+    "t": 0.0,
+    "cd": 0,
+    "note": "窗口从桥上次记下的状态开始：起始 CD 低"
+  },
+  "status_log_complete": true,
+  "note": "第一拍掩码为零，只采样不发出变化，字节 a 取这拍电平；第二拍切到只要 CD 变化位(0x08)，普通采样 b 与强制读声明同一物理样次；除强制回报零值(0x00)外没有状态消息。",
+  "timeline": [
+    {
+      "order": 1,
+      "type": "mask_change",
+      "t": 0.5,
+      "mask": 0,
+      "note": "第一拍掩码为零"
+    },
+    {
+      "order": 2,
+      "type": "pin_read",
+      "t": 1.0,
+      "slot": 1,
+      "mask": 0,
+      "forced": false,
+      "trigger": null,
+      "status_byte": null,
+      "sample_id": "beat1",
+      "byte_id": "a",
+      "note": "第一拍普通采样；桥在该时格读过引脚，掩码零故无状态报文，内部基线推进到本拍电平"
+    },
+    {
+      "order": 3,
+      "type": "mask_change",
+      "t": 2.0,
+      "mask": 8,
+      "note": "第二拍切到只要 CD 变化位 MODEMSTATE_MASK_CD_CHANGE"
+    },
+    {
+      "order": 4,
+      "type": "pin_read",
+      "t": 2.5,
+      "slot": 2,
+      "mask": 8,
+      "forced": true,
+      "trigger": "forced",
+      "status_byte": 0,
+      "sample_id": "beat2",
+      "byte_id": "b",
+      "note": "第二拍普通采样 b 与强制状态查询声明同一物理样次；强制回报零值是掩码后的字节"
+    },
+    {
+      "order": 5,
+      "type": "independent_reading",
+      "t": 2.8,
+      "cd": 1,
+      "target_sample": "beat2",
+      "instrument": "另一台独立装置抄表",
+      "note": "对第二拍的独立装置抄表，确认这拍 CD 为高（补件）"
+    }
+  ]
+}

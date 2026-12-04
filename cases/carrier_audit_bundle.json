@@ -1,0 +1,1127 @@
+{
+  "small_cases": [
+    {
+      "case_id": "small-original",
+      "title": "小样·原回执顺序（仅库内 RFC2217 记录）",
+      "head_id": "H-small-CD",
+      "step_seconds": 1.0,
+      "origin": {
+        "t": 0.0,
+        "cd": 0,
+        "note": "窗口从桥上次记下的状态开始：起始 CD 低"
+      },
+      "status_log_complete": true,
+      "note": "第一拍掩码为零，只采样不发出变化，字节 a 取这拍电平；第二拍切到只要 CD 变化位(0x08)，普通采样 b 与强制读声明同一物理样次；除强制回报零值(0x00)外没有状态消息。",
+      "timeline": [
+        {
+          "order": 1,
+          "type": "mask_change",
+          "t": 0.5,
+          "mask": 0,
+          "note": "第一拍掩码为零"
+        },
+        {
+          "order": 2,
+          "type": "pin_read",
+          "t": 1.0,
+          "slot": 1,
+          "mask": 0,
+          "forced": false,
+          "trigger": null,
+          "status_byte": null,
+          "sample_id": "beat1",
+          "byte_id": "a",
+          "note": "第一拍普通采样；桥在该时格读过引脚，掩码零故无状态报文，内部基线推进到本拍电平"
+        },
+        {
+          "order": 3,
+          "type": "mask_change",
+          "t": 2.0,
+          "mask": 8,
+          "note": "第二拍切到只要 CD 变化位 MODEMSTATE_MASK_CD_CHANGE"
+        },
+        {
+          "order": 4,
+          "type": "pin_read",
+          "t": 2.5,
+          "slot": 2,
+          "mask": 8,
+          "forced": true,
+          "trigger": "forced",
+          "status_byte": 0,
+          "sample_id": "beat2",
+          "byte_id": "b",
+          "note": "第二拍普通采样 b 与强制状态查询声明同一物理样次；强制回报零值是掩码后的字节"
+        }
+      ]
+    },
+    {
+      "case_id": "small-original-meter",
+      "title": "小样·原回执顺序 + 第二装置独立抄表确认第二拍 CD 高",
+      "head_id": "H-small-CD",
+      "step_seconds": 1.0,
+      "origin": {
+        "t": 0.0,
+        "cd": 0,
+        "note": "窗口从桥上次记下的状态开始：起始 CD 低"
+      },
+      "status_log_complete": true,
+      "note": "第一拍掩码为零，只采样不发出变化，字节 a 取这拍电平；第二拍切到只要 CD 变化位(0x08)，普通采样 b 与强制读声明同一物理样次；除强制回报零值(0x00)外没有状态消息。",
+      "timeline": [
+        {
+          "order": 1,
+          "type": "mask_change",
+          "t": 0.5,
+          "mask": 0,
+          "note": "第一拍掩码为零"
+        },
+        {
+          "order": 2,
+          "type": "pin_read",
+          "t": 1.0,
+          "slot": 1,
+          "mask": 0,
+          "forced": false,
+          "trigger": null,
+          "status_byte": null,
+          "sample_id": "beat1",
+          "byte_id": "a",
+          "note": "第一拍普通采样；桥在该时格读过引脚，掩码零故无状态报文，内部基线推进到本拍电平"
+        },
+        {
+          "order": 3,
+          "type": "mask_change",
+          "t": 2.0,
+          "mask": 8,
+          "note": "第二拍切到只要 CD 变化位 MODEMSTATE_MASK_CD_CHANGE"
+        },
+        {
+          "order": 4,
+          "type": "pin_read",
+          "t": 2.5,
+          "slot": 2,
+          "mask": 8,
+          "forced": true,
+          "trigger": "forced",
+          "status_byte": 0,
+          "sample_id": "beat2",
+          "byte_id": "b",
+          "note": "第二拍普通采样 b 与强制状态查询声明同一物理样次；强制回报零值是掩码后的字节"
+        },
+        {
+          "order": 5,
+          "type": "independent_reading",
+          "t": 2.8,
+          "cd": 1,
+          "target_sample": "beat2",
+          "instrument": "另一台独立装置抄表",
+          "note": "对第二拍的独立装置抄表，确认这拍 CD 为高（补件）"
+        }
+      ]
+    },
+    {
+      "case_id": "small-reordered",
+      "title": "小样·回执改为先变化通知后强制零（两拍电平必须相反）",
+      "head_id": "H-small-CD",
+      "step_seconds": 1.0,
+      "origin": {
+        "t": 0.0,
+        "cd": 0,
+        "note": "起始 CD 低"
+      },
+      "status_log_complete": true,
+      "note": "回执顺序改变后不能照搬原顺序的共同判断：变化通知先把基线翻到新电平，其后强制零确认稳定在新电平，故 a 与 b 电平相反。",
+      "timeline": [
+        {
+          "order": 1,
+          "type": "mask_change",
+          "t": 0.5,
+          "mask": 0,
+          "note": "第一拍掩码为零"
+        },
+        {
+          "order": 2,
+          "type": "pin_read",
+          "t": 1.0,
+          "slot": 1,
+          "mask": 0,
+          "forced": false,
+          "trigger": null,
+          "status_byte": null,
+          "sample_id": "beat1",
+          "byte_id": "a",
+          "note": "第一拍普通采样 a；掩码零静默读，桥内部基线推进到 L1"
+        },
+        {
+          "order": 3,
+          "type": "mask_change",
+          "t": 2.0,
+          "mask": 8,
+          "note": "第二拍切到只要 CD 变化位"
+        },
+        {
+          "order": 4,
+          "type": "pin_read",
+          "t": 2.2,
+          "slot": 2,
+          "mask": 8,
+          "forced": false,
+          "trigger": "notify",
+          "status_byte": 8,
+          "note": "回执顺序变体：先到 CD 变化通知；掩码 0x08 只回变化位，不含当前 CD 电平"
+        },
+        {
+          "order": 5,
+          "type": "pin_read",
+          "t": 2.6,
+          "slot": 3,
+          "mask": 8,
+          "forced": true,
+          "trigger": "forced",
+          "status_byte": 0,
+          "sample_id": "beat2",
+          "byte_id": "b",
+          "note": "随后强制回报零；普通采样 b 与该强制读同一物理样次，零值表示相对新基线无变化位"
+        }
+      ]
+    },
+    {
+      "case_id": "small-reordered-meter",
+      "title": "小样·回执改为先变化通知后强制零（两拍电平必须相反）；再补第二拍独立抄表 CD 高",
+      "head_id": "H-small-CD",
+      "step_seconds": 1.0,
+      "origin": {
+        "t": 0.0,
+        "cd": 0,
+        "note": "起始 CD 低"
+      },
+      "status_log_complete": true,
+      "note": "回执顺序改变后不能照搬原顺序的共同判断：变化通知先把基线翻到新电平，其后强制零确认稳定在新电平，故 a 与 b 电平相反。",
+      "timeline": [
+        {
+          "order": 1,
+          "type": "mask_change",
+          "t": 0.5,
+          "mask": 0,
+          "note": "第一拍掩码为零"
+        },
+        {
+          "order": 2,
+          "type": "pin_read",
+          "t": 1.0,
+          "slot": 1,
+          "mask": 0,
+          "forced": false,
+          "trigger": null,
+          "status_byte": null,
+          "sample_id": "beat1",
+          "byte_id": "a",
+          "note": "第一拍普通采样 a；掩码零静默读，桥内部基线推进到 L1"
+        },
+        {
+          "order": 3,
+          "type": "mask_change",
+          "t": 2.0,
+          "mask": 8,
+          "note": "第二拍切到只要 CD 变化位"
+        },
+        {
+          "order": 4,
+          "type": "pin_read",
+          "t": 2.2,
+          "slot": 2,
+          "mask": 8,
+          "forced": false,
+          "trigger": "notify",
+          "status_byte": 8,
+          "note": "回执顺序变体：先到 CD 变化通知；掩码 0x08 只回变化位，不含当前 CD 电平"
+        },
+        {
+          "order": 5,
+          "type": "pin_read",
+          "t": 2.6,
+          "slot": 3,
+          "mask": 8,
+          "forced": true,
+          "trigger": "forced",
+          "status_byte": 0,
+          "sample_id": "beat2",
+          "byte_id": "b",
+          "note": "随后强制回报零；普通采样 b 与该强制读同一物理样次，零值表示相对新基线无变化位"
+        },
+        {
+          "order": 6,
+          "type": "independent_reading",
+          "t": 2.9,
+          "cd": 1,
+          "target_sample": "beat2",
+          "instrument": "另一台独立装置抄表",
+          "note": "同一补件加到变体上：第二拍 CD 高，则第一拍必为低"
+        }
+      ]
+    }
+  ],
+  "correction": {
+    "case_id": "correction-stopwatch-H7",
+    "head_id": "H-7",
+    "step_seconds": 1.0,
+    "old_offset": 0,
+    "candidates": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "note": "旧字节至状态秒表更正：只能在列明的相邻等步偏移位置 [0,+1,+2,+3]（单位 Δ）中择一个偏移；同一采集头 H-7 的 G1..G4 四个关卡一同改。",
+    "window": {
+      "case_id": "correction-window-H7",
+      "title": "H-7 旧秒表对应的状态窗口",
+      "head_id": "H-7",
+      "step_seconds": 1.0,
+      "origin": {
+        "t": 0.0,
+        "cd": 0
+      },
+      "status_log_complete": true,
+      "timeline": [
+        {
+          "order": 1,
+          "type": "mask_change",
+          "t": 0.5,
+          "mask": 0,
+          "note": "旧秒表窗口起始掩码为零"
+        },
+        {
+          "order": 2,
+          "type": "pin_read",
+          "t": 1.0,
+          "slot": 1,
+          "mask": 0,
+          "forced": false,
+          "trigger": null,
+          "status_byte": null,
+          "note": "s1 掩码零静默读；其电平由整窗状态链在 s6 全掩码报告上锚定"
+        },
+        {
+          "order": 3,
+          "type": "mask_change",
+          "t": 1.5,
+          "mask": 8,
+          "note": "切到只要 CD 变化位"
+        },
+        {
+          "order": 4,
+          "type": "pin_read",
+          "t": 2.0,
+          "slot": 2,
+          "mask": 8,
+          "forced": false,
+          "trigger": "notify",
+          "status_byte": 8,
+          "note": "s2 真实过程 0->1：变化通知只带 CD_CHANGE 位"
+        },
+        {
+          "order": 5,
+          "type": "pin_read",
+          "t": 3.0,
+          "slot": 3,
+          "mask": 8,
+          "forced": true,
+          "trigger": "forced",
+          "status_byte": 0,
+          "note": "s3 稳定高：强制回报被掩码成 0x00（当前 CD 位 0x80 被掩码去掉）"
+        },
+        {
+          "order": 6,
+          "type": "pin_read",
+          "t": 4.0,
+          "slot": 4,
+          "mask": 8,
+          "forced": false,
+          "trigger": "notify",
+          "status_byte": 8,
+          "note": "s4 真实过程 1->0：变化通知 0x08"
+        },
+        {
+          "order": 7,
+          "type": "pin_read",
+          "t": 5.0,
+          "slot": 5,
+          "mask": 8,
+          "forced": true,
+          "trigger": "forced",
+          "status_byte": 0,
+          "note": "s5 稳定低：强制回报 0x00"
+        },
+        {
+          "order": 8,
+          "type": "mask_change",
+          "t": 5.5,
+          "mask": 255,
+          "note": "切回全调制解调器状态掩码"
+        },
+        {
+          "order": 9,
+          "type": "pin_read",
+          "t": 6.0,
+          "slot": 6,
+          "mask": 255,
+          "forced": false,
+          "trigger": "notify",
+          "status_byte": 136,
+          "note": "s6 真实过程 0->1：全掩码通知同时带当前 CD 高(0x80)与变化位(0x08)"
+        }
+      ]
+    },
+    "gates": [
+      {
+        "gate_id": "G1",
+        "byte_id": "c1",
+        "byte_position": 0,
+        "observed_cd": 1,
+        "note": "采集头抄表：c1 物理样次实际采样 CD=高"
+      },
+      {
+        "gate_id": "G2",
+        "byte_id": "c2",
+        "byte_position": 1,
+        "observed_cd": 1,
+        "note": "c2 实际采样 CD=高"
+      },
+      {
+        "gate_id": "G3",
+        "byte_id": "c3",
+        "byte_position": 2,
+        "observed_cd": 0,
+        "note": "c3 实际采样 CD=低"
+      },
+      {
+        "gate_id": "G4",
+        "byte_id": "c4",
+        "byte_position": 3,
+        "observed_cd": 0,
+        "note": "c4 实际采样 CD=低"
+      }
+    ]
+  },
+  "roll": {
+    "case_id": "large-roll",
+    "title": "大卷·96 字节等步记录与稀疏状态动作",
+    "head_id": "H-big-roll",
+    "step_seconds": 1.0,
+    "origin": {
+      "t": 0.0,
+      "cd": 0
+    },
+    "status_log_complete": true,
+    "designated_byte": "B047",
+    "bytes": [
+      {
+        "byte_id": "B000",
+        "t": 0.0,
+        "slot": 0,
+        "data_hex": "03"
+      },
+      {
+        "byte_id": "B001",
+        "t": 1.0,
+        "slot": 1,
+        "data_hex": "0a"
+      },
+      {
+        "byte_id": "B002",
+        "t": 2.0,
+        "slot": 2,
+        "data_hex": "11"
+      },
+      {
+        "byte_id": "B003",
+        "t": 3.0,
+        "slot": 3,
+        "data_hex": "18"
+      },
+      {
+        "byte_id": "B004",
+        "t": 4.0,
+        "slot": 4,
+        "data_hex": "1f"
+      },
+      {
+        "byte_id": "B005",
+        "t": 5.0,
+        "slot": 5,
+        "data_hex": "26"
+      },
+      {
+        "byte_id": "B006",
+        "t": 6.0,
+        "slot": 6,
+        "data_hex": "2d"
+      },
+      {
+        "byte_id": "B007",
+        "t": 7.0,
+        "slot": 7,
+        "data_hex": "34"
+      },
+      {
+        "byte_id": "B008",
+        "t": 8.0,
+        "slot": 8,
+        "data_hex": "3b"
+      },
+      {
+        "byte_id": "B009",
+        "t": 9.0,
+        "slot": 9,
+        "data_hex": "42"
+      },
+      {
+        "byte_id": "B010",
+        "t": 10.0,
+        "slot": 10,
+        "data_hex": "49"
+      },
+      {
+        "byte_id": "B011",
+        "t": 11.0,
+        "slot": 11,
+        "data_hex": "50"
+      },
+      {
+        "byte_id": "B012",
+        "t": 12.0,
+        "slot": 12,
+        "data_hex": "57"
+      },
+      {
+        "byte_id": "B013",
+        "t": 13.0,
+        "slot": 13,
+        "data_hex": "5e"
+      },
+      {
+        "byte_id": "B014",
+        "t": 14.0,
+        "slot": 14,
+        "data_hex": "65"
+      },
+      {
+        "byte_id": "B015",
+        "t": 15.0,
+        "slot": 15,
+        "data_hex": "6c"
+      },
+      {
+        "byte_id": "B016",
+        "t": 16.0,
+        "slot": 16,
+        "data_hex": "73"
+      },
+      {
+        "byte_id": "B017",
+        "t": 17.0,
+        "slot": 17,
+        "data_hex": "7a"
+      },
+      {
+        "byte_id": "B018",
+        "t": 18.0,
+        "slot": 18,
+        "data_hex": "81"
+      },
+      {
+        "byte_id": "B019",
+        "t": 19.0,
+        "slot": 19,
+        "data_hex": "88"
+      },
+      {
+        "byte_id": "B020",
+        "t": 20.0,
+        "slot": 20,
+        "data_hex": "8f"
+      },
+      {
+        "byte_id": "B021",
+        "t": 21.0,
+        "slot": 21,
+        "data_hex": "96"
+      },
+      {
+        "byte_id": "B022",
+        "t": 22.0,
+        "slot": 22,
+        "data_hex": "9d"
+      },
+      {
+        "byte_id": "B023",
+        "t": 23.0,
+        "slot": 23,
+        "data_hex": "a4"
+      },
+      {
+        "byte_id": "B024",
+        "t": 24.0,
+        "slot": 24,
+        "data_hex": "ab"
+      },
+      {
+        "byte_id": "B025",
+        "t": 25.0,
+        "slot": 25,
+        "data_hex": "b2"
+      },
+      {
+        "byte_id": "B026",
+        "t": 26.0,
+        "slot": 26,
+        "data_hex": "b9"
+      },
+      {
+        "byte_id": "B027",
+        "t": 27.0,
+        "slot": 27,
+        "data_hex": "c0"
+      },
+      {
+        "byte_id": "B028",
+        "t": 28.0,
+        "slot": 28,
+        "data_hex": "c7"
+      },
+      {
+        "byte_id": "B029",
+        "t": 29.0,
+        "slot": 29,
+        "data_hex": "ce"
+      },
+      {
+        "byte_id": "B030",
+        "t": 30.0,
+        "slot": 30,
+        "data_hex": "d5"
+      },
+      {
+        "byte_id": "B031",
+        "t": 31.0,
+        "slot": 31,
+        "data_hex": "dc"
+      },
+      {
+        "byte_id": "B032",
+        "t": 32.0,
+        "slot": 32,
+        "data_hex": "e3"
+      },
+      {
+        "byte_id": "B033",
+        "t": 33.0,
+        "slot": 33,
+        "data_hex": "ea"
+      },
+      {
+        "byte_id": "B034",
+        "t": 34.0,
+        "slot": 34,
+        "data_hex": "f1"
+      },
+      {
+        "byte_id": "B035",
+        "t": 35.0,
+        "slot": 35,
+        "data_hex": "f8"
+      },
+      {
+        "byte_id": "B036",
+        "t": 36.0,
+        "slot": 36,
+        "data_hex": "ff"
+      },
+      {
+        "byte_id": "B037",
+        "t": 37.0,
+        "slot": 37,
+        "data_hex": "06"
+      },
+      {
+        "byte_id": "B038",
+        "t": 38.0,
+        "slot": 38,
+        "data_hex": "0d"
+      },
+      {
+        "byte_id": "B039",
+        "t": 39.0,
+        "slot": 39,
+        "data_hex": "14"
+      },
+      {
+        "byte_id": "B040",
+        "t": 40.0,
+        "slot": 40,
+        "data_hex": "1b"
+      },
+      {
+        "byte_id": "B041",
+        "t": 41.0,
+        "slot": 41,
+        "data_hex": "22"
+      },
+      {
+        "byte_id": "B042",
+        "t": 42.0,
+        "slot": 42,
+        "data_hex": "29"
+      },
+      {
+        "byte_id": "B043",
+        "t": 43.0,
+        "slot": 43,
+        "data_hex": "30"
+      },
+      {
+        "byte_id": "B044",
+        "t": 44.0,
+        "slot": 44,
+        "data_hex": "37"
+      },
+      {
+        "byte_id": "B045",
+        "t": 45.0,
+        "slot": 45,
+        "data_hex": "3e"
+      },
+      {
+        "byte_id": "B046",
+        "t": 46.0,
+        "slot": 46,
+        "data_hex": "45"
+      },
+      {
+        "byte_id": "B047",
+        "t": 47.0,
+        "slot": 47,
+        "data_hex": "4c"
+      },
+      {
+        "byte_id": "B048",
+        "t": 48.0,
+        "slot": 48,
+        "data_hex": "53"
+      },
+      {
+        "byte_id": "B049",
+        "t": 49.0,
+        "slot": 49,
+        "data_hex": "5a"
+      },
+      {
+        "byte_id": "B050",
+        "t": 50.0,
+        "slot": 50,
+        "data_hex": "61"
+      },
+      {
+        "byte_id": "B051",
+        "t": 51.0,
+        "slot": 51,
+        "data_hex": "68"
+      },
+      {
+        "byte_id": "B052",
+        "t": 52.0,
+        "slot": 52,
+        "data_hex": "6f"
+      },
+      {
+        "byte_id": "B053",
+        "t": 53.0,
+        "slot": 53,
+        "data_hex": "76"
+      },
+      {
+        "byte_id": "B054",
+        "t": 54.0,
+        "slot": 54,
+        "data_hex": "7d"
+      },
+      {
+        "byte_id": "B055",
+        "t": 55.0,
+        "slot": 55,
+        "data_hex": "84"
+      },
+      {
+        "byte_id": "B056",
+        "t": 56.0,
+        "slot": 56,
+        "data_hex": "8b"
+      },
+      {
+        "byte_id": "B057",
+        "t": 57.0,
+        "slot": 57,
+        "data_hex": "92"
+      },
+      {
+        "byte_id": "B058",
+        "t": 58.0,
+        "slot": 58,
+        "data_hex": "99"
+      },
+      {
+        "byte_id": "B059",
+        "t": 59.0,
+        "slot": 59,
+        "data_hex": "a0"
+      },
+      {
+        "byte_id": "B060",
+        "t": 60.0,
+        "slot": 60,
+        "data_hex": "a7"
+      },
+      {
+        "byte_id": "B061",
+        "t": 61.0,
+        "slot": 61,
+        "data_hex": "ae"
+      },
+      {
+        "byte_id": "B062",
+        "t": 62.0,
+        "slot": 62,
+        "data_hex": "b5"
+      },
+      {
+        "byte_id": "B063",
+        "t": 63.0,
+        "slot": 63,
+        "data_hex": "bc"
+      },
+      {
+        "byte_id": "B064",
+        "t": 64.0,
+        "slot": 64,
+        "data_hex": "c3"
+      },
+      {
+        "byte_id": "B065",
+        "t": 65.0,
+        "slot": 65,
+        "data_hex": "ca"
+      },
+      {
+        "byte_id": "B066",
+        "t": 66.0,
+        "slot": 66,
+        "data_hex": "d1"
+      },
+      {
+        "byte_id": "B067",
+        "t": 67.0,
+        "slot": 67,
+        "data_hex": "d8"
+      },
+      {
+        "byte_id": "B068",
+        "t": 68.0,
+        "slot": 68,
+        "data_hex": "df"
+      },
+      {
+        "byte_id": "B069",
+        "t": 69.0,
+        "slot": 69,
+        "data_hex": "e6"
+      },
+      {
+        "byte_id": "B070",
+        "t": 70.0,
+        "slot": 70,
+        "data_hex": "ed"
+      },
+      {
+        "byte_id": "B071",
+        "t": 71.0,
+        "slot": 71,
+        "data_hex": "f4"
+      },
+      {
+        "byte_id": "B072",
+        "t": 72.0,
+        "slot": 72,
+        "data_hex": "fb"
+      },
+      {
+        "byte_id": "B073",
+        "t": 73.0,
+        "slot": 73,
+        "data_hex": "02"
+      },
+      {
+        "byte_id": "B074",
+        "t": 74.0,
+        "slot": 74,
+        "data_hex": "09"
+      },
+      {
+        "byte_id": "B075",
+        "t": 75.0,
+        "slot": 75,
+        "data_hex": "10"
+      },
+      {
+        "byte_id": "B076",
+        "t": 76.0,
+        "slot": 76,
+        "data_hex": "17"
+      },
+      {
+        "byte_id": "B077",
+        "t": 77.0,
+        "slot": 77,
+        "data_hex": "1e"
+      },
+      {
+        "byte_id": "B078",
+        "t": 78.0,
+        "slot": 78,
+        "data_hex": "25"
+      },
+      {
+        "byte_id": "B079",
+        "t": 79.0,
+        "slot": 79,
+        "data_hex": "2c"
+      },
+      {
+        "byte_id": "B080",
+        "t": 80.0,
+        "slot": 80,
+        "data_hex": "33"
+      },
+      {
+        "byte_id": "B081",
+        "t": 81.0,
+        "slot": 81,
+        "data_hex": "3a"
+      },
+      {
+        "byte_id": "B082",
+        "t": 82.0,
+        "slot": 82,
+        "data_hex": "41"
+      },
+      {
+        "byte_id": "B083",
+        "t": 83.0,
+        "slot": 83,
+        "data_hex": "48"
+      },
+      {
+        "byte_id": "B084",
+        "t": 84.0,
+        "slot": 84,
+        "data_hex": "4f"
+      },
+      {
+        "byte_id": "B085",
+        "t": 85.0,
+        "slot": 85,
+        "data_hex": "56"
+      },
+      {
+        "byte_id": "B086",
+        "t": 86.0,
+        "slot": 86,
+        "data_hex": "5d"
+      },
+      {
+        "byte_id": "B087",
+        "t": 87.0,
+        "slot": 87,
+        "data_hex": "64"
+      },
+      {
+        "byte_id": "B088",
+        "t": 88.0,
+        "slot": 88,
+        "data_hex": "6b"
+      },
+      {
+        "byte_id": "B089",
+        "t": 89.0,
+        "slot": 89,
+        "data_hex": "72"
+      },
+      {
+        "byte_id": "B090",
+        "t": 90.0,
+        "slot": 90,
+        "data_hex": "79"
+      },
+      {
+        "byte_id": "B091",
+        "t": 91.0,
+        "slot": 91,
+        "data_hex": "80"
+      },
+      {
+        "byte_id": "B092",
+        "t": 92.0,
+        "slot": 92,
+        "data_hex": "87"
+      },
+      {
+        "byte_id": "B093",
+        "t": 93.0,
+        "slot": 93,
+        "data_hex": "8e"
+      },
+      {
+        "byte_id": "B094",
+        "t": 94.0,
+        "slot": 94,
+        "data_hex": "95"
+      },
+      {
+        "byte_id": "B095",
+        "t": 95.0,
+        "slot": 95,
+        "data_hex": "9c"
+      }
+    ],
+    "timeline": [
+      {
+        "order": 0,
+        "type": "mask_change",
+        "t": 14.5,
+        "mask": 0,
+        "note": "进入首个动作段前掩码为零"
+      },
+      {
+        "order": 2,
+        "type": "pin_read",
+        "t": 15.0,
+        "slot": 15,
+        "mask": 0,
+        "forced": false,
+        "trigger": null,
+        "status_byte": null
+      },
+      {
+        "order": 3,
+        "type": "pin_read",
+        "t": 16.0,
+        "slot": 16,
+        "mask": 8,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": 8
+      },
+      {
+        "order": 4,
+        "type": "pin_read",
+        "t": 30.0,
+        "slot": 30,
+        "mask": 8,
+        "forced": true,
+        "trigger": "forced",
+        "status_byte": 0
+      },
+      {
+        "order": 5,
+        "type": "pin_read",
+        "t": 39.0,
+        "slot": 39,
+        "mask": 8,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": null
+      },
+      {
+        "order": 6,
+        "type": "pin_read",
+        "t": 40.0,
+        "slot": 40,
+        "mask": 255,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": 8
+      },
+      {
+        "order": 7,
+        "type": "pin_read",
+        "t": 47.0,
+        "slot": 47,
+        "mask": 255,
+        "forced": true,
+        "trigger": "forced",
+        "status_byte": 0
+      },
+      {
+        "order": 8,
+        "type": "pin_read",
+        "t": 55.0,
+        "slot": 55,
+        "mask": 255,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": null
+      },
+      {
+        "order": 9,
+        "type": "pin_read",
+        "t": 56.0,
+        "slot": 56,
+        "mask": 255,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": 136
+      },
+      {
+        "order": 10,
+        "type": "pin_read",
+        "t": 70.0,
+        "slot": 70,
+        "mask": 255,
+        "forced": true,
+        "trigger": "forced",
+        "status_byte": 128
+      },
+      {
+        "order": 11,
+        "type": "pin_read",
+        "t": 79.0,
+        "slot": 79,
+        "mask": 255,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": null
+      },
+      {
+        "order": 12,
+        "type": "pin_read",
+        "t": 80.0,
+        "slot": 80,
+        "mask": 255,
+        "forced": false,
+        "trigger": "notify",
+        "status_byte": 8
+      },
+      {
+        "order": 13,
+        "type": "pin_read",
+        "t": 90.0,
+        "slot": 90,
+        "mask": 255,
+        "forced": true,
+        "trigger": "forced",
+        "status_byte": 0
+      }
+    ],
+    "note": "载波段：B000-B015 低、B016-B039 高、B040-B055 低、B056-B079 高、B080-B095 低；状态动作只集中在列出的时格，其余段按字节号段/等步时段出账。"
+  }
+}
