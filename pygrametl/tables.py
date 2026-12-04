@@ -2440,7 +2440,12 @@ class AccumulatingSnapshotFactTable(FactTable):
                     self.__addmissingkeys(row, namemapping, oldrow)
                     self.factexpander(row, namemapping, updated)
                     updated = self.__differences(oldrow, row, namemapping)
-                self.__doupdates(row, namemapping, updated)
+                # The expander (and the missing-key completion before it)
+                # can make the re-computed difference set empty; in that case
+                # there is nothing to update and an UPDATE with an empty SET
+                # clause would be invalid SQL.
+                if updated:
+                    self.__doupdates(row, namemapping, updated)
 
     def __differences(self, oldrow, newrow, namemapping):
         # finds differences between oldrow and newrow wrt. otherrefs and
