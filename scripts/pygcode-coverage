@@ -1,0 +1,119 @@
+#!/usr/bin/env python
+
+# Build an offline sampling-coverage report (and optionally an SVG coverage
+# map) from a static g-code file and the reviewed rectangular windows.
+#
+# Only the XY-plane G0/G1/G2/G3 movements of the first supported version are
+# analysed; arc/window intersections are solved analytically (no linearized
+# sampling), while the drawing tessellation is used for the SVG only.
+
+import argparse
+import sys
+
+for pygcode_lib_type in ('installed_lib', 'relative_lib'):
+    try:
+        from pygcode.coverage import (
+            CoverageReader, CoverageReport, Window, CoverageError,
+        )
+    except ImportError:
+        import os, inspect
+        # Add pygcode (relative to this script) to the system path
+        _this_path = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+        sys.path.insert(0, os.path.join(_this_path, '..', 'src'))
+        if pygcode_lib_type == 'installed_lib':
+            continue  # import was attempted before sys.path addition. retry import
+        raise  # otherwise the raised ImportError is a genuine problem
+    break
+
+
+# =================== Command Line Arguments ===================
+def window_type(value):
+    """Parse ``name:xmin,ymin,xmax,ymax`` into a :class:`Window`."""
+    if ':' not in value:
+        raise argparse.ArgumentTypeError(
+            "window %r must be 'name:xmin,ymin,xmax,ymax'" % value)
+    name, bounds_str = value.split(':', 1)
+    try:
+        bounds = [float(part) for part in bounds_str.split(',')]
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "window %r bounds must be four numbers" % value)
+    if len(bounds) != 4:
+        raise argparse.ArgumentTypeError(
+            "window %r requires exactly four bounds" % value)
+    (xmin, ymin, xmax, ymax) = bounds
+    return Window(name.strip() or 'window', xmin, ymin, xmax, ymax)
+
+
+def start_type(value):
+    try:
+        (x, y) = value.split(',')
+        return (float(x), float(y))
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "start %r must be 'x,y'" % value)
+
+
+parser = argparse.ArgumentParser(
+    description="Offline sampling-coverage accounting for g-code paths.",
+    epilog="Window format: name:xmin,ymin,xmax,ymax (boundaries are inclusive). "
+           "Example: --window right:0,-1,1,1",
+    formatter_class=argparse.RawTextHelpFormatter,
+)
+parser.add_argument(
+    'infile', type=argparse.FileType('r'), nargs='?', default=sys.stdin,
+    help="g-code file to read (default: stdin)",
+)
+parser.add_argument(
+    '--window', '-w', dest='windows', action='append', type=window_type,
+    default=[], metavar='NAME:XMIN,YMIN,XMAX,YMAX',
+    help="reviewed rectangular window; may be given several times",
+)
+parser.add_argument(
+    '--start', type=start_type, default=(0.0, 0.0), metavar='X,Y',
+    help="known starting position before the first line (default: 0,0)",
+)
+parser.add_argument(
+    '--svg', dest='svg_path', default=None, metavar='PATH',
+    help="also write the coverage map to this SVG file",
+)
+parser.add_argument(
+    '--arc-precision', type=float, default=0.01, metavar='ERROR',
+    help="max chord error for the drawing tessellation only (default: 0.01)",
+)
+parser.add_argument(
+    '--events', dest='show_events', action='store_true',
+    help="list window entry/exit/contact events per original line",
+)
+
+args = parser.parse_args()
+
+
+# =================== Read & Report ===================
+reader = CoverageReader(start=args.start)
+try:
+    moves = reader.read_text(args.infile.read())
+except CoverageError as exc:
+    parser.exit(2, "coverage error: %s\n" % exc)
+
+report = CoverageReport(moves, args.windows)
+
+if args.show_events:
+    for move in moves:
+        print("line %d %s (length %.12g)" % (
+            move.line_no, move.gcode_word, move.length))
+        for window in args.windows:
+            events = report.events(move.index, window.name)
+            if not events:
+                continue
+            for event in events:
+                print("  %-7s %-8s s=%.12g at (%.12g, %.12g)" % (
+                    window.name, event.kind, event.s,
+                    event.point[0], event.point[1]))
+    print('')
+
+print(report.format_text())
+
+if args.svg_path:
+    report.save_svg(args.svg_path, max_error=args.arc_precision)
+    print("svg written: %s" % args.svg_path)

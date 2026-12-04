@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650">
+<rect x="0" y="0" width="900" height="650" fill="white"/>
+<rect x="325.0000" y="60.0000" width="265.0000" height="530.0000" fill="#1f77b4" fill-opacity="0.12" stroke="#1f77b4" stroke-width="2"/>
+<text x="329.0000" y="56.0000" font-family="sans-serif" font-size="16" fill="#1f77b4">right</text>
+<rect x="60.0000" y="60.0000" width="530.0000" height="265.0000" fill="#2ca02c" fill-opacity="0.12" stroke="#2ca02c" stroke-width="2"/>
+<text x="64.0000" y="56.0000" font-family="sans-serif" font-size="16" fill="#2ca02c">upper</text>
+<rect x="325.0000" y="60.0000" width="265.0000" height="265.0000" fill="#d62728" fill-opacity="0.12" stroke="#d62728" stroke-width="2"/>
+<text x="329.0000" y="56.0000" font-family="sans-serif" font-size="16" fill="#d62728">quad</text>
+<polyline points="590.0000,325.0000 579.8838,397.5207 550.3075,464.5045 503.5293,520.8374 443.1207,562.2183 373.6936,585.4879 300.5489,588.8696 229.2710,572.1051 165.3018,536.4746 113.5254,484.6982 77.8949,420.7290 61.1304,349.4511 64.5121,276.3064 87.7817,206.8793 129.1626,146.4707 185.4955,99.6925 252.4793,70.1162 325.0000,60.0000" fill="none" stroke="#999999" stroke-width="3" stroke-linecap="round"/>
+<polyline points="590.0000,325.0000 580.9703,393.5870 554.4967,457.5000 512.3833,512.3833 457.5000,554.4967 393.5870,580.9703 325.0000,590.0000" fill="none" stroke="#1f77b4" stroke-width="5" fill-opacity="0" stroke-opacity="0.85"/>
+<circle cx="325.0000" cy="60.0000" r="4" fill="#1f77b4"/>
+<circle cx="590.0000" cy="325.0000" r="4" fill="#2ca02c"/>
+<polyline points="60.0000,325.0000 69.0297,256.4130 95.5033,192.5000 137.6167,137.6167 192.5000,95.5033 256.4130,69.0297 325.0000,60.0000" fill="none" stroke="#2ca02c" stroke-width="5" fill-opacity="0" stroke-opacity="0.85"/>
+<circle cx="590.0000" cy="325.0000" r="4" fill="#d62728"/>
+<circle cx="325.0000" cy="60.0000" r="4" fill="#d62728"/>
+<text x="60.0000" y="24" font-family="sans-serif" font-size="16" fill="#222222">total path length: 4.71238898038</text>
+<text x="60.0000" y="48" font-family="sans-serif" font-size="14" fill="#1f77b4">right: covered 1.57079632679, contacts 1</text>
+<text x="60.0000" y="68" font-family="sans-serif" font-size="14" fill="#2ca02c">upper: covered 1.57079632679, contacts 1</text>
+<text x="60.0000" y="88" font-family="sans-serif" font-size="14" fill="#d62728">quad: covered 0, contacts 2</text>
+</svg>

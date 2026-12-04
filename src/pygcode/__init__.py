@@ -166,7 +166,13 @@ __all__ = [
     'GCodeUseInches',
     'GCodeUseMillimeters',
     'GCodeUserDefined',
-    'GCodeWaitOnInput'
+    'GCodeWaitOnInput',
+
+    # Coverage (offline sampling-coverage analysis)
+    'CoverageError', 'CoverageReader', 'CoverageReport', 'CoverageEvent',
+    'Window', 'PathMove', 'PathGeometry', 'LinePath', 'ArcPath',
+    'Interval', 'WindowAccount',
+    'merge_intervals', 'intersect_intervals', 'clip_geometry', 'write_svg',
 ]
 
 # Machine
@@ -449,4 +455,12 @@ from .gcodes import (
     GCodeUseMillimeters,
     GCodeUserDefined,
     GCodeWaitOnInput
+)
+
+# Coverage (offline sampling-coverage analysis)
+from .coverage import (
+    CoverageError, CoverageReader, CoverageReport, CoverageEvent,
+    Window, PathMove, PathGeometry, LinePath, ArcPath,
+    Interval, WindowAccount,
+    merge_intervals, intersect_intervals, clip_geometry, write_svg,
 )

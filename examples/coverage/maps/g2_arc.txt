@@ -1,0 +1,19 @@
+line 3 G2 (length 4.71238898038)
+  right   enter    s=0 at (1, 0)
+  right   exit     s=1.57079632679 at (6.12323399574e-17, -1)
+  right   contact  s=4.71238898038 at (-1.83697019872e-16, 1)
+  upper   contact  s=0 at (1, 0)
+  upper   enter    s=3.14159265359 at (-1, -1.22464679915e-16)
+  quad    contact  s=0 at (1, 0)
+  quad    contact  s=4.71238898038 at (-1.83697019872e-16, 1)
+
+path length: 4.71238898038
+  line 3 G2: (1.0, 0.0) -> (0.0, 1.0) length 4.71238898038 centre (0.0, 0.0)
+window right: covered 1.57079632679, contacts 1
+window upper: covered 1.57079632679, contacts 1
+window quad: covered 0, contacts 2
+overlap right & upper: 0, contacts 2
+overlap right & quad: 0, contacts 2
+overlap upper & quad: 0, contacts 2
+union right, upper, quad: 3.14159265359
+svg written: examples/coverage/maps/g2_arc.svg

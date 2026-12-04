@@ -1,0 +1,15 @@
+line 3 G3 (length 1.57079632679)
+  right   enter    s=0 at (1, 0)
+  upper   enter    s=0 at (1, 0)
+  quad    enter    s=0 at (1, 0)
+
+path length: 1.57079632679
+  line 3 G3: (1.0, 0.0) -> (0.0, 1.0) length 1.57079632679 centre (0.0, 0.0)
+window right: covered 1.57079632679, contacts 0
+window upper: covered 1.57079632679, contacts 0
+window quad: covered 1.57079632679, contacts 0
+overlap right & upper: 1.57079632679, contacts 0
+overlap right & quad: 1.57079632679, contacts 0
+overlap upper & quad: 1.57079632679, contacts 0
+union right, upper, quad: 1.57079632679
+svg written: examples/coverage/maps/g3_relative_end_absolute_center.svg
