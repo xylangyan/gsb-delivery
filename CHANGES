@@ -68,6 +68,12 @@ Version 2.21.0
     - Recognize ``sentinel`` (#3114)
     - Recognize ``frozendict`` (#3119)
     - Recognize lazy imports (#3115)
+  * Python console: Add an offline transcript reading to
+    ``PythonConsoleLexer``.  Trusted ``EchoLine`` and ``InputCancelled``
+    markers distinguish terminal echo from genuine input and close literals
+    left open by a cancelled input unit, with ``annotate_transcript``
+    returning token types, original byte ranges and input-unit/echo
+    attribution.
   * reStructuredText: Allow ``.`` and ``+`` in directive/role names (#3085)
   * Ruby: Don't duplicate the body of an unterminated heredoc (#2998)
   * Ruby: Treat ``<<`` after ``)``, ``]`` or ``}`` as the shift operator

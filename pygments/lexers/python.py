@@ -8,7 +8,10 @@
     :license: BSD, see LICENSE for details.
 """
 
+import bisect
 import keyword
+import re
+from collections import namedtuple
 
 from pygments.lexer import DelegatingLexer, RegexLexer, include, \
     bygroups, using, default, words, combined, this
@@ -682,6 +685,77 @@ class _PythonConsoleLexerBase(RegexLexer):
     }
 
 
+class TranscriptMarker:
+    """
+    Base class for trusted markers that annotate a recorded console
+    transcript for :class:`PythonConsoleLexer`'s offline reading.
+
+    A transcript is the raw UTF-8 text of a Python console session, kept
+    together with the original byte positions of every character.  Markers
+    are produced by the same receiver that captured the transcript, so the
+    lexer treats them as trusted evidence about what the operator really
+    typed and what the terminal merely echoed back.  The recorded code is
+    never executed.
+    """
+
+
+class EchoLine(TranscriptMarker):
+    """
+    Trusted marker asserting that one complete line of the transcript is a
+    terminal echo rather than genuinely entered input.
+
+    ``line`` is the 0-based number of the marked line.  An echoed line may
+    carry a prompt-like ``>>>`` or ``...`` prefix by coincidence, or none at
+    all; either way its origin is the echo, so it is rendered as
+    :data:`~pygments.token.Generic.Output` and never opens or extends an
+    input unit.
+    """
+
+    def __init__(self, line):
+        self.line = line
+
+    def __repr__(self):
+        return f'{self.__class__.__name__}(line={self.line!r})'
+
+
+class InputCancelled(TranscriptMarker):
+    """
+    Trusted marker asserting that an input unit was interrupted by a
+    :class:`KeyboardInterrupt` and that a fresh input unit starts
+    afterwards.
+
+    ``after_line`` is the 0-based number of the last line belonging to the
+    cancelled unit: either its last echoed line or a line containing the
+    ``KeyboardInterrupt`` record itself.  ``resume_line`` is the 0-based
+    number of the first line of the new unit.  Any literal left open by the
+    cancelled unit is closed at the boundary, so following input is never
+    coloured as part of that literal.
+    """
+
+    def __init__(self, after_line, resume_line):
+        self.after_line = after_line
+        self.resume_line = resume_line
+
+    def __repr__(self):
+        return (f'{self.__class__.__name__}('
+                f'after_line={self.after_line!r}, '
+                f'resume_line={self.resume_line!r})')
+
+
+class TranscriptMarkerError(ValueError):
+    """
+    Raised when a transcript marker conflicts with the recorded text.
+
+    The offending marker's 0-based line is available as :attr:`line`, and
+    :attr:`marker` holds the marker object supplied by the caller.
+    """
+
+    def __init__(self, message, line, marker=None):
+        super().__init__(message)
+        self.line = line
+        self.marker = marker
+
+
 class PythonConsoleLexer(DelegatingLexer):
     """
     For Python console output or doctests, such as:
@@ -704,6 +778,13 @@ class PythonConsoleLexer(DelegatingLexer):
         .. versionadded:: 1.0
         .. versionchanged:: 2.5
            Now defaults to ``True``.
+
+    `transcript_markers`
+        Optional sequence of :class:`TranscriptMarker` objects enabling the
+        offline transcript reading described on :meth:`annotate_transcript`.
+        Without markers the lexer behaves exactly as before.
+
+        .. versionadded:: 2.22
     """
 
     name = 'Python console session'
@@ -720,6 +801,7 @@ class PythonConsoleLexer(DelegatingLexer):
         else:
             pylexer = Python2Lexer
             tblexer = Python2TracebackLexer
+        self._transcript_markers = options.pop('transcript_markers', None)
         # We have two auxiliary lexers. Use DelegatingLexer twice with
         # different tokens.  TODO: DelegatingLexer should support this
         # directly, by accepting a tuplet of auxiliary lexers and a tuple of
@@ -729,6 +811,327 @@ class PythonConsoleLexer(DelegatingLexer):
             def __init__(self, **options):
                 super().__init__(pylexer, _PythonConsoleLexerBase, Other.Code, **options)
         super().__init__(tblexer, _ReplaceInnerCode, Other.Traceback, **options)
+        self._python_lexer = pylexer(**options)
+
+    def get_tokens_unprocessed(self, text):
+        if self._transcript_markers:
+            canonical, _byte_map = _decode_transcript(text)
+            for index, ttype, value, _provenance in \
+                    self._offline_tokens(canonical, self._transcript_markers):
+                yield index, ttype, value
+        else:
+            yield from super().get_tokens_unprocessed(text)
+
+    def annotate_transcript(self, text, markers=None):
+        """
+        Lex a recorded console transcript together with trusted markers.
+
+        ``text`` is the raw UTF-8 transcript (a ``str``; bytes are decoded
+        like for ordinary lexing) and ``markers`` a sequence of
+        :class:`EchoLine` and :class:`InputCancelled` markers produced by the
+        receiver that captured the session.  When ``markers`` is omitted the
+        ``transcript_markers`` constructor option is used.  The recorded code
+        is never executed.
+
+        Markers only change the outer interpretation at the lines they name:
+        an :class:`EchoLine` is rendered as output regardless of its
+        prompt-like prefix, and an :class:`InputCancelled` boundary closes any
+        literal the interrupted unit left open before the resumed unit is
+        lexed.  Everywhere else prompts, continuation lines and tracebacks are
+        interpreted by the native console lexer.  Adjacent genuine
+        continuation lines keep sharing one lexing context until the unit ends
+        or a trusted cancellation cuts it.
+
+        Returns a list of :class:`TranscriptToken` entries.  Each entry gives
+        the token type, the original character *and* UTF-8 byte range, and the
+        owning input unit (the 0-based line number of its ``>>>`` line) or the
+        echoed line number.  A conflicting marker raises
+        :class:`TranscriptMarkerError` reporting the offending line.
+        """
+        if markers is None:
+            markers = self._transcript_markers
+        if not markers:
+            raise ValueError('annotate_transcript requires at least one '
+                             'transcript marker')
+        canonical, byte_map = _decode_transcript(text)
+        entries = []
+        for index, ttype, value, provenance in \
+                self._offline_tokens(canonical, markers):
+            entries.append(TranscriptToken(
+                ttype, index, index + len(value),
+                byte_map[index], byte_map[index + len(value)],
+                provenance.get('unit'), provenance.get('echo')))
+        return entries
+
+    def _offline_tokens(self, canonical, markers):
+        text = canonical
+        lines = list(_iter_console_lines(text))
+        echo_lines, cancellations = self._validate_markers(markers, lines)
+        epochs, record_by_line = self._plan_code(
+            lines, echo_lines, cancellations)
+
+        mapped_tokens = []
+        for epoch in epochs:
+            if not epoch:
+                mapped_tokens.append([])
+                continue
+            buffer = ''.join(record.code for record in epoch)
+            tokens = self._python_lexer.get_tokens_unprocessed(buffer)
+            mapped_tokens.append(_map_epoch_tokens(list(tokens), epoch))
+
+        # Tokens we take charge of: trusted echo lines and genuine input
+        # lines.  Everything else keeps the token produced by one native pass
+        # over the whole transcript, so tracebacks and prompts retain their
+        # native lexing state even when managed lines sit between them.
+        planned = {}
+        for line in lines:
+            line_no = line.no
+            if line_no in echo_lines:
+                planned[line_no] = [(
+                    line.start, Generic.Output, line.text,
+                    {'echo': line_no})]
+                continue
+            record = record_by_line.get(line_no)
+            if record is None:
+                continue
+            line_tokens = []
+            if line.prompt_end > line.start:
+                line_tokens.append((
+                    line.start, Generic.Prompt,
+                    text[line.start:line.prompt_end],
+                    {'unit': record.unit}))
+            for abs_pos, ttype, value in mapped_tokens[record.epoch]:
+                if record.code_start <= abs_pos < record.code_end:
+                    line_tokens.append(
+                        (abs_pos, ttype, value, {'unit': record.unit}))
+            planned[line_no] = line_tokens
+
+        line_starts = [line.start for line in lines]
+        native_buckets = [[] for _ in lines]
+        # The native console lexer only recognizes prompts on complete lines;
+        # add a trailing newline when the transcript lacks one and drop the
+        # token synthesized for it, keeping every reported range inside the
+        # recorded text.
+        original_length = len(text)
+        native_text = text if text.endswith('\n') else text + '\n'
+        for pos, ttype, value in super().get_tokens_unprocessed(native_text):
+            if pos >= original_length:
+                continue
+            native_buckets[_line_index_at(line_starts, pos)].append(
+                (pos, ttype, value, {}))
+
+        for line in lines:
+            if line.no in planned:
+                yield from planned[line.no]
+            else:
+                yield from native_buckets[line.no]
+
+    def _validate_markers(self, markers, lines):
+        echo_lines = set()
+        cancellations = {}
+        line_count = len(lines)
+        for marker in markers:
+            if isinstance(marker, EchoLine):
+                line_no = marker.line
+                self._check_line(line_no, line_count, marker)
+                echo_lines.add(line_no)
+            elif isinstance(marker, InputCancelled):
+                after = marker.after_line
+                resume = marker.resume_line
+                self._check_line(after, line_count, marker)
+                self._check_line(resume, line_count, marker)
+                if resume <= after:
+                    raise TranscriptMarkerError(
+                        f'cancellation resume line {resume} is not after '
+                        f'line {after}', resume, marker)
+                if resume in echo_lines:
+                    raise TranscriptMarkerError(
+                        f'line {resume} is marked both as echo and as the '
+                        f'resumed input', resume, marker)
+                if not lines[resume].is_ps1:
+                    raise TranscriptMarkerError(
+                        f'cancellation resume line {resume} does not start a '
+                        f'new >>> input unit', resume, marker)
+                for line in lines[after + 1:resume]:
+                    if line.has_prompt and line.no not in echo_lines:
+                        raise TranscriptMarkerError(
+                            f'genuine prompt on line {line.no} contradicts '
+                            f'the cancellation ending on line {after} and '
+                            f'resuming on line {resume}', line.no, marker)
+                if resume in cancellations:
+                    raise TranscriptMarkerError(
+                        f'duplicate cancellation resuming on line {resume}',
+                        resume, marker)
+                cancellations[resume] = after
+            else:
+                raise TranscriptMarkerError(
+                    f'unknown transcript marker {marker!r}', -1, marker)
+        return echo_lines, cancellations
+
+    @staticmethod
+    def _check_line(line_no, line_count, marker):
+        if not isinstance(line_no, int) or isinstance(line_no, bool) \
+                or not 0 <= line_no < line_count:
+            raise TranscriptMarkerError(
+                f'marker references line {line_no!r} but the transcript has '
+                f'{line_count} lines', line_no, marker)
+
+    def _plan_code(self, lines, echo_lines, cancellations):
+        # Genuine code lines are grouped into epochs separated by trusted
+        # cancellation boundaries.  Within an epoch all code is concatenated
+        # into one PythonLexer buffer, like the native delegating lexer does
+        # for the whole session; the cancelled unit's open literal therefore
+        # cannot spill into the resumed unit.
+        epochs = [[]]
+        epoch_lengths = [0]
+        record_by_line = {}
+        active_unit = None
+        for line in lines:
+            line_no = line.no
+            if line_no in cancellations:
+                epochs.append([])
+                epoch_lengths.append(0)
+                active_unit = None
+            if line_no in echo_lines:
+                # Echoes break continuation state just like ordinary output.
+                active_unit = None
+                continue
+            if line.is_ps1:
+                active_unit = line_no
+            elif line.is_ps2:
+                if active_unit is None:
+                    # A ... line outside any unit is ordinary output for the
+                    # native lexer.
+                    continue
+            else:
+                # Plain output ends the continuation state, as in the native
+                # console root state.
+                active_unit = None
+                continue
+            epoch_index = len(epochs) - 1
+            code = line.text[line.prompt_end - line.start:]
+            buf_start = epoch_lengths[epoch_index]
+            record = _CodeRecord(
+                line_no=line_no, unit=active_unit, epoch=epoch_index,
+                code=code, code_start=line.prompt_end, code_end=line.end,
+                buf_start=buf_start, buf_end=buf_start + len(code))
+            epochs[epoch_index].append(record)
+            epoch_lengths[epoch_index] += len(code)
+            record_by_line[line_no] = record
+        return epochs, record_by_line
+
+
+_ConsoleLine = namedtuple(
+    '_ConsoleLine',
+    ('no', 'start', 'end', 'text', 'prompt_end',
+     'is_ps1', 'is_ps2', 'has_prompt'))
+
+_CodeRecord = namedtuple(
+    '_CodeRecord',
+    ('line_no', 'unit', 'epoch', 'code', 'code_start', 'code_end',
+     'buf_start', 'buf_end'))
+
+TranscriptToken = namedtuple(
+    'TranscriptToken',
+    ('ttype', 'start', 'end', 'byte_start', 'byte_end', 'unit', 'echo'))
+
+_PS1_RE = re.compile(r'>>> |>>>(?=\n)')
+_PS2_RE = re.compile(r'\.\.\. |\.\.\.(?=\n)')
+
+
+def _utf8_char_length(char):
+    codepoint = ord(char)
+    if codepoint < 0x80:
+        return 1
+    if codepoint < 0x800:
+        return 2
+    if codepoint < 0x10000:
+        return 3
+    return 4
+
+
+def _decode_transcript(text):
+    # Decode the UTF-8 transcript into canonical text (BOM removed, line
+    # endings normalized to \n) together with a map giving the original byte
+    # offset of every canonical character.  A trailing sentinel holds the
+    # total byte length, so any canonical range [start, end) translates to a
+    # true byte range even when normalization changed the text's length.
+    if not isinstance(text, str):
+        text = bytes(text).decode('utf-8')
+    canonical = []
+    byte_map = []
+    byte_offset = 0
+    index = 0
+    if text.startswith('\ufeff'):
+        byte_offset += _utf8_char_length('\ufeff')
+        index = 1
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char == '\r':
+            canonical.append('\n')
+            byte_map.append(byte_offset)
+            byte_offset += 1
+            index += 1
+            if index < length and text[index] == '\n':
+                byte_offset += 1
+                index += 1
+            continue
+        canonical.append(char)
+        byte_map.append(byte_offset)
+        byte_offset += _utf8_char_length(char)
+        index += 1
+    byte_map.append(byte_offset)
+    return ''.join(canonical), byte_map
+
+
+def _iter_console_lines(text):
+    start = 0
+    for no, raw in enumerate(text.splitlines(keepends=True)):
+        end = start + len(raw)
+        ps1 = _PS1_RE.match(raw)
+        ps2 = _PS2_RE.match(raw)
+        if ps1:
+            prompt_end = start + ps1.end()
+            is_ps1, is_ps2 = True, False
+        elif ps2:
+            prompt_end = start + ps2.end()
+            is_ps1, is_ps2 = False, True
+        else:
+            prompt_end = start
+            is_ps1 = is_ps2 = False
+        yield _ConsoleLine(no, start, end, raw, prompt_end,
+                           is_ps1, is_ps2, prompt_end > start)
+        start = end
+
+
+def _line_index_at(line_starts, pos):
+    index = bisect.bisect_right(line_starts, pos) - 1
+    return max(index, 0)
+
+
+def _map_epoch_tokens(tokens, epoch):
+    # Re-base buffer positions onto absolute transcript positions, splitting
+    # tokens that straddle a line boundary.
+    bounds = [record.buf_start for record in epoch] + [epoch[-1].buf_end]
+    mapped = []
+    record_index = 0
+    for buf_pos, ttype, value in tokens:
+        while buf_pos >= bounds[record_index + 1]:
+            record_index += 1
+        remaining = value
+        cur_pos = buf_pos
+        while remaining:
+            record = epoch[record_index]
+            room = record.buf_end - cur_pos
+            piece = remaining[:room]
+            abs_pos = record.code_start + (cur_pos - record.buf_start)
+            mapped.append((abs_pos, ttype, piece))
+            remaining = remaining[len(piece):]
+            cur_pos += len(piece)
+            if remaining:
+                record_index += 1
+    return mapped
 
 
 class PythonTracebackLexer(RegexLexer):
