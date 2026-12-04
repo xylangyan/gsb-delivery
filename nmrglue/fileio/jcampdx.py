@@ -453,6 +453,398 @@ def _parse_data(datastring):
     return np.asarray(data, dtype="float64"), datatype
 
 
+###############################################################################
+# Raw line and checkpoint index for windowed XYDATA reading.
+#
+# build_xydata_index() pre-builds, for one JCAMP-DX block ("volume"), the
+# data line positions and the parser state of each XYDATA segment, so that
+# later short point windows can be served from the index without
+# re-expanding the duplicate (DUP) runs preceding them.  Each XYDATA entry
+# of the block is parsed as an independent data segment: a segment never
+# borrows parser state (e.g. an unverified window) from the previous one.
+#
+# In DIF-packed data the last value of a line is re-copied at the head of
+# the next line as a checkpoint.  The index verifies these checkpoints
+# against the values settled from the actual differences and duplicate
+# counts of the previous line, and never counts them as new points.  A
+# failed checkpoint marks its line, and the later points that truly depend
+# on it, as "pending" until a checkpoint verifies again; the seemingly
+# complete head value of a failed line is never adopted.  Confirmed values
+# agree with the full-volume read(), so they can always be cross-checked
+# with the native read of the same volume.
+#
+# Scope of this first version: plain XYDATA segments packed with the
+# SQZ/DIF/DUP pseudo-digit integer codes supported by this library.
+###############################################################################
+
+# token in a pseudo-packed data line: pseudodigit plus optional following
+# digits (multi-digit numbers), or a plain integer
+_XYDATA_TOKEN_RE = re.compile(
+    r"(?P<SQZ>[@A-Ia-i][0-9]*)"
+    r"|(?P<DIF>[%J-Rj-r][0-9]*)"
+    r"|(?P<DUP>[S-Zs][0-9]*)"
+    r"|(?P<AFFN>[0-9]+)"
+)
+
+_XYDATA_TOKEN_MODES = {"SQZ": 1, "DIF": 2, "DUP": 3, "AFFN": 0}
+
+# X value at the head of a data line never begins with a pseudodigit
+_XYDATA_XVALUE_RE = re.compile(r"(\s)*([+-]?\d+\.?\d*|[+-]?\.\d+)")
+
+
+def _pseudo_token_value(kind, text):
+    ''' Integer raw value of one pseudo-packed token '''
+    if kind == "SQZ":
+        return int(_SQZ_DIGITS[text[0]] + text[1:])
+    if kind == "DIF":
+        return int(_DIF_DIGITS[text[0]] + text[1:])
+    if kind == "DUP":
+        return int(_DUP_DIGITS[text[0]] + text[1:])
+    return int(text)
+
+
+def _tokenize_pseudo_line(dataline):
+    '''
+    Splits one pseudo-packed data line to the head X value and a list of
+    tokens.  Each token is a dict with keys "mode" (1 SQZ, 2 DIF, 3 DUP,
+    0 plain integer), "kind", "text", "span" (character range within the
+    line) and "value" (raw integer).  Returns None if the line contains
+    anything outside the supported integer raw codes.
+    '''
+
+    xmatch = _XYDATA_XVALUE_RE.match(dataline)
+    if xmatch is None:
+        return None
+
+    tokens = []
+    pos = xmatch.end()
+    for match in _XYDATA_TOKEN_RE.finditer(dataline, pos):
+        if dataline[pos:match.start()].strip():
+            return None  # unparsable characters between tokens
+        kind = match.lastgroup
+        text = match.group(0)
+        tokens.append({"mode": _XYDATA_TOKEN_MODES[kind],
+                       "kind": kind,
+                       "text": text,
+                       "span": (match.start(), match.end()),
+                       "value": _pseudo_token_value(kind, text)})
+        pos = match.end()
+    if dataline[pos:].strip():
+        return None  # unparsable characters at end of line
+
+    return {"x": xmatch.group(2),
+            "x_span": (xmatch.start(2), xmatch.end(2)),
+            "tokens": tokens}
+
+
+def _parse_xydata_segment(datastring, yfactor):
+    '''
+    Parses one XYDATA segment into a line/checkpoint index.  Returns a
+    dict with keys:
+
+    header : str
+        Header line of the segment, e.g. (X++(Y..Y))
+    yfactor : float or None
+        YFACTOR of the volume, applied only when readings are delivered
+    lines : list of dicts
+        Per data line: "index" (line number within the XYDATA string,
+        header is 0), "text" (raw line), "x", "tokens", "checkpoint"
+        (None or the checkpoint record) and "status"
+        ("ok"/"failed"/None)
+    points : list of dicts
+        Per settled point: "index" (actual point number), "value" (raw
+        integer), "status" ("confirmed"/"pending"), "line" and "span"
+        (origin token position), "token" (raw token text), "source"
+        ("sqz"/"dif"/"dup"), "ref" (point number the difference settled
+        against, None for absolute values) and "via" (position of the
+        DUP token for duplicated points, else None)
+    values : list of ints
+        Settled raw integer values, same order as points
+    checkpoints : list of dicts
+        Per verified line head: "line", "span", "token", "claimed"
+        (re-copied value), "settled" (actual value from the previous
+        line) and "ok"
+    dup_spans : list of dicts
+        Per duplicate run: "points" (point number range), "count",
+        position of the DUP token and "source" (position of the
+        duplicated value)
+    error : str or None
+        Set if parsing stopped at an unsupported line
+    '''
+
+    rawlines = datastring.split("\n")
+    segment = {"header": rawlines[0] if rawlines else "",
+               "yfactor": yfactor,
+               "lines": [],
+               "points": [],
+               "values": [],
+               "checkpoints": [],
+               "dup_spans": [],
+               "error": None}
+
+    values = segment["values"]
+    points = segment["points"]
+    pending = None      # value read but not yet settled to points
+    prev_token = None   # token awaiting completion (DUP may still follow)
+    tainted = False     # True after a failed checkpoint, until one verifies
+
+    def emit(pend, via):
+        if pend["isdif"]:
+            ref = len(values) - 1
+            value = values[-1] + pend["value"]
+        else:
+            ref = None
+            value = pend["value"]
+        points.append({"index": len(values),
+                       "value": value,
+                       "status": "pending" if tainted else "confirmed",
+                       "line": pend["line"],
+                       "span": pend["span"],
+                       "token": pend["token"],
+                       "source": ("dif" if pend["isdif"] else "sqz")
+                       if via is None else "dup",
+                       "ref": ref,
+                       "via": via})
+        values.append(value)
+
+    def finish(token):
+        # completes prev_token: SQZ/DIF become the new pending value,
+        # DUP settles the current pending value n times
+        nonlocal pending
+        if token["mode"] in (1, 2):
+            if pending is not None:
+                emit(pending, None)
+            pending = {"value": token["value"],
+                       "isdif": token["mode"] == 2,
+                       "line": token["line"],
+                       "span": token["span"],
+                       "token": token["text"]}
+        elif token["mode"] == 3:
+            if pending is None:
+                warn("Parse error: DUP entry without preceding value")
+                return False
+            via = {"line": token["line"],
+                   "span": token["span"],
+                   "token": token["text"]}
+            first = len(points)
+            for _i in range(token["value"]):
+                emit(pending, via)
+            segment["dup_spans"].append({
+                "points": (first, len(points)),
+                "count": token["value"],
+                "line": token["line"],
+                "span": token["span"],
+                "token": token["text"],
+                "source": {"line": pending["line"],
+                           "span": pending["span"],
+                           "token": pending["token"],
+                           "isdif": pending["isdif"]}})
+            pending = None
+        else:
+            # plain integer in a pseudo-packed line is dropped, as in
+            # the full-volume read
+            pending = None
+        return True
+
+    for line_index, rawline in enumerate(rawlines[1:], start=1):
+        if not rawline.strip():
+            continue
+
+        parsed = _tokenize_pseudo_line(rawline)
+        if parsed is None:
+            warn(f"Unsupported XYDATA line {line_index}: {rawline}")
+            segment["error"] = \
+                f"unsupported data line {line_index}: {rawline}"
+            break
+
+        linerec = {"index": line_index,
+                   "text": rawline,
+                   "x": parsed["x"],
+                   "x_span": parsed["x_span"],
+                   "tokens": parsed["tokens"],
+                   "checkpoint": None,
+                   "status": None}
+        segment["lines"].append(linerec)
+
+        first_of_line = True
+        for token in parsed["tokens"]:
+            token["line"] = line_index
+
+            # the previous token is completed first; a checkpoint
+            # decision needs the state as it was before that
+            difish = False
+            if prev_token is not None:
+                difish = (prev_token["mode"] == 2 or
+                          (prev_token["mode"] == 3 and pending is not None
+                           and pending["isdif"]))
+                if not finish(prev_token):
+                    segment["error"] = \
+                        f"DUP without value at line {line_index}"
+                    return segment
+                prev_token = None
+
+            if first_of_line and difish:
+                # head of line re-copies the value settled from the
+                # differences and duplicate counts of the previous
+                # line: verify it, never count it as a new point
+                settled = values[-1] if values else None
+                claimed = token["value"] if token["mode"] == 1 else None
+                ok = (claimed is not None and settled is not None
+                      and claimed == settled)
+                checkpoint = {"line": line_index,
+                              "span": token["span"],
+                              "token": token["text"],
+                              "claimed": claimed,
+                              "settled": settled,
+                              "ok": ok}
+                segment["checkpoints"].append(checkpoint)
+                linerec["checkpoint"] = checkpoint
+                linerec["status"] = "ok" if ok else "failed"
+                tainted = not ok
+            else:
+                prev_token = token
+            first_of_line = False
+
+    if prev_token is not None:
+        if not finish(prev_token):
+            segment["error"] = "DUP without value at end of segment"
+            return segment
+    if pending is not None:
+        emit(pending, None)
+
+    return segment
+
+
+class XYDataIndex:
+    """
+    Pre-built line and state index of the XYDATA segments of one
+    JCAMP-DX block, see :py:func:`build_xydata_index`.  Short point
+    windows are served from the index without re-expanding the
+    duplicate runs preceding them.
+    """
+
+    def __init__(self, segments):
+        self.segments = segments
+
+    def read_window(self, segment=0, start=None, stop=None):
+        """
+        Read a short point window from one data segment.
+
+        Parameters
+        ----------
+        segment : int
+            Index of the independent data segment (XYDATA entry) to
+            read from.  Reading another segment restarts cleanly and
+            never borrows state from a previous, possibly unverified,
+            window.
+        start, stop : int or None
+            Actual point numbers delimiting the window.  None reads
+            from the beginning / to the end of the segment.
+
+        Returns
+        -------
+        receipt : dict
+            "segment", "yfactor" and "window" identify the delivery.
+            "points" holds one record per point (see
+            _parse_xydata_segment) plus "reading", the raw integer
+            scaled with the YFACTOR of the same volume.  "lines" gives
+            the raw data lines covering the window, "checkpoints" the
+            checkpoint verifications on those lines (including a
+            checkpoint on the next line, which verifies the tail of
+            the window), "dup_spans" the duplicate runs intersecting
+            the window and "pending" the point numbers still awaiting
+            verification.
+        """
+
+        seg = self.segments[segment]
+        points = seg["points"]
+        npoints = len(points)
+        if start is None:
+            start = 0
+        if stop is None:
+            stop = npoints
+        if not 0 <= start <= stop <= npoints:
+            raise ValueError(f"Bad window {start}:{stop} for segment "
+                             f"{segment} with {npoints} points")
+
+        yfactor = seg["yfactor"]
+        window_points = []
+        for point in points[start:stop]:
+            record = dict(point)
+            if yfactor is not None:
+                record["reading"] = point["value"] * yfactor
+            else:
+                record["reading"] = point["value"]
+            window_points.append(record)
+
+        if window_points:
+            first_line = min(p["line"] for p in window_points)
+            last_line = max(p["line"] for p in window_points)
+        else:
+            first_line = last_line = None
+
+        lines = [{"index": l["index"],
+                  "text": l["text"],
+                  "status": l["status"],
+                  "checkpoint": l["checkpoint"]}
+                 for l in seg["lines"]
+                 if first_line is not None
+                 and first_line <= l["index"] <= last_line]
+        checkpoints = [c for c in seg["checkpoints"]
+                       if first_line is not None
+                       and first_line <= c["line"] <= last_line + 1]
+        dup_spans = [d for d in seg["dup_spans"]
+                     if d["points"][0] < stop and d["points"][1] > start]
+
+        return {"segment": segment,
+                "yfactor": yfactor,
+                "window": (start, stop),
+                "points": window_points,
+                "lines": lines,
+                "checkpoints": checkpoints,
+                "dup_spans": dup_spans,
+                "pending": [p["index"] for p in window_points
+                            if p["status"] != "confirmed"]}
+
+
+def build_xydata_index(dic):
+    """
+    Pre-build the raw line and checkpoint index of the XYDATA segments
+    of one JCAMP-DX block dictionary ("volume"), e.g. a block from
+    _readrawdic.  Each XYDATA entry becomes one independent data
+    segment.  The full-volume read() is unaffected by this index.
+
+    Parameters
+    ----------
+    dic : dict
+        Dictionary of JCAMP-DX parameters of one data block, with an
+        "XYDATA" entry and optionally a "YFACTOR" entry.
+
+    Returns
+    -------
+    index : XYDataIndex or None
+        Index of the data segments, or None if the block has no
+        XYDATA.  Use index.read_window() for short point windows.
+    """
+
+    try:
+        valuelist = dic["XYDATA"]
+    except KeyError:
+        warn("XYDATA not found ")
+        return None
+
+    try:
+        yfactor = float(dic["YFACTOR"][0])
+    except (KeyError, ValueError, IndexError):
+        yfactor = None
+
+    segments = []
+    for datastring in valuelist:
+        segments.append(_parse_xydata_segment(datastring, yfactor))
+
+    return XYDataIndex(segments)
+
+
 def get_is_ntuples(dic):
     '''
     Determine data class from dic: XYDATA or NTUPLES

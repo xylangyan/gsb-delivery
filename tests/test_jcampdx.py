@@ -243,3 +243,138 @@ def test_jcampdx_dicstructure2():
     # check data
     assert len(data2) == 8
     assert data2[-1] == 1.0
+
+
+def test_jcampdx_window_index():
+    '''JCAMP-DX window read: raw lines and real checkpoints'''
+
+    # local segment: A=1, J=diff 1, T uses J's diff twice,
+    # C re-copies the settled 3 for verification, K=diff 2
+    dic = {"XYDATA": ["(X++(Y..Y))\n0 AJT\n2 CK"], "YFACTOR": ["2.0"]}
+    index = ng.jcampdx.build_xydata_index(dic)
+    seg = index.segments[0]
+
+    # readback takes 1, 2, 3, 5
+    assert seg["values"] == [1, 2, 3, 5]
+    assert all(p["status"] == "confirmed" for p in seg["points"])
+
+    # the re-copied 3 is verified once at the second line head,
+    # the legal second line does not add 3, 5 as two new points
+    assert len(seg["checkpoints"]) == 1
+    checkpoint = seg["checkpoints"][0]
+    assert checkpoint["ok"] is True
+    assert checkpoint["claimed"] == 3
+    assert checkpoint["settled"] == 3
+    assert checkpoint["line"] == 2
+    assert [p["index"] for p in seg["points"] if p["line"] == 2] == [3]
+
+    # raw line and character ranges of the points
+    assert seg["lines"][0]["text"] == "0 AJT"
+    assert seg["points"][0]["span"] == (2, 3)  # "A" in "0 AJT"
+    assert seg["points"][0]["token"] == "A"
+
+    # duplicate run recorded as a span with its source position
+    assert seg["dup_spans"][0]["points"] == (1, 3)
+    assert seg["dup_spans"][0]["source"]["token"] == "J"
+    assert seg["points"][1]["via"]["token"] == "T"
+
+    # difference reference of the last point
+    assert seg["points"][3]["source"] == "dif"
+    assert seg["points"][3]["ref"] == 2
+
+    # window receipt delivers readings scaled with the volume YFACTOR
+    receipt = index.read_window(0, 1, 3)
+    assert receipt["window"] == (1, 3)
+    assert [p["index"] for p in receipt["points"]] == [1, 2]
+    assert [p["reading"] for p in receipt["points"]] == [4.0, 6.0]
+    assert receipt["pending"] == []
+    assert receipt["dup_spans"][0]["points"] == (1, 3)
+
+    # window covering the second line carries its checkpoint
+    receipt = index.read_window(0, 3, 4)
+    assert [p["reading"] for p in receipt["points"]] == [10.0]
+    assert len(receipt["checkpoints"]) == 1
+    assert receipt["lines"][0]["text"] == "2 CK"
+
+    # confirmed values still agree with the native full-volume read
+    data = ng.jcampdx.getdataarray(dic)
+    assert list(data) == [v * 2.0 for v in seg["values"]]
+
+
+def test_jcampdx_window_checkpoint_mismatch():
+    '''JCAMP-DX window read: failed checkpoint is reported, not adopted'''
+
+    # same segment but the re-copied head claims 4 (D) instead of 3
+    dic = {"XYDATA": ["(X++(Y..Y))\n0 AJT\n2 DK"], "YFACTOR": ["1.0"]}
+    index = ng.jcampdx.build_xydata_index(dic)
+    seg = index.segments[0]
+
+    # the seemingly complete head value 4 is not adopted
+    assert seg["values"] == [1, 2, 3, 5]
+
+    # the mismatch of D's 4 against the actual 3 is flagged
+    checkpoint = seg["checkpoints"][0]
+    assert checkpoint["ok"] is False
+    assert checkpoint["claimed"] == 4
+    assert checkpoint["settled"] == 3
+    assert seg["lines"][1]["status"] == "failed"
+
+    # the first three points can still be re-verified, the point
+    # depending on the failed line is reported pending
+    assert [p["status"] for p in seg["points"]] == \
+        ["confirmed", "confirmed", "confirmed", "pending"]
+    receipt = index.read_window(0)
+    assert receipt["pending"] == [3]
+    assert [p["reading"] for p in receipt["points"]] == [1, 2, 3, 5]
+
+    # the native full-volume read still reports 1, 2, 3, 5
+    data = ng.jcampdx.getdataarray(dic)
+    assert list(data) == [1.0, 2.0, 3.0, 5.0]
+
+
+def test_jcampdx_window_independent_segments():
+    '''JCAMP-DX window read: independent segments restart cleanly'''
+
+    # volume with an unverified window
+    dic1 = {"XYDATA": ["(X++(Y..Y))\n0 AJT\n2 DK"], "YFACTOR": ["1.0"]}
+    index1 = ng.jcampdx.build_xydata_index(dic1)
+    assert index1.read_window(0)["pending"] == [3]
+
+    # another independent volume with a different YFACTOR
+    dic2 = {"XYDATA": ["(X++(Y..Y))\n0 BJ"], "YFACTOR": ["0.5"]}
+    index2 = ng.jcampdx.build_xydata_index(dic2)
+    receipt = index2.read_window(0)
+    # does not borrow the unverified window of the first volume
+    assert receipt["pending"] == []
+    assert [p["reading"] for p in receipt["points"]] == [1.0, 1.5]
+
+    # two independent data segments within one volume
+    dic3 = {"XYDATA": ["(X++(Y..Y))\n0 AJT\n2 DK",
+                       "(X++(Y..Y))\n0 CK"],
+            "YFACTOR": ["1.0"]}
+    index3 = ng.jcampdx.build_xydata_index(dic3)
+    assert len(index3.segments) == 2
+    seg2 = index3.segments[1]
+    # the second segment restarts: its head is a true point,
+    # not a checkpoint of the previous segment's unverified window
+    assert seg2["values"] == [3, 5]
+    assert seg2["checkpoints"] == []
+    assert all(p["status"] == "confirmed" for p in seg2["points"])
+
+
+def test_jcampdx_window_sqz_line_start():
+    '''JCAMP-DX window read: plain SQZ line head is a true value'''
+
+    # previous line ends with SQZ, so the next line head is not
+    # a re-copy: the true value must not be skipped
+    dic = {"XYDATA": ["(X++(Y..Y))\n0 AJB\n3 CK"], "YFACTOR": ["1.0"]}
+    index = ng.jcampdx.build_xydata_index(dic)
+    seg = index.segments[0]
+
+    assert seg["values"] == [1, 2, 2, 3, 5]
+    assert seg["checkpoints"] == []
+    assert all(p["status"] == "confirmed" for p in seg["points"])
+
+    # agrees with the native full-volume read
+    data = ng.jcampdx.getdataarray(dic)
+    assert list(data) == [1.0, 2.0, 2.0, 3.0, 5.0]

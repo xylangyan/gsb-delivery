@@ -16,6 +16,7 @@ User Functions
 
     read
     guess_udic
+    build_xydata_index
 
 
 Developer Information
