@@ -71,6 +71,27 @@ unskipping means deciding the parse tree shape as well as writing the grammar.
   work lands on is never built. Run the suite locally before merging to `master`.
 - **README build badge points at Travis**, which the project no longer uses; CI is GitHub Actions.
 
+## Streaming delivery chain
+
+- **Frozen `parse_delimiters` is not lexical-state aware** — `mo_sql_parsing/__init__.py:155`
+  detects `DELIMITER` lines with `^\s*delimiter\s+([^\n]+)$` (`re.MULTILINE`) and splits on
+  `<delimiter>\s*(\n|$)` with no quote/comment handling. A whole-line fake switch inside a
+  cross-line `/* ... */` comment is honored: on the canonical reel in
+  `tests/delivery_scenario.py` it yields the unclosed fragment `/* 甲卷跨行注释开始`, yields the
+  in-comment `DELIMITER ;` as a command, and `parse_mysql(A_FULL)` then raises
+  `ParseException` on that fragment. Characterized by
+  `tests/test_delivery_regression.py` `TestFrozenDelimiterIsAlsoSubject`. The offline cleaning
+  chain's own comment/quote-aware per-reel framer is `mo_sql_parsing/delivery.py`
+  (`ChannelSession`); the frozen splitter is intentionally unchanged (the task calls it a
+  co-subject, "冻结版").
+- **`parse_delimiters(ignore=";")` leaves the default semicolon stream whole** — when the
+  current delimiter equals `ignore` (the default `;`), blocks are yielded unsplit and the
+  grammar handles native `;` separation (`parse("SELECT 1; SELECT 2")` returns two trees).
+  Custom delimiters (e.g. after `DELIMITER $$`) do get pre-split, and the pre-delimiter slice
+  keeps its trailing newline. Covered by
+  `TestFrozenDelimiterIsAlsoSubject.test_frozen_splitter_default_semicolon_is_grammar_native`
+  and `..._splits_custom_delimiter_after_switch`.
+
 ## Guardrails to keep
 
 - `import mo_sql_parsing` must stay under 0.2s — `tests/smoke_test1.py`. Currently ~16ms.
