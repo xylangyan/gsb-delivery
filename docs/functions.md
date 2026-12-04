@@ -369,3 +369,57 @@ npg.aggregate(group_idx, a, func=lambda x: " or maybe ".join(str(item) for item 
               fill_value="", dtype=object)
 # ['3.2', '12.0 or maybe -15.0 or maybe 12.9', '', '', '88.0']
 ```
+
+## Constrained allocations
+
+`numpy_groupies.allocation` plans **one** group-code tensor for several aggregations at once. Each original cell may only take one of its approved codes; a set of signed output cells then asks for a `sum`, a `count`, or an occupancy. Both aggregations read that same tensor — one along `axis=0`, another along `axis=1` — and the receipts name the native output cells, never a flattened cell number.
+
+```python
+import numpy as np
+from numpy_groupies.allocation import (
+    Block, CandidateTemplate, OutputConstraint, allocate,
+)
+
+# code one is free; code zero costs [[0, 1], [2, 4]]
+candidates = np.broadcast_to([0, 1], (2, 2, 2))
+costs = np.array([[[0, 0], [1, 0]], [[2, 0], [4, 0]]], dtype=float)
+block = Block((0, 0), CandidateTemplate.from_arrays(candidates, costs))
+signed = [
+    OutputConstraint(axis=1, func="sum", coord=(row, 0), value=1) for row in range(2)
+] + [
+    OutputConstraint(axis=0, func="sum", coord=(0, column), value=1) for column in range(2)
+]
+plan = allocate((block,), values=np.ones((2, 2), dtype=int), constraints=signed)
+plan.codes        # array([[1, 0], [0, 1]]) - the anti-diagonal
+plan.cost         # 3.0
+```
+
+| Name | Meaning |
+| ---- | ------- |
+| `Candidate(code, cost)` | One approved code of one original cell. Code and cost are non-negative; the order candidates are listed is the tie breaker. |
+| `CandidateTemplate.from_arrays(codes, costs, invalid=-1)` | The shared approval table of a block, shape `grid + (n,)`; `invalid` pads ragged rows. |
+| `CandidateTemplate.from_cells(cells, shape)` | The same, from one candidate sequence per position. |
+| `Block(origin, template, shared={})` | Places a template at a native origin. `shared` maps template positions to a hashable key: positions with the same key across blocks take one code together. Blocks never copy the template. |
+| `OutputConstraint(axis, func, coord, value=None, occupied=None)` | Signs a native output cell. `coord` is `(row, group)` for `axis=1`, `(group, column)` for `axis=0`. Both `value` and `occupied` may be given. |
+| `allocate(blocks, values=..., constraints=..., fixed=..., group_size=..., shape=...)` | Solves for the lowest total cost. A tie is broken by original position in C order and then by candidate order. |
+
+The plan keeps both `sum` and `count` per signed cell:
+
+```python
+cell = plan.output(axis=1, func="sum", coord=(0, 0))
+cell.value, cell.sum, cell.count, cell.occupied, cell.sources
+# 1, 1, 1, True, ((0, 1),)
+```
+
+A zero-valued original cell occupies its group without changing the sum; the count is what distinguishes it from an empty group. A constraint may therefore ask for `value=0, occupied=True`.
+
+`plan.receipt((0, 1))` returns the chosen candidate of that original coordinate and the output cells it belongs to. `plan.aggregate(axis=..., func="sum")` passes `plan.codes` to `aggregate` unchanged, so both axes see the same choices; `backend=numpy_groupies.npg_numpy` forces the ordinary NumPy backend, and `order="F"` asks for the Fortran layout.
+
+When no tensor satisfies the sheet, `allocate` raises `InfeasibleAllocation`. Its `.conflict` names the input blocks and original coordinates, and — for signed outputs that cannot hold together — the actual output cells and the constraints that declared them:
+
+```python
+try:
+    allocate((block,), values=np.zeros((2, 2), dtype=int), constraints=signed)
+except InfeasibleAllocation as error:
+    error.conflict.outputs    # tuple of (axis, func, coord) that cannot all hold
+```

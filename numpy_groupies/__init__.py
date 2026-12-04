@@ -152,6 +152,19 @@ else:
         relabel_groups_unique,
     )
 
+    from numpy_groupies.allocation import (
+        AllocationPlan,
+        Block,
+        Candidate,
+        CandidateTemplate,
+        CellReceipt,
+        Conflict,
+        InfeasibleAllocation,
+        OutputConstraint,
+        OutputReceipt,
+        allocate,
+    )
+
 try:
     import numba
 except ImportError:
