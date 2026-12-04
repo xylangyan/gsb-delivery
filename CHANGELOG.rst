@@ -6,6 +6,16 @@ NEXT_NETADDR_VERSION
 
 Date: not released yet
 
+Added:
+
+* Add labelled rule tables with :class:`LabelTable`, :class:`NetworkRule` and
+  :class:`LabelReceiver`.  Rules are compiled per receiver into the smallest
+  lossless same-label CIDR table, with an evidence view that keeps the
+  winning original rule for every address.  IPv4-mapped IPv6 addresses are
+  folded to IPv4; all other IPv6 space keeps its family.  Receiver state is
+  versioned, supports incremental approve/revoke updates and range-scoped
+  :meth:`LabelReceiver.diff`.
+
 --------------
 Release: 1.3.0
 --------------

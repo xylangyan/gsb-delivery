@@ -71,6 +71,16 @@ __all__ = [
     'eui64_bare',
     'valid_eui64',
     'SubnetSplitter',
+    'LabelTable',
+    'LabelReceiver',
+    'LabelSnapshot',
+    'LabelHit',
+    'NetworkRule',
+    'Rule',
+    'EvidenceSegment',
+    'LabelChange',
+    'LabelDiff',
+    'compile_label_table',
 ]
 
 from netaddr.core import (
@@ -100,6 +110,19 @@ from netaddr.ip import (
 )
 
 from netaddr.ip.sets import IPSet
+
+from netaddr.ip.label import (
+    LabelTable,
+    LabelReceiver,
+    LabelSnapshot,
+    LabelHit,
+    NetworkRule,
+    Rule,
+    EvidenceSegment,
+    LabelChange,
+    LabelDiff,
+    compile_label_table,
+)
 
 from netaddr.ip.glob import (
     IPGlob,

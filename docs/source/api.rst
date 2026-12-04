@@ -195,6 +195,42 @@ The `IPSet` class was built specifically for this purpose.
 .. autoclass:: netaddr.IPSet
     :members:
 
+--------------------------------
+Labelled rule tables and receivers
+--------------------------------
+
+A label table compiles received CIDR rules, each with an original rule number,
+a source and a downstream receiver label, into per-receiver answer tables.  A
+receiver first fixes the rules it makes available, then asks which label and
+rule apply to an address.  Only IPv4-mapped IPv6 addresses are folded to IPv4;
+all other IPv6 space keeps its family.  Adjacent same-label regions are
+expressed with the smallest lossless CIDR table, while the evidence view keeps
+the winning rule for every original address.
+
+.. autoclass:: netaddr.NetworkRule
+    :members:
+
+.. autoclass:: netaddr.LabelTable
+    :members:
+
+.. autoclass:: netaddr.LabelReceiver
+    :members:
+
+.. autoclass:: netaddr.LabelSnapshot
+    :members:
+
+.. autoclass:: netaddr.EvidenceSegment
+    :members:
+
+.. autoclass:: netaddr.LabelHit
+    :members:
+
+.. autoclass:: netaddr.LabelDiff
+    :members:
+
+.. autoclass:: netaddr.LabelChange
+    :members:
+
 ---------------------------
 IP functions and generators
 ---------------------------
@@ -205,6 +241,7 @@ The following are a set of useful helper functions related to the various format
 .. autofunction:: netaddr.cidr_abbrev_to_verbose
 .. autofunction:: netaddr.cidr_exclude
 .. autofunction:: netaddr.cidr_merge
+.. autofunction:: netaddr.compile_label_table
 .. autofunction:: netaddr.expand_partial_ipv4_address
 .. autofunction:: netaddr.iprange_to_cidrs
 .. autofunction:: netaddr.iter_iprange
