@@ -1,0 +1,167 @@
+{
+  "assignments": [
+    {
+      "book_id": "G_YI",
+      "card_id": "C_GER",
+      "legs": [
+        {
+          "card_id": "C_GER",
+          "desk_id": "old_retrieval_desk",
+          "macro_substitute": false
+        },
+        {
+          "card_id": "C_GER",
+          "desk_id": "digital_warehouse",
+          "macro_substitute": false
+        }
+      ],
+      "macro_substitute": false
+    }
+  ],
+  "card_snapshot": {
+    "C_BAD_ALPHA3_GER": {
+      "card_field": "alpha_3",
+      "card_value": "ger",
+      "eligible_requesters": [
+        "乙",
+        "甲"
+      ],
+      "macro_allowed": false,
+      "origin": "work_order",
+      "quota": 1,
+      "resolved_alpha_3": null
+    },
+    "C_CMN_DIRECT": {
+      "card_field": "alpha_3",
+      "card_value": "cmn",
+      "eligible_requesters": [
+        "甲"
+      ],
+      "macro_allowed": false,
+      "origin": "work_order",
+      "quota": 1,
+      "resolved_alpha_3": "cmn"
+    },
+    "C_GER": {
+      "card_field": "bibliographic",
+      "card_value": "ger",
+      "eligible_requesters": [
+        "乙",
+        "甲"
+      ],
+      "macro_allowed": false,
+      "origin": "catalog_original",
+      "quota": 1,
+      "resolved_alpha_3": "deu"
+    },
+    "C_ZHO_AUTHORIZED": {
+      "card_field": "alpha_2",
+      "card_value": "zh",
+      "eligible_requesters": [
+        "甲"
+      ],
+      "macro_allowed": true,
+      "origin": "work_order",
+      "quota": 0,
+      "resolved_alpha_3": "zho"
+    },
+    "C_ZHO_GENERIC": {
+      "card_field": "alpha_3",
+      "card_value": "zho",
+      "eligible_requesters": [
+        "甲"
+      ],
+      "macro_allowed": false,
+      "origin": "work_order",
+      "quota": 1,
+      "resolved_alpha_3": "zho"
+    }
+  },
+  "delivered_count": 1,
+  "equal_cost_witnesses": [
+    {
+      "G_YI": "C_GER"
+    },
+    {
+      "G_JIA": "C_GER"
+    }
+  ],
+  "feasible_batch_solutions": 3,
+  "invalid_cards": [
+    "C_BAD_ALPHA3_GER"
+  ],
+  "macro_edges": {
+    "zho": [
+      "cmn"
+    ]
+  },
+  "macro_substitution_count": 0,
+  "manifests": {
+    "digital_warehouse": [
+      {
+        "book_id": "G_YI",
+        "card_field": "bibliographic",
+        "card_id": "C_GER",
+        "card_record_alpha_3": "deu",
+        "card_value": "ger",
+        "desk_id": "digital_warehouse",
+        "macro_substitute": false,
+        "original_field": "alpha_3",
+        "original_value": "deu",
+        "preserved_language": "alpha_3=deu",
+        "record_alpha_3": "deu",
+        "record_name": "German",
+        "record_scope": "I",
+        "requester": "乙"
+      }
+    ],
+    "old_retrieval_desk": [
+      {
+        "book_id": "G_YI",
+        "card_field": "bibliographic",
+        "card_id": "C_GER",
+        "card_record_alpha_3": "deu",
+        "card_value": "ger",
+        "desk_id": "old_retrieval_desk",
+        "macro_substitute": false,
+        "original_field": "alpha_3",
+        "original_value": "deu",
+        "preserved_language": "alpha_3=deu",
+        "record_alpha_3": "deu",
+        "record_name": "German",
+        "record_scope": "I",
+        "requester": "乙"
+      }
+    ]
+  },
+  "run_label": "revoked",
+  "undeliverable": [
+    {
+      "book_id": "G_JIA",
+      "candidate_cards": [
+        "C_GER"
+      ],
+      "reasons": [
+        "C_GER: quota of 1 exhausted in the optimal allocation; used by ['G_YI']",
+        "C_ZHO_AUTHORIZED: macrolanguage substitution not authorized for deu",
+        "C_ZHO_GENERIC: macrolanguage substitution not authorized for deu",
+        "C_CMN_DIRECT: macrolanguage substitution not authorized for deu",
+        "C_BAD_ALPHA3_GER: exact field validation failed"
+      ]
+    },
+    {
+      "book_id": "M_JIA",
+      "candidate_cards": [
+        "C_ZHO_AUTHORIZED"
+      ],
+      "reasons": [
+        "C_ZHO_AUTHORIZED: lending quota is zero (revoked or exhausted)",
+        "C_GER: macrolanguage substitution not authorized for cmn",
+        "C_ZHO_GENERIC: macrolanguage substitution not authorized for cmn",
+        "C_CMN_DIRECT: record lacks a field licensed by one desk",
+        "C_BAD_ALPHA3_GER: exact field validation failed"
+      ]
+    }
+  ],
+  "verification_errors": []
+}

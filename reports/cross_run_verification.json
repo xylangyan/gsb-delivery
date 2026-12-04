@@ -1,0 +1,13 @@
+{
+  "audit_trail": {
+    "reissued": [
+      "issue_card C_GER_SUPPLEMENT"
+    ],
+    "revoked": [
+      "revoke_quota C_ZHO_AUTHORIZED remaining=0"
+    ]
+  },
+  "new_borrowing_records_verify_against_own_snapshots": true,
+  "old_manifest_verification_errors": [],
+  "old_signed_manifests_still_verify_against_old_snapshot": true
+}
