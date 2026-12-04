@@ -22,7 +22,7 @@ module Groupdate
     end
 
     def validate_keywords
-      known_keywords = [:time_zone, :series, :format, :locale, :range, :expand_range, :reverse]
+      known_keywords = [:time_zone, :series, :format, :locale, :range, :expand_range, :reverse, :operating_windows, :windows, :allowed_windows, :operating_ranges]
 
       if %i[week day_of_week].include?(period)
         known_keywords << :week_start
@@ -104,6 +104,14 @@ module Groupdate
     end
 
     class Enumerable < Magic
+      def initialize(**options)
+        if options[:operating_windows] || options[:windows] || options[:allowed_windows] || options[:operating_ranges]
+          raise ArgumentError, "operating_windows is not supported for enumerable grouping"
+        end
+
+        super(**options)
+      end
+
       def group_by(enum, &_block)
         group = enum.group_by do |v|
           v = yield(v)
@@ -124,6 +132,8 @@ module Groupdate
         @options = options
       end
 
+      attr_accessor :summary
+
       def perform(relation, result, default_value:)
         if defined?(ActiveRecord::Promise) && result.is_a?(ActiveRecord::Promise)
           return result.then { |r| perform(relation, r, default_value: default_value) }
@@ -131,14 +141,57 @@ module Groupdate
 
         multiple_groups = relation.group_values.size > 1
 
+        if result.is_a?(OperatingSummary)
+          return result.cast_group(
+            group_index: group_index,
+            group_count: relation.group_values.size,
+            cast_method: cast_method,
+            key_format: series_builder.send(:key_format)
+          )
+        end
+
         check_nils(result, multiple_groups, relation)
         result = cast_result(result, multiple_groups)
 
-        series_builder.generate(
-          result,
-          default_value: options.key?(:default_value) ? options[:default_value] : default_value,
-          multiple_groups: multiple_groups,
-          group_index: group_index
+        if operating_windows? && operating_windows_value
+          @summary = operating_summary(relation.group_values.size).generate(
+            result,
+            default_value: options.key?(:default_value) ? options[:default_value] : default_value
+          )
+        else
+          series_builder.generate(
+            result,
+            default_value: options.key?(:default_value) ? options[:default_value] : default_value,
+            multiple_groups: multiple_groups,
+            group_index: group_index
+          )
+        end
+      end
+
+      def operating_windows
+        options[:operating_windows] || options[:windows] || options[:allowed_windows] || options[:operating_ranges]
+      end
+
+      def operating_windows?
+        !operating_windows_value.nil?
+      end
+
+      def operating_windows_value
+        windows = operating_windows
+        windows unless windows.nil? || (windows.respond_to?(:empty?) && windows.empty?)
+      end
+
+      def operating_summary(group_count)
+        OperatingSummary.new(
+          **options,
+          operating_windows: operating_windows_value,
+          period: period,
+          time_zone: time_zone,
+          day_start: day_start,
+          week_start: week_start,
+          n_seconds: n_seconds,
+          group_index: group_index,
+          group_count: group_count
         )
       end
 

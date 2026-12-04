@@ -186,6 +186,33 @@ Or change the default value with:
 User.group_by_day(:created_at, default_value: "missing").count
 ```
 
+### Operating Windows
+
+To summarize by the actual time bucket instead of a formatted hour, pass the UTC windows during which each group was operating:
+
+```ruby
+windows = {
+  "station_a" => [Time.utc(2024, 11, 3, 5)..Time.utc(2024, 11, 3, 6), Time.utc(2024, 11, 3, 7)..Time.utc(2024, 11, 3, 11)],
+  "station_b" => [Time.utc(2024, 11, 3, 4)..Time.utc(2024, 11, 3, 11)]
+}
+
+Reading.group(:station)
+  .group_by_hour(:recorded_at, time_zone: "America/New_York", operating_windows: windows)
+  .sum(:amount)
+```
+
+This returns `Groupdate::OperatingSummary` rows with distinct actual buckets, a display label, the value, and provenance:
+
+```ruby
+row[:bucket]        # actual bucket (distinct across daylight saving fall-back)
+row[:label]         # bucket formatted with the existing format option
+row[:value]         # value
+row[:source]        # :recorded, :carried_forward, or :no_operating_evidence
+row[:source_bucket] # earlier bucket a carried value came from, or the bucket itself when recorded
+```
+
+Carry-forward stays inside a single run. A missing operating bucket after a recorded value or carry inherits that value; a run that starts without a sample, a non-operating gap, or a group with no evidence gets the default value. An actual `0` is recorded, not missing. `series: false` returns only sampled or carried buckets, and `reverse` only changes row order.
+
 ### Dynamic Grouping
 
 ```ruby

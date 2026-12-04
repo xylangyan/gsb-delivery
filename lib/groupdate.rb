@@ -6,6 +6,7 @@ require "active_support/time"
 # modules
 require_relative "groupdate/magic"
 require_relative "groupdate/series_builder"
+require_relative "groupdate/operating_summary"
 require_relative "groupdate/version"
 
 # adapters
