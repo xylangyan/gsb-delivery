@@ -1,5 +1,20 @@
 # marshmallow\_dataclass change log
 
+## Unreleased
+
+ - Rework construction binding for `Meta.include_non_init = True` dataclasses.
+   The generated schema now separates regular constructor parameters,
+   inherited `init=False` fields bound after construction, and parameters
+   declared by a custom `__init__`. Non-constructor fields are only bound on
+   mutable dataclasses, and omitting a field stays distinct from explicitly
+   passing `None` or `0` within a single load, without polluting the reusable
+   cached schema. This fixes the previous `TypeError` when loading data for an
+   `init=False` field.
+ - Add `validate_for_load`, an optional pure-field pre-validation pass that
+   validates the whole nested input before constructing any dataclass, so a
+   failed validation runs zero constructors at any level while keeping the
+   cached schema reusable.
+
 ## v8.7.1 (2024-09-12)
 
  - Relax dependency pins for `typeguard` and `typing-inspect`. ([#273], [#272])

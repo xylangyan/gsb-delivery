@@ -36,6 +36,7 @@ Full example::
 """
 
 import collections.abc
+import contextlib
 import dataclasses
 import inspect
 import sys
@@ -82,7 +83,14 @@ else:
     from typing_extensions import dataclass_transform
 
 
-__all__ = ["dataclass", "add_schema", "class_schema", "field_for_schema", "NewType"]
+__all__ = [
+    "dataclass",
+    "add_schema",
+    "class_schema",
+    "field_for_schema",
+    "validate_for_load",
+    "NewType",
+]
 
 NoneType = type(None)
 _U = TypeVar("_U")
@@ -464,6 +472,123 @@ def class_schema(
         return _internal_class_schema(clazz, base_schema)
 
 
+def validate_for_load(
+    schema: marshmallow.Schema,
+    data: Any,
+    *,
+    many: Optional[bool] = None,
+    partial: Any = None,
+    unknown: Optional[str] = None,
+) -> Any:
+    """Pure-field pre-validation followed by a single construction pass.
+
+    Every external key, field type and schema-level declaration across the
+    whole (possibly nested) input is validated before any dataclass is
+    instantiated. If anything fails, no dataclass constructor runs at any
+    level and the usual :class:`marshmallow.ValidationError` is raised; the
+    cached schema remains usable for a subsequent load.
+
+    On success the fully constructed dataclass instances are returned, in
+    the same shape as :meth:`marshmallow.Schema.load`.
+    """
+    with _dataclass_validation_stack.track():
+        validated = schema.load(data, many=many, partial=partial, unknown=unknown)
+    if getattr(type(schema), "__dataclass_target__", None) is None:
+        return validated
+    many_value = schema.many if many is None else bool(many)
+    if many_value:
+        return [_build_from_validated(schema, item) for item in validated]
+    return _build_from_validated(schema, validated)
+
+
+def _build_from_validated(
+    schema: marshmallow.Schema, loaded: Mapping[str, Any]
+) -> Any:
+    """Rebuild a dataclass instance from an already validated raw payload.
+
+    Nested dataclass payloads are materialized first, so an outer
+    ``__post_init__`` observes child objects in their fully bound state.
+    """
+    complete = dict(loaded)
+    for attr_name, field_obj in schema.fields.items():
+        key = field_obj.attribute or attr_name
+        if key in complete:
+            complete[key] = _materialize_value(field_obj, complete[key])
+    return _build_dataclass(
+        type(schema).__dataclass_target__,
+        complete,
+        schema._constructor_parameter_names,
+        schema._post_construct_fields,
+    )
+
+
+def _materialize_value(field_obj: marshmallow.fields.Field, value: Any) -> Any:
+    """Turn validated nested payloads into dataclass instances, recursively.
+
+    Only :class:`marshmallow.fields.Nested` fields backed by a generated
+    dataclass schema construct objects; every other field already produced
+    its final value during the validation pass and is returned untouched.
+    """
+    if value is None:
+        return value
+
+    if isinstance(field_obj, marshmallow.fields.Nested):
+        nested_schema = field_obj.schema
+        if getattr(type(nested_schema), "__dataclass_target__", None) is None:
+            return value
+        if field_obj.many:
+            return [_build_from_validated(nested_schema, item) for item in value]
+        if isinstance(value, Mapping):
+            return _build_from_validated(nested_schema, value)
+        return value
+
+    inner = getattr(field_obj, "inner", None)
+    if inner is not None and isinstance(
+        value, (list, tuple, set, frozenset)
+    ):  # List / Sequence / Set
+        built = [_materialize_value(inner, item) for item in value]
+        if isinstance(value, tuple):
+            return tuple(built)
+        if isinstance(value, frozenset):
+            return frozenset(built)
+        if isinstance(value, set):
+            return set(built)
+        return built
+
+    tuple_fields = getattr(field_obj, "tuple_fields", None)
+    if tuple_fields is not None and isinstance(value, tuple):
+        return tuple(
+            _materialize_value(sub_field, item)
+            for sub_field, item in zip(tuple_fields, value)
+        )
+
+    value_field = getattr(field_obj, "value_field", None)
+    if value_field is not None and isinstance(value, Mapping):
+        return type(value)(
+            (key, _materialize_value(value_field, item)) for key, item in value.items()
+        )
+
+    union_fields = getattr(field_obj, "union_fields", None)
+    if union_fields is not None:
+        for _typ, sub_field in union_fields:
+            if _is_dataclass_nested(sub_field):
+                return _materialize_value(sub_field, value)
+
+    return value
+
+
+def _is_dataclass_nested(field_obj: marshmallow.fields.Field) -> bool:
+    """Whether ``field_obj`` is a Nested field backed by a generated
+    dataclass schema (possibly wrapped in a collection)."""
+    nested = field_obj
+    inner = getattr(nested, "inner", None)
+    if inner is not None:
+        nested = inner
+    if isinstance(nested, marshmallow.fields.Nested):
+        return getattr(type(nested.schema), "__dataclass_target__", None) is not None
+    return False
+
+
 class _SchemaContext:
     """Global context for an invocation of class_schema."""
 
@@ -568,19 +693,49 @@ def _internal_class_schema(
         type_hints = get_type_hints(
             clazz, globalns=schema_ctx.globalns, localns=schema_ctx.localns
         )
-    attributes.update(
-        (
-            field.name,
-            _field_for_schema(
-                type_hints[field.name],
-                _get_field_default(field),
-                field.metadata,
-                base_schema,
-            ),
+
+    # Parameters the actual constructor declares. A custom ``__init__`` may
+    # accept fields that were declared with ``init=False``; those remain
+    # regular constructor parameters and must not be rebound afterwards.
+    init_param_names = _dataclass_init_param_names(clazz)
+
+    # ``(dataclass field name, key under which the value lands in loaded data)``
+    # for validated fields that the constructor cannot take. They have to be
+    # bound onto the instance once construction has completed. This is
+    # class-level, reusable information; whether a value was actually supplied
+    # in a given load is derived from the per-load data itself, never cached.
+    post_construct_fields: List[tuple] = []
+
+    for field in fields:
+        if not field.init and not include_non_init:
+            continue
+        marshmallow_field = _field_for_schema(
+            type_hints[field.name],
+            _get_field_default(field),
+            field.metadata,
+            base_schema,
         )
-        for field in fields
-        if field.init or include_non_init
-    )
+        attributes[field.name] = marshmallow_field
+        if not field.init and field.name not in init_param_names:
+            post_construct_fields.append(
+                (field.name, marshmallow_field.attribute or field.name)
+            )
+            # A key present in the validated load data must mean the caller
+            # supplied it explicitly. Drop the dataclass default that
+            # _field_for_schema injected on omission, so omission stays
+            # distinct from explicit ``None`` or ``0`` during a given load.
+            # An explicitly configured marshmallow load_default is honoured.
+            if (
+                "load_default" not in field.metadata
+                and "missing" not in field.metadata
+            ):
+                marshmallow_field.load_default = marshmallow.missing
+
+    params = getattr(clazz, "__dataclass_params__", None)
+    attributes["_constructor_parameter_names"] = init_param_names
+    attributes["_post_construct_fields"] = tuple(post_construct_fields)
+    attributes["_dataclass_frozen"] = bool(getattr(params, "frozen", False))
+    attributes["__dataclass_target__"] = clazz
 
     schema_class = type(clazz.__name__, (_base_schema(clazz, base_schema),), attributes)
     return cast(Type[marshmallow.Schema], schema_class)
@@ -961,6 +1116,74 @@ def _field_for_schema(
     return marshmallow.fields.Nested(nested, **metadata)
 
 
+class _DataclassValidationStack(threading.local):
+    """Depth of ongoing pure-field pre-validation passes.
+
+    While non-zero, dataclass schemas validate their input and return the
+    validated raw payload without instantiating anything. Construction is
+    deferred until the whole input tree has validated.
+    """
+
+    def __init__(self) -> None:
+        self.depth = 0
+
+    @contextlib.contextmanager
+    def track(self) -> collections.abc.Iterator[None]:
+        self.depth += 1
+        try:
+            yield
+        finally:
+            self.depth -= 1
+
+    @property
+    def active(self) -> bool:
+        return self.depth > 0
+
+
+_dataclass_validation_stack = _DataclassValidationStack()
+
+
+def _dataclass_init_param_names(clazz: type) -> FrozenSet[str]:
+    """Names of the parameters actually declared by ``clazz``'s constructor.
+
+    The dataclass-generated constructor exposes exactly the ``init=True``
+    fields, while a custom ``__init__`` may additionally accept some
+    ``init=False`` fields itself.
+    """
+    try:
+        parameters = inspect.signature(clazz.__init__).parameters
+    except (TypeError, ValueError):
+        return frozenset()
+    return frozenset(name for name in parameters if name != "self")
+
+
+def _build_dataclass(
+    clazz: type,
+    loaded: Mapping[str, Any],
+    constructor_parameter_names: FrozenSet[str],
+    post_construct_fields: Tuple[Tuple[str, str], ...],
+) -> Any:
+    """Construct ``clazz`` from validated load data, then bind the validated
+    non-constructor fields that were explicitly supplied in this load.
+
+    Only keys present in ``loaded`` are bound, so omitting a field is kept
+    distinct from explicitly passing ``None`` or ``0``. The actual
+    constructor runs exactly once; non-constructor fields are assigned
+    afterwards. Assignment uses a plain ``setattr`` on purpose: a frozen
+    dataclass is immutable, so supplying one of its non-constructor fields
+    raises the standard ``dataclasses.FrozenInstanceError`` rather than
+    having the freeze silently bypassed.
+    """
+    constructor_kwargs = {
+        key: value for key, value in loaded.items() if key in constructor_parameter_names
+    }
+    instance = clazz(**constructor_kwargs)
+    for field_name, data_key in post_construct_fields:
+        if data_key in loaded:
+            setattr(instance, field_name, loaded[data_key])
+    return instance
+
+
 def _base_schema(
     clazz: type, base_schema: Optional[Type[marshmallow.Schema]] = None
 ) -> Type[marshmallow.Schema]:
@@ -975,10 +1198,31 @@ def _base_schema(
         def load(self, data: Mapping, *, many: Optional[bool] = None, **kwargs):
             all_loaded = super().load(data, many=many, **kwargs)
             many = self.many if many is None else bool(many)
+
+            # During a pure-field pre-validation pass no instance is created:
+            # the validated raw payload is returned and construction is
+            # deferred until the whole input tree has validated.
+            if _dataclass_validation_stack.active:
+                return all_loaded
+
+            constructor_parameter_names = self._constructor_parameter_names
+            post_construct_fields = self._post_construct_fields
             if many:
-                return [clazz(**loaded) for loaded in all_loaded]
-            else:
-                return clazz(**all_loaded)
+                return [
+                    _build_dataclass(
+                        clazz,
+                        loaded,
+                        constructor_parameter_names,
+                        post_construct_fields,
+                    )
+                    for loaded in all_loaded
+                ]
+            return _build_dataclass(
+                clazz,
+                all_loaded,
+                constructor_parameter_names,
+                post_construct_fields,
+            )
 
     return BaseSchema
 

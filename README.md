@@ -323,6 +323,66 @@ class Point:
         ordered = True
 ```
 
+### Non-initialized (`init=False`) fields
+
+By default, fields declared with `init=False` are excluded from the schema.
+Set `Meta.include_non_init = True` to expose them. The generated schema then
+distinguishes three kinds of members:
+
+- regular constructor parameters,
+- non-constructor `init=False` fields (including inherited ones), which are
+  validated and bound onto the instance **after** construction, and
+- parameters genuinely declared by a custom `__init__`, which are always
+  passed to the constructor and never rebound.
+
+For a non-constructor field, omitting the key stays distinct from explicitly
+passing `None` or `0` for a given load; this per-load distinction is never
+stored on the reusable cached schema. Post-construction binding only applies
+to mutable dataclasses: supplying such a field for a `frozen` dataclass
+raises the standard `dataclasses.FrozenInstanceError`.
+
+```python
+from dataclasses import field
+from typing import Optional
+from marshmallow_dataclass import class_schema
+
+
+@dataclass
+class Model:
+    class Meta:
+        include_non_init = True
+
+    count: int
+    checked: Optional[int] = field(
+        init=False, default=None, metadata={"data_key": "check"}
+    )
+
+    def __post_init__(self):
+        if self.checked is None:
+            self.checked = self.count * 2
+
+
+schema = class_schema(Model)()
+schema.load({"count": 3})               # checked == 6  (omitted)
+schema.load({"count": 3, "check": 0})   # checked == 0  (explicit zero)
+schema.load({"count": 3, "check": None})  # checked is None (explicit null)
+```
+
+### Pure-field pre-validation
+
+`validate_for_load(schema, data, ...)` validates the whole (possibly nested)
+input — every external key, field type and schema-level declaration — before
+any dataclass is instantiated. On failure, no constructor runs at any level
+and the cached schema remains usable for the next load; on success the fully
+constructed dataclass instances are returned, with nested objects fully bound
+before the outer `__post_init__` runs.
+
+```python
+from marshmallow_dataclass import validate_for_load
+
+obj = validate_for_load(schema, {"count": 3, "check": 0})
+```
+
 ## Documentation
 
 The project documentation is hosted on GitHub Pages: https://lovasoa.github.io/marshmallow_dataclass/
