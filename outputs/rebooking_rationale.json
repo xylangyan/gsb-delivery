@@ -1,0 +1,225 @@
+[
+  {
+    "change_id": "CHG-01",
+    "transfer_id": "XFER-YI",
+    "order_label": "乙",
+    "original_event_id": "ORIG-EVT-60032-YI-5778AV9",
+    "from_window": "B",
+    "to_window": "A",
+    "change_kind": "FORCED_BY_SIGNED_CLOSURE",
+    "trigger": "实际停办签单 CLOSE-SIGN-60032-TISHA-5778 更新：乙的收馆 LIB-JLM 在 B 整段停办",
+    "ritual_basis": {
+      "nominal_hebrew": {
+        "year": 5778,
+        "month": 5,
+        "day": 9
+      },
+      "nominal_fact": "HebrewDate(5778,5,9)=2018-07-21 Saturday；原生 fast_day()=None，名义仍是九日",
+      "actual_fact": "HebrewDate(5778,5,10)=2018-07-22 Sunday；原生 fast_day()='9 of Av'，实际 Tisha B'Av 在十日",
+      "approved_rule": "NOMINAL_9_AV_ON_SHABBAT__POSTPONE_ACTUAL_FAST_TO_10_AV"
+    },
+    "real_time_evidence": {
+      "transfer_id": "XFER-YI",
+      "window_id": "A",
+      "interval_utc": {
+        "start_utc": "2018-07-22T12:00:00Z",
+        "end_utc": "2018-07-22T12:40:00Z",
+        "duration_min": 40
+      },
+      "all_parties_available_full_duration": true,
+      "courier_ok": true,
+      "courier_detail": "唯一运输员当班可用区间覆盖整段预约",
+      "parties": [
+        {
+          "party_role": "sender",
+          "site_id": "LIB-NYC",
+          "timezone": "America/New_York",
+          "appointment_utc": {
+            "start_utc": "2018-07-22T12:00:00Z",
+            "end_utc": "2018-07-22T12:40:00Z",
+            "duration_min": 40
+          },
+          "local_start": "2018-07-22 08:00",
+          "local_end": "2018-07-22 08:40",
+          "available_full_duration": true,
+          "covering_open_utc": {
+            "start_utc": "2018-07-22T11:00:00Z",
+            "end_utc": "2018-07-22T22:00:00Z",
+            "duration_min": 660
+          },
+          "closure_overlaps_utc": [],
+          "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+        },
+        {
+          "party_role": "receiver",
+          "site_id": "LIB-JLM",
+          "timezone": "Asia/Jerusalem",
+          "appointment_utc": {
+            "start_utc": "2018-07-22T12:00:00Z",
+            "end_utc": "2018-07-22T12:40:00Z",
+            "duration_min": 40
+          },
+          "local_start": "2018-07-22 15:00",
+          "local_end": "2018-07-22 15:40",
+          "available_full_duration": true,
+          "covering_open_utc": {
+            "start_utc": "2018-07-22T06:00:00Z",
+            "end_utc": "2018-07-22T16:00:00Z",
+            "duration_min": 600
+          },
+          "closure_overlaps_utc": [],
+          "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+        }
+      ]
+    },
+    "why_this_slot": "B 被签单封死（重叠 40 分钟）；按材料批准口径乙仅可转 A；A 上发馆 LIB-NYC、收馆 LIB-JLM 与唯一运输员 CR-01 均整段可用。",
+    "preservation_note": "乙原约 B 已不可接受，不存在保住原时间的可能。"
+  },
+  {
+    "change_id": "CHG-02",
+    "transfer_id": "XFER-JIA",
+    "order_label": "甲",
+    "original_event_id": "ORIG-EVT-60032-JIA-5778AV9",
+    "from_window": "A",
+    "to_window": "C",
+    "change_kind": "GLOBAL_CONFLICT_CHAIN_MIN_CHANGE",
+    "trigger": "CHG-01 把乙并入 A 后，与甲在 A 的一期承诺争抢唯一运输员 CR-01（同区间重叠 40 分钟）",
+    "preservation_attempt": {
+      "kept_window": "A",
+      "result": "不可行：tisha.naive_local_repair 证明 {甲:A, 乙:A} 触发运输员双订冲突",
+      "policy_step": "决策口径第一步要求尽量保住甲原约 A 且其本身仍可接受；但在乙唯一可选 A 的硬约束下，保 A 无全局可行解，故进入最小变动重排。"
+    },
+    "real_time_evidence": {
+      "transfer_id": "XFER-JIA",
+      "window_id": "C",
+      "interval_utc": {
+        "start_utc": "2018-07-22T13:20:00Z",
+        "end_utc": "2018-07-22T14:00:00Z",
+        "duration_min": 40
+      },
+      "all_parties_available_full_duration": true,
+      "courier_ok": true,
+      "courier_detail": "唯一运输员当班可用区间覆盖整段预约",
+      "parties": [
+        {
+          "party_role": "sender",
+          "site_id": "LIB-JLM",
+          "timezone": "Asia/Jerusalem",
+          "appointment_utc": {
+            "start_utc": "2018-07-22T13:20:00Z",
+            "end_utc": "2018-07-22T14:00:00Z",
+            "duration_min": 40
+          },
+          "local_start": "2018-07-22 16:20",
+          "local_end": "2018-07-22 17:00",
+          "available_full_duration": true,
+          "covering_open_utc": {
+            "start_utc": "2018-07-22T06:00:00Z",
+            "end_utc": "2018-07-22T16:00:00Z",
+            "duration_min": 600
+          },
+          "closure_overlaps_utc": [],
+          "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+        },
+        {
+          "party_role": "receiver",
+          "site_id": "LIB-NYC",
+          "timezone": "America/New_York",
+          "appointment_utc": {
+            "start_utc": "2018-07-22T13:20:00Z",
+            "end_utc": "2018-07-22T14:00:00Z",
+            "duration_min": 40
+          },
+          "local_start": "2018-07-22 09:20",
+          "local_end": "2018-07-22 10:00",
+          "available_full_duration": true,
+          "covering_open_utc": {
+            "start_utc": "2018-07-22T11:00:00Z",
+            "end_utc": "2018-07-22T22:00:00Z",
+            "duration_min": 660
+          },
+          "closure_overlaps_utc": [],
+          "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+        }
+      ]
+    },
+    "why_this_slot": "甲的批准备选 C 经真实时钟校验：耶路撒冷馆当地 16:20-17:00（停办段 15:40-16:20 之后）、纽约馆 09:20-10:00 均在开放内，CR-01 当班覆盖；C 与乙的 A 不重叠（中间隔 B 的 40 分钟）。",
+    "minimality": {
+      "yi_committed_B_invalid_after_signoff": true,
+      "yi_approved_domain": [
+        "A"
+      ],
+      "yi_has_only_A": true,
+      "jia_committed_window": "A",
+      "lower_bound_rebooked_orders": 2,
+      "optimal_rebooked_orders": 2,
+      "achieves_lower_bound": true
+    }
+  },
+  {
+    "change_id": "CHG-03",
+    "transfer_id": "XFER-XMID",
+    "order_label": "丙（跨午夜工单）",
+    "original_event_id": "WO-60032-XMID-20261210",
+    "from_window": null,
+    "to_window": "W-XMID-OK",
+    "change_kind": "NEW_INTAKE_CONTIGUOUS_COMMON_OPEN",
+    "trigger": "新到跨午夜工单：奥克兰馆本地工单 2026-12-10 23:00 跨午夜至 12-11 01:30，洛杉矶馆两段开放与它在 UTC 交集为 F1(30min)/F2(60min) 两个离散片段",
+    "real_time_evidence": {
+      "transfer_id": "XFER-XMID",
+      "window_id": "W-XMID-OK",
+      "interval_utc": {
+        "start_utc": "2026-12-10T11:40:00Z",
+        "end_utc": "2026-12-10T12:20:00Z",
+        "duration_min": 40
+      },
+      "all_parties_available_full_duration": true,
+      "courier_ok": true,
+      "courier_detail": "运输员当班区间覆盖整段预约",
+      "parties": [
+        {
+          "party_role": "sender",
+          "site_id": "LIB-AKL",
+          "timezone": "Pacific/Auckland",
+          "appointment_utc": {
+            "start_utc": "2026-12-10T11:40:00Z",
+            "end_utc": "2026-12-10T12:20:00Z",
+            "duration_min": 40
+          },
+          "local_start": "2026-12-11 00:40",
+          "local_end": "2026-12-11 01:20",
+          "available_full_duration": true,
+          "covering_open_utc": {
+            "start_utc": "2026-12-10T10:00:00Z",
+            "end_utc": "2026-12-10T12:30:00Z",
+            "duration_min": 150
+          },
+          "closure_overlaps_utc": [],
+          "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+        },
+        {
+          "party_role": "receiver",
+          "site_id": "LIB-LAX",
+          "timezone": "America/Los_Angeles",
+          "appointment_utc": {
+            "start_utc": "2026-12-10T11:40:00Z",
+            "end_utc": "2026-12-10T12:20:00Z",
+            "duration_min": 40
+          },
+          "local_start": "2026-12-10 03:40",
+          "local_end": "2026-12-10 04:20",
+          "available_full_duration": true,
+          "covering_open_utc": {
+            "start_utc": "2026-12-10T11:30:00Z",
+            "end_utc": "2026-12-10T12:30:00Z",
+            "duration_min": 60
+          },
+          "closure_overlaps_utc": [],
+          "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+        }
+      ]
+    },
+    "why_this_slot": "W-XMID-OK=[11:40,12:20)Z 完整位于 F2=[11:30,12:30)Z 内；洛杉矶墙钟 2026-12-10 03:40-04:20（同一公历日 12-10），奥克兰墙钟 2026-12-11 00:40-01:20（另一公历日 12-11）；诱饵 W-XMID-STITCH-DECOY 跨片段拼时被拒。",
+    "rule": "40 分钟整段在共同开放范围；零散两段不拼时。"
+  }
+]

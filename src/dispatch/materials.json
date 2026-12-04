@@ -1,0 +1,185 @@
+{
+  "ledger_id": "GSB1109-PERSONAL-60032-MATERIALS",
+  "title": "馆际交换礼期调度材料台账（题面材料结构化落盘）",
+  "convention": "调度盘窗口 A/B/C 为题面抽象候选，本台账按要求全部换算到同一绝对时钟 UTC；当地停办起止以站点 IANA 时区的墙钟时间给出，由 dispatch.time_windows 投影。半开区间 [start, end)，端点相接不算重叠。",
+  "couriers": [
+    {
+      "id": "CR-01",
+      "name_zh": "唯一运输员",
+      "name_en": "The single inter-library courier",
+      "availability_utc": [
+        ["2018-07-22T11:00:00Z", "2018-07-22T15:00:00Z"],
+        ["2026-12-10T09:00:00Z", "2026-12-10T14:00:00Z"]
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "id": "LIB-JLM",
+      "name_zh": "耶路撒冷馆",
+      "name_en": "Jerusalem Archive Library",
+      "tz": "Asia/Jerusalem",
+      "open_intervals_local": [
+        {"start": "2018-07-22T09:00:00", "end": "2018-07-22T19:00:00", "note": "当日常规开放 09:00-19:00 当地（IDT, UTC+3）"}
+      ]
+    },
+    {
+      "id": "LIB-NYC",
+      "name_zh": "纽约馆",
+      "name_en": "New York Harbor Library",
+      "tz": "America/New_York",
+      "open_intervals_local": [
+        {"start": "2018-07-22T07:00:00", "end": "2018-07-22T18:00:00", "note": "当日常规开放 07:00-18:00 当地（EDT, UTC-4）"}
+      ]
+    },
+    {
+      "id": "LIB-AKL",
+      "name_zh": "奥克兰馆（跨午夜工单场馆）",
+      "name_en": "Auckland Night-Order Library",
+      "tz": "Pacific/Auckland",
+      "open_intervals_local": [
+        {"start": "2026-12-10T23:00:00", "end": "2026-12-11T01:30:00", "note": "本地工单 23:00 跨午夜至次日 01:30（NZDT, UTC+13），一段连续开放"}
+      ]
+    },
+    {
+      "id": "LIB-LAX",
+      "name_zh": "洛杉矶馆（另一时区）",
+      "name_en": "Los Angeles Split-Hours Library",
+      "tz": "America/Los_Angeles",
+      "open_intervals_local": [
+        {"start": "2026-12-10T02:10:00", "end": "2026-12-10T02:40:00", "note": "当地第一段短开放 02:10-02:40（PST, UTC-8）"},
+        {"start": "2026-12-10T03:30:00", "end": "2026-12-10T04:30:00", "note": "当地第二段开放 03:30-04:30（PST, UTC-8）"}
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "ACT-EXCH-JLM-5778",
+      "name": "礼期馆际交换活动",
+      "site_id": "LIB-JLM",
+      "identity_note": "与 LIB-NYC 的同名活动 display name 完全相同，但 activity_id/site_id 身份独立；查询与排程一律以身份 ID 为键，不得按活动名合并。"
+    },
+    {
+      "id": "ACT-EXCH-NYC-5778",
+      "name": "礼期馆际交换活动",
+      "site_id": "LIB-NYC",
+      "identity_note": "与 LIB-JLM 的同名活动身份独立，各自保留原事件号与工单记录。"
+    }
+  ],
+  "closure_signoffs": [
+    {
+      "id": "CLOSE-SIGN-60032-TISHA-5778",
+      "reason_code": "TISHA_AV_OBSERVED_10_AV_5778",
+      "site_id": "LIB-JLM",
+      "tz": "Asia/Jerusalem",
+      "local_start": "2018-07-22T15:40:00",
+      "local_end": "2018-07-22T16:20:00",
+      "nominal_hebrew": {"year": 5778, "month": 5, "day": 9},
+      "actual_hebrew": {"year": 5778, "month": 5, "day": 10},
+      "approved_rule": "NOMINAL_9_AV_ON_SHABBAT__POSTPONE_ACTUAL_FAST_TO_10_AV",
+      "pyluach_verification": "HebrewDate(5778,5,9).weekday()==7 (Sat 2018-07-21), fast_day() is None; HebrewDate(5778,5,10).fast_day()=='9 of Av' (Sun 2018-07-22)",
+      "applies_to_edge": {"transfer_id": "XFER-YI", "role": "receiver"},
+      "signed_update": "2018-07-21T20:30:00+03:00",
+      "note": "实际停办签单更新：礼期窗口在乙的收馆（耶路撒冷馆）当地 15:40-16:20 停办，恰好覆盖调度盘 B；按批准口径，名义九日（周六）不作为实际停办日，实际 Tisha B'Av 在十日（周日）。"
+    }
+  ],
+  "board_windows": [
+    {"id": "A", "board": "TISHA-5778-DISK", "start_utc": "2018-07-22T12:00:00Z", "end_utc": "2018-07-22T12:40:00Z", "duration_min": 40},
+    {"id": "B", "board": "TISHA-5778-DISK", "start_utc": "2018-07-22T12:40:00Z", "end_utc": "2018-07-22T13:20:00Z", "duration_min": 40},
+    {"id": "C", "board": "TISHA-5778-DISK", "start_utc": "2018-07-22T13:20:00Z", "end_utc": "2018-07-22T14:00:00Z", "duration_min": 40}
+  ],
+  "transfers": [
+    {
+      "id": "XFER-JIA",
+      "label": "甲",
+      "kind": "一期已承诺原预约（原取件甲）",
+      "original_event_id": "ORIG-EVT-60032-JIA-5778AV9",
+      "nominal_hebrew": {"year": 5778, "month": 5, "day": 9},
+      "nominal_index_note": "名义索引 Av 九日 5778（周六 2018-07-21），作为原事件名义日永久留痕",
+      "batch_id": "BATCH-TISHA-5778",
+      "sender_site_id": "LIB-JLM",
+      "receiver_site_id": "LIB-NYC",
+      "courier_id": "CR-01",
+      "activity_id": "ACT-EXCH-JLM-5778",
+      "committed_window": "A",
+      "committed_status": "COMMITTED_PHASE1",
+      "approved_candidate_windows_after_update": ["A", "C"],
+      "shift_policy": "原约 A 已同意且经实时校验仍可接受，原则上先保住；因全局资源冲突需让出 A 时，按材料批准口径改去 C；变动数最小化。"
+    },
+    {
+      "id": "XFER-YI",
+      "label": "乙",
+      "kind": "一期已承诺原预约（原取件乙）+ 新签礼期停办受影响单",
+      "original_event_id": "ORIG-EVT-60032-YI-5778AV9",
+      "nominal_hebrew": {"year": 5778, "month": 5, "day": 9},
+      "nominal_index_note": "名义索引 Av 九日 5778 留痕；实际停办以签单 CLOSE-SIGN-60032-TISHA-5778 的十日窗口为准",
+      "batch_id": "BATCH-TISHA-5778",
+      "sender_site_id": "LIB-NYC",
+      "receiver_site_id": "LIB-JLM",
+      "courier_id": "CR-01",
+      "activity_id": "ACT-EXCH-NYC-5778",
+      "committed_window": "B",
+      "committed_status": "COMMITTED_PHASE1",
+      "approved_candidate_windows_after_update": ["A"],
+      "shift_policy": "新签礼期窗口只封乙在 B 的收馆；按材料批准口径乙目前只可转 A；C 不在乙的已批准候选内。"
+    },
+    {
+      "id": "XFER-XMID",
+      "label": "丙（跨午夜工单）",
+      "kind": "新到取件 / 跨时区跨公历日工单",
+      "original_event_id": "WO-60032-XMID-20261210",
+      "nominal_hebrew": null,
+      "nominal_index_note": "非礼期单，按真实时钟与站点开放范围排程",
+      "batch_id": "BATCH-XMID-TZ-20261210",
+      "sender_site_id": "LIB-AKL",
+      "receiver_site_id": "LIB-LAX",
+      "courier_id": "CR-01",
+      "activity_id": null,
+      "committed_window": null,
+      "committed_status": "NEW_INTAKE",
+      "approved_candidate_windows_after_update": [],
+      "required_duration_min": 40,
+      "computed_approved_slot": "W-XMID-OK",
+      "shift_policy": "40 分钟必须整段落在两馆共同开放的某一连续片段内；跨午夜/跨公历日只做绝对时间交集，零散两段不拼时。"
+    }
+  ],
+  "case2_candidate_slots": [
+    {
+      "id": "W-XMID-OK",
+      "kind": "COMPUTED_CONTIGUOUS_APPROVED",
+      "start_utc": "2026-12-10T11:40:00Z",
+      "end_utc": "2026-12-10T12:20:00Z",
+      "duration_min": 40,
+      "basis": "位于共同开放片段 F2=[11:30,12:30)Z 内；洛杉矶墙钟 2026-12-10 03:40-04:20，奥克兰墙钟 2026-12-11 00:40-01:20，同一绝对时刻分属两个公历日。"
+    },
+    {
+      "id": "W-XMID-STITCH-DECOY",
+      "kind": "NAIVE_FRAGMENT_STITCH_REJECTED",
+      "start_utc": "2026-12-10T10:20:00Z",
+      "end_utc": "2026-12-10T11:00:00Z",
+      "duration_min": 40,
+      "basis": "朴素拼时诱饵：仅前 20 分钟落在片段 F1=[10:10,10:40)，后 20 分钟落在两段之间的无共同开放空隙；不得把 F1/F2 零散片段拼接成 40 分钟。"
+    }
+  ],
+  "decision_policy": {
+    "ordering": "SIGNED_CLOSURE_UPDATE_THEN_PRESERVE_COMMITTED_ACCEPTABLE_FIRST_THEN_MINIMIZE_CHANGES",
+    "hard_constraints": [
+      "发馆、收馆、唯一运输员在预约整段 40 分钟内同时可用（整段包含，非累计）",
+      "已签实际停办区间与预约有正长度重叠即不可执行",
+      "唯一运输员的任意两单绝对区间不得重叠（连续窗口端点相接允许）",
+      "每个调度窗口在同一运输员下至多一单",
+      "跨时区一律先投影到 UTC 再比较；跨午夜开放区间保持为一段连续绝对区间",
+      "跨午夜共同开放出现多个离散片段时，40 分钟必须完整位于单个片段"
+    ],
+    "optimization_lexicographic": [
+      "1) 先保住一期已同意且在签单更新后仍可接受的原时间",
+      "2) 在可行解中使改签/重排单数最少（Hamming 距离相对原承诺）",
+      "3) 同分时按批准候选顺序与最小位移"
+    ],
+    "expected_canonical_result": {
+      "XFER-YI": "A",
+      "XFER-JIA": "C",
+      "note": "只重排直接受影响的乙（B→A）会与仍在 A 的甲争抢唯一运输员而卡住；全局链式重排 乙=A、甲=C 为唯一最小变动可行解。"
+    }
+  }
+}

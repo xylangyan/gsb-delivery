@@ -1,0 +1,152 @@
+{
+  "proof_id": "PROOF-GSB1109-60032",
+  "shared_resource": {
+    "courier_id": "CR-01",
+    "description": "发馆、收馆与唯一运输员必须在预约整段同时可用；运输员一单时间区间不得与另一单正长度重叠。"
+  },
+  "closure_blast_radius_matrix": [
+    {
+      "window": "A",
+      "window_utc": {
+        "start_utc": "2018-07-22T12:00:00Z",
+        "end_utc": "2018-07-22T12:40:00Z",
+        "duration_min": 40
+      },
+      "closure_utc": {
+        "start_utc": "2018-07-22T12:40:00Z",
+        "end_utc": "2018-07-22T13:20:00Z",
+        "duration_min": 40
+      },
+      "overlap_minutes": 0,
+      "sealed": false
+    },
+    {
+      "window": "B",
+      "window_utc": {
+        "start_utc": "2018-07-22T12:40:00Z",
+        "end_utc": "2018-07-22T13:20:00Z",
+        "duration_min": 40
+      },
+      "closure_utc": {
+        "start_utc": "2018-07-22T12:40:00Z",
+        "end_utc": "2018-07-22T13:20:00Z",
+        "duration_min": 40
+      },
+      "overlap_minutes": 40,
+      "sealed": true
+    },
+    {
+      "window": "C",
+      "window_utc": {
+        "start_utc": "2018-07-22T13:20:00Z",
+        "end_utc": "2018-07-22T14:00:00Z",
+        "duration_min": 40
+      },
+      "closure_utc": {
+        "start_utc": "2018-07-22T12:40:00Z",
+        "end_utc": "2018-07-22T13:20:00Z",
+        "duration_min": 40
+      },
+      "overlap_minutes": 0,
+      "sealed": false
+    }
+  ],
+  "naive_only_yi_repair": {
+    "description": "只重排直接受影响的乙：乙 B->A，甲维持原约 A",
+    "assignment": {
+      "XFER-JIA": "A",
+      "XFER-YI": "A"
+    },
+    "feasible": false,
+    "courier_conflicts": [
+      {
+        "courier_conflict": true,
+        "order_a": "XFER-JIA",
+        "window_a": "A",
+        "interval_a_utc": {
+          "start_utc": "2018-07-22T12:00:00Z",
+          "end_utc": "2018-07-22T12:40:00Z",
+          "duration_min": 40
+        },
+        "order_b": "XFER-YI",
+        "window_b": "A",
+        "interval_b_utc": {
+          "start_utc": "2018-07-22T12:00:00Z",
+          "end_utc": "2018-07-22T12:40:00Z",
+          "duration_min": 40
+        },
+        "overlap_utc": {
+          "start_utc": "2018-07-22T12:00:00Z",
+          "end_utc": "2018-07-22T12:40:00Z",
+          "duration_min": 40
+        },
+        "overlap_minutes": 40
+      }
+    ],
+    "why_stuck": "乙在签单后唯一获准转 A；而 A 仍是甲一期已承诺的窗口，唯一运输员 CR-01 在同一绝对区间 [12:00,12:40)Z 被两单同时占用，重叠 40 分钟，故只动乙的局部修复无解。"
+  },
+  "why_local_reschedule_stucks": [
+    "签单后乙(XFER-YI) 的 B 收馆被 CLOSE-SIGN 覆盖 40 分钟，B 不可执行。",
+    "乙的批准候选域只有 A（材料口径）。",
+    "甲(XFER-JIA) 的一期承诺仍在 A；单独把乙挪到 A 后，CR-01 在 A=[12:00,12:40)Z 同时承担甲、乙两单，重叠 40 分钟。",
+    "因此‘只重排直接受影响的乙’在资源层无解，即题述卡住。"
+  ],
+  "global_resolution": {
+    "assignment": {
+      "XFER-JIA": "C",
+      "XFER-YI": "A"
+    },
+    "feasible": true,
+    "courier_conflicts_in_optimum": [],
+    "whole_batch_courier_conflicts": [],
+    "minimality": {
+      "yi_committed_B_invalid_after_signoff": true,
+      "yi_approved_domain": [
+        "A"
+      ],
+      "yi_has_only_A": true,
+      "jia_committed_window": "A",
+      "lower_bound_rebooked_orders": 2,
+      "optimal_rebooked_orders": 2,
+      "achieves_lower_bound": true
+    }
+  },
+  "cross_midnight_fragment_proof": {
+    "components": [
+      {
+        "start_utc": "2026-12-10T10:10:00Z",
+        "end_utc": "2026-12-10T10:40:00Z",
+        "duration_min": 30,
+        "sender_wall": "2026-12-10 23:10 .. 2026-12-10 23:40",
+        "receiver_wall": "2026-12-10 02:10 .. 2026-12-10 02:40",
+        "minutes": 30
+      },
+      {
+        "start_utc": "2026-12-10T11:30:00Z",
+        "end_utc": "2026-12-10T12:30:00Z",
+        "duration_min": 60,
+        "sender_wall": "2026-12-11 00:30 .. 2026-12-11 01:30",
+        "receiver_wall": "2026-12-10 03:30 .. 2026-12-10 04:30",
+        "minutes": 60
+      }
+    ],
+    "decoy_rejected": true,
+    "decoy_overlap_by_component": [
+      {
+        "component_utc": {
+          "start_utc": "2026-12-10T10:10:00Z",
+          "end_utc": "2026-12-10T10:40:00Z",
+          "duration_min": 30
+        },
+        "overlap_utc": {
+          "start_utc": "2026-12-10T10:20:00Z",
+          "end_utc": "2026-12-10T10:40:00Z",
+          "duration_min": 20
+        },
+        "minutes": 20
+      }
+    ],
+    "approved_slot": "W-XMID-OK"
+  },
+  "conclusion": "唯一最小变动可行调度：乙用 A、甲用 C，外加跨午夜单丙用 W-XMID-OK；所有预约的发馆/收馆/运输员整段可用，全批次运输员零冲突。"
+}

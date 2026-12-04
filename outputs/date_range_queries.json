@@ -1,0 +1,941 @@
+{
+  "Q1_hebrew_nominal": {
+    "query_family": "Q1_HEBREW_NOMINAL_RANGE",
+    "method": "pyluach.dates.HebrewDate range walk + native fast_day()/holiday(); conversion via to_greg()/to_pydate()",
+    "tisha_5778_sample": {
+      "query_type": "TISHA_AV_SHABBAT_SAMPLE",
+      "hebrew_year": 5778,
+      "nominal_ninth": {
+        "nominal_hebrew": {
+          "year": 5778,
+          "month": 5,
+          "day": 9
+        },
+        "hebrew_string": "ט׳ אב תשע״ח",
+        "month_name": "Av",
+        "gregorian": "2018-07-21",
+        "iso_weekday": 6,
+        "pyluach_weekday": 7,
+        "is_shabbat": true,
+        "native_fast_day": null,
+        "native_holiday": null
+      },
+      "actual_tenth": {
+        "nominal_hebrew": {
+          "year": 5778,
+          "month": 5,
+          "day": 10
+        },
+        "hebrew_string": "י׳ אב תשע״ח",
+        "month_name": "Av",
+        "gregorian": "2018-07-22",
+        "iso_weekday": 7,
+        "pyluach_weekday": 1,
+        "is_shabbat": false,
+        "native_fast_day": "9 of Av",
+        "native_holiday": "9 of Av"
+      },
+      "resolution": {
+        "fast_name": "9 of Av",
+        "nominal": {
+          "year": 5778,
+          "month": 5,
+          "day": 9
+        },
+        "nominal_gregorian": "2018-07-21",
+        "nominal_iso_weekday": 6,
+        "nominal_native_fast": null,
+        "approved_rule": "9 Av on Shabbat -> postpone actual Tisha B'Av to 10 Av (Sunday)",
+        "observed": {
+          "year": 5778,
+          "month": 5,
+          "day": 10
+        },
+        "observed_gregorian": "2018-07-22",
+        "observed_iso_weekday": 7,
+        "observed_native_fast": "9 of Av",
+        "shifted_days": 1,
+        "verified_by_native_fast_day": true
+      },
+      "range_window_av_1_to_12": {
+        "query_type": "HEBREW_NOMINAL_RANGE",
+        "start": {
+          "year": 5778,
+          "month": 5,
+          "day": 1
+        },
+        "end": {
+          "year": 5778,
+          "month": 5,
+          "day": 12
+        },
+        "day_count": 12,
+        "rows": [
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 1
+            },
+            "hebrew_string": "א׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-13",
+            "iso_weekday": 5,
+            "pyluach_weekday": 6,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 2
+            },
+            "hebrew_string": "ב׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-14",
+            "iso_weekday": 6,
+            "pyluach_weekday": 7,
+            "is_shabbat": true,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 3
+            },
+            "hebrew_string": "ג׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-15",
+            "iso_weekday": 7,
+            "pyluach_weekday": 1,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 4
+            },
+            "hebrew_string": "ד׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-16",
+            "iso_weekday": 1,
+            "pyluach_weekday": 2,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 5
+            },
+            "hebrew_string": "ה׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-17",
+            "iso_weekday": 2,
+            "pyluach_weekday": 3,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 6
+            },
+            "hebrew_string": "ו׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-18",
+            "iso_weekday": 3,
+            "pyluach_weekday": 4,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 7
+            },
+            "hebrew_string": "ז׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-19",
+            "iso_weekday": 4,
+            "pyluach_weekday": 5,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 8
+            },
+            "hebrew_string": "ח׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-20",
+            "iso_weekday": 5,
+            "pyluach_weekday": 6,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 9
+            },
+            "hebrew_string": "ט׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-21",
+            "iso_weekday": 6,
+            "pyluach_weekday": 7,
+            "is_shabbat": true,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 10
+            },
+            "hebrew_string": "י׳ אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-22",
+            "iso_weekday": 7,
+            "pyluach_weekday": 1,
+            "is_shabbat": false,
+            "native_fast_day": "9 of Av",
+            "native_holiday": "9 of Av"
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 11
+            },
+            "hebrew_string": "י״א אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-23",
+            "iso_weekday": 1,
+            "pyluach_weekday": 2,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5778,
+              "month": 5,
+              "day": 12
+            },
+            "hebrew_string": "י״ב אב תשע״ח",
+            "month_name": "Av",
+            "gregorian": "2018-07-24",
+            "iso_weekday": 2,
+            "pyluach_weekday": 3,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          }
+        ]
+      }
+    },
+    "shabbat_ninth_av_scan_5770_5790": {
+      "query_type": "SHABBAT_NINTH_AV_SCAN",
+      "hebrew_years_scanned": [
+        5770,
+        5771,
+        5772,
+        5773,
+        5774,
+        5775,
+        5776,
+        5777,
+        5778,
+        5779,
+        5780,
+        5781,
+        5782,
+        5783,
+        5784,
+        5785,
+        5786,
+        5787,
+        5788,
+        5789,
+        5790
+      ],
+      "match_count": 7,
+      "matches": [
+        {
+          "hebrew_year": 5772,
+          "nominal_ninth_av": {
+            "year": 5772,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2012-07-28",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5772,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2012-07-29",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        },
+        {
+          "hebrew_year": 5775,
+          "nominal_ninth_av": {
+            "year": 5775,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2015-07-25",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5775,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2015-07-26",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        },
+        {
+          "hebrew_year": 5776,
+          "nominal_ninth_av": {
+            "year": 5776,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2016-08-13",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5776,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2016-08-14",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        },
+        {
+          "hebrew_year": 5778,
+          "nominal_ninth_av": {
+            "year": 5778,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2018-07-21",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5778,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2018-07-22",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        },
+        {
+          "hebrew_year": 5779,
+          "nominal_ninth_av": {
+            "year": 5779,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2019-08-10",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5779,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2019-08-11",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        },
+        {
+          "hebrew_year": 5782,
+          "nominal_ninth_av": {
+            "year": 5782,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2022-08-06",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5782,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2022-08-07",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        },
+        {
+          "hebrew_year": 5789,
+          "nominal_ninth_av": {
+            "year": 5789,
+            "month": 5,
+            "day": 9
+          },
+          "nominal_ninth_gregorian": "2029-07-21",
+          "nominal_ninth_iso_weekday": 6,
+          "nominal_ninth_native_fast": null,
+          "actual_tisha_tenth_av": {
+            "year": 5789,
+            "month": 5,
+            "day": 10
+          },
+          "actual_tisha_gregorian": "2029-07-22",
+          "actual_tisha_iso_weekday": 7,
+          "actual_tisha_native_fast": "9 of Av",
+          "rule": "9 Av on Shabbat -> Tisha B'Av observed 10 Av (Sunday)"
+        }
+      ]
+    },
+    "esther_5784_advance_recheck": {
+      "query_type": "ESTHER_ADVANCE_RECHECK",
+      "hebrew_year": 5784,
+      "is_leap_year": true,
+      "adar_month_index": 13,
+      "nominal_thirteenth": {
+        "nominal_hebrew": {
+          "year": 5784,
+          "month": 13,
+          "day": 13
+        },
+        "hebrew_string": "י״ג אדר ב׳ תשפ״ד",
+        "month_name": "Adar 2",
+        "gregorian": "2024-03-23",
+        "iso_weekday": 6,
+        "pyluach_weekday": 7,
+        "is_shabbat": true,
+        "native_fast_day": null,
+        "native_holiday": null
+      },
+      "approved_advanced_eleventh": {
+        "nominal_hebrew": {
+          "year": 5784,
+          "month": 13,
+          "day": 11
+        },
+        "hebrew_string": "י״א אדר ב׳ תשפ״ד",
+        "month_name": "Adar 2",
+        "gregorian": "2024-03-21",
+        "iso_weekday": 4,
+        "pyluach_weekday": 5,
+        "is_shabbat": false,
+        "native_fast_day": "Taanis Esther",
+        "native_holiday": "Taanis Esther"
+      },
+      "resolution": {
+        "fast_name": "Taanis Esther",
+        "nominal": {
+          "year": 5784,
+          "month": 13,
+          "day": 13
+        },
+        "nominal_gregorian": "2024-03-23",
+        "nominal_iso_weekday": 6,
+        "nominal_native_fast": null,
+        "approved_rule": "13 Adar (Adar II in leap years) on Shabbat -> advance to 11 Adar (Thursday)",
+        "observed": {
+          "year": 5784,
+          "month": 13,
+          "day": 11
+        },
+        "observed_gregorian": "2024-03-21",
+        "observed_iso_weekday": 4,
+        "observed_native_fast": "Taanis Esther",
+        "shifted_days": -2,
+        "verified_by_native_fast_day": true
+      },
+      "range_window_adar_9_to_15": {
+        "query_type": "HEBREW_NOMINAL_RANGE",
+        "start": {
+          "year": 5784,
+          "month": 13,
+          "day": 9
+        },
+        "end": {
+          "year": 5784,
+          "month": 13,
+          "day": 15
+        },
+        "day_count": 7,
+        "rows": [
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 9
+            },
+            "hebrew_string": "ט׳ אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-19",
+            "iso_weekday": 2,
+            "pyluach_weekday": 3,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 10
+            },
+            "hebrew_string": "י׳ אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-20",
+            "iso_weekday": 3,
+            "pyluach_weekday": 4,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 11
+            },
+            "hebrew_string": "י״א אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-21",
+            "iso_weekday": 4,
+            "pyluach_weekday": 5,
+            "is_shabbat": false,
+            "native_fast_day": "Taanis Esther",
+            "native_holiday": "Taanis Esther"
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 12
+            },
+            "hebrew_string": "י״ב אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-22",
+            "iso_weekday": 5,
+            "pyluach_weekday": 6,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 13
+            },
+            "hebrew_string": "י״ג אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-23",
+            "iso_weekday": 6,
+            "pyluach_weekday": 7,
+            "is_shabbat": true,
+            "native_fast_day": null,
+            "native_holiday": null
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 14
+            },
+            "hebrew_string": "י״ד אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-24",
+            "iso_weekday": 7,
+            "pyluach_weekday": 1,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": "Purim"
+          },
+          {
+            "nominal_hebrew": {
+              "year": 5784,
+              "month": 13,
+              "day": 15
+            },
+            "hebrew_string": "ט״ו אדר ב׳ תשפ״ד",
+            "month_name": "Adar 2",
+            "gregorian": "2024-03-25",
+            "iso_weekday": 1,
+            "pyluach_weekday": 2,
+            "is_shabbat": false,
+            "native_fast_day": null,
+            "native_holiday": "Shushan Purim"
+          }
+        ]
+      }
+    },
+    "same_named_activities_identity": [
+      {
+        "name": "礼期馆际交换活动",
+        "independent_identities": [
+          {
+            "activity_id": "ACT-EXCH-JLM-5778",
+            "site_id": "LIB-JLM",
+            "note": "与 LIB-NYC 的同名活动 display name 完全相同，但 activity_id/site_id 身份独立；查询与排程一律以身份 ID 为键，不得按活动名合并。"
+          },
+          {
+            "activity_id": "ACT-EXCH-NYC-5778",
+            "site_id": "LIB-NYC",
+            "note": "与 LIB-JLM 的同名活动身份独立，各自保留原事件号与工单记录。"
+          }
+        ]
+      }
+    ]
+  },
+  "Q2_absolute_open": {
+    "query_family": "Q2_ABSOLUTE_CLOCK_TIMEZONE_OPEN_RANGE",
+    "method": "zoneinfo projection of local wall intervals to UTC; half-open overlap; common-open components; contiguous-40 containment",
+    "case1_board_a_b_c": {
+      "query_type": "ABSOLUTE_CLOCK_TIMEZONE_RANGE",
+      "description": "把候选窗口与当地停办起止统一投影到 UTC 绝对时钟；可用性按整段包含判定，跨午夜区间保持连续。",
+      "timezones_in_case1": [
+        "America/New_York",
+        "Asia/Jerusalem"
+      ],
+      "windows": [
+        {
+          "window_id": "A",
+          "duration_min": 40,
+          "utc": {
+            "start_utc": "2018-07-22T12:00:00Z",
+            "end_utc": "2018-07-22T12:40:00Z",
+            "duration_min": 40
+          },
+          "local_wall_by_tz": {
+            "America/New_York": {
+              "start": "2018-07-22 08:00",
+              "end": "2018-07-22 08:40"
+            },
+            "Asia/Jerusalem": {
+              "start": "2018-07-22 15:00",
+              "end": "2018-07-22 15:40"
+            }
+          },
+          "closure_overlaps": []
+        },
+        {
+          "window_id": "B",
+          "duration_min": 40,
+          "utc": {
+            "start_utc": "2018-07-22T12:40:00Z",
+            "end_utc": "2018-07-22T13:20:00Z",
+            "duration_min": 40
+          },
+          "local_wall_by_tz": {
+            "America/New_York": {
+              "start": "2018-07-22 08:40",
+              "end": "2018-07-22 09:20"
+            },
+            "Asia/Jerusalem": {
+              "start": "2018-07-22 15:40",
+              "end": "2018-07-22 16:20"
+            }
+          },
+          "closure_overlaps": [
+            {
+              "closure_id": "CLOSE-SIGN-60032-TISHA-5778",
+              "site_id": "LIB-JLM",
+              "overlap_utc": {
+                "start_utc": "2018-07-22T12:40:00Z",
+                "end_utc": "2018-07-22T13:20:00Z",
+                "duration_min": 40
+              },
+              "overlap_minutes": 40,
+              "local_window": "2018-07-22 15:40 .. 2018-07-22 16:20 Asia/Jerusalem"
+            }
+          ]
+        },
+        {
+          "window_id": "C",
+          "duration_min": 40,
+          "utc": {
+            "start_utc": "2018-07-22T13:20:00Z",
+            "end_utc": "2018-07-22T14:00:00Z",
+            "duration_min": 40
+          },
+          "local_wall_by_tz": {
+            "America/New_York": {
+              "start": "2018-07-22 09:20",
+              "end": "2018-07-22 10:00"
+            },
+            "Asia/Jerusalem": {
+              "start": "2018-07-22 16:20",
+              "end": "2018-07-22 17:00"
+            }
+          },
+          "closure_overlaps": []
+        }
+      ],
+      "closure_signoffs": [
+        {
+          "closure_id": "CLOSE-SIGN-60032-TISHA-5778",
+          "site_id": "LIB-JLM",
+          "tz": "Asia/Jerusalem",
+          "local_start": "2018-07-22 15:40",
+          "local_end": "2018-07-22 16:20",
+          "utc": {
+            "start_utc": "2018-07-22T12:40:00Z",
+            "end_utc": "2018-07-22T13:20:00Z",
+            "duration_min": 40
+          },
+          "nominal_hebrew": {
+            "year": 5778,
+            "month": 5,
+            "day": 9
+          },
+          "actual_hebrew": {
+            "year": 5778,
+            "month": 5,
+            "day": 10
+          },
+          "approved_rule": "NOMINAL_9_AV_ON_SHABBAT__POSTPONE_ACTUAL_FAST_TO_10_AV",
+          "applies_to_edge": {
+            "transfer_id": "XFER-YI",
+            "role": "receiver"
+          },
+          "reason": "TISHA_AV_OBSERVED_10_AV_5778"
+        }
+      ]
+    },
+    "case2_cross_midnight": {
+      "case": "CROSS_MIDNIGHT_TIMEZONE_COMMON_OPEN",
+      "transfer_id": "XFER-XMID",
+      "label": "丙（跨午夜工单）",
+      "sender": {
+        "site_id": "LIB-AKL",
+        "name": "奥克兰馆（跨午夜工单场馆）",
+        "tz": "Pacific/Auckland",
+        "open_utc": [
+          {
+            "start_utc": "2026-12-10T10:00:00Z",
+            "end_utc": "2026-12-10T12:30:00Z",
+            "duration_min": 150
+          }
+        ],
+        "open_local_note": [
+          "本地工单 23:00 跨午夜至次日 01:30（NZDT, UTC+13），一段连续开放"
+        ]
+      },
+      "receiver": {
+        "site_id": "LIB-LAX",
+        "name": "洛杉矶馆（另一时区）",
+        "tz": "America/Los_Angeles",
+        "open_utc": [
+          {
+            "start_utc": "2026-12-10T10:10:00Z",
+            "end_utc": "2026-12-10T10:40:00Z",
+            "duration_min": 30
+          },
+          {
+            "start_utc": "2026-12-10T11:30:00Z",
+            "end_utc": "2026-12-10T12:30:00Z",
+            "duration_min": 60
+          }
+        ],
+        "open_local_note": [
+          "当地第一段短开放 02:10-02:40（PST, UTC-8）",
+          "当地第二段开放 03:30-04:30（PST, UTC-8）"
+        ]
+      },
+      "common_open_components_utc": [
+        {
+          "start_utc": "2026-12-10T10:10:00Z",
+          "end_utc": "2026-12-10T10:40:00Z",
+          "duration_min": 30,
+          "sender_wall": "2026-12-10 23:10 .. 2026-12-10 23:40",
+          "receiver_wall": "2026-12-10 02:10 .. 2026-12-10 02:40",
+          "minutes": 30
+        },
+        {
+          "start_utc": "2026-12-10T11:30:00Z",
+          "end_utc": "2026-12-10T12:30:00Z",
+          "duration_min": 60,
+          "sender_wall": "2026-12-11 00:30 .. 2026-12-11 01:30",
+          "receiver_wall": "2026-12-10 03:30 .. 2026-12-10 04:30",
+          "minutes": 60
+        }
+      ],
+      "required_duration_min": 40,
+      "components_long_enough": [
+        {
+          "start_utc": "2026-12-10T11:30:00Z",
+          "end_utc": "2026-12-10T12:30:00Z",
+          "duration_min": 60
+        }
+      ],
+      "contiguous_slot_found": {
+        "start_utc": "2026-12-10T11:40:00Z",
+        "end_utc": "2026-12-10T12:20:00Z",
+        "duration_min": 40
+      },
+      "approved_slot_check": {
+        "transfer_id": "XFER-XMID",
+        "window_id": "W-XMID-OK",
+        "interval_utc": {
+          "start_utc": "2026-12-10T11:40:00Z",
+          "end_utc": "2026-12-10T12:20:00Z",
+          "duration_min": 40
+        },
+        "all_parties_available_full_duration": true,
+        "courier_ok": true,
+        "courier_detail": "运输员当班区间覆盖整段预约",
+        "parties": [
+          {
+            "party_role": "sender",
+            "site_id": "LIB-AKL",
+            "timezone": "Pacific/Auckland",
+            "appointment_utc": {
+              "start_utc": "2026-12-10T11:40:00Z",
+              "end_utc": "2026-12-10T12:20:00Z",
+              "duration_min": 40
+            },
+            "local_start": "2026-12-11 00:40",
+            "local_end": "2026-12-11 01:20",
+            "available_full_duration": true,
+            "covering_open_utc": {
+              "start_utc": "2026-12-10T10:00:00Z",
+              "end_utc": "2026-12-10T12:30:00Z",
+              "duration_min": 150
+            },
+            "closure_overlaps_utc": [],
+            "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+          },
+          {
+            "party_role": "receiver",
+            "site_id": "LIB-LAX",
+            "timezone": "America/Los_Angeles",
+            "appointment_utc": {
+              "start_utc": "2026-12-10T11:40:00Z",
+              "end_utc": "2026-12-10T12:20:00Z",
+              "duration_min": 40
+            },
+            "local_start": "2026-12-10 03:40",
+            "local_end": "2026-12-10 04:20",
+            "available_full_duration": true,
+            "covering_open_utc": {
+              "start_utc": "2026-12-10T11:30:00Z",
+              "end_utc": "2026-12-10T12:30:00Z",
+              "duration_min": 60
+            },
+            "closure_overlaps_utc": [],
+            "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+          }
+        ]
+      },
+      "naive_stitch_decoy": {
+        "slot_id": "W-XMID-STITCH-DECOY",
+        "interval_utc": {
+          "start_utc": "2026-12-10T10:20:00Z",
+          "end_utc": "2026-12-10T11:00:00Z",
+          "duration_min": 40
+        },
+        "check": {
+          "transfer_id": "XFER-XMID",
+          "window_id": "W-XMID-STITCH-DECOY",
+          "interval_utc": {
+            "start_utc": "2026-12-10T10:20:00Z",
+            "end_utc": "2026-12-10T11:00:00Z",
+            "duration_min": 40
+          },
+          "all_parties_available_full_duration": false,
+          "courier_ok": true,
+          "courier_detail": "运输员当班区间覆盖整段预约",
+          "parties": [
+            {
+              "party_role": "sender",
+              "site_id": "LIB-AKL",
+              "timezone": "Pacific/Auckland",
+              "appointment_utc": {
+                "start_utc": "2026-12-10T10:20:00Z",
+                "end_utc": "2026-12-10T11:00:00Z",
+                "duration_min": 40
+              },
+              "local_start": "2026-12-10 23:20",
+              "local_end": "2026-12-11 00:00",
+              "available_full_duration": true,
+              "covering_open_utc": {
+                "start_utc": "2026-12-10T10:00:00Z",
+                "end_utc": "2026-12-10T12:30:00Z",
+                "duration_min": 150
+              },
+              "closure_overlaps_utc": [],
+              "detail": "预约 40 分钟整段包含在连续开放区间内，且不触碰停办签单"
+            },
+            {
+              "party_role": "receiver",
+              "site_id": "LIB-LAX",
+              "timezone": "America/Los_Angeles",
+              "appointment_utc": {
+                "start_utc": "2026-12-10T10:20:00Z",
+                "end_utc": "2026-12-10T11:00:00Z",
+                "duration_min": 40
+              },
+              "local_start": "2026-12-10 02:20",
+              "local_end": "2026-12-10 03:00",
+              "available_full_duration": false,
+              "covering_open_utc": null,
+              "closure_overlaps_utc": [],
+              "detail": "预约整段未落在该馆任一连续开放区间内（零散片段不得拼时）"
+            }
+          ]
+        },
+        "overlap_by_component": [
+          {
+            "component_utc": {
+              "start_utc": "2026-12-10T10:10:00Z",
+              "end_utc": "2026-12-10T10:40:00Z",
+              "duration_min": 30
+            },
+            "overlap_utc": {
+              "start_utc": "2026-12-10T10:20:00Z",
+              "end_utc": "2026-12-10T10:40:00Z",
+              "duration_min": 20
+            },
+            "minutes": 20
+          }
+        ],
+        "pooled_overlap_minutes_if_stitching": 20,
+        "rejected": true,
+        "rule": "40 分钟必须整段位于单个连续共同开放片段；两段零散重叠不得相加拼时。"
+      }
+    }
+  }
+}
