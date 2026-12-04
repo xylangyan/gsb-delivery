@@ -35,6 +35,7 @@ Documentation
    unittesting
    ticketing
    compat
+   audit
    api/index
    designexplained
    designdefense

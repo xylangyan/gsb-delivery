@@ -1,0 +1,1 @@
+:mod:`logbook.audit` replays archived receipt work orders offline. It reports, per original log number, the archive outlets that received the record, the processed tag they saw, and the handler that stopped further dispatch, with a shift summary.
