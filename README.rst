@@ -64,3 +64,41 @@ updating scripts using pygtrie should boil down to replacing::
 with::
 
     import pygtrie as trie
+
+Versioned routing tables
+------------------------
+
+``routing`` (a companion module in this repository) adds signed routing-table
+versions on top of ``StringTrie``::
+
+    import routing
+
+    archive = routing.RoutingArchive()
+    archive.add_version('v1', {'NW': 'A', 'NW/2': 'B',
+                               'NW/2/x': 'X1', 'NW/20': 'Z'})
+    archive.set_registrations([(10, 'NW/2/x/q'), (11, 'NW/2/y'),
+                               (12, 'NW/20/y'), (13, 'NW/2/x/q')])
+    archive.new_version('v2', 'v1', [('set_prefix', 'NW/2', 'C'),
+                                     ('set', 'NW/2/x', 'X2')])
+
+    archive.changes('v1', 'v2')
+    # {('X1', 'X2'): ChangeGroup(count=2, min_item_id=10),
+    #  ('B', 'C'): ChangeGroup(count=1, min_item_id=11)}
+
+    archive.item_rules(10, 'v1', 'v2')
+    # ItemRules(path='NW/2/x/q',
+    #           old=Rule(path='NW/2/x', receipt='X1'),
+    #           new=Rule(path='NW/2/x', receipt='X2'))
+
+Versions are mutated with ordinary trie operations, so point assignment and
+point deletion affect only the key itself while ``table[path:] = value`` and
+``del table[path:]`` replace or remove the whole subtrie.  A slip resolves to
+the rule at its longest valued prefix, and is pending when no such prefix
+exists.  Change summaries are grouped by the old and new receipt number
+together with the smallest item number, never by a display name.
+
+Change summaries are computed from the structural difference between the two
+rule tables against a registration index built once.  Changed regions are
+summed in one step and nested changed rules are subtracted, so an unchanged
+directory slice is never walked item by item, and a comparison does not run
+two longest-prefix lookups per slip even for millions of registrations.
