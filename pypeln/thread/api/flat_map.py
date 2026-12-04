@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pypeln import utils as pypeln_utils
 from pypeln.utils import A, B, T
 
+from ..close_receipt import ClosureTracker, resolve_close_options
 from ..stage import Stage
 from ..worker import ApplyProcess, ProcessFn, Worker
 from .to_stage import to_stage
@@ -37,6 +38,11 @@ def flat_map(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
 ) -> Stage[B]:
     ...
 
@@ -49,6 +55,11 @@ def flat_map(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
 ) -> pypeln_utils.Partial[Stage[B]]:
     ...
 
@@ -63,6 +74,11 @@ def flat_map(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
 ) -> tp.Union[Stage[B], pypeln_utils.Partial[Stage[B]]]:
     """
     Creates a stage that maps a function `f` over the data, however unlike `pypeln.process.map` in this case `f` returns an iterable. As its name implies, `flat_map` will flatten out these iterables so the resulting stage just contains their elements.
@@ -114,6 +130,14 @@ def flat_map(
         Returns a `Stage` if the `stage` parameters is given, else it returns a `Partial`.
     """
 
+    close_fn, tracker = resolve_close_options(
+        on_close=on_close,
+        on_shutdown=on_shutdown,
+        close_receipts=close_receipts,
+        close_tracker=close_tracker,
+        receipts=receipts,
+    )
+
     if isinstance(stage, pypeln_utils.Undefined):
         return pypeln_utils.Partial(
             lambda stage: flat_map(
@@ -124,6 +148,8 @@ def flat_map(
                 timeout=timeout,
                 on_start=on_start,
                 on_done=on_done,
+                on_close=close_fn,
+                close_receipts=tracker if tracker is not None else close_receipts,
             )
         )
 
@@ -139,4 +165,6 @@ def flat_map(
         on_start=on_start,
         on_done=on_done,
         f_args=pypeln_utils.function_args(f),
+        on_close=close_fn,
+        close_tracker=tracker,
     )

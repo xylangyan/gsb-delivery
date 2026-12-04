@@ -5,6 +5,7 @@ from pypeln import utils as pypeln_utils
 from pypeln.utils import Kwargs, T
 
 from . import utils
+from .close_receipt import ClosureTracker
 from .queue import IterableQueue, OutputQueues
 from .supervisor import Supervisor
 from .worker import ProcessFn, StageParams, Worker
@@ -21,6 +22,8 @@ class Stage(pypeln_utils.BaseStage[T], tp.Iterable[T]):
     on_start: tp.Optional[tp.Callable[..., Kwargs]]
     on_done: tp.Optional[tp.Callable[..., Kwargs]]
     f_args: tp.List[str]
+    on_close: tp.Optional[tp.Callable[..., tp.Any]] = None
+    close_tracker: tp.Optional[ClosureTracker] = None
 
     def __hash__(self):
         return id(self)
@@ -57,6 +60,8 @@ class Stage(pypeln_utils.BaseStage[T], tp.Iterable[T]):
                 on_start=self.on_start,
                 on_done=self.on_done,
                 f_args=self.f_args,
+                on_close=self.on_close,
+                close_tracker=self.close_tracker,
             )
 
             yield worker

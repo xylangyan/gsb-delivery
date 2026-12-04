@@ -123,6 +123,57 @@ stage = pl.process.map(f, stage, workers=3, on_start=on_start, on_end=on_end)
 
 Any element in the dictionary returned by `on_start` can be consumed as an argument by `f` and `on_done`.
 
+## Station Closure Receipts (thread only)
+
+The `thread` module adds an optional **station closure receipt** for Python worker stations that own local resources such as a private temporary intake directory and a run-unique credential. The usual `on_done` hook runs only when a worker finishes its processing loop normally, so it does not run when processing raises or when a consumer stops reading early. The new `on_close` hook is instead guaranteed to run **exactly once** for every worker whose `on_start` actually returned a resource, on all three termination paths: normal completion, a processing error and consumer early close (e.g. `break` or closing the iterator).
+
+Pass a `pl.thread.ClosureTracker` (or a plain `list`, `queue.Queue` or callable as `close_receipts`) together with `on_close`. A `CloseReceipt` is published **only after `on_close` has returned**, i.e. after the resource has genuinely been returned, and contains the real station (`station_index` / `worker_info` and any derived `station_name`), the registered `credential`, the closure `reason` (`completed`, `consumer_closed`, `processing_error`, `stopped`, `startup_failed`, ...) and the original error when one occurred.
+
+```python
+import shutil
+import tempfile
+import uuid
+import pypeln as pl
+
+tracker = pl.thread.ClosureTracker()
+
+def on_start(worker_info):
+    name = "A" if worker_info.index == 0 else "B"
+    directory = tempfile.mkdtemp(prefix=f"intake-{name}-")
+    credential = f"{name}-{uuid.uuid4().hex}"  # this run's unique credential
+    return dict(credential=credential, directory=directory, station_name=name)
+
+def clean(item, credential, directory):
+    # reuse the station's credential / intake directory while processing
+    ...
+    return item
+
+def on_close(credential, directory, worker_info, close_reason):
+    # return the resource exactly once (e.g. remove the temp directory)
+    shutil.rmtree(directory, ignore_errors=True)
+
+stage = pl.thread.map(
+    clean, incoming, workers=2,
+    on_start=on_start,
+    on_close=on_close,
+    close_receipts=tracker,   # also accepts a list / queue.Queue / callable
+)
+
+for record in stage:          # a shift worker may stop after a few records
+    handle(record)
+
+for receipt in tracker.receipts:
+    print(receipt.station_name, receipt.credential, receipt.reason)
+# tracker.wait_receipt(station_name="B", timeout=...) supports deterministic
+# orchestration; tracker.startup_failures lists credential-less starts.
+```
+
+Semantics guaranteed by the implementation:
+
+- Each registered resource is returned once per worker run; the receipt is emitted after the return action completes, never inferred from worker counters or a stop request.
+- A bad station's original error is still propagated to the consumer through pypeln's normal error channel; the other registered stations still close and receipt.
+- If `on_start` raises or returns no valid credential, the station is recorded separately as a `startup_failed` (`pl.thread.StationStartupError` is raised for the credential-less case) and only that station gets the startup error; already registered resources of other stations are still returned.
+- The feature is opt-in: without `on_close` / `close_receipts`, `on_done` and plain iteration behave exactly as before. It only supports cooperative Python stations and local resources that can stop inside a short segment; uninterruptible external calls blocked inside a worker thread are out of scope.
 
 ## Pipe Operator
 

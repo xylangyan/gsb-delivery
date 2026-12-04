@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pypeln import utils as pypeln_utils
 from pypeln.utils import A, B, T
 
+from ..close_receipt import ClosureTracker, resolve_close_options
 from ..stage import Stage
 from ..worker import ApplyProcess, ProcessFn, Worker
 from .to_stage import to_stage
@@ -36,6 +37,11 @@ def filter(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
 ) -> Stage[B]:
     ...
 
@@ -48,6 +54,11 @@ def filter(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
 ) -> pypeln_utils.Partial[Stage[B]]:
     ...
 
@@ -62,6 +73,11 @@ def filter(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
 ) -> tp.Union[Stage[B], pypeln_utils.Partial[Stage[B]]]:
     """
     Creates a stage that filter the data given a predicate function `f`. It is intended to behave like python's built-in `filter` function but with the added concurrency.
@@ -97,6 +113,14 @@ def filter(
         Returns a `Stage` if the `stage` parameters is given, else it returns a `Partial`.
     """
 
+    close_fn, tracker = resolve_close_options(
+        on_close=on_close,
+        on_shutdown=on_shutdown,
+        close_receipts=close_receipts,
+        close_tracker=close_tracker,
+        receipts=receipts,
+    )
+
     if isinstance(stage, pypeln_utils.Undefined):
         return pypeln_utils.Partial(
             lambda stage: filter(
@@ -107,6 +131,8 @@ def filter(
                 timeout=timeout,
                 on_start=on_start,
                 on_done=on_done,
+                on_close=close_fn,
+                close_receipts=tracker if tracker is not None else close_receipts,
             )
         )
 
@@ -122,4 +148,6 @@ def filter(
         on_start=on_start,
         on_done=on_done,
         f_args=pypeln_utils.function_args(f),
+        on_close=close_fn,
+        close_tracker=tracker,
     )

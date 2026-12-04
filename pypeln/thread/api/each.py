@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pypeln import utils as pypeln_utils
 from pypeln.utils import A, B, T
 
+from ..close_receipt import ClosureTracker, resolve_close_options
 from ..stage import Stage
 from ..worker import ApplyProcess, ProcessFn, Worker
 from .to_stage import to_stage
@@ -35,6 +36,11 @@ def each(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
     run: bool = False,
 ) -> tp.Optional[Stage[B]]:
     ...
@@ -48,6 +54,11 @@ def each(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
     run: bool = False,
 ) -> pypeln_utils.Partial[tp.Optional[Stage[None]]]:
     ...
@@ -63,6 +74,11 @@ def each(
     timeout: float = 0,
     on_start: tp.Callable = None,
     on_done: tp.Callable = None,
+    on_close: tp.Callable = None,
+    close_receipts: tp.Any = None,
+    close_tracker: tp.Optional[ClosureTracker] = None,
+    receipts: tp.Any = None,
+    on_shutdown: tp.Callable = None,
     run: bool = False,
 ) -> tp.Union[tp.Optional[Stage[None]], pypeln_utils.Partial[tp.Optional[Stage[None]]]]:
     """
@@ -100,11 +116,22 @@ def each(
         timeout: Seconds before stoping the worker if its current task is not yet completed. Defaults to `0` which means its unbounded.
         on_start: A function with signature `on_start(worker_info?) -> kwargs?`, where `kwargs` can be a `dict` of keyword arguments that can be consumed by `f` and `on_done`. `on_start` can accept additional arguments by name as described in [Advanced Usage](https://cgarciae.github.io/pypeln/advanced/#dependency-injection).
         on_done: A function with signature `on_done(stage_status?)`. This function is executed once per worker when the worker finishes. `on_done` can accept additional arguments by name as described in [Advanced Usage](https://cgarciae.github.io/pypeln/advanced/#dependency-injection).
+        on_close: Optional guaranteed station return callback, invoked exactly once per registered worker on normal completion, processing error and consumer early close. A closure receipt is published only after it returns.
+        close_receipts: Optional receipt sink (`ClosureTracker`, `list`, `queue.Queue` or callable). Aliases: `close_tracker`, `receipts`.
+        on_shutdown: Alias for `on_close`.
         run: Whether or not to execute the stage immediately.
 
     Returns:
         If the `stage` parameters is not given then this function returns a `Partial`, else if `run=False` (default) it return a new stage, if `run=True` then it runs the stage and returns `None`.
     """
+
+    close_fn, tracker = resolve_close_options(
+        on_close=on_close,
+        on_shutdown=on_shutdown,
+        close_receipts=close_receipts,
+        close_tracker=close_tracker,
+        receipts=receipts,
+    )
 
     if isinstance(stage, pypeln_utils.Undefined):
         return pypeln_utils.Partial(
@@ -116,6 +143,8 @@ def each(
                 timeout=timeout,
                 on_start=on_start,
                 on_done=on_done,
+                on_close=close_fn,
+                close_receipts=tracker if tracker is not None else close_receipts,
             )
         )
 
@@ -131,6 +160,8 @@ def each(
         on_start=on_start,
         on_done=on_done,
         f_args=pypeln_utils.function_args(f),
+        on_close=close_fn,
+        close_tracker=tracker,
     )
 
     if not run:
