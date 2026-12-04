@@ -667,6 +667,16 @@ class Logger:
         - a |callable|_ which will be invoked before logging. It should accept two arguments: the
           logged message and the file object, and it should return ``True`` if the rotation should
           happen now, ``False`` otherwise.
+        - a :class:`~loguru.ByteRotation` instance for a hard byte cap measured from the exact
+          UTF-8 bytes actually written to disk: the whole formatted record is encoded with the
+          sink ``encoding`` (the terminating line feed counts as one byte) and a BOM emitted by a
+          ``"-sig"`` encoding is counted once as the three bytes of the new volume. It can be
+          combined with a date condition (e.g. ``ByteRotation(10_000, date="daily")``). In this
+          mode the date cursor, the previous volume closure and the compression/retention
+          callbacks only advance after the new volume has been successfully created; a record too
+          large for a fresh volume is rejected instead of evicting the current valid volume. The
+          ``byte_rotation`` keyword can alternatively be passed directly to a file sink together
+          with the regular ``rotation`` date condition.
 
         The ``retention`` occurs at rotation or at sink stop if rotation is ``None``. Files
         resulting from previous sessions or rotations are automatically collected from disk. A file
