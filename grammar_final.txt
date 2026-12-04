@@ -1,0 +1,13 @@
+# 采购台共用语法 —— 最少修改版（接新增长码）
+# 相对原语法的改动（共 2 处，均落在审批位置内）：
+#   1. incoming 的 code 引用改为 code_l        （规则引用，1 处）
+#   2. 新增 code_l = long / short              （有序选择，1 处）
+# 共享规则 code = short / long 保持不动，old / confirm 两个入口完全不受影响。
+
+old      = "X:" code "C!"
+incoming = "N:" code_l "!"
+confirm  = "N:" code "!"
+code     = short / long
+code_l   = long / short
+short    = "AB"
+long     = "ABC"
