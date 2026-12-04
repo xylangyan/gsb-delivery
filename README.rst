@@ -306,6 +306,83 @@ License
 
 New BSD License
 
+Reconciling legacy time cells
+================================================================================
+
+Some old exports wrote both a work-order start and an occupancy duration
+through this writer.  Both values became ODS ``time`` cells, so the old
+sheet alone cannot say which physical cell was the clock and which was
+the duration.  ``pyexcel_ods3.reconcile`` reads an original sheet once,
+keeps its ``PT...S`` cell text untouched, and resolves all permissible
+column orders against the hand-over ticket and same-machine occupancy.
+
+The physical cells stay untyped.  A ticket supplies the two column
+positions and the approved orders, for example::
+
+    from datetime import date, time
+    from pyexcel_ods3.reconcile import (
+        ORDER_DS, ORDER_SD, Batch, IntakeReconciler, Ticket
+    )
+
+    tickets = [
+        Ticket(
+            order_id="A",
+            workday=date(2026, 12, 5),
+            machine="M1",
+            first_cell=1,
+            second_cell=2,
+            layouts=(ORDER_SD, ORDER_DS),
+        ),
+        Ticket(
+            order_id="B",
+            workday=date(2026, 12, 5),
+            machine="M1",
+            first_cell=1,
+            second_cell=2,
+            layouts=(ORDER_SD,),
+            fixed_layout=ORDER_SD,
+        ),
+    ]
+    intake = IntakeReconciler("old.ods", header_row=0)
+    results = intake.audit(tickets)
+    print(intake.lookup("A").as_json())
+
+``lookup`` returns every jointly feasible interval with its physical-cell
+provenance.  ``unique`` is true only when one interval survives; multiple
+intervals stay ``ambiguous`` rather than being released as certain.
+Same-machine overlap is checked on absolute time, so a 23:00 shift that
+ends at 01:00 is compared with the following day's work.  Touching
+endpoints such as 02:00 are allowed, and a genuine overlap names the
+real conflicting order instead of moving any order to another machine.
+
+Rows sharing ``template_key`` must use one column order.  For a large
+sheet, only rows whose intervals or template can interact are searched;
+the original ODS is never re-read once per possible column order.
+
+Witnesses are small, reopenable ODS files written through the native
+writer::
+
+    artefacts = intake.witnesses("A", "witnesses")
+    print(artefacts[0]["written_time_cells"])
+
+Each witness writes ``datetime.time`` into the start column and
+``datetime.timedelta`` into the duration column, verifies the actual
+on-disk ``PT...S`` text and ODS type, then reopens the old sheet by
+original row and order id to confirm its time cells are unchanged.
+An ambiguous lookup produces up to two batch witnesses that support
+different conclusions.
+
+The command-line form accepts the same facts as JSON::
+
+    $ python -m pyexcel_ods3.reconcile intake.json --lookup A \
+        --witness-dir witnesses
+
+The spec contains ``source``, ``sheet_name``, ``header_row``,
+``tickets``, optional ``events``, and optional ``witness_dir``.  A
+ticket's ``start_range``/``end_range`` accept ``HH:MM``, ``HH:MM:SS``,
+integer seconds, or ``datetime.time`` values; an end of ``25:00`` means
+one o'clock on the following day.
+
 Developer guide
 ==================
 

@@ -1,0 +1,26 @@
+{
+  "source": "old.ods",
+  "sheet_name": "orders",
+  "header_row": 0,
+  "tickets": [
+    {
+      "order_id": "A",
+      "workday": "2026-12-05",
+      "machine": "M1",
+      "first_cell": 1,
+      "second_cell": 2,
+      "layouts": [["start", "duration"], ["duration", "start"]]
+    },
+    {
+      "order_id": "B",
+      "workday": "2026-12-05",
+      "machine": "M1",
+      "first_cell": 1,
+      "second_cell": 2,
+      "layouts": [["start", "duration"]],
+      "fixed_layout": ["start", "duration"]
+    }
+  ],
+  "lookup": "A",
+  "witness_dir": "witnesses"
+}
