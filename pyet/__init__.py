@@ -48,4 +48,11 @@ from .rad_utils import (
     calc_rso,
 )
 from .version import __version__
-from .utils import show_versions
+from .utils import show_versions, deg_to_rad
+from .versioned import (
+    LatitudeCatalog,
+    VersionedOudin,
+    OudinReport,
+    oudin_cell_days,
+    weighted_monthly,
+)
