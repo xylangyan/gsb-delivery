@@ -1,0 +1,1386 @@
+{
+  "case_id": "GSB1109-PERSONAL-60012",
+  "generated_at_utc": "2026-12-04T17:58:00Z",
+  "environment": {
+    "ruby": "4.0.7",
+    "platform": "arm64-darwin23",
+    "executable": "/Users/guo/.local/share/mise/installs/ruby/4.0.7/bin/ruby"
+  },
+  "scope_and_safety": [
+    "Self-generated local Marshal samples only.",
+    "All writes are confined to /Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review.",
+    "No alleged original business volume is opened for write, copied back, or replayed."
+  ],
+  "pstore_source": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/lib/pstore.rb",
+    "sha256": "430d7824c8e49802ba4766044f16e94cd46b7925b07bd1761d30b7ac2fa71c81",
+    "git_commit": "1c6b7ee33a8d5e5a28ffb7012463b82bbb4591c1"
+  },
+  "output_directories": {
+    "runs": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs",
+    "exhibits": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits",
+    "operation_sheets": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/operation-sheets",
+    "phase_results": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/phase-results",
+    "verification": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/verification"
+  },
+  "phase_results": {
+    "baseline": {
+      "phase": "baseline-original-ledger",
+      "pid": 55529,
+      "path_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/baseline/original.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/baseline/original.pstore",
+        "dev": 16777240,
+        "ino": 312011332,
+        "mode": "0644",
+        "size": 10658,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079375174575,
+        "ctime_ns": 1796407079375174575,
+        "birthtime_ns": 1796407079375048242
+      },
+      "marshal_bytes": 10658,
+      "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+      "sha512": "8e8445f690e0b9c73c7bb61d540ab8affba78ad64a25b268cb92e27cbc709a229548c66e35b6114fadd21d2a4812cee310c1d3dcbd9e01364b5cc8c4dce6932a",
+      "marshal_matches_generated_table": true,
+      "sample_fingerprint": {
+        "ruby_class": "Hash",
+        "marshal_bytes": 10658,
+        "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+        "string_prefix": null
+      }
+    },
+    "control": {
+      "phase": "control-prefix-identical-to-completed-transaction",
+      "pid": 55537,
+      "c_length": 9155,
+      "shared_partial_write_count_k": 9027,
+      "partial_only_write_count_k": 9091,
+      "hashes": {
+        "completed_C_sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+        "prefix_C_sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+        "interrupted_whole_sha256": "82aa57ef43ce235428bbc2cae5461128374625fe7a9bd7aac30fb8dcdca13270",
+        "old_O_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+        "shared_partial_splice_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+        "partial_only_k_sha256": "29aba4e86284c270a5085a11f9cfc291945e8f3937c38295033ec705bfaeb6cb"
+      },
+      "intervals": [
+        {
+          "name": "Completed transaction C",
+          "half_open_interval": [
+            0,
+            9155
+          ],
+          "one_based_inclusive_range": [
+            1,
+            9155
+          ],
+          "length": 9155,
+          "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7"
+        },
+        {
+          "name": "Identical complete C prefix inside interrupted formal",
+          "half_open_interval": [
+            0,
+            9155
+          ],
+          "one_based_inclusive_range": [
+            1,
+            9155
+          ],
+          "length": 9155,
+          "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7"
+        },
+        {
+          "name": "Stale O tail after C prefix",
+          "half_open_interval": [
+            9155,
+            10658
+          ],
+          "one_based_inclusive_range": [
+            9156,
+            10658
+          ],
+          "length": 1503,
+          "sha256": "cee02dace0baef5fd8299df5bf4228ad4758bea48a269a770c1431c9fd68358e"
+        },
+        {
+          "name": "Shared prefix written by specified partial count k_shared",
+          "half_open_interval": [
+            0,
+            9027
+          ],
+          "one_based_inclusive_range": [
+            1,
+            9027
+          ],
+          "length": 9027,
+          "sha256": "ca0ba8ff160e464f33e56832307286e09b8fb0406cc016339b879ce349bc3e46"
+        },
+        {
+          "name": "Splice after shared partial write is still byte-identical to O",
+          "half_open_interval": [
+            0,
+            10658
+          ],
+          "one_based_inclusive_range": [
+            1,
+            10658
+          ],
+          "length": 10658,
+          "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+        },
+        {
+          "name": "Isolated specified partial prefix k_only",
+          "half_open_interval": [
+            0,
+            9091
+          ],
+          "one_based_inclusive_range": [
+            1,
+            9091
+          ],
+          "length": 9091,
+          "sha256": "29aba4e86284c270a5085a11f9cfc291945e8f3937c38295033ec705bfaeb6cb"
+        }
+      ],
+      "readonly_interrupted": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 9155,
+          "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 35,
+          "sha256": "ac90f2d83657d9db8e8a60660899f71d1a3614966a9154f1b50d95a95efbb737",
+          "string_prefix": "C-CONTROL-PREFIX-COMPLETE"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 24,
+          "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+          "string_prefix": "OLD-OTHER-CELL"
+        },
+        "short_field_value": "C-CONTROL-PREFIX-COMPLETE",
+        "other_cell_value": "OLD-OTHER-CELL"
+      },
+      "readonly_completed": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 9155,
+          "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 35,
+          "sha256": "ac90f2d83657d9db8e8a60660899f71d1a3614966a9154f1b50d95a95efbb737",
+          "string_prefix": "C-CONTROL-PREFIX-COMPLETE"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 24,
+          "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+          "string_prefix": "OLD-OTHER-CELL"
+        },
+        "short_field_value": "C-CONTROL-PREFIX-COMPLETE",
+        "other_cell_value": "OLD-OTHER-CELL"
+      },
+      "readonly_shared_partial_splice": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 10658,
+          "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 1538,
+          "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+          "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 24,
+          "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+          "string_prefix": "OLD-OTHER-CELL"
+        },
+        "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+        "other_cell_value": "OLD-OTHER-CELL"
+      },
+      "partial_only_load_result": {
+        "loads": false,
+        "error_class": "ArgumentError",
+        "message": "marshal data too short"
+      },
+      "exhibit_interrupted": {
+        "name": "E3-control-interrupted-prefix-equals-C.bin",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/interrupted-prefix-tail-formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/interrupted-prefix-tail-formal.pstore",
+          "dev": 16777240,
+          "ino": 312011366,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079524717389,
+          "ctime_ns": 1796407079524717389,
+          "birthtime_ns": 1796407079524373181
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-interrupted-prefix-equals-C.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-interrupted-prefix-equals-C.bin",
+          "dev": 16777240,
+          "ino": 312011369,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079525732220,
+          "ctime_ns": 1796407079525740179,
+          "birthtime_ns": 1796407079525676554
+        },
+        "sha256": "82aa57ef43ce235428bbc2cae5461128374625fe7a9bd7aac30fb8dcdca13270"
+      },
+      "exhibit_completed": {
+        "name": "E3-control-completed-C.pstore",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/completed-C.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/completed-C.pstore",
+          "dev": 16777240,
+          "ino": 312011365,
+          "mode": "0644",
+          "size": 9155,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079524179598,
+          "ctime_ns": 1796407079524179598,
+          "birthtime_ns": 1796407079524054265
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-completed-C.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-completed-C.pstore",
+          "dev": 16777240,
+          "ino": 312011370,
+          "mode": "0644",
+          "size": 9155,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079525924262,
+          "ctime_ns": 1796407079525931137,
+          "birthtime_ns": 1796407079525869304
+        },
+        "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7"
+      },
+      "exhibit_partial_splice": {
+        "name": "E3b-partial-shared-k-splice-equals-old-O.bin",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-shared-k-splice-over-O-tail.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-shared-k-splice-over-O-tail.bin",
+          "dev": 16777240,
+          "ino": 312011367,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079525324305,
+          "ctime_ns": 1796407079525324305,
+          "birthtime_ns": 1796407079525202846
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3b-partial-shared-k-splice-equals-old-O.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3b-partial-shared-k-splice-equals-old-O.bin",
+          "dev": 16777240,
+          "ino": 312011372,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079526149345,
+          "ctime_ns": 1796407079526155928,
+          "birthtime_ns": 1796407079526099386
+        },
+        "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+      },
+      "exhibit_partial_only": {
+        "name": "E3c-partial-only-k-incomplete-marshal.bin",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-only-k-incomplete.marshal",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-only-k-incomplete.marshal",
+          "dev": 16777240,
+          "ino": 312011368,
+          "mode": "0644",
+          "size": 9091,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079525557721,
+          "ctime_ns": 1796407079525557721,
+          "birthtime_ns": 1796407079525518762
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3c-partial-only-k-incomplete-marshal.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3c-partial-only-k-incomplete-marshal.bin",
+          "dev": 16777240,
+          "ino": 312011373,
+          "mode": "0644",
+          "size": 9091,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079526316303,
+          "ctime_ns": 1796407079526324344,
+          "birthtime_ns": 1796407079526259470
+        },
+        "sha256": "29aba4e86284c270a5085a11f9cfc291945e8f3937c38295033ec705bfaeb6cb"
+      },
+      "assertions": {
+        "interrupted_prefix_byte_identical_to_completed_C": true,
+        "readonly_reopen_interrupted_succeeds": true,
+        "strict_fast_completion_predicate_false": true,
+        "shared_partial_k_prefix_is_identical_in_O_and_C": true,
+        "shared_partial_splice_is_byte_identical_to_old_O": true,
+        "shared_partial_splice_readonly_reopens_old_O": true,
+        "partial_only_k_file_is_exact_prefix": true,
+        "partial_only_k_marshal_does_not_load": true
+      },
+      "all_passed": true,
+      "interpretation": "A successful read-only Marshal/PStore reopen proves the parseable prefix/value exists; it does not prove that fast truncate or ultra rename completed, nor which intended transaction produced the bytes."
+    },
+    "p1": {
+      "phase": "p1-fast-prefix-before-truncate",
+      "pid": 55531,
+      "boundary_message": "full new prefix reached the formal path; truncate boundary not executed",
+      "path_identity_before": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011342,
+        "mode": "0644",
+        "size": 10658,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079411393926,
+        "ctime_ns": 1796407079411401385,
+        "birthtime_ns": 1796407079411303885
+      },
+      "path_identity_after": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011342,
+        "mode": "0644",
+        "size": 10658,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079411770842,
+        "ctime_ns": 1796407079411770842,
+        "birthtime_ns": 1796407079411303885
+      },
+      "lengths": {
+        "original_O": 10658,
+        "new_A": 9141,
+        "frozen_formal": 10658
+      },
+      "hashes": {
+        "original_O_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+        "new_A_sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+        "frozen_formal_sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534",
+        "prefix_sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+        "stale_tail_sha256": "fd90313dcaeeb93500dc1e274cab9534b597c90d9ddb31c2d45d581f277c5344"
+      },
+      "intervals": [
+        {
+          "name": "P1 complete new prefix A",
+          "half_open_interval": [
+            0,
+            9141
+          ],
+          "one_based_inclusive_range": [
+            1,
+            9141
+          ],
+          "length": 9141,
+          "sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+          "equals": "canonical-P1-A.marshal"
+        },
+        {
+          "name": "Unchanged stale tail from original O",
+          "half_open_interval": [
+            9141,
+            10658
+          ],
+          "one_based_inclusive_range": [
+            9142,
+            10658
+          ],
+          "length": 1517,
+          "sha256": "fd90313dcaeeb93500dc1e274cab9534b597c90d9ddb31c2d45d581f277c5344",
+          "equals_original_substring": true
+        },
+        {
+          "name": "Whole frozen formal path copy",
+          "half_open_interval": [
+            0,
+            10658
+          ],
+          "one_based_inclusive_range": [
+            1,
+            10658
+          ],
+          "length": 10658,
+          "sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534"
+        }
+      ],
+      "trace": [
+        {
+          "phase": "lock_acquired",
+          "read_only": false,
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011342,
+          "mode": "0644"
+        },
+        {
+          "phase": "save_data_decision",
+          "original_file_size": 10658,
+          "new_data_bytes": 9141,
+          "size_equal": false,
+          "checksum_algorithm": "SHA512",
+          "checksum_equal": false,
+          "pstore_skip_write": false
+        },
+        {
+          "phase": "fast_begin",
+          "data_bytes": 9141,
+          "file_size_at_begin": 10658
+        },
+        {
+          "phase": "fast_complete_prefix_write",
+          "written_return": 9141,
+          "expected_bytes": 9141,
+          "write_complete": true,
+          "truncate_called": false
+        }
+      ],
+      "readonly_reopen_of_whole_mixed_file": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 9141,
+          "sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 21,
+          "sha256": "e757075f58975d824ef0eb46bd2e52dbd84fb729b966252c82318128ce506e7a",
+          "string_prefix": "P1-SHORT-OK"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 24,
+          "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+          "string_prefix": "OLD-OTHER-CELL"
+        },
+        "short_field_value": "P1-SHORT-OK",
+        "other_cell_value": "OLD-OTHER-CELL"
+      },
+      "whole_string_marshal_load_returns": {
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 21,
+          "sha256": "e757075f58975d824ef0eb46bd2e52dbd84fb729b966252c82318128ce506e7a",
+          "string_prefix": "P1-SHORT-OK"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 24,
+          "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+          "string_prefix": "OLD-OTHER-CELL"
+        }
+      },
+      "exhibit_formal": {
+        "name": "E1-formal-fast-prefix-copy.bin",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011342,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079411770842,
+          "ctime_ns": 1796407079411770842,
+          "birthtime_ns": 1796407079411303885
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E1-formal-fast-prefix-copy.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E1-formal-fast-prefix-copy.bin",
+          "dev": 16777240,
+          "ino": 312011343,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079412276467,
+          "ctime_ns": 1796407079412284050,
+          "birthtime_ns": 1796407079412201467
+        },
+        "sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534"
+      },
+      "assertions": {
+        "boundary_stop_reached": true,
+        "formal_size_still_original_length_no_truncate": true,
+        "prefix_interval_is_complete_P1_A": true,
+        "tail_interval_matches_original_O_at_same_offsets": true,
+        "fast_strategy_kept_same_inode": true,
+        "truncate_event_absent": true
+      },
+      "all_passed": true
+    },
+    "p2": {
+      "phase": "p2-ultra-temp-before-rename",
+      "pid": 55533,
+      "boundary_message": "ultra_safe temporary copy is complete; rename boundary not executed",
+      "formal_identity_before": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011350,
+        "mode": "0644",
+        "size": 10658,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079448798609,
+        "ctime_ns": 1796407079448807026,
+        "birthtime_ns": 1796407079448684943
+      },
+      "formal_identity_after": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011350,
+        "mode": "0644",
+        "size": 10658,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079448798609,
+        "ctime_ns": 1796407079448807026,
+        "birthtime_ns": 1796407079448684943
+      },
+      "temp_identity_after_close": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+        "dev": 16777240,
+        "ino": 312011351,
+        "mode": "0644",
+        "size": 10676,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079449260483,
+        "ctime_ns": 1796407079449272025,
+        "birthtime_ns": 1796407079449197567
+      },
+      "lengths": {
+        "original_O": 10658,
+        "new_B": 10676,
+        "temp": 10676,
+        "formal": 10658
+      },
+      "hashes": {
+        "original_O_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+        "new_B_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+        "temp_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+        "formal_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+      },
+      "intervals": [
+        {
+          "name": "Complete ultra_safe temporary transaction B",
+          "half_open_interval": [
+            0,
+            10676
+          ],
+          "one_based_inclusive_range": [
+            1,
+            10676
+          ],
+          "length": 10676,
+          "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+        },
+        {
+          "name": "Formal path still original O",
+          "half_open_interval": [
+            0,
+            10658
+          ],
+          "one_based_inclusive_range": [
+            1,
+            10658
+          ],
+          "length": 10658,
+          "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+        }
+      ],
+      "trace": [
+        {
+          "phase": "lock_acquired",
+          "read_only": false,
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011350,
+          "mode": "0644"
+        },
+        {
+          "phase": "save_data_decision",
+          "original_file_size": 10658,
+          "new_data_bytes": 10676,
+          "size_equal": false,
+          "checksum_algorithm": "SHA512",
+          "checksum_equal": false,
+          "pstore_skip_write": false
+        },
+        {
+          "phase": "ultra_temp_complete_before_rename",
+          "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+          "temp_dev": 16777240,
+          "temp_ino": 312011351,
+          "temp_bytes": 10676,
+          "written_return": 10676,
+          "write_complete": true,
+          "mode_created": "00",
+          "mode_after_chmod": "0644",
+          "rename_called": false
+        }
+      ],
+      "readonly_reopen_formal": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 10658,
+          "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 1538,
+          "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+          "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 24,
+          "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+          "string_prefix": "OLD-OTHER-CELL"
+        },
+        "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+        "other_cell_value": "OLD-OTHER-CELL"
+      },
+      "readonly_reopen_temp": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 10676,
+          "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 1538,
+          "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+          "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 42,
+          "sha256": "1299308102c35071b63ca3d4e8d274e1cff97e07b33230e569f91d9e829acc9a",
+          "string_prefix": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+        },
+        "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+        "other_cell_value": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+      },
+      "exhibit_temp": {
+        "name": "E2-ultra-temp-complete-copy.bin",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+          "dev": 16777240,
+          "ino": 312011351,
+          "mode": "0644",
+          "size": 10676,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079449260483,
+          "ctime_ns": 1796407079449272025,
+          "birthtime_ns": 1796407079449197567
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-ultra-temp-complete-copy.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-ultra-temp-complete-copy.bin",
+          "dev": 16777240,
+          "ino": 312011352,
+          "mode": "0644",
+          "size": 10676,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079449873357,
+          "ctime_ns": 1796407079449880565,
+          "birthtime_ns": 1796407079449804357
+        },
+        "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+      },
+      "exhibit_formal": {
+        "name": "E2-formal-still-original-old-tail.bin",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011350,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079448798609,
+          "ctime_ns": 1796407079448807026,
+          "birthtime_ns": 1796407079448684943
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-formal-still-original-old-tail.bin",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-formal-still-original-old-tail.bin",
+          "dev": 16777240,
+          "ino": 312011353,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079450077774,
+          "ctime_ns": 1796407079450084857,
+          "birthtime_ns": 1796407079450006940
+        },
+        "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+      },
+      "assertions": {
+        "boundary_stop_reached": true,
+        "temp_copy_complete_and_equals_P2_B": true,
+        "temp_length_matches_marshal": true,
+        "formal_still_equals_original_O": true,
+        "formal_path_inode_unchanged_no_rename": true,
+        "rename_event_absent": true,
+        "temp_flock_was_exclusive": true
+      },
+      "all_passed": true
+    },
+    "pair": {
+      "phase": "pair-lock-and-byte-provenance",
+      "pid": 55545,
+      "legal_order_P2_interrupted_then_P1_interrupted_with_lock_release": {
+        "compatible_with_exhibits": true,
+        "root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction",
+        "formal_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore",
+          "dev": 16777240,
+          "ino": 312011391,
+          "mode": "0644",
+          "size": 10658,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079680066276,
+          "ctime_ns": 1796407079680066276,
+          "birthtime_ns": 1796407079679462985
+        },
+        "temp_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore.tmp.55545.909881",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore.tmp.55545.909881",
+          "dev": 16777240,
+          "ino": 312011392,
+          "mode": "0644",
+          "size": 10676,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079679853484,
+          "ctime_ns": 1796407079679864193,
+          "birthtime_ns": 1796407079679814193
+        },
+        "formal_sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534",
+        "temp_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+        "assertions": {
+          "legal_final_formal_matches_E1_A_prefix_O_tail": true,
+          "legal_temp_matches_E2_B": true,
+          "legal_P2_did_not_rename": true
+        },
+        "explanation": "P2 writes only its temp and never renames; after its process/lock ends, the untouched O formal can be overwritten by P1's full A prefix without truncate."
+      },
+      "conflicting_order_P1_first_then_P2_same_path": {
+        "compatible_with_E2_B_alone": false,
+        "actual_conflict_temp_sha256": "f22acdb0edc572e48f9c6f7c56a78e1ea11f874380a5e738d851b9b094d296a9",
+        "observed_E2_B_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+        "combined_A_plus_B_sha256": "f22acdb0edc572e48f9c6f7c56a78e1ea11f874380a5e738d851b9b094d296a9",
+        "loaded_short_field": "P1-SHORT-OK",
+        "loaded_other_cell": "P2-ULTRA-NEW-OTHER-CELL-20261205",
+        "assertions": {
+          "P1-then-P2_temp_is_combined_A_plus_B": true,
+          "P1-then-P2_temp_differs_from_observed_B_alone": true,
+          "conflict_temp_retains_P1_shortened_field": true,
+          "conflict_temp_contains_P2_other_cell": true
+        },
+        "conflicting_evidence": "After P1's prefix-tail state, PStore read-write loading Marshal-loads the complete A prefix and ignores the stale tail; P2 would therefore produce A+B, not B derived from O."
+      }
+    },
+    "same-init": {
+      "phase": "same-marshal-init-pre-S",
+      "pid": 55538,
+      "path_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011377,
+        "mode": "0644",
+        "size": 629,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079563782569,
+        "ctime_ns": 1796407079563782569,
+        "birthtime_ns": 1796407079563696194
+      },
+      "bytes": 629,
+      "sha256": "a528c7d0d986dbbe02e28beb739855045013febfcfd9a02db7f356fc70075748"
+    },
+    "same-skip": {
+      "phase": "same-marshal-second-transaction-skip",
+      "pid": 55544,
+      "before_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011377,
+        "mode": "0644",
+        "size": 425,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079600229503,
+        "ctime_ns": 1796407079600229503,
+        "birthtime_ns": 1796407079563696194
+      },
+      "after_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011377,
+        "mode": "0644",
+        "size": 425,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079600229503,
+        "ctime_ns": 1796407079600229503,
+        "birthtime_ns": 1796407079563696194
+      },
+      "S_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+      "before_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+      "after_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+      "save_decision": {
+        "phase": "save_data_decision",
+        "original_file_size": 425,
+        "new_data_bytes": 425,
+        "size_equal": true,
+        "checksum_algorithm": "SHA512",
+        "checksum_equal": true,
+        "pstore_skip_write": true
+      },
+      "write_strategy_events": [],
+      "trace": [
+        {
+          "phase": "lock_acquired",
+          "read_only": false,
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011377,
+          "mode": "0644"
+        },
+        {
+          "phase": "block_reads",
+          "keys": [
+            "case_id",
+            "numbers",
+            "text",
+            "cell"
+          ]
+        },
+        {
+          "phase": "save_data_decision",
+          "original_file_size": 425,
+          "new_data_bytes": 425,
+          "size_equal": true,
+          "checksum_algorithm": "SHA512",
+          "checksum_equal": true,
+          "pstore_skip_write": true
+        }
+      ],
+      "exhibit": {
+        "name": "E5-S-second-transaction-skip-write.pstore",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011377,
+          "mode": "0644",
+          "size": 425,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079600229503,
+          "ctime_ns": 1796407079600229503,
+          "birthtime_ns": 1796407079563696194
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E5-S-second-transaction-skip-write.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E5-S-second-transaction-skip-write.pstore",
+          "dev": 16777240,
+          "ino": 312011384,
+          "mode": "0644",
+          "size": 425,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079642024719,
+          "ctime_ns": 1796407079642031844,
+          "birthtime_ns": 1796407079641922678
+        },
+        "sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec"
+      },
+      "assertions": {
+        "loaded_bytes_are_S": true,
+        "pstore_reports_skip_write": true,
+        "no_save_strategy_write_event": true,
+        "file_bytes_unchanged": true,
+        "file_identity_unchanged": true
+      },
+      "all_passed": true
+    },
+    "same-write": {
+      "phase": "same-marshal-write-S",
+      "pid": 55541,
+      "before_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011377,
+        "mode": "0644",
+        "size": 629,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079563782569,
+        "ctime_ns": 1796407079563782569,
+        "birthtime_ns": 1796407079563696194
+      },
+      "after_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011377,
+        "mode": "0644",
+        "size": 425,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079600229503,
+        "ctime_ns": 1796407079600229503,
+        "birthtime_ns": 1796407079563696194
+      },
+      "pre_sha256": "a528c7d0d986dbbe02e28beb739855045013febfcfd9a02db7f356fc70075748",
+      "S_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+      "final_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+      "trace": [
+        {
+          "phase": "lock_acquired",
+          "read_only": false,
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011377,
+          "mode": "0644"
+        },
+        {
+          "phase": "save_data_decision",
+          "original_file_size": 629,
+          "new_data_bytes": 425,
+          "size_equal": false,
+          "checksum_algorithm": "SHA512",
+          "checksum_equal": false,
+          "pstore_skip_write": false
+        },
+        {
+          "phase": "fast_begin",
+          "data_bytes": 425
+        },
+        {
+          "phase": "fast_write",
+          "written_return": 425,
+          "expected_bytes": 425
+        },
+        {
+          "phase": "fast_truncate",
+          "truncated_to": 425,
+          "final_file_size": 425
+        }
+      ],
+      "exhibit": {
+        "name": "E4-S-after-real-fast-write.pstore",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011377,
+          "mode": "0644",
+          "size": 425,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079600229503,
+          "ctime_ns": 1796407079600229503,
+          "birthtime_ns": 1796407079563696194
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E4-S-after-real-fast-write.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E4-S-after-real-fast-write.pstore",
+          "dev": 16777240,
+          "ino": 312011380,
+          "mode": "0644",
+          "size": 425,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079600522919,
+          "ctime_ns": 1796407079600530461,
+          "birthtime_ns": 1796407079600426461
+        },
+        "sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec"
+      },
+      "assertions": {
+        "write_transaction_final_bytes_equal_S": true,
+        "fast_write_and_truncate_trace_present": true,
+        "fast_strategy_same_inode": true,
+        "truncate_reached_S_length": true
+      },
+      "all_passed": true
+    },
+    "ultra-complete": {
+      "phase": "ultra-complete-rename-positive-control",
+      "pid": 55534,
+      "before_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011358,
+        "mode": "0644",
+        "size": 10658,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079487249290,
+        "ctime_ns": 1796407079487256331,
+        "birthtime_ns": 1796407079487158957
+      },
+      "after_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+        "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+        "dev": 16777240,
+        "ino": 312011359,
+        "mode": "0644",
+        "size": 10676,
+        "uid": 501,
+        "gid": 20,
+        "mtime_ns": 1796407079487641539,
+        "ctime_ns": 1796407079487726456,
+        "birthtime_ns": 1796407079487599998
+      },
+      "temp_event": {
+        "phase": "ultra_temp_complete_before_rename",
+        "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+        "temp_dev": 16777240,
+        "temp_ino": 312011359,
+        "temp_bytes": 10676,
+        "written_return": 10676,
+        "write_complete": true,
+        "mode_created": "00",
+        "mode_after_chmod": "0644",
+        "rename_called": false
+      },
+      "rename_event": {
+        "phase": "ultra_rename_completed",
+        "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+        "formal_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+        "temp_ino_at_rename": 312011359,
+        "formal_ino_after_rename": 312011359,
+        "rename_called": true
+      },
+      "hashes": {
+        "B_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+        "final_formal_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+      },
+      "readonly_final": {
+        "ok": true,
+        "keys": [
+          "case_id",
+          "format",
+          "schema_version",
+          "ledger",
+          "short_field",
+          "other_cell",
+          "checkpoint"
+        ],
+        "table_fingerprint": {
+          "ruby_class": "Hash",
+          "marshal_bytes": 10676,
+          "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+          "string_prefix": null
+        },
+        "short_field_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 1538,
+          "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+          "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+        },
+        "other_cell_fingerprint": {
+          "ruby_class": "String",
+          "marshal_bytes": 42,
+          "sha256": "1299308102c35071b63ca3d4e8d274e1cff97e07b33230e569f91d9e829acc9a",
+          "string_prefix": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+        },
+        "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+        "other_cell_value": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+      },
+      "trace": [
+        {
+          "phase": "lock_acquired",
+          "read_only": false,
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011358,
+          "mode": "0644"
+        },
+        {
+          "phase": "save_data_decision",
+          "original_file_size": 10658,
+          "new_data_bytes": 10676,
+          "size_equal": false,
+          "checksum_algorithm": "SHA512",
+          "checksum_equal": false,
+          "pstore_skip_write": false
+        },
+        {
+          "phase": "ultra_temp_complete_before_rename",
+          "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+          "temp_dev": 16777240,
+          "temp_ino": 312011359,
+          "temp_bytes": 10676,
+          "written_return": 10676,
+          "write_complete": true,
+          "mode_created": "00",
+          "mode_after_chmod": "0644",
+          "rename_called": false
+        },
+        {
+          "phase": "ultra_rename_completed",
+          "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+          "formal_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+          "temp_ino_at_rename": 312011359,
+          "formal_ino_after_rename": 312011359,
+          "rename_called": true
+        }
+      ],
+      "exhibit": {
+        "name": "E6-ultra-completed-B-after-rename.pstore",
+        "source_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+          "dev": 16777240,
+          "ino": 312011359,
+          "mode": "0644",
+          "size": 10676,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079487641539,
+          "ctime_ns": 1796407079487726456,
+          "birthtime_ns": 1796407079487599998
+        },
+        "exhibit_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E6-ultra-completed-B-after-rename.pstore",
+          "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E6-ultra-completed-B-after-rename.pstore",
+          "dev": 16777240,
+          "ino": 312011360,
+          "mode": "0644",
+          "size": 10676,
+          "uid": 501,
+          "gid": 20,
+          "mtime_ns": 1796407079488139580,
+          "ctime_ns": 1796407079488146247,
+          "birthtime_ns": 1796407079488075455
+        },
+        "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+      },
+      "assertions": {
+        "final_formal_bytes_equal_B": true,
+        "readonly_final_returns_B": true,
+        "rename_trace_present": true,
+        "formal_inode_changed_by_rename": true,
+        "formal_inode_equals_temp_inode": true,
+        "temporary_path_no_longer_exists": true,
+        "completed_ultra_bytes_equal_interrupted_E2_B": true
+      },
+      "all_passed": true
+    }
+  },
+  "lock_identity_audit": {
+    "ruby": "4.0.7",
+    "platform": "arm64-darwin23",
+    "checks": [
+      {
+        "name": "exclusive_flock_conflicts_on_same_inode",
+        "old_path_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/formal-lock-case.pstore",
+          "dev": 16777240,
+          "ino": 312011403,
+          "size": 36,
+          "mode": "0644"
+        },
+        "probe_while_holder_locks_old_inode": {
+          "acquired": false,
+          "flock_return": false,
+          "dev": 16777240,
+          "ino": 312011403
+        },
+        "expected": "second LOCK_EX|LOCK_NB does not acquire the locked inode",
+        "passed": true
+      },
+      {
+        "name": "rename_replaces_path_inode_but_old_lock_remains_on_old_inode",
+        "old_path_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/formal-lock-case.pstore",
+          "dev": 16777240,
+          "ino": 312011403,
+          "size": 36,
+          "mode": "0644"
+        },
+        "identity_after_rename": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/formal-lock-case.pstore",
+          "dev": 16777240,
+          "ino": 312011406,
+          "size": 45,
+          "mode": "0644"
+        },
+        "holder_reports_after_rename": {
+          "holder_dev": 16777240,
+          "holder_ino": 312011403,
+          "path_dev": 16777240,
+          "path_ino": 312011406,
+          "identical_to_path": false
+        },
+        "probe_current_new_path_while_old_holder_alive": {
+          "acquired": true,
+          "flock_return": 0,
+          "dev": 16777240,
+          "ino": 312011406
+        },
+        "expected": "path inode changes; holder handle is no longer identical to path; new path lock is available",
+        "passed": true
+      },
+      {
+        "name": "pstore_open_and_lock_file_retries_after_rename",
+        "old_path_identity": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/pstore-wait-formal.pstore",
+          "dev": 16777240,
+          "ino": 312011412,
+          "size": 31,
+          "mode": "0644"
+        },
+        "identity_after_rename": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/pstore-wait-formal.pstore",
+          "dev": 16777240,
+          "ino": 312011416,
+          "size": 44,
+          "mode": "0644"
+        },
+        "waiter_status_exited": true,
+        "waiter_result": {
+          "returned": true,
+          "final_dev": 16777240,
+          "final_ino": 312011416,
+          "identical_to_path": true,
+          "size": 44
+        },
+        "expected": "blocked opener acquires old inode, sees identity mismatch, loops, returns current inode",
+        "passed": true
+      }
+    ],
+    "all_passed": true
+  },
+  "key_conclusions": {
+    "E1_P1_fast_prefix": "Complete A prefix is present at [0,La), but fast truncate is absent and the whole formal file still has O length/tail; strict PStore fast commit boundary is incomplete. Read-only reopen can parse A because Marshal stops at the complete prefix.",
+    "E2_P2_ultra_temp": "Temp B is complete and parseable at its own inode; formal path still identifies O and no rename occurred. Ultra_safe publication at the formal path has not happened at the frozen boundary.",
+    "pair_same_evidence_group": "A sequential P2-boundary -> process/lock release -> P1-boundary history can produce both exhibits on one path. A same-path P1-first ordering is byte-conflicting because P2 would load A and emit A+B rather than B-alone.",
+    "readonly_success_meaning": "Read-only reopen success proves parseability/byte presence, not truncate, rename, lock release, or a unique occurrence."
+  }
+}

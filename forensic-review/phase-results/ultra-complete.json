@@ -1,0 +1,165 @@
+{
+  "phase": "ultra-complete-rename-positive-control",
+  "pid": 55534,
+  "before_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011358,
+    "mode": "0644",
+    "size": 10658,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079487249290,
+    "ctime_ns": 1796407079487256331,
+    "birthtime_ns": 1796407079487158957
+  },
+  "after_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011359,
+    "mode": "0644",
+    "size": 10676,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079487641539,
+    "ctime_ns": 1796407079487726456,
+    "birthtime_ns": 1796407079487599998
+  },
+  "temp_event": {
+    "phase": "ultra_temp_complete_before_rename",
+    "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+    "temp_dev": 16777240,
+    "temp_ino": 312011359,
+    "temp_bytes": 10676,
+    "written_return": 10676,
+    "write_complete": true,
+    "mode_created": "00",
+    "mode_after_chmod": "0644",
+    "rename_called": false
+  },
+  "rename_event": {
+    "phase": "ultra_rename_completed",
+    "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+    "formal_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+    "temp_ino_at_rename": 312011359,
+    "formal_ino_after_rename": 312011359,
+    "rename_called": true
+  },
+  "hashes": {
+    "B_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+    "final_formal_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+  },
+  "readonly_final": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 10676,
+      "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 1538,
+      "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+      "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 42,
+      "sha256": "1299308102c35071b63ca3d4e8d274e1cff97e07b33230e569f91d9e829acc9a",
+      "string_prefix": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+    },
+    "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "other_cell_value": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+  },
+  "trace": [
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011358,
+      "mode": "0644"
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 10658,
+      "new_data_bytes": 10676,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "phase": "ultra_temp_complete_before_rename",
+      "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+      "temp_dev": 16777240,
+      "temp_ino": 312011359,
+      "temp_bytes": 10676,
+      "written_return": 10676,
+      "write_complete": true,
+      "mode_created": "00",
+      "mode_after_chmod": "0644",
+      "rename_called": false
+    },
+    {
+      "phase": "ultra_rename_completed",
+      "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+      "formal_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+      "temp_ino_at_rename": 312011359,
+      "formal_ino_after_rename": 312011359,
+      "rename_called": true
+    }
+  ],
+  "exhibit": {
+    "name": "E6-ultra-completed-B-after-rename.pstore",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011359,
+      "mode": "0644",
+      "size": 10676,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079487641539,
+      "ctime_ns": 1796407079487726456,
+      "birthtime_ns": 1796407079487599998
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E6-ultra-completed-B-after-rename.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E6-ultra-completed-B-after-rename.pstore",
+      "dev": 16777240,
+      "ino": 312011360,
+      "mode": "0644",
+      "size": 10676,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079488139580,
+      "ctime_ns": 1796407079488146247,
+      "birthtime_ns": 1796407079488075455
+    },
+    "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+  },
+  "assertions": {
+    "final_formal_bytes_equal_B": true,
+    "readonly_final_returns_B": true,
+    "rename_trace_present": true,
+    "formal_inode_changed_by_rename": true,
+    "formal_inode_equals_temp_inode": true,
+    "temporary_path_no_longer_exists": true,
+    "completed_ultra_bytes_equal_interrupted_E2_B": true
+  },
+  "all_passed": true
+}

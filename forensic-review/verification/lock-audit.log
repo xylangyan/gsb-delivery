@@ -1,0 +1,84 @@
+{
+  "ruby": "4.0.7",
+  "platform": "arm64-darwin23",
+  "checks": [
+    {
+      "name": "exclusive_flock_conflicts_on_same_inode",
+      "old_path_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/formal-lock-case.pstore",
+        "dev": 16777240,
+        "ino": 312011403,
+        "size": 36,
+        "mode": "0644"
+      },
+      "probe_while_holder_locks_old_inode": {
+        "acquired": false,
+        "flock_return": false,
+        "dev": 16777240,
+        "ino": 312011403
+      },
+      "expected": "second LOCK_EX|LOCK_NB does not acquire the locked inode",
+      "passed": true
+    },
+    {
+      "name": "rename_replaces_path_inode_but_old_lock_remains_on_old_inode",
+      "old_path_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/formal-lock-case.pstore",
+        "dev": 16777240,
+        "ino": 312011403,
+        "size": 36,
+        "mode": "0644"
+      },
+      "identity_after_rename": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/formal-lock-case.pstore",
+        "dev": 16777240,
+        "ino": 312011406,
+        "size": 45,
+        "mode": "0644"
+      },
+      "holder_reports_after_rename": {
+        "holder_dev": 16777240,
+        "holder_ino": 312011403,
+        "path_dev": 16777240,
+        "path_ino": 312011406,
+        "identical_to_path": false
+      },
+      "probe_current_new_path_while_old_holder_alive": {
+        "acquired": true,
+        "flock_return": 0,
+        "dev": 16777240,
+        "ino": 312011406
+      },
+      "expected": "path inode changes; holder handle is no longer identical to path; new path lock is available",
+      "passed": true
+    },
+    {
+      "name": "pstore_open_and_lock_file_retries_after_rename",
+      "old_path_identity": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/pstore-wait-formal.pstore",
+        "dev": 16777240,
+        "ino": 312011412,
+        "size": 31,
+        "mode": "0644"
+      },
+      "identity_after_rename": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/lock-audit/pstore-wait-formal.pstore",
+        "dev": 16777240,
+        "ino": 312011416,
+        "size": 44,
+        "mode": "0644"
+      },
+      "waiter_status_exited": true,
+      "waiter_result": {
+        "returned": true,
+        "final_dev": 16777240,
+        "final_ino": 312011416,
+        "identical_to_path": true,
+        "size": 44
+      },
+      "expected": "blocked opener acquires old inode, sees identity mismatch, loops, returns current inode",
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

@@ -1,0 +1,103 @@
+{
+  "phase": "same-marshal-write-S",
+  "pid": 55541,
+  "before_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011377,
+    "mode": "0644",
+    "size": 629,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079563782569,
+    "ctime_ns": 1796407079563782569,
+    "birthtime_ns": 1796407079563696194
+  },
+  "after_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011377,
+    "mode": "0644",
+    "size": 425,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079600229503,
+    "ctime_ns": 1796407079600229503,
+    "birthtime_ns": 1796407079563696194
+  },
+  "pre_sha256": "a528c7d0d986dbbe02e28beb739855045013febfcfd9a02db7f356fc70075748",
+  "S_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+  "final_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+  "trace": [
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011377,
+      "mode": "0644"
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 629,
+      "new_data_bytes": 425,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "phase": "fast_begin",
+      "data_bytes": 425
+    },
+    {
+      "phase": "fast_write",
+      "written_return": 425,
+      "expected_bytes": 425
+    },
+    {
+      "phase": "fast_truncate",
+      "truncated_to": 425,
+      "final_file_size": 425
+    }
+  ],
+  "exhibit": {
+    "name": "E4-S-after-real-fast-write.pstore",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011377,
+      "mode": "0644",
+      "size": 425,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079600229503,
+      "ctime_ns": 1796407079600229503,
+      "birthtime_ns": 1796407079563696194
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E4-S-after-real-fast-write.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E4-S-after-real-fast-write.pstore",
+      "dev": 16777240,
+      "ino": 312011380,
+      "mode": "0644",
+      "size": 425,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079600522919,
+      "ctime_ns": 1796407079600530461,
+      "birthtime_ns": 1796407079600426461
+    },
+    "sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec"
+  },
+  "assertions": {
+    "write_transaction_final_bytes_equal_S": true,
+    "fast_write_and_truncate_trace_present": true,
+    "fast_strategy_same_inode": true,
+    "truncate_reached_S_length": true
+  },
+  "all_passed": true
+}

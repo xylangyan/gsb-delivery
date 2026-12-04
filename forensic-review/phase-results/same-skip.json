@@ -1,0 +1,109 @@
+{
+  "phase": "same-marshal-second-transaction-skip",
+  "pid": 55544,
+  "before_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011377,
+    "mode": "0644",
+    "size": 425,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079600229503,
+    "ctime_ns": 1796407079600229503,
+    "birthtime_ns": 1796407079563696194
+  },
+  "after_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011377,
+    "mode": "0644",
+    "size": 425,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079600229503,
+    "ctime_ns": 1796407079600229503,
+    "birthtime_ns": 1796407079563696194
+  },
+  "S_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+  "before_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+  "after_sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec",
+  "save_decision": {
+    "phase": "save_data_decision",
+    "original_file_size": 425,
+    "new_data_bytes": 425,
+    "size_equal": true,
+    "checksum_algorithm": "SHA512",
+    "checksum_equal": true,
+    "pstore_skip_write": true
+  },
+  "write_strategy_events": [],
+  "trace": [
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011377,
+      "mode": "0644"
+    },
+    {
+      "phase": "block_reads",
+      "keys": [
+        "case_id",
+        "numbers",
+        "text",
+        "cell"
+      ]
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 425,
+      "new_data_bytes": 425,
+      "size_equal": true,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": true,
+      "pstore_skip_write": true
+    }
+  ],
+  "exhibit": {
+    "name": "E5-S-second-transaction-skip-write.pstore",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011377,
+      "mode": "0644",
+      "size": 425,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079600229503,
+      "ctime_ns": 1796407079600229503,
+      "birthtime_ns": 1796407079563696194
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E5-S-second-transaction-skip-write.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E5-S-second-transaction-skip-write.pstore",
+      "dev": 16777240,
+      "ino": 312011384,
+      "mode": "0644",
+      "size": 425,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079642024719,
+      "ctime_ns": 1796407079642031844,
+      "birthtime_ns": 1796407079641922678
+    },
+    "sha256": "b0c23bbdce8264eec5ac12518003137c747d10b80c761f7cc788899168969aec"
+  },
+  "assertions": {
+    "loaded_bytes_are_S": true,
+    "pstore_reports_skip_write": true,
+    "no_save_strategy_write_event": true,
+    "file_bytes_unchanged": true,
+    "file_identity_unchanged": true
+  },
+  "all_passed": true
+}

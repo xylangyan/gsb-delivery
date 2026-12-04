@@ -1,0 +1,52 @@
+REVIEW.md: OK
+evidence-manifest.json: OK
+exhibits/00-original-ledger-O.pstore: OK
+exhibits/E1-formal-fast-prefix-copy.bin: OK
+exhibits/E1a-new-prefix-A-[0-9141).bin: OK
+exhibits/E1b-stale-O-tail-[9141-10658).bin: OK
+exhibits/E2-formal-still-original-old-tail.bin: OK
+exhibits/E2-ultra-temp-complete-copy.bin: OK
+exhibits/E3-control-completed-C.pstore: OK
+exhibits/E3-control-interrupted-prefix-equals-C.bin: OK
+exhibits/E3-control-prefix-C-extracted.bin: OK
+exhibits/E3b-partial-shared-k-splice-equals-old-O.bin: OK
+exhibits/E3c-partial-only-k-incomplete-marshal.bin: OK
+exhibits/E4-S-after-real-fast-write.pstore: OK
+exhibits/E5-S-second-transaction-skip-write.pstore: OK
+exhibits/E6-ultra-completed-B-after-rename.pstore: OK
+exhibits/canonical-C.marshal: OK
+exhibits/canonical-P1-A.marshal: OK
+exhibits/canonical-P2-B.marshal: OK
+exhibits/canonical-S.marshal: OK
+exhibits/claimed-pair/formal-path-copy-E1-state.bin: OK
+exhibits/claimed-pair/temp-copy-E2-state.bin: OK
+operation-sheets/P1-fast-shorten-operation-sheet.json: OK
+operation-sheets/P2-ultra-change-other-cell-operation-sheet.json: OK
+operation-sheets/P3-same-value-real-write-sheet.json: OK
+operation-sheets/P4-same-value-skip-write-sheet.json: OK
+operation-sheets/P5-ultra-complete-rename-control-sheet.json: OK
+phase-results/baseline.json: OK
+phase-results/control.json: OK
+phase-results/p1.json: OK
+phase-results/p2.json: OK
+phase-results/pair.json: OK
+phase-results/same-init.json: OK
+phase-results/same-skip.json: OK
+phase-results/same-write.json: OK
+phase-results/ultra-complete.json: OK
+verification/build.log: OK
+verification/lock-audit.json: OK
+verification/lock-audit.log: OK
+verification/phase-logs/baseline.log: OK
+verification/phase-logs/control.log: OK
+verification/phase-logs/p1.log: OK
+verification/phase-logs/p2.log: OK
+verification/phase-logs/pair.log: OK
+verification/phase-logs/same-init.log: OK
+verification/phase-logs/same-skip.log: OK
+verification/phase-logs/same-write.log: OK
+verification/phase-logs/ultra-complete.log: OK
+Ruby assertions: OK
+Pair compatibility: legal P2-boundary -> P1-boundary = OK; same-path P1-first = byte-conflicting
+Lock/inode audit: OK
+forensic-review verification: OK

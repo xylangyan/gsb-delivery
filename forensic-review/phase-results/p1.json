@@ -1,0 +1,211 @@
+{
+  "phase": "p1-fast-prefix-before-truncate",
+  "pid": 55531,
+  "boundary_message": "full new prefix reached the formal path; truncate boundary not executed",
+  "path_identity_before": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011342,
+    "mode": "0644",
+    "size": 10658,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079411393926,
+    "ctime_ns": 1796407079411401385,
+    "birthtime_ns": 1796407079411303885
+  },
+  "path_identity_after": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011342,
+    "mode": "0644",
+    "size": 10658,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079411770842,
+    "ctime_ns": 1796407079411770842,
+    "birthtime_ns": 1796407079411303885
+  },
+  "lengths": {
+    "original_O": 10658,
+    "new_A": 9141,
+    "frozen_formal": 10658
+  },
+  "hashes": {
+    "original_O_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+    "new_A_sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+    "frozen_formal_sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534",
+    "prefix_sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+    "stale_tail_sha256": "fd90313dcaeeb93500dc1e274cab9534b597c90d9ddb31c2d45d581f277c5344"
+  },
+  "intervals": [
+    {
+      "name": "P1 complete new prefix A",
+      "half_open_interval": [
+        0,
+        9141
+      ],
+      "one_based_inclusive_range": [
+        1,
+        9141
+      ],
+      "length": 9141,
+      "sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+      "equals": "canonical-P1-A.marshal"
+    },
+    {
+      "name": "Unchanged stale tail from original O",
+      "half_open_interval": [
+        9141,
+        10658
+      ],
+      "one_based_inclusive_range": [
+        9142,
+        10658
+      ],
+      "length": 1517,
+      "sha256": "fd90313dcaeeb93500dc1e274cab9534b597c90d9ddb31c2d45d581f277c5344",
+      "equals_original_substring": true
+    },
+    {
+      "name": "Whole frozen formal path copy",
+      "half_open_interval": [
+        0,
+        10658
+      ],
+      "one_based_inclusive_range": [
+        1,
+        10658
+      ],
+      "length": 10658,
+      "sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534"
+    }
+  ],
+  "trace": [
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011342,
+      "mode": "0644"
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 10658,
+      "new_data_bytes": 9141,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "phase": "fast_begin",
+      "data_bytes": 9141,
+      "file_size_at_begin": 10658
+    },
+    {
+      "phase": "fast_complete_prefix_write",
+      "written_return": 9141,
+      "expected_bytes": 9141,
+      "write_complete": true,
+      "truncate_called": false
+    }
+  ],
+  "readonly_reopen_of_whole_mixed_file": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 9141,
+      "sha256": "a25897ff0c9acad6916c9d275218cd433eaf00f088c93ab7398147afb9dd17f2",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 21,
+      "sha256": "e757075f58975d824ef0eb46bd2e52dbd84fb729b966252c82318128ce506e7a",
+      "string_prefix": "P1-SHORT-OK"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 24,
+      "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+      "string_prefix": "OLD-OTHER-CELL"
+    },
+    "short_field_value": "P1-SHORT-OK",
+    "other_cell_value": "OLD-OTHER-CELL"
+  },
+  "whole_string_marshal_load_returns": {
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 21,
+      "sha256": "e757075f58975d824ef0eb46bd2e52dbd84fb729b966252c82318128ce506e7a",
+      "string_prefix": "P1-SHORT-OK"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 24,
+      "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+      "string_prefix": "OLD-OTHER-CELL"
+    }
+  },
+  "exhibit_formal": {
+    "name": "E1-formal-fast-prefix-copy.bin",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p1-fast/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011342,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079411770842,
+      "ctime_ns": 1796407079411770842,
+      "birthtime_ns": 1796407079411303885
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E1-formal-fast-prefix-copy.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E1-formal-fast-prefix-copy.bin",
+      "dev": 16777240,
+      "ino": 312011343,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079412276467,
+      "ctime_ns": 1796407079412284050,
+      "birthtime_ns": 1796407079412201467
+    },
+    "sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534"
+  },
+  "assertions": {
+    "boundary_stop_reached": true,
+    "formal_size_still_original_length_no_truncate": true,
+    "prefix_interval_is_complete_P1_A": true,
+    "tail_interval_matches_original_O_at_same_offsets": true,
+    "fast_strategy_kept_same_inode": true,
+    "truncate_event_absent": true
+  },
+  "all_passed": true
+}

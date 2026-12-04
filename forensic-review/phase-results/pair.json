@@ -1,0 +1,57 @@
+{
+  "phase": "pair-lock-and-byte-provenance",
+  "pid": 55545,
+  "legal_order_P2_interrupted_then_P1_interrupted_with_lock_release": {
+    "compatible_with_exhibits": true,
+    "root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction",
+    "formal_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore",
+      "dev": 16777240,
+      "ino": 312011391,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079680066276,
+      "ctime_ns": 1796407079680066276,
+      "birthtime_ns": 1796407079679462985
+    },
+    "temp_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore.tmp.55545.909881",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/pair-reconstruction/legal-P2-then-P1-formal.pstore.tmp.55545.909881",
+      "dev": 16777240,
+      "ino": 312011392,
+      "mode": "0644",
+      "size": 10676,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079679853484,
+      "ctime_ns": 1796407079679864193,
+      "birthtime_ns": 1796407079679814193
+    },
+    "formal_sha256": "b03a3479f3773115d05cdc4c3f61151aa859fb06470526ce026229ff45b38534",
+    "temp_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+    "assertions": {
+      "legal_final_formal_matches_E1_A_prefix_O_tail": true,
+      "legal_temp_matches_E2_B": true,
+      "legal_P2_did_not_rename": true
+    },
+    "explanation": "P2 writes only its temp and never renames; after its process/lock ends, the untouched O formal can be overwritten by P1's full A prefix without truncate."
+  },
+  "conflicting_order_P1_first_then_P2_same_path": {
+    "compatible_with_E2_B_alone": false,
+    "actual_conflict_temp_sha256": "f22acdb0edc572e48f9c6f7c56a78e1ea11f874380a5e738d851b9b094d296a9",
+    "observed_E2_B_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+    "combined_A_plus_B_sha256": "f22acdb0edc572e48f9c6f7c56a78e1ea11f874380a5e738d851b9b094d296a9",
+    "loaded_short_field": "P1-SHORT-OK",
+    "loaded_other_cell": "P2-ULTRA-NEW-OTHER-CELL-20261205",
+    "assertions": {
+      "P1-then-P2_temp_is_combined_A_plus_B": true,
+      "P1-then-P2_temp_differs_from_observed_B_alone": true,
+      "conflict_temp_retains_P1_shortened_field": true,
+      "conflict_temp_contains_P2_other_cell": true
+    },
+    "conflicting_evidence": "After P1's prefix-tail state, PStore read-write loading Marshal-loads the complete A prefix and ignores the stale tail; P2 would therefore produce A+B, not B derived from O."
+  }
+}

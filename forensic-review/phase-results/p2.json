@@ -1,0 +1,249 @@
+{
+  "phase": "p2-ultra-temp-before-rename",
+  "pid": 55533,
+  "boundary_message": "ultra_safe temporary copy is complete; rename boundary not executed",
+  "formal_identity_before": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011350,
+    "mode": "0644",
+    "size": 10658,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079448798609,
+    "ctime_ns": 1796407079448807026,
+    "birthtime_ns": 1796407079448684943
+  },
+  "formal_identity_after": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011350,
+    "mode": "0644",
+    "size": 10658,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079448798609,
+    "ctime_ns": 1796407079448807026,
+    "birthtime_ns": 1796407079448684943
+  },
+  "temp_identity_after_close": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+    "dev": 16777240,
+    "ino": 312011351,
+    "mode": "0644",
+    "size": 10676,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079449260483,
+    "ctime_ns": 1796407079449272025,
+    "birthtime_ns": 1796407079449197567
+  },
+  "lengths": {
+    "original_O": 10658,
+    "new_B": 10676,
+    "temp": 10676,
+    "formal": 10658
+  },
+  "hashes": {
+    "original_O_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+    "new_B_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+    "temp_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+    "formal_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+  },
+  "intervals": [
+    {
+      "name": "Complete ultra_safe temporary transaction B",
+      "half_open_interval": [
+        0,
+        10676
+      ],
+      "one_based_inclusive_range": [
+        1,
+        10676
+      ],
+      "length": 10676,
+      "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+    },
+    {
+      "name": "Formal path still original O",
+      "half_open_interval": [
+        0,
+        10658
+      ],
+      "one_based_inclusive_range": [
+        1,
+        10658
+      ],
+      "length": 10658,
+      "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+    }
+  ],
+  "trace": [
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011350,
+      "mode": "0644"
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 10658,
+      "new_data_bytes": 10676,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "phase": "ultra_temp_complete_before_rename",
+      "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+      "temp_dev": 16777240,
+      "temp_ino": 312011351,
+      "temp_bytes": 10676,
+      "written_return": 10676,
+      "write_complete": true,
+      "mode_created": "00",
+      "mode_after_chmod": "0644",
+      "rename_called": false
+    }
+  ],
+  "readonly_reopen_formal": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 10658,
+      "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 1538,
+      "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+      "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 24,
+      "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+      "string_prefix": "OLD-OTHER-CELL"
+    },
+    "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "other_cell_value": "OLD-OTHER-CELL"
+  },
+  "readonly_reopen_temp": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 10676,
+      "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 1538,
+      "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+      "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 42,
+      "sha256": "1299308102c35071b63ca3d4e8d274e1cff97e07b33230e569f91d9e829acc9a",
+      "string_prefix": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+    },
+    "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "other_cell_value": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+  },
+  "exhibit_temp": {
+    "name": "E2-ultra-temp-complete-copy.bin",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+      "dev": 16777240,
+      "ino": 312011351,
+      "mode": "0644",
+      "size": 10676,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079449260483,
+      "ctime_ns": 1796407079449272025,
+      "birthtime_ns": 1796407079449197567
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-ultra-temp-complete-copy.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-ultra-temp-complete-copy.bin",
+      "dev": 16777240,
+      "ino": 312011352,
+      "mode": "0644",
+      "size": 10676,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079449873357,
+      "ctime_ns": 1796407079449880565,
+      "birthtime_ns": 1796407079449804357
+    },
+    "sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+  },
+  "exhibit_formal": {
+    "name": "E2-formal-still-original-old-tail.bin",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011350,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079448798609,
+      "ctime_ns": 1796407079448807026,
+      "birthtime_ns": 1796407079448684943
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-formal-still-original-old-tail.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E2-formal-still-original-old-tail.bin",
+      "dev": 16777240,
+      "ino": 312011353,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079450077774,
+      "ctime_ns": 1796407079450084857,
+      "birthtime_ns": 1796407079450006940
+    },
+    "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+  },
+  "assertions": {
+    "boundary_stop_reached": true,
+    "temp_copy_complete_and_equals_P2_B": true,
+    "temp_length_matches_marshal": true,
+    "formal_still_equals_original_O": true,
+    "formal_path_inode_unchanged_no_rename": true,
+    "rename_event_absent": true,
+    "temp_flock_was_exclusive": true
+  },
+  "all_passed": true
+}

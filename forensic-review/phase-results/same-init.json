@@ -1,0 +1,19 @@
+{
+  "phase": "same-marshal-init-pre-S",
+  "pid": 55538,
+  "path_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+    "dev": 16777240,
+    "ino": 312011377,
+    "mode": "0644",
+    "size": 629,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079563782569,
+    "ctime_ns": 1796407079563782569,
+    "birthtime_ns": 1796407079563696194
+  },
+  "bytes": 629,
+  "sha256": "a528c7d0d986dbbe02e28beb739855045013febfcfd9a02db7f356fc70075748"
+}

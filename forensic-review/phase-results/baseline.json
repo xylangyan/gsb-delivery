@@ -1,0 +1,27 @@
+{
+  "phase": "baseline-original-ledger",
+  "pid": 55529,
+  "path_identity": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/baseline/original.pstore",
+    "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/baseline/original.pstore",
+    "dev": 16777240,
+    "ino": 312011332,
+    "mode": "0644",
+    "size": 10658,
+    "uid": 501,
+    "gid": 20,
+    "mtime_ns": 1796407079375174575,
+    "ctime_ns": 1796407079375174575,
+    "birthtime_ns": 1796407079375048242
+  },
+  "marshal_bytes": 10658,
+  "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+  "sha512": "8e8445f690e0b9c73c7bb61d540ab8affba78ad64a25b268cb92e27cbc709a229548c66e35b6114fadd21d2a4812cee310c1d3dcbd9e01364b5cc8c4dce6932a",
+  "marshal_matches_generated_table": true,
+  "sample_fingerprint": {
+    "ruby_class": "Hash",
+    "marshal_bytes": 10658,
+    "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+    "string_prefix": null
+  }
+}

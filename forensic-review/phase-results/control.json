@@ -1,0 +1,328 @@
+{
+  "phase": "control-prefix-identical-to-completed-transaction",
+  "pid": 55537,
+  "c_length": 9155,
+  "shared_partial_write_count_k": 9027,
+  "partial_only_write_count_k": 9091,
+  "hashes": {
+    "completed_C_sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+    "prefix_C_sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+    "interrupted_whole_sha256": "82aa57ef43ce235428bbc2cae5461128374625fe7a9bd7aac30fb8dcdca13270",
+    "old_O_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+    "shared_partial_splice_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+    "partial_only_k_sha256": "29aba4e86284c270a5085a11f9cfc291945e8f3937c38295033ec705bfaeb6cb"
+  },
+  "intervals": [
+    {
+      "name": "Completed transaction C",
+      "half_open_interval": [
+        0,
+        9155
+      ],
+      "one_based_inclusive_range": [
+        1,
+        9155
+      ],
+      "length": 9155,
+      "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7"
+    },
+    {
+      "name": "Identical complete C prefix inside interrupted formal",
+      "half_open_interval": [
+        0,
+        9155
+      ],
+      "one_based_inclusive_range": [
+        1,
+        9155
+      ],
+      "length": 9155,
+      "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7"
+    },
+    {
+      "name": "Stale O tail after C prefix",
+      "half_open_interval": [
+        9155,
+        10658
+      ],
+      "one_based_inclusive_range": [
+        9156,
+        10658
+      ],
+      "length": 1503,
+      "sha256": "cee02dace0baef5fd8299df5bf4228ad4758bea48a269a770c1431c9fd68358e"
+    },
+    {
+      "name": "Shared prefix written by specified partial count k_shared",
+      "half_open_interval": [
+        0,
+        9027
+      ],
+      "one_based_inclusive_range": [
+        1,
+        9027
+      ],
+      "length": 9027,
+      "sha256": "ca0ba8ff160e464f33e56832307286e09b8fb0406cc016339b879ce349bc3e46"
+    },
+    {
+      "name": "Splice after shared partial write is still byte-identical to O",
+      "half_open_interval": [
+        0,
+        10658
+      ],
+      "one_based_inclusive_range": [
+        1,
+        10658
+      ],
+      "length": 10658,
+      "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+    },
+    {
+      "name": "Isolated specified partial prefix k_only",
+      "half_open_interval": [
+        0,
+        9091
+      ],
+      "one_based_inclusive_range": [
+        1,
+        9091
+      ],
+      "length": 9091,
+      "sha256": "29aba4e86284c270a5085a11f9cfc291945e8f3937c38295033ec705bfaeb6cb"
+    }
+  ],
+  "readonly_interrupted": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 9155,
+      "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 35,
+      "sha256": "ac90f2d83657d9db8e8a60660899f71d1a3614966a9154f1b50d95a95efbb737",
+      "string_prefix": "C-CONTROL-PREFIX-COMPLETE"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 24,
+      "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+      "string_prefix": "OLD-OTHER-CELL"
+    },
+    "short_field_value": "C-CONTROL-PREFIX-COMPLETE",
+    "other_cell_value": "OLD-OTHER-CELL"
+  },
+  "readonly_completed": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 9155,
+      "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 35,
+      "sha256": "ac90f2d83657d9db8e8a60660899f71d1a3614966a9154f1b50d95a95efbb737",
+      "string_prefix": "C-CONTROL-PREFIX-COMPLETE"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 24,
+      "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+      "string_prefix": "OLD-OTHER-CELL"
+    },
+    "short_field_value": "C-CONTROL-PREFIX-COMPLETE",
+    "other_cell_value": "OLD-OTHER-CELL"
+  },
+  "readonly_shared_partial_splice": {
+    "ok": true,
+    "keys": [
+      "case_id",
+      "format",
+      "schema_version",
+      "ledger",
+      "short_field",
+      "other_cell",
+      "checkpoint"
+    ],
+    "table_fingerprint": {
+      "ruby_class": "Hash",
+      "marshal_bytes": 10658,
+      "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df",
+      "string_prefix": null
+    },
+    "short_field_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 1538,
+      "sha256": "11266a0835fc8fd6d54fe65e1cb9c3e7bbda6221f1d71a9fc44aac9a3075b2de",
+      "string_prefix": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZ"
+    },
+    "other_cell_fingerprint": {
+      "ruby_class": "String",
+      "marshal_bytes": 24,
+      "sha256": "7e361177ca638b8b8b4ca490043a01b3016862efa218e18a12d6254ed4765fac",
+      "string_prefix": "OLD-OTHER-CELL"
+    },
+    "short_field_value": "P1-SHORTEN-FIELD-ORIGINAL-ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "other_cell_value": "OLD-OTHER-CELL"
+  },
+  "partial_only_load_result": {
+    "loads": false,
+    "error_class": "ArgumentError",
+    "message": "marshal data too short"
+  },
+  "exhibit_interrupted": {
+    "name": "E3-control-interrupted-prefix-equals-C.bin",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/interrupted-prefix-tail-formal.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/interrupted-prefix-tail-formal.pstore",
+      "dev": 16777240,
+      "ino": 312011366,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079524717389,
+      "ctime_ns": 1796407079524717389,
+      "birthtime_ns": 1796407079524373181
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-interrupted-prefix-equals-C.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-interrupted-prefix-equals-C.bin",
+      "dev": 16777240,
+      "ino": 312011369,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079525732220,
+      "ctime_ns": 1796407079525740179,
+      "birthtime_ns": 1796407079525676554
+    },
+    "sha256": "82aa57ef43ce235428bbc2cae5461128374625fe7a9bd7aac30fb8dcdca13270"
+  },
+  "exhibit_completed": {
+    "name": "E3-control-completed-C.pstore",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/completed-C.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/completed-C.pstore",
+      "dev": 16777240,
+      "ino": 312011365,
+      "mode": "0644",
+      "size": 9155,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079524179598,
+      "ctime_ns": 1796407079524179598,
+      "birthtime_ns": 1796407079524054265
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-completed-C.pstore",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3-control-completed-C.pstore",
+      "dev": 16777240,
+      "ino": 312011370,
+      "mode": "0644",
+      "size": 9155,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079525924262,
+      "ctime_ns": 1796407079525931137,
+      "birthtime_ns": 1796407079525869304
+    },
+    "sha256": "0c925070ed9b71259326894144f1d9f09a6030868bb33f2be9d4a8987014f1f7"
+  },
+  "exhibit_partial_splice": {
+    "name": "E3b-partial-shared-k-splice-equals-old-O.bin",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-shared-k-splice-over-O-tail.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-shared-k-splice-over-O-tail.bin",
+      "dev": 16777240,
+      "ino": 312011367,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079525324305,
+      "ctime_ns": 1796407079525324305,
+      "birthtime_ns": 1796407079525202846
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3b-partial-shared-k-splice-equals-old-O.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3b-partial-shared-k-splice-equals-old-O.bin",
+      "dev": 16777240,
+      "ino": 312011372,
+      "mode": "0644",
+      "size": 10658,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079526149345,
+      "ctime_ns": 1796407079526155928,
+      "birthtime_ns": 1796407079526099386
+    },
+    "sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+  },
+  "exhibit_partial_only": {
+    "name": "E3c-partial-only-k-incomplete-marshal.bin",
+    "source_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-only-k-incomplete.marshal",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/control-prefix-equals-completed/partial-only-k-incomplete.marshal",
+      "dev": 16777240,
+      "ino": 312011368,
+      "mode": "0644",
+      "size": 9091,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079525557721,
+      "ctime_ns": 1796407079525557721,
+      "birthtime_ns": 1796407079525518762
+    },
+    "exhibit_identity": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3c-partial-only-k-incomplete-marshal.bin",
+      "realpath": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/exhibits/E3c-partial-only-k-incomplete-marshal.bin",
+      "dev": 16777240,
+      "ino": 312011373,
+      "mode": "0644",
+      "size": 9091,
+      "uid": 501,
+      "gid": 20,
+      "mtime_ns": 1796407079526316303,
+      "ctime_ns": 1796407079526324344,
+      "birthtime_ns": 1796407079526259470
+    },
+    "sha256": "29aba4e86284c270a5085a11f9cfc291945e8f3937c38295033ec705bfaeb6cb"
+  },
+  "assertions": {
+    "interrupted_prefix_byte_identical_to_completed_C": true,
+    "readonly_reopen_interrupted_succeeds": true,
+    "strict_fast_completion_predicate_false": true,
+    "shared_partial_k_prefix_is_identical_in_O_and_C": true,
+    "shared_partial_splice_is_byte_identical_to_old_O": true,
+    "shared_partial_splice_readonly_reopens_old_O": true,
+    "partial_only_k_file_is_exact_prefix": true,
+    "partial_only_k_marshal_does_not_load": true
+  },
+  "all_passed": true,
+  "interpretation": "A successful read-only Marshal/PStore reopen proves the parseable prefix/value exists; it does not prove that fast truncate or ultra rename completed, nor which intended transaction produced the bytes."
+}

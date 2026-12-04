@@ -1,0 +1,88 @@
+{
+  "case_id": "GSB1109-PERSONAL-60012-LOCAL-MARSHAL-SAMPLE",
+  "role": "P2-ultra-change-other-cell",
+  "actual_ruby_process_pid": 55533,
+  "sample_policy": "Only self-generated Integer, String, Array and ordinary Hash values are marshalled.",
+  "order_policy": "Each process has a fixed internal event order. Cross-process wall-clock/log order is not treated as a total order.",
+  "events": [
+    {
+      "seq": 1,
+      "process_local": "P2",
+      "op": "PStore.new",
+      "mode": "ultra_safe=true"
+    },
+    {
+      "seq": 2,
+      "op": "transaction(read_only=false)"
+    },
+    {
+      "seq": 3,
+      "op": "open_and_lock_file",
+      "lock": "LOCK_EX on formal inode",
+      "identity": {
+        "dev": 16777240,
+        "ino": 312011350
+      }
+    },
+    {
+      "seq": 4,
+      "op": "load_data",
+      "base_bytes": 10658,
+      "base_sha256": "3a69cb5112cfdc99689b47dc58adf23becaf76b03ff581cf7b1f1f4e214ca0df"
+    },
+    {
+      "seq": 5,
+      "op": "block assignment",
+      "key": "other_cell",
+      "new_value": "P2-ULTRA-NEW-OTHER-CELL-20261205"
+    },
+    {
+      "seq": 6,
+      "op": "Marshal.dump(table)",
+      "new_bytes": 10676,
+      "new_sha256": "db1a9ecccb266dfe541687b4a7b98bb2145531f6f71410174c17d2132e125af1"
+    },
+    {
+      "seq": null,
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011350,
+      "mode": "0644"
+    },
+    {
+      "seq": null,
+      "phase": "save_data_decision",
+      "original_file_size": 10658,
+      "new_data_bytes": 10676,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "seq": null,
+      "phase": "ultra_temp_complete_before_rename",
+      "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/p2-ultra/formal.pstore.tmp.55533.776704",
+      "temp_dev": 16777240,
+      "temp_ino": 312011351,
+      "temp_bytes": 10676,
+      "written_return": 10676,
+      "write_complete": true,
+      "mode_created": "00",
+      "mode_after_chmod": "0644",
+      "rename_called": false
+    },
+    {
+      "seq": 7,
+      "op": "WORK-ORDER BOUNDARY",
+      "action": "temp complete, flush/chmod done; stop before File.rename",
+      "boundary_message": "ultra_safe temporary copy is complete; rename boundary not executed"
+    }
+  ],
+  "requested_transaction": "change only other_cell; retain the long original short_field",
+  "publication_point": "File.rename(temp_filename, @filename) is the ultra_safe formal-path publication boundary",
+  "cross_process_clock": "No global order with P1 is inferred from these local events alone.",
+  "observed_material": "complete temp B at its own inode; formal path still points to O"
+}

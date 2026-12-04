@@ -1,0 +1,60 @@
+{
+  "case_id": "GSB1109-PERSONAL-60012-LOCAL-MARSHAL-SAMPLE",
+  "role": "P5-ultra-complete-rename-control",
+  "actual_ruby_process_pid": 55534,
+  "sample_policy": "Only self-generated Integer, String, Array and ordinary Hash values are marshalled.",
+  "order_policy": "Each process has a fixed internal event order. Cross-process wall-clock/log order is not treated as a total order.",
+  "events": [
+    {
+      "seq": 1,
+      "op": "open formal O with ultra_safe=true",
+      "identity": {
+        "ino": 312011358,
+        "size": 10658
+      }
+    },
+    {
+      "seq": 2,
+      "op": "change other_cell to P2 value"
+    },
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011358,
+      "mode": "0644"
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 10658,
+      "new_data_bytes": 10676,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "phase": "ultra_temp_complete_before_rename",
+      "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+      "temp_dev": 16777240,
+      "temp_ino": 312011359,
+      "temp_bytes": 10676,
+      "written_return": 10676,
+      "write_complete": true,
+      "mode_created": "00",
+      "mode_after_chmod": "0644",
+      "rename_called": false
+    },
+    {
+      "phase": "ultra_rename_completed",
+      "temp_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore.tmp.55534.104654",
+      "formal_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/ultra-complete/formal.pstore",
+      "temp_ino_at_rename": 312011359,
+      "formal_ino_after_rename": 312011359,
+      "rename_called": true
+    }
+  ],
+  "requested_transaction": "Same B value as interrupted P2, but allow the actual rename boundary.",
+  "publication_point": "File.rename completed; formal path inode must become temporary inode."
+}

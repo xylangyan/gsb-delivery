@@ -1,0 +1,59 @@
+{
+  "case_id": "GSB1109-PERSONAL-60012-LOCAL-MARSHAL-SAMPLE",
+  "role": "P3-same-Marshal-value-write",
+  "actual_ruby_process_pid": 55541,
+  "sample_policy": "Only self-generated Integer, String, Array and ordinary Hash values are marshalled.",
+  "order_policy": "Each process has a fixed internal event order. Cross-process wall-clock/log order is not treated as a total order.",
+  "events": [
+    {
+      "seq": 1,
+      "op": "open formal pre-S",
+      "identity": {
+        "ino": 312011377,
+        "size": 629
+      }
+    },
+    {
+      "seq": 2,
+      "op": "assign text to S value"
+    },
+    {
+      "seq": 3,
+      "op": "fast rewind/write/truncate",
+      "s_bytes": 425
+    },
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011377,
+      "mode": "0644"
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 629,
+      "new_data_bytes": 425,
+      "size_equal": false,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": false,
+      "pstore_skip_write": false
+    },
+    {
+      "phase": "fast_begin",
+      "data_bytes": 425
+    },
+    {
+      "phase": "fast_write",
+      "written_return": 425,
+      "expected_bytes": 425
+    },
+    {
+      "phase": "fast_truncate",
+      "truncated_to": 425,
+      "final_file_size": 425
+    }
+  ],
+  "forms_marshal_value": "S",
+  "note": "This transaction performs the actual write that first publishes S on this path."
+}

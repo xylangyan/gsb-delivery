@@ -1,0 +1,49 @@
+{
+  "case_id": "GSB1109-PERSONAL-60012-LOCAL-MARSHAL-SAMPLE",
+  "role": "P4-same-Marshal-value-skip",
+  "actual_ruby_process_pid": 55544,
+  "sample_policy": "Only self-generated Integer, String, Array and ordinary Hash values are marshalled.",
+  "order_policy": "Each process has a fixed internal event order. Cross-process wall-clock/log order is not treated as a total order.",
+  "events": [
+    {
+      "seq": 1,
+      "op": "open and LOCK_EX existing S formal"
+    },
+    {
+      "seq": 2,
+      "op": "read keys and text inside read-write transaction; no net table change"
+    },
+    {
+      "seq": 3,
+      "op": "save_data compares dumped S with original size and SHA512"
+    },
+    {
+      "phase": "lock_acquired",
+      "read_only": false,
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261205/control/questions/GSB1109-PERSONAL-60012/workspace/forensic-review/runs/same-marshal/formal.pstore",
+      "dev": 16777240,
+      "ino": 312011377,
+      "mode": "0644"
+    },
+    {
+      "phase": "block_reads",
+      "keys": [
+        "case_id",
+        "numbers",
+        "text",
+        "cell"
+      ]
+    },
+    {
+      "phase": "save_data_decision",
+      "original_file_size": 425,
+      "new_data_bytes": 425,
+      "size_equal": true,
+      "checksum_algorithm": "SHA512",
+      "checksum_equal": true,
+      "pstore_skip_write": true
+    }
+  ],
+  "forms_marshal_value": "S",
+  "note": "PStore skips all fast/ultra writes when size and checksum match."
+}
