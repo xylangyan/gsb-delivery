@@ -4,6 +4,14 @@ Changelog
 *unreleased*
 ~~~~~~~~~~~~
 
+Features:
+
+* Add :mod:`packaging.index`, an append-only archive of release records with
+  immutable revisions and signed paged queries. Records keep their archive
+  numbers and exact version literals, changes to an archive do not affect
+  cursors pinned to earlier revisions, and queries report the in-range final
+  releases behind each prerelease admission or suppression decision.
+
 Removals:
 
 * Drop support for EOL Python 3.9. (:pull:`1263`)
