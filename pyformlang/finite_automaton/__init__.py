@@ -31,6 +31,10 @@ Available Classes
 :class:`~pyformlang.finite_automaton.InvalidEpsilonTransition`
     An exception that occurs when adding an epsilon transition to a \
     non-epsilon NFA.
+:class:`~pyformlang.finite_automaton.OnDemandEpsilonNFA`
+    An epsilon NFA decided on demand, without full determinization
+:class:`~pyformlang.finite_automaton.OnDemandDifference`
+    The difference of two automata, decided on demand
 
 """
 
@@ -46,6 +50,8 @@ from .transition_function import (TransitionFunction,
                                   InvalidEpsilonTransition)
 from .nondeterministic_transition_function import \
     NondeterministicTransitionFunction
+from .on_demand_finite_automaton import (OnDemandEpsilonNFA,
+                                         OnDemandDifference)
 
 __all__ = ["FiniteAutomaton",
            "DeterministicFiniteAutomaton",
@@ -57,4 +63,6 @@ __all__ = ["FiniteAutomaton",
            "TransitionFunction",
            "NondeterministicTransitionFunction",
            "DuplicateTransitionError",
-           "InvalidEpsilonTransition"]
+           "InvalidEpsilonTransition",
+           "OnDemandEpsilonNFA",
+           "OnDemandDifference"]

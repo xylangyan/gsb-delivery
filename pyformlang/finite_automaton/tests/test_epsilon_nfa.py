@@ -2,6 +2,7 @@
 Tests for epsilon NFA
 """
 import copy
+import itertools
 
 import networkx
 
@@ -348,6 +349,76 @@ class TestEpsilonNFA:
         assert enfa.accepts([symb_a, symb_b])
         assert not enfa.accepts([symb_b])
         assert not enfa.accepts([symb_c])
+
+    def test_complement_actual_acceptance(self):
+        """ The complement follows the actual acceptance of the language """
+        right = get_enfa_split_branches()
+        symb_a = Symbol("a")
+        symb_b = Symbol("b")
+        enfa_comp = -right
+        # "a" reaches a final state through one branch: not in the complement
+        assert not enfa_comp.accepts([symb_a])
+        # "b" is registered but labels no edge: in the complement
+        assert enfa_comp.accepts([symb_b])
+        # The empty word is rejected by the original automaton
+        assert enfa_comp.accepts([])
+        # The trash state is a live state of the complement
+        trash = State("TrashNode")
+        assert trash in enfa_comp.states
+        assert enfa_comp.is_final_state(trash)
+        assert trash in enfa_comp(trash, symb_a)
+        assert trash in enfa_comp(trash, symb_b)
+        # Exhaustive check against the actual acceptance, on the alphabet
+        alphabet = [symb_a, symb_b]
+        for length in range(4):
+            for word in itertools.product(alphabet, repeat=length):
+                assert enfa_comp.accepts(word) == (not right.accepts(word))
+
+    def test_difference_actual_acceptance(self):
+        """ The difference handles left-only symbols and missing edges """
+        left = EpsilonNFA()
+        state0 = State("s0")
+        state1 = State("s1")
+        left.add_start_state(state0)
+        left.add_final_state(state1)
+        symb_a = Symbol("a")
+        symb_b = Symbol("b")
+        symb_c = Symbol("c")
+        for symb in (symb_a, symb_b, symb_c):
+            left.add_transition(state0, symb, state1)
+        right = get_enfa_split_branches()
+        enfa_diff = left - right
+        # "a" is accepted by the right automaton: rejected by the difference
+        assert not enfa_diff.accepts([symb_a])
+        # "b" is registered on the right but labels no edge: it survives
+        assert enfa_diff.accepts([symb_b])
+        # "c" is only on the left: it survives through the right rejection
+        assert enfa_diff.accepts([symb_c])
+        assert not enfa_diff.accepts([])
+        # Exhaustive check against the actual acceptance of both sides
+        alphabet = [symb_a, symb_b, symb_c]
+        for length in range(4):
+            for word in itertools.product(alphabet, repeat=length):
+                expected = left.accepts(word) and not right.accepts(word)
+                assert enfa_diff.accepts(word) == expected
+
+    def test_difference_empty_word(self):
+        """ The difference does not keep the empty word when the right \
+        automaton reaches a final state through epsilon transitions """
+        left = EpsilonNFA()
+        state0 = State("l0")
+        left.add_start_state(state0)
+        left.add_final_state(state0)
+        right = EpsilonNFA()
+        state1 = State("r0")
+        state2 = State("r1")
+        right.add_start_state(state1)
+        right.add_transition(state1, Epsilon(), state2)
+        right.add_final_state(state2)
+        enfa_diff = left - right
+        assert left.accepts([])
+        assert right.accepts([])
+        assert not enfa_diff.accepts([])
 
     def test_reverse(self):
         """ Test the reversal of a language """
@@ -707,6 +778,24 @@ def get_enfa_example0():
     enfa0.add_transition(state0, Epsilon(), state1)
     enfa0.add_transition(state1, symb_b, state2)
     return enfa0
+
+
+def get_enfa_split_branches():
+    """ Gives an ENFA which splits from the start state into two branches
+    through epsilon transitions. Reading "a" can reach a final state as
+    well as a non-final state. "b" is registered but labels no edge.
+    Accepts a
+    """
+    enfa = EpsilonNFA()
+    states = [State(i) for i in range(5)]
+    enfa.add_start_state(states[0])
+    enfa.add_transition(states[0], Epsilon(), states[1])
+    enfa.add_transition(states[0], Epsilon(), states[2])
+    enfa.add_transition(states[1], Symbol("a"), states[3])
+    enfa.add_transition(states[2], Symbol("a"), states[4])
+    enfa.add_final_state(states[3])
+    enfa.add_symbol(Symbol("b"))
+    return enfa
 
 
 def get_enfa_example1():

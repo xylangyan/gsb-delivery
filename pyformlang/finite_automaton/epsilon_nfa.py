@@ -357,6 +357,37 @@ nfa, with no epsilon transition
         """
         return self._to_deterministic_internal(True)
 
+    def to_on_demand(self) -> "OnDemandEpsilonNFA":
+        """ Gives an on-demand view of the current epsilon NFA
+
+        The returned object decides membership query by query, computing
+        only the subsets of states which are actually visited, instead of
+        determinizing the whole automaton upfront. It is well suited for
+        large automata on which only a few short words are checked.
+
+        Returns
+        ----------
+        on_demand : :class:`~pyformlang.finite_automaton\
+        .OnDemandEpsilonNFA`
+            An on-demand automaton equivalent to the current epsilon NFA
+
+        Examples
+        --------
+
+        >>> enfa = EpsilonNFA()
+        >>> enfa.add_transitions([(0, "abc", 1), (0, "d", 1), \
+        (0, "epsilon", 2)])
+        >>> enfa.add_start_state(0)
+        >>> enfa.add_final_state(1)
+        >>> on_demand = enfa.to_on_demand()
+        >>> on_demand.accepts(["abc"])
+        True
+
+        """
+        from pyformlang.finite_automaton.on_demand_finite_automaton import \
+            OnDemandEpsilonNFA
+        return OnDemandEpsilonNFA(self)
+
     def copy(self) -> "EpsilonNFA":
         """ Copies the current Epsilon NFA
 
@@ -530,21 +561,30 @@ nfa, with no epsilon transition
         False
 
         """
-        enfa = self.copy()
+        # Complementing requires determinization: simply flipping the final
+        # states of a non-deterministic automaton (with epsilon transitions
+        # or several branches for a same symbol) does not complement the
+        # accepted language.
+        dfa = self.to_deterministic()
+        enfa = EpsilonNFA()
         trash = State("TrashNode")
         enfa.add_final_state(trash)
-        for state in self._states:
-            if state in self._final_states:
-                enfa.remove_final_state(state)
-            else:
+        # The legal alphabet is the one of the original automaton, even
+        # for symbols which label no transition
+        for symbol in self._input_symbols:
+            enfa.add_symbol(symbol)
+        for start_state in dfa.start_states:
+            enfa.add_start_state(start_state)
+        for state in dfa.states:
+            if state not in dfa.final_states:
                 enfa.add_final_state(state)
-        for state in self._states:
+        for state in dfa.states:
             for symbol in self._input_symbols:
-                state_to = []
-                eclose = self.eclose(state)
-                for state0 in eclose:
-                    state_to += self._transition_function(state0, symbol)
-                if not state_to:
+                next_states = dfa(state, symbol)
+                if next_states:
+                    for next_state in next_states:
+                        enfa.add_transition(state, symbol, next_state)
+                else:
                     enfa.add_transition(state, symbol, trash)
         for symbol in self._input_symbols:
             enfa.add_transition(trash, symbol, trash)
