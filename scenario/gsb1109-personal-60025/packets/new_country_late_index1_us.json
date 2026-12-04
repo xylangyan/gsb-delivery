@@ -1,0 +1,36 @@
+{
+  "packet_id": "PKT-NEW-C-LATE-1",
+  "result_number": "NEW-C-LATE-US-1",
+  "corpus": "new",
+  "batch_id": "BATCH-20261205-COUNTRY-LATE",
+  "saved_at": "2026-12-05T10:42:10+08:00",
+  "note": "迟来的新版 country 页：实际请求 country.facetOffset=1，声称新索引 1 是 US:9；经 BATCH-20261205-COUNTRY-LATE 授权，与搬迁单 APR-MOVE-C-US-OLD0-TO-NEW1 互证。",
+  "request": {
+    "method": "GET",
+    "url": "https://api.gbif.org/v1/occurrence/search",
+    "params": {
+      "facet": "country",
+      "limit": 0,
+      "country.facetLimit": 1,
+      "country.facetOffset": 1
+    }
+  },
+  "response": {
+    "offset": 0,
+    "limit": 0,
+    "endOfRecords": true,
+    "count": 0,
+    "results": [],
+    "facets": [
+      {
+        "field": "country",
+        "count": 2,
+        "limit": 1,
+        "offset": 1,
+        "facets": [
+          {"name": "US", "count": 9}
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "packet_id": "PKT-OLD-C-0",
+  "result_number": "RES-OLD-COUNTRY-0",
+  "corpus": "old",
+  "batch_id": "BATCH-OLD-FREEZE",
+  "saved_at": "2026-11-27T15:02:00+08:00",
+  "note": "旧版 country 分面第 1 张回条：实际请求 country.facetOffset=0，桶 US:9 位于旧索引 0。",
+  "request": {
+    "method": "GET",
+    "url": "https://api.gbif.org/v1/occurrence/search",
+    "params": {
+      "facet": "country",
+      "limit": 0,
+      "country.facetLimit": 1,
+      "country.facetOffset": 0
+    }
+  },
+  "response": {
+    "offset": 0,
+    "limit": 0,
+    "endOfRecords": true,
+    "count": 0,
+    "results": [],
+    "facets": [
+      {
+        "field": "country",
+        "count": 2,
+        "limit": 1,
+        "offset": 0,
+        "facets": [
+          {"name": "US", "count": 9}
+        ]
+      }
+    ]
+  }
+}

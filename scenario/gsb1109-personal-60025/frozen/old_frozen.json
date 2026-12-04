@@ -1,0 +1,23 @@
+{
+  "frozen_id": "FREEZE-OLD-V1-20261127",
+  "corpus": "old",
+  "as_of": "2026-11-27",
+  "query_id": "Q-NHM-FACET-20261205",
+  "description": "旧版冻结分面结果：country 与 basisOfRecord 各分两张回条（每页一个桶，facetLimit=1，facetOffset=0/1）。",
+  "facets": {
+    "country": {
+      "page_size": 1,
+      "order": [
+        {"index": 0, "name": "US", "count": 9, "source_result_number": "RES-OLD-COUNTRY-0", "wire_offset_key": "country.facetOffset"},
+        {"index": 1, "name": "FR", "count": 4, "source_result_number": "RES-OLD-COUNTRY-1", "wire_offset_key": "country.facetOffset"}
+      ]
+    },
+    "basisOfRecord": {
+      "page_size": 1,
+      "order": [
+        {"index": 0, "name": "PRESERVED", "count": 5, "source_result_number": "RES-OLD-BASIS-0", "wire_offset_key": "basisOfRecord.facetOffset"},
+        {"index": 1, "name": "LIVING", "count": 3, "source_result_number": "RES-OLD-BASIS-1", "wire_offset_key": "basisOfRecord.facetOffset"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "query_id": "Q-NHM-FACET-20261205",
+  "description": "自然馆分面清查：只取 country 与 basisOfRecord 两个分面，记录 limit=0；旧版与新版必须使用同一组筛选约束。",
+  "endpoint": "https://api.gbif.org/v1/occurrence/search",
+  "facet_fields": ["country", "basisOfRecord"],
+  "filters": {},
+  "facet_only": true,
+  "record_limit": 0,
+  "paging_convention": "pygbif 关键字 country_facetOffset/country_facetLimit 经下划线转点后，实际线参为 country.facetOffset/country.facetLimit；页位以实际线参为准。"
+}

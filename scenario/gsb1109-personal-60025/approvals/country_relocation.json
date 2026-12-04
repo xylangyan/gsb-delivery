@@ -1,0 +1,32 @@
+{
+  "table_id": "MOVE-COUNTRY-V1-V2-20261205-01",
+  "facet": "country",
+  "from_corpus": "old",
+  "to_corpus": "new",
+  "title": "country 桶位搬迁表（已批准）",
+  "approved_by": "自然馆分面搬迁审批",
+  "approved_at": "2026-12-05",
+  "status": "approved",
+  "grants": [
+    {
+      "approval_id": "APR-MOVE-C-US-OLD0-TO-NEW1",
+      "facet": "country",
+      "bucket": "US",
+      "old_index": 0,
+      "new_index": 1,
+      "reuse_count": true,
+      "old_count": 9,
+      "authorized_result_numbers": ["RES-OLD-COUNTRY-0", "NEW-C-LATE-US-1"],
+      "authorized_packet_ids": ["PKT-OLD-C-0", "PKT-NEW-C-LATE-1"],
+      "note": "搬迁单只许可旧 US 移至新索引 1，旧计数 9 随桶复用；迟来新页 NEW-C-LATE-US-1 对该槽位形成独立佐证。"
+    }
+  ],
+  "explicitly_not_granted": [
+    {
+      "bucket": "FR",
+      "old_index": 1,
+      "old_count": 4,
+      "reason": "搬迁单未许可 FR 迁移；新版 FR 计数已更正为 5，旧计数 4 不跟随，必须等批准明确的不同真实新桶回包后重算。"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "packet_id": "PKT-NEW-C-OTHER-US",
+  "result_number": "NEW-C-OTHER-US-999",
+  "corpus": "new",
+  "batch_id": "BATCH-UNSOLICITED",
+  "saved_at": "2026-12-05T11:05:00+08:00",
+  "note": "另一个位置也说 US：country.facetOffset=0 的新页声称索引 0 为 US:9。该结果号不在任何搬迁单或批量签认授权清单中；与已授权的索引 1=US 构成同桶跨位冲突，不能据此宣称 country 页位已填满/已完整。",
+  "request": {
+    "method": "GET",
+    "url": "https://api.gbif.org/v1/occurrence/search",
+    "params": {
+      "facet": "country",
+      "limit": 0,
+      "country.facetLimit": 1,
+      "country.facetOffset": 0
+    }
+  },
+  "response": {
+    "offset": 0,
+    "limit": 0,
+    "endOfRecords": true,
+    "count": 0,
+    "results": [],
+    "facets": [
+      {
+        "field": "country",
+        "count": 2,
+        "limit": 1,
+        "offset": 0,
+        "facets": [
+          {"name": "US", "count": 9}
+        ]
+      }
+    ]
+  }
+}

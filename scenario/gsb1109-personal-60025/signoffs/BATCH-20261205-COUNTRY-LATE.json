@@ -1,0 +1,13 @@
+{
+  "batch_id": "BATCH-20261205-COUNTRY-LATE",
+  "arrived_at": "2026-12-05T10:42:00+08:00",
+  "status": "approved",
+  "decision": "late-new-page-corroborates-relocation",
+  "scope_facets": ["country"],
+  "description": "迟来的新页签认：授权结果号 NEW-C-LATE-US-1，确认新版 country 索引 1 为 US:9，与搬迁单 APR-MOVE-C-US-OLD0-TO-NEW1 互证；不授权其它结果号。",
+  "authorized_result_numbers": ["NEW-C-LATE-US-1"],
+  "authorized_packet_ids": ["PKT-NEW-C-LATE-1"],
+  "entries": [
+    {"facet": "country", "new_index": 1, "bucket": "US", "count": 9, "packet_id": "PKT-NEW-C-LATE-1", "result_number": "NEW-C-LATE-US-1", "relocation_approval_id": "APR-MOVE-C-US-OLD0-TO-NEW1"}
+  ]
+}

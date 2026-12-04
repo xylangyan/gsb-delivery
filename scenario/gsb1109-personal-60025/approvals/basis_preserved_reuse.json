@@ -1,0 +1,22 @@
+{
+  "table_id": "REUSE-BASIS-PRESERVED-20261205-01",
+  "facet": "basisOfRecord",
+  "title": "basisOfRecord 桶复用许可 — PRESERVED（独立签发）",
+  "approved_by": "自然馆分面复用审批",
+  "approved_at": "2026-12-05",
+  "status": "approved",
+  "grants": [
+    {
+      "approval_id": "APR-REUSE-BASIS-PRESERVED-01",
+      "facet": "basisOfRecord",
+      "bucket": "PRESERVED",
+      "old_index": 0,
+      "new_index": 0,
+      "reuse_count": true,
+      "old_count": 5,
+      "authorized_result_numbers": ["RES-OLD-BASIS-0"],
+      "authorized_packet_ids": ["PKT-OLD-BASIS-0"],
+      "note": "PRESERVED 桶复用权限独立给出；与 LIVING 许可互不连带。"
+    }
+  ]
+}

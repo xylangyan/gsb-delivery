@@ -1,0 +1,1066 @@
+{
+  "meta": {
+    "scenario": "gsb1109-personal-60025",
+    "generated_at": "2026-12-04T18:56:45.828986+00:00",
+    "scenario_dir": "scenario/gsb1109-personal-60025",
+    "packet_count": 8
+  },
+  "query": {
+    "query_id": "Q-NHM-FACET-20261205",
+    "description": "自然馆分面清查：只取 country 与 basisOfRecord 两个分面，记录 limit=0；旧版与新版必须使用同一组筛选约束。",
+    "endpoint": "https://api.gbif.org/v1/occurrence/search",
+    "facet_fields": [
+      "country",
+      "basisOfRecord"
+    ],
+    "filters": {},
+    "facet_only": true,
+    "record_limit": 0,
+    "paging_convention": "pygbif 关键字 country_facetOffset/country_facetLimit 经下划线转点后，实际线参为 country.facetOffset/country.facetLimit；页位以实际线参为准。"
+  },
+  "frozen_recheck": {
+    "frozen_id": "FREEZE-OLD-V1-20261127",
+    "corpus": "old",
+    "completion_rule": "分面收齐按实际发送参数 <facet>.facetOffset 的页位连续覆盖冻结次序判定；不使用响应顶层 offset/limit/endOfRecords（limit=0 时它们描述记录分页，不描述分面）",
+    "facets": {
+      "country": {
+        "ok": true,
+        "expected_order": [
+          {
+            "index": 0,
+            "name": "US",
+            "count": 9,
+            "source_result_number": "RES-OLD-COUNTRY-0",
+            "wire_offset_key": "country.facetOffset"
+          },
+          {
+            "index": 1,
+            "name": "FR",
+            "count": 4,
+            "source_result_number": "RES-OLD-COUNTRY-1",
+            "wire_offset_key": "country.facetOffset"
+          }
+        ],
+        "observed_order": [
+          {
+            "index": 0,
+            "name": "US",
+            "count": 9
+          },
+          {
+            "index": 1,
+            "name": "FR",
+            "count": 4
+          }
+        ],
+        "slot_evidence": {
+          "0": [
+            {
+              "packet_id": "PKT-OLD-C-0",
+              "result_number": "RES-OLD-COUNTRY-0",
+              "path": "scenario/gsb1109-personal-60025/packets/old_country_page0_us.json",
+              "wire_offset_key": "country.facetOffset",
+              "wire_offset": 0,
+              "position_source": "request-param"
+            },
+            {
+              "packet_id": "PKT-OLD-C-0-RESEND",
+              "result_number": "RES-OLD-COUNTRY-0",
+              "path": "scenario/gsb1109-personal-60025/packets/traps/trap_duplicate_resend_us0.json",
+              "wire_offset_key": "country.facetOffset",
+              "wire_offset": 0,
+              "position_source": "request-param"
+            }
+          ],
+          "1": [
+            {
+              "packet_id": "PKT-OLD-C-1",
+              "result_number": "RES-OLD-COUNTRY-1",
+              "path": "scenario/gsb1109-personal-60025/packets/old_country_page1_fr.json",
+              "wire_offset_key": "country.facetOffset",
+              "wire_offset": 1,
+              "position_source": "request-param"
+            }
+          ]
+        },
+        "duplicate_resends": [
+          {
+            "index": 0,
+            "bucket": "US",
+            "duplicate_packet_id": "PKT-OLD-C-0-RESEND",
+            "duplicate_result_number": "RES-OLD-COUNTRY-0",
+            "first_packet_id": "PKT-OLD-C-0",
+            "reason": "相同页位与相同桶内容的重复重送"
+          }
+        ],
+        "content_conflicts": [],
+        "mismatches": [],
+        "positions_from_request_params": true
+      },
+      "basisOfRecord": {
+        "ok": true,
+        "expected_order": [
+          {
+            "index": 0,
+            "name": "PRESERVED",
+            "count": 5,
+            "source_result_number": "RES-OLD-BASIS-0",
+            "wire_offset_key": "basisOfRecord.facetOffset"
+          },
+          {
+            "index": 1,
+            "name": "LIVING",
+            "count": 3,
+            "source_result_number": "RES-OLD-BASIS-1",
+            "wire_offset_key": "basisOfRecord.facetOffset"
+          }
+        ],
+        "observed_order": [
+          {
+            "index": 0,
+            "name": "PRESERVED",
+            "count": 5
+          },
+          {
+            "index": 1,
+            "name": "LIVING",
+            "count": 3
+          }
+        ],
+        "slot_evidence": {
+          "0": [
+            {
+              "packet_id": "PKT-OLD-BASIS-0",
+              "result_number": "RES-OLD-BASIS-0",
+              "path": "scenario/gsb1109-personal-60025/packets/old_basis_page0_preserved.json",
+              "wire_offset_key": "basisOfRecord.facetOffset",
+              "wire_offset": 0,
+              "position_source": "request-param"
+            }
+          ],
+          "1": [
+            {
+              "packet_id": "PKT-OLD-BASIS-1",
+              "result_number": "RES-OLD-BASIS-1",
+              "path": "scenario/gsb1109-personal-60025/packets/old_basis_page1_living.json",
+              "wire_offset_key": "basisOfRecord.facetOffset",
+              "wire_offset": 1,
+              "position_source": "request-param"
+            }
+          ]
+        },
+        "duplicate_resends": [],
+        "content_conflicts": [],
+        "mismatches": [],
+        "positions_from_request_params": true
+      }
+    },
+    "all_ok": true
+  },
+  "ledger": {
+    "query_id": "Q-NHM-FACET-20261205",
+    "target_constraint_signature": {},
+    "target_constraint_signature_key": "44136fa355b3",
+    "authorized_result_numbers": [
+      "NEW-C-LATE-US-1",
+      "RES-OLD-BASIS-0",
+      "RES-OLD-BASIS-1",
+      "RES-OLD-COUNTRY-0"
+    ],
+    "authorized_packet_ids": [
+      "PKT-NEW-C-LATE-1",
+      "PKT-OLD-BASIS-0",
+      "PKT-OLD-BASIS-1",
+      "PKT-OLD-C-0"
+    ],
+    "facets": {
+      "country": {
+        "facet": "country",
+        "complete": false,
+        "domain_max_index": 1,
+        "order": [
+          {
+            "index": 1,
+            "name": "US",
+            "count": 9,
+            "state": "reused-corroborated",
+            "conflict": false,
+            "evidence_refs": [
+              "APR-MOVE-C-US-OLD0-TO-NEW1",
+              "PKT-NEW-C-LATE-1"
+            ]
+          }
+        ],
+        "brief_alignment": [
+          {
+            "index": 0,
+            "brief": {
+              "index": 0,
+              "name": "FR",
+              "count": 5,
+              "note": "新版顺序变化；FR 计数由旧版 4 更正为 5；其批准的真实新桶回包尚未到手"
+            },
+            "ledger": null,
+            "status": "pending-evidence",
+            "gap_interval": [
+              0,
+              0
+            ]
+          },
+          {
+            "index": 1,
+            "brief": {
+              "name": "US",
+              "count": 9
+            },
+            "ledger": {
+              "name": "US",
+              "count": 9,
+              "state": "reused-corroborated"
+            },
+            "status": "confirmed"
+          }
+        ],
+        "reused": [
+          {
+            "facet": "country",
+            "new_index": 1,
+            "bucket": "US",
+            "count": 9,
+            "state": "reused-corroborated",
+            "sources": [
+              {
+                "kind": "relocation-grant",
+                "approval_id": "APR-MOVE-C-US-OLD0-TO-NEW1",
+                "table_id": "MOVE-COUNTRY-V1-V2-20261205-01",
+                "old_index": 0,
+                "new_index": 1,
+                "reuse_count": true,
+                "old_count": 9,
+                "batch_id": null,
+                "old_packet": {
+                  "packet_id": "PKT-OLD-C-0",
+                  "result_number": "RES-OLD-COUNTRY-0",
+                  "path": "scenario/gsb1109-personal-60025/packets/old_country_page0_us.json",
+                  "wire": {
+                    "wire_offset": 0,
+                    "offset_key": "country.facetOffset"
+                  }
+                },
+                "note": "搬迁单只许可旧 US 移至新索引 1，旧计数 9 随桶复用；迟来新页 NEW-C-LATE-US-1 对该槽位形成独立佐证。"
+              },
+              {
+                "kind": "new-page",
+                "packet_id": "PKT-NEW-C-LATE-1",
+                "result_number": "NEW-C-LATE-US-1",
+                "batch_id": "BATCH-20261205-COUNTRY-LATE",
+                "wire_param": "country.facetOffset",
+                "wire_offset": 1,
+                "count": 9
+              }
+            ]
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0,
+            "end": 0,
+            "size": 1,
+            "indices": [
+              0
+            ],
+            "brief_expected": {
+              "name": "FR",
+              "count": 5,
+              "source": "任务书（用户 prompt），仅作结论层对照，不参与槽位填充"
+            }
+          }
+        ],
+        "conflicts": [
+          {
+            "type": "duplicate-bucket-across-slots",
+            "bucket": "US",
+            "indices": [
+              0,
+              1
+            ],
+            "assertions": [
+              {
+                "bucket": "US",
+                "index": 1,
+                "ref": "grant:APR-MOVE-C-US-OLD0-TO-NEW1",
+                "authoritative": true
+              },
+              {
+                "bucket": "US",
+                "index": 1,
+                "ref": "packet:PKT-NEW-C-LATE-1",
+                "result_number": "NEW-C-LATE-US-1",
+                "authoritative": true
+              },
+              {
+                "bucket": "US",
+                "index": 0,
+                "ref": "packet:PKT-NEW-C-OTHER-US",
+                "result_number": "NEW-C-OTHER-US-999",
+                "authoritative": false
+              }
+            ]
+          }
+        ],
+        "blocking_conflicts": [],
+        "unauthorized_claims": [
+          {
+            "packet_id": "PKT-NEW-C-OTHER-US",
+            "result_number": "NEW-C-OTHER-US-999",
+            "index": 0,
+            "bucket": "US",
+            "count": 9,
+            "wire_param": "country.facetOffset"
+          }
+        ]
+      },
+      "basisOfRecord": {
+        "facet": "basisOfRecord",
+        "complete": true,
+        "domain_max_index": 1,
+        "order": [
+          {
+            "index": 0,
+            "name": "PRESERVED",
+            "count": 5,
+            "state": "reused-approved",
+            "conflict": false,
+            "evidence_refs": [
+              "APR-REUSE-BASIS-PRESERVED-01"
+            ]
+          },
+          {
+            "index": 1,
+            "name": "LIVING",
+            "count": 3,
+            "state": "reused-approved",
+            "conflict": false,
+            "evidence_refs": [
+              "APR-REUSE-BASIS-LIVING-01"
+            ]
+          }
+        ],
+        "brief_alignment": [
+          {
+            "index": 0,
+            "brief": {
+              "name": "PRESERVED",
+              "count": 5
+            },
+            "ledger": {
+              "name": "PRESERVED",
+              "count": 5,
+              "state": "reused-approved"
+            },
+            "status": "confirmed"
+          },
+          {
+            "index": 1,
+            "brief": {
+              "name": "LIVING",
+              "count": 3
+            },
+            "ledger": {
+              "name": "LIVING",
+              "count": 3,
+              "state": "reused-approved"
+            },
+            "status": "confirmed"
+          }
+        ],
+        "reused": [
+          {
+            "facet": "basisOfRecord",
+            "new_index": 0,
+            "bucket": "PRESERVED",
+            "count": 5,
+            "state": "reused-approved",
+            "sources": [
+              {
+                "kind": "relocation-grant",
+                "approval_id": "APR-REUSE-BASIS-PRESERVED-01",
+                "table_id": "REUSE-BASIS-PRESERVED-20261205-01",
+                "old_index": 0,
+                "new_index": 0,
+                "reuse_count": true,
+                "old_count": 5,
+                "batch_id": null,
+                "old_packet": {
+                  "packet_id": "PKT-OLD-BASIS-0",
+                  "result_number": "RES-OLD-BASIS-0",
+                  "path": "scenario/gsb1109-personal-60025/packets/old_basis_page0_preserved.json",
+                  "wire": {
+                    "wire_offset": 0,
+                    "offset_key": "basisOfRecord.facetOffset"
+                  }
+                },
+                "note": "PRESERVED 桶复用权限独立给出；与 LIVING 许可互不连带。"
+              }
+            ]
+          },
+          {
+            "facet": "basisOfRecord",
+            "new_index": 1,
+            "bucket": "LIVING",
+            "count": 3,
+            "state": "reused-approved",
+            "sources": [
+              {
+                "kind": "relocation-grant",
+                "approval_id": "APR-REUSE-BASIS-LIVING-01",
+                "table_id": "REUSE-BASIS-LIVING-20261205-01",
+                "old_index": 1,
+                "new_index": 1,
+                "reuse_count": true,
+                "old_count": 3,
+                "batch_id": null,
+                "old_packet": {
+                  "packet_id": "PKT-OLD-BASIS-1",
+                  "result_number": "RES-OLD-BASIS-1",
+                  "path": "scenario/gsb1109-personal-60025/packets/old_basis_page1_living.json",
+                  "wire": {
+                    "wire_offset": 1,
+                    "offset_key": "basisOfRecord.facetOffset"
+                  }
+                },
+                "note": "LIVING 桶复用权限独立给出；与 PRESERVED 许可互不连带。"
+              }
+            ]
+          }
+        ],
+        "gaps": [],
+        "conflicts": [],
+        "blocking_conflicts": [],
+        "unauthorized_claims": []
+      }
+    },
+    "rejections": [
+      {
+        "code": "constraint_mismatch",
+        "packet_id": "PKT-TRAP-CHANGED-FILTER",
+        "result_number": "TRAP-CHANGED-FILTER-1",
+        "corpus": "new",
+        "path": "scenario/gsb1109-personal-60025/packets/traps/trap_changed_filter_fr5.json",
+        "reason": "请求筛选约束与原分面查询不一致，不能用于填洞",
+        "diffs": [
+          "新增筛选参数 datasetKey='11111111-1111-4111-8111-111111111111'（原约束没有）"
+        ]
+      },
+      {
+        "code": "unauthorized_result",
+        "packet_id": "PKT-NEW-C-OTHER-US",
+        "result_number": "NEW-C-OTHER-US-999",
+        "corpus": "new",
+        "path": "scenario/gsb1109-personal-60025/packets/new_country_other_position_us_unauthorized.json",
+        "reason": "结果号未出现在任何已批准搬迁单或批量签认的授权清单中"
+      }
+    ],
+    "duplicate_resends": [
+      {
+        "code": "duplicate_resend",
+        "packet_id": "PKT-OLD-C-0-RESEND",
+        "result_number": "RES-OLD-COUNTRY-0",
+        "path": "scenario/gsb1109-personal-60025/packets/traps/trap_duplicate_resend_us0.json",
+        "duplicate_of": "PKT-OLD-C-0",
+        "reason": "与已收录回条内容指纹相同的重复重送"
+      }
+    ],
+    "all_facets_complete": false
+  },
+  "batch_checks": [
+    {
+      "batch_id": "BATCH-20261205-BASIS",
+      "arrived_at": "2026-12-05T09:10:00+08:00",
+      "decision": "reuse-confirmed",
+      "affected_facets": [
+        "basisOfRecord"
+      ],
+      "skipped_facets": [
+        "country"
+      ],
+      "mode": "incremental-scoped",
+      "facet_reports": {
+        "basisOfRecord": {
+          "facet": "basisOfRecord",
+          "complete": true,
+          "domain_max_index": 1,
+          "order": [
+            {
+              "index": 0,
+              "name": "PRESERVED",
+              "count": 5,
+              "state": "reused-approved",
+              "conflict": false,
+              "evidence_refs": [
+                "APR-REUSE-BASIS-PRESERVED-01"
+              ]
+            },
+            {
+              "index": 1,
+              "name": "LIVING",
+              "count": 3,
+              "state": "reused-approved",
+              "conflict": false,
+              "evidence_refs": [
+                "APR-REUSE-BASIS-LIVING-01"
+              ]
+            }
+          ],
+          "brief_alignment": [
+            {
+              "index": 0,
+              "brief": {
+                "name": "PRESERVED",
+                "count": 5
+              },
+              "ledger": {
+                "name": "PRESERVED",
+                "count": 5,
+                "state": "reused-approved"
+              },
+              "status": "confirmed"
+            },
+            {
+              "index": 1,
+              "brief": {
+                "name": "LIVING",
+                "count": 3
+              },
+              "ledger": {
+                "name": "LIVING",
+                "count": 3,
+                "state": "reused-approved"
+              },
+              "status": "confirmed"
+            }
+          ],
+          "reused": [
+            {
+              "facet": "basisOfRecord",
+              "new_index": 0,
+              "bucket": "PRESERVED",
+              "count": 5,
+              "state": "reused-approved",
+              "sources": [
+                {
+                  "kind": "relocation-grant",
+                  "approval_id": "APR-REUSE-BASIS-PRESERVED-01",
+                  "table_id": "REUSE-BASIS-PRESERVED-20261205-01",
+                  "old_index": 0,
+                  "new_index": 0,
+                  "reuse_count": true,
+                  "old_count": 5,
+                  "batch_id": null,
+                  "old_packet": {
+                    "packet_id": "PKT-OLD-BASIS-0",
+                    "result_number": "RES-OLD-BASIS-0",
+                    "path": "scenario/gsb1109-personal-60025/packets/old_basis_page0_preserved.json",
+                    "wire": {
+                      "wire_offset": 0,
+                      "offset_key": "basisOfRecord.facetOffset"
+                    }
+                  },
+                  "note": "PRESERVED 桶复用权限独立给出；与 LIVING 许可互不连带。"
+                }
+              ]
+            },
+            {
+              "facet": "basisOfRecord",
+              "new_index": 1,
+              "bucket": "LIVING",
+              "count": 3,
+              "state": "reused-approved",
+              "sources": [
+                {
+                  "kind": "relocation-grant",
+                  "approval_id": "APR-REUSE-BASIS-LIVING-01",
+                  "table_id": "REUSE-BASIS-LIVING-20261205-01",
+                  "old_index": 1,
+                  "new_index": 1,
+                  "reuse_count": true,
+                  "old_count": 3,
+                  "batch_id": null,
+                  "old_packet": {
+                    "packet_id": "PKT-OLD-BASIS-1",
+                    "result_number": "RES-OLD-BASIS-1",
+                    "path": "scenario/gsb1109-personal-60025/packets/old_basis_page1_living.json",
+                    "wire": {
+                      "wire_offset": 1,
+                      "offset_key": "basisOfRecord.facetOffset"
+                    }
+                  },
+                  "note": "LIVING 桶复用权限独立给出；与 PRESERVED 许可互不连带。"
+                }
+              ]
+            }
+          ],
+          "gaps": [],
+          "conflicts": [],
+          "blocking_conflicts": [],
+          "unauthorized_claims": []
+        }
+      },
+      "verdict": {
+        "basisOfRecord": {
+          "complete": true,
+          "gaps": [],
+          "conflicts": 0,
+          "blocking_conflicts": 0
+        }
+      }
+    },
+    {
+      "batch_id": "BATCH-20261205-COUNTRY-LATE",
+      "arrived_at": "2026-12-05T10:42:00+08:00",
+      "decision": "late-new-page-corroborates-relocation",
+      "affected_facets": [
+        "country"
+      ],
+      "skipped_facets": [
+        "basisOfRecord"
+      ],
+      "mode": "incremental-scoped",
+      "facet_reports": {
+        "country": {
+          "facet": "country",
+          "complete": false,
+          "domain_max_index": 1,
+          "order": [
+            {
+              "index": 1,
+              "name": "US",
+              "count": 9,
+              "state": "reused-corroborated",
+              "conflict": false,
+              "evidence_refs": [
+                "APR-MOVE-C-US-OLD0-TO-NEW1",
+                "PKT-NEW-C-LATE-1"
+              ]
+            }
+          ],
+          "brief_alignment": [
+            {
+              "index": 0,
+              "brief": {
+                "index": 0,
+                "name": "FR",
+                "count": 5,
+                "note": "新版顺序变化；FR 计数由旧版 4 更正为 5；其批准的真实新桶回包尚未到手"
+              },
+              "ledger": null,
+              "status": "pending-evidence",
+              "gap_interval": [
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "brief": {
+                "name": "US",
+                "count": 9
+              },
+              "ledger": {
+                "name": "US",
+                "count": 9,
+                "state": "reused-corroborated"
+              },
+              "status": "confirmed"
+            }
+          ],
+          "reused": [
+            {
+              "facet": "country",
+              "new_index": 1,
+              "bucket": "US",
+              "count": 9,
+              "state": "reused-corroborated",
+              "sources": [
+                {
+                  "kind": "relocation-grant",
+                  "approval_id": "APR-MOVE-C-US-OLD0-TO-NEW1",
+                  "table_id": "MOVE-COUNTRY-V1-V2-20261205-01",
+                  "old_index": 0,
+                  "new_index": 1,
+                  "reuse_count": true,
+                  "old_count": 9,
+                  "batch_id": null,
+                  "old_packet": {
+                    "packet_id": "PKT-OLD-C-0",
+                    "result_number": "RES-OLD-COUNTRY-0",
+                    "path": "scenario/gsb1109-personal-60025/packets/old_country_page0_us.json",
+                    "wire": {
+                      "wire_offset": 0,
+                      "offset_key": "country.facetOffset"
+                    }
+                  },
+                  "note": "搬迁单只许可旧 US 移至新索引 1，旧计数 9 随桶复用；迟来新页 NEW-C-LATE-US-1 对该槽位形成独立佐证。"
+                },
+                {
+                  "kind": "new-page",
+                  "packet_id": "PKT-NEW-C-LATE-1",
+                  "result_number": "NEW-C-LATE-US-1",
+                  "batch_id": "BATCH-20261205-COUNTRY-LATE",
+                  "wire_param": "country.facetOffset",
+                  "wire_offset": 1,
+                  "count": 9
+                }
+              ]
+            }
+          ],
+          "gaps": [
+            {
+              "start": 0,
+              "end": 0,
+              "size": 1,
+              "indices": [
+                0
+              ],
+              "brief_expected": {
+                "name": "FR",
+                "count": 5,
+                "source": "任务书（用户 prompt），仅作结论层对照，不参与槽位填充"
+              }
+            }
+          ],
+          "conflicts": [
+            {
+              "type": "duplicate-bucket-across-slots",
+              "bucket": "US",
+              "indices": [
+                0,
+                1
+              ],
+              "assertions": [
+                {
+                  "bucket": "US",
+                  "index": 1,
+                  "ref": "grant:APR-MOVE-C-US-OLD0-TO-NEW1",
+                  "authoritative": true
+                },
+                {
+                  "bucket": "US",
+                  "index": 1,
+                  "ref": "packet:PKT-NEW-C-LATE-1",
+                  "result_number": "NEW-C-LATE-US-1",
+                  "authoritative": true
+                },
+                {
+                  "bucket": "US",
+                  "index": 0,
+                  "ref": "packet:PKT-NEW-C-OTHER-US",
+                  "result_number": "NEW-C-OTHER-US-999",
+                  "authoritative": false
+                }
+              ]
+            }
+          ],
+          "blocking_conflicts": [],
+          "unauthorized_claims": [
+            {
+              "packet_id": "PKT-NEW-C-OTHER-US",
+              "result_number": "NEW-C-OTHER-US-999",
+              "index": 0,
+              "bucket": "US",
+              "count": 9,
+              "wire_param": "country.facetOffset"
+            }
+          ]
+        }
+      },
+      "verdict": {
+        "country": {
+          "complete": false,
+          "gaps": [
+            {
+              "start": 0,
+              "end": 0,
+              "size": 1,
+              "indices": [
+                0
+              ],
+              "brief_expected": {
+                "name": "FR",
+                "count": 5,
+                "source": "任务书（用户 prompt），仅作结论层对照，不参与槽位填充"
+              }
+            }
+          ],
+          "conflicts": 1,
+          "blocking_conflicts": 0
+        }
+      }
+    }
+  ],
+  "full_table_plan": {
+    "pygbif_kwargs": {
+      "facet": [
+        "country",
+        "basisOfRecord"
+      ],
+      "limit": 0,
+      "country_facetLimit": 100,
+      "basisOfRecord_facetLimit": 100
+    },
+    "wire_params_preview": {
+      "facet": [
+        "country",
+        "basisOfRecord"
+      ],
+      "limit": 0,
+      "country.facetLimit": 100,
+      "basisOfRecord.facetLimit": 100
+    },
+    "checks": [
+      {
+        "name": "facet-only-limit-zero",
+        "ok": true,
+        "detail": "limit=0，不取回记录，只取分面"
+      },
+      {
+        "name": "all-original-facets-requested",
+        "ok": true,
+        "detail": "facet=['country', 'basisOfRecord']"
+      },
+      {
+        "name": "original-constraints-preserved",
+        "ok": true,
+        "detail": "筛选约束指纹一致"
+      },
+      {
+        "name": "per-facet-full-page-limit",
+        "ok": true,
+        "detail": "每个分面以 <facet>.facetLimit=100 整表取回，长缺口按区间处理而非逐格翻页"
+      },
+      {
+        "name": "starts-at-page-zero",
+        "ok": true,
+        "detail": "新整表从各分面 offset=0 开始"
+      }
+    ],
+    "ok": true,
+    "note": "真正发出前必须全部检查通过；本计划只描述参数，不发起网络请求"
+  },
+  "wire_check": {
+    "available": true,
+    "transport": "local ParamRouter replacing pygbif.gbifutils.requests.get",
+    "calls": 8,
+    "all_ok": true,
+    "checks": [
+      {
+        "packet_id": "PKT-NEW-C-LATE-1",
+        "result_number": "NEW-C-LATE-US-1",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "country",
+          "country.facetLimit": 1,
+          "country.facetOffset": 1
+        },
+        "expected_positions": {
+          "country": {
+            "offset": 1,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "country": {
+            "offset": 1,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-NEW-C-OTHER-US",
+        "result_number": "NEW-C-OTHER-US-999",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "country",
+          "country.facetLimit": 1,
+          "country.facetOffset": 0
+        },
+        "expected_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-OLD-BASIS-0",
+        "result_number": "RES-OLD-BASIS-0",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "basisOfRecord",
+          "basisOfRecord.facetLimit": 1,
+          "basisOfRecord.facetOffset": 0
+        },
+        "expected_positions": {
+          "basisOfRecord": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "basisOfRecord.facetOffset",
+            "limit_key": "basisOfRecord.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "basisOfRecord": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "basisOfRecord.facetOffset",
+            "limit_key": "basisOfRecord.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-OLD-BASIS-1",
+        "result_number": "RES-OLD-BASIS-1",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "basisOfRecord",
+          "basisOfRecord.facetLimit": 1,
+          "basisOfRecord.facetOffset": 1
+        },
+        "expected_positions": {
+          "basisOfRecord": {
+            "offset": 1,
+            "limit": 1,
+            "offset_key": "basisOfRecord.facetOffset",
+            "limit_key": "basisOfRecord.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "basisOfRecord": {
+            "offset": 1,
+            "limit": 1,
+            "offset_key": "basisOfRecord.facetOffset",
+            "limit_key": "basisOfRecord.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-OLD-C-0",
+        "result_number": "RES-OLD-COUNTRY-0",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "country",
+          "country.facetLimit": 1,
+          "country.facetOffset": 0
+        },
+        "expected_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-OLD-C-1",
+        "result_number": "RES-OLD-COUNTRY-1",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "country",
+          "country.facetLimit": 1,
+          "country.facetOffset": 1
+        },
+        "expected_positions": {
+          "country": {
+            "offset": 1,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "country": {
+            "offset": 1,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-TRAP-CHANGED-FILTER",
+        "result_number": "TRAP-CHANGED-FILTER-1",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "country",
+          "country.facetLimit": 1,
+          "country.facetOffset": 0
+        },
+        "expected_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        }
+      },
+      {
+        "packet_id": "PKT-OLD-C-0-RESEND",
+        "result_number": "RES-OLD-COUNTRY-0",
+        "ok": true,
+        "sent_facet_params": {
+          "facet": "country",
+          "country.facetLimit": 1,
+          "country.facetOffset": 0
+        },
+        "expected_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        },
+        "actual_positions": {
+          "country": {
+            "offset": 0,
+            "limit": 1,
+            "offset_key": "country.facetOffset",
+            "limit_key": "country.facetLimit"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "packet_id": "PKT-OLD-C-0-RESEND",
+  "result_number": "RES-OLD-COUNTRY-0",
+  "corpus": "old",
+  "batch_id": "BATCH-OLD-FREEZE-RESEND",
+  "saved_at": "2026-12-05T12:00:00+08:00",
+  "resend_of": "PKT-OLD-C-0",
+  "note": "陷阱：旧 country 第 1 张回条的重复重送（信封 packet_id 不同，请求参数与响应内容完全相同）。按内容指纹去重，不得重复计为页位覆盖。",
+  "request": {
+    "method": "GET",
+    "url": "https://api.gbif.org/v1/occurrence/search",
+    "params": {
+      "facet": "country",
+      "limit": 0,
+      "country.facetLimit": 1,
+      "country.facetOffset": 0
+    }
+  },
+  "response": {
+    "offset": 0,
+    "limit": 0,
+    "endOfRecords": true,
+    "count": 0,
+    "results": [],
+    "facets": [
+      {
+        "field": "country",
+        "count": 2,
+        "limit": 1,
+        "offset": 0,
+        "facets": [
+          {"name": "US", "count": 9}
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "batch_id": "BATCH-20261205-BASIS",
+  "arrived_at": "2026-12-05T09:10:00+08:00",
+  "status": "approved",
+  "decision": "reuse-confirmed",
+  "scope_facets": ["basisOfRecord"],
+  "description": "批量签认只覆盖 basisOfRecord 两个独立桶位的复用；增量核对时不重算 country。",
+  "authorized_result_numbers": ["RES-OLD-BASIS-0", "RES-OLD-BASIS-1"],
+  "authorized_packet_ids": ["PKT-OLD-BASIS-0", "PKT-OLD-BASIS-1"],
+  "entries": [
+    {"facet": "basisOfRecord", "bucket": "PRESERVED", "old_index": 0, "new_index": 0, "approval_id": "APR-REUSE-BASIS-PRESERVED-01", "result_number": "RES-OLD-BASIS-0"},
+    {"facet": "basisOfRecord", "bucket": "LIVING", "old_index": 1, "new_index": 1, "approval_id": "APR-REUSE-BASIS-LIVING-01", "result_number": "RES-OLD-BASIS-1"}
+  ]
+}

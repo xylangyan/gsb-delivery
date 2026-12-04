@@ -1,0 +1,36 @@
+{
+  "packet_id": "PKT-OLD-BASIS-0",
+  "result_number": "RES-OLD-BASIS-0",
+  "corpus": "old",
+  "batch_id": "BATCH-OLD-FREEZE",
+  "saved_at": "2026-11-27T15:03:00+08:00",
+  "note": "旧版 basisOfRecord 分面第 1 张回条：basisOfRecord.facetOffset=0，桶 PRESERVED:5 位于旧索引 0。",
+  "request": {
+    "method": "GET",
+    "url": "https://api.gbif.org/v1/occurrence/search",
+    "params": {
+      "facet": "basisOfRecord",
+      "limit": 0,
+      "basisOfRecord.facetLimit": 1,
+      "basisOfRecord.facetOffset": 0
+    }
+  },
+  "response": {
+    "offset": 0,
+    "limit": 0,
+    "endOfRecords": true,
+    "count": 0,
+    "results": [],
+    "facets": [
+      {
+        "field": "basisOfRecord",
+        "count": 2,
+        "limit": 1,
+        "offset": 0,
+        "facets": [
+          {"name": "PRESERVED", "count": 5}
+        ]
+      }
+    ]
+  }
+}

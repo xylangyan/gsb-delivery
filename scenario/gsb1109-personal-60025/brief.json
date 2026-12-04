@@ -1,0 +1,25 @@
+{
+  "brief_id": "GSB1109-PERSONAL-60025",
+  "source": "任务书（用户 prompt），仅作结论层对照，不参与槽位填充",
+  "note": "这里登记任务书明确给出的新版事实，用于报告的 brief_alignment；对账引擎不得用它把缺口填成已收齐。",
+  "new_version": {
+    "country": {
+      "order": [
+        {"index": 0, "name": "FR", "count": 5, "note": "新版顺序变化；FR 计数由旧版 4 更正为 5；其批准的真实新桶回包尚未到手"},
+        {"index": 1, "name": "US", "count": 9, "note": "与搬迁单许可的旧 US→新索引 1 及迟来新页一致"}
+      ]
+    },
+    "basisOfRecord": {
+      "order": [
+        {"index": 0, "name": "PRESERVED", "count": 5},
+        {"index": 1, "name": "LIVING", "count": 3}
+      ],
+      "note": "保留旧版；两个桶的复用权限分别独立签发"
+    }
+  },
+  "forbidden_fill_sources": [
+    "查询筛选变化的回包",
+    "重复重送的回包",
+    "无许可的另一结果号"
+  ]
+}
