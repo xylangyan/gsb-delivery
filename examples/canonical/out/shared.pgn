@@ -1,0 +1,8 @@
+[Event "Canonical Replay"]
+[Site "Studio"]
+[Date "2026.12.05"]
+[White "Coach"]
+[Black "Replay"]
+[Result "*"]
+
+1. e4 {} e5 (1... e6 2. Nf3) 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 {[%redacted 0]} Na5 10. Qc2 {[%eval 0.2]} {A long historical coach note that is not part of any approval scope and must remain untouched.} Bb7 11. d4 *

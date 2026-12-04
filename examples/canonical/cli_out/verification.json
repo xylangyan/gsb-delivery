@@ -1,0 +1,1044 @@
+{
+  "pgn_path": "examples/canonical/cli_out/shared.pgn",
+  "parse_error": null,
+  "delivered_annotation_count": 4,
+  "structure_preserved": true,
+  "tags_preserved": {
+    "Result": true,
+    "Event": true,
+    "Site": true,
+    "Date": true,
+    "White": true,
+    "Black": true
+  },
+  "checks": [
+    {
+      "ticket_id": "ticket_coach_full",
+      "check_id": "coach:e5-number-printed",
+      "kind": "move_number",
+      "ok": true,
+      "detail": "move 1b e5 indicator='1...' printed=True expected_printed=True export coordinate=(1,14)",
+      "expected": {
+        "printed": true
+      },
+      "observed": {
+        "printed": true,
+        "indicator": "1...",
+        "row": 1,
+        "col": 14
+      }
+    },
+    {
+      "ticket_id": "ticket_coach_full",
+      "check_id": "coach:wrap-black-number-printed",
+      "kind": "move_number",
+      "ok": true,
+      "detail": "move 9b Na5 indicator='9...' printed=True expected_printed=True export coordinate=(2,57)",
+      "expected": {
+        "printed": true
+      },
+      "observed": {
+        "printed": true,
+        "indicator": "9...",
+        "row": 2,
+        "col": 57
+      }
+    },
+    {
+      "ticket_id": "ticket_coach_full",
+      "check_id": "coach:rav-e6-number-printed",
+      "kind": "move_number",
+      "ok": true,
+      "detail": "move 1b e6 indicator='1...' printed=True expected_printed=True export coordinate=(1,24)",
+      "expected": {
+        "printed": true
+      },
+      "observed": {
+        "printed": true,
+        "indicator": "1...",
+        "row": 1,
+        "col": 24
+      }
+    },
+    {
+      "ticket_id": "ticket_coach_full",
+      "check_id": "coach:anchor-e4-prefix",
+      "kind": "fragment_anchor",
+      "ok": true,
+      "detail": "signed (1,0) fragment '1. e4'; observed at coordinate '1. e4'; fragment locations in candidate export: [{'row': 1, 'col': 0}]",
+      "expected": {
+        "row": 1,
+        "col": 0,
+        "fragment": "1. e4"
+      },
+      "observed": {
+        "at_signed_coordinate": "1. e4",
+        "locations": [
+          {
+            "row": 1,
+            "col": 0
+          }
+        ]
+      }
+    },
+    {
+      "ticket_id": "ticket_replay_destr",
+      "check_id": "replay:e5-number-absent",
+      "kind": "move_number",
+      "ok": true,
+      "detail": "move 1b e5 indicator=None printed=False expected_printed=False export coordinate=(1,6)",
+      "expected": {
+        "printed": false
+      },
+      "observed": {
+        "printed": false,
+        "indicator": null,
+        "row": 1,
+        "col": 6
+      }
+    },
+    {
+      "ticket_id": "ticket_replay_destr",
+      "check_id": "replay:wrap-black-number-absent",
+      "kind": "move_number",
+      "ok": true,
+      "detail": "move 9b Na5 indicator=None printed=False expected_printed=False export coordinate=(2,29)",
+      "expected": {
+        "printed": false
+      },
+      "observed": {
+        "printed": false,
+        "indicator": null,
+        "row": 2,
+        "col": 29
+      }
+    },
+    {
+      "ticket_id": "ticket_replay_destr",
+      "check_id": "replay:anchor-e4-e5",
+      "kind": "fragment_anchor",
+      "ok": true,
+      "detail": "signed (1,0) fragment '1. e4 e5'; observed at coordinate '1. e4 e5'; fragment locations in candidate export: [{'row': 1, 'col': 0}]",
+      "expected": {
+        "row": 1,
+        "col": 0,
+        "fragment": "1. e4 e5"
+      },
+      "observed": {
+        "at_signed_coordinate": "1. e4 e5",
+        "locations": [
+          {
+            "row": 1,
+            "col": 0
+          }
+        ]
+      }
+    },
+    {
+      "ticket_id": "ticket_replay_destr",
+      "check_id": "replay:anchor-nf3",
+      "kind": "fragment_anchor",
+      "ok": true,
+      "detail": "signed (1,19) fragment '2. Nf3'; observed at coordinate '2. Nf3'; fragment locations in candidate export: [{'row': 1, 'col': 19}, {'row': 1, 'col': 28}]",
+      "expected": {
+        "row": 1,
+        "col": 19,
+        "fragment": "2. Nf3"
+      },
+      "observed": {
+        "at_signed_coordinate": "2. Nf3",
+        "locations": [
+          {
+            "row": 1,
+            "col": 19
+          },
+          {
+            "row": 1,
+            "col": 28
+          }
+        ]
+      }
+    }
+  ],
+  "all_checks_passed": true,
+  "renders": {
+    "full": "\n1. e4 {} 1... e5 ( 1... e6 2. Nf3 ) 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7\n6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 {[%redacted 0]} 9... Na5 10. Qc2 {[%eval\n0.2]} {A long historical coach note that is not part of any approval scope and\nmust remain untouched.} 10... Bb7 11. d4 *",
+    "destr_structured": "\n1. e4 {} 1... e5 ( 1... e6 2. Nf3 ) 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7\n6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Qc2 {A long historical coach note\nthat is not part of any approval scope and must remain untouched.} 10... Bb7\n11. d4 *",
+    "destr_drop_empty": "\n1. e4 e5 ( 1... e6 2. Nf3 ) 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1\nb5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Qc2 {A long historical coach note that is\nnot part of any approval scope and must remain untouched.} 10... Bb7 11. d4 *",
+    "no_comments": "\n1. e4 e5 ( 1... e6 2. Nf3 ) 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1\nb5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Qc2 Bb7 11. d4 *"
+  },
+  "replay_map": [
+    {
+      "move": {
+        "token_index": 6,
+        "san": "e4",
+        "raw_token": "e4",
+        "fullmove": 1,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 3,
+          "printed": true,
+          "indicator": "1."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 3,
+          "printed": true,
+          "indicator": "1."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 3,
+          "printed": true,
+          "indicator": "1."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 3,
+          "printed": true,
+          "indicator": "1."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 8,
+        "san": "e5",
+        "raw_token": "e5",
+        "fullmove": 1,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 14,
+          "printed": true,
+          "indicator": "1..."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 14,
+          "printed": true,
+          "indicator": "1..."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 6,
+          "printed": false,
+          "indicator": "e4"
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 6,
+          "printed": false,
+          "indicator": "e4"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 10,
+        "san": "e6",
+        "raw_token": "e6",
+        "fullmove": 1,
+        "color": "b",
+        "rav_path": [
+          0
+        ]
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 24,
+          "printed": true,
+          "indicator": "1..."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 24,
+          "printed": true,
+          "indicator": "1..."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 16,
+          "printed": true,
+          "indicator": "1..."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 16,
+          "printed": true,
+          "indicator": "1..."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 11,
+        "san": "Nf3",
+        "raw_token": "Nf3",
+        "fullmove": 2,
+        "color": "w",
+        "rav_path": [
+          0
+        ]
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 30,
+          "printed": true,
+          "indicator": "2."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 30,
+          "printed": true,
+          "indicator": "2."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 22,
+          "printed": true,
+          "indicator": "2."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 22,
+          "printed": true,
+          "indicator": "2."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 13,
+        "san": "Nf3",
+        "raw_token": "Nf3",
+        "fullmove": 2,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 39,
+          "printed": true,
+          "indicator": "2."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 39,
+          "printed": true,
+          "indicator": "2."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 31,
+          "printed": true,
+          "indicator": "2."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 31,
+          "printed": true,
+          "indicator": "2."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 14,
+        "san": "Nc6",
+        "raw_token": "Nc6",
+        "fullmove": 2,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 43,
+          "printed": false,
+          "indicator": "Nf3"
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 43,
+          "printed": false,
+          "indicator": "Nf3"
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 35,
+          "printed": false,
+          "indicator": "Nf3"
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 35,
+          "printed": false,
+          "indicator": "Nf3"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 15,
+        "san": "Bb5",
+        "raw_token": "Bb5",
+        "fullmove": 3,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 50,
+          "printed": true,
+          "indicator": "3."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 50,
+          "printed": true,
+          "indicator": "3."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 42,
+          "printed": true,
+          "indicator": "3."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 42,
+          "printed": true,
+          "indicator": "3."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 16,
+        "san": "a6",
+        "raw_token": "a6",
+        "fullmove": 3,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 54,
+          "printed": false,
+          "indicator": "Bb5"
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 54,
+          "printed": false,
+          "indicator": "Bb5"
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 46,
+          "printed": false,
+          "indicator": "Bb5"
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 46,
+          "printed": false,
+          "indicator": "Bb5"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 17,
+        "san": "Ba4",
+        "raw_token": "Ba4",
+        "fullmove": 4,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 60,
+          "printed": true,
+          "indicator": "4."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 60,
+          "printed": true,
+          "indicator": "4."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 52,
+          "printed": true,
+          "indicator": "4."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 52,
+          "printed": true,
+          "indicator": "4."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 18,
+        "san": "Nf6",
+        "raw_token": "Nf6",
+        "fullmove": 4,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 64,
+          "printed": false,
+          "indicator": "Ba4"
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 64,
+          "printed": false,
+          "indicator": "Ba4"
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 56,
+          "printed": false,
+          "indicator": "Ba4"
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 56,
+          "printed": false,
+          "indicator": "Ba4"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 19,
+        "san": "O-O",
+        "raw_token": "O-O",
+        "fullmove": 5,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 71,
+          "printed": true,
+          "indicator": "5."
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 71,
+          "printed": true,
+          "indicator": "5."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 63,
+          "printed": true,
+          "indicator": "5."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 63,
+          "printed": true,
+          "indicator": "5."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 20,
+        "san": "Be7",
+        "raw_token": "Be7",
+        "fullmove": 5,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 1,
+          "col": 75,
+          "printed": false,
+          "indicator": "O-O"
+        },
+        "destr_structured": {
+          "row": 1,
+          "col": 75,
+          "printed": false,
+          "indicator": "O-O"
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 67,
+          "printed": false,
+          "indicator": "O-O"
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 67,
+          "printed": false,
+          "indicator": "O-O"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 21,
+        "san": "Re1",
+        "raw_token": "Re1",
+        "fullmove": 6,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 3,
+          "printed": true,
+          "indicator": "6."
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 3,
+          "printed": true,
+          "indicator": "6."
+        },
+        "destr_drop_empty": {
+          "row": 1,
+          "col": 74,
+          "printed": true,
+          "indicator": "6."
+        },
+        "no_comments": {
+          "row": 1,
+          "col": 74,
+          "printed": true,
+          "indicator": "6."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 22,
+        "san": "b5",
+        "raw_token": "b5",
+        "fullmove": 6,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 7,
+          "printed": false,
+          "indicator": "Re1"
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 7,
+          "printed": false,
+          "indicator": "Re1"
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 0,
+          "printed": false,
+          "indicator": "Re1"
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 0,
+          "printed": false,
+          "indicator": "Re1"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 23,
+        "san": "Bb3",
+        "raw_token": "Bb3",
+        "fullmove": 7,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 13,
+          "printed": true,
+          "indicator": "7."
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 13,
+          "printed": true,
+          "indicator": "7."
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 6,
+          "printed": true,
+          "indicator": "7."
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 6,
+          "printed": true,
+          "indicator": "7."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 24,
+        "san": "d6",
+        "raw_token": "d6",
+        "fullmove": 7,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 17,
+          "printed": false,
+          "indicator": "Bb3"
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 17,
+          "printed": false,
+          "indicator": "Bb3"
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 10,
+          "printed": false,
+          "indicator": "Bb3"
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 10,
+          "printed": false,
+          "indicator": "Bb3"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 25,
+        "san": "c3",
+        "raw_token": "c3",
+        "fullmove": 8,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 23,
+          "printed": true,
+          "indicator": "8."
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 23,
+          "printed": true,
+          "indicator": "8."
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 16,
+          "printed": true,
+          "indicator": "8."
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 16,
+          "printed": true,
+          "indicator": "8."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 26,
+        "san": "O-O",
+        "raw_token": "O-O",
+        "fullmove": 8,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 26,
+          "printed": false,
+          "indicator": "c3"
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 26,
+          "printed": false,
+          "indicator": "c3"
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 19,
+          "printed": false,
+          "indicator": "c3"
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 19,
+          "printed": false,
+          "indicator": "c3"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 27,
+        "san": "h3",
+        "raw_token": "h3",
+        "fullmove": 9,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 33,
+          "printed": true,
+          "indicator": "9."
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 33,
+          "printed": true,
+          "indicator": "9."
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 26,
+          "printed": true,
+          "indicator": "9."
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 26,
+          "printed": true,
+          "indicator": "9."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 29,
+        "san": "Na5",
+        "raw_token": "Na5",
+        "fullmove": 9,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 57,
+          "printed": true,
+          "indicator": "9..."
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 36,
+          "printed": false,
+          "indicator": "h3"
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 29,
+          "printed": false,
+          "indicator": "h3"
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 29,
+          "printed": false,
+          "indicator": "h3"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 30,
+        "san": "Qc2",
+        "raw_token": "Qc2",
+        "fullmove": 10,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 2,
+          "col": 65,
+          "printed": true,
+          "indicator": "10."
+        },
+        "destr_structured": {
+          "row": 2,
+          "col": 44,
+          "printed": true,
+          "indicator": "10."
+        },
+        "destr_drop_empty": {
+          "row": 2,
+          "col": 37,
+          "printed": true,
+          "indicator": "10."
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 37,
+          "printed": true,
+          "indicator": "10."
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 33,
+        "san": "Bb7",
+        "raw_token": "Bb7",
+        "fullmove": 10,
+        "color": "b",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 4,
+          "col": 30,
+          "printed": true,
+          "indicator": "10..."
+        },
+        "destr_structured": {
+          "row": 3,
+          "col": 73,
+          "printed": true,
+          "indicator": "10..."
+        },
+        "destr_drop_empty": {
+          "row": 3,
+          "col": 65,
+          "printed": true,
+          "indicator": "10..."
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 41,
+          "printed": false,
+          "indicator": "Qc2"
+        }
+      }
+    },
+    {
+      "move": {
+        "token_index": 34,
+        "san": "d4",
+        "raw_token": "d4",
+        "fullmove": 11,
+        "color": "w",
+        "rav_path": []
+      },
+      "delivered_coordinates": {
+        "full": {
+          "row": 4,
+          "col": 38,
+          "printed": true,
+          "indicator": "11."
+        },
+        "destr_structured": {
+          "row": 4,
+          "col": 4,
+          "printed": true,
+          "indicator": "11."
+        },
+        "destr_drop_empty": {
+          "row": 3,
+          "col": 73,
+          "printed": true,
+          "indicator": "11."
+        },
+        "no_comments": {
+          "row": 2,
+          "col": 49,
+          "printed": true,
+          "indicator": "11."
+        }
+      }
+    }
+  ],
+  "changed_positions": [
+    {
+      "ordinal": 1,
+      "approval_id": "A-clock-e4-e5",
+      "original_token": "{[%clk 0:01:00]}",
+      "source_start": 116,
+      "source_end": 132,
+      "move": {
+        "token_index": 6,
+        "san": "e4",
+        "raw_token": "e4",
+        "fullmove": 1,
+        "color": "w",
+        "rav_path": []
+      },
+      "action_id": "clock_empty",
+      "action": "replace",
+      "replacement_token": "{}",
+      "fee": 1
+    },
+    {
+      "ordinal": 2,
+      "approval_id": "A-wrap-note",
+      "original_token": "{[%clk 2:34:56]}",
+      "source_start": 232,
+      "source_end": 248,
+      "move": {
+        "token_index": 27,
+        "san": "h3",
+        "raw_token": "h3",
+        "fullmove": 9,
+        "color": "w",
+        "rav_path": []
+      },
+      "action_id": "wrap_short",
+      "action": "replace",
+      "replacement_token": "{[%redacted 0]}",
+      "fee": 1
+    }
+  ]
+}

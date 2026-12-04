@@ -1,0 +1,40 @@
+{
+  "ticket_coach_full": {
+    "feasible": true,
+    "total_fee": 2,
+    "choices": {
+      "1": {
+        "action_id": "clock_empty",
+        "action": "replace",
+        "replacement": "{}",
+        "fee": 1
+      },
+      "2": {
+        "action_id": "wrap_short",
+        "action": "replace",
+        "replacement": "{[%redacted 0]}",
+        "fee": 1
+      }
+    },
+    "failure_report": []
+  },
+  "ticket_replay_destr": {
+    "feasible": true,
+    "total_fee": 1,
+    "choices": {
+      "1": {
+        "action_id": "clock_delete",
+        "action": "delete",
+        "replacement": null,
+        "fee": 0
+      },
+      "2": {
+        "action_id": "wrap_short",
+        "action": "replace",
+        "replacement": "{[%redacted 0]}",
+        "fee": 1
+      }
+    },
+    "failure_report": []
+  }
+}

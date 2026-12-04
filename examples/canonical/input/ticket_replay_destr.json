@@ -1,0 +1,47 @@
+{
+  "ticket_id": "ticket_replay_destr",
+  "title": "Live replay slip - de-structured annotation export",
+  "export": "destr_drop_empty",
+  "flavour": "destr_drop_empty",
+  "export_method": "get_export_movetext_without_structured_comments with the task placeholder-drop policy",
+  "coordinate_base": "export.split('\\n'), zero-based row and column",
+  "move_number_records": [
+    {
+      "check_id": "replay:e5-number-absent",
+      "move": {
+        "fullmove": 1,
+        "color": "b",
+        "rav_path": []
+      },
+      "san": "e5",
+      "printed": false,
+      "registered": "de-structured exit adds no 1... before e5"
+    },
+    {
+      "check_id": "replay:wrap-black-number-absent",
+      "move": {
+        "fullmove": 9,
+        "color": "b",
+        "rav_path": []
+      },
+      "san": "Na5",
+      "printed": false
+    }
+  ],
+  "fragment_anchors": [
+    {
+      "check_id": "replay:anchor-e4-e5",
+      "row": 1,
+      "col": 0,
+      "fragment": "1. e4 e5",
+      "require_coordinate": true
+    },
+    {
+      "check_id": "replay:anchor-nf3",
+      "row": 1,
+      "col": 19,
+      "fragment": "2. Nf3",
+      "require_coordinate": true
+    }
+  ]
+}

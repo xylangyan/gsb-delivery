@@ -1,0 +1,55 @@
+{
+  "question_id": "GSB1109-PERSONAL-60007-CANONICAL",
+  "slip_order": [
+    "ticket_coach_full",
+    "ticket_replay_destr"
+  ],
+  "approvals": [
+    {
+      "approval_id": "A-clock-e4-e5",
+      "slip_order": 1,
+      "occurrence": 1,
+      "original_fragment": "{[%clk 0:01:00]}",
+      "actions": [
+        {
+          "id": "clock_delete",
+          "action": "delete",
+          "replacement": null,
+          "fee": 0
+        },
+        {
+          "id": "clock_empty",
+          "action": "replace",
+          "replacement": "{}",
+          "fee": 1
+        },
+        {
+          "id": "clock_redact",
+          "action": "replace",
+          "replacement": "{[%redacted 0]}",
+          "fee": 2
+        }
+      ]
+    },
+    {
+      "approval_id": "A-wrap-note",
+      "slip_order": 2,
+      "occurrence": 2,
+      "original_fragment": "{[%clk 2:34:56]}",
+      "actions": [
+        {
+          "id": "wrap_short",
+          "action": "replace",
+          "replacement": "{[%redacted 0]}",
+          "fee": 1
+        },
+        {
+          "id": "wrap_long",
+          "action": "replace",
+          "replacement": "{[%redacted 123456789]}",
+          "fee": 2
+        }
+      ]
+    }
+  ]
+}

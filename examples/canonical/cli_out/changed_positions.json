@@ -1,0 +1,40 @@
+[
+  {
+    "ordinal": 1,
+    "approval_id": "A-clock-e4-e5",
+    "original_token": "{[%clk 0:01:00]}",
+    "source_start": 116,
+    "source_end": 132,
+    "move": {
+      "token_index": 6,
+      "san": "e4",
+      "raw_token": "e4",
+      "fullmove": 1,
+      "color": "w",
+      "rav_path": []
+    },
+    "action_id": "clock_empty",
+    "action": "replace",
+    "replacement_token": "{}",
+    "fee": 1
+  },
+  {
+    "ordinal": 2,
+    "approval_id": "A-wrap-note",
+    "original_token": "{[%clk 2:34:56]}",
+    "source_start": 232,
+    "source_end": 248,
+    "move": {
+      "token_index": 27,
+      "san": "h3",
+      "raw_token": "h3",
+      "fullmove": 9,
+      "color": "w",
+      "rav_path": []
+    },
+    "action_id": "wrap_short",
+    "action": "replace",
+    "replacement_token": "{[%redacted 0]}",
+    "fee": 1
+  }
+]

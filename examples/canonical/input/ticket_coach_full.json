@@ -1,0 +1,51 @@
+{
+  "ticket_id": "ticket_coach_full",
+  "title": "Coach proofreading slip - full movetext export",
+  "export": "full",
+  "export_method": "get_all_movetext_in_pgn_export_format",
+  "coordinate_base": "export.split('\\n'), zero-based row and column",
+  "move_number_records": [
+    {
+      "check_id": "coach:e5-number-printed",
+      "move": {
+        "fullmove": 1,
+        "color": "b",
+        "rav_path": []
+      },
+      "san": "e5",
+      "printed": true,
+      "registered": "full export has 1... before e5"
+    },
+    {
+      "check_id": "coach:wrap-black-number-printed",
+      "move": {
+        "fullmove": 9,
+        "color": "b",
+        "rav_path": []
+      },
+      "san": "Na5",
+      "printed": true
+    },
+    {
+      "check_id": "coach:rav-e6-number-printed",
+      "move": {
+        "fullmove": 1,
+        "color": "b",
+        "rav_path": [
+          0
+        ]
+      },
+      "san": "e6",
+      "printed": true
+    }
+  ],
+  "fragment_anchors": [
+    {
+      "check_id": "coach:anchor-e4-prefix",
+      "row": 1,
+      "col": 0,
+      "fragment": "1. e4",
+      "require_coordinate": true
+    }
+  ]
+}
