@@ -482,6 +482,51 @@ treated as matchers. If the matcher returns True for a specific key it is consid
     >>> thaw(news_paper.transform(['weather'], discard, ['articles', ny, 'content'], discard))
     {'articles': [{'author': 'Sara'}, {'author': 'Steve'}]}
 
+Audited transformations
+~~~~~~~~~~~~~~~~~~~~~~~~
+When a reviewer needs a readable record of a batch of work order operations, ``audit_transform`` applies the same
+path/command pairs as ``transform`` (raw keys or indexes, key predicates, key/value predicates, literal values,
+callables and ``discard``) and additionally keeps track of every operation. Each operation sees the result of the
+previous one and predicates are evaluated against the values visible at that moment. It never creates new rows:
+writing through a selector that matches nothing raises instead of expanding the page.
+
+Every original row keeps its original registration number (its original index for vector rows, its original key
+for map rows), including rows that carried equal content or shared the same row object. A row whose content ends up
+unchanged keeps sharing its original object, so other pages sharing the archive are not copied.
+
+.. code:: python
+
+    >>> from pyrsistent import pmap, pvector, discard, audit_transform
+    >>> zero = pmap({'qty': 0, 'check': False})
+    >>> page = pmap({'rows': pvector([zero,
+    ...                               pmap({'qty': 2, 'check': False}),
+    ...                               pmap({'qty': 3, 'check': False}),
+    ...                               zero])})
+    >>> report = audit_transform(page, [
+    ...     (['rows', lambda _key, row: row['qty'] == 0], discard),
+    ...     (['rows', 0, 'qty'], 3),
+    ...     (['rows', lambda _key, row: row['qty'] == 3, 'check'], True),
+    ... ])
+    >>> report.revised['rows']
+    pvector([pmap({'qty': 3, 'check': True}), pmap({'qty': 3, 'check': True})])
+
+The index write runs after the deletions, so it lands on the row now at index 0 (originally registered at index 1):
+
+.. code:: python
+
+    >>> report.row_at(0).origin
+    1
+    >>> list(report.row_at(0).changed_by)
+    [2, 3]
+    >>> report.deletion_of(0).key, report.deletion_of(0).seq
+    (0, 1)
+    >>> report.deletion_of(3).key, report.deletion_of(3).seq
+    (3, 1)
+
+An approved write that leaves the value equal is still recorded with its operation number, while the row keeps its
+original object. ``report.describe()`` renders the whole revision as readable text and every part of the report is
+an ordinary immutable pyrsistent object.
+
 Evolvers
 ~~~~~~~~
 PVector, PMap and PSet all have support for a concept dubbed *evolvers*. An evolver acts like a mutable

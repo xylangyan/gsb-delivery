@@ -29,6 +29,15 @@ from pyrsistent._helpers import freeze, thaw, mutant
 
 from pyrsistent._transformations import inc, discard, rex, ny
 
+from pyrsistent._audit import (
+    audit_transform,
+    Change,
+    Deletion,
+    OperationRecord,
+    RevisionReport,
+    RowHistory,
+)
+
 from pyrsistent._toolz import get_in
 
 
@@ -44,4 +53,6 @@ __all__ = ('pmap', 'm', 'PMap',
            'immutable',
            'freeze', 'thaw', 'mutant',
            'get_in',
-           'inc', 'discard', 'rex', 'ny')
+           'inc', 'discard', 'rex', 'ny',
+           'audit_transform', 'Change', 'Deletion', 'OperationRecord',
+           'RevisionReport', 'RowHistory')

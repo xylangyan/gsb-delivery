@@ -215,3 +215,57 @@ def rex(expr: str) -> Callable[[Any], bool]: ...
 def ny(_: Any) -> bool: ...
 
 def get_in(keys: Iterable, coll: Mapping, default: Optional[Any] = None, no_default: bool = False) -> Any: ...
+
+class Change:
+    seq: int
+    origin: Any
+    path_text: str
+    key: Any
+    before: Any
+    after: Any
+    changed: bool
+
+class Deletion:
+    seq: int
+    origin: Any
+    path_text: str
+    key: Any
+    value: Any
+
+class OperationRecord:
+    seq: int
+    path_text: str
+    command: Any
+    selector: str
+    changes: PVector[Change]
+    deletions: PVector[Deletion]
+
+class RowHistory:
+    origin: Any
+    initial_index: int
+    status: str
+    final_index: Optional[int]
+    changes: PVector[Change]
+    deletion: Optional[Deletion]
+    @property
+    def changed_by(self) -> PVector[int]: ...
+
+class RevisionReport:
+    original: Any
+    revised: Any
+    row_key: Any
+    rows_path: Tuple[Any, ...]
+    operations: PVector[OperationRecord]
+    rows: PVector[RowHistory]
+    deleted_rows: PVector[RowHistory]
+    by_origin: PMap[Any, RowHistory]
+    by_final_index: PMap[int, RowHistory]
+    by_initial_index: PMap[int, PVector[RowHistory]]
+    def row(self, origin: Any) -> RowHistory: ...
+    def row_at(self, index: int) -> RowHistory: ...
+    def rows_from(self, initial_index: int) -> PVector[RowHistory]: ...
+    def deletion_of(self, origin: Any) -> Optional[Deletion]: ...
+    def operation(self, seq: int) -> OperationRecord: ...
+    def describe(self) -> str: ...
+
+def audit_transform(original: Any, operations: Iterable[Tuple[Iterable[Any], Any]], row_key: Any = ...) -> RevisionReport: ...

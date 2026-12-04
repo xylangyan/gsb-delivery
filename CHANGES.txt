@@ -1,5 +1,11 @@
 Revision history
 ----------------
+Unreleased
+ * Add ``audit_transform`` which applies the existing transform work order semantics on PMaps and PVectors while
+   producing a readable revision report: original registration of each surviving row, the operation numbers that
+   touched it, and the slot and operation behind every deletion. Unchanged rows and unrelated pages keep sharing
+   their original objects and the previous ``transform`` behaviour is untouched.
+
 0.21.0, 2026-01-11
  * Drop official support for Python 3.8 and 3.9, these versions are no longer part of the test matrix.
  * Add Python 3.13 and 3.14 to test matrix and re-establish test coverage.
