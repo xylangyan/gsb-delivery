@@ -6,3 +6,4 @@ API
 
     api/codec
     api/lexer
+    api/proof
