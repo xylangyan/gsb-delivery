@@ -1031,6 +1031,8 @@ class PublishBatch:
         self._failed = None
         self._aborted = False
         self._closed = False
+        self._attempts = []
+        self._flush_history = []
         self._stack = ExitStack()
         try:
             client = self._stack.enter_context(channel.conn_or_acquire())
@@ -1064,12 +1066,19 @@ class PublishBatch:
             except BaseException as exc:
                 self._failed = exc
                 self._buffered = 0
+                self._attempts = []
                 self.pipeline.reset()
                 raise
             self._buffered += len(commands)
+            self._attempts.append(_PublishAttempt(commands))
             if self._buffered >= self.max_size:
                 self.flush()
         return result
+
+    @property
+    def pending_attempts(self):
+        """Number of publications queued in the current pipeline attempt."""
+        return len(self._attempts)
 
     def add(self, name, *args):
         """Add one final Redis command for the message being routed."""
@@ -1082,8 +1091,9 @@ class PublishBatch:
         self._check_usable()
         if not self._buffered:
             return
+        attempts, self._attempts = self._attempts, []
         try:
-            self.pipeline.execute()
+            results = self.pipeline.execute()
         except BaseException as exc:
             self._failed = exc
             self._buffered = 0
@@ -1094,11 +1104,15 @@ class PublishBatch:
                 ) from exc
             raise
         self._buffered = 0
+        outcome = _redis_flush_outcome(attempts, results)
+        self._flush_history.append(outcome)
+        return outcome
 
     def discard(self):
         """Discard commands that have not already been executed."""
         self._aborted = True
         self._buffered = 0
+        self._attempts = []
         self.pipeline.reset()
 
     def close(self):
@@ -1106,6 +1120,13 @@ class PublishBatch:
         if not self._closed:
             self._closed = True
             self._stack.close()
+
+    @property
+    def attempts(self):
+        """Attempts included in the most recent flush, in publication order."""
+        if self._flush_history:
+            return list(self._flush_history[-1].attempts)
+        return []
 
     def _check_usable(self):
         if self._closed:
@@ -1116,6 +1137,52 @@ class PublishBatch:
             raise BatchPublishError(
                 'Redis publish batch cannot be reused after a previous failure',
             ) from self._failed
+
+
+class _PublishAttempt:
+    """One publication's Redis commands within a pipeline attempt."""
+
+    __slots__ = ('commands', 'results', 'evidence', 'result')
+
+    def __init__(self, commands):
+        self.commands = list(commands)
+        self.results = None
+        self.evidence = None
+        self.result = None
+
+
+class _RedisFlushOutcome(list):
+    """Sequence of per-attempt outcomes returned by ``PublishBatch.flush``."""
+
+    def __init__(self, attempts):
+        super().__init__(attempts)
+        self.attempts = list(attempts)
+
+
+def _redis_flush_outcome(attempts, results):
+    """Map redis-py pipeline results to per-publication evidence.
+
+    ``execute()`` returns one result per queued command.  A result proves the
+    command was accepted only when it is present and not an exception object.
+    Anything else is reported as uncertain: Redis may already have performed
+    the write.
+    """
+    results = list(results) if results is not None else []
+    cursor = 0
+    outcome = _RedisFlushOutcome(attempts)
+    for attempt in attempts:
+        end = cursor + len(attempt.commands)
+        attempt.results = results[cursor:end]
+        cursor = end
+        attempt.result = attempt.results
+        if len(attempt.results) < len(attempt.commands):
+            attempt.evidence = 'uncertain'
+        elif any(isinstance(value, BaseException)
+                 for value in attempt.results):
+            attempt.evidence = 'uncertain'
+        else:
+            attempt.evidence = 'confirmed'
+    return outcome
 
 
 class Channel(virtual.Channel):

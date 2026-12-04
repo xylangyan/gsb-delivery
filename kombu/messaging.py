@@ -11,13 +11,19 @@ from .compression import compress
 from .connection import PooledConnection, is_connection, maybe_channel
 from .entity import Exchange, Queue, maybe_delivery_mode
 from .exceptions import ContentDisallowed
+from .publish_receipts import (BatchSubmission, PublishReceipt, PublishState,
+                               apply_flush_evidence)
 from .serialization import dumps, prepare_accept_content
 from .utils.functional import ChannelPromise, maybe_list
 
 if TYPE_CHECKING:
     from types import TracebackType
 
-__all__ = ('Exchange', 'Queue', 'Producer', 'Consumer')
+__all__ = (
+    'Exchange', 'Queue', 'Producer', 'Consumer',
+    'PublishReceipt', 'PublishState', 'BatchSubmission',
+    'DEFAULT_BATCH_SIZE',
+)
 
 DEFAULT_BATCH_SIZE = 1000
 
@@ -25,11 +31,15 @@ DEFAULT_BATCH_SIZE = 1000
 class _ProducerBatchState:
     """State shared by nested batch contexts in one producer thread."""
 
-    def __init__(self, max_size):
+    def __init__(self, max_size, track=False):
         self.max_size = max_size
+        self.track = track
         self.aborted = False
         self.session = None
         self.immediate = False
+        self.receipts = []
+        self._pending = []
+        self._pending_assoc = []
 
     def _get_session(self, channel):
         if self.immediate:
@@ -50,21 +60,72 @@ class _ProducerBatchState:
     def publish(self, channel, message, **kwargs):
         if self.aborted:
             raise RuntimeError('Cannot publish through an aborted batch')
+        receipt = self._new_receipt(message, kwargs) if self.track else None
         session = self._get_session(channel)
-        if session is None:
-            return channel.basic_publish(message, **kwargs)
-        return session.publish(message, **kwargs)
+        try:
+            if session is None:
+                result = channel.basic_publish(message, **kwargs)
+                if receipt is not None:
+                    receipt._begin_attempt()
+                    receipt._resolve(
+                        'confirmed' if result is not None else None,
+                        result,
+                    )
+                return receipt if self.track else result
+            result = session.publish(message, **kwargs)
+        except BaseException:
+            if receipt is not None:
+                receipt._cancel_if_buffered()
+            raise
+        if receipt is not None:
+            receipt._begin_attempt()
+            receipt._attempt_index = getattr(session, 'pending_attempts', 0)
+            self._pending.append(receipt)
+        return receipt if self.track else result
+
+    def _new_receipt(self, message, kwargs):
+        receipt = PublishReceipt(
+            message,
+            routing_key=kwargs.get('routing_key'),
+            exchange=kwargs.get('exchange'),
+            properties=message.get('properties'),
+            headers=message.get('headers'),
+        )
+        self.receipts.append(receipt)
+        return receipt
+
+    def _take_pending(self):
+        pending, self._pending = self._pending, []
+        return pending
 
     def flush(self):
         if self.aborted:
             raise RuntimeError('Cannot flush an aborted batch')
-        if self.session is not None:
-            self.session.flush()
+        pending = self._take_pending() if self.track else []
+        if self.session is None:
+            return None
+        try:
+            result = self.session.flush()
+        except BaseException:
+            # A failed flush proves at most that the attempt ran; it does not
+            # prove individual messages failed.  Leave every covered receipt
+            # uncertain instead of guessing or retrying it.
+            for receipt in pending:
+                if receipt.is_buffered:
+                    receipt._resolve(None)
+            raise
+        if pending:
+            apply_flush_evidence(pending, result)
+        return result
 
     def abort(self):
         if self.aborted:
             return
         self.aborted = True
+        if self.track:
+            for receipt in self.receipts:
+                receipt._cancel_if_buffered()
+            self._pending = []
         if self.session is not None:
             self.session.discard()
 
@@ -76,9 +137,10 @@ class _ProducerBatchState:
 class _ProducerBatch:
     """Context manager returned by :meth:`Producer.batch`."""
 
-    def __init__(self, producer, max_size):
+    def __init__(self, producer, max_size, track=False):
         self.producer = producer
         self.max_size = max_size
+        self.track = track
         self.state = None
         self.is_outermost = False
         self.entered = False
@@ -92,9 +154,13 @@ class _ProducerBatch:
 
         state = getattr(self.producer._batch_local, 'current', None)
         if state is None:
-            state = _ProducerBatchState(self.max_size)
+            state = _ProducerBatchState(self.max_size, track=self.track)
             self.producer._batch_local.current = state
             self.is_outermost = True
+        elif self.track and not state.track:
+            raise RuntimeError(
+                'Cannot enable receipts inside an untracked publish batch',
+            )
         self.state = state
         return self
 
@@ -136,7 +202,101 @@ class _ProducerBatch:
         """Flush messages buffered by the active batch."""
         if not self.active:
             raise RuntimeError('Publish batch context is not active')
-        self.state.flush()
+        return self.state.flush()
+
+    @property
+    def receipts(self):
+        """All receipts issued by this batch, in publication order."""
+        if self.state is None:
+            return []
+        return list(self.state.receipts)
+
+    @property
+    def results(self):
+        """Alias for :attr:`receipts`."""
+        return self.receipts
+
+    def receipt(self, ticket):
+        """Return the receipt for a ticket, or ``None`` if not found."""
+        for receipt in self.receipts:
+            if receipt.ticket == ticket:
+                return receipt
+        return None
+
+    def approved(self):
+        """Return receipts that were cancelled before reaching transport.
+
+        These are the only receipts that may safely be published again when a
+        batch is restarted after an error.
+        """
+        return [
+            receipt for receipt in self.receipts
+            if receipt.state is PublishState.CANCELLED
+        ]
+
+    def pending(self):
+        """Return receipts whose transport outcome is still unknown."""
+        return [
+            receipt for receipt in self.receipts
+            if receipt.state is PublishState.UNCERTAIN
+        ]
+
+    def confirmed(self):
+        """Return receipts proven accepted by the transport."""
+        return [
+            receipt for receipt in self.receipts
+            if receipt.state is PublishState.CONFIRMED
+        ]
+
+
+class _ProducerRestartBatch(_ProducerBatch):
+    """Restart a tracked batch from receipts that were never submitted.
+
+    Each approved receipt is re-published through the producer's normal
+    :meth:`Producer.publish` path, preserving its body and routing options.
+    The old receipt is reopened first; the new receipt keeps a link to it in
+    :attr:`restarted_from`, so the caller can keep the original return
+    document and later reconcile pending receipts explicitly.
+    """
+
+    def __init__(self, producer, max_size, approved):
+        super().__init__(producer, max_size, track=True)
+        self.approved = list(approved)
+        self.republished = []
+
+    def __enter__(self):
+        context = super().__enter__()
+        for receipt in self.approved:
+            receipt._reopen()
+            new_receipt = self.producer.publish(
+                self._body(receipt),
+                routing_key=receipt.routing_key,
+                **self._publish_kwargs(receipt),
+            )
+            new_receipt.restarted_from = receipt
+            receipt._restarted_as = new_receipt
+            self.republished.append(new_receipt)
+        return context
+
+    @staticmethod
+    def _body(receipt):
+        message = receipt.body
+        if isinstance(message, dict) and 'body' in message:
+            return message['body']
+        return message
+
+    @staticmethod
+    def _publish_kwargs(receipt):
+        properties = receipt.properties or {}
+        kwargs = dict(properties)
+        delivery_mode = kwargs.pop('delivery_mode', None)
+        if receipt.exchange:
+            kwargs['exchange'] = receipt.exchange
+        if delivery_mode is not None:
+            kwargs['delivery_mode'] = delivery_mode
+        if receipt.headers:
+            kwargs['headers'] = receipt.headers
+        return kwargs
 
 
 class Producer:
@@ -263,7 +423,7 @@ class Producer:
             )
         return bool(transport_support and configured_support)
 
-    def batch(self, max_size=DEFAULT_BATCH_SIZE):
+    def batch(self, max_size=DEFAULT_BATCH_SIZE, track=False):
         """Group normal :meth:`publish` calls into transport-owned batches.
 
         Unsupported transports retain immediate publication.  A successful
@@ -273,11 +433,42 @@ class Producer:
         :param max_size: Maximum transport operations to buffer before an
             automatic flush. Must be a positive integer.
         :type max_size: int
+        :param track: Opt in to per-message receipts.  When enabled,
+            :meth:`publish` returns a :class:`~kombu.publish_receipts.
+            PublishReceipt` and the context exposes :attr:`receipts`,
+            :attr:`pending`, :attr:`confirmed`, and :attr:`approved`.
+        :type track: bool
         """
         if (isinstance(max_size, bool) or
                 not isinstance(max_size, int) or max_size <= 0):
             raise ValueError('max_size must be a positive integer')
-        return _ProducerBatch(self, max_size)
+        if not isinstance(track, bool):
+            raise ValueError('track must be a boolean')
+        return _ProducerBatch(self, max_size, track=track)
+
+    def restart_batch(self, approved, max_size=DEFAULT_BATCH_SIZE):
+        """Publish only receipts approved for a new attempt.
+
+        ``approved`` must contain receipts in :attr:`PublishState.CANCELLED`
+        state: messages that never reached the transport.  Confirmed or
+        uncertain receipts are refused so a restart cannot duplicate a
+        message whose delivery is already known or unproven.
+
+        The yielded object is a tracked :meth:`batch` context; each entry of
+        ``approved`` is re-published with its original prepared message and
+        routing options, in ticket order.
+        """
+        if not isinstance(approved, (list, tuple)):
+            approved = list(approved)
+        for receipt in approved:
+            if not isinstance(receipt, PublishReceipt):
+                raise TypeError('approved must contain PublishReceipt objects')
+            if not receipt.is_cancelled:
+                raise RuntimeError(
+                    f'Publish receipt {receipt.ticket} was already submitted',
+                )
+
+        return _ProducerRestartBatch(self, max_size, approved)
 
     def _delivery_details(self, exchange, delivery_mode=None,
                           maybe_delivery_mode=maybe_delivery_mode,
@@ -397,7 +588,6 @@ class Producer:
         if batch is not None:
             return batch.publish(channel, message, **publish_kwargs)
         return channel.basic_publish(message, **publish_kwargs)
-
     def _get_channel(self):
         channel = self._channel
         if isinstance(channel, ChannelPromise):
