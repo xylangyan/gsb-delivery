@@ -532,3 +532,30 @@ class OrderedSet(MutableSet[T], Sequence[T]):
         self._update_items(
             [item for item in self.items if item not in items_to_remove] + items_to_add
         )
+
+
+from .forwarding import (  # noqa: E402,F401
+    BlockGroup,
+    BlockWorkOrder,
+    DeliveryBlock,
+    DeliveryForwarder,
+    DeliveryPlan,
+    ForwardingImpossible,
+    ForwardingPlanner,
+    ForwardingReceipt,
+    ForwardPlan,
+    ForwardPlanner,
+    NoForwardPlan,
+    OrderConflict,
+    PlanConflict,
+    PlanError,
+    Preemption,
+    Receipt,
+    SourcePosition,
+    UnsatisfiablePlan,
+    WorkOrder,
+    ordered_blocks,
+    plan_forwarding,
+    plan_from_json,
+    send_plan,
+)

@@ -2,6 +2,12 @@
 
 Significant changes in major and minor releases of this library:
 
+## Unreleased
+
+- Added `ordered_set.forwarding` for planning ordered forwarding of original
+  delivery blocks, materializing warehouse and recipient `OrderedSet` views,
+  and reporting source-preemption conflicts against signed receipts.
+
 ## Version 4.1 (January 2022)
 
 - Packaged using flit. Wheels now exist, and setuptools is no longer required.

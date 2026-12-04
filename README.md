@@ -131,3 +131,40 @@ fast O(1) insertion, deletion, iteration and membership testing. However, `dict`
 does not provide the list-like random access features of OrderedSet. You
 would have to convert it to a list in O(N) to look up the index of an entry or
 look up an entry by its index.
+
+
+## Forwarding plans
+
+The `ordered_set.forwarding` module adds a small planner on top of
+`OrderedSet` for forwarding original delivery blocks.  Blocks keep their
+internal order and are sent once, so the warehouse is built by unioning the
+blocks in the chosen order, and each recipient view is an intersection of
+that warehouse with the receipt's lookup list.
+
+    >>> from ordered_set.forwarding import (
+    ...     DeliveryBlock, Receipt, WorkOrder, ForwardPlanner
+    ... )
+    >>> P = DeliveryBlock('P', ['x', 'z'])
+    >>> Q = DeliveryBlock('Q', ['y', 'x'])
+    >>> R = DeliveryBlock('R', ['z', 'y'])
+    >>> jia = Receipt('甲', ['x', 'y'], before=[('y', 'x')])
+    >>> yi = Receipt('乙', ['z', 'y'], before=[('y', 'z')],
+    ...              sources={'z': ('R', 0)})
+    >>> plan = ForwardPlanner(WorkOrder([P, Q, R]), [jia, yi]).plan()
+    >>> plan.block_order
+    ('Q', 'R', 'P')
+    >>> list(plan.warehouse)
+    ['y', 'x', 'z']
+    >>> plan.display
+    {'甲': ['y', 'x'], '乙': ['y', 'z']}
+
+`WorkOrder` carries each block's legal send positions, their costs, and
+optional `BlockGroup`s that travel consecutively in the work order's
+original block order.  Send positions are the ordered forwarding slots, so
+the chosen block list follows ascending slot order.  The planner minimizes
+total send cost and breaks ties by the work order's original block
+sequence.  `ForwardPlanner.check_order` explains which earlier original
+block preempted a signed source, and `NoForwardPlan` exposes the same
+diagnostics when no plan exists.
+
+Ordinary `OrderedSet` behavior is unchanged.
