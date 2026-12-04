@@ -31,6 +31,7 @@ Repository = "https://github.com/breezy-team/patiencediff"
 
 [project.scripts]
 patiencediff = "patiencediff.__main__:main"
+patiencediff-roots = "patiencediff.roots:main"
 
 [tool.setuptools]
 packages = ["patiencediff"]

@@ -43,3 +43,18 @@ Or from Python::
      b
     -b
     -c
+
+Line roots
+==========
+
+For approved version graphs, ``patiencediff-roots`` answers which actual
+occurrences a target line can come from without combining routes line by
+line::
+
+    python -m patiencediff.roots graph.json --line 2
+
+The JSON graph holds full versions and approved old-to-new edges.  The
+command reuses cached per-edge matching blocks from the pure-Python
+matcher, keeps route origins as spans, and reports either a determined
+occurrence or two complete legal routes for a pending point.
+``python -m patiencediff file_a file_b`` remains the ordinary diff command.
