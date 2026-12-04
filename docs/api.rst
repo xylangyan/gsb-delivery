@@ -210,6 +210,95 @@ CPU
   .. versionchanged:: 8.0.0
      Windows: :field:`soft_interrupts` is no longer always ``0``.
 
+.. function:: process_cpu_snapshot(processes)
+
+  Read the raw CPU counters of a whole group of processes at one actual
+  sampling moment. *processes* is an iterable of PIDs or
+  :class:`Process` objects.
+
+  Return a :class:`ProcessCpuSnapshot`. Its ``sampled_at`` attribute is the
+  time the group was read, shared by every item. Processes which cannot be
+  read (e.g. they disappeared) are placed in its ``errors`` mapping; the rest
+  of the group is still returned.
+
+  Each item keeps the raw :meth:`Process.cpu_times` value, so callers can
+  compute and audit a delta themselves. This function does not read, cache or
+  update :meth:`Process.cpu_percent` state.
+
+  .. code-block:: pycon
+
+     >>> import psutil
+     >>> snap = psutil.process_cpu_snapshot([1, 2, 3])
+     >>> snap.sampled_at
+     12823.4
+     >>> snap[1].cpu_seconds
+     12.5
+
+  .. versionadded:: 8.0.0
+
+.. class:: ProcessCpuSnapshot
+
+  The result of :func:`process_cpu_snapshot`. Read-only. It exposes the
+  ``sampled_at``, ``requested``, ``samples``, ``errors``, ``missing`` and
+  ``complete`` attributes, and supports ``in``, ``len()`` and indexing by PID.
+
+.. class:: ProcessCpuReport
+
+  A stateful CPU report with its own sampling window, so independent reports
+  (for example a 1 second "fast" one and a 4 second "slow" one) do not share
+  or advance each other's baseline.
+
+  .. method:: sample(processes, require_all=False)
+
+    Read a new :func:`process_cpu_snapshot` and try to commit it as the window
+    end. Return a :class:`ProcessCpuReportResult`.
+
+    The first successful commit only establishes the baseline. A later commit
+    produces the window: its start is the previously committed snapshot and its
+    end is the new one, so window times are the two actual sampling moments,
+    not the requested interval.
+
+  .. method:: commit(snapshot, require_all=False, expected_version=None)
+
+    Commit an already-read snapshot. *expected_version* is the report
+    ``version`` observed before the snapshot was read; when another commit
+    has advanced that baseline in the meantime the commit is discarded
+    (``result.contended``) and the same old baseline is advanced only once.
+
+  If *require_all* is true the commit is all-or-nothing: when any requested
+  item is not fully verifiable the whole commit is rejected, the baseline is
+  left untouched, and no other item's baseline is advanced either.
+
+  The ``version`` attribute is a monotonically increasing baseline version,
+  ``baseline`` is the last committed snapshot, ``last_result`` is the latest
+  result, and ``reset()`` discards the baseline.
+
+  .. versionadded:: 8.0.0
+
+.. class:: ProcessCpuReportResult
+
+  The outcome of one report commit. It exposes ``committed``, ``reason``
+  (``"baseline"``, ``"window"``, ``"rejected"`` or ``"contended"``),
+  ``window_start``, ``window_end``, ``duration``, ``items``,
+  ``verifiable``, ``excluded``, ``categories``, ``total_seconds`` and
+  ``total_percent``.
+
+  Only items whose two endpoints are the same process generation (equal
+  ``create_time``) and both carry CPU evidence, with non decreasing cumulative
+  counters, are verifiable and contribute to ``total_seconds``. Everything
+  else is listed apart in ``categories``: missing endpoints, unknown identity,
+  reused PIDs (same PID, different ``create_time``) and counter regressions.
+
+  ``total_percent`` is ``total_seconds`` over the window's actual elapsed
+  time (``window_end - window_start``); like :meth:`Process.cpu_percent` it
+  may exceed 100 for multi-threaded processes.
+
+.. class:: ProcessCpuReportItem
+
+  The per-process verdict for a window: ``status``, ``start_time``,
+  ``end_time``, the raw ``start_cpu_times`` / ``end_cpu_times``, both
+  ``create_time`` values, ``cpu_seconds`` and ``percent``.
+
 .. function:: cpu_freq(percpu=False)
 
   Return :field:`current`, :field:`min` and :field:`max` CPU frequencies

@@ -34,6 +34,7 @@ import threading
 import time
 import warnings
 from typing import TYPE_CHECKING as _TYPE_CHECKING
+from typing import NamedTuple as _NamedTuple
 
 try:
     import pwd
@@ -234,14 +235,16 @@ __all__ = [
     "SUNOS", "WINDOWS", "AIX",
 
     # classes
-    "Process", "ProcessSnapshot", "Popen",
+    "Process", "ProcessSnapshot", "Popen", "ProcessCpuSample",
+    "ProcessCpuReport", "ProcessCpuSnapshot", "ProcessCpuReportResult",
+    "ProcessCpuReportItem",
 
     # functions
     "pid_exists", "pids", "process_iter", "wait_procs",             # proc
     "memory_physical", "memory_swap",                               # memory
     "virtual_memory", "swap_memory",
     "cpu_times", "cpu_percent", "cpu_times_percent", "cpu_count",   # cpu
-    "cpu_stats", "getloadavg",  # "cpu_freq",
+    "cpu_stats", "getloadavg", "process_cpu_snapshot",  # "cpu_freq",
     "net_io_counters", "net_connections", "net_if_addrs",           # network
     "net_if_stats",
     "disk_io_counters", "disk_partitions", "disk_usage",            # disk
@@ -2328,6 +2331,679 @@ def cpu_times_percent(
         for t1, t2 in zip(tot1, _last_per_cpu_times_2[tid]):
             ret.append(calculate(t1, t2))
         return ret
+
+
+# =====================================================================
+# --- Group process CPU sampling
+# =====================================================================
+
+
+class ProcessCpuSample(_NamedTuple):
+    """The CPU-related evidence collected for one process by
+    `process_cpu_snapshot()`.
+
+    `cpu_times` is the raw :meth:`Process.cpu_times` value (a
+    cumulative counter, in seconds), or ``None`` if it could not be
+    read. `create_time` is the process creation time, used to tell
+    whether two samples refer to the same process generation, or
+    ``None`` when the platform did not provide it. `sampled_at` is the
+    actual time the group was sampled.
+    """
+
+    pid: int
+    create_time: float | None
+    cpu_times: pcputimes | None
+    sampled_at: float
+
+    @property
+    def cpu_seconds(self) -> float | None:
+        """The raw cumulative user + system CPU seconds, or ``None``."""
+        if self.cpu_times is None:
+            return None
+        return self.cpu_times.user + self.cpu_times.system
+
+
+class ProcessCpuSnapshot:
+    """The result of `process_cpu_snapshot()`: CPU evidence for a whole
+    group of processes read at a single sampling moment.
+
+    `sampled_at` is the actual sampling time. `samples` maps each PID
+    that was successfully read to a `ProcessCpuSample`. `errors` maps
+    the PIDs that could not be read to the exception that was raised
+    (e.g. `NoSuchProcess` or `AccessDenied`).
+    """
+
+    def __init__(
+        self,
+        sampled_at: float,
+        samples: dict[int, ProcessCpuSample],
+        errors: dict[int, BaseException],
+        requested: tuple[int, ...],
+    ):
+        self._sampled_at = sampled_at
+        self._samples = dict(samples)
+        self._errors = dict(errors)
+        self._requested = tuple(requested)
+
+    @property
+    def sampled_at(self) -> float:
+        """The actual time the group was sampled."""
+        return self._sampled_at
+
+    @property
+    def requested(self) -> tuple[int, ...]:
+        """The PIDs which were requested, in the order given."""
+        return self._requested
+
+    @property
+    def samples(self) -> dict[int, ProcessCpuSample]:
+        """A new dict mapping PIDs to their `ProcessCpuSample`."""
+        return dict(self._samples)
+
+    @property
+    def errors(self) -> dict[int, BaseException]:
+        """A new dict mapping missing PIDs to the exception raised."""
+        return dict(self._errors)
+
+    @property
+    def missing(self) -> tuple[int, ...]:
+        """The requested PIDs for which no sample could be read."""
+        return tuple(
+            pid for pid in self._requested if pid not in self._samples
+        )
+
+    @property
+    def complete(self) -> bool:
+        """True if every requested PID was sampled successfully."""
+        return not self.missing
+
+    def get(self, pid: int, default=None):
+        """Return the sample for *pid*, or *default*."""
+        return self._samples.get(pid, default)
+
+    def error(self, pid: int):
+        """Return the exception raised while reading *pid*, or None."""
+        return self._errors.get(pid)
+
+    def __contains__(self, pid: int) -> bool:
+        return pid in self._samples
+
+    def __getitem__(self, pid: int) -> ProcessCpuSample:
+        return self._samples[pid]
+
+    def __iter__(self):
+        return iter(self._samples)
+
+    def __len__(self) -> int:
+        return len(self._samples)
+
+    def __bool__(self) -> bool:
+        return bool(self._samples)
+
+    def __repr__(self) -> str:
+        return "{}(sampled_at={!r}, processes={}, missing={})".format(
+            self.__class__.__name__,
+            self._sampled_at,
+            len(self._samples),
+            len(self.missing),
+        )
+
+
+# The concrete Process class, captured at import time. It is kept in a
+# private alias so the group sampler still recognizes Process objects
+# when the public `Process` name is patched (e.g. in tests).
+_ProcessImpl = Process
+_cpu_sample_clock = _timer
+
+
+def _is_process_object(obj) -> bool:
+    return isinstance(obj, _ProcessImpl)
+
+
+@contextlib.contextmanager
+def _process_oneshot(proc):
+    """Enter `Process.oneshot()` when available.
+
+    Tests and third-party doubles may implement only `create_time()` and
+    `cpu_times()`, without the optional oneshot() context manager.
+    """
+    oneshot = getattr(proc, "oneshot", None)
+    if oneshot is None:
+        yield
+    else:
+        with oneshot():
+            yield
+
+
+def process_cpu_snapshot(processes) -> ProcessCpuSnapshot:
+    """Read raw CPU times for a group of processes at once.
+
+    *processes* is an iterable of PIDs or `Process` objects. Each item
+    is read once, in input order, and the resulting samples share the
+    same actual `sampled_at` time. Use the result as an endpoint of a
+    `ProcessCpuReport` window, or inspect it directly.
+
+    Processes which disappear or cannot be read are recorded in
+    `ProcessCpuSnapshot.errors` instead of making the whole call fail.
+
+    Unlike `Process.cpu_percent()` this function does not use, cache or
+    update any per-process CPU percentage state. It returns the raw
+    cumulative CPU seconds exactly as read, so the delta and the
+    elapsed time can be audited separately.
+    """
+    try:
+        iterator = iter(processes)
+    except TypeError:
+        msg = "processes must be an iterable of PIDs or Process objects"
+        raise TypeError(msg) from None
+
+    targets = []
+    seen = set()
+    for item in iterator:
+        if _is_process_object(item):
+            pid, proc = item.pid, item
+        elif isinstance(item, int) and not isinstance(item, bool):
+            pid, proc = item, None
+        else:
+            msg = (
+                "processes must contain PIDs or Process objects (got"
+                f" {type(item).__name__})"
+            )
+            raise TypeError(msg)
+        if pid < 0:
+            msg = f"pid must be a positive integer (got {pid})"
+            raise ValueError(msg)
+        if pid not in seen:
+            seen.add(pid)
+            targets.append((pid, proc))
+
+    requested = tuple(pid for pid, _ in targets)
+    samples = {}
+    errors = {}
+    sampled_at = _cpu_sample_clock()
+    for pid, proc in targets:
+        try:
+            if proc is None:
+                proc = Process(pid)
+            with _process_oneshot(proc):
+                try:
+                    create_time = proc.create_time()
+                    if not create_time:
+                        # macOS zombies and Windows AccessDenied report 0 /
+                        # None: not proof of a different generation.
+                        create_time = None
+                except (AccessDenied, ZombieProcess):
+                    # CPU times may still be readable. Record the
+                    # sample, but its identity is unproven.
+                    create_time = None
+                cpu_times = proc.cpu_times()
+        except (NoSuchProcess, ZombieProcess, AccessDenied) as err:
+            errors[pid] = err
+        else:
+            samples[pid] = ProcessCpuSample(
+                pid, create_time, cpu_times, sampled_at
+            )
+
+    return ProcessCpuSnapshot(sampled_at, samples, errors, requested)
+
+
+_STATUS_OK = "ok"
+_STATUS_MISSING_START = "missing_start"
+_STATUS_MISSING_END = "missing_end"
+_STATUS_MISSING_BOTH = "missing_both"
+_STATUS_MISSING_CPU_TIMES = "missing_cpu_times"
+_STATUS_IDENTITY_UNKNOWN = "identity_unknown"
+_STATUS_NEW_GENERATION = "new_generation"
+_STATUS_COUNTER_REGRESSION = "counter_regression"
+
+
+class ProcessCpuReportItem(_NamedTuple):
+    """The per-process verdict for a `ProcessCpuReport` window.
+
+    `status` is one of:
+
+    - ``"ok"``: both endpoints describe the same process generation,
+      both carry CPU evidence, and the cumulative counters did not
+      decrease. Only these items contribute to the report total.
+    - ``"missing_start"`` / ``"missing_end"`` / ``"missing_both"``:
+      no usable sample at one or both endpoints.
+    - ``"missing_cpu_times"``: the endpoint exists but has no raw
+      CPU evidence.
+    - ``"identity_unknown"``: ``create_time`` is unavailable at one or
+      both endpoints, so process generation equality cannot be proven.
+    - ``"new_generation"``: same PID, different ``create_time``; the
+      PID was reused and the two CPU counters are not comparable.
+    - ``"counter_regression"``: the raw cumulative CPU value decreased
+      between the two endpoints.
+
+    `start_time` and `end_time` are the actual sample times. The raw
+    cumulative `cpu_times` values are kept so the delta can be audited.
+    `cpu_seconds` and `percent` are only set for ``"ok"`` items.
+    """
+
+    pid: int
+    status: str
+    start_time: float | None
+    end_time: float | None
+    start_create_time: float | None
+    end_create_time: float | None
+    start_cpu_times: pcputimes | None
+    end_cpu_times: pcputimes | None
+    cpu_seconds: float | None
+    percent: float | None
+
+    @property
+    def verifiable(self) -> bool:
+        """True if this item can be included in the report total."""
+        return self.status == _STATUS_OK
+
+    @property
+    def start_cpu_seconds(self) -> float | None:
+        """The raw cumulative CPU seconds at the window start."""
+        if self.start_cpu_times is None:
+            return None
+        return self.start_cpu_times.user + self.start_cpu_times.system
+
+    @property
+    def end_cpu_seconds(self) -> float | None:
+        """The raw cumulative CPU seconds at the window end."""
+        if self.end_cpu_times is None:
+            return None
+        return self.end_cpu_times.user + self.end_cpu_times.system
+
+
+class ProcessCpuReportResult:
+    """The outcome of one `ProcessCpuReport` commit.
+
+    `committed` tells whether the end snapshot became the report's new
+    baseline. `reason` is one of ``"baseline"`` (first committed
+    snapshot), ``"window"`` (a committed window), ``"rejected"`` (the
+    whole group was required but at least one item was not fully
+    verifiable, so the baseline was left untouched) or
+    ``"contended"`` (another commit advanced the same old baseline
+    first, so this snapshot was discarded).
+
+    `items` maps PIDs to `ProcessCpuReportItem`; use `verifiable`,
+    `excluded` and `categories` to inspect the per-status breakdown.
+    `total_seconds` is the sum of the raw CPU seconds of verifiable
+    items only, and `total_percent` is that total over the report
+    window's actual elapsed time.
+    """
+
+    def __init__(
+        self,
+        *,
+        committed: bool,
+        reason: str,
+        start_snapshot: ProcessCpuSnapshot | None,
+        end_snapshot: ProcessCpuSnapshot | None,
+        items: dict[int, ProcessCpuReportItem],
+        version: int,
+    ):
+        self._committed = committed
+        self._reason = reason
+        self._start_snapshot = start_snapshot
+        self._end_snapshot = end_snapshot
+        self._items = dict(items)
+        self._version = version
+        self._window_start = (
+            start_snapshot.sampled_at if start_snapshot is not None else None
+        )
+        self._window_end = (
+            end_snapshot.sampled_at if end_snapshot is not None else None
+        )
+
+    @property
+    def committed(self) -> bool:
+        """Whether the end snapshot advanced the report baseline."""
+        return self._committed
+
+    @property
+    def reason(self) -> str:
+        """Why the commit succeeded or not."""
+        return self._reason
+
+    @property
+    def rejected(self) -> bool:
+        """True if a required whole-group commit was refused."""
+        return self._reason == "rejected"
+
+    @property
+    def contended(self) -> bool:
+        """True if the commit lost a race on the same old baseline."""
+        return self._reason == "contended"
+
+    @property
+    def version(self) -> int:
+        """The report baseline version after this call."""
+        return self._version
+
+    @property
+    def start_snapshot(self) -> ProcessCpuSnapshot | None:
+        """The window start snapshot, if there was a baseline."""
+        return self._start_snapshot
+
+    @property
+    def end_snapshot(self) -> ProcessCpuSnapshot | None:
+        """The snapshot this call tried to commit."""
+        return self._end_snapshot
+
+    @property
+    def window_start(self) -> float | None:
+        """The actual sample time of the window start."""
+        return self._window_start
+
+    @property
+    def window_end(self) -> float | None:
+        """The actual sample time of the window end."""
+        return self._window_end
+
+    @property
+    def duration(self) -> float | None:
+        """The actual elapsed time of the window, in seconds."""
+        if self._window_start is None or self._window_end is None:
+            return None
+        return self._window_end - self._window_start
+
+    @property
+    def items(self) -> dict[int, ProcessCpuReportItem]:
+        """A new dict mapping PIDs to their per-item verdict."""
+        return dict(self._items)
+
+    @property
+    def verifiable(self) -> list[ProcessCpuReportItem]:
+        """The items which may be included in the total."""
+        return [item for item in self._items.values() if item.verifiable]
+
+    @property
+    def excluded(self) -> list[ProcessCpuReportItem]:
+        """The items which may not be included in the total."""
+        return [item for item in self._items.values() if not item.verifiable]
+
+    @property
+    def categories(self) -> dict[str, list[ProcessCpuReportItem]]:
+        """Non-ok items grouped by status, each category listed apart."""
+        ret = {}
+        for item in self._items.values():
+            if not item.verifiable:
+                ret.setdefault(item.status, []).append(item)
+        return ret
+
+    @property
+    def total_seconds(self) -> float:
+        """The sum of the raw CPU seconds of verifiable items only."""
+        return sum(
+            item.cpu_seconds or 0.0
+            for item in self._items.values()
+            if item.verifiable
+        )
+
+    @property
+    def total_percent(self) -> float | None:
+        """`total_seconds` over the window elapsed time, as a
+        percentage. A multi-threaded process may exceed 100.
+        """
+        duration = self.duration
+        if not duration or duration <= 0:
+            return None
+        return round((self.total_seconds / duration) * 100.0, 1)
+
+    def __repr__(self) -> str:
+        return (
+            f"{self.__class__.__name__}(reason={self._reason!r},"
+            f" committed={self._committed}, items={len(self._items)},"
+            f" total_seconds={self.total_seconds!r},"
+            f" total_percent={self.total_percent!r})"
+        )
+
+
+class ProcessCpuReport:
+    """A stateful CPU report with its own sampling window.
+
+    Two independent reports (e.g. a fast one and a slow one) have
+    independent baselines: commits on one never advance the other.
+    The window start and end are the two group snapshots this report
+    successfully committed. A rejected or contended commit leaves the
+    baseline untouched, so the next window still starts from the last
+    confirmed whole-group snapshot.
+
+    Typical use::
+
+      report = psutil.ProcessCpuReport()
+      report.sample(pids)  # first call: commits the baseline
+      time.sleep(1)
+      result = report.sample(pids)
+      for item in result.items.values():
+          print(item.pid, item.status, item.percent)
+
+    `sample()` reads a fresh group snapshot and tries to commit it.
+    `commit()` commits a snapshot read elsewhere. Both are safe to call
+    from multiple threads: a commit only succeeds if the report
+    baseline it was computed against is still current, so the same old
+    baseline is advanced at most once.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._baseline = None
+        self._version = 0
+        self._last_result = None
+
+    @property
+    def baseline(self) -> ProcessCpuSnapshot | None:
+        """The last successfully committed whole-group snapshot."""
+        return self._baseline
+
+    @property
+    def version(self) -> int:
+        """A monotonically increasing baseline version."""
+        return self._version
+
+    @property
+    def last_result(self) -> ProcessCpuReportResult | None:
+        """The result of the last `sample()` / `commit()` call."""
+        return self._last_result
+
+    def reset(self) -> None:
+        """Discard the baseline and start over."""
+        with self._lock:
+            self._baseline = None
+            self._version = 0
+            self._last_result = None
+
+    def sample(
+        self, processes, require_all: bool = False
+    ) -> ProcessCpuReportResult:
+        """Read a group snapshot and try to commit it as the window end.
+
+        *require_all* makes this an all-or-nothing whole-group commit:
+        if any requested item is not fully verifiable (missing endpoint,
+        missing CPU evidence, unknown generation, reused PID or
+        regressed counter) the commit is rejected and the baseline is
+        not advanced for any item.
+
+        Reading happens outside the report lock; the commit only
+        succeeds if the baseline version observed before the read is
+        still current. Otherwise another commit already advanced that
+        baseline and this one is discarded as ``"contended"``.
+        """
+        with self._lock:
+            expected_version = self._version
+        snapshot = process_cpu_snapshot(processes)
+        return self._try_commit(
+            snapshot,
+            require_all=require_all,
+            expected_version=expected_version,
+        )
+
+    def commit(
+        self,
+        snapshot: ProcessCpuSnapshot,
+        require_all: bool = False,
+        expected_version: int | None = None,
+    ) -> ProcessCpuReportResult:
+        """Commit an already-read group snapshot as the window end.
+
+        *require_all* has the same meaning as in `sample()`. Pass
+        *expected_version* (the report `version` observed before the
+        snapshot was read) to make a stale commit fail as
+        ``"contended"``; leave it as None to commit against whatever
+        baseline is current.
+        """
+        if not isinstance(snapshot, ProcessCpuSnapshot):
+            msg = (
+                "snapshot must be a ProcessCpuSnapshot (got"
+                f" {type(snapshot).__name__})"
+            )
+            raise TypeError(msg)
+        with self._lock:
+            if expected_version is not None:
+                return self._try_commit(
+                    snapshot,
+                    require_all=require_all,
+                    expected_version=expected_version,
+                )
+            return self._commit_locked(snapshot, require_all)
+
+    def _try_commit(
+        self, snapshot, *, require_all, expected_version
+    ) -> ProcessCpuReportResult:
+        with self._lock:
+            if expected_version != self._version:
+                result = ProcessCpuReportResult(
+                    committed=False,
+                    reason="contended",
+                    start_snapshot=self._baseline,
+                    end_snapshot=snapshot,
+                    items={},
+                    version=self._version,
+                )
+                self._last_result = result
+                return result
+            return self._commit_locked(snapshot, require_all)
+
+    def _commit_locked(self, snapshot, require_all) -> ProcessCpuReportResult:
+        baseline = self._baseline
+        if baseline is None:
+            if require_all:
+                rejected = [
+                    pid
+                    for pid in snapshot.requested
+                    if not self._sample_usable(snapshot.get(pid))
+                ]
+                if rejected:
+                    result = ProcessCpuReportResult(
+                        committed=False,
+                        reason="rejected",
+                        start_snapshot=None,
+                        end_snapshot=snapshot,
+                        items={},
+                        version=self._version,
+                    )
+                    self._last_result = result
+                    return result
+            self._baseline = snapshot
+            self._version += 1
+            result = ProcessCpuReportResult(
+                committed=True,
+                reason="baseline",
+                start_snapshot=None,
+                end_snapshot=snapshot,
+                items={},
+                version=self._version,
+            )
+            self._last_result = result
+            return result
+
+        duration = snapshot.sampled_at - baseline.sampled_at
+        pids = list(dict.fromkeys(baseline.requested + snapshot.requested))
+        items = {
+            pid: self._make_item(
+                pid, baseline.get(pid), snapshot.get(pid), duration
+            )
+            for pid in pids
+        }
+        if require_all and any(not item.verifiable for item in items.values()):
+            result = ProcessCpuReportResult(
+                committed=False,
+                reason="rejected",
+                start_snapshot=baseline,
+                end_snapshot=snapshot,
+                items=items,
+                version=self._version,
+            )
+            self._last_result = result
+            return result
+
+        self._baseline = snapshot
+        self._version += 1
+        result = ProcessCpuReportResult(
+            committed=True,
+            reason="window",
+            start_snapshot=baseline,
+            end_snapshot=snapshot,
+            items=items,
+            version=self._version,
+        )
+        self._last_result = result
+        return result
+
+    @staticmethod
+    def _sample_usable(sample: ProcessCpuSample | None) -> bool:
+        return (
+            sample is not None
+            and sample.cpu_times is not None
+            and sample.create_time is not None
+        )
+
+    @staticmethod
+    def _make_item(pid, start, end, duration):
+        start_time = start.sampled_at if start is not None else None
+        end_time = end.sampled_at if end is not None else None
+        start_ctime = start.create_time if start is not None else None
+        end_ctime = end.create_time if end is not None else None
+        start_cpu = start.cpu_times if start is not None else None
+        end_cpu = end.cpu_times if end is not None else None
+        cpu_seconds = None
+        percent = None
+
+        if start is None and end is None:
+            status = _STATUS_MISSING_BOTH
+        elif start is None:
+            status = _STATUS_MISSING_START
+        elif end is None:
+            status = _STATUS_MISSING_END
+        elif start_cpu is None or end_cpu is None:
+            status = _STATUS_MISSING_CPU_TIMES
+        elif not start_ctime or not end_ctime:
+            # Same rule as Process._cmp_idents(): a missing create_time
+            # is "unknown", not proof of a different generation.
+            status = _STATUS_IDENTITY_UNKNOWN
+        elif start_ctime != end_ctime:
+            status = _STATUS_NEW_GENERATION
+        else:
+            start_seconds = start_cpu.user + start_cpu.system
+            end_seconds = end_cpu.user + end_cpu.system
+            if end_seconds < start_seconds:
+                status = _STATUS_COUNTER_REGRESSION
+            else:
+                status = _STATUS_OK
+                cpu_seconds = end_seconds - start_seconds
+                if duration > 0:
+                    percent = round((cpu_seconds / duration) * 100.0, 1)
+
+        return ProcessCpuReportItem(
+            pid=pid,
+            status=status,
+            start_time=start_time,
+            end_time=end_time,
+            start_create_time=start_ctime,
+            end_create_time=end_ctime,
+            start_cpu_times=start_cpu,
+            end_cpu_times=end_cpu,
+            cpu_seconds=cpu_seconds,
+            percent=percent,
+        )
 
 
 def cpu_stats() -> scpustats:

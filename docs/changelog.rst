@@ -76,6 +76,15 @@ Changelog
 - :gh:`3100`, [Linux], [SunOS], [AIX]: new :func:`set_procfs_path` function to
   relocate ``/proc``, and :data:`PROCFS_PATH` now defaults to the
   :envvar:`PSUTIL_PROCFS_PATH` environment variable when set.
+- :gh:`3133`: new :func:`process_cpu_snapshot` function, plus the
+  :class:`ProcessCpuReport` stateful report (and its
+  :class:`ProcessCpuReportResult` / :class:`ProcessCpuReportItem` /
+  :class:`ProcessCpuSample` / :class:`ProcessCpuSnapshot` companions). A group
+  of processes is read at one actual sampling moment, keeping the raw
+  cumulative CPU seconds; a report window starts and ends at two snapshots it
+  successfully committed, and only items proven to belong to the same process
+  generation contribute to the total. PID reuse, missing endpoints and
+  regressed counters are listed apart.
 
 Reorganization of process memory APIs (:gh:`2731`, :gh:`2736`, :gh:`2733`,
 :gh:`2988`).
