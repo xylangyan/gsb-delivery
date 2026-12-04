@@ -56,3 +56,40 @@ It will save us both time and unnecessary effort.
 
 The implementation is based on https://github.com/snark/ignorance/ by
 Steve Cook.
+
+## Read-only .gitignore diff book
+
+`diff_book.py` compares two complete historical `.gitignore` texts and
+replays query requests through this frozen parser, using each version's
+own native dispatch (forward `any` when the file has no negation, reverse
+last-match when it does). For every request it records the plain boolean
+and the single original rule that actually decided it; a request with no
+matching rule is marked `no_match` (default allow), distinct from an allow
+produced by a negation rule.
+
+Requests only accept relative names inside one explicitly given root
+(absolute names and `..` are rejected). Nothing is scanned, resolved, or
+symlink-followed, and both matcher forms are supported as separate
+requests: `FORM_STR` keeps a trailing `/`, `FORM_PATH` builds a `Path`.
+
+```python
+from diff_book import QueryTemplate, FORM_STR, FORM_PATH, build_diff_book
+
+book = build_diff_book(
+    '*.tmp\na.tmp\n',
+    '*.tmp\na.tmp\n!unrelated.txt\n',
+    root='/proj',
+    templates=[
+        QueryTemplate('a.tmp', forms=(FORM_STR, FORM_PATH)),
+        QueryTemplate('seg{n}/{c}.log', charset='ab', number_range=(0, 999)),
+    ],
+)
+```
+
+Templates stream lazily (`{n}` is an equal-width padded range, `{c}` a
+finite charset), so no full path list is materialized. Results land in
+three buckets: `decision_changed`, `basis_changed` (same boolean, another
+original rule), and `unchanged`. Rules keep stable registration ids across
+versions, so a line-number shift alone does not count as a new basis;
+`book.replay(entry)` re-runs both native matchers, and `render_report(book)`
+prints the book. Run `python diff_book.py` for the worked small samples.
