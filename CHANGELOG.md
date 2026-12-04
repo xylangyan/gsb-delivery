@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Add analysis module with joint morphological analysis tables that record each token's exact approved feature pairings alongside an unchanged CoNLL-U corpus, solved against a shared registry of feature groups at minimum registered cost.
+
 ## [4.1.1] - 2026-07-04
 ### Changed
 - More accurate type hints on write_sentence and write_corpus.

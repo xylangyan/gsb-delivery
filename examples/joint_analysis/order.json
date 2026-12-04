@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "W": {
+      "cost": 2,
+      "columns": {
+        "Case": ["Nom", "Acc"],
+        "Number": ["Plur"]
+      }
+    },
+    "X": {
+      "cost": 2,
+      "columns": {
+        "Case": ["Nom"],
+        "Number": ["Sing"]
+      }
+    },
+    "Y": {
+      "cost": 2,
+      "columns": {
+        "Case": ["Acc"],
+        "Number": ["Plur"]
+      }
+    },
+    "Z": {
+      "cost": 1,
+      "columns": {
+        "Case": ["Nom"],
+        "Number": ["Plur"]
+      }
+    }
+  },
+  "words": [
+    {
+      "sentence": "case-number-1",
+      "token": "1",
+      "approved": [
+        {"Case": "Nom", "Number": "Sing"},
+        {"Case": "Acc", "Number": "Plur"}
+      ],
+      "groups": ["X", "Y"]
+    },
+    {
+      "sentence": "case-number-1",
+      "token": "2",
+      "approved": [
+        {"Case": "Nom", "Number": "Sing"},
+        {"Case": "Acc", "Number": "Plur"},
+        {"Case": "Nom", "Number": "Plur"}
+      ],
+      "groups": ["X", "Y", "Z", "W"]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "cost": 5,
+  "chosen": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "groups": {
+    "W": {
+      "cost": 2,
+      "columns": {
+        "Case": [
+          "Acc",
+          "Nom"
+        ],
+        "Number": [
+          "Plur"
+        ]
+      }
+    },
+    "X": {
+      "cost": 2,
+      "columns": {
+        "Case": [
+          "Nom"
+        ],
+        "Number": [
+          "Sing"
+        ]
+      }
+    },
+    "Y": {
+      "cost": 2,
+      "columns": {
+        "Case": [
+          "Acc"
+        ],
+        "Number": [
+          "Plur"
+        ]
+      }
+    },
+    "Z": {
+      "cost": 1,
+      "columns": {
+        "Case": [
+          "Nom"
+        ],
+        "Number": [
+          "Plur"
+        ]
+      }
+    }
+  },
+  "words": [
+    {
+      "sentence": "case-number-1",
+      "token": "1",
+      "available": [
+        "X",
+        "Y"
+      ],
+      "claimed": [
+        "X",
+        "Y"
+      ],
+      "analyses": [
+        {
+          "Case": "Acc",
+          "Number": "Plur"
+        },
+        {
+          "Case": "Nom",
+          "Number": "Sing"
+        }
+      ]
+    },
+    {
+      "sentence": "case-number-1",
+      "token": "2",
+      "available": [
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ],
+      "claimed": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "analyses": [
+        {
+          "Case": "Acc",
+          "Number": "Plur"
+        },
+        {
+          "Case": "Nom",
+          "Number": "Plur"
+        },
+        {
+          "Case": "Nom",
+          "Number": "Sing"
+        }
+      ]
+    }
+  ]
+}

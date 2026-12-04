@@ -1,0 +1,4 @@
+# sent_id = case-number-1
+# text = 甲乙
+1	甲	甲	NOUN	_	Case=Acc,Nom|Number=Plur,Sing	2	nsubj	_	_
+2	乙	乙	NOUN	_	Case=Acc,Nom|Number=Plur,Sing	0	root	_	_

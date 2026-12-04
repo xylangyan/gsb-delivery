@@ -39,6 +39,7 @@ For more information, the github_ project page has examples, tests, and source c
    Custom Formats <custom>
    README <readme>
    CHANGELOG <changelog>
+   pyconll/analysis
    pyconll/conllu
    pyconll/exception
    pyconll/format
