@@ -214,6 +214,56 @@ Command example in ipython:
     yop.attachments  # to get attachments, embedded or paths to files 
 ```
 
+Offline CC type-6 panel reconstruction
+======================================
+
+`mdfreader.offline_rebuild` (also importable as `mdfreader.rebuild` /
+`mdfreader.reconstruction` / `mdfreader.offline_reconstruction`) rebuilds the
+bounded 32-bit raw codes behind withdrawn ADC streams from two panel records:
+the integer acquisition panel (integer-dtype CC type-6 table, closed
+`[low, high]` boundaries) and the floating-point review spot-check panel
+(float-dtype table, half-open `[low, high)` boundaries).  It mirrors the fixed
+`_value_range_to_value_table_conversion` semantics — registered row order with
+first match wins, overlaps and the default gear — and never enumerates raw
+codes: per-seat feasible sets stay as integer intervals and continuity
+(rise/fall caps, broken only at registered reset seats) is propagated with two
+linear sweeps.  Clock-segment offsets are discrete wiring choices shared by
+every channel of a segment; the solver enumerates offset configurations and
+keeps only jointly feasible ones, so late tables or additional opinions always
+trigger a complete re-alignment instead of combining per-channel choices.
+
+```python
+from mdfreader.offline_rebuild import (
+    IntervalConversionTable, ChannelSpec, ClockSegment, ReviewItem, RebuildSpec, solve,
+)
+
+table = IntervalConversionTable([(0, 1, 10), (1, 2, 20)], default=30,
+                                input_dtype="int32")
+review = IntervalConversionTable([(0, 1, 10), (1, 2, 20)], default=30,
+                                input_dtype="float64")
+spec = RebuildSpec(
+    seats=3,
+    channels=[ChannelSpec("ADC1", code_low=0, code_high=2, rise_max=1, fall_max=1)],
+    int_table=table, review_table=review,
+    integer_records={"ADC1": [10, 10, 20]},
+    segments=[ClockSegment("clock-A", offsets=[0, 1])],
+    review_items=[ReviewItem("ADC1", "clock-A", review_seat=0, value=10)],
+)
+result = solve(spec)
+result.feasible_intervals()          # {"ADC1": [[[0, 0]], [[1, 1]], [[2, 2]]]}
+result.feasible_offsets               # {"clock-A": [0]}
+witness = result.witness(channel="ADC1", seat=0, code=0,
+                        offsets={"clock-A": 0}).witness
+witness.codes["ADC1"].tolist()        # [0, 1, 2]
+witness.verify(spec).ok               # native mdfreader type-6 re-pairing passes
+```
+
+The runnable short-example walkthrough (including the two-channel no-common
+offset case and native re-pair checks) is `python tools/offline_rebuild_demo.py`
+or `python -m mdfreader.offline_rebuild --demo`; the specification-backed tests
+live in `mdfreader/tests/test_offline_rebuild.py`.  A JSON spec can be solved
+with `python -m mdfreader.offline_rebuild --spec spec.json --out report.json`.
+
 Release Notes (v4.8 — Breaking Change):
 ======================================
 > **Warning (Breaking API Change in 4.8):**

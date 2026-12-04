@@ -29,6 +29,21 @@ from .export import (
     to_pandas,
 )
 from .mdfreader import Mdf, MdfInfo
+from .offline_rebuild import (
+    ChannelSpec,
+    ClockSegment,
+    IntSet,
+    IntervalConversionTable,
+    OfflineReconstruction,
+    RebuildSpec,
+    ReviewItem,
+    ReconstructionResult,
+    Witness,
+    WitnessOutcome,
+    build_witness,
+    solve,
+    verify_witness,
+)
 
 __all__ = [
     'Mdf',
@@ -41,4 +56,17 @@ __all__ = [
     'export_parquet',
     'export_xlsx',
     'to_pandas',
+    'solve',
+    'build_witness',
+    'verify_witness',
+    'OfflineReconstruction',
+    'RebuildSpec',
+    'ChannelSpec',
+    'ClockSegment',
+    'ReviewItem',
+    'IntervalConversionTable',
+    'IntSet',
+    'ReconstructionResult',
+    'Witness',
+    'WitnessOutcome',
 ]
