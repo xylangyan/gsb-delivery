@@ -1,0 +1,15 @@
+{
+  "parts": ["行", "行"],
+  "initial": {
+    "values": ["x"],
+    "allowed_missing": [0, 1],
+    "anchors": []
+  },
+  "final": {
+    "values": ["ang2"],
+    "allowed_missing": [0, 1],
+    "anchors": []
+  },
+  "strict": true,
+  "candidate_readings": ["xing2", "hang2"]
+}

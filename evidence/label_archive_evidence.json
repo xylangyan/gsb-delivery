@@ -1,0 +1,2028 @@
+{
+  "pypinyin_version": "0.55.0",
+  "python_version": "3.12.13",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "单行「行」：声母 x 与韵调 ang2 分属两个读音，不能交",
+      "note": "`x` 单独出现在本字严格声母风格列表 `['x','h']`，`ang2` 单独出现在数字调韵母风格列表 `['ing2','ang2',...]`，但候选读音 xíng 的成对投影是 (x, ing2)，háng 是 (h, ang2)，不存在同时满足 (x, ang2) 的同一读音，故退件。",
+      "case": {
+        "parts": [
+          "行"
+        ],
+        "initial": {
+          "values": [
+            "x"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "ang2"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": [
+          "hang2",
+          "xing2"
+        ]
+      },
+      "result": {
+        "feasible": false,
+        "verdict": "不相容，退件",
+        "truncated": false,
+        "solution_count": 0,
+        "allocation_count": 0,
+        "determined_readings": {},
+        "layout": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [],
+        "assignments": [],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 0,
+          "pinyin_style_calls": 3
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "title": "把韵调改成 ing2：同一读音 xíng 被唯一确认",
+      "note": "位置 0 的成对约束 (x, ing2) 只命中 xíng（xing2），读音确定。",
+      "case": {
+        "parts": [
+          "行"
+        ],
+        "initial": {
+          "values": [
+            "x"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "ing2"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": [
+          "hang2",
+          "xing2"
+        ]
+      },
+      "result": {
+        "feasible": true,
+        "verdict": "相容，可归档",
+        "truncated": false,
+        "solution_count": 1,
+        "allocation_count": 1,
+        "determined_readings": {
+          "0": {
+            "tone3": "xing2",
+            "tone": "xíng",
+            "initial": "x",
+            "final_tone3": "ing2",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          }
+        },
+        "layout": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "initial_alignment": {
+              "0": 0
+            },
+            "final_alignment": {
+              "0": 0
+            },
+            "reading_variants": [
+              [
+                "xíng"
+              ]
+            ],
+            "assignment_count": 1
+          }
+        ],
+        "assignments": [
+          {
+            "readings": [
+              "xíng"
+            ],
+            "readings_tone3": [
+              "xing2"
+            ],
+            "positions": [
+              {
+                "pos": 0,
+                "char": "行",
+                "part_index": 0,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "xing2",
+                  "tone": "xíng",
+                  "initial": "x",
+                  "final_tone3": "ing2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 0,
+                "final_receipt": 0,
+                "initial_missed": false,
+                "final_missed": false
+              }
+            ],
+            "initial_alignment": {
+              "0": 0
+            },
+            "final_alignment": {
+              "0": 0
+            },
+            "matches": [
+              {
+                "channel": "initial",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "x",
+                "reading": "xíng"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "ing2",
+                "reading": "xíng"
+              }
+            ]
+          }
+        ],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 0,
+          "pinyin_style_calls": 3
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "title": "「行行」：声母只收 x、韵调只收 ang2，两路均可漏任一位置",
+      "note": "恰好两份位置分配：x 与 ang2 必须落在不同原字；两个重复的「行」按各自原位置独立取读，不会合并成一次读。",
+      "case": {
+        "parts": [
+          "行",
+          "行"
+        ],
+        "initial": {
+          "values": [
+            "x"
+          ],
+          "allowed_missing": [
+            0,
+            1
+          ],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "ang2"
+          ],
+          "allowed_missing": [
+            0,
+            1
+          ],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": [
+          "hang2",
+          "xing2"
+        ]
+      },
+      "result": {
+        "feasible": true,
+        "verdict": "相容，可归档",
+        "truncated": false,
+        "solution_count": 2,
+        "allocation_count": 2,
+        "determined_readings": {},
+        "layout": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "initial_alignment": {
+              "0": 0
+            },
+            "final_alignment": {
+              "0": 1
+            },
+            "reading_variants": [
+              [
+                "xíng",
+                "háng"
+              ]
+            ],
+            "assignment_count": 1
+          },
+          {
+            "initial_alignment": {
+              "0": 1
+            },
+            "final_alignment": {
+              "0": 0
+            },
+            "reading_variants": [
+              [
+                "háng",
+                "xíng"
+              ]
+            ],
+            "assignment_count": 1
+          }
+        ],
+        "assignments": [
+          {
+            "readings": [
+              "xíng",
+              "háng"
+            ],
+            "readings_tone3": [
+              "xing2",
+              "hang2"
+            ],
+            "positions": [
+              {
+                "pos": 0,
+                "char": "行",
+                "part_index": 0,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "xing2",
+                  "tone": "xíng",
+                  "initial": "x",
+                  "final_tone3": "ing2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 0,
+                "final_receipt": null,
+                "initial_missed": false,
+                "final_missed": true
+              },
+              {
+                "pos": 1,
+                "char": "行",
+                "part_index": 1,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "hang2",
+                  "tone": "háng",
+                  "initial": "h",
+                  "final_tone3": "ang2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": null,
+                "final_receipt": 0,
+                "initial_missed": true,
+                "final_missed": false
+              }
+            ],
+            "initial_alignment": {
+              "0": 0
+            },
+            "final_alignment": {
+              "0": 1
+            },
+            "matches": [
+              {
+                "channel": "initial",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "x",
+                "reading": "xíng"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 0,
+                "position": 1,
+                "value": "ang2",
+                "reading": "háng"
+              }
+            ]
+          },
+          {
+            "readings": [
+              "háng",
+              "xíng"
+            ],
+            "readings_tone3": [
+              "hang2",
+              "xing2"
+            ],
+            "positions": [
+              {
+                "pos": 0,
+                "char": "行",
+                "part_index": 0,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "hang2",
+                  "tone": "háng",
+                  "initial": "h",
+                  "final_tone3": "ang2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": null,
+                "final_receipt": 0,
+                "initial_missed": true,
+                "final_missed": false
+              },
+              {
+                "pos": 1,
+                "char": "行",
+                "part_index": 1,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "xing2",
+                  "tone": "xíng",
+                  "initial": "x",
+                  "final_tone3": "ing2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 0,
+                "final_receipt": null,
+                "initial_missed": false,
+                "final_missed": true
+              }
+            ],
+            "initial_alignment": {
+              "0": 1
+            },
+            "final_alignment": {
+              "0": 0
+            },
+            "matches": [
+              {
+                "channel": "final",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "ang2",
+                "reading": "háng"
+              },
+              {
+                "channel": "initial",
+                "receipt_index": 0,
+                "position": 1,
+                "value": "x",
+                "reading": "xíng"
+              }
+            ]
+          }
+        ],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 1,
+          "pinyin_style_calls": 3
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "title": "签单补认把两路钉在同一原位置：退件",
+      "note": "补认要求位置 0 同时产出声母 x 与韵调 ang2，而该位置只有 xíng/háng 两个候选，成对约束无解，应退件。",
+      "case": {
+        "parts": [
+          "行",
+          "行"
+        ],
+        "initial": {
+          "values": [
+            "x"
+          ],
+          "allowed_missing": [
+            0,
+            1
+          ],
+          "anchors": [
+            {
+              "receipt": 0,
+              "position": 0
+            }
+          ]
+        },
+        "final": {
+          "values": [
+            "ang2"
+          ],
+          "allowed_missing": [
+            0,
+            1
+          ],
+          "anchors": [
+            {
+              "receipt": 0,
+              "position": 0
+            }
+          ]
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": [
+          "hang2",
+          "xing2"
+        ]
+      },
+      "result": {
+        "feasible": false,
+        "verdict": "不相容，退件",
+        "truncated": false,
+        "solution_count": 0,
+        "allocation_count": 0,
+        "determined_readings": {},
+        "layout": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [],
+        "assignments": [],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 1,
+          "pinyin_style_calls": 3
+        }
+      },
+      "core": {
+        "core_case": {
+          "parts": [
+            "行",
+            "行"
+          ],
+          "initial": {
+            "values": [
+              "x"
+            ],
+            "allowed_missing": [
+              0,
+              1
+            ],
+            "anchors": [
+              {
+                "receipt": 0,
+                "position": 0
+              }
+            ]
+          },
+          "final": {
+            "values": [
+              "ang2"
+            ],
+            "allowed_missing": [
+              0,
+              1
+            ],
+            "anchors": [
+              {
+                "receipt": 0,
+                "position": 0
+              }
+            ]
+          },
+          "strict": true,
+          "max_solutions": 100000,
+          "candidate_readings": [
+            "hang2",
+            "xing2"
+          ]
+        },
+        "atoms": [
+          {
+            "kind": "receipt",
+            "channel": "initial",
+            "index": 0,
+            "label": "声母路实收读数#0=x",
+            "value": "x",
+            "position": null
+          },
+          {
+            "kind": "anchor",
+            "channel": "initial",
+            "index": 0,
+            "label": "声母路补认锚点：实收#0 钉在原位置0",
+            "value": null,
+            "position": 0
+          },
+          {
+            "kind": "receipt",
+            "channel": "final",
+            "index": 0,
+            "label": "韵调路实收读数#0=ang2",
+            "value": "ang2",
+            "position": null
+          },
+          {
+            "kind": "anchor",
+            "channel": "final",
+            "index": 0,
+            "label": "韵调路补认锚点：实收#0 钉在原位置0",
+            "value": null,
+            "position": 0
+          }
+        ],
+        "deletion_checks": [
+          {
+            "atom": {
+              "kind": "receipt",
+              "channel": "initial",
+              "index": 0,
+              "label": "声母路实收读数#0=x",
+              "value": "x",
+              "position": null
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 2,
+            "allocation_count": 1
+          },
+          {
+            "atom": {
+              "kind": "anchor",
+              "channel": "initial",
+              "index": 0,
+              "label": "声母路补认锚点：实收#0 钉在原位置0",
+              "value": null,
+              "position": 0
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 1,
+            "allocation_count": 1
+          },
+          {
+            "atom": {
+              "kind": "receipt",
+              "channel": "final",
+              "index": 0,
+              "label": "韵调路实收读数#0=ang2",
+              "value": "ang2",
+              "position": null
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 2,
+            "allocation_count": 1
+          },
+          {
+            "atom": {
+              "kind": "anchor",
+              "channel": "final",
+              "index": 0,
+              "label": "韵调路补认锚点：实收#0 钉在原位置0",
+              "value": null,
+              "position": 0
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 1,
+            "allocation_count": 1
+          }
+        ],
+        "minimal": true
+      }
+    },
+    {
+      "id": "S5",
+      "title": "合法空声母被实际收到：「安」的空串读数参与对齐",
+      "note": "声母路实收列表含空字符串 `\"\"`，它是零声母读音 ān 的严格声母输出，作为一条真实实收读数对齐到位置 0（该位置 initial_missed=False），而不是被当成漏位。",
+      "case": {
+        "parts": [
+          "安"
+        ],
+        "initial": {
+          "values": [
+            ""
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "an1"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": null
+      },
+      "result": {
+        "feasible": true,
+        "verdict": "相容，可归档",
+        "truncated": false,
+        "solution_count": 1,
+        "allocation_count": 1,
+        "determined_readings": {
+          "0": {
+            "tone3": "an1",
+            "tone": "ān",
+            "initial": "",
+            "final_tone3": "an1",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          }
+        },
+        "layout": [
+          {
+            "pos": 0,
+            "char": "安",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "安",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "an1",
+                "tone": "ān",
+                "initial": "",
+                "final_tone3": "an1",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "initial_alignment": {
+              "0": 0
+            },
+            "final_alignment": {
+              "0": 0
+            },
+            "reading_variants": [
+              [
+                "ān"
+              ]
+            ],
+            "assignment_count": 1
+          }
+        ],
+        "assignments": [
+          {
+            "readings": [
+              "ān"
+            ],
+            "readings_tone3": [
+              "an1"
+            ],
+            "positions": [
+              {
+                "pos": 0,
+                "char": "安",
+                "part_index": 0,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "an1",
+                  "tone": "ān",
+                  "initial": "",
+                  "final_tone3": "an1",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 0,
+                "final_receipt": 0,
+                "initial_missed": false,
+                "final_missed": false
+              }
+            ],
+            "initial_alignment": {
+              "0": 0
+            },
+            "final_alignment": {
+              "0": 0
+            },
+            "matches": [
+              {
+                "channel": "initial",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "",
+                "reading": "ān"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "an1",
+                "reading": "ān"
+              }
+            ]
+          }
+        ],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "安",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "an1",
+                "tone": "ān",
+                "initial": "",
+                "final_tone3": "an1",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 0,
+          "pinyin_style_calls": 3
+        }
+      }
+    },
+    {
+      "id": "S5b",
+      "title": "未发音分隔符与空声母是两回事：「，安」",
+      "note": "全局位置 0 是分隔符「，」（非读音位置，不参与对齐）；合法空声母读数 `\"\"` 与 an1 对齐到汉字「安」所在的全局位置 1。",
+      "case": {
+        "parts": [
+          "，",
+          "安"
+        ],
+        "initial": {
+          "values": [
+            ""
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "an1"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": null
+      },
+      "result": {
+        "feasible": true,
+        "verdict": "相容，可归档",
+        "truncated": false,
+        "solution_count": 1,
+        "allocation_count": 1,
+        "determined_readings": {
+          "1": {
+            "tone3": "an1",
+            "tone": "ān",
+            "initial": "",
+            "final_tone3": "an1",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          }
+        },
+        "layout": [
+          {
+            "pos": 0,
+            "char": "，",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "，",
+            "kind": "separator",
+            "options": []
+          },
+          {
+            "pos": 1,
+            "char": "安",
+            "part_index": 1,
+            "local_index": 0,
+            "part_text": "安",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "an1",
+                "tone": "ān",
+                "initial": "",
+                "final_tone3": "an1",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "initial_alignment": {
+              "0": 1
+            },
+            "final_alignment": {
+              "0": 1
+            },
+            "reading_variants": [
+              [
+                "ān"
+              ]
+            ],
+            "assignment_count": 1
+          }
+        ],
+        "assignments": [
+          {
+            "readings": [
+              "ān"
+            ],
+            "readings_tone3": [
+              "an1"
+            ],
+            "positions": [
+              {
+                "pos": 1,
+                "char": "安",
+                "part_index": 1,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "an1",
+                  "tone": "ān",
+                  "initial": "",
+                  "final_tone3": "an1",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 0,
+                "final_receipt": 0,
+                "initial_missed": false,
+                "final_missed": false
+              }
+            ],
+            "initial_alignment": {
+              "0": 1
+            },
+            "final_alignment": {
+              "0": 1
+            },
+            "matches": [
+              {
+                "channel": "initial",
+                "receipt_index": 0,
+                "position": 1,
+                "value": "",
+                "reading": "ān"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 0,
+                "position": 1,
+                "value": "an1",
+                "reading": "ān"
+              }
+            ]
+          }
+        ],
+        "pairing_audit": [
+          {
+            "pos": 1,
+            "char": "安",
+            "part_index": 1,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "an1",
+                "tone": "ān",
+                "initial": "",
+                "final_tone3": "an1",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 0,
+          "pinyin_style_calls": 3
+        }
+      }
+    },
+    {
+      "id": "S6",
+      "title": "三条读数 x、x、ang2 共同不相容，删一条即恢复解释",
+      "note": "两条声母 x 按原次序强制占据两个「行」位置（均为 xíng），而 ang2 要求某个位置取 háng；三条实收读数与“两路可漏任一位置”的限制共同导致无解。删除任意一条读数后至少恢复一种解释。",
+      "case": {
+        "parts": [
+          "行",
+          "行"
+        ],
+        "initial": {
+          "values": [
+            "x",
+            "x"
+          ],
+          "allowed_missing": [
+            0,
+            1
+          ],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "ang2"
+          ],
+          "allowed_missing": [
+            0,
+            1
+          ],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": [
+          "hang2",
+          "xing2"
+        ]
+      },
+      "result": {
+        "feasible": false,
+        "verdict": "不相容，退件",
+        "truncated": false,
+        "solution_count": 0,
+        "allocation_count": 0,
+        "determined_readings": {},
+        "layout": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 0,
+            "part_text": "行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [],
+        "assignments": [],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              },
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 1,
+          "cache_misses": 1,
+          "cache_hits": 1,
+          "pinyin_style_calls": 3
+        }
+      },
+      "core": {
+        "core_case": {
+          "parts": [
+            "行",
+            "行"
+          ],
+          "initial": {
+            "values": [
+              "x",
+              "x"
+            ],
+            "allowed_missing": [
+              0,
+              1
+            ],
+            "anchors": []
+          },
+          "final": {
+            "values": [
+              "ang2"
+            ],
+            "allowed_missing": [
+              0,
+              1
+            ],
+            "anchors": []
+          },
+          "strict": true,
+          "max_solutions": 100000,
+          "candidate_readings": [
+            "hang2",
+            "xing2"
+          ]
+        },
+        "atoms": [
+          {
+            "kind": "receipt",
+            "channel": "initial",
+            "index": 0,
+            "label": "声母路实收读数#0=x",
+            "value": "x",
+            "position": null
+          },
+          {
+            "kind": "receipt",
+            "channel": "initial",
+            "index": 1,
+            "label": "声母路实收读数#1=x",
+            "value": "x",
+            "position": null
+          },
+          {
+            "kind": "receipt",
+            "channel": "final",
+            "index": 0,
+            "label": "韵调路实收读数#0=ang2",
+            "value": "ang2",
+            "position": null
+          }
+        ],
+        "deletion_checks": [
+          {
+            "atom": {
+              "kind": "receipt",
+              "channel": "initial",
+              "index": 0,
+              "label": "声母路实收读数#0=x",
+              "value": "x",
+              "position": null
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 2,
+            "allocation_count": 2
+          },
+          {
+            "atom": {
+              "kind": "receipt",
+              "channel": "initial",
+              "index": 1,
+              "label": "声母路实收读数#1=x",
+              "value": "x",
+              "position": null
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 2,
+            "allocation_count": 2
+          },
+          {
+            "atom": {
+              "kind": "receipt",
+              "channel": "final",
+              "index": 0,
+              "label": "韵调路实收读数#0=ang2",
+              "value": "ang2",
+              "position": null
+            },
+            "feasible_after_removal": true,
+            "assignment_count": 1,
+            "allocation_count": 1
+          }
+        ],
+        "minimal": true
+      }
+    },
+    {
+      "id": "S7",
+      "title": "档案预切短语成段：固定词表定读 + 段重复只分析一次",
+      "note": "「行李」由短语库定读 xíng/lǐ，「银行」定读 yín/háng；「银」yín 的严格声母是空串，证明多字短语中同样存在合法空声母。",
+      "case": {
+        "parts": [
+          "行李",
+          "银行"
+        ],
+        "initial": {
+          "values": [
+            "x",
+            "l",
+            "",
+            "h"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "final": {
+          "values": [
+            "ing2",
+            "i3",
+            "in2",
+            "ang2"
+          ],
+          "allowed_missing": [],
+          "anchors": []
+        },
+        "strict": true,
+        "max_solutions": 100000,
+        "candidate_readings": null
+      },
+      "result": {
+        "feasible": true,
+        "verdict": "相容，可归档",
+        "truncated": false,
+        "solution_count": 1,
+        "allocation_count": 1,
+        "determined_readings": {
+          "0": {
+            "tone3": "xing2",
+            "tone": "xíng",
+            "initial": "x",
+            "final_tone3": "ing2",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          },
+          "1": {
+            "tone3": "li3",
+            "tone": "lǐ",
+            "initial": "l",
+            "final_tone3": "i3",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          },
+          "2": {
+            "tone3": "yin2",
+            "tone": "yín",
+            "initial": "",
+            "final_tone3": "in2",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          },
+          "3": {
+            "tone3": "hang2",
+            "tone": "háng",
+            "initial": "h",
+            "final_tone3": "ang2",
+            "initial_listed_in_style": true,
+            "final_listed_in_style": true
+          }
+        },
+        "layout": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "part_text": "行李",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "李",
+            "part_index": 0,
+            "local_index": 1,
+            "part_text": "行李",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "li3",
+                "tone": "lǐ",
+                "initial": "l",
+                "final_tone3": "i3",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 2,
+            "char": "银",
+            "part_index": 1,
+            "local_index": 0,
+            "part_text": "银行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "yin2",
+                "tone": "yín",
+                "initial": "",
+                "final_tone3": "in2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 3,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 1,
+            "part_text": "银行",
+            "kind": "han",
+            "options": [
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "allocations": [
+          {
+            "initial_alignment": {
+              "0": 0,
+              "1": 1,
+              "2": 2,
+              "3": 3
+            },
+            "final_alignment": {
+              "0": 0,
+              "1": 1,
+              "2": 2,
+              "3": 3
+            },
+            "reading_variants": [
+              [
+                "xíng",
+                "lǐ",
+                "yín",
+                "háng"
+              ]
+            ],
+            "assignment_count": 1
+          }
+        ],
+        "assignments": [
+          {
+            "readings": [
+              "xíng",
+              "lǐ",
+              "yín",
+              "háng"
+            ],
+            "readings_tone3": [
+              "xing2",
+              "li3",
+              "yin2",
+              "hang2"
+            ],
+            "positions": [
+              {
+                "pos": 0,
+                "char": "行",
+                "part_index": 0,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "xing2",
+                  "tone": "xíng",
+                  "initial": "x",
+                  "final_tone3": "ing2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 0,
+                "final_receipt": 0,
+                "initial_missed": false,
+                "final_missed": false
+              },
+              {
+                "pos": 1,
+                "char": "李",
+                "part_index": 0,
+                "local_index": 1,
+                "reading": {
+                  "tone3": "li3",
+                  "tone": "lǐ",
+                  "initial": "l",
+                  "final_tone3": "i3",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 1,
+                "final_receipt": 1,
+                "initial_missed": false,
+                "final_missed": false
+              },
+              {
+                "pos": 2,
+                "char": "银",
+                "part_index": 1,
+                "local_index": 0,
+                "reading": {
+                  "tone3": "yin2",
+                  "tone": "yín",
+                  "initial": "",
+                  "final_tone3": "in2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 2,
+                "final_receipt": 2,
+                "initial_missed": false,
+                "final_missed": false
+              },
+              {
+                "pos": 3,
+                "char": "行",
+                "part_index": 1,
+                "local_index": 1,
+                "reading": {
+                  "tone3": "hang2",
+                  "tone": "háng",
+                  "initial": "h",
+                  "final_tone3": "ang2",
+                  "initial_listed_in_style": true,
+                  "final_listed_in_style": true
+                },
+                "initial_receipt": 3,
+                "final_receipt": 3,
+                "initial_missed": false,
+                "final_missed": false
+              }
+            ],
+            "initial_alignment": {
+              "0": 0,
+              "1": 1,
+              "2": 2,
+              "3": 3
+            },
+            "final_alignment": {
+              "0": 0,
+              "1": 1,
+              "2": 2,
+              "3": 3
+            },
+            "matches": [
+              {
+                "channel": "initial",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "x",
+                "reading": "xíng"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 0,
+                "position": 0,
+                "value": "ing2",
+                "reading": "xíng"
+              },
+              {
+                "channel": "initial",
+                "receipt_index": 1,
+                "position": 1,
+                "value": "l",
+                "reading": "lǐ"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 1,
+                "position": 1,
+                "value": "i3",
+                "reading": "lǐ"
+              },
+              {
+                "channel": "initial",
+                "receipt_index": 2,
+                "position": 2,
+                "value": "",
+                "reading": "yín"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 2,
+                "position": 2,
+                "value": "in2",
+                "reading": "yín"
+              },
+              {
+                "channel": "initial",
+                "receipt_index": 3,
+                "position": 3,
+                "value": "h",
+                "reading": "háng"
+              },
+              {
+                "channel": "final",
+                "receipt_index": 3,
+                "position": 3,
+                "value": "ang2",
+                "reading": "háng"
+              }
+            ]
+          }
+        ],
+        "pairing_audit": [
+          {
+            "pos": 0,
+            "char": "行",
+            "part_index": 0,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "xing2",
+                "tone": "xíng",
+                "initial": "x",
+                "final_tone3": "ing2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 1,
+            "char": "李",
+            "part_index": 0,
+            "local_index": 1,
+            "candidates": [
+              {
+                "tone3": "li3",
+                "tone": "lǐ",
+                "initial": "l",
+                "final_tone3": "i3",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 2,
+            "char": "银",
+            "part_index": 1,
+            "local_index": 0,
+            "candidates": [
+              {
+                "tone3": "yin2",
+                "tone": "yín",
+                "initial": "",
+                "final_tone3": "in2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          },
+          {
+            "pos": 3,
+            "char": "行",
+            "part_index": 1,
+            "local_index": 1,
+            "candidates": [
+              {
+                "tone3": "hang2",
+                "tone": "háng",
+                "initial": "h",
+                "final_tone3": "ang2",
+                "initial_listed_in_style": true,
+                "final_listed_in_style": true
+              }
+            ]
+          }
+        ],
+        "catalog_stats": {
+          "distinct_segments": 2,
+          "cache_misses": 2,
+          "cache_hits": 0,
+          "pinyin_style_calls": 6
+        }
+      }
+    }
+  ],
+  "segment_archive": {
+    "archive_parts": [
+      "行",
+      "行李",
+      "行",
+      "银行",
+      "行"
+    ],
+    "expected_readings": [
+      "xíng",
+      "xíng",
+      "lǐ",
+      "háng",
+      "yín",
+      "háng",
+      "xíng"
+    ],
+    "solve_feasible": true,
+    "solve_readings": [
+      "xíng",
+      "xíng",
+      "lǐ",
+      "háng",
+      "yín",
+      "háng",
+      "xíng"
+    ],
+    "solve_assignment_count": 1,
+    "catalog_stats": {
+      "distinct_segments": 3,
+      "cache_misses": 3,
+      "cache_hits": 2,
+      "pinyin_style_calls": 9
+    },
+    "segments": [
+      {
+        "segment": "行",
+        "local_characters": [
+          {
+            "local_index": 0,
+            "char": "行",
+            "readings": [
+              "xíng",
+              "háng",
+              "héng",
+              "xìng",
+              "hàng"
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "part_index": 0,
+            "global_positions": [
+              0
+            ]
+          },
+          {
+            "part_index": 2,
+            "global_positions": [
+              3
+            ]
+          },
+          {
+            "part_index": 4,
+            "global_positions": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "行李",
+        "local_characters": [
+          {
+            "local_index": 0,
+            "char": "行",
+            "readings": [
+              "xíng"
+            ]
+          },
+          {
+            "local_index": 1,
+            "char": "李",
+            "readings": [
+              "lǐ"
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "part_index": 1,
+            "global_positions": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "银行",
+        "local_characters": [
+          {
+            "local_index": 0,
+            "char": "银",
+            "readings": [
+              "yín"
+            ]
+          },
+          {
+            "local_index": 1,
+            "char": "行",
+            "readings": [
+              "háng"
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "part_index": 3,
+            "global_positions": [
+              4,
+              5
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
