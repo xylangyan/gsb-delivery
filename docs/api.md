@@ -25,3 +25,13 @@ Utility function to auto-detect the curve direction and type.
 ::: kneed.shape_detector.find_shape
     options:
       show_source: true
+
+## Minimal short tables
+
+::: kneed.short_table.select_short_table
+
+::: kneed.short_table.verify_short_table
+
+::: kneed.short_table.exhaustive_short_table
+
+::: kneed.short_table.Station
