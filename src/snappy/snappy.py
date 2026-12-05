@@ -225,16 +225,30 @@ class HadoopStreamDecompressor():
     @staticmethod
     def check_format(fin):
         """Does this look like a hadoop snappy stream?
+
+        A Hadoop/SequenceFile snappy stream is a sequence of blocks, each
+        with an 8-byte big-endian header
+        ``(uncompressed_length, compressed_length)`` followed by a raw
+        snappy payload.  The probe only validates that the first block
+        header and payload fit inside the seekable stream (which, for a
+        member cursor, is the approved member interval) and that the
+        payload starts with a valid raw snappy element.
         """
         try:
             from snappy.snappy_formats import check_unframed_format
-            size = fin.seek(0, 2)
+            stream_size = fin.seek(0, 2)
             fin.seek(0)
-            assert size >= 8
+            assert stream_size >= 8
 
-            chunk_length = int.from_bytes(fin.read(4), "big")
-            assert chunk_length < size
-            fin.read(4)
+            header = fin.read(8)
+            assert len(header) == 8
+            uncompressed_length = int.from_bytes(header[0:4], "big")
+            compressed_length = int.from_bytes(header[4:8], "big")
+            assert compressed_length > 0
+            assert uncompressed_length < 2**32 - 1
+            assert 8 + compressed_length <= stream_size
+
+            fin.seek(8)
             return check_unframed_format(fin)
         except:
             return False
