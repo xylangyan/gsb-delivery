@@ -145,13 +145,88 @@ module Archive
       entry_ptr = FFI::MemoryPointer.new(:pointer)
       case C.archive_read_next_header(archive, entry_ptr)
       when C::OK
-        Entry.from_pointer entry_ptr.read_pointer, clone: clone_entry
+        @current_entry = Entry.from_pointer entry_ptr.read_pointer, clone: clone_entry
       when C::EOF
         @eof = true
+        @current_entry = nil
         nil
       else
         raise Error, @archive
       end
+    end
+
+    #
+    # The entry most recently returned by #next_header.  Delivery checks may
+    # use it without advancing the reader again.
+    #
+    def current_entry
+      @current_entry
+    end
+
+    #
+    # Attach a Delivery::Ledger and the volume identifier for the stream this
+    # reader walks.  Both are optional and do not alter ordinary reads.
+    #
+    attr_accessor :delivery_ledger, :delivery_volume
+
+    #
+    # Deliver the current member through a Delivery ledger.  This is the
+    # explicit counterpart to opt-in read_data delivery.
+    #
+    def deliver(ledger = @delivery_ledger, volume: @delivery_volume, occurrence: nil,
+                entry: nil, chunk_size: nil, raise_on_error: true,
+                expected_digest: nil, **options, &block)
+      raise ArgumentError, "Expected Delivery::Ledger as first argument" unless ledger.is_a?(Delivery::Ledger)
+      volume ||= options[:original_volume] || options[:old_volume]
+      occurrence ||= options[:member_occurrence] || options[:ord] || options[:old_occurrence]
+      chunk_size ||= options[:chunk] || options[:block_size]
+      expected_digest ||= options[:digest] || options[:checksum]
+      raise ArgumentError, "Expected volume identifier" if volume.nil?
+
+      if entry == :current
+        entry = current_entry
+      end
+      entry ||= next_header
+      result = ledger.consume_current(self, entry, volume: volume, occurrence: occurrence,
+                                      chunk_size: chunk_size || C::DATA_BUFFER_SIZE,
+                                      expected_digest: expected_digest, &block)
+      raise result.error if raise_on_error && result.respond_to?(:failed?) && result.failed?
+
+      result
+    end
+    alias deliver_current deliver
+    alias accept deliver
+
+    #
+    # Advance to the next header and deliver it.
+    #
+    def deliver_next(ledger = @delivery_ledger, **options, &block)
+      deliver(ledger, **options.merge(entry: nil), &block)
+    end
+    alias next_delivery deliver_next
+
+    #
+    # Reclaim an original occurrence from an approved mirror occurrence.
+    # The real reader's header entry point positions the mirror member.
+    #
+    def reclaim(ledger = @delivery_ledger, reclaim = nil, volume: nil, occurrence: nil,
+                mirror_volume: nil, mirror_occurrence: nil, old_volume: nil, old_occurrence: nil,
+                chunk_size: nil, raise_on_error: true, expected_digest: nil, **options, &block)
+      raise ArgumentError, "Expected Delivery::Ledger as first argument" unless ledger.is_a?(Delivery::Ledger)
+      volume ||= options[:old_volume] || options[:original_volume]
+      occurrence ||= options[:old_occurrence] || options[:member_occurrence] || options[:ord]
+      mirror_volume ||= options[:source_volume] || options[:mirror]
+      mirror_occurrence ||= options[:source_occurrence] || options[:mirror_ord]
+      chunk_size ||= options[:chunk] || options[:block_size]
+
+      result = ledger.reclaim(self, reclaim, volume: volume, occurrence: occurrence,
+                              mirror_volume: mirror_volume, mirror_occurrence: mirror_occurrence,
+                              old_volume: old_volume, old_occurrence: old_occurrence,
+                              chunk_size: chunk_size || C::DATA_BUFFER_SIZE,
+                              expected_digest: expected_digest, &block)
+      raise result.error if raise_on_error && result.respond_to?(:failed?) && result.failed?
+
+      result
     end
 
     def each_entry
@@ -170,8 +245,33 @@ module Archive
       end
     end
 
-    def read_data(size = C::DATA_BUFFER_SIZE)
+    #
+    # Read the current member's data.
+    #
+    # Ordinary behavior is unchanged: without a block it returns all bytes as
+    # a String (or the byte count for an empty member); with a block it yields
+    # chunks and returns the byte count.
+    #
+    # When delivery acceptance is requested, the member is handled by
+    # Delivery::CheckedRead in caller-sized chunks and the result is a
+    # Delivery::Receipt or a Delivery::Rejected.  Delivery-only errors do
+    # not change the legacy path.
+    #
+    def read_data(size = C::DATA_BUFFER_SIZE, entry: :current, delivery: nil,
+                  volume: @delivery_volume, occurrence: nil, ledger: @delivery_ledger,
+                  raise_on_error: false, expected_digest: nil, &block)
       raise ArgumentError, "Buffer size must be > 0 (was: #{size})" unless size.is_a?(Integer) && size > 0
+
+      if delivery
+        ledger ||= Delivery::Ledger.new
+        entry = current_entry if entry == :current
+        entry ||= next_header
+        result = ledger.consume_current(self, entry, volume: volume, occurrence: occurrence,
+                                        chunk_size: size, expected_digest: expected_digest, &block)
+        raise result.error if raise_on_error && result.respond_to?(:failed?) && result.failed?
+
+        return result
+      end
 
       data = nil
 
@@ -185,7 +285,7 @@ module Archive
           if block_given?
             yield buffer.get_bytes(0, n)
           else
-            data ||= ""
+            data ||= +""
             data.concat(buffer.get_bytes(0, n))
           end
         end

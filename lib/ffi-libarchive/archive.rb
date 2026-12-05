@@ -87,6 +87,7 @@ module Archive
     attach_function :archive_read_header_position, [:pointer], :int
     attach_function :archive_read_next_header, %i{pointer pointer}, :int
     attach_function :archive_read_data, %i{pointer pointer size_t}, :ssize_t
+    attach_function_maybe :archive_read_data_block, %i{pointer pointer pointer pointer}, :int
     attach_function :archive_read_data_into_fd, %i{pointer int}, :int
 
     attach_function :archive_write_new, [], :pointer
@@ -271,6 +272,15 @@ module Archive
   FORMAT_7ZIP                = 0xE0000
   FORMAT_WARC                = 0xF0000
 
+  # READ_DATA_* mirror libarchive's archive_read_data return codes.  A
+  # positive value is a byte count; non-positive values are status codes.
+  READ_DATA_OK     = 0
+  READ_DATA_EOF    = C::EOF
+  READ_DATA_RETRY  = C::RETRY
+  READ_DATA_WARN   = C::WARN
+  READ_DATA_FAILED = C::FAILED
+  READ_DATA_FATAL  = C::FATAL
+
   EXTRACT_OWNER              = 0x0001
   EXTRACT_PERM               = 0x0002
   EXTRACT_TIME               = 0x0004
@@ -304,6 +314,34 @@ module Archive
 
   def self.read_open_stream(reader, &block)
     Reader.open_stream reader, &block
+  end
+
+  #
+  # Delivery convenience entry points.  The real Reader header and checked
+  # data paths still do the work.
+  #
+  def self.delivery_approvals(entries = [])
+    Delivery::Approvals.new(entries)
+  end
+
+  def self.delivery_ledger(approvals = Delivery::Approvals.new, **options)
+    Delivery::Ledger.new(approvals: approvals, **options)
+  end
+
+  def self.deliver(reader, volume:, **options, &block)
+    raise ArgumentError, "Expected Archive::Reader" unless reader.is_a?(Reader)
+
+    ledger = options.delete(:ledger) || options.delete(:delivery_ledger) || Delivery::Ledger.new
+    reader.deliver(ledger, volume: volume, **options, &block)
+  end
+
+  def self.reclaim(reader, volume:, occurrence:, mirror_volume:, mirror_occurrence:, **options, &block)
+    raise ArgumentError, "Expected Archive::Reader" unless reader.is_a?(Reader)
+
+    ledger = options.delete(:ledger) || options.delete(:delivery_ledger) || Delivery::Ledger.new
+    reader.reclaim(ledger, volume: volume, occurrence: occurrence,
+                   mirror_volume: mirror_volume, mirror_occurrence: mirror_occurrence,
+                   **options, &block)
   end
 
   def self.write_open_filename(file_name, compression, format, &block)
