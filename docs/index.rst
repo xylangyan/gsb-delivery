@@ -61,6 +61,7 @@ Next steps
   installation
   manual
   cli
+  codetable
   rasterstats
 
 

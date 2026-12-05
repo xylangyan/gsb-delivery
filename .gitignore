@@ -23,3 +23,8 @@ venv
 # no uv lockfile until this is fixed:
 # https://github.com/astral-sh/uv/issues/10845
 uv.lock
+
+# GSB1109 codetable demo generated fixtures/receipts and local scratch
+gsb1109_codetable_work/
+.scratch/
+
