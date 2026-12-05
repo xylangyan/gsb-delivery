@@ -21,9 +21,20 @@ module RGeo
       #   RGeo::GeoJSON::EntityFactory, which generates objects of type
       #   RGeo::GeoJSON::Feature or RGeo::GeoJSON::FeatureCollection.
       #   See RGeo::GeoJSON::EntityFactory for more information.
+      # [<tt>:geometry_state</tt>]
+      #   When true, decoded features carry the presence metadata described
+      #   by RGeo::GeoJSON::GeometryState, distinguishing a missing
+      #   +geometry+ member from an explicit null and from an empty
+      #   GeometryCollection. This is opt-in; without it a nil geometry is
+      #   always reported as <tt>:null</tt>.
+      # [<tt>:occurrences</tt>]
+      #   When true, decoded features carry a 1-based occurrence number
+      #   among the features that share their ID in the same input.
       def initialize(opts = {})
         @geo_factory = opts[:geo_factory] || RGeo::Cartesian.preferred_factory
         @entity_factory = opts[:entity_factory] || EntityFactory.instance
+        @track_geometry_state = opts[:geometry_state] ? true : false
+        @track_occurrences = opts[:occurrences] ? true : false
         @num_coordinates = 2
         @num_coordinates += 1 if @geo_factory.property(:has_z_coordinate)
         @num_coordinates += 1 if @geo_factory.property(:has_m_coordinate)
@@ -72,14 +83,21 @@ module RGeo
           features = input["features"]
           features = [] unless features.is_a?(Array)
           decoded_features = []
+          occurrences = {}
           features.each do |f|
             if f["type"] == "Feature"
-              decoded_features << decode_feature(f)
+              occurrence = nil
+              if @track_occurrences
+                key = f["id"]
+                occurrences[key] = occurrences.fetch(key, 0) + 1
+                occurrence = occurrences[key]
+              end
+              decoded_features << decode_feature(f, occurrence)
             end
           end
           @entity_factory.feature_collection(decoded_features)
         when "Feature"
-          decode_feature(input)
+          decode_feature(input, @track_occurrences ? 1 : nil)
         else
           decode_geometry(input)
         end
@@ -97,14 +115,22 @@ module RGeo
       private
 
       def encode_feature(object)
-        json = {
-          "type" => "Feature",
-          "geometry" => encode_geometry(@entity_factory.get_feature_geometry(object)),
-          "properties" => @entity_factory.get_feature_properties(object).dup,
-        }
+        geometry = @entity_factory.get_feature_geometry(object)
+        geometry_state = geometry_state_for(object, geometry)
+        json = { "type" => "Feature" }
+        json["geometry"] = encode_geometry(geometry) unless geometry_state == GeometryState::ABSENT
+        json["properties"] = @entity_factory.get_feature_properties(object).dup
         id = @entity_factory.get_feature_id(object)
         json["id"] = id if id
         json
+      end
+
+      def geometry_state_for(object, geometry)
+        if object.respond_to?(:geometry_state) && GeometryState.valid?(object.geometry_state)
+          object.geometry_state
+        else
+          GeometryState.for_geometry(geometry)
+        end
       end
 
       def encode_geometry(object)
@@ -149,13 +175,37 @@ module RGeo
         end
       end
 
-      def decode_feature(input)
+      def decode_feature(input, occurrence = nil)
         geometry = input["geometry"]
+        key_present = input.key?("geometry")
         if geometry
           geometry = decode_geometry(geometry)
           return unless geometry
         end
-        @entity_factory.feature(geometry, input["id"], input["properties"])
+        unless @track_geometry_state || @track_occurrences
+          return @entity_factory.feature(geometry, input["id"], input["properties"])
+        end
+
+        geometry_state = GeometryState.for_decoded(geometry, key_present: key_present) if @track_geometry_state
+        build_feature(geometry, input["id"], input["properties"],
+                      geometry_state: geometry_state, occurrence: occurrence)
+      end
+
+      # Older entity factories implement #feature with three positional
+      # arguments only. They keep working, but cannot receive the optional
+      # presence metadata; their features are read through the legacy
+      # single-nil interpretation.
+      def build_feature(geometry, id, properties, geometry_state:, occurrence:)
+        method = @entity_factory.method(:feature)
+        accepts_keywords = method.parameters.any? do |type, _name|
+          type == :key || type == :keyreq || type == :keyrest
+        end
+        if accepts_keywords
+          @entity_factory.feature(geometry, id, properties,
+                                  geometry_state: geometry_state, occurrence: occurrence)
+        else
+          @entity_factory.feature(geometry, id, properties)
+        end
       end
 
       def decode_geometry(input)

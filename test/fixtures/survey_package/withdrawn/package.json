@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "source": "local synthetic package",
+    "upstream": "https://github.com/rgeo/rgeo-geojson",
+    "snapshot_commit": "56e2dd6bdd2ce5146e733d1735a84c6f2374df2c",
+    "note": "Decoded by RGeo::GeoJSON with geometry_state and occurrences enabled."
+  },
+  "directory": "directory.geojson",
+  "supplements": [
+    {
+      "label": "P",
+      "id": "P-7",
+      "geometry": "supplement_p.geojson",
+      "candidates": [],
+      "issued_at": "2026-12-05T07:00:00+08:00"
+    },
+    {
+      "label": "Q",
+      "id": "P-7",
+      "geometry": "supplement_q.geojson",
+      "candidates": [
+        {"crew": "B"}
+      ],
+      "issued_at": "2026-12-05T08:00:00+08:00"
+    },
+    {
+      "label": "P2",
+      "id": "P-7",
+      "geometry": "supplement_p2.geojson",
+      "candidates": [
+        {"crew": "A"}
+      ],
+      "issued_at": "2026-12-05T11:00:00+08:00"
+    }
+  ],
+  "sheets": [
+    {
+      "name": "morning",
+      "issued_at": "2026-12-05T09:00:00+08:00",
+      "area": "north",
+      "delivered_count": 2,
+      "delivered_occurrences": [
+        ["P-7", 3],
+        ["P-7", 4]
+      ],
+      "confirmations": [
+        {"occurrence": ["P-7", 3], "geometry": [0.0, 0.0]},
+        {"occurrence": ["P-7", 4], "geometry": [1.0, 0.0]}
+      ]
+    },
+    {
+      "name": "evening",
+      "issued_at": "2026-12-05T18:00:00+08:00",
+      "area": "north",
+      "delivered_count": 2,
+      "delivered_occurrences": [
+        ["P-7", 3],
+        ["P-7", 4]
+      ],
+      "confirmations": [
+        {"occurrence": ["P-7", 3], "geometry": [0.0, 2.0]},
+        {"occurrence": ["P-7", 4], "geometry": [1.0, 0.0]}
+      ]
+    }
+  ],
+  "withdrawals": [
+    {"label": "P", "at": "2026-12-05T10:00:00+08:00"}
+  ]
+}

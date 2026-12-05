@@ -50,13 +50,28 @@ module RGeo
 
       # Create a feature wrapping the given geometry, with the given ID
       # and properties.
-      def initialize(geometry, id = nil, properties = {})
+      #
+      # +geometry_state+ records how the source represented the absence of a
+      # geometry. When it is omitted, a nil geometry is interpreted as an
+      # explicit null, preserving the historical behavior. +occurrence+ is
+      # the 1-based position of this feature among the features sharing its
+      # ID in a decoded collection.
+      def initialize(geometry, id = nil, properties = nil, geometry_state: nil, occurrence: nil, **extra)
         @geometry = geometry
         @id = id
         @properties = {}
-        properties.each do |k, v|
+        (properties || {}).each do |k, v|
           @properties[k.to_s] = v
         end
+        extra.each do |k, v|
+          @properties[k.to_s] = v
+        end
+        @geometry_state = if geometry_state && GeometryState.valid?(geometry_state)
+                            geometry_state
+                          else
+                            GeometryState.for_geometry(geometry)
+                          end
+        @occurrence = occurrence
       end
 
       def inspect
@@ -68,7 +83,7 @@ module RGeo
       end
 
       def hash
-        @geometry.hash + @id.hash + @properties.hash
+        @geometry.hash + @id.hash + @properties.hash + @geometry_state.hash
       end
 
       # Two features are equal if their geometries, IDs, and properties
@@ -76,7 +91,7 @@ module RGeo
       # This method uses the eql? method to test geometry equality, which
       # may behave differently than the == operator.
       def eql?(other)
-        other.is_a?(Feature) && @geometry.eql?(other.geometry) && @id.eql?(other.feature_id) && @properties.eql?(other.instance_variable_get(:@properties))
+        other.is_a?(Feature) && @geometry.eql?(other.geometry) && @id.eql?(other.feature_id) && @properties.eql?(other.instance_variable_get(:@properties)) && @geometry_state.eql?(other.geometry_state)
       end
 
       # Two features are equal if their geometries, IDs, and properties
@@ -84,11 +99,38 @@ module RGeo
       # This method uses the == operator to test geometry equality, which
       # may behave differently than the eql? method.
       def ==(other)
-        other.is_a?(Feature) && @geometry == other.geometry && @id == other.feature_id && @properties == other.instance_variable_get(:@properties)
+        other.is_a?(Feature) && @geometry == other.geometry && @id == other.feature_id && @properties == other.instance_variable_get(:@properties) && @geometry_state == other.geometry_state
       end
 
       # Returns the geometry contained in this feature, which may be nil.
       attr_reader :geometry
+
+      # Returns how the source represented the geometry: one of
+      # <tt>:absent</tt>, <tt>:null</tt>, <tt>:empty</tt>, or
+      # <tt>:present</tt>.
+      attr_reader :geometry_state
+
+      # Returns the 1-based occurrence number of this feature among the
+      # features that shared its ID in the decoded collection, or nil when
+      # occurrence metadata was not requested.
+      attr_reader :occurrence
+
+      # Returns true if this feature has no geometry member and may still be
+      # completed by a supplement.
+      def geometry_absent?
+        @geometry_state == GeometryState::ABSENT
+      end
+
+      # Returns true if the source explicitly confirmed this occurrence has
+      # no outline or was examined and found empty.
+      def geometry_confirmed_without_geometry?
+        GeometryState.confirmed_without_geometry?(@geometry_state)
+      end
+
+      # Returns true if this feature carries a non-nil geometry.
+      def geometry_present?
+        @geometry_state == GeometryState::PRESENT
+      end
 
       # Returns the ID for this feature, which may be nil.
       def feature_id
@@ -187,8 +229,13 @@ module RGeo
       # Create and return a new feature, given geometry, ID, and
       # properties hash. Note that, per the GeoJSON spec, geometry and/or
       # properties may be nil.
-      def feature(geometry, id = nil, properties = nil)
-        Feature.new(geometry, id, properties || {})
+      #
+      # +geometry_state+ and +occurrence+ carry optional decoding metadata;
+      # see RGeo::GeoJSON::Feature#initialize.
+      def feature(geometry, id = nil, properties = nil, geometry_state: nil, occurrence: nil, **extra)
+        properties = (properties || {}).merge(extra)
+        Feature.new(geometry, id, properties,
+                    geometry_state: geometry_state, occurrence: occurrence)
       end
 
       # Create and return a new feature collection, given an enumerable

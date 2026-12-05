@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","features":[
+  {"type":"Feature","id":"P-7","geometry":null,"properties":{"area":"north","crew":"A","role":"null"}},
+  {"type":"Feature","id":"P-7","geometry":{"type":"GeometryCollection","geometries":[]},"properties":{"area":"north","crew":"A","role":"empty"}},
+  {"type":"Feature","id":"P-7","properties":{"area":"north","crew":"A","role":"missing","name":"P-7 outline","geometry":"ordinary property, not a geometry"}},
+  {"type":"Feature","id":"P-7","properties":{"area":"north","crew":"B","role":"missing"}}
+]}

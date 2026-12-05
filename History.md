@@ -3,6 +3,9 @@
 * Delegation to inner geometry for a feature (#53)
 * MultiJson rather than JSON (#46)
 * Conversion methods for better integration with core (#56)
+* Opt-in presence metadata distinguishes absent, null, and empty geometry
+* Archive attributes supplements to survey occurrences and checks sign-off sheets
+  against one shared attribution, with time-based withdrawal history
 
 ### 2.1.1 / 2018-11-27
 
