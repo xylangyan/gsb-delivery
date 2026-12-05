@@ -1,0 +1,610 @@
+{
+  "schema": "gsb1109-personal-60080/evidence-v1",
+  "identity_decision": {
+    "id": "ID-REGEXP-0B-vs-DOC-03",
+    "shared_by_tables": [
+      "DISPATCH-EAST",
+      "DISPATCH-WEST"
+    ],
+    "rule": "Classify by BSON element type first, then compare the literal pattern and raw options cstrings. Canonical extended JSON text alone does not identify a BSON regexp.",
+    "bson_regexp_raw": {
+      "element_type": "0x0b",
+      "payload": "pattern cstring + options cstring"
+    },
+    "ordinary_document": {
+      "element_type": "0x03",
+      "payload": "document containing $regularExpression"
+    },
+    "same_canonical_extended_json": true,
+    "ruby_preview_options_are_not_bson_flags": true,
+    "ruby_preview_statement": "Ruby Regexp compile flags are a Ruby-side preview and are never used to reconstruct original BSON options.",
+    "ruby_preview_cannot_recover_flags": {
+      "fact": "This library maps only BSON i, s and x onto Ruby flags. BSON m is never mapped, so an empty options cstring and BSON m produce the same Ruby preview flags.",
+      "ruby_flag_mapping": {
+        "empty": 0,
+        "m": 0,
+        "s": 4,
+        "i": 1,
+        "x": 2
+      },
+      "same_preview_for_empty_and_m": true,
+      "distinct_preview_for_s_but_not_m": true,
+      "consequence": "The Ruby preview cannot tell empty options from m, so only the raw BSON options cstring may be used."
+    }
+  },
+  "literal_value_bytes": {
+    "A": {
+      "hex": "5e41240000",
+      "length": 5,
+      "sha256": "f6dd50b48681906b08c7fb1083274852e64993eaab95d34ecb9f71ea854630b4"
+    },
+    "B": {
+      "hex": "3d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e730001000000000000",
+      "length": 61,
+      "sha256": "1522cf07889bb14fe09c37e87431c61db0f020eacbf439e5135324a745a08040"
+    },
+    "C": {
+      "hex": "5e4124006d00",
+      "length": 6,
+      "sha256": "36ee38aaa915101d1c4e3d221c169582f727324fbead98e61cf5203ff5b37b1a"
+    }
+  },
+  "comparison": {
+    "A_extended_json": "{\"$regularExpression\":{\"pattern\":\"^A$\",\"options\":\"\"}}",
+    "B_extended_json": "{\"$regularExpression\":{\"pattern\":\"^A$\",\"options\":\"\"}}",
+    "identical": true,
+    "discriminator": "BSON element type: 0x0b vs 0x03"
+  },
+  "relocation_type_preservation": {
+    "description": "Each element is located inside its array, its raw value bytes are copied out, and the new element is re-read. Stored type and bytes must match exactly.",
+    "rows": [
+      {
+        "source_index": 0,
+        "type_in": "0x0b",
+        "type_out": "0x0b",
+        "raw_options_in": "",
+        "raw_options_out": "",
+        "value_bytes_hex": "5e41240000",
+        "preserved": true
+      },
+      {
+        "source_index": 1,
+        "type_in": "0x03",
+        "type_out": "0x03",
+        "raw_options_in": "",
+        "raw_options_out": "",
+        "value_bytes_hex": "3d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e730001000000000000",
+        "preserved": true
+      },
+      {
+        "source_index": 2,
+        "type_in": "0x0b",
+        "type_out": "0x0b",
+        "raw_options_in": "m",
+        "raw_options_out": "m",
+        "value_bytes_hex": "5e4124006d00",
+        "preserved": true
+      }
+    ]
+  },
+  "dispatch_evidence": {
+    "east_before": {
+      "cells": [
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/east_before_options_not_approved.bson",
+        "bytes": 25,
+        "sha256": "b0c267d6ec2fb8a28176b7006ca64b7876805c3010d6ee6bfb3f48bb932637ef",
+        "hex": "1900000004736c6f7473000d0000000b30005e412400000000"
+      }
+    },
+    "east_after": {
+      "cells": [
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "i"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/east_after_options_i_approved.bson",
+        "bytes": 26,
+        "sha256": "8a5ba4f7f00ce57caa2a116fec91924f53d334f9e8fda65f7e0728dcf950ee59",
+        "hex": "1a00000004736c6f7473000e0000000b30005e41240069000000"
+      }
+    },
+    "west_before": {
+      "cells": [
+        {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "m"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/west_before_new_copy.bson",
+        "bytes": 90,
+        "sha256": "0837df44c74f78725fb12cde4b081e816910132ccad09f7f59782ac56730f97a",
+        "hex": "5a00000004736c6f7473004e0000000330003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b31005e4124006d000000"
+      }
+    },
+    "west_after": {
+      "cells": [
+        {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "i"
+            }
+          }
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "m"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/west_after_new_copy_before_last.bson",
+        "bytes": 99,
+        "sha256": "b3ce73c94e7c7eca74362455224efaa33953ae4cac6b1a0de0bc8857bf53d2c2",
+        "hex": "6300000004736c6f747300570000000330003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b31005e41240069000b32005e4124006d000000"
+      }
+    },
+    "incident_stripped": {
+      "cells": [
+        {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "i"
+            }
+          }
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "m"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/incident_stripped_first_slot_signature.bson",
+        "bytes": 99,
+        "sha256": "b3ce73c94e7c7eca74362455224efaa33953ae4cac6b1a0de0bc8857bf53d2c2",
+        "hex": "6300000004736c6f747300570000000330003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b31005e41240069000b32005e4124006d000000"
+      }
+    },
+    "incident_parallel": {
+      "cells": [
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          }
+        },
+        {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        }
+      ],
+      "bson": {
+        "file": "bson/incident_parallel_reopen_sample.bson",
+        "bytes": 89,
+        "sha256": "74c36ff8de77d18995306ab007fe59e1811f10b3dbe04c9595247c5fb47b2fcb",
+        "hex": "5900000004736c6f7473004d0000000b30005e412400000331003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000000"
+      }
+    },
+    "incident_reopen_as_b": {
+      "cells": [
+        {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "i"
+            }
+          }
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "m"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/incident_reopen_first_cell_as_b.bson",
+        "bytes": 99,
+        "sha256": "b3ce73c94e7c7eca74362455224efaa33953ae4cac6b1a0de0bc8857bf53d2c2",
+        "hex": "6300000004736c6f747300570000000330003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b31005e41240069000b32005e4124006d000000"
+      }
+    },
+    "incident_reopen_as_a": {
+      "cells": [
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          }
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "i"
+            }
+          }
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "m"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/incident_reopen_first_cell_as_a.bson",
+        "bytes": 43,
+        "sha256": "e8c1cc51ed878bce5fd92866b97ef9e1d0a664881b3b2650571808f41bec56b7",
+        "hex": "2b00000004736c6f7473001f0000000b30005e412400000b31005e41240069000b32005e4124006d000000"
+      }
+    },
+    "reorder_control": {
+      "cells": [
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "m"
+            }
+          }
+        },
+        {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        },
+        {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": "i"
+            }
+          }
+        }
+      ],
+      "bson": {
+        "file": "bson/reorder_control.bson",
+        "bytes": 99,
+        "sha256": "d0eaf66971398671fa6049b34d3e3b23f9da54b5d1ad3f31f244764586971bf2",
+        "hex": "6300000004736c6f747300570000000b30005e4124006d000331003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b32005e41240069000000"
+      }
+    }
+  },
+  "checks": {
+    "A_literal_element_type_0x0b": true,
+    "B_literal_element_type_0x03": true,
+    "C_literal_element_type_0x0b": true,
+    "C_raw_options_m": true,
+    "A_and_B_canonical_extended_json_identical": true,
+    "raw_pattern_and_options_come_from_bytes": true,
+    "ruby_preview_not_used_for_flags": true,
+    "ruby_preview_cannot_separate_empty_and_m": true,
+    "ruby_preview_does_not_recover_m_from_s": true,
+    "east_E1_after_options_i": true,
+    "west_W1_stays_ordinary": true,
+    "west_W2_copy_is_i": true,
+    "west_W3_signed_C_is_m_and_last": true,
+    "copy_inserted_before_last_cell": true,
+    "incident_bytes_read_as_0x03": true,
+    "reopen_as_b_reads_0x03": true,
+    "reopen_as_a_reads_0x0b": true,
+    "reopen_samples_differ_in_type": true,
+    "parallel_sample_has_both_types": true,
+    "reorder_does_not_retype_unapproved_cells": true,
+    "relocation_preserves_types_and_options": true,
+    "no_regex_compiled_or_executed": true
+  },
+  "all_checks_pass": true,
+  "export_certificate": {
+    "id": "EXPORT-CERT-60080",
+    "issued_to": "recipient",
+    "summary": "Candidate originals, established ordinary documents and true Raw properties, plus the one undetermined cell and the evidence it is missing.",
+    "candidate_original_occurrences": [
+      {
+        "occurrence_id": "OCC-A-ORIGINAL",
+        "ambiguity": "A (0x0b Raw) and B (0x03 ordinary document) have identical canonical extended JSON. Without a receipt, the candidate original for a cell in this family is A or B."
+      },
+      {
+        "occurrence_id": "OCC-C-MULTILINE",
+        "ambiguity": "C is a distinct 0x0b Raw with options m and is not interchangeable with A or B."
+      }
+    ],
+    "established_ordinary_documents": [
+      {
+        "occurrence_id": "OCC-B-ORDINARY-DOC",
+        "established_by": "W1 receipt plus literal 0x03 element bytes",
+        "pattern": "^A$",
+        "bson_options": ""
+      }
+    ],
+    "true_raw_properties": {
+      "note": "Read from literal BSON bytes. Options are raw BSON options, not Ruby compile flags.",
+      "occurrences": {
+        "A": {
+          "element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "",
+          "value_sha256": "f6dd50b48681906b08c7fb1083274852e64993eaab95d34ecb9f71ea854630b4"
+        },
+        "B": {
+          "element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "value_sha256": "1522cf07889bb14fe09c37e87431c61db0f020eacbf439e5135324a745a08040"
+        },
+        "C": {
+          "element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "m",
+          "value_sha256": "36ee38aaa915101d1c4e3d221c169582f727324fbead98e61cf5203ff5b37b1a"
+        },
+        "A_after_approval": {
+          "element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "i",
+          "value_sha256": "153f6ec9ca41c9eed52031abfedce25ea36ac2cae77c607b343f35bca66730fb"
+        }
+      }
+    },
+    "undetermined_cells": [
+      {
+        "location": "W1 (west cell 1, key 0)",
+        "undetermined_property": "original occurrence identity (A or B)",
+        "not_undetermined": "the stored bytes: they are a 0x03 ordinary document",
+        "type_change_risk": "Attributing W1 to B reads a 0x03 ordinary document; attributing it to A means a copy whose original is a 0x0b Raw regexp. This first west cell is the one place where the two readings differ in type.",
+        "downstream_effect": "If W1 is actually A, the G1 options change i belongs to A and to any copy that explicitly follows A. Re-attributing W1 to A would therefore also make its options i; the stored bytes give no approval for that, so W1 stays exactly as signed until the missing evidence is supplied."
+      }
+    ],
+    "reopen_samples": {
+      "as_b": {
+        "file": {
+          "file": "bson/incident_reopen_first_cell_as_b.bson",
+          "bytes": 99,
+          "sha256": "b3ce73c94e7c7eca74362455224efaa33953ae4cac6b1a0de0bc8857bf53d2c2",
+          "hex": "6300000004736c6f747300570000000330003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b31005e41240069000b32005e4124006d000000"
+        },
+        "first_cell": {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        }
+      },
+      "as_a": {
+        "file": {
+          "file": "bson/incident_reopen_first_cell_as_a.bson",
+          "bytes": 43,
+          "sha256": "e8c1cc51ed878bce5fd92866b97ef9e1d0a664881b3b2650571808f41bec56b7",
+          "hex": "2b00000004736c6f7473001f0000000b30005e412400000b31005e41240069000b32005e4124006d000000"
+        },
+        "first_cell": {
+          "kind": "bson_regexp_raw",
+          "bson_element_type": "0x0b",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          }
+        }
+      },
+      "stripped": {
+        "file": {
+          "file": "bson/incident_stripped_first_slot_signature.bson",
+          "bytes": 99,
+          "sha256": "b3ce73c94e7c7eca74362455224efaa33953ae4cac6b1a0de0bc8857bf53d2c2",
+          "hex": "6300000004736c6f747300570000000330003d0000000324726567756c617245787072657373696f6e0024000000027061747465726e00040000005e412400026f7074696f6e7300010000000000000b31005e41240069000b32005e4124006d000000"
+        },
+        "first_cell": {
+          "kind": "ordinary_bson_document",
+          "bson_element_type": "0x03",
+          "pattern": "^A$",
+          "bson_options": "",
+          "canonical_extended_json": {
+            "$regularExpression": {
+              "pattern": "^A$",
+              "options": ""
+            }
+          },
+          "note": "Ordinary document, not a BSON regexp. Its canonical extended JSON coincides with the Raw regexp form."
+        }
+      }
+    },
+    "missing_evidence": [
+      "The signed identity receipt for W1 (removed by the incident).",
+      "The occurrence registry entry that binds W1 to an original number.",
+      "A grant or follow note that would let W1 carry the G1 options change."
+    ],
+    "reopen_instruction": "Re-read the accompanying .bson files with BSON::Document.from_bson; no pattern execution is involved."
+  },
+  "missing_evidence": [
+    "The signed identity receipt for W1 (removed by the incident).",
+    "The occurrence registry entry that binds W1 to an original number.",
+    "A grant or follow note that would let W1 carry the G1 options change."
+  ],
+  "open_items": [
+    {
+      "location": "W1 (west cell 1, key 0)",
+      "undetermined_property": "original occurrence identity (A or B)",
+      "not_undetermined": "the stored bytes: they are a 0x03 ordinary document",
+      "type_change_risk": "Attributing W1 to B reads a 0x03 ordinary document; attributing it to A means a copy whose original is a 0x0b Raw regexp. This first west cell is the one place where the two readings differ in type.",
+      "downstream_effect": "If W1 is actually A, the G1 options change i belongs to A and to any copy that explicitly follows A. Re-attributing W1 to A would therefore also make its options i; the stored bytes give no approval for that, so W1 stays exactly as signed until the missing evidence is supplied."
+    }
+  ]
+}
