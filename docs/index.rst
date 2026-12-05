@@ -36,6 +36,7 @@ User Guide
 
    guide
    security
+   handover
    cli
    renderers
    plugins

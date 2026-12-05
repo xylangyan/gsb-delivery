@@ -34,6 +34,9 @@ Mistune includes a command line tool. Use ``-h`` to show its options::
       -o, --output OUTPUT   write the rendered result into file
       -r, --renderer RENDERER
                             specify the output renderer
+      --handover MANUAL=EDITION=PATH
+                            read receipts in intake order and print a handover
+                            catalog
       --version             show program's version number and exit
 
 Convert Markdown to HTML
@@ -65,3 +68,16 @@ UNIX Pipes
 The command line tool supports UNIX pipes. For example::
 
     $ echo "foo **bar**" | python -m mistune
+
+Archive handover catalogs
+-------------------------
+
+Use ``--handover`` once per receipt, in intake order::
+
+    $ python -m mistune \
+        --handover '甲=v1=a.md' \
+        --handover '乙=v1=b.md'
+
+The output is one rereadable merged manuscript followed by a per-item
+provenance directory.  See :doc:`handover` for the permission and structure
+rules.

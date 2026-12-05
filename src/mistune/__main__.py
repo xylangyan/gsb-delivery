@@ -102,8 +102,20 @@ def cli() -> None:
         default="html",
         help="specify the output renderer",
     )
+    parser.add_argument(
+        "--handover",
+        metavar="MANUAL=EDITION=PATH",
+        action="append",
+        default=[],
+        help="read receipts in intake order and print a handover catalog",
+    )
     parser.add_argument("--version", action="version", version="mistune " + version)
     args = parser.parse_args()
+
+    if args.handover:
+        text = _handover(args.handover)
+        _output(text, args)
+        return
 
     message = args.message
     if not message and not args.file:
@@ -122,6 +134,26 @@ def cli() -> None:
     else:
         print("You must specify a message or file")
         sys.exit(1)
+
+
+def _handover(specs: list[str]) -> str:
+    from .handover import HandoverError, ReceiptArchive, SourceDocument
+
+    archive = ReceiptArchive()
+    manuals = []
+    try:
+        for spec in specs:
+            parts = spec.split("=", 2)
+            if len(parts) != 3:
+                raise SystemExit("handover receipt must be MANUAL=EDITION=PATH")
+            manual, edition, path = parts
+            archive.receive(SourceDocument(manual=manual, edition=edition, path=path))
+            if manual not in manuals:
+                manuals.append(manual)
+        catalog = archive.issue(manuals)
+    except HandoverError as error:
+        raise SystemExit(str(error)) from error
+    return catalog.directory()
 
 
 def _ensure_stdout_utf8() -> None:

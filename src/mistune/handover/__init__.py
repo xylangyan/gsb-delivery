@@ -1,0 +1,62 @@
+"""Archive handover catalogs built from signed Markdown receipts."""
+
+from .catalog import HandoverCatalog, ReceiptArchive, dumps, render_directory
+from .merge import MergedManuscript, merge_items
+from .model import (
+    AliasBlocker,
+    AliasConflict,
+    AliasGrant,
+    CheckItem,
+    DefinitionSnapshot,
+    GrantError,
+    HandoverError,
+    ItemLocator,
+    ItemRecord,
+    ItemRef,
+    LinkOccurrence,
+    LinkRecord,
+    NoCompliantManuscript,
+    PermissionRevision,
+    PermissionSnapshot,
+    ResolvedLink,
+    SourceDocument,
+    SourceError,
+    StructureDamage,
+)
+from .receipt import digest_source, parse_receipt, read_source
+from .verify import ManuscriptReadback, compare_structure, read_back, verify_manuscript
+
+__all__ = [
+    "AliasBlocker",
+    "AliasConflict",
+    "AliasGrant",
+    "CheckItem",
+    "DefinitionSnapshot",
+    "GrantError",
+    "HandoverCatalog",
+    "HandoverError",
+    "ItemLocator",
+    "ItemRecord",
+    "ItemRef",
+    "LinkOccurrence",
+    "LinkRecord",
+    "ManuscriptReadback",
+    "MergedManuscript",
+    "NoCompliantManuscript",
+    "PermissionRevision",
+    "PermissionSnapshot",
+    "ReceiptArchive",
+    "ResolvedLink",
+    "SourceDocument",
+    "SourceError",
+    "StructureDamage",
+    "compare_structure",
+    "digest_source",
+    "dumps",
+    "merge_items",
+    "parse_receipt",
+    "read_back",
+    "read_source",
+    "render_directory",
+    "verify_manuscript",
+]
