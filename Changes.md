@@ -1,3 +1,8 @@
+Unreleased
+----------
+
+- New (opt-in) `Kiba::Managed` runner for jobs that acquire real resources during `pre_process` or component construction. Resources can be registered with a revoker and dependencies; on failure the runner rolls back still-held tickets in dependency order and returns a `Kiba::Managed::Receipt` (entered components, attempted rows, acknowledged destinations, first failure and cleanup results). `Kiba::Managed.resume(receipt)` continues releasing only the still-held tickets. The default `Kiba.run` / `StreamingRunner` behaviour is unchanged.
+
 4.0.0
 -----
 
