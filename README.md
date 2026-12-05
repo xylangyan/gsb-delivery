@@ -28,6 +28,26 @@ CSV.foreach("path/to/file.csv") do |row|
 end
 ```
 
+## Catalog
+
+`CSV::Catalog` provides versioned classification tables on top of ordinary
+CSV parsing.  It preserves real `CSV::FieldInfo` semantics (empty fields,
+quoting and logical line numbers), stores runs of identical records as
+templates, and answers windowed queries without flattening the source.
+
+```ruby
+pipeline = CSV::Catalog::Pipeline.new([
+  {condition: {index: 0, quoted: false, line: [2, 0]}, output: :integer},
+  {condition: {index: 0, value_class: String}, output: "R007"},
+])
+catalog = CSV::Catalog.new(File.read("classification.csv"),
+                           pipeline: pipeline)
+catalog.table(1).count(index: 0, by_value: true)
+```
+
+See `doc/csv/catalog.rdoc` for versions, edits and queries.  Plain flat CSV
+still uses `CSV.read`, `CSV.parse` and `CSV.foreach` as before.
+
 ## Documentation
 
 - [API](https://ruby.github.io/csv/):  all classes, methods, and constants.

@@ -1,0 +1,100 @@
+# frozen_string_literal: true
+
+=begin
+= CSV::Catalog
+
+A versioned CSV classification table.
+
+== Opening a catalog
+
+  pipeline = CSV::Catalog::Pipeline.new([
+    {
+      condition: {index: 0, quoted: false, line: [2, 0]},
+      output: :integer,
+    },
+    {
+      condition: {index: 0, value_class: String},
+      output: "R007",
+    },
+  ])
+  catalog = CSV::Catalog.new(source, pipeline: pipeline)
+
+The source is parsed by Ruby CSV itself.  Fields therefore keep CSV's
+ordinary meaning: an empty unquoted field is +nil+, a quoted empty field is
++"", +FieldInfo#line+ is the physical/logical line of the record (a quoted
+multi-line field keeps one logical record and its logical line), and
++FieldInfo#quoted?+ records whether the field was quoted.
+
+A plain CSV is unaffected; use CSV.read and CSV.parse as before.
+
+== Conversion steps
+
+Every step has a condition and an output.  A condition may inspect:
+
+- +index+: zero-based column index
+- +header+: column header
+- +quoted+: whether the source field was quoted
+- +value_class+: class of the value entering the step
+- +original_class+: class of the raw source value
+- +line+: a Congruence, a <tt>[modulus, remainder]</tt> pair, or
+  <tt>{modulus: m, remainder: r}</tt>
+
+Every specified facet must match.  A step output is one of:
+
+- +:original+ or +:source+
+- +:current+
+- +:keep+
+- +:integer+: convert the current value with <tt>Integer()</tt>; the value
+  stays a String when conversion fails
+- a String marker
+- an Integer constant
+- +nil+
+
+Steps run in configuration order and short-circuit exactly as
+CSV::FieldsConverter does: once a step yields a non-String value, later steps
+never receive the field.  A nil field does reach the first step, unless
+<tt>accept_nil: true</tt> is configured.
+
+== Versions and records
+
+  catalog.latest                  # the newest Version
+  catalog.version(1)              # a specific Version
+  catalog.table(1)                # a Query view of version 1
+
+The header is a record with its own line number and is never moved by
+edits.  Data records are numbered consecutively from line 2.  A run of
+identical logical records is stored as one Template holding a record and a
+count, so hundreds of millions of records occupy one template.
+
+== Edits
+
+  catalog.insert(2, [["new", "plain"]])   # insert complete records before line 2
+  catalog.append([["new", "plain"]])
+  catalog.delete(3)                       # delete line 3
+  catalog.delete(2..4)                    # delete lines 2 through 4
+  catalog.retract(2, 4)                   # delete the half-open window [2, 4)
+
+Only complete records may be inserted or removed; a record's width is
+checked.  Lines after an edit are renumbered.
+
+== Queries
+
+  table.count(index: 0)                             # count by result class
+  table.count(index: 0, by_value: true)             # count by exact result
+  table.count(index: 0, start_lineno: 3,
+              stop_lineno: 9)                       # half-open window
+  table.find(index: 0)                              # first Result
+  table.find_all(index: 0, limit: 3)                # Results in line order
+  table.group(index: 0, by_value: true)             # ordered Groups
+  table.inspect_line(4, 0)                          # provenance of one field
+
+A Result exposes +line+, +index+, +header+, +quoted+, +original+, +value+
+and +steps+.  +steps+ contains only the steps that actually received the
+field, which is how a later step's non-receipt after an earlier
+short-circuit is observed.
+
+Queries are symbolic: static conditions split a template into residues, and
+line congruences are intersected with the Chinese remainder theorem.  A
+template is never walked record by record, and no common period is
+materialized when step moduli do not divide one another.
+=end

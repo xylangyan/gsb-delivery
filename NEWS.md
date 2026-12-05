@@ -1,5 +1,20 @@
 # News
 
+## Unreleased
+
+### Improvements
+
+  * Added `CSV::Catalog`, a versioned classification table for CSV.
+
+    A catalog keeps immutable run-length snapshots, supports RLE templates
+    with independent record numbers, and evaluates ordered conversion
+    pipelines symbolically over the real `CSV::FieldInfo` supplied by the
+    parser.  Queries over a half-open logical-line window do not flatten
+    the table and do not materialize a common period of step moduli.
+
+    Use `CSV.read` and `CSV.parse` for ordinary flat CSV; `CSV::Catalog` is
+    the catalog entry point.
+
 ## 3.3.7 - 2026-10-28
 
 ### Improvements
