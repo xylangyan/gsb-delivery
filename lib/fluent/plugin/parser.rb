@@ -85,7 +85,7 @@ module Fluent
 
       # available options are:
       # array: (1st) delimiter
-      # time : type[, format, timezone] -> type should be a valid "time_type"(string/unixtime/float)
+      # time : type[, format, timezone] -> type should be a valid "time_type"(string/unixtime/float/decimal)
       #      : format[, timezone]
 
       config_param :time_key, :string, default: nil
@@ -243,7 +243,7 @@ module Fluent
                  when 'bool' then ->(v){ TRUTHY_VALUES.include?(v.to_s.downcase) }
                  when 'time'
                    # comma-separated: time:[timezone:]time_format
-                   # time_format is unixtime/float/string-time-format
+                   # time_format is unixtime/float/decimal/string-time-format
                    timep = if option
                              time_type = 'string' # estimate
                              timezone, time_format = option.split(':', 2)

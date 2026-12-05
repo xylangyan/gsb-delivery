@@ -133,7 +133,9 @@ module Fluent
   end
 
   module TimeMixin
-    TIME_TYPES = ['string', 'unixtime', 'float', 'mixed']
+    TIME_TYPES = ['string', 'unixtime', 'float', 'decimal', 'mixed']
+
+    DECIMAL_TIME_TYPES = [:decimal, :exact_decimal, :precise_decimal, :decimal_ns].freeze
 
     TIME_PARAMETERS = [
       [:time_format, :string, {default: nil}],
@@ -290,13 +292,98 @@ module Fluent
     alias :call :parse
   end
 
+  module DecimalTime
+    NANOSECONDS_PER_SECOND = 1_000_000_000
+    MAX_FRACTION_DIGITS = 9
+    DECIMAL_PATTERN = /\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)\z/
+    ZERO_DIGITS_PATTERN = /\A0+\z/
+
+    def self.decimal_type?(type)
+      return true if TimeMixin::DECIMAL_TIME_TYPES.include?(type)
+
+      type.is_a?(String) && TimeMixin::DECIMAL_TIME_TYPES.map(&:to_s).include?(type)
+    end
+
+    def self.normalize_type(type)
+      return :unixtime if type == :unixtime || type == 'unixtime'
+      return :decimal if decimal_type?(type)
+
+      :float
+    end
+
+    def self.parse(value)
+      unless value.is_a?(String)
+        if value.is_a?(Integer)
+          return EventTime.new(value, 0)
+        end
+        raise TimeParser::TimeParseError, "decimal time must be a string or integer: #{value}(#{value.class})"
+      end
+
+      unless DECIMAL_PATTERN.match?(value)
+        raise TimeParser::TimeParseError, "invalid signed decimal time: #{value}"
+      end
+
+      sign = value.start_with?('-') ? -1 : 1
+      body = value.start_with?('+', '-') ? value[1..] : value
+      integer_part, fraction_part = body.split('.', 2)
+      fraction_digits = fraction_part.to_s
+
+      if fraction_digits.size > MAX_FRACTION_DIGITS
+        extra_digits = fraction_digits[MAX_FRACTION_DIGITS..]
+        unless ZERO_DIGITS_PATTERN.match?(extra_digits)
+          raise TimeParser::TimeParseError, "decimal time has a non-zero fraction beyond nine digits: #{value}"
+        end
+      end
+
+      integer_seconds = integer_part.to_i
+      nanoseconds = fraction_digits[0, MAX_FRACTION_DIGITS].to_s.ljust(MAX_FRACTION_DIGITS, '0').to_i
+      total_nanoseconds = sign * (integer_seconds * NANOSECONDS_PER_SECOND + nanoseconds)
+
+      EventTime.new(
+        total_nanoseconds.div(NANOSECONDS_PER_SECOND),
+        total_nanoseconds.modulo(NANOSECONDS_PER_SECOND)
+      )
+    end
+
+    def self.format(time)
+      total_nanoseconds = case time
+                          when EventTime
+                            time.sec * NANOSECONDS_PER_SECOND + time.nsec
+                          when Time
+                            time.to_i * NANOSECONDS_PER_SECOND + time.nsec
+                          when Integer
+                            time * NANOSECONDS_PER_SECOND
+                          else
+                            raise TimeParser::TimeParseError, "decimal time formatter requires an EventTime, Time, or integer: #{time.class}"
+                          end
+
+      sign = total_nanoseconds.negative? ? '-' : ''
+      absolute_nanoseconds = total_nanoseconds.abs
+      seconds, nanoseconds = absolute_nanoseconds.divmod(NANOSECONDS_PER_SECOND)
+
+      "#{sign}#{seconds}.#{nanoseconds.to_s.rjust(MAX_FRACTION_DIGITS, '0')}"
+    end
+  end
+
   class NumericTimeParser < TimeParser # to include TimeParseError
-    def initialize(type, localtime = nil, timezone = nil)
+    def initialize(type, localtime = nil, timezone = nil, decimal: false, precise_decimal: false, precision: nil)
       @cache1_key = @cache1_time = @cache2_key = @cache2_time = nil
 
-      if type == :unixtime
+      decimal_mode = decimal || precise_decimal || DecimalTime.decimal_type?(precision) ||
+                     (!precision && DecimalTime.decimal_type?(type))
+      parser_type = if decimal_mode
+                      :decimal
+                    else
+                      DecimalTime.normalize_type(type)
+                    end
+
+      case parser_type
+      when :unixtime
         define_singleton_method(:parse, method(:parse_unixtime))
         define_singleton_method(:call, method(:parse_unixtime))
+      when :decimal
+        define_singleton_method(:parse, method(:parse_decimal))
+        define_singleton_method(:call, method(:parse_decimal))
       else # :float
         define_singleton_method(:parse, method(:parse_float))
         define_singleton_method(:call, method(:parse_float))
@@ -359,6 +446,33 @@ module Fluent
       @cache2_time = time
       time
     end
+
+    def parse_decimal(value)
+      unless value.is_a?(String) || value.is_a?(Integer)
+        raise TimeParseError, "value must be a decimal string or an integer: #{value}(#{value.class})"
+      end
+
+      if @cache1_key == value
+        return @cache1_time
+      elsif @cache2_key == value
+        return @cache2_time
+      end
+
+      begin
+        time = DecimalTime.parse(value)
+      rescue TimeParseError
+        raise
+      rescue => e
+        raise TimeParseError, "invalid decimal time format: value = #{value}, error_class = #{e.class.name}, error = #{e.message}"
+      end
+      @cache1_key = @cache2_key
+      @cache1_time = @cache2_time
+      @cache2_key = value
+      @cache2_time = time
+      time
+    end
+    alias_method :parse_exact_decimal, :parse_decimal
+    alias_method :parse_precise_decimal, :parse_decimal
   end
 
   class TimeFormatter
@@ -437,12 +551,24 @@ module Fluent
   end
 
   class NumericTimeFormatter < TimeFormatter
-    def initialize(type, localtime = nil, timezone = nil)
+    def initialize(type, localtime = nil, timezone = nil, decimal: false, precise_decimal: false, precision: nil)
       @cache1_key = @cache1_time = @cache2_key = @cache2_time = nil
 
-      if type == :unixtime
+      decimal_mode = decimal || precise_decimal || DecimalTime.decimal_type?(precision) ||
+                     (!precision && DecimalTime.decimal_type?(type))
+      formatter_type = if decimal_mode
+                         :decimal
+                       else
+                         DecimalTime.normalize_type(type)
+                       end
+
+      case formatter_type
+      when :unixtime
         define_singleton_method(:format, method(:format_unixtime))
         define_singleton_method(:call, method(:format_unixtime))
+      when :decimal
+        define_singleton_method(:format, method(:format_decimal))
+        define_singleton_method(:call, method(:format_decimal))
       else # :float
         define_singleton_method(:format, method(:format_float))
         define_singleton_method(:call, method(:format_float))
@@ -452,6 +578,12 @@ module Fluent
     def format_unixtime(time)
       time.to_i.to_s
     end
+
+    def format_decimal(time)
+      DecimalTime.format(time)
+    end
+    alias_method :format_exact_decimal, :format_decimal
+    alias_method :format_precise_decimal, :format_decimal
 
     def format_float(time)
       if time.is_a?(Fluent::EventTime) || time.is_a?(Time)
@@ -483,6 +615,8 @@ module Fluent
         case fallback
         when 'unixtime', 'float'
           @parsers << NumericTimeParser.new(fallback, localtime, timezone)
+        when *TimeMixin::DECIMAL_TIME_TYPES.map(&:to_s)
+          @parsers << NumericTimeParser.new(:decimal, localtime, timezone)
         else
           if force_localtime
             @parsers << TimeParser.new(fallback, true, nil)

@@ -52,7 +52,7 @@ module Fluent
           config_param :keep_time_key, :bool, default: false
 
           # To avoid defining :time_type twice
-          config_param :time_type, :enum, list: [:float, :unixtime, :string], default: :float
+          config_param :time_type, :enum, list: [:float, :unixtime, :decimal, :exact_decimal, :string], default: :float
 
           Fluent::TimeMixin::TIME_PARAMETERS.each do |name, type, opts|
             config_param(name, type, **opts)
@@ -91,6 +91,7 @@ module Fluent
             @_extract_time_parser = case @extract_config.time_type
                                     when :float then Fluent::NumericTimeParser.new(:float)
                                     when :unixtime then Fluent::NumericTimeParser.new(:unixtime)
+                                    when :decimal, :exact_decimal then Fluent::NumericTimeParser.new(:decimal)
                                     else
                                       localtime = @extract_config.localtime && !@extract_config.utc
                                       Fluent::TimeParser.new(@extract_config.time_format, localtime, @extract_config.timezone)
