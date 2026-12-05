@@ -77,3 +77,23 @@ therein can be retrieved.
    rdata.conversion.SrcFile
    rdata.conversion.SrcFileCopy
    rdata.conversion.SrcRef
+
+Offline handover
+^^^^^^^^^^^^^^^^
+Identity-preserving, offline handover of uncompiled closures and the
+hash-table environments they capture. These functions never start R:
+they retain shared environments by their original object identity, keep
+only the chosen original bindings at their original positions, replay the
+review tickets and compute the minimum-cost retention set.
+
+.. autosummary::
+   :toctree: modules
+
+   rdata.handover.HandoverArchive
+   rdata.handover.load_archive
+   rdata.handover.archive_from_rdata
+   rdata.handover.plan_handover
+   rdata.handover.HandoverResult
+   rdata.handover.Ticket
+   rdata.handover.TicketReplay
+   rdata.handover.AblationRecord
