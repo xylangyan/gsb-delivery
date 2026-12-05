@@ -37,6 +37,17 @@ ReplPriorityQueue
 .. autoclass:: pysyncobj.batteries.ReplPriorityQueue
     :members:
 
+ReplTwoStagePriorityQueue
+-------------------------
+
+Replicated priority queue with an optional two-stage claim, per-customer
+order idempotency, claim vouchers (receipts), sign-off, approved
+invalidation that returns an item to the queue preserving its original
+acceptance order, and gap-free receipt-body reclamation.
+
+.. autoclass:: pysyncobj.batteries.ReplTwoStagePriorityQueue
+    :members:
+
 ReplLockManager
 ---------------
 

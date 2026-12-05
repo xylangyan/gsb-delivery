@@ -394,6 +394,604 @@ class ReplPriorityQueue(SyncObjConsumer):
         return heapq.heappop(self.__data)
 
 
+class ReplTwoStagePriorityQueue(SyncObjConsumer):
+    """
+    Replicated priority queue for urgent dispatches with an optional
+    two-stage claim and durable, customer-scoped order receipts.
+
+    Ordering rules
+    --------------
+    * Smaller ``priority`` is served first (heap order).
+    * Items with equal priority are served in the order in which their
+      enqueue command was accepted by the replication log (applied order),
+      not by wall-clock time.
+    * The acceptance sequence belongs to the original item. When an
+      outstanding claim voucher is invalidated and the item is returned to
+      the queue, the original acceptance sequence is kept, so the item keeps
+      its position relative to items accepted later.
+
+    Two-stage claim
+    ---------------
+    * :meth:`claim` succeeds and returns a valid voucher (``ticket``, e.g.
+      ``t1``). The claimed original item still occupies one capacity slot.
+    * :meth:`sign` completes the item only when the same still-valid voucher
+      is presented; that is the only moment the capacity slot is released,
+      and it happens at most once per item.
+    * :meth:`invalidate` submits an already-approved duty-officer command:
+      an unsigned (still claimed) item is returned to the queue. The old
+      voucher is retired; the next :meth:`claim` of the same original item
+      issues a new, distinguishable voucher (e.g. ``t2``). A late
+      :meth:`sign` carrying a retired voucher is rejected and can never
+      affect the newer voucher.
+
+    Customer orders and receipts
+    ----------------------------
+    Every ``enqueue``/``claim``/``sign``/``invalidate`` call carries a
+    ``customerId`` and the customer-local ``orderNo``. The first applied
+    request is recorded in recoverable state and produces a receipt with a
+    per-customer sequential receipt number (收条号) and a body (回条正文).
+    Re-sending the same ``(customerId, orderNo)`` with the same action
+    replays the original outcome (including the original voucher). Re-using
+    the order number with a different action returns an
+    ``ORDER_ACTION_CONFLICT`` result and changes nothing.
+
+    A customer may report the receipt numbers it has durably persisted via
+    :meth:`confirmReceipts`. The receipt bodies are reclaimed only for the
+    gap-free prefix starting at receipt number 1 (every number up to the
+    first missing one). Order deduplication records are kept forever, so a
+    reclaimed order can never be executed again: its replay only reports
+    ``ALREADY_SETTLED``. Reclaiming a claim receipt body does not sign or
+    invalidate the underlying claim voucher.
+
+    All ordering and quota decisions are made inside replicated apply, so
+    every replica and every snapshot restore observes the same state.
+    """
+
+    ACTION_ENQUEUE = 'enqueue'
+    ACTION_CLAIM = 'claim'
+    ACTION_SIGN = 'sign'
+    ACTION_INVALIDATE = 'invalidate'
+
+    CODE_ACCEPTED = 'ACCEPTED'
+    CODE_CLAIMED = 'CLAIMED'
+    CODE_SIGNED = 'SIGNED'
+    CODE_INVALIDATED = 'INVALIDATED'
+    CODE_ALREADY_SETTLED = 'ALREADY_SETTLED'
+    CODE_ORDER_CONFLICT = 'ORDER_ACTION_CONFLICT'
+    CODE_QUEUE_FULL = 'QUEUE_FULL'
+    CODE_QUEUE_EMPTY = 'QUEUE_EMPTY'
+    CODE_UNKNOWN_TICKET = 'UNKNOWN_TICKET'
+    CODE_STALE_TICKET = 'STALE_TICKET'
+    CODE_TICKET_INVALIDATED = 'TICKET_INVALIDATED'
+    CODE_TICKET_SIGNED = 'TICKET_SIGNED'
+    CODE_TICKET_ALREADY_INVALIDATED = 'TICKET_ALREADY_INVALIDATED'
+    CODE_RECEIPTS_CONFIRMED = 'RECEIPTS_CONFIRMED'
+
+    def __init__(self, maxsize=0):
+        """
+        :param maxsize: Maximum number of active original items (queued plus
+            claimed but not signed). ``0`` means unlimited. A rejected
+            enqueue never occupies capacity.
+        :type maxsize: int
+        """
+        super(ReplTwoStagePriorityQueue, self).__init__()
+        self.__maxsize = int(maxsize)
+        self.__acceptSeq = 0
+        self.__itemSeq = 0
+        self.__ticketSeq = 0
+        self.__receiptSeq = {}
+        self.__items = {}
+        self.__heap = []
+        self.__tickets = {}
+        self.__requests = {}
+        self.__receipts = {}
+
+    # ------------------------------------------------------------------
+    # Read-only inspection
+    # ------------------------------------------------------------------
+    def getMaxsize(self):
+        return self.__maxsize
+
+    def qsize(self):
+        """Number of items currently waiting in the queue (claimed items
+        are not in the heap but still occupy capacity)."""
+        return len(self.__heap)
+
+    def queuedCount(self):
+        return len(self.__heap)
+
+    def claimedCount(self):
+        """Number of items held by outstanding, unsigned claim vouchers."""
+        return len(self.__items) - len(self.__heap)
+
+    def occupied(self):
+        """Capacity slots currently occupied by active original items
+        (queued + claimed)."""
+        return len(self.__items)
+
+    def capacityUsed(self):
+        return len(self.__items)
+
+    def __len__(self):
+        return len(self.__items)
+
+    def empty(self):
+        return not self.__heap
+
+    def full(self):
+        """True when the active-item capacity is exhausted."""
+        return self.__maxsize > 0 and len(self.__items) >= self.__maxsize
+
+    def capacityInfo(self):
+        return {
+            'maxsize': self.__maxsize,
+            'used': len(self.__items),
+            'queued': len(self.__heap),
+            'claimed': len(self.__items) - len(self.__heap),
+            'free': (self.__maxsize - len(self.__items)) if self.__maxsize > 0 else None,
+        }
+
+    def peek(self):
+        """Return the next item that a claim would serve, without removing
+        it. ``None`` when the queue has no waiting item."""
+        if not self.__heap:
+            return None
+        priority, acceptSeq, itemId = self.__heap[0]
+        itemRecord = self.__items[itemId]
+        return {
+            'itemId': itemId,
+            'priority': priority,
+            'acceptSeq': acceptSeq,
+            'item': itemRecord['payload'],
+        }
+
+    def queuedOrder(self):
+        """Return the deterministic serve order of waiting items as a list
+        of ``{'itemId', 'priority', 'acceptSeq', 'item'}`` dicts."""
+        result = []
+        for priority, acceptSeq, itemId in sorted(self.__heap):
+            itemRecord = self.__items[itemId]
+            result.append({
+                'itemId': itemId,
+                'priority': priority,
+                'acceptSeq': acceptSeq,
+                'item': itemRecord['payload'],
+            })
+        return result
+
+    def ticketInfo(self, ticketId):
+        ticket = self.__tickets.get(ticketId)
+        return dict(ticket) if ticket is not None else None
+
+    def itemInfo(self, itemId):
+        itemRecord = self.__items.get(itemId)
+        return dict(itemRecord) if itemRecord is not None else None
+
+    def getReceipt(self, customerId, receiptNo):
+        """Return the stored receipt record for a customer receipt number.
+        The ``body`` is ``None`` when the receipt body has been reclaimed.
+        Returns ``None`` if the receipt number was never issued."""
+        receipt = self.__receipts.get((customerId, int(receiptNo)))
+        return dict(receipt) if receipt is not None else None
+
+    def readReceiptBody(self, customerId, receiptNo):
+        """Return the original receipt body (the original operation
+        result), or ``None`` when it is missing or has been reclaimed."""
+        receipt = self.__receipts.get((customerId, int(receiptNo)))
+        return None if receipt is None else receipt['body']
+
+    def getOrderResult(self, customerId, orderNo):
+        """Return the original result of a customer order when its receipt
+        body is still available; otherwise return an ``ALREADY_SETTLED``
+        marker. Returns ``None`` for an unknown order."""
+        record = self.__requests.get((customerId, orderNo))
+        if record is None:
+            return None
+        receipt = self.__receipts.get((customerId, record['receiptNo']))
+        if receipt is not None and receipt['body'] is not None:
+            return dict(receipt['body'])
+        return self._settledMarker(customerId, orderNo, record)
+
+    # ------------------------------------------------------------------
+    # Internal helpers (only executed inside replicated apply)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _result(ok, code, **fields):
+        result = {'ok': bool(ok), 'code': code}
+        result.update(fields)
+        return result
+
+    def _settledMarker(self, customerId, orderNo, record):
+        return self._result(
+            record.get('ok', True),
+            self.CODE_ALREADY_SETTLED,
+            settled=True,
+            customerId=customerId,
+            orderNo=orderNo,
+            action=record['action'],
+            receiptNo=record['receiptNo'],
+            bodyReclaimed=True,
+            originalCode=record.get('code'),
+        )
+
+    def _replayOrConflict(self, customerId, orderNo, action):
+        """Idempotency gate. Returns ``None`` for a brand-new order,
+        otherwise the result that must be returned to the caller."""
+        record = self.__requests.get((customerId, orderNo))
+        if record is None:
+            return None
+        if record['action'] != action:
+            return self._result(
+                False,
+                self.CODE_ORDER_CONFLICT,
+                customerId=customerId,
+                orderNo=orderNo,
+                requestedAction=action,
+                originalAction=record['action'],
+            )
+        receipt = self.__receipts.get((customerId, record['receiptNo']))
+        if receipt is not None and receipt['body'] is not None:
+            return dict(receipt['body'])
+        return self._settledMarker(customerId, orderNo, record)
+
+    def _issueReceipt(self, customerId, orderNo, action, body):
+        receiptNo = self.__receiptSeq.get(customerId, 0) + 1
+        self.__receiptSeq[customerId] = receiptNo
+        body['receiptNo'] = receiptNo
+        self.__receipts[(customerId, receiptNo)] = {
+            'customerId': customerId,
+            'receiptNo': receiptNo,
+            'orderNo': orderNo,
+            'action': action,
+            'body': body,
+            'reclaimed': False,
+        }
+        self.__requests[(customerId, orderNo)] = {
+            'action': action,
+            'receiptNo': receiptNo,
+            'ok': body.get('ok', False),
+            'code': body.get('code'),
+        }
+        return receiptNo
+
+    # ------------------------------------------------------------------
+    # Replicated commands
+    # ------------------------------------------------------------------
+    @replicated
+    def enqueue(self, customerId, orderNo, priority, item):
+        """Accept an urgent item into the priority queue.
+
+        :param customerId: customer identifier (customer number).
+        :param orderNo: customer-local order number for this intake.
+        :param priority: numeric priority; smaller values are served first.
+        :param item: arbitrary picklable item body (e.g. ``'P'``).
+        :return: result dict. ``ok=True, code='ACCEPTED'`` on success;
+            ``ok=False, code='QUEUE_FULL'`` when capacity is exhausted.
+            A rejected order is remembered and always replays the rejection,
+            even after capacity is freed.
+        """
+        replay = self._replayOrConflict(customerId, orderNo, self.ACTION_ENQUEUE)
+        if replay is not None:
+            return replay
+
+        if self.__maxsize > 0 and len(self.__items) >= self.__maxsize:
+            body = self._result(
+                False, self.CODE_QUEUE_FULL,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_ENQUEUE,
+                maxsize=self.__maxsize,
+                capacityUsed=len(self.__items),
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_ENQUEUE, body)
+            return body
+
+        self.__acceptSeq += 1
+        self.__itemSeq += 1
+        itemId = self.__itemSeq
+        acceptSeq = self.__acceptSeq
+        itemRecord = {
+            'id': itemId,
+            'priority': priority,
+            'acceptSeq': acceptSeq,
+            'payload': item,
+            'status': 'queued',
+            'ticket': None,
+            'customerId': customerId,
+            'orderNo': orderNo,
+        }
+        self.__items[itemId] = itemRecord
+        heapq.heappush(self.__heap, (priority, acceptSeq, itemId))
+
+        body = self._result(
+            True, self.CODE_ACCEPTED,
+            customerId=customerId, orderNo=orderNo,
+            action=self.ACTION_ENQUEUE,
+            itemId=itemId,
+            priority=priority,
+            acceptSeq=acceptSeq,
+            item=item,
+            capacityUsed=len(self.__items),
+            maxsize=self.__maxsize,
+        )
+        self._issueReceipt(customerId, orderNo, self.ACTION_ENQUEUE, body)
+        return body
+
+    @replicated
+    def claim(self, customerId, orderNo):
+        """Claim the next item (smallest priority, then earliest accepted
+        sequence) and issue a valid voucher ticket.
+
+        The claimed item is removed from the waiting heap but keeps occupying
+        one capacity slot until :meth:`sign`. Re-sending the same
+        ``(customerId, orderNo)`` replays the original ticket.
+        """
+        replay = self._replayOrConflict(customerId, orderNo, self.ACTION_CLAIM)
+        if replay is not None:
+            return replay
+
+        if not self.__heap:
+            body = self._result(
+                False, self.CODE_QUEUE_EMPTY,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_CLAIM,
+                capacityUsed=len(self.__items),
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_CLAIM, body)
+            return body
+
+        priority, acceptSeq, itemId = heapq.heappop(self.__heap)
+        itemRecord = self.__items[itemId]
+
+        self.__ticketSeq += 1
+        ticketId = 't%d' % self.__ticketSeq
+        self.__tickets[ticketId] = {
+            'id': ticketId,
+            'itemId': itemId,
+            'status': 'active',
+            'customerId': customerId,
+            'orderNo': orderNo,
+            'generation': self.__ticketSeq,
+        }
+        itemRecord['status'] = 'claimed'
+        itemRecord['ticket'] = ticketId
+
+        body = self._result(
+            True, self.CODE_CLAIMED,
+            customerId=customerId, orderNo=orderNo,
+            action=self.ACTION_CLAIM,
+            ticket=ticketId,
+            ticketId=ticketId,
+            itemId=itemId,
+            item=itemRecord['payload'],
+            priority=priority,
+            acceptSeq=acceptSeq,
+            capacityUsed=len(self.__items),
+            queuedCount=len(self.__heap),
+        )
+        self._issueReceipt(customerId, orderNo, self.ACTION_CLAIM, body)
+        return body
+
+    @replicated
+    def sign(self, customerId, orderNo, ticketId):
+        """Sign off a claimed item using the same still-valid voucher.
+
+        This releases the item's capacity slot exactly once. A voucher that
+        was invalidated (and superseded by a newer voucher for the same
+        original item), already signed, or unknown is rejected without any
+        state change. The sign request itself is idempotent by
+        ``(customerId, orderNo)``.
+        """
+        replay = self._replayOrConflict(customerId, orderNo, self.ACTION_SIGN)
+        if replay is not None:
+            return replay
+
+        ticket = self.__tickets.get(ticketId)
+        if ticket is None:
+            body = self._result(
+                False, self.CODE_UNKNOWN_TICKET,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_SIGN, ticket=ticketId,
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_SIGN, body)
+            return body
+
+        itemRecord = self.__items.get(ticket['itemId'])
+        if ticket['status'] == 'signed' or itemRecord is None or \
+                itemRecord.get('status') == 'signed':
+            body = self._result(
+                False, self.CODE_TICKET_SIGNED,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_SIGN, ticket=ticketId,
+                itemId=ticket['itemId'],
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_SIGN, body)
+            return body
+
+        if ticket['status'] == 'invalidated' or \
+                itemRecord.get('ticket') != ticketId or \
+                itemRecord.get('status') != 'claimed':
+            body = self._result(
+                False, self.CODE_STALE_TICKET,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_SIGN, ticket=ticketId,
+                itemId=ticket['itemId'],
+                ticketStatus=ticket['status'],
+                currentTicket=itemRecord.get('ticket') if itemRecord else None,
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_SIGN, body)
+            return body
+
+        ticket['status'] = 'signed'
+        itemId = ticket['itemId']
+        payload = itemRecord['payload']
+        del self.__items[itemId]
+
+        body = self._result(
+            True, self.CODE_SIGNED,
+            customerId=customerId, orderNo=orderNo,
+            action=self.ACTION_SIGN,
+            ticket=ticketId,
+            ticketId=ticketId,
+            itemId=itemId,
+            item=payload,
+            capacityUsed=len(self.__items),
+            queuedCount=len(self.__heap),
+        )
+        self._issueReceipt(customerId, orderNo, self.ACTION_SIGN, body)
+        return body
+
+    @replicated
+    def invalidate(self, customerId, orderNo, ticketId):
+        """Apply an approved duty-officer invalidation command for a claim
+        voucher.
+
+        The unsigned item is returned to the waiting queue with its original
+        acceptance sequence, so tie ordering is preserved. The presented
+        voucher is retired; a later claim of the same item issues a new
+        distinguishable voucher. The invalidation command is idempotent by
+        ``(customerId, orderNo)`` (the duty officer's command number).
+        """
+        replay = self._replayOrConflict(customerId, orderNo, self.ACTION_INVALIDATE)
+        if replay is not None:
+            return replay
+
+        ticket = self.__tickets.get(ticketId)
+        if ticket is None:
+            body = self._result(
+                False, self.CODE_UNKNOWN_TICKET,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_INVALIDATE, ticket=ticketId,
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_INVALIDATE, body)
+            return body
+
+        itemRecord = self.__items.get(ticket['itemId'])
+        if ticket['status'] == 'signed' or itemRecord is None:
+            body = self._result(
+                False, self.CODE_TICKET_SIGNED,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_INVALIDATE, ticket=ticketId,
+                itemId=ticket['itemId'],
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_INVALIDATE, body)
+            return body
+
+        if ticket['status'] == 'invalidated':
+            body = self._result(
+                False, self.CODE_TICKET_ALREADY_INVALIDATED,
+                customerId=customerId, orderNo=orderNo,
+                action=self.ACTION_INVALIDATE, ticket=ticketId,
+                itemId=ticket['itemId'],
+            )
+            self._issueReceipt(customerId, orderNo, self.ACTION_INVALIDATE, body)
+            return body
+
+        ticket['status'] = 'invalidated'
+        itemId = ticket['itemId']
+        itemRecord['status'] = 'queued'
+        itemRecord['ticket'] = None
+        heapq.heappush(
+            self.__heap,
+            (itemRecord['priority'], itemRecord['acceptSeq'], itemId),
+        )
+
+        body = self._result(
+            True, self.CODE_INVALIDATED,
+            customerId=customerId, orderNo=orderNo,
+            action=self.ACTION_INVALIDATE,
+            ticket=ticketId,
+            itemId=itemId,
+            item=itemRecord['payload'],
+            priority=itemRecord['priority'],
+            acceptSeq=itemRecord['acceptSeq'],
+            requeued=True,
+            capacityUsed=len(self.__items),
+            queuedCount=len(self.__heap),
+        )
+        self._issueReceipt(customerId, orderNo, self.ACTION_INVALIDATE, body)
+        return body
+
+    @replicated
+    def confirmReceipts(self, customerId, receiptNumbers):
+        """Report the per-customer receipt numbers that the customer has
+        durably persisted (a shift-continuation confirmation).
+
+        Receipt bodies are reclaimed only for the gap-free prefix starting
+        at receipt number 1: scanning ``1, 2, ...`` while every number is
+        reported. Numbers after the first missing one are never reclaimed.
+        This does not affect any claim voucher state.
+        """
+        reported = set()
+        for receiptNumber in receiptNumbers:
+            reported.add(int(receiptNumber))
+
+        prefix = 0
+        while (prefix + 1) in reported and \
+                (customerId, prefix + 1) in self.__receipts:
+            prefix += 1
+
+        reclaimed = []
+        for receiptNumber in range(1, prefix + 1):
+            receipt = self.__receipts[(customerId, receiptNumber)]
+            if receipt['body'] is not None:
+                receipt['body'] = None
+                receipt['reclaimed'] = True
+                reclaimed.append(receiptNumber)
+
+        return self._result(
+            True, self.CODE_RECEIPTS_CONFIRMED,
+            customerId=customerId,
+            reported=sorted(reported),
+            prefix=prefix,
+            reclaimed=reclaimed,
+        )
+
+    # ------------------------------------------------------------------
+    # Convenience aliases (plain wrappers; forwarded kwargs such as
+    # sync/timeout/_doApply keep working through the replicated entry).
+    # ------------------------------------------------------------------
+    def put(self, customerId, orderNo, priority, item, *args, **kwargs):
+        """Alias of :meth:`enqueue` with the customer/order key."""
+        return self.enqueue(customerId, orderNo, priority, item, *args, **kwargs)
+
+    def submit(self, customerId, orderNo, priority, item, *args, **kwargs):
+        return self.enqueue(customerId, orderNo, priority, item, *args, **kwargs)
+
+    def pickup(self, customerId, orderNo, *args, **kwargs):
+        """Alias of :meth:`claim`."""
+        return self.claim(customerId, orderNo, *args, **kwargs)
+
+    def take(self, customerId, orderNo, *args, **kwargs):
+        return self.claim(customerId, orderNo, *args, **kwargs)
+
+    def signOff(self, customerId, orderNo, ticketId, *args, **kwargs):
+        """Alias of :meth:`sign`."""
+        return self.sign(customerId, orderNo, ticketId, *args, **kwargs)
+
+    def complete(self, customerId, orderNo, ticketId, *args, **kwargs):
+        return self.sign(customerId, orderNo, ticketId, *args, **kwargs)
+
+    def invalidateTicket(self, customerId, orderNo, ticketId, *args, **kwargs):
+        """Alias of :meth:`invalidate`."""
+        return self.invalidate(customerId, orderNo, ticketId, *args, **kwargs)
+
+    def cancelTicket(self, customerId, orderNo, ticketId, *args, **kwargs):
+        return self.invalidate(customerId, orderNo, ticketId, *args, **kwargs)
+
+    def reportReceipts(self, customerId, receiptNumbers, *args, **kwargs):
+        """Alias of :meth:`confirmReceipts`."""
+        return self.confirmReceipts(customerId, receiptNumbers, *args, **kwargs)
+
+    def ackReceipts(self, customerId, receiptNumbers, *args, **kwargs):
+        return self.confirmReceipts(customerId, receiptNumbers, *args, **kwargs)
+
+
+# Descriptive aliases for the optional two-stage receipt priority queue.
+ReplReceiptPriorityQueue = ReplTwoStagePriorityQueue
+ReplDispatchPriorityQueue = ReplTwoStagePriorityQueue
+ReplUrgentPriorityQueue = ReplTwoStagePriorityQueue
+
+
 class _ReplLockManagerImpl(SyncObjConsumer):
     def __init__(self, autoUnlockTime):
         super(_ReplLockManagerImpl, self).__init__()
