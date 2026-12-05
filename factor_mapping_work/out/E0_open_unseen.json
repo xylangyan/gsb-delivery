@@ -1,0 +1,107 @@
+{
+  "columns": [
+    {
+      "length": 8,
+      "levels": [
+        "S",
+        "M",
+        "L"
+      ],
+      "na_count": 1,
+      "name": "col1",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 7,
+      "levels": [
+        "small",
+        "Large",
+        "Medium"
+      ],
+      "na_count": 1,
+      "name": "col2",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 6,
+      "levels": [
+        "xs",
+        "s",
+        "m",
+        "l",
+        "xl"
+      ],
+      "na_count": 1,
+      "name": "col3",
+      "ordered": true,
+      "unseen": [
+        "xl"
+      ]
+    }
+  ],
+  "dictionary": [
+    "xs",
+    "s",
+    "l2",
+    "m",
+    "l",
+    "xl"
+  ],
+  "mapping": {
+    "col1": {
+      "L": "l",
+      "M": "m",
+      "S": "s"
+    },
+    "col2": {
+      "Large": "l2",
+      "Medium": "m",
+      "small": "s"
+    },
+    "col3": {
+      "l": "l",
+      "m": "m",
+      "s": "s",
+      "xl": "xl",
+      "xs": "xs"
+    }
+  },
+  "ordering_edges": [
+    [
+      "l",
+      "xl"
+    ],
+    [
+      "l2",
+      "m"
+    ],
+    [
+      "m",
+      "l"
+    ],
+    [
+      "s",
+      "l2"
+    ],
+    [
+      "s",
+      "m"
+    ],
+    [
+      "xs",
+      "s"
+    ]
+  ],
+  "positions": {
+    "l": 4,
+    "l2": 2,
+    "m": 3,
+    "s": 1,
+    "xl": 5,
+    "xs": 0
+  },
+  "scenario": "E0: unseen xl that blocks nothing, cheap l2 split retained",
+  "total_fee": 1
+}

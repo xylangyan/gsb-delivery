@@ -1,0 +1,25 @@
+=== E: an unseen l2 level in col3 blocks the cheap l2 split ===
+
+mapping by original code:
+  [col1] ordered=True
+           'S' -> 's' (observed, candidate #0 free)
+           'M' -> 'm' (observed, candidate #0 free)
+           'L' -> 'l' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col2] ordered=True
+       'small' -> 's' (observed, candidate #0 free)
+       'Large' -> 'l' (observed, candidate #0 free)
+      'Medium' -> 'm2' (observed, candidate #1 fee=5)
+    <NA> x1 (no category item)
+  [col3] ordered=True
+          'xs' -> 'xs' (observed, candidate #0 free)
+           'm' -> 'm' (observed, candidate #0 free)
+          'l2' -> 'l2' (never observed, candidate #0 free)
+          'xl' -> 'xl' (never observed, candidate #0 free)
+    <NA> x1 (no category item)
+
+actual shared dictionary order: s < xs < m < l < l2 < m2 < xl
+ordering edges checked: l < m2, l2 < xl, m < l, m < l2, s < l, s < m, xs < m
+paid aliases:
+  col2.Medium -> m2 (5)
+total fee: 5

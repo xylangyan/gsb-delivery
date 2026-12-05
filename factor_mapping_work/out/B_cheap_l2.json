@@ -1,0 +1,72 @@
+{
+  "columns": [
+    {
+      "length": 8,
+      "levels": [
+        "S",
+        "M",
+        "L"
+      ],
+      "na_count": 1,
+      "name": "col1",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 7,
+      "levels": [
+        "small",
+        "Large",
+        "Medium"
+      ],
+      "na_count": 1,
+      "name": "col2",
+      "ordered": true,
+      "unseen": []
+    }
+  ],
+  "dictionary": [
+    "s",
+    "l2",
+    "m",
+    "l"
+  ],
+  "mapping": {
+    "col1": {
+      "L": "l",
+      "M": "m",
+      "S": "s"
+    },
+    "col2": {
+      "Large": "l2",
+      "Medium": "m",
+      "small": "s"
+    }
+  },
+  "ordering_edges": [
+    [
+      "l2",
+      "m"
+    ],
+    [
+      "m",
+      "l"
+    ],
+    [
+      "s",
+      "l2"
+    ],
+    [
+      "s",
+      "m"
+    ]
+  ],
+  "positions": {
+    "l": 3,
+    "l2": 1,
+    "m": 2,
+    "s": 0
+  },
+  "scenario": "B: l2 is cheaper than m2, only Large splits to l2",
+  "total_fee": 1
+}

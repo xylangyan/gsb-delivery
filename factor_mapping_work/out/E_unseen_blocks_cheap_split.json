@@ -1,0 +1,112 @@
+{
+  "columns": [
+    {
+      "length": 8,
+      "levels": [
+        "S",
+        "M",
+        "L"
+      ],
+      "na_count": 1,
+      "name": "col1",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 7,
+      "levels": [
+        "small",
+        "Large",
+        "Medium"
+      ],
+      "na_count": 1,
+      "name": "col2",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 5,
+      "levels": [
+        "xs",
+        "m",
+        "l2",
+        "xl"
+      ],
+      "na_count": 1,
+      "name": "col3",
+      "ordered": true,
+      "unseen": [
+        "l2",
+        "xl"
+      ]
+    }
+  ],
+  "dictionary": [
+    "s",
+    "xs",
+    "m",
+    "l",
+    "l2",
+    "m2",
+    "xl"
+  ],
+  "mapping": {
+    "col1": {
+      "L": "l",
+      "M": "m",
+      "S": "s"
+    },
+    "col2": {
+      "Large": "l",
+      "Medium": "m2",
+      "small": "s"
+    },
+    "col3": {
+      "l2": "l2",
+      "m": "m",
+      "xl": "xl",
+      "xs": "xs"
+    }
+  },
+  "ordering_edges": [
+    [
+      "l",
+      "m2"
+    ],
+    [
+      "l2",
+      "xl"
+    ],
+    [
+      "m",
+      "l"
+    ],
+    [
+      "m",
+      "l2"
+    ],
+    [
+      "s",
+      "l"
+    ],
+    [
+      "s",
+      "m"
+    ],
+    [
+      "xs",
+      "m"
+    ]
+  ],
+  "positions": {
+    "l": 3,
+    "l2": 4,
+    "m": 2,
+    "m2": 5,
+    "s": 0,
+    "xl": 6,
+    "xs": 1
+  },
+  "scenario": "E: an unseen l2 level in col3 blocks the cheap l2 split",
+  "total_fee": 5
+}

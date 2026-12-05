@@ -1,0 +1,4 @@
+=== D: Large/L and Medium/M both signed to share items (no solution) ===
+
+no feasible mapping
+reason: no feasible mapping: ordered columns demand contradictory relative orders among shared items (l <-> m <-> l); splitting the shared items into paid aliases is required

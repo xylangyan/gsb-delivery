@@ -1,0 +1,19 @@
+=== A: free m/l merge is cyclic; cheapest full-catalogue resolution ===
+
+mapping by original code:
+  [col1] ordered=True
+           'S' -> 's' (observed, candidate #0 free)
+           'M' -> 'm' (observed, candidate #0 free)
+           'L' -> 'l' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col2] ordered=True
+       'small' -> 's' (observed, candidate #0 free)
+       'Large' -> 'l' (observed, candidate #0 free)
+      'Medium' -> 'm2' (observed, candidate #1 fee=5)
+    <NA> x1 (no category item)
+
+actual shared dictionary order: s < m < l < m2
+ordering edges checked: l < m2, m < l, s < l, s < m
+paid aliases:
+  col2.Medium -> m2 (5)
+total fee: 5

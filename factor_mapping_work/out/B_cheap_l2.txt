@@ -1,0 +1,19 @@
+=== B: l2 is cheaper than m2, only Large splits to l2 ===
+
+mapping by original code:
+  [col1] ordered=True
+           'S' -> 's' (observed, candidate #0 free)
+           'M' -> 'm' (observed, candidate #0 free)
+           'L' -> 'l' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col2] ordered=True
+       'small' -> 's' (observed, candidate #0 free)
+       'Large' -> 'l2' (observed, candidate #1 fee=1)
+      'Medium' -> 'm' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+
+actual shared dictionary order: s < l2 < m < l
+ordering edges checked: l2 < m, m < l, s < l2, s < m
+paid aliases:
+  col2.Large -> l2 (1)
+total fee: 1

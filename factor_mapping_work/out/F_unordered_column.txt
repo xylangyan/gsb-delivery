@@ -1,0 +1,23 @@
+=== F: unordered column reuses display strings without ordering edges ===
+
+mapping by original code:
+  [col1] ordered=True
+           'S' -> 's' (observed, candidate #0 free)
+           'M' -> 'm' (observed, candidate #0 free)
+           'L' -> 'l' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col2] ordered=True
+       'small' -> 's' (observed, candidate #0 free)
+       'Large' -> 'l2' (observed, candidate #1 fee=1)
+      'Medium' -> 'm' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col4] ordered=False
+           'S' -> 's2' (observed, candidate #0 free)
+           'M' -> 'm2' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+
+actual shared dictionary order: m2 < s < l2 < m < l < s2
+ordering edges checked: l2 < m, m < l, s < l2, s < m
+paid aliases:
+  col2.Large -> l2 (1)
+total fee: 1

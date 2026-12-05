@@ -1,0 +1,26 @@
+=== E0: unseen xl that blocks nothing, cheap l2 split retained ===
+
+mapping by original code:
+  [col1] ordered=True
+           'S' -> 's' (observed, candidate #0 free)
+           'M' -> 'm' (observed, candidate #0 free)
+           'L' -> 'l' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col2] ordered=True
+       'small' -> 's' (observed, candidate #0 free)
+       'Large' -> 'l2' (observed, candidate #1 fee=1)
+      'Medium' -> 'm' (observed, candidate #0 free)
+    <NA> x1 (no category item)
+  [col3] ordered=True
+          'xs' -> 'xs' (observed, candidate #0 free)
+           's' -> 's' (observed, candidate #0 free)
+           'm' -> 'm' (observed, candidate #0 free)
+           'l' -> 'l' (observed, candidate #0 free)
+          'xl' -> 'xl' (never observed, candidate #0 free)
+    <NA> x1 (no category item)
+
+actual shared dictionary order: xs < s < l2 < m < l < xl
+ordering edges checked: l < xl, l2 < m, m < l, s < l2, s < m, xs < s
+paid aliases:
+  col2.Large -> l2 (1)
+total fee: 1

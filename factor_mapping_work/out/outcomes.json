@@ -1,0 +1,86 @@
+{
+  "manifest": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60065/workspace/factor_mapping_work/fixtures/manifest.json",
+  "scenario_order": [
+    "A_free_tiers",
+    "B_cheap_l2",
+    "C_large_forced_shared",
+    "D_both_forced_shared",
+    "E_unseen_blocks_cheap_split",
+    "F_unordered_column"
+  ],
+  "scenarios": {
+    "A_free_tiers": {
+      "feasible": true,
+      "free_only_feasible": false,
+      "free_only_reason": "no feasible mapping: ordered columns demand contradictory relative orders among shared items (l <-> m <-> l); splitting the shared items into paid aliases is required",
+      "reason": null
+    },
+    "B_cheap_l2": {
+      "dictionary": [
+        "s",
+        "l2",
+        "m",
+        "l"
+      ],
+      "feasible": true,
+      "total_fee": 1
+    },
+    "C_large_forced_shared": {
+      "dictionary": [
+        "s",
+        "m",
+        "l",
+        "m2"
+      ],
+      "feasible": true,
+      "total_fee": 5
+    },
+    "D_both_forced_shared": {
+      "feasible": false,
+      "reason": "no feasible mapping: ordered columns demand contradictory relative orders among shared items (l <-> m <-> l); splitting the shared items into paid aliases is required"
+    },
+    "E0_open_unseen": {
+      "dictionary": [
+        "xs",
+        "s",
+        "l2",
+        "m",
+        "l",
+        "xl"
+      ],
+      "feasible": true,
+      "total_fee": 1
+    },
+    "E_unseen_blocks_cheap_split": {
+      "dictionary": [
+        "s",
+        "xs",
+        "m",
+        "l",
+        "l2",
+        "m2",
+        "xl"
+      ],
+      "feasible": true,
+      "total_fee": 5
+    },
+    "F_unordered_column": {
+      "dictionary": [
+        "m2",
+        "s",
+        "l2",
+        "m",
+        "l",
+        "s2"
+      ],
+      "feasible": true,
+      "total_fee": 1
+    },
+    "long_factor": {
+      "feasible": true,
+      "length": 24000,
+      "na_count": 100,
+      "same_mapping_as_short": true
+    }
+  }
+}

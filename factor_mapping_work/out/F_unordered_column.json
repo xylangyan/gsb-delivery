@@ -1,0 +1,91 @@
+{
+  "columns": [
+    {
+      "length": 8,
+      "levels": [
+        "S",
+        "M",
+        "L"
+      ],
+      "na_count": 1,
+      "name": "col1",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 7,
+      "levels": [
+        "small",
+        "Large",
+        "Medium"
+      ],
+      "na_count": 1,
+      "name": "col2",
+      "ordered": true,
+      "unseen": []
+    },
+    {
+      "length": 5,
+      "levels": [
+        "S",
+        "M"
+      ],
+      "na_count": 1,
+      "name": "col4",
+      "ordered": false,
+      "unseen": []
+    }
+  ],
+  "dictionary": [
+    "m2",
+    "s",
+    "l2",
+    "m",
+    "l",
+    "s2"
+  ],
+  "mapping": {
+    "col1": {
+      "L": "l",
+      "M": "m",
+      "S": "s"
+    },
+    "col2": {
+      "Large": "l2",
+      "Medium": "m",
+      "small": "s"
+    },
+    "col4": {
+      "M": "m2",
+      "S": "s2"
+    }
+  },
+  "ordering_edges": [
+    [
+      "l2",
+      "m"
+    ],
+    [
+      "m",
+      "l"
+    ],
+    [
+      "s",
+      "l2"
+    ],
+    [
+      "s",
+      "m"
+    ]
+  ],
+  "positions": {
+    "l": 4,
+    "l2": 2,
+    "m": 3,
+    "m2": 0,
+    "s": 1,
+    "s2": 5
+  },
+  "scenario": "F: unordered column reuses display strings without ordering edges",
+  "total_fee": 1
+}

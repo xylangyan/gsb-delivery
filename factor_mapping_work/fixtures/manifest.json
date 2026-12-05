@@ -1,0 +1,26 @@
+{
+  "col1_long": {
+    "path": "fixtures/col1_long.rds",
+    "sha256": "81457d758cabde3d8bc0271a8aa77d0c18fdc05062d2deff7efedcac54a30d4f"
+  },
+  "col1_short": {
+    "path": "fixtures/col1_short.rds",
+    "sha256": "7b7e394eda740d38aa7ffabdfa69db4e7c036aac825c2ab80369d466dd07625a"
+  },
+  "col2": {
+    "path": "fixtures/col2.rds",
+    "sha256": "8697cdab80d9311eedf5c197d53fb2ba5ca1db7af6f39c2d9d6d1ad474fd9237"
+  },
+  "col3_blocking": {
+    "path": "fixtures/col3_blocking.rds",
+    "sha256": "7acceb9313ea4158fbf12d539d5a9176e494afde3d7910fad39e084bc0ae4413"
+  },
+  "col3_open": {
+    "path": "fixtures/col3_open.rds",
+    "sha256": "6be1ebd4db74cb77bd5d3128884153120cc6d8c27837710c63934581b5fa7ba4"
+  },
+  "col4": {
+    "path": "fixtures/col4.rds",
+    "sha256": "edaa021671039c440508d36c9c9fe19d1fe20aa921e1d3b807bff2698057a906"
+  }
+}
