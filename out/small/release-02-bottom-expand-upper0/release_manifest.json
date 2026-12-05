@@ -1,0 +1,163 @@
+{
+  "release_name": "release-02-bottom-expand-upper0",
+  "created_at_utc": "2026-12-05T16:29:13.567022+00:00",
+  "tool": "community.branch_publish",
+  "archive": {
+    "name": "small",
+    "edge_count": 6,
+    "device_count": 5,
+    "level_count": 2
+  },
+  "request_specs": [
+    "L0#0",
+    "L0#1",
+    "L0#2",
+    "L0#3"
+  ],
+  "output_items": [
+    {
+      "item_key": "L0#0",
+      "item_label": "L0#0",
+      "kind": "layer",
+      "level": 0,
+      "group": 0,
+      "device": null,
+      "member_count": 2,
+      "member_devices": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "item_key": "L0#1",
+      "item_label": "L0#1",
+      "kind": "layer",
+      "level": 0,
+      "group": 1,
+      "device": null,
+      "member_count": 1,
+      "member_devices": [
+        "C"
+      ]
+    },
+    {
+      "item_key": "L0#2",
+      "item_label": "L0#2",
+      "kind": "layer",
+      "level": 0,
+      "group": 2,
+      "device": null,
+      "member_count": 1,
+      "member_devices": [
+        "D"
+      ]
+    },
+    {
+      "item_key": "L0#3",
+      "item_label": "L0#3",
+      "kind": "layer",
+      "level": 0,
+      "group": 3,
+      "device": null,
+      "member_count": 1,
+      "member_devices": [
+        "E"
+      ]
+    }
+  ],
+  "counts": {
+    "output_items": 4,
+    "output_graph_nodes": 4,
+    "output_graph_edges": 5,
+    "original_devices": 5
+  },
+  "weight_totals": {
+    "original_weight_total": 22,
+    "published_weight_total": 22,
+    "weight_conserved": true
+  },
+  "provenance_audit": {
+    "archive_edge_count": 6,
+    "source_reference_count": 6,
+    "each_original_edge_exactly_once": true,
+    "missing_edge_ids": [],
+    "duplicated_edge_ids": {},
+    "output_edge_count": 5
+  },
+  "artifacts": {
+    "graphml": "published_graph.graphml",
+    "node_link_json": "published_graph.json",
+    "device_to_item": "device_to_item.csv",
+    "edge_provenance": "edge_provenance.csv",
+    "original_entries": "original_entries.csv",
+    "manifest": "release_manifest.json"
+  },
+  "narrative": "再展开上层0，换成底层0、1：底层0自环5（A-A=2+A-B=3），底层0-1新见4（B-C）。",
+  "incremental_expansion": {
+    "expanded_item": "L1#0",
+    "expanded_level": 1,
+    "branch_device_count": 3,
+    "target_level": 0,
+    "replacement_items": [
+      "L0#0",
+      "L0#1"
+    ],
+    "replacement_member_counts": [
+      2,
+      1
+    ],
+    "total_original_entries": 6,
+    "original_entries_read_for_branch": 5,
+    "touching_edge_ids": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E06"
+    ],
+    "entries_not_read": 1,
+    "removed_output_pairs": [
+      [
+        "L0#2",
+        "L1#0"
+      ],
+      [
+        "L0#3",
+        "L1#0"
+      ],
+      [
+        "L1#0",
+        "L1#0"
+      ]
+    ],
+    "reused_output_pairs": [
+      {
+        "item_a": "L0#2",
+        "item_b": "L0#3",
+        "weight": 7,
+        "source_edge_ids": [
+          "E05"
+        ]
+      }
+    ],
+    "recomputed_output_pairs": [
+      [
+        "L0#0",
+        "L0#0"
+      ],
+      [
+        "L0#0",
+        "L0#1"
+      ],
+      [
+        "L0#0",
+        "L0#3"
+      ],
+      [
+        "L0#1",
+        "L0#2"
+      ]
+    ],
+    "store_read_counter_total": 5
+  }
+}

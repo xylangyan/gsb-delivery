@@ -1,0 +1,5 @@
+output_edge_id,item_a,item_b,is_self_loop,weight,source_count,source_edge_ids,source_entries_json
+OE001,L0#2,L0#3,false,7,1,E05,"[{""edge_id"": ""E05"", ""u"": ""D"", ""v"": ""E"", ""weight"": 7, ""is_self_loop"": false}]"
+OE002,L0#2,L1#0,false,5,1,E04,"[{""edge_id"": ""E04"", ""u"": ""C"", ""v"": ""D"", ""weight"": 5, ""is_self_loop"": false}]"
+OE003,L0#3,L1#0,false,1,1,E06,"[{""edge_id"": ""E06"", ""u"": ""A"", ""v"": ""E"", ""weight"": 1, ""is_self_loop"": false}]"
+OE004,L1#0,L1#0,true,9,3,E01;E02;E03,"[{""edge_id"": ""E01"", ""u"": ""A"", ""v"": ""A"", ""weight"": 2, ""is_self_loop"": true}, {""edge_id"": ""E02"", ""u"": ""A"", ""v"": ""B"", ""weight"": 3, ""is_self_loop"": false}, {""edge_id"": ""E03"", ""u"": ""B"", ""v"": ""C"", ""weight"": 4, ""is_self_loop"": false}]"

@@ -1,0 +1,6 @@
+{"edge_id": "E01", "u": "A", "v": "A", "weight": 2, "note": "原自环 A-A=2"}
+{"edge_id": "E02", "u": "A", "v": "B", "weight": 3}
+{"edge_id": "E03", "u": "B", "v": "C", "weight": 4}
+{"edge_id": "E04", "u": "C", "v": "D", "weight": 5}
+{"edge_id": "E05", "u": "D", "v": "E", "weight": 7}
+{"edge_id": "E06", "u": "A", "v": "E", "weight": 1}

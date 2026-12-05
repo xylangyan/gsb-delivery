@@ -1,0 +1,64 @@
+{
+  "reports": [
+    {
+      "level": 0,
+      "matches_partition_at_level_and_induced_graph": true,
+      "node_match": true,
+      "induced_nodes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "branch_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "induced_edge_count": 5,
+      "branch_edge_count": 5,
+      "induced_edges": {
+        "0|0": 5,
+        "0|3": 1,
+        "0|1": 4,
+        "1|2": 5,
+        "2|3": 7
+      },
+      "branch_edges": {
+        "0|0": 5,
+        "0|1": 4,
+        "0|3": 1,
+        "1|2": 5,
+        "2|3": 7
+      },
+      "differences": []
+    },
+    {
+      "level": 1,
+      "matches_partition_at_level_and_induced_graph": true,
+      "node_match": true,
+      "induced_nodes": [
+        0,
+        1
+      ],
+      "branch_groups": [
+        0,
+        1
+      ],
+      "induced_edge_count": 3,
+      "branch_edge_count": 3,
+      "induced_edges": {
+        "0|0": 9,
+        "0|1": 6,
+        "1|1": 7
+      },
+      "branch_edges": {
+        "0|0": 9,
+        "0|1": 6,
+        "1|1": 7
+      },
+      "differences": []
+    }
+  ]
+}

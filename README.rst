@@ -72,6 +72,27 @@ However as this is mostly for debugging purposes its use should be avoided.
 Instead importing this library for use in Python is recommended.
 
 
+Branch-wise layer publishing
+----------------------------
+
+Beside :func:`partition_at_level` and :func:`induced_graph`, the package now
+provides ``community.branch_publish`` for publishing a *mixed-level cut* of a
+saved Louvain dendrogram: name items as level-qualified groups
+(``"L1#0"``, ``"L0#0"`` are distinct items even when the group number is the
+same) or original devices (``"DEV:A"``).  Each original device lands in
+exactly one output item, overlapping ancestor/descendant selections on the
+same branch raise ``SelectionConflict``, and every aggregated edge/self-loop
+keeps the ids of the original entries it came from.  Whole-level selections
+cross-check exactly against ``partition_at_level`` followed by
+``induced_graph``; ``BranchPublication.expand_one`` unfolds one branch while
+reusing cached aggregates and only reading entries touching that branch.
+
+The full Chinese guide with the worked small-graph releases, CSV/GraphML
+artifacts and the large-graph duty drill is in ``BRANCH_PUBLISH.md``; run
+``python scripts/verify_delivery.py`` for the 30-check acceptance suite.
+The CLI is ``python -m community.branch_cli publish|crosscheck|trace|conflict-check|browse``.
+
+
 Documentation
 -------------
 

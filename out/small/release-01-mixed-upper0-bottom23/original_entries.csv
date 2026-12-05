@@ -1,0 +1,7 @@
+edge_id,order,u,v,weight,is_self_loop
+E01,0,A,A,2,True
+E02,1,A,B,3,False
+E03,2,B,C,4,False
+E04,3,C,D,5,False
+E05,4,D,E,7,False
+E06,5,A,E,1,False

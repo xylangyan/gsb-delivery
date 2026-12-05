@@ -1,0 +1,6 @@
+release,device,output_item,item_label,item_kind,level,group,item_members
+release-01-mixed-upper0-bottom23,A,L1#0,L1#0,layer,1,0,A;B;C
+release-01-mixed-upper0-bottom23,B,L1#0,L1#0,layer,1,0,A;B;C
+release-01-mixed-upper0-bottom23,C,L1#0,L1#0,layer,1,0,A;B;C
+release-01-mixed-upper0-bottom23,D,L0#2,L0#2,layer,0,2,D
+release-01-mixed-upper0-bottom23,E,L0#3,L0#3,layer,0,3,E

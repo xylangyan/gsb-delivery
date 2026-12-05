@@ -1,0 +1,5 @@
+#!/bin/sh
+# Convenience wrapper for the branch-wise layer publication CLI.
+# Uses the repository virtualenv so NetworkX/community are always available.
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$SCRIPT_DIR/../.venv/bin/python" -m community.branch_cli "$@"

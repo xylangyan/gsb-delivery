@@ -1,0 +1,78 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "item_key": "L1#0",
+      "item_label": "L1#0",
+      "kind": "layer",
+      "level": "1",
+      "group": "0",
+      "device": "",
+      "members": "A;B;C",
+      "member_count": 3,
+      "id": "L1#0"
+    },
+    {
+      "item_key": "L0#2",
+      "item_label": "L0#2",
+      "kind": "layer",
+      "level": "0",
+      "group": "2",
+      "device": "",
+      "members": "D",
+      "member_count": 1,
+      "id": "L0#2"
+    },
+    {
+      "item_key": "L0#3",
+      "item_label": "L0#3",
+      "kind": "layer",
+      "level": "0",
+      "group": "3",
+      "device": "",
+      "members": "E",
+      "member_count": 1,
+      "id": "L0#3"
+    }
+  ],
+  "edges": [
+    {
+      "weight": 5,
+      "output_edge_id": "OE002",
+      "source_edge_ids": "E04",
+      "source_count": 1,
+      "is_self_loop": false,
+      "source": "L1#0",
+      "target": "L0#2"
+    },
+    {
+      "weight": 1,
+      "output_edge_id": "OE003",
+      "source_edge_ids": "E06",
+      "source_count": 1,
+      "is_self_loop": false,
+      "source": "L1#0",
+      "target": "L0#3"
+    },
+    {
+      "weight": 9,
+      "output_edge_id": "OE004",
+      "source_edge_ids": "E01;E02;E03",
+      "source_count": 3,
+      "is_self_loop": true,
+      "source": "L1#0",
+      "target": "L1#0"
+    },
+    {
+      "weight": 7,
+      "output_edge_id": "OE001",
+      "source_edge_ids": "E05",
+      "source_count": 1,
+      "is_self_loop": false,
+      "source": "L0#2",
+      "target": "L0#3"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "release_name": "release-01-mixed-upper0-bottom23",
+  "created_at_utc": "2026-12-05T16:29:13.565465+00:00",
+  "tool": "community.branch_publish",
+  "archive": {
+    "name": "small",
+    "edge_count": 6,
+    "device_count": 5,
+    "level_count": 2
+  },
+  "request_specs": [
+    "L1#0",
+    "L0#2",
+    "L0#3"
+  ],
+  "output_items": [
+    {
+      "item_key": "L1#0",
+      "item_label": "L1#0",
+      "kind": "layer",
+      "level": 1,
+      "group": 0,
+      "device": null,
+      "member_count": 3,
+      "member_devices": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "item_key": "L0#2",
+      "item_label": "L0#2",
+      "kind": "layer",
+      "level": 0,
+      "group": 2,
+      "device": null,
+      "member_count": 1,
+      "member_devices": [
+        "D"
+      ]
+    },
+    {
+      "item_key": "L0#3",
+      "item_label": "L0#3",
+      "kind": "layer",
+      "level": 0,
+      "group": 3,
+      "device": null,
+      "member_count": 1,
+      "member_devices": [
+        "E"
+      ]
+    }
+  ],
+  "counts": {
+    "output_items": 3,
+    "output_graph_nodes": 3,
+    "output_graph_edges": 4,
+    "original_devices": 5
+  },
+  "weight_totals": {
+    "original_weight_total": 22,
+    "published_weight_total": 22,
+    "weight_conserved": true
+  },
+  "provenance_audit": {
+    "archive_edge_count": 6,
+    "source_reference_count": 6,
+    "each_original_edge_exactly_once": true,
+    "missing_edge_ids": [],
+    "duplicated_edge_ids": {},
+    "output_edge_count": 4
+  },
+  "artifacts": {
+    "graphml": "published_graph.graphml",
+    "node_link_json": "published_graph.json",
+    "device_to_item": "device_to_item.csv",
+    "edge_provenance": "edge_provenance.csv",
+    "original_entries": "original_entries.csv",
+    "manifest": "release_manifest.json"
+  },
+  "narrative": "第一张发布：选上层0与底层2、3；上层0自环9，往底层2=5，往底层3=1，底层2-3=7。"
+}

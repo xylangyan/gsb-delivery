@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "name": "上层0 与其下属底层0 同选",
+      "specs": [
+        "L1#0",
+        "L0#0"
+      ],
+      "status": "conflict_reported",
+      "conflict_reports": [
+        {
+          "relation": "ancestor_descendant",
+          "detail": "L1#0 是 L0#0 的同路祖先组",
+          "item_a": "L1#0",
+          "item_b": "L0#0",
+          "item_a_members": [
+            "A",
+            "B",
+            "C"
+          ],
+          "item_b_members": [
+            "A",
+            "B"
+          ],
+          "overlap_devices": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "上层0 与其下属底层1 同选",
+      "specs": [
+        "L1#0",
+        "L0#1"
+      ],
+      "status": "conflict_reported",
+      "conflict_reports": [
+        {
+          "relation": "ancestor_descendant",
+          "detail": "L1#0 是 L0#1 的同路祖先组",
+          "item_a": "L1#0",
+          "item_b": "L0#1",
+          "item_a_members": [
+            "A",
+            "B",
+            "C"
+          ],
+          "item_b_members": [
+            "C"
+          ],
+          "overlap_devices": [
+            "C"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "上层0 与原设备 A 同选",
+      "specs": [
+        "L1#0",
+        "DEV:A"
+      ],
+      "status": "conflict_reported",
+      "conflict_reports": [
+        {
+          "relation": "ancestor_descendant",
+          "detail": "L1#0 是 DEV:A 的同路祖先组",
+          "item_a": "L1#0",
+          "item_b": "DEV:A",
+          "item_a_members": [
+            "A",
+            "B",
+            "C"
+          ],
+          "item_b_members": [
+            "A"
+          ],
+          "overlap_devices": [
+            "A"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "同一底层组重复点名",
+      "specs": [
+        "L0#0",
+        "L0#0"
+      ],
+      "status": "conflict_reported",
+      "conflict_reports": [
+        {
+          "relation": "duplicate",
+          "detail": "同一出项被重复点名",
+          "item_a": "L0#0",
+          "item_b": "L0#0",
+          "item_a_members": [
+            "A",
+            "B"
+          ],
+          "item_b_members": [
+            "A",
+            "B"
+          ],
+          "overlap_devices": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "relation": "duplicate",
+          "detail": "同一出项被重复点名",
+          "item_a": "L0#0",
+          "item_b": "L0#0",
+          "item_a_members": [
+            "A",
+            "B"
+          ],
+          "item_b_members": [
+            "A",
+            "B"
+          ],
+          "overlap_devices": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "跨支混合（合法，第一张发布）",
+      "specs": [
+        "L1#0",
+        "L0#2",
+        "L0#3"
+      ],
+      "status": "valid",
+      "items": [
+        "L1#0",
+        "L0#2",
+        "L0#3"
+      ]
+    },
+    {
+      "name": "整上层（合法对拍选择）",
+      "specs": [
+        "L1#0",
+        "L1#1"
+      ],
+      "status": "valid",
+      "items": [
+        "L1#0",
+        "L1#1"
+      ]
+    }
+  ]
+}

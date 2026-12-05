@@ -1,0 +1,25 @@
+{
+  "seed": 20261206,
+  "graph_name": "large-hierarchical-duty",
+  "device_count": 1024,
+  "original_entry_count": 6789,
+  "self_loop_entry_count": 61,
+  "block_size": 64,
+  "block_count_planted": 16,
+  "super_count_planted": 4,
+  "probabilities": {
+    "within_block": 0.12,
+    "within_super": 0.02,
+    "between_super": 0.002
+  },
+  "saved_level_count": 2,
+  "level0_group_count": 11,
+  "top_level": 1,
+  "top_group_count": 4,
+  "top_groups": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

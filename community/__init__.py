@@ -14,6 +14,24 @@ from .community_louvain import (
     induced_graph,
     load_binary,
 )
+from .branch_publish import (
+    Archive,
+    OriginalEdge,
+    ItemRef,
+    ResolvedItem,
+    BranchView,
+    BranchPublication,
+    BranchPublishError,
+    UnknownItemError,
+    SelectionConflict,
+    IncompleteSelection,
+    parse_item_spec,
+    spec_label,
+    build_view,
+    crosscheck_level,
+    write_release,
+    load_release_provenance,
+)
 
 __version__ = "0.16"
 __author__ = """Thomas Aynaud (thomas.aynaud@lip6.fr)"""
