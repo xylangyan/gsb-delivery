@@ -1,0 +1,260 @@
+{
+  "case_id": "long-run-demo",
+  "origin_delta": 0,
+  "runs": [
+    {
+      "run_id": "RUN-TAGS",
+      "mode": "frame-runs",
+      "frame_format": "<n 4a B",
+      "count": 200000,
+      "standard_frame_length": 5,
+      "corrected_occurrences": [
+        1000
+      ],
+      "frame_changes": {
+        "1000": {
+          "old_length": 5,
+          "new_length": 9,
+          "delta": 4,
+          "corrections": [
+            {
+              "occurrence": 1000,
+              "node": "root/T0/n",
+              "value": "abcd",
+              "_node_nid": "root/T0/n"
+            }
+          ]
+        }
+      },
+      "coalesced_index": [
+        {
+          "type": "step-run",
+          "id": "NAME::RUN-TAGS::0-999",
+          "index_id": "NAME",
+          "run_id": "RUN-TAGS",
+          "volume": "long",
+          "base": 0,
+          "old_base": 0,
+          "step": 5,
+          "count": 1000,
+          "occurrence_range": [
+            0,
+            999
+          ],
+          "delta_at_first": 0,
+          "note": "等步段合记：段内第 j 条 = base + j*step；查询按出现序号窄窗口展开，不逐出现写索引"
+        },
+        {
+          "type": "item",
+          "id": "NAME#occ1000",
+          "index_id": "NAME",
+          "occurrence": 1000,
+          "volume": "long",
+          "offset": 5000,
+          "old_offset": 5000,
+          "delta": 0,
+          "node_id": "root/T0/n"
+        },
+        {
+          "type": "step-run",
+          "id": "NAME::RUN-TAGS::1001-199999",
+          "index_id": "NAME",
+          "run_id": "RUN-TAGS",
+          "volume": "long",
+          "base": 5009,
+          "old_base": 5005,
+          "step": 5,
+          "count": 198999,
+          "occurrence_range": [
+            1001,
+            199999
+          ],
+          "delta_at_first": 4,
+          "note": "等步段合记：段内第 j 条 = base + j*step；查询按出现序号窄窗口展开，不逐出现写索引"
+        },
+        {
+          "type": "step-run",
+          "id": "TAG::RUN-TAGS::0-999",
+          "index_id": "TAG",
+          "run_id": "RUN-TAGS",
+          "volume": "long",
+          "base": 4,
+          "old_base": 4,
+          "step": 5,
+          "count": 1000,
+          "occurrence_range": [
+            0,
+            999
+          ],
+          "delta_at_first": 0,
+          "note": "等步段合记：段内第 j 条 = base + j*step；查询按出现序号窄窗口展开，不逐出现写索引"
+        },
+        {
+          "type": "item",
+          "id": "TAG#occ1000",
+          "index_id": "TAG",
+          "occurrence": 1000,
+          "volume": "long",
+          "offset": 5008,
+          "old_offset": 5004,
+          "delta": 4,
+          "node_id": "root/T2/B"
+        },
+        {
+          "type": "step-run",
+          "id": "TAG::RUN-TAGS::1001-199999",
+          "index_id": "TAG",
+          "run_id": "RUN-TAGS",
+          "volume": "long",
+          "base": 5013,
+          "old_base": 5009,
+          "step": 5,
+          "count": 198999,
+          "occurrence_range": [
+            1001,
+            199999
+          ],
+          "delta_at_first": 4,
+          "note": "等步段合记：段内第 j 条 = base + j*step；查询按出现序号窄窗口展开，不逐出现写索引"
+        }
+      ],
+      "item_changes": [
+        {
+          "run_id": "RUN-TAGS",
+          "entry_id": "NAME",
+          "occurrence": 1000,
+          "old_offset": 5000,
+          "new_offset": 5000,
+          "new_length": 5,
+          "kind": "corrected-frame",
+          "frame_delta": 4,
+          "note": "帧内节点重排到本地 0"
+        },
+        {
+          "run_id": "RUN-TAGS",
+          "entry_id": "TAG",
+          "occurrence": 1000,
+          "old_offset": 5004,
+          "new_offset": 5008,
+          "new_length": 1,
+          "kind": "corrected-frame",
+          "frame_delta": 4,
+          "note": "帧内节点重排到本地 8"
+        }
+      ],
+      "segments": [
+        {
+          "seq": 0,
+          "kind": "copy",
+          "nodes": [
+            "run:RUN-TAGS:frames[0..999]"
+          ],
+          "source_range": [
+            0,
+            5000
+          ],
+          "dest_range": [
+            0,
+            5000
+          ],
+          "length": 5000,
+          "sha256": "91944e8e98c56f7ed4db8216941540fc611ff79e0f17dcb72c404a390752e3e7"
+        },
+        {
+          "seq": 1,
+          "kind": "repack",
+          "nodes": [
+            "run:RUN-TAGS:frame[1000]"
+          ],
+          "source_range_audit": [
+            5000,
+            5005
+          ],
+          "dest_range": [
+            5000,
+            5009
+          ],
+          "length": 9,
+          "bytes_hex": "61626364000000007e",
+          "sha256": "3879b89bf3a36bf779daaea07df8c8fd4378d9efaa4258ddfe5d5a436a06ca16",
+          "frame_occurrence": 1000
+        },
+        {
+          "seq": 2,
+          "kind": "copy",
+          "nodes": [
+            "run:RUN-TAGS:frames[1001..199999]"
+          ],
+          "source_range": [
+            5005,
+            1000000
+          ],
+          "dest_range": [
+            5009,
+            1000004
+          ],
+          "length": 994995,
+          "sha256": "058a43b324bc83b7dd7106258c1a183d5925244b966fd4cb0d6169477fca4d05"
+        }
+      ],
+      "run_new_length": 1000004,
+      "coalesced_record_count": 6,
+      "logical_index_count": 400000
+    }
+  ],
+  "segments": [
+    {
+      "seq": 0,
+      "kind": "copy",
+      "nodes": [
+        "run:RUN-TAGS:frames[0..999]"
+      ],
+      "source_range": [
+        0,
+        5000
+      ],
+      "dest_range": [
+        0,
+        5000
+      ],
+      "length": 5000,
+      "sha256": "91944e8e98c56f7ed4db8216941540fc611ff79e0f17dcb72c404a390752e3e7"
+    },
+    {
+      "seq": 1,
+      "kind": "repack",
+      "nodes": [
+        "run:RUN-TAGS:frame[1000]"
+      ],
+      "source_range_audit": [
+        5000,
+        5005
+      ],
+      "dest_range": [
+        5000,
+        5009
+      ],
+      "length": 9,
+      "bytes_hex": "61626364000000007e",
+      "sha256": "3879b89bf3a36bf779daaea07df8c8fd4378d9efaa4258ddfe5d5a436a06ca16",
+      "frame_occurrence": 1000
+    },
+    {
+      "seq": 2,
+      "kind": "copy",
+      "nodes": [
+        "run:RUN-TAGS:frames[1001..199999]"
+      ],
+      "source_range": [
+        5005,
+        1000000
+      ],
+      "dest_range": [
+        5009,
+        1000004
+      ],
+      "length": 994995,
+      "sha256": "058a43b324bc83b7dd7106258c1a183d5925244b966fd4cb0d6169477fca4d05"
+    }
+  ]
+}

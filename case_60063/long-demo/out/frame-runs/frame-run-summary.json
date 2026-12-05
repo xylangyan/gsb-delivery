@@ -1,0 +1,14 @@
+{
+  "case_id": "long-run-demo",
+  "runs": [
+    {
+      "run_id": "RUN-TAGS",
+      "logical_index_count": 400000,
+      "coalesced_record_count": 6,
+      "corrected_occurrences": [
+        1000
+      ],
+      "run_new_length": 1000004
+    }
+  ]
+}

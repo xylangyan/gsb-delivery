@@ -1,0 +1,41 @@
+{
+  "case_id": "long-run-demo",
+  "mode": "frame-runs",
+  "format": "<n 4a B",
+  "volumes": [
+    {
+      "id": "long",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/long-demo/long-orig.bin"
+    }
+  ],
+  "frame_runs": [
+    {
+      "id": "RUN-TAGS",
+      "volume": "long",
+      "base": 0,
+      "step": 5,
+      "count": 200000,
+      "frame_format": "<n 4a B",
+      "entries": [
+        {
+          "id": "NAME",
+          "local_offset": 0,
+          "role": "field-header"
+        },
+        {
+          "id": "TAG",
+          "local_offset": 4,
+          "role": "signed-marker"
+        }
+      ],
+      "corrections": [
+        {
+          "occurrence": 1000,
+          "node": "root/T0/n",
+          "value": "abcd"
+        }
+      ]
+    }
+  ],
+  "out_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/long-demo/out"
+}

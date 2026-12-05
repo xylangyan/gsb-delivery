@@ -1,0 +1,206 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "[branch-a] 新卷长度",
+      "ok": true,
+      "detail": "len=11 expected 11"
+    },
+    {
+      "name": "[branch-a] 第一标记实位",
+      "ok": true,
+      "detail": "tag1=5"
+    },
+    {
+      "name": "[branch-a] 第二标记实位",
+      "ok": true,
+      "detail": "tag2=10"
+    },
+    {
+      "name": "[branch-a] 原生 unpack 组内字段",
+      "ok": true,
+      "detail": "group=[b'ab', b'', 165] tail=b'z' tag2=90"
+    },
+    {
+      "name": "[branch-a] unpack_from n IDX-G1-N1",
+      "ok": true,
+      "detail": "@1 b'ab' end=4 traced=4"
+    },
+    {
+      "name": "[branch-a] unpack_from n IDX-G1-N2",
+      "ok": true,
+      "detail": "@4 b'' end=5 traced=5"
+    },
+    {
+      "name": "[branch-a] unpack_from B IDX-G1-TAG",
+      "ok": true,
+      "detail": "@5 val=0xa5 end=6 traced=6"
+    },
+    {
+      "name": "[branch-a] unpack_from n IDX-TAIL-N",
+      "ok": true,
+      "detail": "@6 b'z' end=8 traced=8"
+    },
+    {
+      "name": "[branch-a] unpack_from B IDX-TAIL-TAG",
+      "ok": true,
+      "detail": "@10 val=0x5a end=11 traced=11"
+    },
+    {
+      "name": "[branch-a] 落盘核对全部通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[branch-empty] 新卷长度",
+      "ok": true,
+      "detail": "len=11 expected 11"
+    },
+    {
+      "name": "[branch-empty] 第一标记实位",
+      "ok": true,
+      "detail": "tag1=5"
+    },
+    {
+      "name": "[branch-empty] 第二标记实位",
+      "ok": true,
+      "detail": "tag2=10"
+    },
+    {
+      "name": "[branch-empty] 原生 unpack 组内字段",
+      "ok": true,
+      "detail": "group=[b'a', b'b', 165] tail=b'z' tag2=90"
+    },
+    {
+      "name": "[branch-empty] unpack_from n IDX-G1-N1",
+      "ok": true,
+      "detail": "@1 b'a' end=3 traced=3"
+    },
+    {
+      "name": "[branch-empty] unpack_from n IDX-G1-N2",
+      "ok": true,
+      "detail": "@3 b'b' end=5 traced=5"
+    },
+    {
+      "name": "[branch-empty] unpack_from B IDX-G1-TAG",
+      "ok": true,
+      "detail": "@5 val=0xa5 end=6 traced=6"
+    },
+    {
+      "name": "[branch-empty] unpack_from n IDX-TAIL-N",
+      "ok": true,
+      "detail": "@6 b'z' end=8 traced=8"
+    },
+    {
+      "name": "[branch-empty] unpack_from B IDX-TAIL-TAG",
+      "ok": true,
+      "detail": "@10 val=0x5a end=11 traced=11"
+    },
+    {
+      "name": "[branch-empty] 落盘核对全部通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[combined] 新卷长度",
+      "ok": true,
+      "detail": "len=15 expected 15"
+    },
+    {
+      "name": "[combined] 第一标记实位",
+      "ok": true,
+      "detail": "tag1=9"
+    },
+    {
+      "name": "[combined] 第二标记实位",
+      "ok": true,
+      "detail": "tag2=14"
+    },
+    {
+      "name": "[combined] 原生 unpack 组内字段",
+      "ok": true,
+      "detail": "group=[b'ab', b'b', 165] tail=b'z' tag2=90"
+    },
+    {
+      "name": "[combined] unpack_from n IDX-G1-N1",
+      "ok": true,
+      "detail": "@1 b'ab' end=4 traced=4"
+    },
+    {
+      "name": "[combined] unpack_from n IDX-G1-N2",
+      "ok": true,
+      "detail": "@4 b'b' end=6 traced=6"
+    },
+    {
+      "name": "[combined] unpack_from B IDX-G1-TAG",
+      "ok": true,
+      "detail": "@9 val=0xa5 end=10 traced=10"
+    },
+    {
+      "name": "[combined] unpack_from n IDX-TAIL-N",
+      "ok": true,
+      "detail": "@10 b'z' end=12 traced=12"
+    },
+    {
+      "name": "[combined] unpack_from B IDX-TAIL-TAG",
+      "ok": true,
+      "detail": "@14 val=0x5a end=15 traced=15"
+    },
+    {
+      "name": "[combined] 落盘核对全部通过",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "合并场景 IDX-G1-TAG 改登记到 9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "合并场景 IDX-TAIL-TAG 顺延 4 到 14",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "单改 a→ab 第一标记仍在 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "单改空串→b 第一标记仍在 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "旧查询 IDX-G1-TAG 仍返回 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "旧查询 IDX-TAIL-TAG 仍返回 10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "组内 4a 旧参考：基=组起点1，rel3，填充1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "组内 4a 新参考（合并）：rel5，填充3，标记@9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "尾部 4a 旧参考：基=|@6，rel2，填充2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "尾部 4a 新参考：基随|移到10，rel2，填充仍2",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "summary": "40 项核对全部通过"
+}

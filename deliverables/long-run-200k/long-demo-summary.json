@@ -1,0 +1,14 @@
+{
+  "frames": 200000,
+  "corrected_occurrence": 1000,
+  "old_total_length": 1000000,
+  "new_total_length": 1000004,
+  "elapsed_seconds": 0.007,
+  "logical_index_items": 400000,
+  "coalesced_index_records": 6,
+  "corrected_frame_delta": 4,
+  "corrected_tag_new_offset": 5008,
+  "last_tag_new_offset": 1000003,
+  "verified_native_markers": true,
+  "out_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/long-demo/out/frame-runs"
+}

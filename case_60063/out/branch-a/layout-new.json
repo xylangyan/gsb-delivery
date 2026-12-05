@@ -1,0 +1,99 @@
+[
+  {
+    "nid": "root/T1[0]",
+    "kind": "group",
+    "type": "(",
+    "occurrence": 0,
+    "path": [
+      "T1[0]"
+    ],
+    "start": 1,
+    "end": 6,
+    "length": 5,
+    "value_path": [],
+    "label": null,
+    "governing_align": null,
+    "children": [
+      {
+        "nid": "root/T1[0]/T1/a",
+        "kind": "align",
+        "type": "a",
+        "occurrence": 0,
+        "path": [
+          "T1[0]",
+          "T1",
+          "a"
+        ],
+        "start": 5,
+        "end": 5,
+        "length": 0,
+        "value_path": [],
+        "label": null,
+        "governing_align": "root/T1[0]/T1/a",
+        "align": {
+          "token_id": "root/T1[0]/T1/a",
+          "token_text": "4a",
+          "modulus": 4,
+          "base_kind": "scope-start",
+          "base_abs": 1,
+          "anchor_abs": null,
+          "cursor_abs": 5,
+          "rel_before": 4,
+          "pad_count": 0,
+          "pad_byte": null,
+          "pad_start": 5,
+          "pad_end": 5
+        },
+        "children": []
+      }
+    ]
+  },
+  {
+    "nid": "root/T2/|",
+    "kind": "bar",
+    "type": "|",
+    "occurrence": 0,
+    "path": [
+      "T2",
+      "|"
+    ],
+    "start": 6,
+    "end": 6,
+    "length": 0,
+    "value_path": [],
+    "label": null,
+    "governing_align": null,
+    "children": []
+  },
+  {
+    "nid": "root/T4/a",
+    "kind": "align",
+    "type": "a",
+    "occurrence": 0,
+    "path": [
+      "T4",
+      "a"
+    ],
+    "start": 8,
+    "end": 10,
+    "length": 2,
+    "value_path": [],
+    "label": null,
+    "governing_align": "root/T4/a",
+    "align": {
+      "token_id": "root/T4/a",
+      "token_text": "4a",
+      "modulus": 4,
+      "base_kind": "bar",
+      "base_abs": 6,
+      "anchor_abs": 6,
+      "cursor_abs": 8,
+      "rel_before": 2,
+      "pad_count": 2,
+      "pad_byte": 0,
+      "pad_start": 8,
+      "pad_end": 10
+    },
+    "children": []
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "case_id": "GSB1109-PERSONAL-60063-short",
+  "description": "题面 GSB1109-PERSONAL-60063 短卷：B (n n 4a B) | n 4a B",
+  "mode": "whole",
+  "format": "<B (n n 4a B) | n 4a B",
+  "padding_byte": 0,
+  "volumes": [
+    {
+      "id": "short",
+      "path": "volumes/short-orig.bin",
+      "role": "original"
+    }
+  ],
+  "index": {
+    "path": "index/old-index.jsonl",
+    "kind": "external-frozen"
+  },
+  "corrections": [
+    {
+      "id": "W1-A-TO-AB",
+      "target": "IDX-G1-N1",
+      "value": "ab",
+      "description": "点名：第一条字符串 a 更正为 ab（+1 内容字节）"
+    },
+    {
+      "id": "W2-EMPTY-TO-B",
+      "target": "IDX-G1-N2",
+      "value": "b",
+      "description": "点名：空串更正为 b（+1 内容字节）"
+    }
+  ],
+  "scenarios": {
+    "branch-a": [
+      "W1-A-TO-AB"
+    ],
+    "branch-empty": [
+      "W2-EMPTY-TO-B"
+    ],
+    "combined": [
+      "W1-A-TO-AB",
+      "W2-EMPTY-TO-B"
+    ]
+  },
+  "verified_fields": {
+    "root/T1[0]/T0[0]": {
+      "value": "a",
+      "length": 2,
+      "note": "已核原字段：a\\0 共 2 字节"
+    },
+    "root/T1[0]/T0[1]": {
+      "value": "",
+      "length": 1,
+      "note": "已核真实长度：仅结尾 NUL 1 字节"
+    },
+    "root/T1[0]/T2/B": {
+      "value": 165,
+      "length": 1
+    },
+    "root/T3/n": {
+      "value": "z",
+      "length": 2
+    },
+    "root/T5/B": {
+      "value": 90,
+      "length": 1
+    }
+  },
+  "node_labels": {
+    "root/T1[0]/T0[0]": "g1.name1",
+    "root/T1[0]/T0[1]": "g1.name2",
+    "root/T1[0]/T2/B": "g1.tag1",
+    "root/T3/n": "tail.name",
+    "root/T5/B": "tail.tag2"
+  },
+  "out_dir": "out"
+}

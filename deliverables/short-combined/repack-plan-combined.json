@@ -1,0 +1,150 @@
+{
+  "case_id": "GSB1109-PERSONAL-60063-short",
+  "scenario": "combined",
+  "mode": "whole",
+  "format": "<B (n n 4a B) | n 4a B",
+  "byteorder": "little",
+  "padding_byte": 0,
+  "native_roundtrip": {
+    "original_sha256": "75b6dfa141cbb4c76a14deeb7d817372acea72eb02ed6e30368009fe4deb971c",
+    "native_repack_of_unpacked_matches_original": true,
+    "first_diff": null
+  },
+  "source": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/volumes/short-orig.bin",
+    "length": 11,
+    "sha256": "75b6dfa141cbb4c76a14deeb7d817372acea72eb02ed6e30368009fe4deb971c"
+  },
+  "target": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/out/combined/GSB1109-PERSONAL-60063-short-corrected.bin",
+    "length": 15,
+    "sha256": "98a447d5ce0c9ae95d9539af5cb376886f5e64064116b83d6c6ddbe2d68dc219"
+  },
+  "corrections": [
+    {
+      "id": "W1-A-TO-AB",
+      "target": "IDX-G1-N1",
+      "value": "ab",
+      "description": "点名：第一条字符串 a 更正为 ab（+1 内容字节）"
+    },
+    {
+      "id": "W2-EMPTY-TO-B",
+      "target": "IDX-G1-N2",
+      "value": "b",
+      "description": "点名：空串更正为 b（+1 内容字节）"
+    }
+  ],
+  "segments": [
+    {
+      "seq": 0,
+      "kind": "copy",
+      "nodes": [
+        "root/T0/B"
+      ],
+      "source_range": [
+        0,
+        1
+      ],
+      "dest_range": [
+        0,
+        1
+      ],
+      "length": 1,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+    },
+    {
+      "seq": 1,
+      "kind": "repack",
+      "nodes": [
+        "root/T1[0]/T0[0]",
+        "root/T1[0]/T0[1]",
+        "root/T1[0]/T1/a"
+      ],
+      "node_kinds": [
+        "n",
+        "n",
+        "align"
+      ],
+      "source_range_audit": [
+        1,
+        5
+      ],
+      "dest_range": [
+        1,
+        9
+      ],
+      "length": 8,
+      "bytes_hex": "6162006200000000",
+      "sha256": "fa6d39adbe135f817df5a29cc730bf5a543f9a4af029275cf643be5eefad2d18"
+    },
+    {
+      "seq": 2,
+      "kind": "copy",
+      "nodes": [
+        "root/T1[0]/T2/B",
+        "root/T3/n",
+        "root/T4/a",
+        "root/T5/B"
+      ],
+      "source_range": [
+        5,
+        11
+      ],
+      "dest_range": [
+        9,
+        15
+      ],
+      "length": 6,
+      "sha256": "1f14644c4ce941740946c65a0535f5a818884b028df2e6390c2ea8edbbc114c2"
+    }
+  ],
+  "journal": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/out/combined/apply-journal.jsonl",
+  "index_runs": [],
+  "retrieval_map": [
+    {
+      "index_id": "IDX-G1-N1",
+      "volume": "short",
+      "offset": 1,
+      "length": 3,
+      "node_id": "root/T1[0]/T0[0]",
+      "label": "组内第一条零结尾串（原 a）"
+    },
+    {
+      "index_id": "IDX-G1-N2",
+      "volume": "short",
+      "offset": 4,
+      "length": 2,
+      "node_id": "root/T1[0]/T0[1]",
+      "label": "组内第二条零结尾串（原空串）"
+    },
+    {
+      "index_id": "IDX-G1-TAG",
+      "volume": "short",
+      "offset": 9,
+      "length": 1,
+      "node_id": "root/T1[0]/T2/B",
+      "label": "组末已签标记 B（第一签单）"
+    },
+    {
+      "index_id": "IDX-TAIL-N",
+      "volume": "short",
+      "offset": 10,
+      "length": 2,
+      "node_id": "root/T3/n",
+      "label": "| 之后不变零结尾串（z）"
+    },
+    {
+      "index_id": "IDX-TAIL-TAG",
+      "volume": "short",
+      "offset": 14,
+      "length": 1,
+      "node_id": "root/T5/B",
+      "label": "第二个已签标记 B（第二签单）"
+    }
+  ],
+  "legacy_query": {
+    "index_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60063/workspace/case_60063/index/old-index.jsonl",
+    "policy": "旧索引冻结不改；query-old 永远返回更正前实际偏移"
+  },
+  "generated_at": "2026-12-06T01:59:00"
+}

@@ -1,0 +1,24 @@
+{
+  "root/T1[0]/T0[0]": {
+    "value": "a",
+    "length": 2,
+    "note": "已核原字段：a\\0 共 2 字节"
+  },
+  "root/T1[0]/T0[1]": {
+    "value": "",
+    "length": 1,
+    "note": "已核真实长度：仅结尾 NUL 1 字节"
+  },
+  "root/T1[0]/T2/B": {
+    "value": 165,
+    "length": 1
+  },
+  "root/T3/n": {
+    "value": "z",
+    "length": 2
+  },
+  "root/T5/B": {
+    "value": 90,
+    "length": 1
+  }
+}

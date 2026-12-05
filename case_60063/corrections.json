@@ -1,0 +1,14 @@
+[
+  {
+    "id": "W1-A-TO-AB",
+    "target": "IDX-G1-N1",
+    "value": "ab",
+    "description": "点名：第一条字符串 a 更正为 ab（+1 内容字节）"
+  },
+  {
+    "id": "W2-EMPTY-TO-B",
+    "target": "IDX-G1-N2",
+    "value": "b",
+    "description": "点名：空串更正为 b（+1 内容字节）"
+  }
+]
