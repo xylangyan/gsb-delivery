@@ -1,0 +1,16 @@
+{
+  "credential": "p=\"part=1,extra=2\",p=[\"part=1\", nil],deopt=nil",
+  "amendments": { "0": "symbol" },
+  "type_mappings": {
+    "yi": { "detail": "string" }
+  },
+  "receipts": [
+    {
+      "receiver": "yi",
+      "version": "v2",
+      "claims": [
+        { "business_key": "detail", "occurrence": 0, "single_value": true }
+      ]
+    }
+  ]
+}

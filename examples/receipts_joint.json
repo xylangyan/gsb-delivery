@@ -1,0 +1,23 @@
+{
+  "credential": "p=\"part=1,extra=2\",p=[\"part=1\", nil],deopt=nil",
+  "type_mappings": {
+    "jia": { "summary": "symbol" },
+    "yi": { "detail": "string" }
+  },
+  "receipts": [
+    {
+      "receiver": "jia",
+      "version": "v1",
+      "claims": [
+        { "business_key": "summary", "occurrence": 1, "single_value": false }
+      ]
+    },
+    {
+      "receiver": "yi",
+      "version": "v1",
+      "claims": [
+        { "business_key": "detail", "occurrence": 0, "single_value": true }
+      ]
+    }
+  ]
+}

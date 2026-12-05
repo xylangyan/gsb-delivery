@@ -1,0 +1,175 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+
+require "hanami/utils/query_string"
+require "hanami/utils/query_string/audit"
+
+module Hanami
+  module Utils
+    module QueryString
+      module Audit
+        # Read-only command line front end for the credential audit.
+        class CLI
+          def self.run(argv)
+            new(argv).run
+          end
+
+          def initialize(argv)
+            @command = argv.shift || "help"
+            @args = argv
+          end
+
+          def run
+            case @command
+            when "parse" then parse
+            when "reconcile" then reconcile
+            when "help", "-h", "--help" then help
+            else
+              warn "unknown command: #{@command}"
+              help
+              exit 1
+            end
+          rescue FormatError, ReferenceError, ::JSON::ParserError, KeyError => error
+            warn "#{error.class}: #{error.message}"
+            exit 1
+          end
+
+          private
+
+          def parse
+            line = credential_text
+            entries = Audit.parse(line)
+            result = {
+              "credential" => line,
+              "entries" => entries.map { |entry| entry_payload(entry) },
+              "interpretations" => Audit.interpretations(entries).map do |interpretation|
+                {
+                  "typed_occurrences" => interpretation.typed_occurrences,
+                  "valid_hash" => interpretation.valid_hash?,
+                  "renders_original" => QueryString.call(interpretation.to_h) == line
+                }
+              end
+            }
+            puts ::JSON.pretty_generate(result)
+          end
+
+          def reconcile
+            payload = ::JSON.parse(input_text)
+            receipts = payload.fetch("receipts", []).map { |receipt| normalize_receipt(receipt) }
+            mappings = payload.fetch("type_mappings", {}).transform_values do |mapping|
+              mapping.transform_values { |type| normalize_type(type) }
+            end
+            amendments = payload.fetch("amendments", {}).to_h do |occurrence, type|
+              [Integer(occurrence), normalize_type(type)]
+            end
+
+            solution = Audit.reconcile(
+              payload.fetch("credential"),
+              receipts,
+              mappings,
+              amendments: amendments
+            )
+            report = {
+              "credential" => solution.line,
+              "satisfiable" => solution.satisfiable?,
+              "results" => solution.report
+            }
+            puts ::JSON.pretty_generate(report)
+            exit 2 unless solution.satisfiable?
+          end
+
+          def entry_payload(entry)
+            {
+              "index" => entry.index,
+              "name" => entry.name,
+              "value" => entry.value,
+              "possible_key_types" => entry.possible_types.map(&:to_s)
+            }
+          end
+
+          def normalize_receipt(receipt)
+            {
+              receiver: receipt.fetch("receiver"),
+              version: receipt.fetch("version"),
+              claims: receipt.fetch("claims").map { |claim| normalize_claim(claim) }
+            }
+          end
+
+          def normalize_claim(claim)
+            normalized = {
+              business_key: claim.fetch("business_key"),
+              single_value: claim.fetch("single_value")
+            }
+            if claim.key?("occurrences")
+              normalized[:occurrences] = Array(claim.fetch("occurrences")).map { |index| Integer(index) }
+            else
+              normalized[:occurrence] = Integer(claim.fetch("occurrence"))
+            end
+            normalized[:value] = claim["value"] if claim.key?("value")
+            normalized
+          end
+
+          def normalize_type(type)
+            case type
+            when "symbol", :symbol then :symbol
+            when "string", :string then :string
+            else raise ArgumentError, "unknown key type #{type.inspect}"
+            end
+          end
+
+          def credential_text
+            argument = @args.first
+            return $stdin.read if argument.nil?
+            return ::File.read(argument) if ::File.file?(argument)
+
+            argument
+          end
+
+          def input_text
+            path = @args.first
+            path.nil? ? $stdin.read : ::File.read(path)
+          end
+
+          def help
+            warn <<~TEXT
+              Usage:
+                query_string_audit parse [LINE|FILE]
+                    Parse one credential line and list every hash-valid interpretation.
+                query_string_audit reconcile [FILE]
+                    Reconcile a credential with receiver receipts and type mappings.
+                    Reads JSON from FILE or stdin:
+                    {
+                      "credential": "p=\\"part=1,extra=2\\",p=[\\"part=1\\", nil],deopt=nil",
+                      "amendments": {"0": "symbol"},
+                      "type_mappings": {
+                        "jia": {"summary": "symbol"},
+                        "yi":  {"detail": "string"}
+                      },
+                      "receipts": [{
+                        "receiver": "jia", "version": "v1",
+                        "claims": [{"business_key": "summary", "occurrence": 1,
+                                    "single_value": false}]
+                      }, {
+                        "receiver": "yi", "version": "v1",
+                        "claims": [{"business_key": "detail",
+                                    "occurrences": [0, 1], "single_value": true,
+                                    "value": "part=1,extra=2"}]
+                      }]
+                    }
+                    A claim uses "occurrence" for one known source, or
+                    "occurrences" for the few candidate sources a receipt provides;
+                    the audit records which candidate was actually sourced.
+              Exit status: 0 possible, 1 bad input, 2 conflict.
+            TEXT
+          end
+        end
+      end
+    end
+  end
+end
+
+Hanami::Utils::QueryString::Audit::CLI.run(ARGV)
