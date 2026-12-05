@@ -42,6 +42,7 @@ from ._utils import (
     DEFAULT_TIMEOUT,
     MAX_RETRY_ATTEMPTS,
     ONE_HOUR,
+    atomic_write_bytes,
     build_url,
     chunks,
     get_backoff_duration,
@@ -810,22 +811,65 @@ class Zotero:
         )
         return self._build_query(query_string, no_params=True)
 
+    def response_kind(self, response: httpx2.Response | None = None) -> str:
+        """Classify the response of the most recent ``file()`` call.
+
+        The kind is derived from that response's own ``Content-Type`` (via
+        :attr:`formats`), never from a flag left on the client by an earlier
+        request. Returns one of ``"snapshot"`` (``text/html`` website
+        snapshot), ``"pdf"`` or ``"file"`` (any other binary attachment).
+        """
+        resp = response if response is not None else self.request
+        if resp is None:
+            return "file"
+        content_type = (
+            resp.headers.get("Content-Type", "").lower().split(";", 1)[0].strip()
+        )
+        fmt = self.formats.get(content_type)
+        if fmt == "snapshot":
+            return "snapshot"
+        if fmt == "pdf":
+            return "pdf"
+        return "file"
+
+    @staticmethod
+    def conventional_dump_name(filename: str | os.PathLike[str], kind: str) -> str:
+        """Return the conventional on-disk name for ``filename`` and ``kind``.
+
+        An HTML snapshot is stored as a zip archive: a licensed name such as
+        ``field.pdf`` becomes ``field.zip`` (the suffix is replaced, not
+        appended). PDF and ordinary attachments keep the supplied name.
+        """
+        name = Path(filename).name
+        if kind == "snapshot" and Path(name).suffix.lower() != ".zip":
+            return Path(name).with_suffix(".zip").name
+        return name
+
     def dump(
         self,
         itemkey: str,
         filename: str | os.PathLike[str] | None = None,
         path: str | os.PathLike[str] | None = None,
-    ) -> None:
-        """Dump a file attachment to disk, with optional filename and path."""
+    ) -> str:
+        """Dump a file attachment to disk, with optional filename and path.
+
+        The output name follows the type of *this* download's successful
+        response, so a previous snapshot/PDF identification on this client
+        can never rename the current file: an ``text/html`` snapshot is
+        written with the conventional ``.zip`` name (``field.pdf`` ->
+        ``field.zip``), while PDFs and other attachments keep the requested
+        name. The payload is written atomically (temp file plus rename), so a
+        paused or failed transfer never exposes a partial file at the final
+        path. Returns the full path that was written.
+        """
         if not filename:
             filename = self.item(itemkey)["data"]["filename"]
-        pth = Path(path) / filename if path else Path(filename)
-        file = self.file(itemkey)
-        if self.snapshot:
-            self.snapshot = False
-            pth = pth.parent / (pth.name + ".zip")
-        with pth.open("wb") as f:
-            f.write(file)
+        target = Path(path) / filename if path else Path(filename)
+        payload = self.file(itemkey)
+        kind = self.response_kind()
+        target = target.with_name(self.conventional_dump_name(target.name, kind))
+        atomic_write_bytes(target, payload)
+        return str(target)
 
     @retrieve
     def children(self, item: str, **kwargs: Any) -> str:

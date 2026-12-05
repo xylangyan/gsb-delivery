@@ -145,8 +145,19 @@ def retrieve(func: Callable[..., str]) -> Callable[..., Any]:
         if "tags" in str(self.request.url):
             return self._tags_data(retrieved.json())
 
-        content_type = self.request.headers["Content-Type"].lower().split(";", 1)[0]
+        content_type = (
+            self.request.headers.get("Content-Type", "")
+            .lower()
+            .split(";", 1)[0]
+            .strip()
+        )
         fmt = self.formats.get(content_type, "json")
+
+        # The snapshot marker describes only the response just received.
+        # Updating it on every retrieved response (including non-snapshots)
+        # prevents a type identified for an earlier download on this library
+        # object from being consumed by a later one.
+        self.snapshot = fmt == "snapshot"
 
         if fmt == "zip":
             return _extract_zip_attachment(retrieved)
@@ -160,9 +171,6 @@ def retrieve(func: Callable[..., str]) -> Callable[..., Any]:
             return BibTeX(retrieved.text)
         if fmt == "json":
             return retrieved.json()
-        if fmt == "snapshot":
-            # dump() uses this flag to append .zip to the output filename.
-            self.snapshot = True
         # Anything else (snapshot, PDFs, Office formats, media, binary) → raw bytes.
         return retrieved.content
 

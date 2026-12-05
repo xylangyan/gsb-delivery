@@ -905,7 +905,14 @@ Retrieving Files
       directory, and a :py:meth:`Zotero.item()` call is first made to determine the attachment
       filename. No error checking is done regarding the path. If successful, the full path including the file name is returned.
 
-      .. note:: HTML snapshots will be dumped as zip files. These will be named with their API item key, and a .zip extension.
+      The output name is chosen from the type of *this* download's successful
+      response, never from a marker left by an earlier request on the same
+      client: an ``text/html`` website snapshot is written with the
+      conventional ``.zip`` suffix, so a requested name such as
+      ``field.pdf`` becomes ``field.zip``; PDFs and other attachments keep
+      the requested name. The file is written atomically (a temporary file is
+      renamed into place), so an interrupted transfer never leaves a partial
+      file at the final path.
 
       .. code-block:: python
 
@@ -919,6 +926,68 @@ Retrieving Files
       :param str path: (optional) a valid path for the file
       :rtype: String
 
+
+Replenishment batches and landing receipts
+------------------------------------------
+
+When a batch of attachments is replenished against one or more libraries,
+:class:`pyzotero.replenish.ReplenishmentRunner` pins every order to the
+four facts that make a landing auditable: the library number, the item key,
+the approved version and the licensed file name
+(:class:`pyzotero.replenish.ReplenishOrder`). Each claim goes through the
+ordinary :py:meth:`Zotero.file` entry point; the PDF-versus-snapshot
+decision is made from that response's own ``Content-Type``, and the payload
+is landed atomically under ``<root>/<library>/<item>/<name>``.
+
+Every attempt is recorded in a reviewable receipt: an append-only
+``<root>/receipts/journal.jsonl`` audit trail plus an atomically rewritten
+batch document at ``<root>/receipts/batches/<batch-id>.json``
+(:class:`pyzotero.replenish.BatchReceipt` and
+:class:`pyzotero.replenish.ReceiptEntry`), including status, observed kind,
+actual path, SHA-256 and size.
+
+Re-claim rules:
+
+* If a receipt was persisted but the caller never received it, a same-version
+  re-claim reuses the landed original only when the receipt and the file on
+  disk prove the same library, item and version and the body matches the
+  current successful response.
+* A same-named file belonging to another library/item/version, or an
+  untracked same-name file, is never adopted. The order may use only the
+  backup name it is licensed for (``backup_filename``); without one the claim
+  raises :class:`pyzotero.replenish.ReplenishConflictError` and records a
+  ``conflict`` receipt entry.
+* An approved newer version cannot overwrite the old entity: the old receipt
+  is valid only for its own version and body.
+* Failed or disconnected downloads record a ``failed`` entry and leave any
+  previously completed files untouched; temporary files are always removed.
+
+.. code-block:: python
+
+    from pyzotero import Zotero
+    from pyzotero.replenish import ReplenishOrder, ReplenishmentRunner, verify_receipt
+
+    zot_a = Zotero("A", "user", client=httpx_client_for_library_a)
+    zot_b = Zotero("B", "user", client=httpx_client_for_library_b)
+    runner = ReplenishmentRunner(
+        "./replenish_out", clients={"A": zot_a, "B": zot_b}, batch_id="batch-001"
+    )
+    receipt = runner.run([
+        ReplenishOrder(library="A", item_key="K", version=1, filename="field.pdf"),
+        ReplenishOrder(library="B", item_key="K", version=7, filename="field.pdf"),
+        # A new A version may land under its licensed backup name if field.pdf
+        # is still occupied by the approved version-1 entity:
+        ReplenishOrder(
+            library="A", item_key="K", version=2, filename="field.pdf",
+            backup_filename="field-v2.pdf",
+        ),
+    ])
+    for check in verify_receipt("./replenish_out", receipt):
+        assert check.ok, check.problems
+
+A runnable end-to-end scenario with a local HTTP double (pause, disconnect
+and two-library name collision included) is provided at
+``example/replenish_batch_scenario.py``.
 
 File retrieval and dumping should work for most common document, audio and video file formats. If you encounter an error, `please open an issue <https://github.com/urschrei/pyzotero/issues>`_.
 

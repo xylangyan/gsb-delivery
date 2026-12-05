@@ -119,6 +119,11 @@ unfixable = []
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]  # Allow assert in tests
+# The GSB1109 scenario files are long, scripted end-to-end narratives with
+# literal expectation values and test-double guard messages.
+"tests/test_replenish_batch.py" = ["PLR0915", "PLR2004", "TRY003"]
+"tests/test_replenish_loopback_server.py" = ["PLR0915", "PLR2004", "TRY003", "TRY300"]
+"example/replenish_batch_scenario.py" = ["PLR0915", "PLR2004", "TRY003", "TRY301"]
 
 [tool.ruff.format]
 # Like Black, use double quotes for strings.

@@ -5,9 +5,11 @@ This module contains helper functions used throughout the library.
 
 from __future__ import annotations
 
+import os
+import tempfile
 import uuid
 from collections.abc import Iterator
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, TypeVar
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
@@ -80,12 +82,49 @@ def get_backoff_duration(headers: httpx2.Headers | dict[str, str]) -> str | None
     return headers.get("backoff") or headers.get("retry-after")
 
 
+def atomic_write_bytes(path: str | os.PathLike[str], payload: bytes) -> Path:
+    """Write ``payload`` to ``path`` via a same-directory temp file and rename.
+
+    The destination only appears at its final name once the whole payload has
+    been flushed and the rename has succeeded. A failed or interrupted write
+    leaves no partial file at ``path`` and removes its temp file.
+    """
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent
+    )
+    temporary = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, destination)
+    except BaseException:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+        raise
+    return destination
+
+
+def atomic_write_text(
+    path: str | os.PathLike[str], payload: str, encoding: str = "utf-8"
+) -> Path:
+    """Text counterpart of :func:`atomic_write_bytes`."""
+    return atomic_write_bytes(path, payload.encode(encoding))
+
+
 __all__ = [
     "DEFAULT_ITEM_LIMIT",
     "DEFAULT_NUM_ITEMS",
     "DEFAULT_TIMEOUT",
     "MAX_RETRY_ATTEMPTS",
     "ONE_HOUR",
+    "atomic_write_bytes",
+    "atomic_write_text",
     "build_url",
     "chunks",
     "get_backoff_duration",

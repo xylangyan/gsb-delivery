@@ -19,6 +19,21 @@ from pyzotero._client import Zotero
 from pyzotero._search import SavedSearch
 from pyzotero._upload import Zupload
 from pyzotero._utils import chunks
+from pyzotero.replenish import (
+    BatchReceipt,
+    EntryCheck,
+    ReceiptEntry,
+    ReceiptStore,
+    ReplenishConflictError,
+    ReplenishError,
+    ReplenishOrder,
+    ReplenishmentRunner,
+    classify_attachment_response,
+    conventional_filename,
+    safe_component,
+    sha256_file,
+    verify_receipt,
+)
 from pyzotero.errors import (
     CallDoesNotExistError,
     ConflictError,
@@ -46,12 +61,12 @@ from pyzotero.errors import (
 )
 
 __all__ = [
-    # Result types
+    "BatchReceipt",
     "BibTeX",
-    # Exceptions
     "CallDoesNotExistError",
     "ConflictError",
     "CouldNotReachURLError",
+    "EntryCheck",
     "FileDoesNotExistError",
     "HTTPError",
     "InvalidItemFieldsError",
@@ -62,6 +77,12 @@ __all__ = [
     "PreConditionFailedError",
     "PreConditionRequiredError",
     "PyZoteroError",
+    "ReceiptEntry",
+    "ReceiptStore",
+    "ReplenishConflictError",
+    "ReplenishError",
+    "ReplenishOrder",
+    "ReplenishmentRunner",
     "RequestEntityTooLargeError",
     "ResourceNotFoundError",
     "SavedSearch",
@@ -73,11 +94,13 @@ __all__ = [
     "UnsupportedParamsError",
     "UploadError",
     "UserNotAuthorisedError",
-    # Main classes
     "Zotero",
     "Zupload",
-    # Version
     "__version__",
-    # Utilities
     "chunks",
+    "classify_attachment_response",
+    "conventional_filename",
+    "safe_component",
+    "sha256_file",
+    "verify_receipt",
 ]
