@@ -28,6 +28,7 @@ Contents
    modules/taxonomy
    modules/linkbase
    modules/cache
+   modules/archive
 
 
 Indices and tables

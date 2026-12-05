@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ix:html xmlns:ix="http://www.xbrl.org/2013/inlineXBRL">
+  <ix:body>
+    <ix:nonNumeric id="fact-F" name="F" contextRef="c1" continuedAt="A">甲<em><b>乙</b>丙</em>丁<ix:exclude>隐</ix:exclude>戊</ix:nonNumeric>
+    <ix:nonNumeric id="fact-G" name="G" contextRef="c1" continuedAt="B">G</ix:nonNumeric>
+    <ix:continuation id="A"></ix:continuation>
+    <ix:continuation id="B"></ix:continuation>
+  </ix:body>
+</ix:html>

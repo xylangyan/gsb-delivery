@@ -1,0 +1,12 @@
+{
+  "version": "v2-swap",
+  "sources": {
+    "entry": "entry.xml",
+    "K": "K.xml",
+    "M": "M.xml"
+  },
+  "connections": [
+    {"from": "A", "to": "M"},
+    {"from": "B", "to": "K"}
+  ]
+}

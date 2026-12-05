@@ -1,0 +1,12 @@
+{
+  "version": "v1-old",
+  "sources": {
+    "entry": "entry.xml",
+    "K": "K.xml",
+    "M": "M.xml"
+  },
+  "connections": [
+    {"from": "A", "to": "K"},
+    {"from": "B", "to": "M"}
+  ]
+}
