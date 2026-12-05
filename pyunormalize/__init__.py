@@ -25,6 +25,20 @@ __version__ = _pkg_version
 del _pkg_version
 
 if TYPE_CHECKING:
+    from pyunormalize.excerpt import (
+        Excerpt,
+        ExcerptAssignment,
+        ExcerptConflict,
+        ExcerptError,
+        ExcerptResult,
+        NoUsableExcerpt,
+        batch_excerpt,
+        batch_excerpts,
+        excerpt_batch,
+        select_excerpt_batch,
+        select_excerpts,
+        verify,
+    )
     from pyunormalize.normalization import (
         NFC,
         NFD,
@@ -34,24 +48,57 @@ if TYPE_CHECKING:
     )
 
 __all__ = (
+    "Excerpt",
+    "ExcerptAssignment",
+    "ExcerptConflict",
+    "ExcerptError",
+    "ExcerptResult",
     "NFC",
     "NFD",
     "NFKC",
     "NFKD",
+    "NoUsableExcerpt",
     "UCD_VERSION",
     "UNICODE_VERSION",
     "__version__",
+    "batch_excerpt",
+    "batch_excerpts",
+    "excerpt_batch",
     "normalize",
+    "select_excerpt_batch",
+    "select_excerpts",
+    "verify",
 )
 
-_LAZY_EXPORTS = {"NFC", "NFD", "NFKC", "NFKD", "normalize"}
+_NORMALIZATION_EXPORTS = {"NFC", "NFD", "NFKC", "NFKD", "normalize"}
+_EXCERPT_EXPORTS = {
+    "Excerpt",
+    "ExcerptAssignment",
+    "ExcerptConflict",
+    "ExcerptError",
+    "ExcerptResult",
+    "NoUsableExcerpt",
+    "batch_excerpt",
+    "batch_excerpts",
+    "excerpt_batch",
+    "select_excerpt_batch",
+    "select_excerpts",
+    "verify",
+}
 
 
 def __getattr__(name: str):
-    if name in _LAZY_EXPORTS:
+    if name in _NORMALIZATION_EXPORTS:
         from pyunormalize import normalization
 
         value = getattr(normalization, name)
+        globals()[name] = value
+        return value
+
+    if name in _EXCERPT_EXPORTS:
+        from pyunormalize import excerpt
+
+        value = getattr(excerpt, name)
         globals()[name] = value
         return value
 

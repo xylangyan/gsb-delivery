@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add `batch_excerpt` for selecting minimum-cost, byte-disjoint original UTF-8
+  excerpts for a batch of vouchers, with UTF-8 boundary validation and
+  independent per-excerpt normalization checks.
+- Add `verify` to recheck selected excerpts against original page bytes through
+  both the dedicated and dispatched normalization entry points.
+
 ## 18.0.0 - 2026-09-26
 
 - Upgrade to Unicode 18.0.0.

@@ -88,6 +88,46 @@ Output:
 fluffiness
 ```
 
+### Batch excerpts
+`batch_excerpt` selects one approved half-open UTF-8 byte interval per voucher
+from original page bytes. A candidate interval is usable only when both
+endpoints lie on UTF-8 character boundaries and normalizing the extracted
+substring on its own with the voucher's form reproduces the voucher text.
+
+```python
+from pyunormalize import batch_excerpt
+
+pages = {"page-1": "ﬃffi"}
+
+vouchers = [
+    {
+        "text": "ffi",
+        "form": "NFKC",
+        "candidates": [
+            ("page-1", 0, 3, 2),  # the ligature ﬃ, cost 2
+            ("page-1", 3, 6, 1),  # the literal ffi, cost 1
+        ],
+    },
+    {
+        "text": "fi",
+        "form": "NFKC",
+        "candidates": [("page-1", 4, 6, 0)],
+    },
+]
+
+result = batch_excerpt(pages, vouchers)
+
+assert result.total_cost == 2
+assert result[0].interval == (0, 3)
+assert result[0].excerpt == b"\xEF\xAC\x83"
+assert result[1].excerpt == b"fi"
+```
+
+The returned excerpts preserve the exact original bytes and can be rechecked
+with `verify(result, pages)`. If one voucher has no usable interval,
+`NoUsableExcerpt` is raised. If every voucher is individually usable but no
+byte-disjoint allocation exists, `ExcerptConflict` is raised instead.
+
 ### Related resources
 This implementation is based on the following resources:
 - [The Unicode Standard, Version 18.0 – Core Specification, Section&nbsp;3.11: “Normalization Forms”](https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/#G49537)
