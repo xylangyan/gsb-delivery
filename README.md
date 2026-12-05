@@ -131,6 +131,47 @@ Json file example:
 These files will **not be recreated until you delete them**.
 The bin file is also compressed with gzip to greatly reduce size.
 
+## Outline Delivery Exporter
+
+`pywavefront.exporter` is a local delivery entry point for batches of
+planar OBJ outlines. It reads the original oriented faces with the stock
+parser, applies the approved per-group first-corner rotations and approved
+diagonal splits (sub-face rotations count from the sub-face first corner
+registered in the approval; triangles only keep their oriented order), and
+writes a delivery OBJ that the normal reading entry can reopen. Corner
+order is only ever rotated cyclically — never reversed, corners keep their
+`v/vt/vn` references, and no points are added. The arrangement with the
+fewest delivered `f` lines wins; ties follow the approval's original face
+order. Every delivered triangle in the JSON report traces back to its
+original face and original corners, and the delivery is validated against
+the original outlines (boundary match, no overlap, no spill; equal area
+alone is not accepted).
+
+```bash
+python -m pywavefront.exporter input.obj --approval approval.json \
+    --output delivery.obj --report report.json
+```
+
+The approval file lists groups with their faces (original face indices in
+file order), allowed rotation counts, and optional splits:
+
+```json
+{
+  "groups": [
+    {
+      "name": "group-0",
+      "faces": [0, 1],
+      "rotations": [0, 1],
+      "splits": [{"face": 0, "diagonal": [0, 2], "first": [0, 2]}]
+    }
+  ]
+}
+```
+
+Exit codes: `0` delivered and validated, `1` usage/IO error, `2` no
+compatible group rotation (the report carries the incompatible per-face
+rotation evidence), `3` the delivery failed validation.
+
 ## Visualization
 
 [Pyglet](http://www.pyglet.org/) is required to use the visualization module.
