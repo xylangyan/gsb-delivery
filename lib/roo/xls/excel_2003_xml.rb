@@ -2,8 +2,10 @@ require 'date'
 require 'base64'
 require 'nokogiri'
 require 'tmpdir'
+require_relative 'excel_2003_xml/style_provenance'
 
 class Roo::Excel2003XML < Roo::Base
+  include Roo::Excel2003XML::StyleProvenance
   # initialization and opening of a spreadsheet file
   # values for packed: :zip
   def initialize(filename, options = {})
@@ -73,13 +75,11 @@ class Roo::Excel2003XML < Roo::Base
     end
   end
 
-  # Given a cell, return the cell's style
+  # Given a cell, return the cell's effective font. Cell registrations
+  # override row and column registrations; merged cells only contribute
+  # evidence from their anchor cell.
   def font(row, col, sheet = nil)
-    sheet ||= @default_sheet
-    read_cells(sheet)
-    row, col = normalize(row, col)
-    style_name = @style[sheet][[row, col]] || @style_defaults[sheet][col - 1] || 'Default'
-    @style_definitions[style_name]
+    font_for(row, col, sheet)
   end
 
   # returns the type of a cell:

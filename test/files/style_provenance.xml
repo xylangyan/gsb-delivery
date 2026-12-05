@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Font ss:FontName="Arial" ss:Size="12" ss:Bold="0" ss:Italic="0"/>
+  </Style>
+  <Style ss:ID="P">
+   <Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Italic="0"/>
+  </Style>
+  <Style ss:ID="C" ss:Parent="P">
+   <Font ss:Bold="0"/>
+  </Style>
+  <Style ss:ID="C_inherit" ss:Parent="P">
+   <Alignment ss:Vertical="Bottom"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Recipients">
+  <Table ss:ExpandedColumnCount="5" ss:ExpandedRowCount="3" x:FullColumns="1"
+   x:FullRows="1">
+   <Column ss:Index="2" ss:StyleID="C" ss:Span="1"/>
+   <Column ss:Index="4" ss:StyleID="P"/>
+   <Row ss:Index="2">
+    <Cell><Data ss:Type="String">A2</Data></Cell>
+    <Cell ss:Index="2"><Data ss:Type="String">B2</Data></Cell>
+    <Cell><Data ss:Type="String">C2</Data></Cell>
+    <Cell><Data ss:Type="String">D2</Data></Cell>
+   </Row>
+   <Row ss:Index="3" ss:StyleID="P">
+    <Cell ss:Index="2" ss:StyleID="C"/>
+    <Cell ss:Index="4" ss:MergeAcross="1" ss:StyleID="P"><Data ss:Type="String">D3 anchored</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>

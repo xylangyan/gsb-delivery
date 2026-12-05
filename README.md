@@ -37,8 +37,46 @@ Or install it yourself as:
 
 ## Usage
 
-TODO: Write usage instructions here
+### Excel 2003 XML style provenance
 
+`Roo::Excel2003XML` resolves a cell's style from, in order, an explicit cell
+style, the row style, the column style, and `Default`. The chosen style's
+`Parent` chain supplies missing marks; an explicit `0` on a child wins over a
+parent's `1`. Merged coordinates report only the anchor cell's declaration.
+
+```ruby
+book = Roo::Excel2003XML.new('recipients.xml')
+book.default_sheet = book.sheets.first
+
+book.style_audit(2, 3)
+# => { style_id: "C", origin: :cell,
+#      marks: { bold: { value: "0", source: "Explicit" },
+#               italic: { value: "1", source: "Parent" }, ... } }
+
+book.style_impact(2, 1, 3, 5,
+                  [Roo::Excel2003XML::StyleProvenance.set_mark('P', 'Italic', '1')])
+```
+
+`style_delivery_plan` evaluates candidate change sets against named
+confirmations and returns the first candidate that meets all of them:
+
+```ruby
+confirmations = {
+  c2: { cells: [[2, 3]], mark: 'Italic', expect: true },
+  b3: { cells: [[3, 2]], mark: 'Italic', expect: false }
+}
+
+book.style_delivery_plan(
+  confirmations,
+  [[only_change_p], [change_p_and_c, new_b3_style]]
+)
+```
+
+Only styles or cells named by a change are patched; `style_patch` reports those
+declarations. `style_apply` applies them in memory and records baseline and
+resulting versions for `style_at_version` queries. Ranges are evaluated
+directly, so row and column style registrations are never expanded into a
+full-sheet rectangle.
 ## Contributing
 
 1. Fork it ( https://github.com/roo-rb/roo-xls/fork )
