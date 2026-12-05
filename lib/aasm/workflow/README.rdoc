@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+# Offline planning for handoff/inspection work orders.
+#
+#   planner = AASM::Workflow::Planner.new(
+#     records: { "7" => record },
+#     commitments: { "7" => { handoff: :delivered } },
+#     actions: [...],
+#     tickets: 2,
+#     slips: { signature: 1 },
+#     history: [{ action: "3", result: :rejected, guard: "ticket_ok?" }]
+#   )
+#   plan = planner.plan
+#   plan.to_json
+#   plan.replay(records, tickets: 2, slips: { signature: 1 })
+#
+# Each action is a numbered work-order choice:
+#
+#   { number: "3", record: "7", machine: :handoff, event: :finalize,
+#     required: true, dependencies: ["1", "2b"],
+#     metadata: { to: :delivered }, bypass: true }
+#
+# Records that `include AASM::Workflow::Record` get ticket/slip helpers and
+# hooks for the planner. Guards and callbacks see the local world through the
+# helpers; nothing is written back to the source record.
+module AASM
+  module Workflow
+    # Tickets and signature slips can only be returned by presenting the
+    # receipt issued for the exact claim. Transfers are unbinding; an event
+    # rejection never invents a return.
+  end
+end

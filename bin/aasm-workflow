@@ -1,0 +1,80 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+lib = File.expand_path('../lib', __dir__)
+$LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
+require 'aasm'
+require 'aasm/workflow'
+require 'json'
+require 'optparse'
+require 'yaml'
+
+options = { format: 'json' }
+OptionParser.new do |parser|
+  parser.banner = 'Usage: aasm-workflow MANIFEST [--format json|pretty]'
+  parser.on('--format FORMAT', %w[json pretty]) { |format| options[:format] = format }
+end.parse!(ARGV)
+
+manifest_path = ARGV.shift
+abort 'manifest path is required' unless manifest_path
+
+begin
+  manifest = YAML.safe_load(File.read(manifest_path), permitted_classes: [Symbol], aliases: true)
+rescue StandardError => error
+  abort "cannot read manifest: #{error.message}"
+end
+
+require_map = Array(manifest['require']).map { |path| File.expand_path(path, File.dirname(manifest_path)) }
+require_map.each { |path| require path }
+
+record_specs = manifest['records'] || {}
+records = record_specs.each_with_object({}) do |(key, spec), result|
+  klass = Object.const_get(spec.fetch('class'))
+  args = (spec['args'] || {}).each_with_object({}) do |(name, value), kwargs|
+    kwargs[name.to_sym] = value
+  end
+  record = klass.new(**args)
+  Array(spec['peers']).each do |peers|
+    name, peer = peers.is_a?(Hash) ? peers.first : peers
+    record.public_send("#{name}=", peer.to_s)
+  end
+  result[key.to_s] = record
+end
+
+actions = Array(manifest['actions']).map do |action|
+  action.each_with_object({}) do |(key, value), result|
+    result[key.to_sym] = value
+  end
+end
+
+commitments = manifest['commitments'] || manifest['goals'] || {}
+tickets = manifest.fetch('tickets', 0)
+slips = manifest['slips'] || {}
+bypass = manifest['bypass'] || []
+suspended = manifest['suspended'] || []
+history = manifest['history'] || []
+
+planner = AASM::Workflow::Planner.new(
+  actions: actions,
+  records: records,
+  commitments: commitments,
+  tickets: tickets,
+  slips: slips,
+  bypass: bypass,
+  suspended: suspended,
+  history: history
+)
+plan = planner.plan
+
+payload = plan.to_h
+payload[:diagnostics] = plan.diagnostics
+unless plan.success?
+  payload[:blockers] = plan.blockers
+end
+
+if options[:format] == 'pretty'
+  puts JSON.pretty_generate(payload)
+else
+  puts JSON.generate(payload)
+end
+exit(plan.success? ? 0 : 2)

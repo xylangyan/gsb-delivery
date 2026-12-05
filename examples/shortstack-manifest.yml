@@ -1,0 +1,45 @@
+require:
+  - ./shortstack.rb
+
+records:
+  1:
+    class: Example::ARecord
+    args:
+      number: 1
+    peers:
+      peer_key: 2
+  2:
+    class: Example::BRecord
+    args:
+      number: 2
+      bypass: true
+    peers:
+      peer_key: 1
+
+commitments:
+  1:
+    work: finalized
+  2:
+    work: checked
+
+tickets: 1
+
+actions:
+  - number: "1"
+    record: "1"
+    machine: work
+    event: verify
+  - number: "2"
+    record: "2"
+    machine: work
+    event: verify
+  - number: "2b"
+    record: "2"
+    machine: work
+    event: bypass
+    bypass: true
+  - number: "3"
+    record: "1"
+    machine: work
+    event: finalize
+    dependencies: ["1", "2b"]
