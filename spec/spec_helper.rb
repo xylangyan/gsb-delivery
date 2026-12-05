@@ -14,6 +14,7 @@ require "ostruct"
 
 root = Pathname(__FILE__).dirname
 Dir[root.join("support/*.rb").to_s].each { |f| require f }
+Dir[root.join("fixtures/*.rb").to_s].each { |f| require f }
 
 # Namespace holding all objects created during specs
 module Test

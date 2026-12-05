@@ -13,6 +13,19 @@ module Dry
       Pipe[registry]
     end
 
+    # Build a writable, reopenable recipe from a registered pipeline
+    #
+    # @param [Implementation, Function, Composite, Pipe, Array] source
+    #
+    # @return [Recipe]
+    #
+    # @see Recipe.build
+    #
+    # @api public
+    def self.recipe(source)
+      Recipe.build(source)
+    end
+
     # @api private
     def self.loader
       @loader ||= Zeitwerk::Loader.new.tap do |loader|
