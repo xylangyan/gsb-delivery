@@ -570,6 +570,45 @@ Geocoder::Calculations.geographic_center([city1, city2, [40.22,-73.99], city4])
 See [the code](https://github.com/alexreisner/geocoder/blob/master/lib/geocoder/calculations.rb) for more!
 
 
+Grouped Position-Fix Catalog
+-----------------------------
+
+When several work groups reference position fixes (original sampling records)
+from one point catalog, `Geocoder::MapCatalog::Catalog` merges them into map
+centers. A fix referenced by several groups is counted once by its stable
+sample id, while two distinct fixes with identical coordinates still count
+twice. References are registered as serial-number ranges and only expanded
+for small-list member requests; centers are summed from raw per-fix unit
+vectors, never from already-normalized group centers.
+
+```ruby
+require "geocoder/map_catalog"
+
+catalog = Geocoder::MapCatalog::Catalog.new(
+  threshold: 1e-12,
+  fixes: [
+    { serial: 1, latitude: 0, longitude: 0,   sample_id: "sample-A" },
+    { serial: 2, latitude: 0, longitude: 180, sample_id: "sample-B" },
+    { serial: 3, latitude: 0, longitude: 90,  sample_id: "sample-C" }
+  ],
+  groups: { "甲" => [1..1, 2..2], "乙" => [2..2, 3..3] }
+)
+
+catalog.query("甲").undirected?        # => true (antipodal A/B, no direction)
+merged = catalog.query(%w[甲 乙])
+merged.coordinates                     # => [0.0, 90.0]
+merged.point_count                     # => 3 (B deduplicated across groups)
+catalog.members(%w[甲 乙]).map(&:serial) # => [1, 2, 3]
+```
+
+If the summed unit vector's magnitude is at or below the threshold the result
+is an `UndirectedCenter` instead of an invented default point. Displayed
+longitudes are normalized to the half-open interval `[-180, 180)`. Corrections
+add or remove reference ranges and bump the catalog version; every issued
+center is retained and can be re-checked against the current members via
+`recheck`. See `examples/map_catalog_groups.rb` for a full walkthrough.
+
+
 Batch Geocoding
 ---------------
 
