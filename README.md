@@ -62,6 +62,55 @@ Pyvisgraph also has some useful helper functions:
 For further examples, please look at the scripts provided in the `examples`
 folder.
 
+## Original-map slope occlusion sign-off
+
+`pyvisgraph.occlusion` adds an additive, archival verification of angular
+occlusion for survey rays. The visibility graph and shortest-path queries are
+unchanged; this module only signs off which original contour/edge a ray
+first meets inside an approved slope window.
+
+With the station at the origin, every ray in the positive-x half-plane is
+`R_m(t) = (t, m*t)` and is identified by the exact rational slope `m`. The
+table is built from the actual turning directions of the original vertices
+(event sweep), never by iterating decimal slopes. All intersection math uses
+`fractions.Fraction`, so corners and edge-collinear directions are decided
+exactly: a corner contact cites both incident original edges, and a ray
+running along an original edge counts the nearer endpoint as the first
+contact.
+
+```
+>>> import pyvisgraph as vg
+>>> from pyvisgraph.occlusion import build_occlusion_table
+>>> A = [vg.Point(2,0), vg.Point(3,0), vg.Point(3,1), vg.Point(2,1)]   # [2,3] x [0,1]
+>>> B = [vg.Point(4,-1), vg.Point(5,-1), vg.Point(5,3), vg.Point(4,3)] # [4,5] x [-1,3]
+>>> table = build_occlusion_table([A, B], slope_window=(-1, 1),
+...                               contour_names=["A", "B"])
+>>> for r in table.ranges:
+...     print(r.slope_notation(), r.status, r.contour_name, r.edge_label)
+[-1, -1/4) clear None None
+[-1/4, 0) occluded B B.left#3
+[0, 1/2] occluded A A.left#3
+(1/2, 3/4] occluded B B.left#3
+(3/4, 1] clear None None
+```
+
+At `m=1/2` the ray first passes A's top-left corner `(2, 1)`, so
+`table.first_at("1/2")` returns evidence for both `A.top#2` and `A.left#3`;
+the same ray later enters B (`B.left#3` at `(4, 2)`), which remains
+inspectable in the full contact chain. Removing A from the other approved
+map version (`examples/data/survey_small_map.json`, version
+`approved_without_A`) makes all of B's closed interval `[-1/4, 3/4]`
+certifiable, while the original table is independently re-checked.
+
+Useful entry points: `OcclusionSignoff(polygons, origin=..., slope_window=...)`
+(also aliased `OcclusionTable`), `build_occlusion_table`,
+`ray_first_contact`, `table.verdict_at(m)`, `table.ranges`,
+`table.events` (exact open/closed boundary checks), `table.edge_changes`
+(including same-contour edge switches at corners), `table.render_text()`
+and `table.to_json()`. The runnable self-checking demo is
+`examples/4_occlusion_signoff.py` and the acceptance tests are in
+`tests/test_occlusion_signoff.py`.
+
 ## Example & performance
 This example uses a shapefile representing world shorelines as obstacles.
 Two vessels were picked randomly and their current location found

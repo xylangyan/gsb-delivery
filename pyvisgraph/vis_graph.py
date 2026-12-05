@@ -56,6 +56,24 @@ class VisGraph(object):
         with open(filename, 'wb') as output:
             pickle.dump((self.graph, self.visgraph), output, -1)
 
+    def occlusion_signoff(self, origin=(0, 0), slope_window=(-1, 1),
+                          contour_names=None, validate=False):
+        """Build the original-map slope-window occlusion sign-off table.
+
+        Additive survey-line archival evidence built from the original
+        obstacle contours in ``self.graph``; the visibility graph and
+        shortest-path queries are unaffected. See
+        :class:`pyvisgraph.occlusion.OcclusionSignoff` for the result
+        model and the exact corner/edge evidence rules.
+        """
+        from pyvisgraph.occlusion import OcclusionSignoff
+        if self.graph is None:
+            raise RuntimeError(
+                "VisGraph has no obstacle graph; call build() or load() first")
+        return OcclusionSignoff(
+            self.graph, origin=origin, slope_window=slope_window,
+            contour_names=contour_names, validate=validate)
+
     def build(self, input, workers=1, status=True): 
         """Build visibility graph based on a list of polygons.
 

@@ -1,0 +1,4347 @@
+{
+  "source_map": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60056/workspace/examples/data/survey_small_map.json",
+  "versions": {
+    "original": {
+      "schema": "pyvisgraph.occlusion.signoff/v1",
+      "kind": "original-map-slope-occlusion",
+      "origin": [
+        "0",
+        "0"
+      ],
+      "slope_window": {
+        "m_min": "-1",
+        "m_max": "1"
+      },
+      "contours": [
+        {
+          "contour_id": 0,
+          "name": "A",
+          "vertices": [
+            [
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "0"
+            ],
+            [
+              "3",
+              "1"
+            ],
+            [
+              "2",
+              "1"
+            ]
+          ],
+          "edges": [
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "edge_id": 0,
+              "role": "bottom",
+              "label": "A.bottom#0",
+              "p1": [
+                "2",
+                "0"
+              ],
+              "p2": [
+                "3",
+                "0"
+              ]
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "edge_id": 1,
+              "role": "right",
+              "label": "A.right#1",
+              "p1": [
+                "3",
+                "0"
+              ],
+              "p2": [
+                "3",
+                "1"
+              ]
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "edge_id": 2,
+              "role": "top",
+              "label": "A.top#2",
+              "p1": [
+                "3",
+                "1"
+              ],
+              "p2": [
+                "2",
+                "1"
+              ]
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "edge_id": 3,
+              "role": "left",
+              "label": "A.left#3",
+              "p1": [
+                "2",
+                "1"
+              ],
+              "p2": [
+                "2",
+                "0"
+              ]
+            }
+          ]
+        },
+        {
+          "contour_id": 1,
+          "name": "B",
+          "vertices": [
+            [
+              "4",
+              "-1"
+            ],
+            [
+              "5",
+              "-1"
+            ],
+            [
+              "5",
+              "3"
+            ],
+            [
+              "4",
+              "3"
+            ]
+          ],
+          "edges": [
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "edge_id": 0,
+              "role": "bottom",
+              "label": "B.bottom#0",
+              "p1": [
+                "4",
+                "-1"
+              ],
+              "p2": [
+                "5",
+                "-1"
+              ]
+            },
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "edge_id": 1,
+              "role": "right",
+              "label": "B.right#1",
+              "p1": [
+                "5",
+                "-1"
+              ],
+              "p2": [
+                "5",
+                "3"
+              ]
+            },
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "edge_id": 2,
+              "role": "top",
+              "label": "B.top#2",
+              "p1": [
+                "5",
+                "3"
+              ],
+              "p2": [
+                "4",
+                "3"
+              ]
+            },
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "edge_id": 3,
+              "role": "left",
+              "label": "B.left#3",
+              "p1": [
+                "4",
+                "3"
+              ],
+              "p2": [
+                "4",
+                "-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "ranges": [
+        {
+          "index": 0,
+          "status": "clear",
+          "interval": "[-1, -1/4)",
+          "m_lo": "-1",
+          "m_hi": "-1/4",
+          "lo_closed": true,
+          "hi_closed": false,
+          "contour_id": null,
+          "contour_name": null,
+          "first_edge_id": null,
+          "first_edge_label": null,
+          "representative_check": {
+            "slope": "-5/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": []
+          },
+          "lo_boundary": {
+            "slope": "-1",
+            "is_window_start": true,
+            "is_window_end": false,
+            "vertex_directions": [],
+            "verdict": {
+              "slope": "-1",
+              "blocked": false,
+              "first_t_x": null,
+              "first": []
+            }
+          },
+          "hi_boundary": {
+            "slope": "-1/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 1,
+                "contour_name": "B",
+                "vertex_id": 0,
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "slope": "-1/4"
+              }
+            ],
+            "verdict": {
+              "slope": "-1/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "B.bottom#0",
+                  "edge_p1": [
+                    "4",
+                    "-1"
+                  ],
+                  "edge_p2": [
+                    "5",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "status": "occluded",
+          "interval": "[-1/4, 0)",
+          "m_lo": "-1/4",
+          "m_hi": "0",
+          "lo_closed": true,
+          "hi_closed": false,
+          "contour_id": 1,
+          "contour_name": "B",
+          "first_edge_id": 3,
+          "first_edge_label": "B.left#3",
+          "representative_check": {
+            "slope": "-1/8",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-1/8",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1/2"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          },
+          "lo_boundary": {
+            "slope": "-1/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 1,
+                "contour_name": "B",
+                "vertex_id": 0,
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "slope": "-1/4"
+              }
+            ],
+            "verdict": {
+              "slope": "-1/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "B.bottom#0",
+                  "edge_p1": [
+                    "4",
+                    "-1"
+                  ],
+                  "edge_p2": [
+                    "5",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          },
+          "hi_boundary": {
+            "slope": "0",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 0,
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "slope": "0"
+              },
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 1,
+                "point": [
+                  "3",
+                  "0"
+                ],
+                "slope": "0"
+              }
+            ],
+            "verdict": {
+              "slope": "0",
+              "blocked": true,
+              "first_t_x": "2",
+              "first": [
+                {
+                  "slope": "0",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "0"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "A.bottom#0",
+                  "edge_p1": [
+                    "2",
+                    "0"
+                  ],
+                  "edge_p2": [
+                    "3",
+                    "0"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": true
+                },
+                {
+                  "slope": "0",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "0"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "A.left#3",
+                  "edge_p1": [
+                    "2",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "0"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "index": 2,
+          "status": "occluded",
+          "interval": "[0, 1/2]",
+          "m_lo": "0",
+          "m_hi": "1/2",
+          "lo_closed": true,
+          "hi_closed": true,
+          "contour_id": 0,
+          "contour_name": "A",
+          "first_edge_id": 3,
+          "first_edge_label": "A.left#3",
+          "representative_check": {
+            "slope": "1/4",
+            "blocked": true,
+            "first_t_x": "2",
+            "first": [
+              {
+                "slope": "1/4",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1/2"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          },
+          "lo_boundary": {
+            "slope": "0",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 0,
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "slope": "0"
+              },
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 1,
+                "point": [
+                  "3",
+                  "0"
+                ],
+                "slope": "0"
+              }
+            ],
+            "verdict": {
+              "slope": "0",
+              "blocked": true,
+              "first_t_x": "2",
+              "first": [
+                {
+                  "slope": "0",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "0"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "A.bottom#0",
+                  "edge_p1": [
+                    "2",
+                    "0"
+                  ],
+                  "edge_p2": [
+                    "3",
+                    "0"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": true
+                },
+                {
+                  "slope": "0",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "0"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "A.left#3",
+                  "edge_p1": [
+                    "2",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "0"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          },
+          "hi_boundary": {
+            "slope": "1/2",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 3,
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "slope": "1/2"
+              }
+            ],
+            "verdict": {
+              "slope": "1/2",
+              "blocked": true,
+              "first_t_x": "2",
+              "first": [
+                {
+                  "slope": "1/2",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "A.top#2",
+                  "edge_p1": [
+                    "3",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "1/2",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "A.left#3",
+                  "edge_p1": [
+                    "2",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "0"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "index": 3,
+          "status": "occluded",
+          "interval": "(1/2, 3/4]",
+          "m_lo": "1/2",
+          "m_hi": "3/4",
+          "lo_closed": false,
+          "hi_closed": true,
+          "contour_id": 1,
+          "contour_name": "B",
+          "first_edge_id": 3,
+          "first_edge_label": "B.left#3",
+          "representative_check": {
+            "slope": "5/8",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "5/8",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "5/2"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          },
+          "lo_boundary": {
+            "slope": "1/2",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 3,
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "slope": "1/2"
+              }
+            ],
+            "verdict": {
+              "slope": "1/2",
+              "blocked": true,
+              "first_t_x": "2",
+              "first": [
+                {
+                  "slope": "1/2",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "A.top#2",
+                  "edge_p1": [
+                    "3",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "1/2",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "A.left#3",
+                  "edge_p1": [
+                    "2",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "0"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          },
+          "hi_boundary": {
+            "slope": "3/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 1,
+                "contour_name": "B",
+                "vertex_id": 3,
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "slope": "3/4"
+              }
+            ],
+            "verdict": {
+              "slope": "3/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "B.top#2",
+                  "edge_p1": [
+                    "5",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "3"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "index": 4,
+          "status": "clear",
+          "interval": "(3/4, 1]",
+          "m_lo": "3/4",
+          "m_hi": "1",
+          "lo_closed": false,
+          "hi_closed": true,
+          "contour_id": null,
+          "contour_name": null,
+          "first_edge_id": null,
+          "first_edge_label": null,
+          "representative_check": {
+            "slope": "7/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": []
+          },
+          "lo_boundary": {
+            "slope": "3/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 1,
+                "contour_name": "B",
+                "vertex_id": 3,
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "slope": "3/4"
+              }
+            ],
+            "verdict": {
+              "slope": "3/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "B.top#2",
+                  "edge_p1": [
+                    "5",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "3"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          },
+          "hi_boundary": {
+            "slope": "1",
+            "is_window_start": false,
+            "is_window_end": true,
+            "vertex_directions": [],
+            "verdict": {
+              "slope": "1",
+              "blocked": false,
+              "first_t_x": null,
+              "first": []
+            }
+          }
+        }
+      ],
+      "boundary_checks": [
+        {
+          "slope": "-1",
+          "kind": "window_start",
+          "vertex_directions": [],
+          "verdict": {
+            "slope": "-1",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        },
+        {
+          "slope": "-1/4",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "vertex_id": 0,
+              "point": [
+                "4",
+                "-1"
+              ],
+              "slope": "-1/4"
+            }
+          ],
+          "verdict": {
+            "slope": "-1/4",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "-1/5",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "vertex_id": 1,
+              "point": [
+                "5",
+                "-1"
+              ],
+              "slope": "-1/5"
+            }
+          ],
+          "verdict": {
+            "slope": "-1/5",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-1/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-4/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-1/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-4/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "0",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "vertex_id": 0,
+              "point": [
+                "2",
+                "0"
+              ],
+              "slope": "0"
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "vertex_id": 1,
+              "point": [
+                "3",
+                "0"
+              ],
+              "slope": "0"
+            }
+          ],
+          "verdict": {
+            "slope": "0",
+            "blocked": true,
+            "first_t_x": "2",
+            "first": [
+              {
+                "slope": "0",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "A.bottom#0",
+                "edge_p1": [
+                  "2",
+                  "0"
+                ],
+                "edge_p2": [
+                  "3",
+                  "0"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": true
+              },
+              {
+                "slope": "0",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "0",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "A.bottom#0",
+                "edge_p1": [
+                  "2",
+                  "0"
+                ],
+                "edge_p2": [
+                  "3",
+                  "0"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": true
+              },
+              {
+                "slope": "0",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "0",
+                "t_x": "3",
+                "point": [
+                  "3",
+                  "0"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "A.right#1",
+                "edge_p1": [
+                  "3",
+                  "0"
+                ],
+                "edge_p2": [
+                  "3",
+                  "1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "0",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "0"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "0",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "0"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "1/3",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "vertex_id": 2,
+              "point": [
+                "3",
+                "1"
+              ],
+              "slope": "1/3"
+            }
+          ],
+          "verdict": {
+            "slope": "1/3",
+            "blocked": true,
+            "first_t_x": "2",
+            "first": [
+              {
+                "slope": "1/3",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "2/3"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "1/3",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "2/3"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/3",
+                "t_x": "3",
+                "point": [
+                  "3",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "A.right#1",
+                "edge_p1": [
+                  "3",
+                  "0"
+                ],
+                "edge_p2": [
+                  "3",
+                  "1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/3",
+                "t_x": "3",
+                "point": [
+                  "3",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "A.top#2",
+                "edge_p1": [
+                  "3",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/3",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "4/3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/3",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "5/3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "1/2",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "A",
+              "vertex_id": 3,
+              "point": [
+                "2",
+                "1"
+              ],
+              "slope": "1/2"
+            }
+          ],
+          "verdict": {
+            "slope": "1/2",
+            "blocked": true,
+            "first_t_x": "2",
+            "first": [
+              {
+                "slope": "1/2",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "A.top#2",
+                "edge_p1": [
+                  "3",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/2",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "1/2",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "A.top#2",
+                "edge_p1": [
+                  "3",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/2",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/2",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "2"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/2",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "5/2"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "3/5",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "vertex_id": 2,
+              "point": [
+                "5",
+                "3"
+              ],
+              "slope": "3/5"
+            }
+          ],
+          "verdict": {
+            "slope": "3/5",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "3/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "12/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "3/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "12/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "3/4",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 1,
+              "contour_name": "B",
+              "vertex_id": 3,
+              "point": [
+                "4",
+                "3"
+              ],
+              "slope": "3/4"
+            }
+          ],
+          "verdict": {
+            "slope": "3/4",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "1",
+          "kind": "+window_end",
+          "vertex_directions": [],
+          "verdict": {
+            "slope": "1",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        }
+      ],
+      "cell_checks": [
+        {
+          "m_lo": "-1",
+          "m_hi": "-1/4",
+          "open_interval": true,
+          "representative_slope": "-5/8",
+          "verdict": {
+            "slope": "-5/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        },
+        {
+          "m_lo": "-1/4",
+          "m_hi": "-1/5",
+          "open_interval": true,
+          "representative_slope": "-9/40",
+          "verdict": {
+            "slope": "-9/40",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-9/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-9/10"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-9/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-9/10"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-9/40",
+                "t_x": "40/9",
+                "point": [
+                  "40/9",
+                  "-1"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "-1/5",
+          "m_hi": "0",
+          "open_interval": true,
+          "representative_slope": "-1/10",
+          "verdict": {
+            "slope": "-1/10",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-1/10",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-2/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-1/10",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-2/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/10",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "-1/2"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "0",
+          "m_hi": "1/3",
+          "open_interval": true,
+          "representative_slope": "1/6",
+          "verdict": {
+            "slope": "1/6",
+            "blocked": true,
+            "first_t_x": "2",
+            "first": [
+              {
+                "slope": "1/6",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1/3"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "1/6",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "1/3"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/6",
+                "t_x": "3",
+                "point": [
+                  "3",
+                  "1/2"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "A.right#1",
+                "edge_p1": [
+                  "3",
+                  "0"
+                ],
+                "edge_p2": [
+                  "3",
+                  "1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/6",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "2/3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/6",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "5/6"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "1/3",
+          "m_hi": "1/2",
+          "open_interval": true,
+          "representative_slope": "5/12",
+          "verdict": {
+            "slope": "5/12",
+            "blocked": true,
+            "first_t_x": "2",
+            "first": [
+              {
+                "slope": "5/12",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "5/6"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "5/12",
+                "t_x": "2",
+                "point": [
+                  "2",
+                  "5/6"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "A.left#3",
+                "edge_p1": [
+                  "2",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "0"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "5/12",
+                "t_x": "12/5",
+                "point": [
+                  "12/5",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "A",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "A.top#2",
+                "edge_p1": [
+                  "3",
+                  "1"
+                ],
+                "edge_p2": [
+                  "2",
+                  "1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "5/12",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "5/3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "5/12",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "25/12"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "1/2",
+          "m_hi": "3/5",
+          "open_interval": true,
+          "representative_slope": "11/20",
+          "verdict": {
+            "slope": "11/20",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "11/20",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "11/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "11/20",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "11/5"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "11/20",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "11/4"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "3/5",
+          "m_hi": "3/4",
+          "open_interval": true,
+          "representative_slope": "27/40",
+          "verdict": {
+            "slope": "27/40",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "27/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "27/10"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "27/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "27/10"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "27/40",
+                "t_x": "40/9",
+                "point": [
+                  "40/9",
+                  "3"
+                ],
+                "contour_id": 1,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "3/4",
+          "m_hi": "1",
+          "open_interval": true,
+          "representative_slope": "7/8",
+          "verdict": {
+            "slope": "7/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        }
+      ],
+      "edge_changes": [
+        {
+          "slope": "-1/4",
+          "left_range": "[-1, -1/4)",
+          "left_contour": null,
+          "left_edge": null,
+          "right_range": "[-1/4, 0)",
+          "right_contour": "B",
+          "right_edge": "B.left#3",
+          "boundary_verdict": {
+            "slope": "-1/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 1,
+                "contour_name": "B",
+                "vertex_id": 0,
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "slope": "-1/4"
+              }
+            ],
+            "verdict": {
+              "slope": "-1/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "B.bottom#0",
+                  "edge_p1": [
+                    "4",
+                    "-1"
+                  ],
+                  "edge_p2": [
+                    "5",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slope": "0",
+          "left_range": "[-1/4, 0)",
+          "left_contour": "B",
+          "left_edge": "B.left#3",
+          "right_range": "[0, 1/2]",
+          "right_contour": "A",
+          "right_edge": "A.left#3",
+          "boundary_verdict": {
+            "slope": "0",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 0,
+                "point": [
+                  "2",
+                  "0"
+                ],
+                "slope": "0"
+              },
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 1,
+                "point": [
+                  "3",
+                  "0"
+                ],
+                "slope": "0"
+              }
+            ],
+            "verdict": {
+              "slope": "0",
+              "blocked": true,
+              "first_t_x": "2",
+              "first": [
+                {
+                  "slope": "0",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "0"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "A.bottom#0",
+                  "edge_p1": [
+                    "2",
+                    "0"
+                  ],
+                  "edge_p2": [
+                    "3",
+                    "0"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": true
+                },
+                {
+                  "slope": "0",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "0"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "A.left#3",
+                  "edge_p1": [
+                    "2",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "0"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slope": "1/2",
+          "left_range": "[0, 1/2]",
+          "left_contour": "A",
+          "left_edge": "A.left#3",
+          "right_range": "(1/2, 3/4]",
+          "right_contour": "B",
+          "right_edge": "B.left#3",
+          "boundary_verdict": {
+            "slope": "1/2",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "A",
+                "vertex_id": 3,
+                "point": [
+                  "2",
+                  "1"
+                ],
+                "slope": "1/2"
+              }
+            ],
+            "verdict": {
+              "slope": "1/2",
+              "blocked": true,
+              "first_t_x": "2",
+              "first": [
+                {
+                  "slope": "1/2",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "A.top#2",
+                  "edge_p1": [
+                    "3",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "1/2",
+                  "t_x": "2",
+                  "point": [
+                    "2",
+                    "1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "A",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "A.left#3",
+                  "edge_p1": [
+                    "2",
+                    "1"
+                  ],
+                  "edge_p2": [
+                    "2",
+                    "0"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slope": "3/4",
+          "left_range": "(1/2, 3/4]",
+          "left_contour": "B",
+          "left_edge": "B.left#3",
+          "right_range": "(3/4, 1]",
+          "right_contour": null,
+          "right_edge": null,
+          "boundary_verdict": {
+            "slope": "3/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 1,
+                "contour_name": "B",
+                "vertex_id": 3,
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "slope": "3/4"
+              }
+            ],
+            "verdict": {
+              "slope": "3/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "B.top#2",
+                  "edge_p1": [
+                    "5",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "3"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 1,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "approved_without_A": {
+      "schema": "pyvisgraph.occlusion.signoff/v1",
+      "kind": "original-map-slope-occlusion",
+      "origin": [
+        "0",
+        "0"
+      ],
+      "slope_window": {
+        "m_min": "-1",
+        "m_max": "1"
+      },
+      "contours": [
+        {
+          "contour_id": 0,
+          "name": "B",
+          "vertices": [
+            [
+              "4",
+              "-1"
+            ],
+            [
+              "5",
+              "-1"
+            ],
+            [
+              "5",
+              "3"
+            ],
+            [
+              "4",
+              "3"
+            ]
+          ],
+          "edges": [
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "edge_id": 0,
+              "role": "bottom",
+              "label": "B.bottom#0",
+              "p1": [
+                "4",
+                "-1"
+              ],
+              "p2": [
+                "5",
+                "-1"
+              ]
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "edge_id": 1,
+              "role": "right",
+              "label": "B.right#1",
+              "p1": [
+                "5",
+                "-1"
+              ],
+              "p2": [
+                "5",
+                "3"
+              ]
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "edge_id": 2,
+              "role": "top",
+              "label": "B.top#2",
+              "p1": [
+                "5",
+                "3"
+              ],
+              "p2": [
+                "4",
+                "3"
+              ]
+            },
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "edge_id": 3,
+              "role": "left",
+              "label": "B.left#3",
+              "p1": [
+                "4",
+                "3"
+              ],
+              "p2": [
+                "4",
+                "-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "ranges": [
+        {
+          "index": 0,
+          "status": "clear",
+          "interval": "[-1, -1/4)",
+          "m_lo": "-1",
+          "m_hi": "-1/4",
+          "lo_closed": true,
+          "hi_closed": false,
+          "contour_id": null,
+          "contour_name": null,
+          "first_edge_id": null,
+          "first_edge_label": null,
+          "representative_check": {
+            "slope": "-5/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": []
+          },
+          "lo_boundary": {
+            "slope": "-1",
+            "is_window_start": true,
+            "is_window_end": false,
+            "vertex_directions": [],
+            "verdict": {
+              "slope": "-1",
+              "blocked": false,
+              "first_t_x": null,
+              "first": []
+            }
+          },
+          "hi_boundary": {
+            "slope": "-1/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "B",
+                "vertex_id": 0,
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "slope": "-1/4"
+              }
+            ],
+            "verdict": {
+              "slope": "-1/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "B.bottom#0",
+                  "edge_p1": [
+                    "4",
+                    "-1"
+                  ],
+                  "edge_p2": [
+                    "5",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "status": "occluded",
+          "interval": "[-1/4, 3/4]",
+          "m_lo": "-1/4",
+          "m_hi": "3/4",
+          "lo_closed": true,
+          "hi_closed": true,
+          "contour_id": 0,
+          "contour_name": "B",
+          "first_edge_id": 3,
+          "first_edge_label": "B.left#3",
+          "representative_check": {
+            "slope": "1/4",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          },
+          "lo_boundary": {
+            "slope": "-1/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "B",
+                "vertex_id": 0,
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "slope": "-1/4"
+              }
+            ],
+            "verdict": {
+              "slope": "-1/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "B.bottom#0",
+                  "edge_p1": [
+                    "4",
+                    "-1"
+                  ],
+                  "edge_p2": [
+                    "5",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          },
+          "hi_boundary": {
+            "slope": "3/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "B",
+                "vertex_id": 3,
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "slope": "3/4"
+              }
+            ],
+            "verdict": {
+              "slope": "3/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "B.top#2",
+                  "edge_p1": [
+                    "5",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "3"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "index": 2,
+          "status": "clear",
+          "interval": "(3/4, 1]",
+          "m_lo": "3/4",
+          "m_hi": "1",
+          "lo_closed": false,
+          "hi_closed": true,
+          "contour_id": null,
+          "contour_name": null,
+          "first_edge_id": null,
+          "first_edge_label": null,
+          "representative_check": {
+            "slope": "7/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": []
+          },
+          "lo_boundary": {
+            "slope": "3/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "B",
+                "vertex_id": 3,
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "slope": "3/4"
+              }
+            ],
+            "verdict": {
+              "slope": "3/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "B.top#2",
+                  "edge_p1": [
+                    "5",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "3"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          },
+          "hi_boundary": {
+            "slope": "1",
+            "is_window_start": false,
+            "is_window_end": true,
+            "vertex_directions": [],
+            "verdict": {
+              "slope": "1",
+              "blocked": false,
+              "first_t_x": null,
+              "first": []
+            }
+          }
+        }
+      ],
+      "boundary_checks": [
+        {
+          "slope": "-1",
+          "kind": "window_start",
+          "vertex_directions": [],
+          "verdict": {
+            "slope": "-1",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        },
+        {
+          "slope": "-1/4",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "vertex_id": 0,
+              "point": [
+                "4",
+                "-1"
+              ],
+              "slope": "-1/4"
+            }
+          ],
+          "verdict": {
+            "slope": "-1/4",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "-1/5",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "vertex_id": 1,
+              "point": [
+                "5",
+                "-1"
+              ],
+              "slope": "-1/5"
+            }
+          ],
+          "verdict": {
+            "slope": "-1/5",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-1/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-4/5"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-1/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-4/5"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-1/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "3/5",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "vertex_id": 2,
+              "point": [
+                "5",
+                "3"
+              ],
+              "slope": "3/5"
+            }
+          ],
+          "verdict": {
+            "slope": "3/5",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "3/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "12/5"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "3/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "12/5"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "3/4",
+          "kind": "+vertex",
+          "vertex_directions": [
+            {
+              "contour_id": 0,
+              "contour_name": "B",
+              "vertex_id": 3,
+              "point": [
+                "4",
+                "3"
+              ],
+              "slope": "3/4"
+            }
+          ],
+          "verdict": {
+            "slope": "3/4",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": 1,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "3/4",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": 0,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "slope": "1",
+          "kind": "+window_end",
+          "vertex_directions": [],
+          "verdict": {
+            "slope": "1",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        }
+      ],
+      "cell_checks": [
+        {
+          "m_lo": "-1",
+          "m_hi": "-1/4",
+          "open_interval": true,
+          "representative_slope": "-5/8",
+          "verdict": {
+            "slope": "-5/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        },
+        {
+          "m_lo": "-1/4",
+          "m_hi": "-1/5",
+          "open_interval": true,
+          "representative_slope": "-9/40",
+          "verdict": {
+            "slope": "-9/40",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "-9/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-9/10"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "-9/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "-9/10"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "-9/40",
+                "t_x": "40/9",
+                "point": [
+                  "40/9",
+                  "-1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 0,
+                "edge_role": "bottom",
+                "edge_label": "B.bottom#0",
+                "edge_p1": [
+                  "4",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "-1/5",
+          "m_hi": "3/5",
+          "open_interval": true,
+          "representative_slope": "1/5",
+          "verdict": {
+            "slope": "1/5",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "1/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "4/5"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "1/5",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "4/5"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "1/5",
+                "t_x": "5",
+                "point": [
+                  "5",
+                  "1"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 1,
+                "edge_role": "right",
+                "edge_label": "B.right#1",
+                "edge_p1": [
+                  "5",
+                  "-1"
+                ],
+                "edge_p2": [
+                  "5",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "3/5",
+          "m_hi": "3/4",
+          "open_interval": true,
+          "representative_slope": "27/40",
+          "verdict": {
+            "slope": "27/40",
+            "blocked": true,
+            "first_t_x": "4",
+            "first": [
+              {
+                "slope": "27/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "27/10"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ],
+            "all_contacts": [
+              {
+                "slope": "27/40",
+                "t_x": "4",
+                "point": [
+                  "4",
+                  "27/10"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 3,
+                "edge_role": "left",
+                "edge_label": "B.left#3",
+                "edge_p1": [
+                  "4",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "-1"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              },
+              {
+                "slope": "27/40",
+                "t_x": "40/9",
+                "point": [
+                  "40/9",
+                  "3"
+                ],
+                "contour_id": 0,
+                "contour_name": "B",
+                "edge_id": 2,
+                "edge_role": "top",
+                "edge_label": "B.top#2",
+                "edge_p1": [
+                  "5",
+                  "3"
+                ],
+                "edge_p2": [
+                  "4",
+                  "3"
+                ],
+                "at_endpoint": null,
+                "overlapping_edge": false
+              }
+            ]
+          }
+        },
+        {
+          "m_lo": "3/4",
+          "m_hi": "1",
+          "open_interval": true,
+          "representative_slope": "7/8",
+          "verdict": {
+            "slope": "7/8",
+            "blocked": false,
+            "first_t_x": null,
+            "first": [],
+            "all_contacts": []
+          }
+        }
+      ],
+      "edge_changes": [
+        {
+          "slope": "-1/4",
+          "left_range": "[-1, -1/4)",
+          "left_contour": null,
+          "left_edge": null,
+          "right_range": "[-1/4, 3/4]",
+          "right_contour": "B",
+          "right_edge": "B.left#3",
+          "boundary_verdict": {
+            "slope": "-1/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "B",
+                "vertex_id": 0,
+                "point": [
+                  "4",
+                  "-1"
+                ],
+                "slope": "-1/4"
+              }
+            ],
+            "verdict": {
+              "slope": "-1/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 0,
+                  "edge_role": "bottom",
+                  "edge_label": "B.bottom#0",
+                  "edge_p1": [
+                    "4",
+                    "-1"
+                  ],
+                  "edge_p2": [
+                    "5",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "-1/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "-1"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slope": "3/4",
+          "left_range": "[-1/4, 3/4]",
+          "left_contour": "B",
+          "left_edge": "B.left#3",
+          "right_range": "(3/4, 1]",
+          "right_contour": null,
+          "right_edge": null,
+          "boundary_verdict": {
+            "slope": "3/4",
+            "is_window_start": false,
+            "is_window_end": false,
+            "vertex_directions": [
+              {
+                "contour_id": 0,
+                "contour_name": "B",
+                "vertex_id": 3,
+                "point": [
+                  "4",
+                  "3"
+                ],
+                "slope": "3/4"
+              }
+            ],
+            "verdict": {
+              "slope": "3/4",
+              "blocked": true,
+              "first_t_x": "4",
+              "first": [
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 2,
+                  "edge_role": "top",
+                  "edge_label": "B.top#2",
+                  "edge_p1": [
+                    "5",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "3"
+                  ],
+                  "at_endpoint": 1,
+                  "overlapping_edge": false
+                },
+                {
+                  "slope": "3/4",
+                  "t_x": "4",
+                  "point": [
+                    "4",
+                    "3"
+                  ],
+                  "contour_id": 0,
+                  "contour_name": "B",
+                  "edge_id": 3,
+                  "edge_role": "left",
+                  "edge_label": "B.left#3",
+                  "edge_p1": [
+                    "4",
+                    "3"
+                  ],
+                  "edge_p2": [
+                    "4",
+                    "-1"
+                  ],
+                  "at_endpoint": 0,
+                  "overlapping_edge": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
