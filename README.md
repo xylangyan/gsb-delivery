@@ -313,6 +313,62 @@ b[:b].sort!
 Hashdiff.diff(a, b).should == []
 ```
 
+## Offline reconciliation
+
+`Hashdiff::Reconcile.audit` reconstructs which native `patch!` changes were
+durably applied when two machines crashed before acknowledging them. It replays
+real operations one atomic change at a time; it never computes a diff from a
+final state.
+
+Each station applies a strict prefix of its own ordered changes, stations may
+interleave, and the old value reported inside a change is not validated. A
+parallel identity tree keeps stable row numbers for array business rows even
+after inserts and deletes.
+
+```ruby
+original_table = {
+  'rows' => [
+    { 'id' => 'A', 'count' => 10 },
+    { 'id' => 'B', 'count' => 10 }
+  ],
+  'source.id' => 'open',
+  'source' => { 'id' => 'backup' }
+}
+
+report = Hashdiff::Reconcile.audit(
+  original: original_table,
+  stations: {
+    'M' => [['-', 'rows[0]', { 'id' => 'A', 'count' => 10 }]],
+    'W' => [
+      ['~', 'rows[0].count', 10, 11],
+      ['~', ['source.id'], 'open', 'closed']
+    ]
+  },
+  prefixes: { 'M' => [0, 1], 'W' => [2, 2] },
+  observations: [
+    { 'stable_parts' => ['rows', 0], 'state' => 'absent' },
+    { 'stable_parts' => ['rows', 1, 'count'], 'state' => 'present', 'value' => 10 },
+    { 'parts' => ['source.id'], 'state' => 'present', 'value' => 'closed' },
+    { 'parts' => ['source', 'id'], 'state' => 'unknown' }
+  ]
+)
+
+report['satisfiable'] # => true
+```
+
+- `prefixes` accepts an integer, a range, or `[min, max]` applied prefix lengths.
+- `observations` distinguish `present` (with a value, including `nil` or empty),
+  `absent`, and `unknown` (the cell was not checked). String `path` and typed
+  `parts` / `stable_parts` arrays are both accepted.
+- The report gives a direct conclusion when every compatible interleave agrees.
+  Otherwise each uncertain order carries replayable witness interleavings, the
+  actual target path, and the replaced value (`'@added'` for newly created cells).
+- When no interleave is compatible, the report identifies the observations and
+  prefix ranges that block every solution.
+
+The same audit is available offline as `exe/hashdiff-reconcile`; ready-made
+case files live in `examples/inventory_audit_*.json`.
+
 ## Credits
 
 The array diff finds common items with [Myers' diff algorithm](https://doi.org/10.1007/BF01840446),

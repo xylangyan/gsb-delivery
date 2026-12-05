@@ -1,0 +1,136 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+
+require 'json'
+require 'hashdiff'
+
+module Hashdiff
+  module Reconcile
+    # Minimal offline terminal for Hashdiff::Reconcile.audit.
+    module Cli
+      module_function
+
+      def run(argv)
+        if argv.empty? || argv.include?('--help') || argv.include?('-h')
+          puts usage
+          return 0
+        end
+
+        as_json = argv.delete('--json')
+        path = argv.first
+        raw = path == '-' ? $stdin.read : File.read(path)
+        case_file = JSON.parse(raw)
+        report = Hashdiff::Reconcile.audit(
+          'original' => case_file.fetch('original'),
+          'stations' => case_file.fetch('stations', {}),
+          'prefixes' => case_file.fetch('prefixes', {}),
+          'observations' => case_file.fetch('observations', []),
+          'delimiter' => case_file.fetch('delimiter', '.')
+        )
+
+        if as_json
+          puts JSON.pretty_generate(report)
+        else
+          print_report(report)
+        end
+        0
+      rescue Errno::ENOENT, JSON::ParserError, KeyError => error
+        warn "无法读取案卷: #{error.message}"
+        1
+      end
+
+      def usage
+        <<~TEXT
+          用法: hashdiff-reconcile [--json] 案卷.json
+                 cat 案卷.json | hashdiff-reconcile [--json] -
+
+          案卷 JSON 字段:
+            original       两台机器共同读取的原表
+            stations       工位 => 按工位单号顺序排列的原生 patch! 变更
+            prefixes       工位 => 已知落账前缀长度: 整数 / [min, max] / {"min":..,"max":..}
+            observations   实存局部字段, state 为 present / absent / unknown
+            delimiter      字符串路径分隔符, 默认 "."
+
+          观测可写 {"path":"rows[1].count","state":"present","value":10},
+          也可写 {"parts":["rows",1,"count"],"state":"present","value":10}。
+        TEXT
+      end
+
+      def print_report(report)
+        if report['satisfiable']
+          print_satisfiable(report)
+        else
+          print_unsatisfiable(report)
+        end
+      end
+
+      def print_satisfiable(report)
+        puts '== 共同结论与分歧 =='
+        report['orders'].each do |station_id, orders|
+          puts "工位 #{station_id}"
+          orders.each do |cell|
+            label = "#{cell['order']} #{change_text(cell['change'])}"
+            if cell['status'] == 'certain'
+              puts "  [确定] #{label} -> #{conclusion_text(cell)}"
+            else
+              puts "  [分歧] #{label}"
+              cell['profiles'].each do |profile|
+                puts "    见证 ##{profile['witness_id']}: #{conclusion_text(profile)}"
+              end
+              puts "    成对重放见证: ##{cell['witness_pair'].join(' / #')}"
+            end
+          end
+        end
+
+        puts
+        puts '== 可重放见证（按此顺序逐条调用 Hashdiff.patch!）=='
+        report['witnesses'].each do |witness|
+          puts "见证 ##{witness['id']} 落账顺序: #{witness['applied_order'].join(' -> ')}"
+          witness['events'].each do |event|
+            puts "  #{event['step']} #{change_text(event['change'])}"
+            puts "    实际目标: #{event['target_path']}  被换掉的值: #{event['replaced'].inspect}"
+          end
+          puts "  前缀长度: #{witness['applied_prefix_lengths'].inspect}"
+          puts "  replay: #{JSON.generate(witness['replay'])}"
+        end
+      end
+
+      def print_unsatisfiable(report)
+        info = report['unsatisfiable']
+        puts '== 没有相容交错 =='
+        puts "已枚举终局状态数: #{info['terminal_states_checked']}"
+        puts '参与卡住的观测与前缀范围:'
+        info['blocking_constraints'].each do |item|
+          if item['kind'] == 'observation'
+            puts "  观测[#{item['index']}]: #{JSON.generate(item['constraint'])}"
+          else
+            puts "  工位 #{item['station']} 前缀范围: #{item['range'].inspect}"
+          end
+        end
+        if info['blocking_constraints'].empty?
+          puts '  单项放宽均无解, 约束必须联合调整; 完整约束如下:'
+          puts "  观测: #{JSON.generate(info['observations'])}"
+          puts "  前缀: #{info['prefix_ranges'].inspect}"
+        end
+      end
+
+      def change_text(change)
+        JSON.generate(change)
+      end
+
+      def conclusion_text(profile)
+        unless profile['applied']
+          return '未落账（无实际目标，无被换值）'
+        end
+
+        replaced = profile['replaced']
+        replaced_text = replaced == '@added' ? '该格原先不存在（新增）' : replaced.inspect
+        "已落账, 实际目标 #{profile['target_path']}, 被换掉的值 #{replaced_text}"
+      end
+    end
+  end
+end
+
+exit Hashdiff::Reconcile::Cli.run(ARGV)

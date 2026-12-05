@@ -12,6 +12,8 @@ Gem::Specification.new do |s|
 
   s.files         = `git ls-files`.split("\n").grep_v(%r{^spec/})
   s.test_files    = `git ls-files -- Appraisals {spec}/*`.split("\n")
+  s.bindir        = 'exe'
+  s.executables   = ['hashdiff-reconcile']
 
   s.require_paths = ['lib']
   s.required_ruby_version = Gem::Requirement.new('>= 2.0.0')

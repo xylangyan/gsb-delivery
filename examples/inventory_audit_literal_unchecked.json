@@ -1,0 +1,28 @@
+{
+  "original": {
+    "rows": [
+      { "id": "A", "count": 10 },
+      { "id": "B", "count": 10 },
+      { "id": "C", "count": 10 }
+    ],
+    "source.id": "open",
+    "source": { "id": "备用" }
+  },
+  "stations": {
+    "M": [
+      ["-", "rows[0]", { "id": "A", "count": 10 }]
+    ],
+    "W": [
+      ["~", "rows[0].count", 10, 11],
+      ["~", ["source.id"], "open", "closed"]
+    ]
+  },
+  "prefixes": {
+    "M": [0, 1],
+    "W": [0, 2]
+  },
+  "observations": [
+    { "stable_parts": ["rows", 1, "count"], "state": "present", "value": 10 },
+    { "stable_parts": ["rows", 2, "count"], "state": "present", "value": 10 }
+  ]
+}
