@@ -16,6 +16,7 @@ require 'edtf/iso'
 require 'edtf/legacy'
 require 'edtf/parser'
 require 'edtf/builder'
+require 'edtf/ledger'
 
 # = EDTF-Ruby
 #

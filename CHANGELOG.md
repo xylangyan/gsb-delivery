@@ -1,6 +1,19 @@
 Changelog
 =========
 
+Unreleased
+----------
+* New `EDTF::Ledger` for original collection stamps, with two independent
+  lookup books: the local calendar date written on the stamp (a `T24`
+  stamp stays on its written day and keeps its original spelling) and
+  half-open UTC windows. A second stamp is a point; minute and hour
+  stamps cover the whole unit with the right end excluded. Floating
+  stamps join the UTC book only after a roster confirms the offset of
+  their station and batch; explicit-offset stamps are never changed.
+  Tickets resolving to the same UTC instant are never merged, and every
+  roster correction opens a separately viewable edition. Parsing and the
+  rest of the API are unchanged.
+
 5.0.0 (2026-11-15)
 ------------------
 EDTF-Ruby 5.0 switches from the EDTF draft syntax to ISO 8601-2;

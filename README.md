@@ -514,6 +514,65 @@ For example:
     EDTF.parse('2004/..', strict: true)        #-> #<EDTF::Interval 2004/..>
 
 
+Collection stamps: the two books
+--------------------------------
+Stamps collected in the field were written as local dates and stored as
+EDTF. An `EDTF::Ledger` keeps every original ticket and looks the same
+tickets up in two independent books:
+
+* the old inspection book, by the local calendar date written on the
+  stamp, and
+* the UTC book, by the actual UTC period the stamp covers.
+
+A stamp to the second is a point; minute and hour stamps cover the whole
+unit starting at the written time, its right end excluded. Two tickets
+may resolve to the same UTC instant; they stay two tickets and both
+match. Floating stamps (no offset written) stay out of the UTC book
+until a roster confirms the offset of their station and batch. A stamp
+that already carries an offset or `Z` enters the UTC book immediately and
+is never changed by later roster entries.
+
+    ledger = EDTF::Ledger.new
+    ledger.add(:jia,  '2025-06-30T24:00:00+02:00', station: 's', batch: 'b')
+    ledger.add(:yi,   '2025-06-30T22:00:00Z')
+    ledger.add(:bing, '2025-06-30T21:59Z')
+    ledger.add(:ding, '2025-07-01T00:00:00',       station: 's', batch: 'b')
+    ledger.add(:wu,   '2025-07-01T00:00:00Z',      station: 's', batch: 'b')
+
+A `T24:00` stamp is kept verbatim and assigned to the day it was written
+on, although everyday parsing normalizes it to the next day's midnight:
+
+    ledger.find_ticket(:jia).original        #-> "2025-06-30T24:00:00+02:00"
+    ledger.find_ticket(:jia).written_date    #-> Date 2025-06-30
+    ledger.local_day_numbers('2025-06-30')   #-> [:jia, :yi, :bing]
+    ledger.with_original('2025-06-30T24:00:00+02:00').map(&:number) #-> [:jia]
+
+UTC queries use half-open `EDTF::Ledger::Window`s. 甲 and 乙 are the same
+UTC instant but remain two tickets; the floating 丁 is still pending:
+
+    first = EDTF::Ledger::Window.new(
+      Time.utc(2025, 6, 30, 21, 59, 59), Time.utc(2025, 6, 30, 22, 0, 0))
+    second = EDTF::Ledger::Window.new(
+      Time.utc(2025, 6, 30, 22, 0, 0), Time.utc(2025, 6, 30, 22, 0, 1))
+
+    ledger.query_groups(first)[:partial].map(&:number)  #-> [:bing]
+    ledger.query_groups(second)[:full].map(&:number)    #-> [:jia, :yi]
+
+Confirming the batch offset opens a new edition: 丁 now joins 甲 and 乙,
+while the explicit-`Z` 戊 is untouched, and the old edition stays viewable.
+
+    ledger.confirm_offset('s', 'b', '+02:00')           #-> 1
+    ledger.query_groups(second, revision: 1)[:full]
+      .map(&:number)                                    #-> [:jia, :yi, :ding]
+    ledger.query(second, revision: 0).map(&:number)     #-> [:jia, :yi]
+    ledger.local_day_numbers('2025-07-01')              #-> [:ding, :wu]
+
+Each correction adds another edition without rewriting earlier ones;
+`ticket_editions` shows the actual compared bounds of every edition of a
+single ticket, and an edition's `local_coverage` and `utc_coverage`
+render the exact half-open ranges used for the comparison.
+
+
 Rails and ActiveSupport
 -----------------------
 EDTF-Ruby does not depend on ActiveSupport,
