@@ -1,0 +1,64 @@
+{
+  "C-001-QTY-TO-7": {
+    "order_id": "C-001-QTY-TO-7",
+    "status": "applied",
+    "action": "update",
+    "base_version": 1,
+    "from_version": 1,
+    "version": 2,
+    "original_record_no": 3,
+    "resolved_record_no": 3,
+    "record_no": 3,
+    "inserted_record_no": null,
+    "changed_fields": [
+      "qty"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "ca9cdd8de9f79bfaa8a7e1892921106afdc0602436ad3a4e2dabb1c3c7817178",
+    "writer": "写手甲（数量更正）",
+    "note": "把原账第三条 X 的 qty 由 4 更正为 7"
+  },
+  "C-002-INSERT-FRONT-X": {
+    "order_id": "C-002-INSERT-FRONT-X",
+    "status": "applied",
+    "action": "insert",
+    "base_version": 2,
+    "from_version": 2,
+    "version": 3,
+    "original_record_no": null,
+    "resolved_record_no": null,
+    "record_no": 1,
+    "inserted_record_no": 1,
+    "changed_fields": [
+      "item",
+      "qty",
+      "remark"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "ae5085545992da31dc75e8e96806cf1308fe34efc0db1259521ef1ec396491d8",
+    "writer": "插入更正（同一入口）",
+    "note": "把一份相同 X 插到最前面"
+  },
+  "C-003-REMARK-SIGNED": {
+    "order_id": "C-003-REMARK-SIGNED",
+    "status": "applied",
+    "action": "update",
+    "base_version": 1,
+    "from_version": 3,
+    "version": 4,
+    "original_record_no": 3,
+    "resolved_record_no": 4,
+    "record_no": 4,
+    "inserted_record_no": null,
+    "changed_fields": [
+      "remark"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "728e6f434d828f964323d0f317bf387c1f63aab5aa99125c9e8c0f73f53a374e",
+    "writer": "写手乙（备注更正）",
+    "note": "只改经签过的备注；不签 qty"
+  }
+}

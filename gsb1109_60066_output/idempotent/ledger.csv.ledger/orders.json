@@ -1,0 +1,64 @@
+{
+  "C3-PRE-BEFORE-SUCCESS": {
+    "order_id": "C3-PRE-BEFORE-SUCCESS",
+    "status": "applied",
+    "action": "update",
+    "base_version": 1,
+    "from_version": 1,
+    "version": 2,
+    "original_record_no": 3,
+    "resolved_record_no": 3,
+    "record_no": 3,
+    "inserted_record_no": null,
+    "changed_fields": [
+      "remark"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "9d7c6959bf75e4a4219f681a618885d38b6bf5ec1c400d9689ec4dc6380ada0e",
+    "writer": "重发实验-A",
+    "note": null
+  },
+  "C3-FRONT-INSERT": {
+    "order_id": "C3-FRONT-INSERT",
+    "status": "applied",
+    "action": "insert",
+    "base_version": 2,
+    "from_version": 2,
+    "version": 3,
+    "original_record_no": null,
+    "resolved_record_no": null,
+    "record_no": 1,
+    "inserted_record_no": 1,
+    "changed_fields": [
+      "item",
+      "qty",
+      "remark"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "c8608b91129707e60c6894449a9f2f2fb75e95e1ac75833eb8b053a42628f71a",
+    "writer": null,
+    "note": null
+  },
+  "C3-POST-AFTER-SUCCESS": {
+    "order_id": "C3-POST-AFTER-SUCCESS",
+    "status": "applied",
+    "action": "update",
+    "base_version": 1,
+    "from_version": 3,
+    "version": 4,
+    "original_record_no": 3,
+    "resolved_record_no": 4,
+    "record_no": 4,
+    "inserted_record_no": null,
+    "changed_fields": [
+      "qty"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "a6376308b00924ceeaefb3d817f38bc4ea8caa99eaa750e5593d73eba62b0b65",
+    "writer": "重发实验-B",
+    "note": null
+  }
+}

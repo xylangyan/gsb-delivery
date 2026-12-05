@@ -1,0 +1,37 @@
+{
+  "ledger_id": "e86c120cf1faa8df",
+  "version": 4,
+  "sha256": "a6376308b00924ceeaefb3d817f38bc4ea8caa99eaa750e5593d73eba62b0b65",
+  "next_row_seq": 5,
+  "rows": [
+    {
+      "row_id": "row-000004",
+      "origin_version": 3,
+      "origin_record_no": 1,
+      "kind": "inserted",
+      "order_id": "C3-FRONT-INSERT"
+    },
+    {
+      "row_id": "row-000001",
+      "origin_version": 1,
+      "origin_record_no": 1,
+      "kind": "original"
+    },
+    {
+      "row_id": "row-000002",
+      "origin_version": 1,
+      "origin_record_no": 2,
+      "kind": "original"
+    },
+    {
+      "row_id": "row-000003",
+      "origin_version": 1,
+      "origin_record_no": 3,
+      "kind": "original",
+      "last_order_id": "C3-POST-AFTER-SUCCESS",
+      "last_changed_fields": [
+        "qty"
+      ]
+    }
+  ]
+}

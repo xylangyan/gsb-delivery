@@ -1,0 +1,119 @@
+
+==============================================================================
+0. 复现原缺陷：discard 查询能跳过坏件，旧更新仍在写盘前转换全部记录
+==============================================================================
+  errors_query=discard 查询结果 2 条: X/qty=4, X/qty=4
+  [PASS] discard 查询跳过坏件 Y — 仅两条合法 X 被显示
+  旧 filter_by(...).update(qty=7) 抛出: {'type': 'DataToItemError', 'message': "Could not transform {'item': 'Y', 'qty': '待核', 'remark': 'Y 的备注第一行\\nY 的备注第二行（引号内真实换行保留）'}"}
+  [PASS] 旧更新路径碰到坏件即报错 — update_items 对每行 data_to_item 且无错误处理
+
+==============================================================================
+1. 主场景：两张更正单领取同一原账第三条 + 前插相同 X
+==============================================================================
+  初始账普通 CSV reader 逻辑记录号: #1(X,qty=4), #2(Y,qty=待核), #3(X,qty=4)
+  坏件 Y 的真实逻辑记录号 = 2；物理行 3-4（备注含引号内真实换行，csv 逻辑记录仍为 1 条）
+  [PASS] 坏件是原账第 2 条逻辑记录 — record_no=2
+  [PASS] 坏件备注保留真实换行 — 'Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）'
+  [PASS] 首次提交前账本版本为 1 — version=1
+  提交 C-001-QTY-TO-7: qty 4->7，回执 原位置 #3 -> 新位置 #3，版本 v1->v2
+  提交 C-002-INSERT-FRONT-X: 前插相同 X，回执插入位置 #1，版本 -> v3
+  提交 C-003-REMARK-SIGNED: 只改备注；以 base v1 #3 领取，沿已确认插入记录定位到当前 #4（原 #3），回执新位置 #4，版本 -> v4
+  终账（普通 csv.reader 重新打开）:
+    逻辑 #1: item=X qty='4' remark='新插到最前面的相同 X（应始终保持 qty=4）'
+    逻辑 #2: item=X qty='4' remark='最前旧 X（原第一条）的备注'
+    逻辑 #3: item=Y qty='待核' remark='Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）'
+    逻辑 #4: item=X qty='7' remark='第三条 X：备注经签字更正（两位写手合并保留）'
+  [PASS] 终账共 4 条逻辑记录 — count=4
+  [PASS] 最前新插 X 保持 qty=4 — {'item': 'X', 'qty': '4', 'remark': '新插到最前面的相同 X（应始终保持 qty=4）'}
+  [PASS] 最前的旧 X（原第一条）保持 qty=4 与原备注 — {'item': 'X', 'qty': '4', 'remark': '最前旧 X（原第一条）的备注'}
+  [PASS] 坏件 Y 字段/顺序/引号内换行逐字保留 — Y 仍在第三条逻辑位置
+  [PASS] 坏件原始记录文本与初始逐字节一致 — 未经过模型转换或重序列化
+  [PASS] 两边更正落在同一个原领取 X（原#3=现#4） — {'item': 'X', 'qty': '7', 'remark': '第三条 X：备注经签字更正（两位写手合并保留）'}
+  Redbird CSVFileRepo(errors_query=discard) 重新查询: X/qty=4/remark=新插到最前面的相同 X（应始终保持 qty=4）, X/qty=4/remark=最前旧 X（原第一条）的备注, X/qty=7/remark=第三条 X：备注经签字更正（两位写手合并保留）
+  [PASS] Redbird discard 重开显示 3 条合法 X 且合并结果正确 — 坏件 Y 继续被丢弃用于显示
+  [PASS] 默认 raise 查询仍因坏件报错（证明坏件未被修复/掩盖） — raised=DataToItemError
+
+==============================================================================
+2. 变体：第二张单实际签过 qty=4 作为生效条件 -> 整单退回
+==============================================================================
+  第一张单成功: qty 4->7（v2）
+  第二张单被退回: Correction 'C2-002-REMARK-ALSO-SIGNS-QTY4' rejected: signed field 'qty' expected 4 but the current logical record 3 has '7'
+  冲突字段 = qty；签字期望值 = 4；当前实际值 = '7'
+  [PASS] 冲突字段是 qty — [{'field': 'qty', 'expected': 4, 'actual': '7', 'record_no': 3}]
+  [PASS] 签字期望 qty=4 与实际 qty=7 冲突
+  退回后终账第三条: qty='7' remark='原第三条 X 的备注'
+  [PASS] 整单退回且不落一半（qty 保留第一张的 7，备注仍是旧值） — 备注修改与任何暂存都未发布
+  [PASS] 退回前后文件字节不变 — 无部分写
+  [PASS] 冲突场景仍可经 Redbird discard 读取完整账本
+
+==============================================================================
+3. 会话成功前后各中断一次；原单重发零次或一次实际变化
+==============================================================================
+  [成功前中断] 模拟提交会话在 pre_replace 中断（order=['C3-PRE-BEFORE-SUCCESS']）
+  [PASS] 成功前中断确实发生 — pre_replace hook 抛出
+  [PASS] 成功前中断未产生文件变化 — 原子 replace 之前中断
+  新会话重发原单: applied，actual_changes=1，位置 #3 -> #3
+  [PASS] 成功前中断的原单重发恰好产生 1 次实际变化
+  [PASS] 再次重发同一原单为回放且 0 次变化 — 幂等索引返回原回执
+  经同一入口前插一份 X -> v3，原第三条 X 现位于逻辑 #4
+  [成功后中断] 模拟提交会话在 post_commit 中断（order=['C3-POST-AFTER-SUCCESS']）
+  [PASS] 成功后中断确实发生 — post_commit hook 抛出
+  [PASS] 成功后中断时提交已落盘（1 次实际变化） — replace 与回执索引已完成
+  新会话重发成功后中断的原单: replayed，replayed=True，actual_changes=0；回执指出已成功位置 原 #3 -> 新 #4（v4）
+  [PASS] 成功后中断的原单重发为回放、0 次额外变化
+  [PASS] 回放回执同时指出原位置与新位置（3 -> 4） — 3 -> 4
+  [PASS] 幂等终账：目标 X 在 #4 且 qty=9，前插 X 在 #1 保持 4 — [{'item': 'X', 'qty': '4', 'remark': '幂等实验中前插的 X'}, {'item': 'X', 'qty': '4', 'remark': '最前旧 X（原第一条）的备注'}, {'item': 'Y', 'qty': '待核', 'remark': 'Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）'}, {'item': 'X', 'qty': '9', 'remark': '预中断单在重发后生效的备注'}]
+
+==============================================================================
+4. 失效单 / 未发布全单后仍可读取上一次完整账本
+==============================================================================
+  失效单（record_no=99）退回: Order C4-INVALID-RECORD references logical record 99 of version 1, which only has 3 records
+  [PASS] 失效单抛出 CorrectionNotFound
+  [PASS] 失效单未改动账本
+  未发布全单（批量第二条签 qty=4 而第一条已在模拟中改 8）退回: Correction 'C4-BATCH-2' rejected: signed field 'qty' expected '4' but the current logical record 3 has '8'
+  [PASS] 批量冲突字段为 qty
+  [PASS] 整批未发布：文件仍为 v1 字节
+  [PASS] 批量订单均无回执索引
+  退回后 Redbird discard 读取: X/qty=4, X/qty=4
+  普通 csv.reader 读取 3 条逻辑记录；v1 快照 version-000001.csv 与主文件字节一致=True
+  [PASS] 上一次完整账本可经 Redbird 读取
+  [PASS] 上一次完整账本可经普通 CSV reader 读取且坏件完好
+  [PASS] 最后完整快照与当前文件一致 — /Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60066/workspace/gsb1109_60066_output/recovery/ledger.csv.ledger/snapshots/version-000001.csv
+
+==============================================================================
+5. 最终用 Redbird 查询与普通 CSV reader 重开本机主账文件
+==============================================================================
+  文件路径: /Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60066/workspace/gsb1109_60066_output/merge/ledger.csv
+  Redbird( errors_query=discard ) -> 3 条:
+    - item='X' qty=4 remark='新插到最前面的相同 X（应始终保持 qty=4）'
+    - item='X' qty=4 remark='最前旧 X（原第一条）的备注'
+    - item='X' qty=7 remark='第三条 X：备注经签字更正（两位写手合并保留）'
+  普通 csv.reader -> 4 条逻辑记录（含被丢弃的坏件）:
+    #1: {'item': 'X', 'qty': '4', 'remark': '新插到最前面的相同 X（应始终保持 qty=4）'}
+    #2: {'item': 'X', 'qty': '4', 'remark': '最前旧 X（原第一条）的备注'}
+    #3: {'item': 'Y', 'qty': '待核', 'remark': 'Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）'}
+    #4: {'item': 'X', 'qty': '7', 'remark': '第三条 X：备注经签字更正（两位写手合并保留）'}
+
+------------------------------------------------------------------------------
+关键数字汇总
+------------------------------------------------------------------------------
+  headline_file: /Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60066/workspace/gsb1109_60066_output/merge/ledger.csv
+  actual_updated_existing_records: 1
+  actual_updated_record_detail: 原账逻辑 #3 的同一个 X（终账逻辑 #4），被 C-001 改 qty=7、C-003 改备注
+  applied_update_orders_in_headline: 2
+  applied_insert_orders_in_headline: 1
+  inserted_front_x_kept_qty: 4
+  frontmost_old_x_kept_qty: 4
+  bad_record_logical_no_in_original_ledger: 2
+  bad_record_logical_no_in_final_ledger: 3
+  bad_record_physical_lines_original: [3, 4]
+  conflict_field_in_qty_signing_variant: qty
+  conflict_expected_signed: 4
+  conflict_actual_after_first_order: 7
+  crash_resend_actual_change_bound: 每张原单重发累计实际变化为 0 或 1
+  receipt_positions_example: {'original_record_no': 3, 'new_record_no': 4}
+  last_complete_ledger_readable_after_invalid_or_unpublished: True
+  checks_passed: 35
+  checks_total: 35
+------------------------------------------------------------------------------
+核验断言: 35/35 全部通过

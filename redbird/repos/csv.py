@@ -16,6 +16,15 @@ from redbird.utils.query import delete_items, read_items, update_items
 
 from redbird.utils.query import QueryMatcher
 
+from .corrections import (
+    CorrectionLedger,
+    CorrectionOrder,
+    CorrectionReceipt,
+    LogicalRecord,
+    coerce_order,
+    read_logical_records,
+)
+
 class CSVFileRepo(TemplateRepo):
     """CSV file repository
 
@@ -88,6 +97,64 @@ class CSVFileRepo(TemplateRepo):
     def query_delete(self, query:dict):
         new_items = delete_items(self, self.read_file(), query, return_='remained')
         self.write_file(list(new_items))
+
+    def read_logical_records(self) -> List[LogicalRecord]:
+        """Read raw CSV logical records.
+
+        Logical records are counted by the CSV grammar, so a quoted field
+        containing a real newline stays one record.  Unlike
+        :meth:`read_file`, no model conversion is attempted; bad records
+        are returned verbatim.
+        """
+        _header_text, records = read_logical_records(
+            self.filename, headers=self.get_headers(), kwds_csv=self.kwds_csv
+        )
+        return records
+
+    @property
+    def ledger_version(self) -> int:
+        """Current version of the correction ledger (1 for an unregistered file)."""
+        return CorrectionLedger(self).current_version()
+
+    def correction_ledger(self) -> CorrectionLedger:
+        """Return the versioned correction ledger bound to this repository."""
+        return CorrectionLedger(self)
+
+    def submit_correction(self, order=None, *, fault=None, **kwargs) -> CorrectionReceipt:
+        """Submit one correction order through the unified correction entry.
+
+        Both field corrections (e.g. ``qty`` or a signed remark) and
+        approved inserts are submitted this way.  The order may be a
+        :class:`~redbird.repos.corrections.CorrectionOrder`, a mapping
+        with the canonical (or accepted alias) keys, or keyword
+        arguments.
+
+        The order references the opened ledger version, a CSV logical
+        record number and the signed fields of that row.  Publication
+        preserves every untouched raw record (including bad rows and
+        quoted newlines), resolves positions through the confirmed
+        insert lineage, rejects the whole order on a signed-field
+        conflict, and replays idempotently on repeated ``order_id``.
+
+        ``fault`` is an optional hook ``f(point, context)`` used to
+        simulate a session interruption at ``pre_replace`` (before the
+        atomic publish) or ``post_commit`` (after durable commit).
+        """
+        if order is None:
+            order = kwargs
+        elif isinstance(order, CorrectionOrder):
+            pass
+        elif isinstance(order, BaseModel):
+            order = order.dict()
+        return CorrectionLedger(self).submit(coerce_order(order), fault=fault)
+
+    def submit_corrections(self, orders, *, fault=None) -> List[CorrectionReceipt]:
+        """Submit several correction orders as one atomic publication."""
+        return CorrectionLedger(self).submit_batch(orders, fault=fault)
+
+    submit_correction_order = submit_correction
+    submit_order = submit_correction
+    apply_correction = submit_correction
 
     @property
     def session(self):

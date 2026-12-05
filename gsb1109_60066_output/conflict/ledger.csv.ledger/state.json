@@ -1,0 +1,30 @@
+{
+  "ledger_id": "44212aca2e174632",
+  "version": 2,
+  "sha256": "ca9cdd8de9f79bfaa8a7e1892921106afdc0602436ad3a4e2dabb1c3c7817178",
+  "next_row_seq": 4,
+  "rows": [
+    {
+      "row_id": "row-000001",
+      "origin_version": 1,
+      "origin_record_no": 1,
+      "kind": "original"
+    },
+    {
+      "row_id": "row-000002",
+      "origin_version": 1,
+      "origin_record_no": 2,
+      "kind": "original"
+    },
+    {
+      "row_id": "row-000003",
+      "origin_version": 1,
+      "origin_record_no": 3,
+      "kind": "original",
+      "last_order_id": "C2-001-QTY-TO-7",
+      "last_changed_fields": [
+        "qty"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "C2-001-QTY-TO-7": {
+    "order_id": "C2-001-QTY-TO-7",
+    "status": "applied",
+    "action": "update",
+    "base_version": 1,
+    "from_version": 1,
+    "version": 2,
+    "original_record_no": 3,
+    "resolved_record_no": 3,
+    "record_no": 3,
+    "inserted_record_no": null,
+    "changed_fields": [
+      "qty"
+    ],
+    "actual_changes": 1,
+    "replayed": false,
+    "sha256": "ca9cdd8de9f79bfaa8a7e1892921106afdc0602436ad3a4e2dabb1c3c7817178",
+    "writer": "写手甲",
+    "note": null
+  }
+}

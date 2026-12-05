@@ -1,0 +1,593 @@
+{
+  "checks": [
+    {
+      "name": "discard 查询跳过坏件 Y",
+      "passed": true,
+      "detail": "仅两条合法 X 被显示"
+    },
+    {
+      "name": "旧更新路径碰到坏件即报错",
+      "passed": true,
+      "detail": "update_items 对每行 data_to_item 且无错误处理"
+    },
+    {
+      "name": "坏件是原账第 2 条逻辑记录",
+      "passed": true,
+      "detail": "record_no=2"
+    },
+    {
+      "name": "坏件备注保留真实换行",
+      "passed": true,
+      "detail": "'Y 的备注第一行\\nY 的备注第二行（引号内真实换行保留）'"
+    },
+    {
+      "name": "首次提交前账本版本为 1",
+      "passed": true,
+      "detail": "version=1"
+    },
+    {
+      "name": "终账共 4 条逻辑记录",
+      "passed": true,
+      "detail": "count=4"
+    },
+    {
+      "name": "最前新插 X 保持 qty=4",
+      "passed": true,
+      "detail": "{'item': 'X', 'qty': '4', 'remark': '新插到最前面的相同 X（应始终保持 qty=4）'}"
+    },
+    {
+      "name": "最前的旧 X（原第一条）保持 qty=4 与原备注",
+      "passed": true,
+      "detail": "{'item': 'X', 'qty': '4', 'remark': '最前旧 X（原第一条）的备注'}"
+    },
+    {
+      "name": "坏件 Y 字段/顺序/引号内换行逐字保留",
+      "passed": true,
+      "detail": "Y 仍在第三条逻辑位置"
+    },
+    {
+      "name": "坏件原始记录文本与初始逐字节一致",
+      "passed": true,
+      "detail": "未经过模型转换或重序列化"
+    },
+    {
+      "name": "两边更正落在同一个原领取 X（原#3=现#4）",
+      "passed": true,
+      "detail": "{'item': 'X', 'qty': '7', 'remark': '第三条 X：备注经签字更正（两位写手合并保留）'}"
+    },
+    {
+      "name": "Redbird discard 重开显示 3 条合法 X 且合并结果正确",
+      "passed": true,
+      "detail": "坏件 Y 继续被丢弃用于显示"
+    },
+    {
+      "name": "默认 raise 查询仍因坏件报错（证明坏件未被修复/掩盖）",
+      "passed": true,
+      "detail": "raised=DataToItemError"
+    },
+    {
+      "name": "冲突字段是 qty",
+      "passed": true,
+      "detail": "[{'field': 'qty', 'expected': 4, 'actual': '7', 'record_no': 3}]"
+    },
+    {
+      "name": "签字期望 qty=4 与实际 qty=7 冲突",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "整单退回且不落一半（qty 保留第一张的 7，备注仍是旧值）",
+      "passed": true,
+      "detail": "备注修改与任何暂存都未发布"
+    },
+    {
+      "name": "退回前后文件字节不变",
+      "passed": true,
+      "detail": "无部分写"
+    },
+    {
+      "name": "冲突场景仍可经 Redbird discard 读取完整账本",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "成功前中断确实发生",
+      "passed": true,
+      "detail": "pre_replace hook 抛出"
+    },
+    {
+      "name": "成功前中断未产生文件变化",
+      "passed": true,
+      "detail": "原子 replace 之前中断"
+    },
+    {
+      "name": "成功前中断的原单重发恰好产生 1 次实际变化",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "再次重发同一原单为回放且 0 次变化",
+      "passed": true,
+      "detail": "幂等索引返回原回执"
+    },
+    {
+      "name": "成功后中断确实发生",
+      "passed": true,
+      "detail": "post_commit hook 抛出"
+    },
+    {
+      "name": "成功后中断时提交已落盘（1 次实际变化）",
+      "passed": true,
+      "detail": "replace 与回执索引已完成"
+    },
+    {
+      "name": "成功后中断的原单重发为回放、0 次额外变化",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "回放回执同时指出原位置与新位置（3 -> 4）",
+      "passed": true,
+      "detail": "3 -> 4"
+    },
+    {
+      "name": "幂等终账：目标 X 在 #4 且 qty=9，前插 X 在 #1 保持 4",
+      "passed": true,
+      "detail": "[{'item': 'X', 'qty': '4', 'remark': '幂等实验中前插的 X'}, {'item': 'X', 'qty': '4', 'remark': '最前旧 X（原第一条）的备注'}, {'item': 'Y', 'qty': '待核', 'remark': 'Y 的备注第一行\\nY 的备注第二行（引号内真实换行保留）'}, {'item': 'X', 'qty': '9', 'remark': '预中断单在重发后生效的备注'}]"
+    },
+    {
+      "name": "失效单抛出 CorrectionNotFound",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "失效单未改动账本",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "批量冲突字段为 qty",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "整批未发布：文件仍为 v1 字节",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "批量订单均无回执索引",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "上一次完整账本可经 Redbird 读取",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "上一次完整账本可经普通 CSV reader 读取且坏件完好",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "最后完整快照与当前文件一致",
+      "passed": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60066/workspace/gsb1109_60066_output/recovery/ledger.csv.ledger/snapshots/version-000001.csv"
+    }
+  ],
+  "sections": {
+    "legacy_bug": {
+      "type": "DataToItemError",
+      "message": "Could not transform {'item': 'Y', 'qty': '待核', 'remark': 'Y 的备注第一行\\nY 的备注第二行（引号内真实换行保留）'}"
+    },
+    "merge": {
+      "receipts": [
+        {
+          "order_id": "C-001-QTY-TO-7",
+          "status": "applied",
+          "action": "update",
+          "base_version": 1,
+          "from_version": 1,
+          "version": 2,
+          "original_record_no": 3,
+          "resolved_record_no": 3,
+          "record_no": 3,
+          "inserted_record_no": null,
+          "changed_fields": [
+            "qty"
+          ],
+          "actual_changes": 1,
+          "replayed": false,
+          "sha256": "ca9cdd8de9f79bfaa8a7e1892921106afdc0602436ad3a4e2dabb1c3c7817178",
+          "writer": "写手甲（数量更正）",
+          "note": "把原账第三条 X 的 qty 由 4 更正为 7"
+        },
+        {
+          "order_id": "C-002-INSERT-FRONT-X",
+          "status": "applied",
+          "action": "insert",
+          "base_version": 2,
+          "from_version": 2,
+          "version": 3,
+          "original_record_no": null,
+          "resolved_record_no": null,
+          "record_no": 1,
+          "inserted_record_no": 1,
+          "changed_fields": [
+            "item",
+            "qty",
+            "remark"
+          ],
+          "actual_changes": 1,
+          "replayed": false,
+          "sha256": "ae5085545992da31dc75e8e96806cf1308fe34efc0db1259521ef1ec396491d8",
+          "writer": "插入更正（同一入口）",
+          "note": "把一份相同 X 插到最前面"
+        },
+        {
+          "order_id": "C-003-REMARK-SIGNED",
+          "status": "applied",
+          "action": "update",
+          "base_version": 1,
+          "from_version": 3,
+          "version": 4,
+          "original_record_no": 3,
+          "resolved_record_no": 4,
+          "record_no": 4,
+          "inserted_record_no": null,
+          "changed_fields": [
+            "remark"
+          ],
+          "actual_changes": 1,
+          "replayed": false,
+          "sha256": "728e6f434d828f964323d0f317bf387c1f63aab5aa99125c9e8c0f73f53a374e",
+          "writer": "写手乙（备注更正）",
+          "note": "只改经签过的备注；不签 qty"
+        }
+      ],
+      "initial_bad_logical_record_no": 2,
+      "final_bad_logical_record_no": 3,
+      "bad_physical_lines_initial": [
+        3,
+        4
+      ],
+      "final_logical_rows": [
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "新插到最前面的相同 X（应始终保持 qty=4）"
+        },
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "Y",
+          "qty": "待核",
+          "remark": "Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）"
+        },
+        {
+          "item": "X",
+          "qty": "7",
+          "remark": "第三条 X：备注经签字更正（两位写手合并保留）"
+        }
+      ],
+      "redbird_discard_items": [
+        {
+          "item": "X",
+          "qty": 4,
+          "remark": "新插到最前面的相同 X（应始终保持 qty=4）"
+        },
+        {
+          "item": "X",
+          "qty": 4,
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "X",
+          "qty": 7,
+          "remark": "第三条 X：备注经签字更正（两位写手合并保留）"
+        }
+      ],
+      "updated_existing_records": 1,
+      "applied_update_orders": 2,
+      "applied_insert_orders": 1
+    },
+    "conflict": {
+      "first_receipt": {
+        "order_id": "C2-001-QTY-TO-7",
+        "status": "applied",
+        "action": "update",
+        "base_version": 1,
+        "from_version": 1,
+        "version": 2,
+        "original_record_no": 3,
+        "resolved_record_no": 3,
+        "record_no": 3,
+        "inserted_record_no": null,
+        "changed_fields": [
+          "qty"
+        ],
+        "actual_changes": 1,
+        "replayed": false,
+        "sha256": "ca9cdd8de9f79bfaa8a7e1892921106afdc0602436ad3a4e2dabb1c3c7817178",
+        "writer": "写手甲",
+        "note": null
+      },
+      "rejected_order": {
+        "order_id": "C2-002-REMARK-ALSO-SIGNS-QTY4",
+        "base_version": 1,
+        "record_no": 3,
+        "signed": {
+          "remark": "原第三条 X 的备注",
+          "qty": 4
+        },
+        "changes": {
+          "remark": "这张备注不应落盘"
+        },
+        "action": "update",
+        "item": null,
+        "position": null,
+        "writer": "写手乙（额外签 qty）",
+        "note": null
+      },
+      "conflict": {
+        "order_id": "C2-002-REMARK-ALSO-SIGNS-QTY4",
+        "conflict_field": "qty",
+        "conflicts": [
+          {
+            "field": "qty",
+            "expected": 4,
+            "actual": "7",
+            "record_no": 3
+          }
+        ]
+      },
+      "rows_after_rejection": [
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "Y",
+          "qty": "待核",
+          "remark": "Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）"
+        },
+        {
+          "item": "X",
+          "qty": "7",
+          "remark": "原第三条 X 的备注"
+        }
+      ]
+    },
+    "idempotency": {
+      "mutation_log": [
+        {
+          "step": "pre-crash-attempt",
+          "changed": false
+        },
+        {
+          "step": "pre-order-resend-1",
+          "changed": true,
+          "receipt_status": "applied"
+        },
+        {
+          "step": "pre-order-resend-2",
+          "changed": false,
+          "receipt_status": "replayed"
+        },
+        {
+          "step": "post-crash-attempt",
+          "changed": true
+        },
+        {
+          "step": "post-order-resend",
+          "changed": false,
+          "receipt_status": "replayed"
+        }
+      ],
+      "pre_receipt_first": {
+        "order_id": "C3-PRE-BEFORE-SUCCESS",
+        "status": "applied",
+        "action": "update",
+        "base_version": 1,
+        "from_version": 1,
+        "version": 2,
+        "original_record_no": 3,
+        "resolved_record_no": 3,
+        "record_no": 3,
+        "inserted_record_no": null,
+        "changed_fields": [
+          "remark"
+        ],
+        "actual_changes": 1,
+        "replayed": false,
+        "sha256": "9d7c6959bf75e4a4219f681a618885d38b6bf5ec1c400d9689ec4dc6380ada0e",
+        "writer": "重发实验-A",
+        "note": null
+      },
+      "pre_receipt_replay": {
+        "order_id": "C3-PRE-BEFORE-SUCCESS",
+        "status": "replayed",
+        "action": "update",
+        "base_version": 1,
+        "from_version": 1,
+        "version": 2,
+        "original_record_no": 3,
+        "resolved_record_no": 3,
+        "record_no": 3,
+        "inserted_record_no": null,
+        "changed_fields": [
+          "remark"
+        ],
+        "actual_changes": 0,
+        "replayed": true,
+        "sha256": "9d7c6959bf75e4a4219f681a618885d38b6bf5ec1c400d9689ec4dc6380ada0e",
+        "writer": "重发实验-A",
+        "note": null
+      },
+      "post_receipt_replay": {
+        "order_id": "C3-POST-AFTER-SUCCESS",
+        "status": "replayed",
+        "action": "update",
+        "base_version": 1,
+        "from_version": 3,
+        "version": 4,
+        "original_record_no": 3,
+        "resolved_record_no": 4,
+        "record_no": 4,
+        "inserted_record_no": null,
+        "changed_fields": [
+          "qty"
+        ],
+        "actual_changes": 0,
+        "replayed": true,
+        "sha256": "a6376308b00924ceeaefb3d817f38bc4ea8caa99eaa750e5593d73eba62b0b65",
+        "writer": "重发实验-B",
+        "note": null
+      },
+      "total_actual_changes_pre_order": 1,
+      "total_actual_changes_post_order": 1,
+      "final_rows": [
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "幂等实验中前插的 X"
+        },
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "Y",
+          "qty": "待核",
+          "remark": "Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）"
+        },
+        {
+          "item": "X",
+          "qty": "9",
+          "remark": "预中断单在重发后生效的备注"
+        }
+      ]
+    },
+    "recovery": {
+      "invalid_order": {
+        "type": "CorrectionNotFound",
+        "message": "Order C4-INVALID-RECORD references logical record 99 of version 1, which only has 3 records"
+      },
+      "batch_conflict": {
+        "field": "qty",
+        "conflicts": [
+          {
+            "field": "qty",
+            "expected": "4",
+            "actual": "8",
+            "record_no": 3
+          }
+        ]
+      },
+      "redbird_items": [
+        {
+          "item": "X",
+          "qty": 4,
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "X",
+          "qty": 4,
+          "remark": "原第三条 X 的备注"
+        }
+      ],
+      "plain_rows": [
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "Y",
+          "qty": "待核",
+          "remark": "Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）"
+        },
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "原第三条 X 的备注"
+        }
+      ],
+      "snapshot": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60066/workspace/gsb1109_60066_output/recovery/ledger.csv.ledger/snapshots/version-000001.csv",
+      "snapshot_matches_live": true
+    },
+    "final_reopen": {
+      "redbird_discard": [
+        {
+          "item": "X",
+          "qty": 4,
+          "remark": "新插到最前面的相同 X（应始终保持 qty=4）"
+        },
+        {
+          "item": "X",
+          "qty": 4,
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "X",
+          "qty": 7,
+          "remark": "第三条 X：备注经签字更正（两位写手合并保留）"
+        }
+      ],
+      "plain_csv_rows": [
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "新插到最前面的相同 X（应始终保持 qty=4）"
+        },
+        {
+          "item": "X",
+          "qty": "4",
+          "remark": "最前旧 X（原第一条）的备注"
+        },
+        {
+          "item": "Y",
+          "qty": "待核",
+          "remark": "Y 的备注第一行\nY 的备注第二行（引号内真实换行保留）"
+        },
+        {
+          "item": "X",
+          "qty": "7",
+          "remark": "第三条 X：备注经签字更正（两位写手合并保留）"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "headline_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261206/control/questions/GSB1109-PERSONAL-60066/workspace/gsb1109_60066_output/merge/ledger.csv",
+    "actual_updated_existing_records": 1,
+    "actual_updated_record_detail": "原账逻辑 #3 的同一个 X（终账逻辑 #4），被 C-001 改 qty=7、C-003 改备注",
+    "applied_update_orders_in_headline": 2,
+    "applied_insert_orders_in_headline": 1,
+    "inserted_front_x_kept_qty": 4,
+    "frontmost_old_x_kept_qty": 4,
+    "bad_record_logical_no_in_original_ledger": 2,
+    "bad_record_logical_no_in_final_ledger": 3,
+    "bad_record_physical_lines_original": [
+      3,
+      4
+    ],
+    "conflict_field_in_qty_signing_variant": "qty",
+    "conflict_expected_signed": 4,
+    "conflict_actual_after_first_order": 7,
+    "crash_resend_actual_change_bound": "每张原单重发累计实际变化为 0 或 1",
+    "receipt_positions_example": {
+      "original_record_no": 3,
+      "new_record_no": 4
+    },
+    "last_complete_ledger_readable_after_invalid_or_unpublished": true,
+    "checks_passed": 35,
+    "checks_total": 35
+  }
+}

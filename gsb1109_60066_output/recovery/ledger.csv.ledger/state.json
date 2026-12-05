@@ -1,0 +1,26 @@
+{
+  "ledger_id": "1a205d8317b9026d",
+  "version": 1,
+  "sha256": "40c97f9331d29f940440a6785a1da7e1033a943a3edec54851615e6f5c69bf10",
+  "next_row_seq": 4,
+  "rows": [
+    {
+      "row_id": "row-000001",
+      "origin_version": 1,
+      "origin_record_no": 1,
+      "kind": "original"
+    },
+    {
+      "row_id": "row-000002",
+      "origin_version": 1,
+      "origin_record_no": 2,
+      "kind": "original"
+    },
+    {
+      "row_id": "row-000003",
+      "origin_version": 1,
+      "origin_record_no": 3,
+      "kind": "original"
+    }
+  ]
+}

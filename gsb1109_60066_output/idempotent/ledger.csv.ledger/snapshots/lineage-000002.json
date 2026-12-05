@@ -1,0 +1,24 @@
+[
+  {
+    "row_id": "row-000001",
+    "origin_version": 1,
+    "origin_record_no": 1,
+    "kind": "original"
+  },
+  {
+    "row_id": "row-000002",
+    "origin_version": 1,
+    "origin_record_no": 2,
+    "kind": "original"
+  },
+  {
+    "row_id": "row-000003",
+    "origin_version": 1,
+    "origin_record_no": 3,
+    "kind": "original",
+    "last_order_id": "C3-PRE-BEFORE-SUCCESS",
+    "last_changed_fields": [
+      "remark"
+    ]
+  }
+]
