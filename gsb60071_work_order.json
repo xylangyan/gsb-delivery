@@ -1,0 +1,155 @@
+{
+  "question_id": "GSB1109-PERSONAL-60071",
+  "title": "显微站复核点亚像素落点 -> ImageJ ROI ZIP 双站交付",
+  "archive_name": "GSB1109-PERSONAL-60071_ROI.zip",
+  "stations": {
+    "distance_station": "roifile.roiread(zip) 后 ImagejRoi.coordinates() 默认亚像素坐标",
+    "legacy_pipeline": "同一份 ROI 内 integer_coordinates + left/top 复原整数网格格位置"
+  },
+  "rules": [
+    "新点一律用 roifile 由同一获批浮点落点生成浮点节与真实整数节两份坐标",
+    "测距邻点约束使用原调用重开后的亚像素坐标，距离 <= 0.1",
+    "旧值班图要求同一对邻点落在两个不同整数格",
+    "网格限制按每个实际 c/z/t 平面检查；整体投影点在适用的每张平面占用同一整数格",
+    "缺声明的轴范围由本工单 axis_ranges_0based 补齐（0 基，写入 ROI 时 roifile 存为 1 基）",
+    "旧点位置与签住网格格子不得更改，只作约束",
+    "每个标记保留原发生名；记录以明细/记录编号为身份，同名或同值的两条真实记录不得合并为一件",
+    "候选按费用最少选择；费用相同按原明细编号顺序",
+    "所有候选为可正常表示的有限值与普通点坐标；只产出一个 ZIP，不为候选组合各写压缩包",
+    "保持 roifile 现有直接读写调用，不修改库代码"
+  ],
+  "axis_ranges_0based": {
+    "c": [0, 1],
+    "z": [0, 0],
+    "t": [0, 0]
+  },
+  "axis_note": "题面明示小件两点 y 都为 2 且在同一帧；未逐项给出的轴范围由工单补齐：单帧 t=0、单层 z=0、两个不重叠通道 c=0（新点 P/Q 所在）与 c=1（签住格0的旧点所在）。",
+  "neighbor_pairs": [
+    {
+      "pair_id": "small-item-distance",
+      "point_ids": ["P", "Q"],
+      "max_distance": 0.1,
+      "require_distinct_cells": true,
+      "same_frame": true
+    }
+  ],
+  "candidates": [
+    {
+      "detail_no": "MX-60071-P-01",
+      "detail_order": 1,
+      "point_id": "P",
+      "occurrence_name": "P",
+      "x": 0.5,
+      "y": 2.0,
+      "cost": 10,
+      "attribution": "显微站复核一组",
+      "c": 0,
+      "z": 0,
+      "t": 0,
+      "approved_rank": 1,
+      "preferred": true,
+      "source_clause": "P 的 x 可取 0.5 或 0.49，均以前者优先"
+    },
+    {
+      "detail_no": "MX-60071-P-02",
+      "detail_order": 2,
+      "point_id": "P",
+      "occurrence_name": "P",
+      "x": 0.49,
+      "y": 2.0,
+      "cost": 12,
+      "attribution": "显微站复核一组",
+      "c": 0,
+      "z": 0,
+      "t": 0,
+      "approved_rank": 2,
+      "preferred": false,
+      "source_clause": "P 的 x 可取 0.5 或 0.49（次选）；为与 Q=0.51 拉开整数格必须取 0.49"
+    },
+    {
+      "detail_no": "MX-60071-Q-01",
+      "detail_order": 3,
+      "point_id": "Q",
+      "occurrence_name": "Q",
+      "x": 1.49,
+      "y": 2.0,
+      "cost": 10,
+      "attribution": "显微站复核二组",
+      "c": 0,
+      "z": 0,
+      "t": 0,
+      "approved_rank": 1,
+      "preferred": true,
+      "source_clause": "Q 可取 1.49 或 0.51，均以前者优先"
+    },
+    {
+      "detail_no": "MX-60071-Q-02",
+      "detail_order": 4,
+      "point_id": "Q",
+      "occurrence_name": "Q",
+      "x": 0.51,
+      "y": 2.0,
+      "cost": 12,
+      "attribution": "显微站复核二组",
+      "c": 0,
+      "z": 0,
+      "t": 0,
+      "approved_rank": 2,
+      "preferred": false,
+      "source_clause": "Q 可取 1.49 或 0.51（次选）；测距<=0.1 且与 P=0.49 分属两个整数格，必须取 0.51"
+    }
+  ],
+  "legacy_records": [
+    {
+      "record_id": "OLD-LOCK-CELL0-CH1",
+      "occurrence_name": "旧值班签点-整数格0-异通道",
+      "locked_cell": [0, 2],
+      "scope": {"c": [1], "z": [0], "t": [0]},
+      "signed": true,
+      "must_not_change": true,
+      "source_clause": "再签一条……旧点占住整数格 0；若旧点只适用于另一个不重叠通道，原先那对新点仍可交（本工单采用此可行情形）"
+    },
+    {
+      "record_id": "OLD-POS-CELL22-C0",
+      "occurrence_name": "旧点位-格2-2",
+      "locked_cell": [2, 2],
+      "scope": {"c": [0], "z": [0], "t": [0]},
+      "signed": false,
+      "must_not_change": true,
+      "source_clause": "另有若干旧点位置……不得更改"
+    },
+    {
+      "record_id": "OLD-DUP-NAME-VALUE-A",
+      "occurrence_name": "旧点-同名同值记录",
+      "locked_cell": [3, 2],
+      "scope": {"c": [0], "z": [0], "t": [0]},
+      "signed": false,
+      "must_not_change": true,
+      "source_clause": "两条真实记录同名或同值也不能假作同一件（记录 A，编号独立）"
+    },
+    {
+      "record_id": "OLD-DUP-NAME-VALUE-B",
+      "occurrence_name": "旧点-同名同值记录",
+      "locked_cell": [3, 2],
+      "scope": {"c": [1], "z": [0], "t": [0]},
+      "signed": false,
+      "must_not_change": true,
+      "source_clause": "两条真实记录同名或同值也不能假作同一件（记录 B，与 A 同名同值但编号/平面不同，保留为两件）"
+    }
+  ],
+  "counterfactual_probes": [
+    {
+      "probe_id": "PROBE-ALL-CHANNEL-CELL0",
+      "description": "把签住格0的旧点改为适用于本帧所有通道(c=all)，且 P 在本帧该通道有效：P=0.49 的格(0,2)被占，无共同交法",
+      "legacy_override": {"record_id": "OLD-LOCK-CELL0-CH1", "scope": {"c": "all", "z": [0], "t": [0]}},
+      "expect_feasible": false
+    },
+    {
+      "probe_id": "PROBE-DISJOINT-CHANNEL",
+      "description": "签住格0的旧点只在不重叠的 c=1：真实工单情形，P/Q 在 c=0，原对 P=0.49、Q=0.51 仍可交",
+      "legacy_override": null,
+      "expect_feasible": true,
+      "expect_selected_details": ["MX-60071-P-02", "MX-60071-Q-02"]
+    }
+  ]
+}

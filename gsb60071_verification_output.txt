@@ -1,0 +1,34 @@
+PASS single-task-zip — task zips=['GSB1109-PERSONAL-60071_ROI.zip']
+PASS no-per-combination-archives — combo zips=[]
+PASS zip-exists — GSB1109-PERSONAL-60071_ROI.zip
+PASS zip-entries — ['P.roi', 'Q.roi']
+PASS P.roi-magic-Iout — b'Iout'
+  byte-section P.roi: roitype=10 n=1 bounds(l,t,r,b)=(0, 2, 1, 3) legacy_cell=(0, 2) raw_float=(0.49000000953674316,2.0)
+PASS Q.roi-magic-Iout — b'Iout'
+  byte-section Q.roi: roitype=10 n=1 bounds(l,t,r,b)=(1, 2, 2, 3) legacy_cell=(1, 2) raw_float=(0.5099999904632568,2.0)
+PASS P-byte-cell-(0,2) — (0, 2)
+PASS Q-byte-cell-(1,2) — (1, 2)
+PASS P-byte-float-0.49 — 0.49000000953674316
+PASS Q-byte-float-0.51 — 0.5099999904632568
+PASS both-y-2 — (2.0, 2.0)
+PASS roiread-count-2 — got 2
+PASS roi-internal-names-preserved — ['P', 'Q']
+PASS reopened-distance<=0.1 — distance=0.019999981
+PASS reopened-distance~0.02 — distance=0.019999981
+PASS api-legacy-cells — P=(0, 2) Q=(1, 2)
+PASS two-distinct-cells — P=(0, 2) Q=(1, 2)
+PASS P-axis-sections-1based — (1, 1, 1)
+PASS Q-axis-sections-1based — (1, 1, 1)
+PASS point-roi-type — roitype=10
+PASS naive-pair-overlaps-cell-1 — P0.5=(1, 2) Q0.51=(1, 2) dist=0.010000
+PASS naive-pair-passes-distance-only — dist=0.010000
+PASS candidate-table-columns — ['候选优先序', '前者优先', '原发生名', '复核点', '层z(0基)', '帧t(0基)', '明细编号', '明细顺序', '标注归属', '获准浮点x', '获准浮点y', '费用', '通道c(0基)', '题面依据']
+PASS candidate-table-4-rows — rows=4
+PASS candidate-table-names — {'P', 'Q'}
+PASS audit-selection — ['MX-60071-P-02', 'MX-60071-Q-02']
+PASS audit-probes-match — [('PROBE-ALL-CHANNEL-CELL0', False), ('PROBE-DISJOINT-CHANNEL', True)]
+PASS independent-optimum-real-scope — [('MX-60071-P-02', 'MX-60071-Q-02', 24, (2, 4))]
+PASS independent-all-channel-probe-infeasible — []
+
+SUMMARY: 29 passed, 0 failed
+VERIFY PASS: delivered ZIP satisfies both stations and all work-order constraints

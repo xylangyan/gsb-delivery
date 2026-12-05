@@ -1,0 +1,579 @@
+{
+  "question_id": "GSB1109-PERSONAL-60071",
+  "archive": "GSB1109-PERSONAL-60071_ROI.zip",
+  "archive_sha256": "4002813c7472e137352970d2d3232f05b83a6ef6bd70b964f07d12dff088f801",
+  "selected_detail_nos": [
+    "MX-60071-P-02",
+    "MX-60071-Q-02"
+  ],
+  "winner": {
+    "pair_id": "small-item-distance",
+    "selections": [
+      {
+        "point_id": "P",
+        "detail_no": "MX-60071-P-02",
+        "detail_order": 2,
+        "occurrence_name": "P",
+        "approved_x": 0.49,
+        "approved_y": 2.0,
+        "cost": 12,
+        "attribution": "显微站复核一组",
+        "c": 0,
+        "z": 0,
+        "t": 0,
+        "chain": {
+          "name": "P",
+          "float_x": 0.49000000953674316,
+          "float_y": 2.0,
+          "float32_x": 0.49000000953674316,
+          "integer_relative_xy": [
+            0,
+            0
+          ],
+          "left": 0,
+          "top": 2,
+          "right": 1,
+          "bottom": 3,
+          "grid_cell_xy": [
+            0,
+            2
+          ],
+          "c_stored_1based": 1,
+          "z_stored_1based": 1,
+          "t_stored_1based": 1,
+          "roitype": 10,
+          "subpixel_resolution": true
+        }
+      },
+      {
+        "point_id": "Q",
+        "detail_no": "MX-60071-Q-02",
+        "detail_order": 4,
+        "occurrence_name": "Q",
+        "approved_x": 0.51,
+        "approved_y": 2.0,
+        "cost": 12,
+        "attribution": "显微站复核二组",
+        "c": 0,
+        "z": 0,
+        "t": 0,
+        "chain": {
+          "name": "Q",
+          "float_x": 0.5099999904632568,
+          "float_y": 2.0,
+          "float32_x": 0.5099999904632568,
+          "integer_relative_xy": [
+            0,
+            0
+          ],
+          "left": 1,
+          "top": 2,
+          "right": 2,
+          "bottom": 3,
+          "grid_cell_xy": [
+            1,
+            2
+          ],
+          "c_stored_1based": 1,
+          "z_stored_1based": 1,
+          "t_stored_1based": 1,
+          "roitype": 10,
+          "subpixel_resolution": true
+        }
+      }
+    ],
+    "distance_after_reopen": 0.019999980926513672,
+    "max_distance": 0.1,
+    "cells": {
+      "P": [
+        0,
+        2
+      ],
+      "Q": [
+        1,
+        2
+      ]
+    },
+    "distinct_cells": true,
+    "legacy_lock_hits": [],
+    "total_cost": 24,
+    "detail_order_key": [
+      2,
+      4
+    ],
+    "feasible": true,
+    "reasons": []
+  },
+  "zip_readback": [
+    {
+      "name": "P",
+      "float_x": 0.49000000953674316,
+      "float_y": 2.0,
+      "float32_x": 0.49000000953674316,
+      "integer_relative_xy": [
+        0,
+        0
+      ],
+      "left": 0,
+      "top": 2,
+      "right": 1,
+      "bottom": 3,
+      "grid_cell_xy": [
+        0,
+        2
+      ],
+      "c_stored_1based": 1,
+      "z_stored_1based": 1,
+      "t_stored_1based": 1,
+      "roitype": 10,
+      "subpixel_resolution": true
+    },
+    {
+      "name": "Q",
+      "float_x": 0.5099999904632568,
+      "float_y": 2.0,
+      "float32_x": 0.5099999904632568,
+      "integer_relative_xy": [
+        0,
+        0
+      ],
+      "left": 1,
+      "top": 2,
+      "right": 2,
+      "bottom": 3,
+      "grid_cell_xy": [
+        1,
+        2
+      ],
+      "c_stored_1based": 1,
+      "z_stored_1based": 1,
+      "t_stored_1based": 1,
+      "roitype": 10,
+      "subpixel_resolution": true
+    }
+  ],
+  "matrix": [
+    {
+      "pair_id": "small-item-distance",
+      "selections": [
+        {
+          "point_id": "P",
+          "detail_no": "MX-60071-P-01",
+          "detail_order": 1,
+          "occurrence_name": "P",
+          "approved_x": 0.5,
+          "approved_y": 2.0,
+          "cost": 10,
+          "attribution": "显微站复核一组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "P",
+            "float_x": 0.5,
+            "float_y": 2.0,
+            "float32_x": 0.5,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 1,
+            "top": 2,
+            "right": 2,
+            "bottom": 3,
+            "grid_cell_xy": [
+              1,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        },
+        {
+          "point_id": "Q",
+          "detail_no": "MX-60071-Q-01",
+          "detail_order": 3,
+          "occurrence_name": "Q",
+          "approved_x": 1.49,
+          "approved_y": 2.0,
+          "cost": 10,
+          "attribution": "显微站复核二组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "Q",
+            "float_x": 1.4900000095367432,
+            "float_y": 2.0,
+            "float32_x": 1.4900000095367432,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 1,
+            "top": 2,
+            "right": 2,
+            "bottom": 3,
+            "grid_cell_xy": [
+              1,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        }
+      ],
+      "distance_after_reopen": 0.9900000095367432,
+      "max_distance": 0.1,
+      "cells": {
+        "P": [
+          1,
+          2
+        ],
+        "Q": [
+          1,
+          2
+        ]
+      },
+      "distinct_cells": false,
+      "legacy_lock_hits": [],
+      "total_cost": 20,
+      "detail_order_key": [
+        1,
+        3
+      ],
+      "feasible": false,
+      "reasons": [
+        "distance 0.990000 > max 0.1",
+        "same integer cell [1, 2] on legacy duty map"
+      ]
+    },
+    {
+      "pair_id": "small-item-distance",
+      "selections": [
+        {
+          "point_id": "P",
+          "detail_no": "MX-60071-P-01",
+          "detail_order": 1,
+          "occurrence_name": "P",
+          "approved_x": 0.5,
+          "approved_y": 2.0,
+          "cost": 10,
+          "attribution": "显微站复核一组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "P",
+            "float_x": 0.5,
+            "float_y": 2.0,
+            "float32_x": 0.5,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 1,
+            "top": 2,
+            "right": 2,
+            "bottom": 3,
+            "grid_cell_xy": [
+              1,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        },
+        {
+          "point_id": "Q",
+          "detail_no": "MX-60071-Q-02",
+          "detail_order": 4,
+          "occurrence_name": "Q",
+          "approved_x": 0.51,
+          "approved_y": 2.0,
+          "cost": 12,
+          "attribution": "显微站复核二组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "Q",
+            "float_x": 0.5099999904632568,
+            "float_y": 2.0,
+            "float32_x": 0.5099999904632568,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 1,
+            "top": 2,
+            "right": 2,
+            "bottom": 3,
+            "grid_cell_xy": [
+              1,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        }
+      ],
+      "distance_after_reopen": 0.009999990463256836,
+      "max_distance": 0.1,
+      "cells": {
+        "P": [
+          1,
+          2
+        ],
+        "Q": [
+          1,
+          2
+        ]
+      },
+      "distinct_cells": false,
+      "legacy_lock_hits": [],
+      "total_cost": 22,
+      "detail_order_key": [
+        1,
+        4
+      ],
+      "feasible": false,
+      "reasons": [
+        "same integer cell [1, 2] on legacy duty map"
+      ]
+    },
+    {
+      "pair_id": "small-item-distance",
+      "selections": [
+        {
+          "point_id": "P",
+          "detail_no": "MX-60071-P-02",
+          "detail_order": 2,
+          "occurrence_name": "P",
+          "approved_x": 0.49,
+          "approved_y": 2.0,
+          "cost": 12,
+          "attribution": "显微站复核一组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "P",
+            "float_x": 0.49000000953674316,
+            "float_y": 2.0,
+            "float32_x": 0.49000000953674316,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 0,
+            "top": 2,
+            "right": 1,
+            "bottom": 3,
+            "grid_cell_xy": [
+              0,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        },
+        {
+          "point_id": "Q",
+          "detail_no": "MX-60071-Q-01",
+          "detail_order": 3,
+          "occurrence_name": "Q",
+          "approved_x": 1.49,
+          "approved_y": 2.0,
+          "cost": 10,
+          "attribution": "显微站复核二组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "Q",
+            "float_x": 1.4900000095367432,
+            "float_y": 2.0,
+            "float32_x": 1.4900000095367432,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 1,
+            "top": 2,
+            "right": 2,
+            "bottom": 3,
+            "grid_cell_xy": [
+              1,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        }
+      ],
+      "distance_after_reopen": 1.0,
+      "max_distance": 0.1,
+      "cells": {
+        "P": [
+          0,
+          2
+        ],
+        "Q": [
+          1,
+          2
+        ]
+      },
+      "distinct_cells": true,
+      "legacy_lock_hits": [],
+      "total_cost": 22,
+      "detail_order_key": [
+        2,
+        3
+      ],
+      "feasible": false,
+      "reasons": [
+        "distance 1.000000 > max 0.1"
+      ]
+    },
+    {
+      "pair_id": "small-item-distance",
+      "selections": [
+        {
+          "point_id": "P",
+          "detail_no": "MX-60071-P-02",
+          "detail_order": 2,
+          "occurrence_name": "P",
+          "approved_x": 0.49,
+          "approved_y": 2.0,
+          "cost": 12,
+          "attribution": "显微站复核一组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "P",
+            "float_x": 0.49000000953674316,
+            "float_y": 2.0,
+            "float32_x": 0.49000000953674316,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 0,
+            "top": 2,
+            "right": 1,
+            "bottom": 3,
+            "grid_cell_xy": [
+              0,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        },
+        {
+          "point_id": "Q",
+          "detail_no": "MX-60071-Q-02",
+          "detail_order": 4,
+          "occurrence_name": "Q",
+          "approved_x": 0.51,
+          "approved_y": 2.0,
+          "cost": 12,
+          "attribution": "显微站复核二组",
+          "c": 0,
+          "z": 0,
+          "t": 0,
+          "chain": {
+            "name": "Q",
+            "float_x": 0.5099999904632568,
+            "float_y": 2.0,
+            "float32_x": 0.5099999904632568,
+            "integer_relative_xy": [
+              0,
+              0
+            ],
+            "left": 1,
+            "top": 2,
+            "right": 2,
+            "bottom": 3,
+            "grid_cell_xy": [
+              1,
+              2
+            ],
+            "c_stored_1based": 1,
+            "z_stored_1based": 1,
+            "t_stored_1based": 1,
+            "roitype": 10,
+            "subpixel_resolution": true
+          }
+        }
+      ],
+      "distance_after_reopen": 0.019999980926513672,
+      "max_distance": 0.1,
+      "cells": {
+        "P": [
+          0,
+          2
+        ],
+        "Q": [
+          1,
+          2
+        ]
+      },
+      "distinct_cells": true,
+      "legacy_lock_hits": [],
+      "total_cost": 24,
+      "detail_order_key": [
+        2,
+        4
+      ],
+      "feasible": true,
+      "reasons": []
+    }
+  ],
+  "probes": [
+    {
+      "probe_id": "PROBE-ALL-CHANNEL-CELL0",
+      "description": "把签住格0的旧点改为适用于本帧所有通道(c=all)，且 P 在本帧该通道有效：P=0.49 的格(0,2)被占，无共同交法",
+      "expect_feasible": false,
+      "observed_feasible": false,
+      "matches_expectation": true,
+      "feasible_detail_sets": []
+    },
+    {
+      "probe_id": "PROBE-DISJOINT-CHANNEL",
+      "description": "签住格0的旧点只在不重叠的 c=1：真实工单情形，P/Q 在 c=0，原对 P=0.49、Q=0.51 仍可交",
+      "expect_feasible": true,
+      "observed_feasible": true,
+      "matches_expectation": true,
+      "feasible_detail_sets": [
+        [
+          "MX-60071-P-02",
+          "MX-60071-Q-02"
+        ]
+      ]
+    }
+  ]
+}
