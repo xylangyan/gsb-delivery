@@ -1,0 +1,1242 @@
+{
+  "task": "GSB1109-PERSONAL-60099",
+  "generated_at": "2026-12-06 (synthetic offline reconstruction)",
+  "offline": true,
+  "network_requests": 0,
+  "initial_settings": {
+    "redirector_defaults": {
+      "strict": true,
+      "max_hops": 5
+    },
+    "reconstruction_initial_strict": true,
+    "reconstruction_initial_max_hops": 5,
+    "experiment_a_strict": true,
+    "experiment_b_strict": false,
+    "redirect_codes": [
+      300,
+      301,
+      302,
+      303,
+      307,
+      308
+    ],
+    "strict_sensitive_codes": [
+      300,
+      301,
+      302
+    ],
+    "unsafe_verbs": [
+      "put",
+      "delete",
+      "post"
+    ]
+  },
+  "archive": {
+    "captures": [
+      {
+        "id": "CAP-ROOT-01",
+        "receiver": "https://source.invalid",
+        "kind": "real",
+        "status": 303,
+        "location": "start",
+        "derived_from": null,
+        "body_sha256": null,
+        "body_bytes": null,
+        "note": "主样本第一跳：合成 POST /inbox/start 的 See Other；Location 为相对引用 start（RFC3986 合并到 /inbox/ 后仍为 /inbox/start）"
+      },
+      {
+        "id": "CAP-ROOT-02",
+        "receiver": "https://source.invalid",
+        "kind": "real",
+        "status": 302,
+        "location": "../pack",
+        "derived_from": null,
+        "body_sha256": null,
+        "body_bytes": null,
+        "note": "对同一绝对地址 https://source.invalid/inbox/start 的 GET 收到的 302；../pack 经基址解析到 /pack"
+      },
+      {
+        "id": "CAP-ROOT-03",
+        "receiver": "https://source.invalid",
+        "kind": "real",
+        "status": 200,
+        "location": null,
+        "derived_from": null,
+        "body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "body_bytes": 785,
+        "note": "root 站最终落档正文 https://source.invalid/pack（ROOT-PACK）"
+      },
+      {
+        "id": "CAP-COLD-01",
+        "receiver": "https://source.invalid/cold",
+        "kind": "real",
+        "status": 302,
+        "location": "../pack",
+        "derived_from": null,
+        "body_sha256": null,
+        "body_bytes": null,
+        "note": "独立冷采集 https://source.invalid/cold/inbox/start 收到与 root 第二跳相同的 ../pack"
+      },
+      {
+        "id": "CAP-COLD-02",
+        "receiver": "https://source.invalid/cold",
+        "kind": "real",
+        "status": 200,
+        "location": null,
+        "derived_from": null,
+        "body_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+        "body_bytes": 641,
+        "note": "cold 站最终落档正文 https://source.invalid/cold/pack（COLD-PACK）；索引一度只登记 basename pack"
+      },
+      {
+        "id": "CAP-ALDER-01",
+        "receiver": "https://alder.invalid",
+        "kind": "real",
+        "status": 302,
+        "location": "../pack",
+        "derived_from": null,
+        "body_sha256": null,
+        "body_bytes": null,
+        "note": "第三台接收端 alder.invalid 的同形跳转，构成候选请求表中的另一条完整匹配"
+      },
+      {
+        "id": "CAP-ALDER-02",
+        "receiver": "https://alder.invalid",
+        "kind": "real",
+        "status": 200,
+        "location": null,
+        "derived_from": null,
+        "body_sha256": "067721af41fe80dcf80c1ab002cbfd58b5482c8f58a8a8a731ad6c6559987da1",
+        "body_bytes": 497,
+        "note": "alder 站最终落档正文 https://alder.invalid/pack（ALDER-PACK）"
+      },
+      {
+        "id": "EXP-CAP-ROOT-01-302",
+        "receiver": "https://source.invalid",
+        "kind": "experiment",
+        "status": 302,
+        "location": "start",
+        "derived_from": "CAP-ROOT-01",
+        "body_sha256": null,
+        "body_bytes": null,
+        "note": "反事实变体：把主样本第一跳状态从 303 换成 302；使用独立捕获号，不重复占用 CAP-ROOT-01"
+      }
+    ],
+    "initiations": [
+      {
+        "id": "REQ-ROOT-01",
+        "label": "主样本：合成 POST 总站入库起点",
+        "receiver": "https://source.invalid",
+        "initial_method": "POST",
+        "initial_uri": "https://source.invalid/inbox/start",
+        "capture_chain": [
+          "CAP-ROOT-01",
+          "CAP-ROOT-02",
+          "CAP-ROOT-03"
+        ],
+        "routes": [
+          {
+            "verb": "post",
+            "uri": "https://source.invalid/inbox/start",
+            "capture_id": "CAP-ROOT-01"
+          },
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/inbox/start",
+            "capture_id": "CAP-ROOT-02"
+          },
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/pack",
+            "capture_id": "CAP-ROOT-03"
+          }
+        ],
+        "note": "工单指定样本：POST 得 303 Location: start；随后对同一绝对地址发 GET（不是重放 POST）"
+      },
+      {
+        "id": "REQ-COLD-01",
+        "label": "独立采集：cold 分支 GET 入库起点",
+        "receiver": "https://source.invalid/cold",
+        "initial_method": "GET",
+        "initial_uri": "https://source.invalid/cold/inbox/start",
+        "capture_chain": [
+          "CAP-COLD-01",
+          "CAP-COLD-02"
+        ],
+        "routes": [
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/cold/inbox/start",
+            "capture_id": "CAP-COLD-01"
+          },
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/cold/pack",
+            "capture_id": "CAP-COLD-02"
+          }
+        ],
+        "note": "与主样本互不共享捕获号；相同 ../pack 解析到 /cold/pack"
+      },
+      {
+        "id": "REQ-ALDER-01",
+        "label": "候选请求：第三台接收端 alder GET 入库起点",
+        "receiver": "https://alder.invalid",
+        "initial_method": "GET",
+        "initial_uri": "https://alder.invalid/inbox/start",
+        "capture_chain": [
+          "CAP-ALDER-01",
+          "CAP-ALDER-02"
+        ],
+        "routes": [
+          {
+            "verb": "get",
+            "uri": "https://alder.invalid/inbox/start",
+            "capture_id": "CAP-ALDER-01"
+          },
+          {
+            "verb": "get",
+            "uri": "https://alder.invalid/pack",
+            "capture_id": "CAP-ALDER-02"
+          }
+        ],
+        "note": "用于制造多条完整匹配落到不同正文的情形；无签单报告不得直接猜"
+      }
+    ],
+    "receipts": [
+      {
+        "id": "RCPT-ROOT",
+        "capture_id": "CAP-ROOT-03",
+        "final_url": "https://source.invalid/pack",
+        "body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "signer": "GSB1109-ARCHIVE-LOCAL-SIGNER-01",
+        "payload": "CAP-ROOT-03|https://source.invalid/pack|b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "signature": "3dead638058bfe3d399c08480554a53a97a537597464cc7c18f1d06546000699",
+        "valid": true
+      },
+      {
+        "id": "RCPT-COLD",
+        "capture_id": "CAP-COLD-02",
+        "final_url": "https://source.invalid/cold/pack",
+        "body_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+        "signer": "GSB1109-ARCHIVE-LOCAL-SIGNER-01",
+        "payload": "CAP-COLD-02|https://source.invalid/cold/pack|a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+        "signature": "365073da9d9217cbd63745c4ef65fdd608c53838c62bcd90adb39674a438bc2a",
+        "valid": true
+      },
+      {
+        "id": "RCPT-ALDER",
+        "capture_id": "CAP-ALDER-02",
+        "final_url": "https://alder.invalid/pack",
+        "body_sha256": "067721af41fe80dcf80c1ab002cbfd58b5482c8f58a8a8a731ad6c6559987da1",
+        "signer": "GSB1109-ARCHIVE-LOCAL-SIGNER-01",
+        "payload": "CAP-ALDER-02|https://alder.invalid/pack|067721af41fe80dcf80c1ab002cbfd58b5482c8f58a8a8a731ad6c6559987da1",
+        "signature": "29cf140a9b7be0b1e94c8dfcd1b2b43c33f00f51907d5471e6c6db94b1d3b666",
+        "valid": true
+      }
+    ],
+    "reports": [
+      {
+        "id": "RIBO-01",
+        "title": "《2026-12-01 总站日报》",
+        "registered_url": "https://source.invalid/pack",
+        "claimed_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "receipt_id": "RCPT-ROOT",
+        "signed": true,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01"
+        ],
+        "note": "登记 URL 为完整绝对地址，签单指向 CAP-ROOT-03"
+      },
+      {
+        "id": "RIBO-02",
+        "title": "《2026-12-02 冷站日报》",
+        "registered_url": "pack",
+        "claimed_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+        "receipt_id": "RCPT-COLD",
+        "signed": true,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01",
+          "REQ-COLD-01"
+        ],
+        "note": "最终副本登记一度只写 pack；URL 本身无法区分 root 与 cold，靠实际重放链路与已签摘要归属"
+      },
+      {
+        "id": "RIBO-03",
+        "title": "《2026-12-03 总站补采日报》",
+        "registered_url": "pack",
+        "claimed_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "receipt_id": "RCPT-ROOT",
+        "signed": true,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01",
+          "REQ-COLD-01"
+        ],
+        "note": "同样只登记 pack，但其已签摘要属于 ROOT 正文；与 RIBO-02 的不同签单排除 URL -only 的互换猜配"
+      },
+      {
+        "id": "RIBO-04",
+        "title": "《2026-12-04 合订草稿（未签）》",
+        "registered_url": "pack",
+        "claimed_sha256": null,
+        "receipt_id": null,
+        "signed": false,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01",
+          "REQ-COLD-01",
+          "REQ-ALDER-01"
+        ],
+        "note": "只留下 URL 标识，没有可用的已签摘要；三条完整匹配落到三份不同正文，只给前后动作，不直接签"
+      }
+    ],
+    "experiments": [
+      {
+        "id": "EXP-STRICT-ROOT-302",
+        "label": "实验 A：第一跳 303→302，strict=true（库默认）",
+        "initial_method": "POST",
+        "initial_uri": "https://source.invalid/inbox/start",
+        "strict": true,
+        "max_hops": 5,
+        "real": false,
+        "route_capture_chain": [
+          "EXP-CAP-ROOT-01-302"
+        ],
+        "note": "strict 下 POST 遇到 302 属于 STRICT_SENSITIVE_CODES + UNSAFE_VERBS，Redirector 抛 StateError，不发那个 GET"
+      },
+      {
+        "id": "EXP-LAX-ROOT-302",
+        "label": "实验 B：第一跳 303→302，strict=false 重放",
+        "initial_method": "POST",
+        "initial_uri": "https://source.invalid/inbox/start",
+        "strict": false,
+        "max_hops": 5,
+        "real": false,
+        "route_capture_chain": [
+          "EXP-CAP-ROOT-01-302",
+          "CAP-ROOT-02",
+          "CAP-ROOT-03"
+        ],
+        "note": "非 strict 允许跟随：POST 被降级为 GET 到同一绝对地址，随后走完 ../pack → /pack"
+      }
+    ]
+  },
+  "capture_use_ledger": [
+    {
+      "capture_id": "CAP-ROOT-01",
+      "actor_id": "REQ-ROOT-01",
+      "kind": "real_initiation",
+      "seq": 1
+    },
+    {
+      "capture_id": "CAP-ROOT-02",
+      "actor_id": "REQ-ROOT-01",
+      "kind": "real_initiation",
+      "seq": 2
+    },
+    {
+      "capture_id": "CAP-ROOT-03",
+      "actor_id": "REQ-ROOT-01",
+      "kind": "real_initiation",
+      "seq": 3
+    },
+    {
+      "capture_id": "CAP-COLD-01",
+      "actor_id": "REQ-COLD-01",
+      "kind": "real_initiation",
+      "seq": 4
+    },
+    {
+      "capture_id": "CAP-COLD-02",
+      "actor_id": "REQ-COLD-01",
+      "kind": "real_initiation",
+      "seq": 5
+    },
+    {
+      "capture_id": "CAP-ALDER-01",
+      "actor_id": "REQ-ALDER-01",
+      "kind": "real_initiation",
+      "seq": 6
+    },
+    {
+      "capture_id": "CAP-ALDER-02",
+      "actor_id": "REQ-ALDER-01",
+      "kind": "real_initiation",
+      "seq": 7
+    },
+    {
+      "capture_id": "EXP-CAP-ROOT-01-302",
+      "actor_id": "EXP-STRICT-ROOT-302",
+      "kind": "experiment_replay",
+      "seq": 8
+    },
+    {
+      "capture_id": "EXP-CAP-ROOT-01-302",
+      "actor_id": "EXP-LAX-ROOT-302",
+      "kind": "experiment_replay",
+      "seq": 9
+    },
+    {
+      "capture_id": "CAP-ROOT-02",
+      "actor_id": "EXP-LAX-ROOT-302",
+      "kind": "experiment_replay",
+      "seq": 10
+    },
+    {
+      "capture_id": "CAP-ROOT-03",
+      "actor_id": "EXP-LAX-ROOT-302",
+      "kind": "experiment_replay",
+      "seq": 11
+    },
+    {
+      "capture_id": "CAP-ROOT-01",
+      "actor_id": "REQ-ROOT-01",
+      "kind": "real_initiation",
+      "seq": 12
+    }
+  ],
+  "single_use_guard_self_check": {
+    "capture_id": "CAP-ROOT-01",
+    "first_actor": "REQ-ROOT-01",
+    "second_actor": "REQ-COLD-01",
+    "rejected": true,
+    "error_class": "GSBArchive::CaptureReuseError",
+    "error_message": "捕获号 CAP-ROOT-01 已由真实发起 REQ-ROOT-01 使用；同一捕获号只能由一次真实发起使用，不能再归属于 REQ-COLD-01"
+  },
+  "real_replays": [
+    {
+      "scenario": {
+        "id": "REQ-ROOT-01",
+        "label": "主样本：合成 POST 总站入库起点",
+        "receiver": "https://source.invalid",
+        "initial_method": "POST",
+        "initial_uri": "https://source.invalid/inbox/start",
+        "capture_chain": [
+          "CAP-ROOT-01",
+          "CAP-ROOT-02",
+          "CAP-ROOT-03"
+        ],
+        "routes": [
+          {
+            "verb": "post",
+            "uri": "https://source.invalid/inbox/start",
+            "capture_id": "CAP-ROOT-01"
+          },
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/inbox/start",
+            "capture_id": "CAP-ROOT-02"
+          },
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/pack",
+            "capture_id": "CAP-ROOT-03"
+          }
+        ],
+        "note": "工单指定样本：POST 得 303 Location: start；随后对同一绝对地址发 GET（不是重放 POST）"
+      },
+      "effective_strict": true,
+      "effective_max_hops": 5,
+      "completed": true,
+      "terminal_capture_id": "CAP-ROOT-03",
+      "final_url": "https://source.invalid/pack",
+      "terminal_body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+      "request_calls": [
+        {
+          "seq": 1,
+          "verb": "POST",
+          "uri": "https://source.invalid/inbox/start",
+          "capture_id": "CAP-ROOT-01",
+          "status": 303,
+          "location": "start"
+        },
+        {
+          "seq": 2,
+          "verb": "GET",
+          "uri": "https://source.invalid/inbox/start",
+          "capture_id": "CAP-ROOT-02",
+          "status": 302,
+          "location": "../pack"
+        },
+        {
+          "seq": 3,
+          "verb": "GET",
+          "uri": "https://source.invalid/pack",
+          "capture_id": "CAP-ROOT-03",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "error_class": null,
+      "error_message": null,
+      "hops": [
+        {
+          "seq": 1,
+          "capture_id": "CAP-ROOT-01",
+          "receiver": "https://source.invalid",
+          "capture_kind": "real",
+          "status": 303,
+          "location_raw": "start",
+          "request_method": "post",
+          "current_request_uri": "https://source.invalid/inbox/start",
+          "base_uri_for_location": "https://source.invalid/inbox/start",
+          "decision": "followed",
+          "next_method": "get",
+          "next_uri": "https://source.invalid/inbox/start",
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": null,
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        },
+        {
+          "seq": 2,
+          "capture_id": "CAP-ROOT-02",
+          "receiver": "https://source.invalid",
+          "capture_kind": "real",
+          "status": 302,
+          "location_raw": "../pack",
+          "request_method": "get",
+          "current_request_uri": "https://source.invalid/inbox/start",
+          "base_uri_for_location": "https://source.invalid/inbox/start",
+          "decision": "followed",
+          "next_method": "get",
+          "next_uri": "https://source.invalid/pack",
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": null,
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        },
+        {
+          "seq": 3,
+          "capture_id": "CAP-ROOT-03",
+          "receiver": "https://source.invalid",
+          "capture_kind": "real",
+          "status": 200,
+          "location_raw": null,
+          "request_method": "get",
+          "current_request_uri": "https://source.invalid/pack",
+          "base_uri_for_location": "https://source.invalid/pack",
+          "decision": "stopped",
+          "next_method": null,
+          "next_uri": null,
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": "响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文",
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+          "terminal_body_bytes": 785
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "REQ-COLD-01",
+        "label": "独立采集：cold 分支 GET 入库起点",
+        "receiver": "https://source.invalid/cold",
+        "initial_method": "GET",
+        "initial_uri": "https://source.invalid/cold/inbox/start",
+        "capture_chain": [
+          "CAP-COLD-01",
+          "CAP-COLD-02"
+        ],
+        "routes": [
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/cold/inbox/start",
+            "capture_id": "CAP-COLD-01"
+          },
+          {
+            "verb": "get",
+            "uri": "https://source.invalid/cold/pack",
+            "capture_id": "CAP-COLD-02"
+          }
+        ],
+        "note": "与主样本互不共享捕获号；相同 ../pack 解析到 /cold/pack"
+      },
+      "effective_strict": true,
+      "effective_max_hops": 5,
+      "completed": true,
+      "terminal_capture_id": "CAP-COLD-02",
+      "final_url": "https://source.invalid/cold/pack",
+      "terminal_body_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+      "request_calls": [
+        {
+          "seq": 1,
+          "verb": "GET",
+          "uri": "https://source.invalid/cold/inbox/start",
+          "capture_id": "CAP-COLD-01",
+          "status": 302,
+          "location": "../pack"
+        },
+        {
+          "seq": 2,
+          "verb": "GET",
+          "uri": "https://source.invalid/cold/pack",
+          "capture_id": "CAP-COLD-02",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "error_class": null,
+      "error_message": null,
+      "hops": [
+        {
+          "seq": 1,
+          "capture_id": "CAP-COLD-01",
+          "receiver": "https://source.invalid/cold",
+          "capture_kind": "real",
+          "status": 302,
+          "location_raw": "../pack",
+          "request_method": "get",
+          "current_request_uri": "https://source.invalid/cold/inbox/start",
+          "base_uri_for_location": "https://source.invalid/cold/inbox/start",
+          "decision": "followed",
+          "next_method": "get",
+          "next_uri": "https://source.invalid/cold/pack",
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": null,
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        },
+        {
+          "seq": 2,
+          "capture_id": "CAP-COLD-02",
+          "receiver": "https://source.invalid/cold",
+          "capture_kind": "real",
+          "status": 200,
+          "location_raw": null,
+          "request_method": "get",
+          "current_request_uri": "https://source.invalid/cold/pack",
+          "base_uri_for_location": "https://source.invalid/cold/pack",
+          "decision": "stopped",
+          "next_method": null,
+          "next_uri": null,
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": "响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文",
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+          "terminal_body_bytes": 641
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "REQ-ALDER-01",
+        "label": "候选请求：第三台接收端 alder GET 入库起点",
+        "receiver": "https://alder.invalid",
+        "initial_method": "GET",
+        "initial_uri": "https://alder.invalid/inbox/start",
+        "capture_chain": [
+          "CAP-ALDER-01",
+          "CAP-ALDER-02"
+        ],
+        "routes": [
+          {
+            "verb": "get",
+            "uri": "https://alder.invalid/inbox/start",
+            "capture_id": "CAP-ALDER-01"
+          },
+          {
+            "verb": "get",
+            "uri": "https://alder.invalid/pack",
+            "capture_id": "CAP-ALDER-02"
+          }
+        ],
+        "note": "用于制造多条完整匹配落到不同正文的情形；无签单报告不得直接猜"
+      },
+      "effective_strict": true,
+      "effective_max_hops": 5,
+      "completed": true,
+      "terminal_capture_id": "CAP-ALDER-02",
+      "final_url": "https://alder.invalid/pack",
+      "terminal_body_sha256": "067721af41fe80dcf80c1ab002cbfd58b5482c8f58a8a8a731ad6c6559987da1",
+      "request_calls": [
+        {
+          "seq": 1,
+          "verb": "GET",
+          "uri": "https://alder.invalid/inbox/start",
+          "capture_id": "CAP-ALDER-01",
+          "status": 302,
+          "location": "../pack"
+        },
+        {
+          "seq": 2,
+          "verb": "GET",
+          "uri": "https://alder.invalid/pack",
+          "capture_id": "CAP-ALDER-02",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "error_class": null,
+      "error_message": null,
+      "hops": [
+        {
+          "seq": 1,
+          "capture_id": "CAP-ALDER-01",
+          "receiver": "https://alder.invalid",
+          "capture_kind": "real",
+          "status": 302,
+          "location_raw": "../pack",
+          "request_method": "get",
+          "current_request_uri": "https://alder.invalid/inbox/start",
+          "base_uri_for_location": "https://alder.invalid/inbox/start",
+          "decision": "followed",
+          "next_method": "get",
+          "next_uri": "https://alder.invalid/pack",
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": null,
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        },
+        {
+          "seq": 2,
+          "capture_id": "CAP-ALDER-02",
+          "receiver": "https://alder.invalid",
+          "capture_kind": "real",
+          "status": 200,
+          "location_raw": null,
+          "request_method": "get",
+          "current_request_uri": "https://alder.invalid/pack",
+          "base_uri_for_location": "https://alder.invalid/pack",
+          "decision": "stopped",
+          "next_method": null,
+          "next_uri": null,
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": "响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文",
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": "067721af41fe80dcf80c1ab002cbfd58b5482c8f58a8a8a731ad6c6559987da1",
+          "terminal_body_bytes": 497
+        }
+      ]
+    }
+  ],
+  "experiment_replays": [
+    {
+      "scenario": {
+        "id": "EXP-STRICT-ROOT-302",
+        "label": "实验 A：第一跳 303→302，strict=true（库默认）",
+        "initial_method": "POST",
+        "initial_uri": "https://source.invalid/inbox/start",
+        "strict": true,
+        "max_hops": 5,
+        "real": false,
+        "route_capture_chain": [
+          "EXP-CAP-ROOT-01-302"
+        ],
+        "note": "strict 下 POST 遇到 302 属于 STRICT_SENSITIVE_CODES + UNSAFE_VERBS，Redirector 抛 StateError，不发那个 GET"
+      },
+      "effective_strict": true,
+      "effective_max_hops": 5,
+      "completed": false,
+      "terminal_capture_id": null,
+      "final_url": "https://source.invalid/inbox/start",
+      "terminal_body_sha256": null,
+      "request_calls": [
+        {
+          "seq": 1,
+          "verb": "POST",
+          "uri": "https://source.invalid/inbox/start",
+          "capture_id": "EXP-CAP-ROOT-01-302",
+          "status": 302,
+          "location": "start"
+        }
+      ],
+      "error_class": "HTTP::StateError",
+      "error_message": "can't follow 302 Found redirect",
+      "hops": [
+        {
+          "seq": 1,
+          "capture_id": "EXP-CAP-ROOT-01-302",
+          "receiver": "https://source.invalid",
+          "capture_kind": "experiment",
+          "status": 302,
+          "location_raw": "start",
+          "request_method": "post",
+          "current_request_uri": "https://source.invalid/inbox/start",
+          "base_uri_for_location": "https://source.invalid/inbox/start",
+          "decision": "stopped",
+          "next_method": null,
+          "next_uri": null,
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": "strict=true 策略拦截：当前方法 POST 属于 UNSAFE_VERBS=[PUT/DELETE/POST]，状态 302 属于 STRICT_SENSITIVE_CODES=[300, 301, 302]；Redirector#redirect_to 抛出 HTTP::StateError（can't follow 302 Found redirect），下一跳请求未构造、跟随块未调用——替身调用记录中只有初始请求 POST https://source.invalid/inbox/start，因此题述的那个 GET 本次没有发出",
+          "error_class": "HTTP::StateError",
+          "error_message": "can't follow 302 Found redirect",
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "EXP-LAX-ROOT-302",
+        "label": "实验 B：第一跳 303→302，strict=false 重放",
+        "initial_method": "POST",
+        "initial_uri": "https://source.invalid/inbox/start",
+        "strict": false,
+        "max_hops": 5,
+        "real": false,
+        "route_capture_chain": [
+          "EXP-CAP-ROOT-01-302",
+          "CAP-ROOT-02",
+          "CAP-ROOT-03"
+        ],
+        "note": "非 strict 允许跟随：POST 被降级为 GET 到同一绝对地址，随后走完 ../pack → /pack"
+      },
+      "effective_strict": false,
+      "effective_max_hops": 5,
+      "completed": true,
+      "terminal_capture_id": "CAP-ROOT-03",
+      "final_url": "https://source.invalid/pack",
+      "terminal_body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+      "request_calls": [
+        {
+          "seq": 1,
+          "verb": "POST",
+          "uri": "https://source.invalid/inbox/start",
+          "capture_id": "EXP-CAP-ROOT-01-302",
+          "status": 302,
+          "location": "start"
+        },
+        {
+          "seq": 2,
+          "verb": "GET",
+          "uri": "https://source.invalid/inbox/start",
+          "capture_id": "CAP-ROOT-02",
+          "status": 302,
+          "location": "../pack"
+        },
+        {
+          "seq": 3,
+          "verb": "GET",
+          "uri": "https://source.invalid/pack",
+          "capture_id": "CAP-ROOT-03",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "error_class": null,
+      "error_message": null,
+      "hops": [
+        {
+          "seq": 1,
+          "capture_id": "EXP-CAP-ROOT-01-302",
+          "receiver": "https://source.invalid",
+          "capture_kind": "experiment",
+          "status": 302,
+          "location_raw": "start",
+          "request_method": "post",
+          "current_request_uri": "https://source.invalid/inbox/start",
+          "base_uri_for_location": "https://source.invalid/inbox/start",
+          "decision": "followed",
+          "next_method": "get",
+          "next_uri": "https://source.invalid/inbox/start",
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": null,
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        },
+        {
+          "seq": 2,
+          "capture_id": "CAP-ROOT-02",
+          "receiver": "https://source.invalid",
+          "capture_kind": "real",
+          "status": 302,
+          "location_raw": "../pack",
+          "request_method": "get",
+          "current_request_uri": "https://source.invalid/inbox/start",
+          "base_uri_for_location": "https://source.invalid/inbox/start",
+          "decision": "followed",
+          "next_method": "get",
+          "next_uri": "https://source.invalid/pack",
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": null,
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": null,
+          "terminal_body_bytes": null
+        },
+        {
+          "seq": 3,
+          "capture_id": "CAP-ROOT-03",
+          "receiver": "https://source.invalid",
+          "capture_kind": "real",
+          "status": 200,
+          "location_raw": null,
+          "request_method": "get",
+          "current_request_uri": "https://source.invalid/pack",
+          "base_uri_for_location": "https://source.invalid/pack",
+          "decision": "stopped",
+          "next_method": null,
+          "next_uri": null,
+          "resolution_path": "HTTP::Request#redirect -> HTTP::URI#join (RFC 3986 via URI.join)",
+          "stop_reason": "响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文",
+          "error_class": null,
+          "error_message": null,
+          "terminal_body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+          "terminal_body_bytes": 785
+        }
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "report": {
+        "id": "RIBO-01",
+        "title": "《2026-12-01 总站日报》",
+        "registered_url": "https://source.invalid/pack",
+        "claimed_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "receipt_id": "RCPT-ROOT",
+        "signed": true,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01"
+        ],
+        "note": "登记 URL 为完整绝对地址，签单指向 CAP-ROOT-03"
+      },
+      "verdict": "attributed",
+      "reason": "完整链路重放终点正文的 SHA-256 与日报已签摘要一致，且签单 RCPT-ROOT 对 CAP-ROOT-03/https://source.invalid/pack 的 HMAC 校验通过",
+      "chosen_initiation": "REQ-ROOT-01",
+      "chosen_capture": "CAP-ROOT-03",
+      "chosen_final_url": "https://source.invalid/pack",
+      "chosen_body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+      "candidate_initiations": [
+        "REQ-ROOT-01"
+      ],
+      "url_match_initiations": [
+        "REQ-ROOT-01"
+      ],
+      "digest_match_initiations": [
+        "REQ-ROOT-01"
+      ],
+      "receipt_valid": {
+        "REQ-ROOT-01": true
+      },
+      "action_sequences": [
+        [
+          "1. POST https://source.invalid/inbox/start\n   捕获 CAP-ROOT-01 → 303 Location: \"start\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/inbox/start",
+          "2. GET https://source.invalid/inbox/start\n   捕获 CAP-ROOT-02 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/pack",
+          "3. GET https://source.invalid/pack\n   捕获 CAP-ROOT-03 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ]
+      ]
+    },
+    {
+      "report": {
+        "id": "RIBO-02",
+        "title": "《2026-12-02 冷站日报》",
+        "registered_url": "pack",
+        "claimed_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+        "receipt_id": "RCPT-COLD",
+        "signed": true,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01",
+          "REQ-COLD-01"
+        ],
+        "note": "最终副本登记一度只写 pack；URL 本身无法区分 root 与 cold，靠实际重放链路与已签摘要归属"
+      },
+      "verdict": "attributed",
+      "reason": "完整链路重放终点正文的 SHA-256 与日报已签摘要一致，且签单 RCPT-COLD 对 CAP-COLD-02/https://source.invalid/cold/pack 的 HMAC 校验通过",
+      "chosen_initiation": "REQ-COLD-01",
+      "chosen_capture": "CAP-COLD-02",
+      "chosen_final_url": "https://source.invalid/cold/pack",
+      "chosen_body_sha256": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+      "candidate_initiations": [
+        "REQ-ROOT-01",
+        "REQ-COLD-01"
+      ],
+      "url_match_initiations": [
+        "REQ-ROOT-01",
+        "REQ-COLD-01"
+      ],
+      "digest_match_initiations": [
+        "REQ-COLD-01"
+      ],
+      "receipt_valid": {
+        "REQ-ROOT-01": false,
+        "REQ-COLD-01": true
+      },
+      "action_sequences": [
+        [
+          "1. POST https://source.invalid/inbox/start\n   捕获 CAP-ROOT-01 → 303 Location: \"start\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/inbox/start",
+          "2. GET https://source.invalid/inbox/start\n   捕获 CAP-ROOT-02 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/pack",
+          "3. GET https://source.invalid/pack\n   捕获 CAP-ROOT-03 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ],
+        [
+          "1. GET https://source.invalid/cold/inbox/start\n   捕获 CAP-COLD-01 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/cold/inbox/start 转向 → 下一跳 GET https://source.invalid/cold/pack",
+          "2. GET https://source.invalid/cold/pack\n   捕获 CAP-COLD-02 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ]
+      ]
+    },
+    {
+      "report": {
+        "id": "RIBO-03",
+        "title": "《2026-12-03 总站补采日报》",
+        "registered_url": "pack",
+        "claimed_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+        "receipt_id": "RCPT-ROOT",
+        "signed": true,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01",
+          "REQ-COLD-01"
+        ],
+        "note": "同样只登记 pack，但其已签摘要属于 ROOT 正文；与 RIBO-02 的不同签单排除 URL -only 的互换猜配"
+      },
+      "verdict": "attributed",
+      "reason": "完整链路重放终点正文的 SHA-256 与日报已签摘要一致，且签单 RCPT-ROOT 对 CAP-ROOT-03/https://source.invalid/pack 的 HMAC 校验通过",
+      "chosen_initiation": "REQ-ROOT-01",
+      "chosen_capture": "CAP-ROOT-03",
+      "chosen_final_url": "https://source.invalid/pack",
+      "chosen_body_sha256": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+      "candidate_initiations": [
+        "REQ-ROOT-01",
+        "REQ-COLD-01"
+      ],
+      "url_match_initiations": [
+        "REQ-ROOT-01",
+        "REQ-COLD-01"
+      ],
+      "digest_match_initiations": [
+        "REQ-ROOT-01"
+      ],
+      "receipt_valid": {
+        "REQ-ROOT-01": true,
+        "REQ-COLD-01": false
+      },
+      "action_sequences": [
+        [
+          "1. POST https://source.invalid/inbox/start\n   捕获 CAP-ROOT-01 → 303 Location: \"start\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/inbox/start",
+          "2. GET https://source.invalid/inbox/start\n   捕获 CAP-ROOT-02 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/pack",
+          "3. GET https://source.invalid/pack\n   捕获 CAP-ROOT-03 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ],
+        [
+          "1. GET https://source.invalid/cold/inbox/start\n   捕获 CAP-COLD-01 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/cold/inbox/start 转向 → 下一跳 GET https://source.invalid/cold/pack",
+          "2. GET https://source.invalid/cold/pack\n   捕获 CAP-COLD-02 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ]
+      ]
+    },
+    {
+      "report": {
+        "id": "RIBO-04",
+        "title": "《2026-12-04 合订草稿（未签）》",
+        "registered_url": "pack",
+        "claimed_sha256": null,
+        "receipt_id": null,
+        "signed": false,
+        "allowed_initiation_ids": [
+          "REQ-ROOT-01",
+          "REQ-COLD-01",
+          "REQ-ALDER-01"
+        ],
+        "note": "只留下 URL 标识，没有可用的已签摘要；三条完整匹配落到三份不同正文，只给前后动作，不直接签"
+      },
+      "verdict": "ambiguous_multiple_bodies",
+      "reason": "登记标识 \"pack\" 在允许归属表内有 3 条完整匹配，分别落到不同正文 (REQ-ROOT-01→CAP-ROOT-03；REQ-COLD-01→CAP-COLD-02；REQ-ALDER-01→CAP-ALDER-02)；日报无已签摘要可裁决，按要求给出各条前后动作，不直接猜",
+      "chosen_initiation": null,
+      "chosen_capture": null,
+      "chosen_final_url": null,
+      "chosen_body_sha256": null,
+      "candidate_initiations": [
+        "REQ-ROOT-01",
+        "REQ-COLD-01",
+        "REQ-ALDER-01"
+      ],
+      "url_match_initiations": [
+        "REQ-ROOT-01",
+        "REQ-COLD-01",
+        "REQ-ALDER-01"
+      ],
+      "digest_match_initiations": [],
+      "receipt_valid": {
+        "REQ-ROOT-01": false,
+        "REQ-COLD-01": false,
+        "REQ-ALDER-01": false
+      },
+      "action_sequences": [
+        [
+          "1. POST https://source.invalid/inbox/start\n   捕获 CAP-ROOT-01 → 303 Location: \"start\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/inbox/start",
+          "2. GET https://source.invalid/inbox/start\n   捕获 CAP-ROOT-02 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/inbox/start 转向 → 下一跳 GET https://source.invalid/pack",
+          "3. GET https://source.invalid/pack\n   捕获 CAP-ROOT-03 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ],
+        [
+          "1. GET https://source.invalid/cold/inbox/start\n   捕获 CAP-COLD-01 → 302 Location: \"../pack\"\n   以基址 https://source.invalid/cold/inbox/start 转向 → 下一跳 GET https://source.invalid/cold/pack",
+          "2. GET https://source.invalid/cold/pack\n   捕获 CAP-COLD-02 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ],
+        [
+          "1. GET https://alder.invalid/inbox/start\n   捕获 CAP-ALDER-01 → 302 Location: \"../pack\"\n   以基址 https://alder.invalid/inbox/start 转向 → 下一跳 GET https://alder.invalid/pack",
+          "2. GET https://alder.invalid/pack\n   捕获 CAP-ALDER-02 → 200\n   未发生下一跳：响应状态 200 不在 Redirector::REDIRECT_CODES=[300, 301, 302, 303, 307, 308] 中，重定向链在本跳自然结束，返回最终正文"
+        ]
+      ]
+    }
+  ],
+  "url_only_swap_analysis": {
+    "reports": [
+      "RIBO-02",
+      "RIBO-03"
+    ],
+    "rows": [
+      {
+        "assignment": {
+          "RIBO-02": "REQ-ROOT-01",
+          "RIBO-03": "REQ-ROOT-01"
+        },
+        "all_digests_match": false,
+        "all_receipts_valid": false,
+        "checks": [
+          {
+            "report_id": "RIBO-02",
+            "assigned_initiation": "REQ-ROOT-01",
+            "assigned_terminal_capture": "CAP-ROOT-03",
+            "assigned_final_url": "https://source.invalid/pack",
+            "registered_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "chain_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "digest_match": false,
+            "receipt_valid": false
+          },
+          {
+            "report_id": "RIBO-03",
+            "assigned_initiation": "REQ-ROOT-01",
+            "assigned_terminal_capture": "CAP-ROOT-03",
+            "assigned_final_url": "https://source.invalid/pack",
+            "registered_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "chain_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "digest_match": true,
+            "receipt_valid": true
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "RIBO-02": "REQ-ROOT-01",
+          "RIBO-03": "REQ-COLD-01"
+        },
+        "all_digests_match": false,
+        "all_receipts_valid": false,
+        "checks": [
+          {
+            "report_id": "RIBO-02",
+            "assigned_initiation": "REQ-ROOT-01",
+            "assigned_terminal_capture": "CAP-ROOT-03",
+            "assigned_final_url": "https://source.invalid/pack",
+            "registered_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "chain_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "digest_match": false,
+            "receipt_valid": false
+          },
+          {
+            "report_id": "RIBO-03",
+            "assigned_initiation": "REQ-COLD-01",
+            "assigned_terminal_capture": "CAP-COLD-02",
+            "assigned_final_url": "https://source.invalid/cold/pack",
+            "registered_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "chain_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "digest_match": false,
+            "receipt_valid": false
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "RIBO-02": "REQ-COLD-01",
+          "RIBO-03": "REQ-ROOT-01"
+        },
+        "all_digests_match": true,
+        "all_receipts_valid": true,
+        "checks": [
+          {
+            "report_id": "RIBO-02",
+            "assigned_initiation": "REQ-COLD-01",
+            "assigned_terminal_capture": "CAP-COLD-02",
+            "assigned_final_url": "https://source.invalid/cold/pack",
+            "registered_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "chain_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "digest_match": true,
+            "receipt_valid": true
+          },
+          {
+            "report_id": "RIBO-03",
+            "assigned_initiation": "REQ-ROOT-01",
+            "assigned_terminal_capture": "CAP-ROOT-03",
+            "assigned_final_url": "https://source.invalid/pack",
+            "registered_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "chain_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "digest_match": true,
+            "receipt_valid": true
+          }
+        ]
+      },
+      {
+        "assignment": {
+          "RIBO-02": "REQ-COLD-01",
+          "RIBO-03": "REQ-COLD-01"
+        },
+        "all_digests_match": false,
+        "all_receipts_valid": false,
+        "checks": [
+          {
+            "report_id": "RIBO-02",
+            "assigned_initiation": "REQ-COLD-01",
+            "assigned_terminal_capture": "CAP-COLD-02",
+            "assigned_final_url": "https://source.invalid/cold/pack",
+            "registered_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "chain_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "digest_match": true,
+            "receipt_valid": true
+          },
+          {
+            "report_id": "RIBO-03",
+            "assigned_initiation": "REQ-COLD-01",
+            "assigned_terminal_capture": "CAP-COLD-02",
+            "assigned_final_url": "https://source.invalid/cold/pack",
+            "registered_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+            "chain_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+            "digest_match": false,
+            "receipt_valid": false
+          }
+        ]
+      }
+    ],
+    "truth_assignment": {
+      "RIBO-02": "REQ-COLD-01",
+      "RIBO-03": "REQ-ROOT-01"
+    },
+    "url_only_swapped_row": {
+      "assignment": {
+        "RIBO-02": "REQ-ROOT-01",
+        "RIBO-03": "REQ-COLD-01"
+      },
+      "all_digests_match": false,
+      "all_receipts_valid": false,
+      "checks": [
+        {
+          "report_id": "RIBO-02",
+          "assigned_initiation": "REQ-ROOT-01",
+          "assigned_terminal_capture": "CAP-ROOT-03",
+          "assigned_final_url": "https://source.invalid/pack",
+          "registered_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+          "chain_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+          "digest_match": false,
+          "receipt_valid": false
+        },
+        {
+          "report_id": "RIBO-03",
+          "assigned_initiation": "REQ-COLD-01",
+          "assigned_terminal_capture": "CAP-COLD-02",
+          "assigned_final_url": "https://source.invalid/cold/pack",
+          "registered_digest": "b6bbc9c20bc2032938f8b13efa1c8fcfd15eed75321ad8104c3b1a4b4b5c01b6",
+          "chain_digest": "a5d38c7cb9d6403b26dd4f9d9758c1122af953d86c760ec9513c03134a050172",
+          "digest_match": false,
+          "receipt_valid": false
+        }
+      ]
+    }
+  }
+}
