@@ -1,6 +1,23 @@
 ## Changes between Bunny 3.6.0 and 3.7.0 (in development)
 
-No changes yet.
+### Bind/Unbind Acknowledgements Are Matched to the Request They Confirm
+
+Queue and exchange bind/unbind calls now register a binding operation before
+sending the request and only update the recorded topology when the matching
+acknowledgement arrives. The recorded arguments are copied by value, so a Hash
+or a nested Array the caller reuses and mutates after the call can no longer
+alter an already confirmed binding.
+
+Each connection generation owns its binding operations. A late `bind-ok` or
+`unbind-ok` from a previous connection (including the renamed auto-named queue
+generation) is ignored and can neither re-create a removed binding nor roll back
+the current state. Unbinds that never get an acknowledgement stay pending and
+keep their binding recorded, so the next recovery still replays them instead of
+treating them as already released.
+
+Rebinding a server-named queue after its name changed no longer corrupts the
+internal `Set` of recorded bindings, which previously could leave stale entries
+and make later unbind lookups miss the right record.
 
 
 ## Changes between Bunny 3.5.0 and 3.6.0 (Nov 9, 2026)

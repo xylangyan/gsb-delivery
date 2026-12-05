@@ -204,6 +204,12 @@ module Bunny
       @consumers  = Hash.new
       @work_pool  = work_pool
 
+      # bind/unbind requests still awaiting a reply, in wire order. Replies
+      # (which carry no correlation id in AMQP 0-9-1) are matched FIFO and then
+      # applied through the registry's generation-aware operation ledger
+      @pending_binding_operations = []
+      @pending_binding_operations_mutex = @connection.mutex_impl.new
+
       # synchronizes frameset delivery. MK.
       @publishing_mutex = @connection.mutex_impl.new
       @consumer_mutex   = @connection.mutex_impl.new
@@ -1479,8 +1485,15 @@ module Bunny
       rk = (opts[:routing_key] || opts[:key])
       args = opts[:arguments]
 
-      result = self.queue_bind_without_recording_topology(name, exchange, opts)
-      self.record_queue_binding_with(self, exchange_name, name, rk, args)
+      operation = @connection.register_queue_binding_operation(:bind, self, exchange_name, name, rk, args)
+      track_pending_binding_operation(operation)
+      begin
+        result = self.queue_bind_without_recording_topology(name, exchange, opts)
+      rescue Bunny::ClientTimeout, Bunny::ChannelLevelException,
+             Bunny::NetworkFailure, Bunny::ConnectionClosedError
+        fail_pending_binding_operation(operation)
+        raise
+      end
 
       result
     end
@@ -1532,17 +1545,25 @@ module Bunny
 
       rk = (opts[:routing_key] || opts[:key])
       args = opts[:arguments]
-      @connection.send_frame(AMQ::Protocol::Queue::Unbind.encode(@id,
-          name,
-          exchange_name,
-          rk,
-          args))
-      with_continuation_timeout do
-        @last_queue_unbind_ok = wait_on_continuations
-      end
 
-      raise_if_continuation_resulted_in_a_channel_error!
-      self.delete_recorded_queue_binding(self, exchange_name, name, rk, args)
+      operation = @connection.register_queue_binding_operation(:unbind, self, exchange_name, name, rk, args)
+      track_pending_binding_operation(operation)
+      begin
+        @connection.send_frame(AMQ::Protocol::Queue::Unbind.encode(@id,
+            name,
+            exchange_name,
+            rk,
+            args))
+        with_continuation_timeout do
+          @last_queue_unbind_ok = wait_on_continuations
+        end
+
+        raise_if_continuation_resulted_in_a_channel_error!
+      rescue Bunny::ClientTimeout, Bunny::ChannelLevelException,
+             Bunny::NetworkFailure, Bunny::ConnectionClosedError
+        fail_pending_binding_operation(operation)
+        raise
+      end
 
       @last_queue_unbind_ok
     end
@@ -1675,13 +1696,20 @@ module Bunny
     # @see http://rubybunny.info/articles/extensions.html RabbitMQ Extensions guide
     # @api public
     def exchange_bind(source, destination, opts = {})
-      result = self.exchange_bind_without_recording_topology(source, destination, opts)
-
       source_name = source.is_a?(Bunny::Exchange) ? source.name : source
       destination_name = destination.is_a?(Bunny::Exchange) ? destination.name : destination
       rk = (opts[:routing_key] || opts[:key])
       args = opts[:arguments]
-      self.record_exchange_binding_with(self, source_name, destination_name, rk, args)
+
+      operation = @connection.register_exchange_binding_operation(:bind, self, source_name, destination_name, rk, args)
+      track_pending_binding_operation(operation)
+      begin
+        result = self.exchange_bind_without_recording_topology(source, destination, opts)
+      rescue Bunny::ClientTimeout, Bunny::ChannelLevelException,
+             Bunny::NetworkFailure, Bunny::ConnectionClosedError
+        fail_pending_binding_operation(operation)
+        raise
+      end
 
       result
     end
@@ -1709,7 +1737,6 @@ module Bunny
       end
 
       raise_if_continuation_resulted_in_a_channel_error!
-      self.record_exchange_binding_with(self, source_name, destination_name, rk, args)
 
       @last_exchange_bind_ok
     end
@@ -1738,18 +1765,26 @@ module Bunny
 
       rk = (opts[:routing_key] || opts[:key])
       args = opts[:arguments]
-      @connection.send_frame(AMQ::Protocol::Exchange::Unbind.encode(@id,
-          destination_name,
-          source_name,
-          rk,
-          false,
-          args))
-      with_continuation_timeout do
-        @last_exchange_unbind_ok = wait_on_continuations
-      end
 
-      raise_if_continuation_resulted_in_a_channel_error!
-      self.delete_recorded_exchange_binding(self, source_name, destination_name, rk, args)
+      operation = @connection.register_exchange_binding_operation(:unbind, self, source_name, destination_name, rk, args)
+      track_pending_binding_operation(operation)
+      begin
+        @connection.send_frame(AMQ::Protocol::Exchange::Unbind.encode(@id,
+            destination_name,
+            source_name,
+            rk,
+            false,
+            args))
+        with_continuation_timeout do
+          @last_exchange_unbind_ok = wait_on_continuations
+        end
+
+        raise_if_continuation_resulted_in_a_channel_error!
+      rescue Bunny::ClientTimeout, Bunny::ChannelLevelException,
+             Bunny::NetworkFailure, Bunny::ConnectionClosedError
+        fail_pending_binding_operation(operation)
+        raise
+      end
 
       @last_exchange_unbind_ok
     end
@@ -1973,6 +2008,7 @@ module Bunny
     def recover_from_network_failure
       @logger.debug { "Recovering channel #{@id} after network failure" }
       release_all_continuations
+      clear_pending_binding_operations!
 
       recover_prefetch_setting
       recover_confirm_mode
@@ -2171,13 +2207,13 @@ module Bunny
       when AMQ::Protocol::Queue::PurgeOk then
         @continuations.push(method)
       when AMQ::Protocol::Queue::BindOk then
-        @continuations.push(method)
+        handle_queue_binding_reply(method, :bind_ok)
       when AMQ::Protocol::Queue::UnbindOk then
-        @continuations.push(method)
+        handle_queue_binding_reply(method, :unbind_ok)
       when AMQ::Protocol::Exchange::BindOk then
-        @continuations.push(method)
+        handle_exchange_binding_reply(method, :bind_ok)
       when AMQ::Protocol::Exchange::UnbindOk then
-        @continuations.push(method)
+        handle_exchange_binding_reply(method, :unbind_ok)
       when AMQ::Protocol::Exchange::DeclareOk then
         @continuations.push(method)
       when AMQ::Protocol::Exchange::DeleteOk then
@@ -2629,6 +2665,87 @@ module Bunny
     # @private
     def delete_recorded_queue_binding(ch, exchange_name, queue_name, routing_key, arguments)
       @connection.delete_recorded_queue_binding(ch, exchange_name, queue_name, routing_key, arguments)
+    end
+
+    # Tracks a bind/unbind so its reply can be matched FIFO and applied through
+    # the generation-aware registry ledger.
+    # @param [Bunny::BindingOperation] operation
+    # @private
+    def track_pending_binding_operation(operation)
+      @pending_binding_operations_mutex.synchronize do
+        @pending_binding_operations << operation
+      end
+      operation
+    end
+
+    # @param [Bunny::BindingOperation] operation
+    # @private
+    def fail_pending_binding_operation(operation)
+      remove_pending_binding_operation(operation)
+      @connection.fail_binding_operation(operation)
+    end
+
+    # @param [Bunny::BindingOperation] operation
+    # @private
+    def remove_pending_binding_operation(operation)
+      @pending_binding_operations_mutex.synchronize do
+        @pending_binding_operations.delete(operation)
+      end
+    end
+
+    # Clears bind/unbind requests that never got a reply on this connection,
+    # e.g. because the connection was lost or the channel was reopened. A
+    # connection-wide recovery already marked them stale via the generation
+    # bump; a channel-only reopen fails them explicitly.
+    # @private
+    def clear_pending_binding_operations!
+      operations = @pending_binding_operations_mutex.synchronize do
+        @pending_binding_operations.dup.tap { @pending_binding_operations.clear }
+      end
+      return if operations.empty?
+
+      @connection.fail_pending_binding_operations_for_channel(self)
+    end
+
+    # AMQP 0-9-1 bind/unbind replies carry no correlation id, so the oldest
+    # outstanding request of the matching kind and scope completes. A reply
+    # whose request belongs to an earlier connection generation is dropped by
+    # the registry.
+    # @param [AMQ::Protocol::Method] method
+    # @param [Symbol] expected_kind :bind_ok or :unbind_ok
+    # @private
+    def handle_queue_binding_reply(method, expected_kind)
+      handle_binding_reply(method, expected_kind, :queue)
+    end
+
+    # @param [AMQ::Protocol::Method] method
+    # @param [Symbol] expected_kind :bind_ok or :unbind_ok
+    # @private
+    def handle_exchange_binding_reply(method, expected_kind)
+      handle_binding_reply(method, expected_kind, :exchange)
+    end
+
+    # @param [AMQ::Protocol::Method] method
+    # @param [Symbol] expected_kind
+    # @param [Symbol] scope :queue or :exchange
+    # @private
+    def handle_binding_reply(method, expected_kind, scope)
+      wanted = (expected_kind == :bind_ok) ? :bind : :unbind
+      operation = @pending_binding_operations_mutex.synchronize do
+        index = @pending_binding_operations.index { |op| op.kind == wanted && op.scope == scope }
+        index && @pending_binding_operations.delete_at(index)
+      end
+
+      if operation.nil?
+        # topology recovery replays binds through the without_recording_topology
+        # variants, which carry no tracked operation; the reply still has to
+        # unblock the synchronous caller waiting on it
+        @logger.debug "Received a #{method.class} on channel #{@id} without a tracked in-flight operation"
+      else
+        @connection.complete_binding_operation(operation)
+      end
+
+      @continuations.push(method)
     end
 
     # @param [Bunny::Channel] ch

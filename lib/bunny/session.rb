@@ -948,6 +948,66 @@ module Bunny
       @topology_registry.record_queue_binding_with(ch, exchange_name, queue_name, routing_key, arguments)
     end
 
+    # @param [Symbol] kind :bind or :unbind
+    # @param [Bunny::Channel] ch
+    # @param [String] exchange_name
+    # @param [String] queue_name
+    # @param [String] routing_key
+    # @param [Hash] arguments
+    # @return [Bunny::BindingOperation]
+    # @private
+    def register_queue_binding_operation(kind, ch, exchange_name, queue_name, routing_key, arguments)
+      @topology_registry.register_queue_binding_operation(kind, ch, exchange_name, queue_name, routing_key, arguments)
+    end
+
+    # @param [Symbol] kind :bind or :unbind
+    # @param [Bunny::Channel] ch
+    # @param [String] source_name
+    # @param [String] destination_name
+    # @param [String] routing_key
+    # @param [Hash] arguments
+    # @return [Bunny::BindingOperation]
+    # @private
+    def register_exchange_binding_operation(kind, ch, source_name, destination_name, routing_key, arguments)
+      @topology_registry.register_exchange_binding_operation(kind, ch, source_name, destination_name, routing_key, arguments)
+    end
+
+    # @param [Bunny::BindingOperation] operation
+    # @return [Boolean]
+    # @private
+    def complete_binding_operation(operation)
+      @topology_registry.complete_binding_operation(operation)
+    end
+
+    # @param [Bunny::BindingOperation] operation
+    # @private
+    def fail_binding_operation(operation)
+      @topology_registry.fail_binding_operation(operation)
+    end
+
+    # @return [Array<Bunny::BindingOperation>]
+    # @private
+    def pending_binding_operations
+      @topology_registry.pending_binding_operations
+    end
+
+    # Fails bind/unbind requests still pending for a reopened channel when the
+    # connection itself stayed open. A connection-wide recovery already cleared
+    # them through the generation bump, in which case this is a no-op.
+    # @param [Bunny::Channel] ch
+    # @private
+    def fail_pending_binding_operations_for_channel(ch)
+      @topology_registry.fail_pending_binding_operations_for_channel(ch)
+    end
+
+    # Marks every bind/unbind still in flight on the previous connection
+    # generation as stale and starts a new generation.
+    # @return [Integer]
+    # @private
+    def advance_binding_generation!
+      @topology_registry.advance_binding_generation!
+    end
+
     # @param [Bunny::Channel] ch
     # @param [String] exchange_name
     # @param [String] queue_name
@@ -1020,6 +1080,10 @@ module Bunny
 
       if open?
         @logger.debug "Connection is now open"
+        # bind/unbind requests still waiting when the previous transport died
+        # belong to the old connection generation and their late replies must
+        # not be applied to the topology of the new connection
+        advance_binding_generation!
         if @reset_recovery_attempt_counter_after_reconnection
           @logger.debug "Resetting recovery attempt counter after successful reconnection"
           reset_recovery_attempt_counter!

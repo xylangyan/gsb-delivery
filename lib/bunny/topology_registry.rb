@@ -44,6 +44,13 @@ module Bunny
       @exchange_bindings = Set.new
       @consumers = {}
 
+      # bind/unbind requests that have been sent but not confirmed yet,
+      # keyed by their channel-local sequence. Replies are matched to the
+      # request they complete instead of mutating the confirmed sets directly
+      @binding_operations = {}
+      @binding_operation_sequence = 0
+      @binding_generation = 0
+
       @queue_mutex = Monitor.new
       @exchange_mutex = Monitor.new
       @binding_mutex = Monitor.new
@@ -260,12 +267,112 @@ module Bunny
     # @param [String] queue_name
     # @param [String] routing_key
     # @param [Hash] arguments
+    # @return [Bunny::BindingOperation]
+    def register_queue_binding_operation(kind, ch, exchange_name, queue_name, routing_key, arguments)
+      binding = RecordedQueueBinding.new(ch)
+        .with_source(exchange_name)
+        .with_destination(queue_name)
+        .with_routing_key(routing_key)
+        .with_arguments(deep_dup(arguments))
+
+      register_binding_operation(kind, :queue, binding)
+    end
+
+    # @param [Bunny::Channel] ch
+    # @param [String] source_name
+    # @param [String] destination_name
+    # @param [String] routing_key
+    # @param [Hash] arguments
+    # @return [Bunny::BindingOperation]
+    def register_exchange_binding_operation(kind, ch, source_name, destination_name, routing_key, arguments)
+      binding = RecordedExchangeBinding.new(ch)
+        .with_source(source_name)
+        .with_destination(destination_name)
+        .with_routing_key(routing_key)
+        .with_arguments(deep_dup(arguments))
+
+      register_binding_operation(kind, :exchange, binding)
+    end
+
+    # Applies a registered bind/unbind to the confirmed binding sets.
+    # A reply that belongs to an earlier connection generation is ignored so
+    # that a late acknowledgement can never roll back the current state.
+    #
+    # @param [Bunny::BindingOperation] operation
+    # @return [Boolean] true when the operation was applied
+    def complete_binding_operation(operation)
+      @binding_mutex.synchronize do
+        return false unless operation.generation == @binding_generation
+        return false unless operation.pending?
+
+        operation.confirm!
+        @binding_operations.delete(operation.id)
+
+        apply_confirmed_binding_operation(operation)
+        true
+      end
+    end
+
+    # @param [Bunny::BindingOperation] operation
+    def fail_binding_operation(operation)
+      @binding_mutex.synchronize do
+        if @binding_operations[operation.id].equal?(operation) && operation.pending?
+          operation.fail!
+          @binding_operations.delete(operation.id)
+        end
+      end
+    end
+
+    # Fails bind/unbind requests still pending for a channel that was reopened
+    # without the whole connection being reopened (so the generation is not
+    # bumped). Operations already cleared by a generation bump are skipped.
+    #
+    # @param [Bunny::Channel] ch
+    def fail_pending_binding_operations_for_channel(ch)
+      @binding_mutex.synchronize do
+        stale_ids = @binding_operations.each_value.filter_map do |operation|
+          operation.id if operation.pending? && operation.binding.channel == ch
+        end
+        stale_ids.each do |id|
+          operation = @binding_operations.delete(id)
+          operation.fail!
+        end
+      end
+    end
+
+    # @return [Array<Bunny::BindingOperation>] bind/unbind requests still awaiting confirmation
+    def pending_binding_operations
+      @binding_mutex.synchronize { @binding_operations.values.select(&:pending?) }
+    end
+
+    # @return [Integer]
+    attr_reader :binding_generation
+
+    # Bumps the connection generation. Operations registered before the bump
+    # keep their old generation and can no longer modify the confirmed sets.
+    #
+    # @return [Integer]
+    def advance_binding_generation!
+      @binding_mutex.synchronize do
+        @binding_generation += 1
+        @binding_operations.each_value do |operation|
+          operation.mark_stale!
+        end
+        @binding_operations.clear
+      end
+    end
+
+    # @param [Bunny::Channel] ch
+    # @param [String] exchange_name
+    # @param [String] queue_name
+    # @param [String] routing_key
+    # @param [Hash] arguments
     def record_queue_binding_with(ch, exchange_name, queue_name, routing_key, arguments)
       b = RecordedQueueBinding.new(ch)
         .with_source(exchange_name)
         .with_destination(queue_name)
         .with_routing_key(routing_key)
-        .with_arguments(arguments)
+        .with_arguments(deep_dup(arguments))
 
       @binding_mutex.synchronize { @queue_bindings.add(b) }
     end
@@ -277,10 +384,10 @@ module Bunny
     # @param [Hash] arguments
     def delete_recorded_queue_binding(ch, exchange_name, queue_name, routing_key, arguments)
       b = RecordedQueueBinding.new(ch)
-      .with_source(exchange_name)
-      .with_destination(queue_name)
-      .with_routing_key(routing_key)
-      .with_arguments(arguments)
+        .with_source(exchange_name)
+        .with_destination(queue_name)
+        .with_routing_key(routing_key)
+        .with_arguments(deep_dup(arguments))
 
       @binding_mutex.synchronize { @queue_bindings.delete(b) }
     end
@@ -295,7 +402,7 @@ module Bunny
         .with_source(source_name)
         .with_destination(destination_name)
         .with_routing_key(routing_key)
-        .with_arguments(arguments)
+        .with_arguments(deep_dup(arguments))
 
       @binding_mutex.synchronize { @exchange_bindings.add(b) }
     end
@@ -310,7 +417,7 @@ module Bunny
         .with_source(source_name)
         .with_destination(destination_name)
         .with_routing_key(routing_key)
-        .with_arguments(arguments)
+        .with_arguments(deep_dup(arguments))
 
       @binding_mutex.synchronize do
         if @exchange_bindings.delete?(b)
@@ -345,8 +452,18 @@ module Bunny
     # @private
     def propagate_queue_name_change_to_bindings(old_name, new_name)
       @binding_mutex.synchronize do
-        @queue_bindings.each do |rb|
+        # RecordedBinding#hash depends on the destination, so bindings living
+        # in the Set must not be mutated in place: that would leave them in the
+        # wrong hash bucket and break later Set#add/Set#delete. Rebuild the Set
+        # once every affected binding has its destination updated.
+        rebuilt = @queue_bindings.map do |rb|
           rb.update_destination_to(new_name) if rb.destination == old_name
+          rb
+        end
+        @queue_bindings = Set.new(rebuilt)
+
+        @binding_operations.each_value do |operation|
+          operation.binding.update_destination_to(new_name) if operation.queue? && operation.binding.destination == old_name
         end
       end
     end
@@ -434,6 +551,50 @@ module Bunny
       condition_two = exchange_bindings.any? { |val| val.source == name }
 
       condition_one || condition_two
+    end
+
+    # @param kind [Symbol] :bind or :unbind
+    # @param scope [Symbol] :queue or :exchange
+    # @param [Bunny::RecordedBinding] binding
+    # @return [Bunny::BindingOperation]
+    def register_binding_operation(kind, scope, binding)
+      @binding_mutex.synchronize do
+        @binding_operation_sequence += 1
+        operation = BindingOperation.new(@binding_operation_sequence, kind, scope, binding, @binding_generation)
+        @binding_operations[operation.id] = operation
+        operation
+      end
+    end
+
+    # @param [Bunny::BindingOperation] operation
+    def apply_confirmed_binding_operation(operation)
+      case operation.scope
+      when :queue
+        if operation.bind?
+          @queue_bindings.add(operation.binding)
+        else
+          @queue_bindings.delete(operation.binding)
+        end
+      when :exchange
+        if operation.bind?
+          @exchange_bindings.add(operation.binding)
+        elsif @exchange_bindings.delete?(operation.binding)
+          self.maybe_delete_recorded_auto_delete_exchange(operation.binding.source)
+        end
+      end
+    end
+
+    # Records arguments by value so a Hash (or a nested Array) reused and later
+    # mutated by the caller can no longer alter an already confirmed binding
+    def deep_dup(value)
+      case value
+      when Hash
+        value.each_with_object(value.dup.clear) { |(key, val), copy| copy[deep_dup(key)] = deep_dup(val) }
+      when Array
+        value.map { |element| deep_dup(element) }
+      else
+        value
+      end
     end
   end
 
@@ -820,5 +981,93 @@ module Bunny
 
   # Represents an exchange binding intent that can be repeated.
   class RecordedExchangeBinding < RecordedBinding
+  end
+
+  # A single bind or unbind request and the confirmation state of that request.
+  # Replies are applied to the registry through the operation they complete,
+  # which keeps late acknowledgements from an earlier connection generation
+  # from rolling back state established by the current generation.
+  class BindingOperation
+    # @return [Integer]
+    attr_reader :id
+    # @return [Symbol] :bind or :unbind
+    attr_reader :kind
+    # @return [Symbol] :queue or :exchange
+    attr_reader :scope
+    # @return [Bunny::RecordedBinding]
+    attr_reader :binding
+    # @return [Integer]
+    attr_reader :generation
+    # @return [Symbol] :pending, :confirmed, :failed or :stale
+    attr_reader :state
+
+    # @param id [Integer]
+    # @param kind [Symbol]
+    # @param scope [Symbol]
+    # @param binding [Bunny::RecordedBinding]
+    # @param generation [Integer]
+    def initialize(id, kind, scope, binding, generation)
+      @id = id
+      @kind = kind
+      @scope = scope
+      @binding = binding
+      @generation = generation
+      @state = :pending
+    end
+
+    # @return [Boolean]
+    def pending?
+      @state == :pending
+    end
+
+    # @return [Boolean]
+    def confirmed?
+      @state == :confirmed
+    end
+
+    # @return [Boolean]
+    def stale?
+      @state == :stale
+    end
+
+    # @return [Boolean]
+    def failed?
+      @state == :failed
+    end
+
+    # @return [Boolean]
+    def bind?
+      @kind == :bind
+    end
+
+    # @return [Boolean]
+    def unbind?
+      @kind == :unbind
+    end
+
+    # @return [Boolean]
+    def queue?
+      @scope == :queue
+    end
+
+    # @return [Boolean]
+    def exchange?
+      @scope == :exchange
+    end
+
+    def confirm!
+      @state = :confirmed
+      self
+    end
+
+    def fail!
+      @state = :failed
+      self
+    end
+
+    def mark_stale!
+      @state = :stale
+      self
+    end
   end
 end
