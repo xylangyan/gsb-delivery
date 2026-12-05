@@ -12,7 +12,48 @@ from functools import partial
 
 
 __version__ = "1.22.4"
-__all__ = ["parse", "search", "findall", "with_pattern"]
+__all__ = [
+    "parse",
+    "search",
+    "findall",
+    "compile",
+    "with_pattern",
+    "Parser",
+    "Result",
+    "Match",
+    "ResultIterator",
+    "AppendOnlyArchive",
+    "Archive",
+    "ScanArchive",
+    "SharedArchive",
+    "SharedRead",
+    "SharedReader",
+    "CoReader",
+    "ArchiveReader",
+    "ScanReader",
+    "SearchWindow",
+    "Window",
+    "ReadWindow",
+    "WindowReader",
+    "ScreenedMatch",
+    "Screened",
+    "FieldMatch",
+    "ScanMatch",
+    "Registration",
+    "RegistrationPoint",
+    "FieldRange",
+    "ConversionMemo",
+    "ConversionCache",
+    "ResultCache",
+    "ConversionOutcome",
+    "Stamp",
+    "shared_read",
+    "open_archive",
+    "scan_archive",
+    "open_shared_read",
+    "read_shared",
+    "read_archive",
+]
 
 log = logging.getLogger(__name__)
 
@@ -564,6 +605,23 @@ class Parser(object):
             self, string, pos, endpos, evaluate_result=evaluate_result
         )
 
+    def archive(self, text="", radius=None, bounded=None):
+        """Bind this parser to an append-only shared-read archive.
+
+        The returned :class:`AppendOnlyArchive` can open several preserved
+        search windows over the same growing input; windows keep the right
+        endpoint they were opened with and share memoised field conversions.
+
+        The optional ``radius``/``bounded`` declaration (characters of
+        look-around a field pattern may read on either side of a match) is
+        accepted only by this bounded shared-read entry; the ordinary
+        :meth:`parse`, :meth:`search` and :meth:`findall` entry points do not
+        take it.
+        """
+        from .archive import AppendOnlyArchive
+
+        return AppendOnlyArchive(text, self, radius=radius, bounded=bounded)
+
     def _expand_named_fields(self, named_fields):
         result = {}
         for field, value in named_fields.items():
@@ -953,6 +1011,14 @@ class ResultIterator(object):
     """The result of a findall() operation.
 
     Each element is a Result instance.
+
+    Zero-width matches are advanced with the same rule as the compiled
+    regex's own ``finditer`` scanner, so a field pattern that can match the
+    empty string (for example a custom field with a pattern such as
+    ``(?=a)|a{1,64}|$``) cannot leave the iterator parked on the same
+    position forever. The emitted order is exactly the order produced by
+    running the ordinary regex over the bounded window
+    ``string[pos:endpos]``.
     """
 
     def __init__(self, parser, string, pos, endpos, evaluate_result=True):
@@ -961,14 +1027,21 @@ class ResultIterator(object):
         self.pos = pos
         self.endpos = endpos
         self.evaluate_result = evaluate_result
+        self._matches = None
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        m = self.parser._search_re.search(self.string, self.pos, self.endpos)
-        if m is None:
-            raise StopIteration()
+        if self._matches is None:
+            # Delegate to the engine's own scanner: it implements the
+            # zero-width progression (including a zero match followed by a
+            # longer match starting at the same position) that a naive
+            # ``search`` + ``pos = m.end()`` loop gets stuck on.
+            self._matches = iter(
+                self.parser._search_re.finditer(self.string, self.pos, self.endpos)
+            )
+        m = next(self._matches)
         self.pos = m.end()
 
         if self.evaluate_result:
@@ -1106,6 +1179,44 @@ def compile(format, extra_types=None, case_sensitive=False):
     Returns a Parser instance.
     """
     return Parser(format, extra_types=extra_types, case_sensitive=case_sensitive)
+
+
+# Append-only scan archives with preserved search windows and memoised
+# two-phase (screen / review) field conversion.  Imported at the bottom so
+# the Parser/Result/Match classes above are fully initialised first.
+from .archive import (  # noqa: E402
+    AppendOnlyArchive,
+    Archive,
+    ScanArchive,
+    SharedArchive,
+    SharedRead,
+    SharedReader,
+    CoReader,
+    ArchiveReader,
+    ScanReader,
+    SearchWindow,
+    Window,
+    ReadWindow,
+    WindowReader,
+    ScreenedMatch,
+    Screened,
+    FieldMatch,
+    ScanMatch,
+    Registration,
+    RegistrationPoint,
+    FieldRange,
+    ConversionMemo,
+    ConversionCache,
+    ResultCache,
+    ConversionOutcome,
+    Stamp,
+    shared_read,
+    open_archive,
+    scan_archive,
+    open_shared_read,
+    read_shared,
+    read_archive,
+)
 
 
 # Copyright (c) 2012-2020 Richard Jones <richard@python.org>

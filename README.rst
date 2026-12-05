@@ -12,8 +12,10 @@ Parse strings using a specification based on the Python `format()`_ syntax.
 
    ``parse()`` is the opposite of ``format()``
 
-The module is set up to only export ``parse()``, ``search()``, ``findall()``,
-and ``with_pattern()`` when ``import *`` is used:
+The main entry points are ``parse()``, ``search()``, ``findall()`` and
+``with_pattern()``; ``compile()`` and the append-only archive / window API
+(see `Append-Only Archives and Preserved Search Windows`_) are also public.
+``from parse import *`` brings in the names listed in ``parse.__all__``:
 
 >>> from parse import *
 
@@ -416,6 +418,112 @@ in the ``with_pattern()`` decorator:
 
 Otherwise, this may cause parsing problems with unnamed/fixed parameters.
 
+
+Zero-width matches in ``findall()``
+-----------------------------------
+
+A custom field pattern is allowed to match the empty string (for example a
+registration-point field with the pattern ``(?=a)|a{1,64}|$``).  ``findall()``
+now advances through zero-width matches with the same progression as the
+compiled regex's own scanner, so the emitted order is exactly the order of
+the ordinary regex over the bounded window and the iterator can no longer
+stay parked on one position forever:
+
+.. code-block:: pycon
+
+    >>> import re
+    >>> pattern = r"(?=a)|a{1,64}|$"
+    >>> [m.span() for m in re.compile(pattern).finditer("aa")]
+    [(0, 0), (0, 2), (2, 2)]
+
+``parse()``, ``search()`` and ``findall()`` keep their original usage and
+their non-empty-match behaviour.
+
+Append-Only Archives and Preserved Search Windows
+-------------------------------------------------
+
+For a scan archive that is only appended to, :class:`parse.AppendOnlyArchive`
+provides a shared read with windows that preserve their original right
+endpoint.  The same archive and parser can back several independent
+:class:`parse.SearchWindow` cursors: appending (``append`` / ``stamp``) grows
+the archive for everyone, but an already-open window still delivers matches
+as they form inside its own endpoint, in ordinary-regex order on that actual
+window.  A paused window can be resumed after the archive has advanced and
+still reads its own version.
+
+Iterating a window is the *initial screening* pass: it only reports field
+ranges as :class:`parse.ScreenedMatch` objects and never calls a converter.
+Calling ``evaluate_result()`` (or ``review()``) on a screened match is the
+*review* pass, which really converts the captured values.  Conversion
+results -- including raised failures -- are memoised per archive and keyed
+by the field rule, the physical capture span and the captured text, so the
+same physical match reached through two windows converts once; different
+field rules or different physical positions never share an entry.
+
+.. code-block:: pycon
+
+    >>> calls = []
+    >>> @with_pattern(r"(?=a)|a{1,64}|$")
+    ... def read_point(text):
+    ...     calls.append(text)
+    ...     if text == "":
+    ...         raise ValueError("empty registration capture")
+    ...     return text
+    >>> parser = compile("{point:reg}", extra_types={"reg": read_point}, case_sensitive=True)
+    >>> archive = AppendOnlyArchive("a", parser)
+    >>> old_window = archive.window(1)
+    >>> first = next(old_window)
+    >>> first.span()
+    (0, 0)
+    >>> try:
+    ...     first.evaluate_result()
+    ... except ValueError:
+    ...     pass
+    >>> [m.span() for m in old_window]
+    [(0, 1), (1, 1)]
+    >>> _ = archive.append("a")
+    >>> new_matches = list(archive.window(2))
+    >>> [m.span() for m in new_matches]
+    [(0, 0), (0, 2), (2, 2)]
+    >>> try:
+    ...     new_matches[0].evaluate_result()
+    ... except ValueError:
+    ...     pass
+    >>> calls
+    ['']
+    >>> new_matches[1].evaluate_result()["point"]
+    'aa'
+    >>> calls
+    ['', 'aa']
+
+The functional entry point :func:`parse.shared_read` (aliases
+``open_archive`` / ``scan_archive``) builds the same archive from a format
+string, and ``parser.archive(text)`` binds an existing compiled parser.
+
+Bounded shared reads
+~~~~~~~~~~~~~~~~~~~~
+
+For a very long archive the field pattern may be declared to read at most
+``radius`` original characters on either side of any match position (the
+registration scanner uses 64).  This declaration is accepted only by the
+bounded shared-read entry -- pass ``radius=64`` (or ``bounded=64``) to
+:class:`parse.AppendOnlyArchive`, :meth:`parse.AppendOnlyArchive.window`,
+:func:`parse.shared_read` or :meth:`parse.Parser.archive`; the ordinary
+``parse`` / ``search`` / ``findall`` functions do not take it.  When many
+short-tail windows are opened, matches in the already stamped long prefix
+far from the change boundary are reused from the screening ledger and only
+the boundary band is searched again; unchanged internal matches also keep
+their memoised conversions, so their converters are not re-invoked.
+
+.. code-block:: pycon
+
+    >>> bounded = shared_read(
+    ...     "{point:reg}", "a" * 1000 + "b",
+    ...     extra_types={"reg": read_point}, case_sensitive=True, radius=64,
+    ... )
+    >>> window = bounded.window(bounded.length)
+    >>> len(list(window)) > 0
+    True
 
 Potential Gotchas
 -----------------
