@@ -321,6 +321,20 @@ from .quantity import Quantity
 from . import uncertainquantity
 from .uncertainquantity import UncertainQuantity
 
+from . import error_budget
+from .error_budget import (
+    AccountedQuantity,
+    Contribution,
+    ContributionPath,
+    ErrorBudget,
+    ErrorLedger,
+    ErrorSource,
+    ErrorSourceRange,
+    SourceRange,
+    UncertaintyBudget,
+    covariance,
+)
+
 from . import unitquantity
 from .unitquantity import *
 
