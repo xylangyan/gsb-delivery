@@ -80,6 +80,11 @@ __version__ = "{version}"
     select        = ["C", "E", "F", "W", "I", "C90", "RUF"]
     extend-ignore = ["E501", "RUF012"]
 
+    [tool.ruff.lint.per-file-ignores]
+      # The fixed-order verification sample prints bilingual step traces for
+      # the batch-rack task; full-width CJK punctuation is intentional.
+      "batch_rack_sample.py" = ["RUF001"]
+
     [tool.ruff.lint.isort]
       combine-as-imports = true
       known-first-party  = ["pyvisa"]
