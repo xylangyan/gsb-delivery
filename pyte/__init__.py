@@ -24,9 +24,11 @@
 __version__ = "0.8.3.dev"
 
 __all__ = ("Screen", "DiffScreen", "HistoryScreen", "DebugScreen",
+           "FrozenReadingPosition", "HistoryCircle",
            "Stream", "ByteStream")
 
-from .screens import Screen, DiffScreen, HistoryScreen, DebugScreen
+from .screens import (Screen, DiffScreen, HistoryScreen, DebugScreen,
+                      FrozenReadingPosition, HistoryCircle)
 from .streams import Stream, ByteStream
 
 

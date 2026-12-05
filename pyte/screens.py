@@ -1127,6 +1127,123 @@ class History(NamedTuple):
     position: int
 
 
+FROZEN_ACTIVE = "active"
+"""The circled occurrence is still part of the retained history/live screen."""
+
+FROZEN_EVICTED = "evicted"
+"""The circled occurrence was dropped by the history capacity (or removed
+by line editing), so the source page can no longer be located."""
+
+FROZEN_INVALID = "invalid"
+"""The history was cleared or the screen was reset after circling, so the
+circle no longer refers to any history."""
+
+
+def render_history_line(line: StaticDefaultDict[int, Char],
+                        columns: int) -> str:
+    """Render a history line dict as a ``columns``-wide string.
+
+    This mirrors :attr:`Screen.display`'s wide-character handling so a
+    frozen history page is laid out exactly like the live screen.
+    """
+    rendered: list[str] = []
+    skip_wide_stub = False
+    for x in range(columns):
+        if skip_wide_stub:
+            skip_wide_stub = False
+            continue
+        char = line[x].data
+        if wcswidth(char) == 2:
+            skip_wide_stub = True
+        rendered.append(char)
+    return "".join(rendered)
+
+
+class FrozenReadingPosition:
+    """An optional reading position frozen on one actual history row.
+
+    A circle is anchored to the **line object** that was displayed on the
+    old page when the row was circled -- never to its rendered text.  Two
+    rows with literally identical content (for example two ``ready``
+    lines) are therefore distinct occurrences: the circle keeps pointing
+    at the exact occurrence it was created on and can neither be taken
+    over by the earlier identical row nor by a newly printed same-text
+    row.
+
+    The anchor keeps being tracked while the terminal processes new
+    bytes.  :attr:`status` is one of :data:`FROZEN_ACTIVE`,
+    :data:`FROZEN_EVICTED` and :data:`FROZEN_INVALID`; while active,
+    :meth:`render` returns the page window containing the anchored row
+    and its actual neighbouring rows at the current width and height.
+
+    :param anchor_line: the exact line dict circled on the old page.
+    :param anchor_row: 0-based row of the circled line within that page.
+    :param epoch: history generation captured when the circle was made.
+    :param page: the actual line objects of the circled page, including
+                 the circled row and its adjacent rows.
+    """
+
+    __slots__ = ("anchor_line", "anchor_row", "epoch", "page", "status",
+                 "message", "window", "height", "anchor_window_row")
+
+    def __init__(self,
+                 anchor_line: StaticDefaultDict[int, Char],
+                 anchor_row: int,
+                 epoch: int,
+                 page: Sequence[StaticDefaultDict[int, Char]]) -> None:
+        self.anchor_line = anchor_line
+        self.anchor_row = anchor_row
+        self.epoch = epoch
+        self.page: tuple[StaticDefaultDict[int, Char], ...] = tuple(page)
+        self.status: str = FROZEN_ACTIVE
+        self.message: str = ""
+        self.window: tuple[StaticDefaultDict[int, Char], ...] = self.page
+        self.height: int = len(self.page)
+        self.anchor_window_row: int = anchor_row
+
+    @property
+    def active(self) -> bool:
+        """``True`` while the circled occurrence is still retained."""
+        return self.status == FROZEN_ACTIVE
+
+    @property
+    def evicted(self) -> bool:
+        """``True`` when the source row was evicted from history capacity."""
+        return self.status == FROZEN_EVICTED
+
+    @property
+    def invalid(self) -> bool:
+        """``True`` after the history was cleared or the screen reset."""
+        return self.status == FROZEN_INVALID
+
+    def render_anchor(self, columns: int) -> str:
+        """Render just the circled row at *columns* width."""
+        return render_history_line(self.anchor_line, columns)
+
+    def render(self, columns: int) -> list[str]:
+        """Render the frozen page at the current *columns* width.
+
+        The window is padded with blank rows up to the current screen
+        height when the retained sequence does not supply enough lines.
+        After eviction the last resolved window is returned together with
+        :attr:`message` and :attr:`status`, so callers can explicitly
+        report that the source page is gone.
+        """
+        lines = [render_history_line(line, columns) for line in self.window]
+        while len(lines) < self.height:
+            lines.append(" " * columns)
+        return lines[:self.height]
+
+    def __repr__(self) -> str:
+        anchor = render_history_line(self.anchor_line, 80).strip()
+        return ("{}({!r}, anchor_row={}, anchor_text={!r})".format(
+            self.__class__.__name__, self.status, self.anchor_row, anchor))
+
+
+#: Backwards/ergonomic alias for :class:`FrozenReadingPosition`.
+HistoryCircle = FrozenReadingPosition
+
+
 class HistoryScreen(Screen):
     """A :class:`~pyte.screens.Screen` subclass, which keeps track
     of screen history and allows pagination. This is not linux-specific,
@@ -1170,6 +1287,11 @@ class HistoryScreen(Screen):
     _wrapped.update(["next_page", "prev_page"])
 
     def __init__(self, columns: int, lines: int, history: int = 100, ratio: float = .5) -> None:
+        # Generation counter for the retained history; bumped whenever the
+        # history is cleared so existing circles can be marked invalid.
+        self._history_epoch = 0
+        self._frozen: FrozenReadingPosition | None = None
+
         self.history = History(deque(maxlen=history),
                                deque(maxlen=history),
                                float(ratio),
@@ -1216,6 +1338,11 @@ class HistoryScreen(Screen):
                     if x > self.columns:
                         line.pop(x)
 
+        # Keep an optional frozen circle aligned with the evolving
+        # history; this is a read-only projection and never changes the
+        # live screen state.
+        self._refresh_frozen()
+
         # If we're at the bottom of the history buffer and `DECTCEM`
         # mode is set -- show the cursor.
         self.cursor.hidden = not (
@@ -1227,6 +1354,7 @@ class HistoryScreen(Screen):
         self.history.top.clear()
         self.history.bottom.clear()
         self.history = self.history._replace(position=self.history.size)
+        self._history_epoch += 1
 
     def reset(self) -> None:
         """Overloaded to reset screen history state: history position
@@ -1300,6 +1428,197 @@ class HistoryScreen(Screen):
                 self.buffer[y] = self.history.bottom.popleft()
 
             self.dirty = set(range(self.lines))
+
+    def resize(self, lines: int | None = None,
+               columns: int | None = None) -> None:
+        """Resize and keep a frozen circle aligned with the new geometry."""
+        super().resize(lines, columns)
+        self._refresh_frozen()
+
+    @property
+    def frozen(self) -> FrozenReadingPosition | None:
+        """The active frozen reading position (circle), or ``None``.
+
+        The returned :class:`FrozenReadingPosition` is updated in place
+        as bytes are processed; inspect its :attr:`~FrozenReadingPosition.status`
+        and call :meth:`~FrozenReadingPosition.render` to draw the old
+        page around the circled occurrence.
+        """
+        return self._frozen
+
+    @property
+    def circle(self) -> FrozenReadingPosition | None:
+        """Alias for :attr:`frozen` -- the current circle state."""
+        return self._frozen
+
+    @property
+    def frozen_status(self) -> str | None:
+        """Circle status (``"active"``, ``"evicted"`` or ``"invalid"``),
+        or ``None`` when no row is circled."""
+        return self._frozen.status if self._frozen is not None else None
+
+    @property
+    def frozen_display(self) -> list[str] | None:
+        """The frozen history page rendered at the current width, or
+        ``None`` when no reading position is frozen."""
+        if self._frozen is None:
+            return None
+        return self._frozen.render(self.columns)
+
+    def frozen_page(self) -> list[str] | None:
+        """Return the frozen history page as a list of lines.
+
+        Equivalent to :attr:`frozen_display`; provided as a method for
+        callers that drive pagination explicitly.
+        """
+        return self.frozen_display
+
+    def freeze_history(self, row: int | None = None) -> FrozenReadingPosition:
+        """Circle the actual history row at *row* of the page currently
+        displayed and freeze the reading position on that occurrence.
+
+        *row* is 0-based within the current page and defaults to ``0``
+        -- the page top, matching a circle placed on the first visible
+        old row.  The circle remembers the exact line object, so rows with
+        identical text stay distinct occurrences.
+
+        The live screen is immediately returned to the bottom of the
+        history buffer (the same restore that :meth:`before_event`
+        performs before processing new bytes).  Afterwards the terminal
+        keeps updating its scrolling region and scroll commands exactly
+        as an ordinary :class:`HistoryScreen`; the frozen page is a
+        read-only projection that follows the circled occurrence through
+        the retained history and reports ``"evicted"`` once that actual
+        row leaves the history capacity, or ``"invalid"`` after history
+        is cleared.
+
+        :param int row: row of the circled line in the displayed page.
+        :returns: the :class:`FrozenReadingPosition` describing the circle.
+        :raises IndexError: if *row* is outside the current screen.
+        """
+        if row is None:
+            row = 0
+        if not isinstance(row, int) or isinstance(row, bool) \
+                or not 0 <= row < self.lines:
+            raise IndexError(
+                "history row must be in [0, {}), got {!r}".format(
+                    self.lines - 1, row))
+
+        anchor_line = self.buffer[row]
+        page = [self.buffer[y] for y in range(self.lines)]
+        circle = FrozenReadingPosition(
+            anchor_line=anchor_line, anchor_row=row,
+            epoch=self._history_epoch, page=page)
+        self._frozen = circle
+
+        # Undo the browsing swaps so ``buffer`` is the live screen again;
+        # the frozen view tracks the anchor by object identity instead of
+        # owning the page buffer.
+        while self.history.position < self.history.size:
+            self.next_page()
+
+        self._refresh_frozen()
+        return circle
+
+    def circle_history(self, row: int | None = None) -> FrozenReadingPosition:
+        """Alias for :meth:`freeze_history` -- circle a history row."""
+        return self.freeze_history(row)
+
+    def pin_history(self, row: int | None = None) -> FrozenReadingPosition:
+        """Alias for :meth:`freeze_history` -- pin a history row."""
+        return self.freeze_history(row)
+
+    def freeze(self, row: int | None = None) -> FrozenReadingPosition:
+        """Alias for :meth:`freeze_history`."""
+        return self.freeze_history(row)
+
+    def unfreeze(self) -> None:
+        """Drop the frozen circle and return to ordinary history behaviour."""
+        self._frozen = None
+
+    def clear_frozen(self) -> None:
+        """Alias for :meth:`unfreeze`."""
+        self.unfreeze()
+
+    def release_circle(self) -> None:
+        """Alias for :meth:`unfreeze`."""
+        self.unfreeze()
+
+    def _history_line_sequence(
+            self) -> list[StaticDefaultDict[int, Char]]:
+        """Return retained line occurrences in navigation order.
+
+        The sequence is the top history (oldest first), the existing
+        live-screen rows (top to bottom) and finally lines pushed into
+        the bottom history by reverse scrolling.  Line objects are
+        deduplicated by identity because pagination temporarily moves
+        the same objects between the stores.  Missing screen rows are
+        skipped so this projection never allocates buffer entries.
+        """
+        sequence: list[StaticDefaultDict[int, Char]] = []
+        seen: set[int] = set()
+
+        def append_line(line: StaticDefaultDict[int, Char]) -> None:
+            identity = id(line)
+            if identity not in seen:
+                seen.add(identity)
+                sequence.append(line)
+
+        for line in self.history.top:
+            append_line(line)
+        for y in range(self.lines):
+            buffer_line = self.buffer.get(y)
+            if buffer_line is not None:
+                append_line(buffer_line)
+        for line in self.history.bottom:
+            append_line(line)
+        return sequence
+
+    def _refresh_frozen(self) -> None:
+        """Re-resolve the circled occurrence against the current stores.
+
+        This is the only bookkeeping done for a frozen circle and it is
+        strictly read-only with respect to the terminal state.
+        """
+        circle = self._frozen
+        if circle is None:
+            return
+
+        if circle.epoch != self._history_epoch:
+            circle.status = FROZEN_INVALID
+            circle.message = (
+                "history was cleared or the terminal was reset after the "
+                "row was circled; the circle is void")
+            return
+
+        sequence = self._history_line_sequence()
+        anchor_index: int | None = None
+        for index, line in enumerate(sequence):
+            if line is circle.anchor_line:
+                anchor_index = index
+                break
+
+        if anchor_index is None:
+            circle.status = FROZEN_EVICTED
+            circle.message = (
+                "the circled history row was evicted from the history "
+                "capacity or removed by line editing; the source page "
+                "is no longer retained")
+            return
+
+        circle.status = FROZEN_ACTIVE
+        circle.message = ""
+
+        height = self.lines
+        start = anchor_index - circle.anchor_row
+        if start < 0:
+            start = 0
+        if start + height > len(sequence):
+            start = max(0, len(sequence) - height)
+
+        circle.window = tuple(sequence[start:start + height])
+        circle.height = height
+        circle.anchor_window_row = anchor_index - start
 
 
 class DebugEvent(NamedTuple):

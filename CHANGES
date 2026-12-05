@@ -10,6 +10,17 @@ Unreleased
 
 - The minimum Python version supported by pyte is now 3.10.
 - Fixed rendering of multi code-point emoji sequences.
+- Added an optional frozen reading position to
+  :class:`~pyte.screens.HistoryScreen`: ``freeze_history()`` (with
+  ``circle_history``/``pin_history``/``freeze`` aliases) circles the
+  exact history row shown on an old page and tracks that line occurrence
+  by object identity while new bytes keep updating the live screen and
+  history queues.  The circle reports ``active``/``evicted``/``invalid``
+  status via :class:`~pyte.screens.FrozenReadingPosition`, so an
+  identically texted row (or a newly printed duplicate) can never
+  substitute for the circled occurrence, eviction by history capacity is
+  reported explicitly and clearing history or resetting the screen voids
+  the circle.  Paging and return-to-bottom behaviour is unchanged.
 
 
 Version 0.8.2

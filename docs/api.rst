@@ -43,6 +43,9 @@ API reference
    .. autoclass:: pyte.screens.HistoryScreen
       :members:
 
+   .. autoclass:: pyte.screens.FrozenReadingPosition
+      :members:
+
    pyte.screens.DebugScreen
    ^^^^^^^^^^^^^^^^^^^^^^^^
 
