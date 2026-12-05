@@ -19,6 +19,7 @@ import types
 import requests
 
 from requests_mock import adapter
+from requests_mock import diagnostic
 from requests_mock import exceptions
 
 DELETE = 'DELETE'
@@ -94,6 +95,10 @@ class MockerCore(object):
         'called_once',
         'call_count',
         'reset',
+        'diagnostic_history',
+        'last_diagnostic',
+        'last_chain',
+        'clear_diagnostics',
     }
 
     case_sensitive = False
@@ -134,6 +139,11 @@ class MockerCore(object):
         self.real_http = kwargs.pop('real_http', False)
         self._last_send = None
 
+        self._request_diagnostics = kwargs.pop('request_diagnostics', False)
+
+        if self._request_diagnostics and not self._adapter.record_matches:
+            self._adapter.record_matches = True
+
         if kwargs:
             raise TypeError('Unexpected Arguments: %s' % ', '.join(kwargs))
 
@@ -153,6 +163,17 @@ class MockerCore(object):
             return self._adapter
 
         def _fake_send(session, request, **kwargs):
+            owns_session = diagnostic.begin_session()
+            exc = None
+            try:
+                return _fake_send_inner(session, request, **kwargs)
+            except Exception as error:
+                exc = error
+                raise
+            finally:
+                diagnostic.end_session(owns_session, exc)
+
+        def _fake_send_inner(session, request, **kwargs):
             # NOTE(phodge): we need to use a threading lock here in case there
             # are multiple threads running - one thread could restore the
             # original get_adapter() just as a second thread is about to
@@ -204,12 +225,18 @@ class MockerCore(object):
 
         _set_method(self._mock_target, "send", _fake_send)
 
+        if self._request_diagnostics:
+            diagnostic.register_active_mocker(self)
+
     def stop(self):
         """Stop mocking requests.
 
         This should have no impact if mocking has not been started.
         When nesting mockers, make sure to stop the innermost first.
         """
+        if self._request_diagnostics:
+            diagnostic.unregister_active_mocker(self)
+
         if self._last_send:
             self._mock_target.send = self._last_send
             self._last_send = None
@@ -226,6 +253,25 @@ class MockerCore(object):
                 pass
 
         raise AttributeError(name)
+
+    @property
+    def diagnostic_history(self):
+        return self._adapter.diagnostic_history
+
+    @property
+    def diagnostics(self):
+        return self._adapter.diagnostic_history
+
+    @property
+    def last_diagnostic(self):
+        return self._adapter.last_diagnostic
+
+    @property
+    def last_chain(self):
+        return self._adapter.last_chain
+
+    def clear_diagnostics(self):
+        self._adapter.clear_diagnostics()
 
     def register_uri(self, *args, **kwargs):
         # you can pass real_http here, but it's private to pass direct to the
@@ -296,7 +342,8 @@ class Mocker(MockerCore):
         m = type(self)(
             kw=self._kw,
             real_http=self.real_http,
-            case_sensitive=self.case_sensitive
+            case_sensitive=self.case_sensitive,
+            request_diagnostics=self._request_diagnostics,
         )
         return m
 

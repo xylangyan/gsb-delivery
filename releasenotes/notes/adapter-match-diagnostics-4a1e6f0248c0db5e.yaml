@@ -1,0 +1,9 @@
+---
+features:
+  - Add optional adapter/mocker match diagnostics. With
+    ``record_matches=True`` on an adapter or ``request_diagnostics=True`` on a
+    mocker, each real adapter access records the registrations checked in
+    reverse order, original query occurrences and consumed values, additional
+    matcher execution results, and the adopted response or exception. Nested
+    handoffs and redirect hops are linked separately. Diagnostics never re-run
+    stateful callbacks and are off by default.

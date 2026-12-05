@@ -113,3 +113,55 @@ However, resetting the matcher does not reset the adapter.
     False
     >>> adapter.called  # Reset matcher does not reset adapter
     True
+
+Diagnostic Records
+==================
+
+Replay problems often need to explain why one registration won and another
+one did not, especially when several mockers are nested.  Diagnostics are
+opt-in and do not change the normal registration selection or exception
+behaviour.
+
+Enable them for an adapter or mocker:
+
+.. code-block:: python
+
+    adapter = requests_mock.Adapter(record_matches=True)
+    # or
+    with requests_mock.Mocker(request_diagnostics=True) as m:
+        ...
+
+Every actual adapter access then appends one record to
+``adapter.diagnostic_history`` (also proxied as
+``mocker.diagnostic_history``).  Each record contains:
+
+- the registrations checked in reverse registration order and the first
+  check that rejected it;
+- the request query values in original string order, including duplicate
+  names, plus which occurrences a matcher consumed and which remain;
+- whether an ``additional_matcher`` was actually executed and its result;
+- the response actually adopted (and its status), or the exception raised.
+
+The records are observations.  Reading them, or calling
+``archive_from_response``, never invokes matchers or additional callbacks a
+second time.
+
+.. code-block:: python
+
+    archive = requests_mock.archive_from_response(response)
+    json.dumps(archive)
+
+``archive`` is ``None`` when diagnostics were not enabled for that request.
+
+Handoffs and redirects
+----------------------
+
+When an inner mocker allows ``real_http=True`` and hands the same request to
+an outer mocker, both adapter accesses appear in the same hop.  The later
+record has ``same_request`` set and a ``handoff_from`` link.
+
+When requests follows a redirect it creates a new prepared request.  That
+access starts the next hop; it has ``redirected_from`` pointing at the prior
+hop and is never reported as a handoff of the original request.
+
+Both links use the access's ``global_index`` within the diagnostic chain.
