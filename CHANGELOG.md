@@ -1,6 +1,7 @@
 ## [UNRELEASED] - YYYY-MM-DD
 ### Added
 - Add support for Python 3.15 ([#184](https://github.com/xdf-modules/pyxdf/pull/184) by [Clemens Brunner](https://github.com/cbrnr))
+- Add `preview_select_streams` (and its `plan_select_streams` and `build_select_streams` alias/helper) to derive one reusable `select_streams` list from StreamHeaders alone across several XDF volumes, with per-stream hit evidence and explicit conflicts for approved and forbidden headers that share every allowed query field; add `pyxdf.pyxdf.resolve_stream_headers` for header-only metadata reads
 
 ### Removed
 - Drop support for Python 3.10, which has reached end of life ([#184](https://github.com/xdf-modules/pyxdf/pull/184) by [Clemens Brunner](https://github.com/cbrnr))

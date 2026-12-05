@@ -17,6 +17,7 @@ import itertools
 import logging
 import struct
 from collections import defaultdict
+from collections.abc import Mapping
 from pathlib import Path
 from xml.etree.ElementTree import ParseError, fromstring
 
@@ -1044,6 +1045,750 @@ def match_streaminfos(stream_infos, parameters, *, case_sensitive=True):
                 matches.append(info["stream_id"])
 
     return list(set(matches))  # unique values only
+
+
+_STREAMINFO_CANDIDATE_FIELDS = (
+    "name",
+    "type",
+    "source_id",
+    "created_at",
+    "uid",
+    "session_id",
+    "hostname",
+    "channel_count",
+    "channel_format",
+    "nominal_srate",
+)
+
+
+class StreamQueryPlan(list):
+    """A reusable ``select_streams`` query and the evidence behind it.
+
+    The object is a list of query dictionaries for :func:`load_xdf` and also
+    exposes the plan report as attributes (``plan.matches``) and string keys
+    (``plan["matches"]``). If the request is impossible, the list is empty,
+    ``feasible`` is ``False``, and ``query``/``select_streams`` are ``None``.
+    """
+
+    def __init__(self, entries, report):
+        super().__init__(entries)
+        self._report = dict(report)
+        self._report["query"] = self if self._report["feasible"] else None
+        self._report["select_streams"] = self._report["query"]
+
+    @property
+    def query(self):
+        return self._report["query"]
+
+    @property
+    def select_streams(self):
+        return self._report["select_streams"]
+
+    def __getattr__(self, name):
+        try:
+            return self._report[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            try:
+                return self._report[key]
+            except KeyError:
+                raise KeyError(key) from None
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        return self._report.get(key, default)
+
+    def keys(self):
+        return self._report.keys()
+
+    def items(self):
+        return self._report.items()
+
+    def to_select_streams(self):
+        return self._report["query"]
+
+
+class StreamQueryConflict(dict):
+    """Two real headers that every allowed field cannot distinguish."""
+
+    def __init__(self, *, fields, values, approved, forbidden):
+        super().__init__(
+            fields=tuple(fields),
+            values=dict(values),
+            approved=approved,
+            forbidden=forbidden,
+            first=approved,
+            second=forbidden,
+            reason="identical_allowed_fields",
+        )
+
+    def __getattr__(self, name):
+        try:
+            return self[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+
+def preview_select_streams(
+    volumes,
+    approved=None,
+    forbidden=None,
+    *,
+    fields=None,
+    case_sensitive=True,
+    unreviewed="allow",
+):
+    """Preview a reusable ``select_streams`` query using stream headers only.
+
+    Only StreamHeader chunks are read. Samples, footers, and clock offsets are
+    skipped, so sample values never take part in stream selection.
+
+    Args:
+        volumes : path, file object, mapping, tuple, or sequence of them
+          XDF/XDFZ files or opened binary files, in tie-breaking order. A volume
+          may be a ``(filename, approved, forbidden)`` tuple or a mapping with
+          those keys (or a plain filename when the tables are passed separately).
+        approved, forbidden : mapping or sequence of mappings, optional
+          One table per volume, mapping stream IDs to ``True`` (signed as
+          approved), ``False`` (signed as forbidden), or ``None`` (unsigned).
+          A collection of IDs means those IDs are signed. Stream IDs only locate
+          headers inside their own volume; they are never query fields.
+        fields : str or sequence of str, optional
+          Candidate StreamHeader fields, defaulting to the public fields
+          understood by ``match_streaminfos``: name, type, source_id,
+          created_at, uid, session_id, hostname, channel_count,
+          channel_format, and nominal_srate.
+        case_sensitive : bool
+          Compare values exactly like the native query does.
+        unreviewed : bool or {"allow", "deny"}
+          Whether streams in neither table may be selected. ``"deny"`` also
+          forbidden them.
+
+    Returns:
+        StreamQueryPlan
+          A list of non-empty dictionaries suitable for
+          ``load_xdf(..., select_streams=...)``. It also carries ``feasible``,
+          ``matches`` (volume index -> stream ID -> matching query indices),
+          ``approved_matches`` (each approved stream and the exact conditions
+          it matches), ``conflicts`` (evidence for approved and forbidden
+          headers identical on every allowed field), ``volumes``, ``values``,
+          ``fields``, and ``entry_count``. On conflict, ``query`` is ``None``.
+
+    Raises:
+        ValueError
+          For unsupported fields or tables, duplicate IDs in one volume, or an
+          approved stream that no allowed field can select.
+    """
+    allow_unreviewed = _parse_unreviewed(unreviewed)
+    specs = _normalize_volumes(volumes, approved, forbidden)
+    candidate_fields = _normalize_fields(fields)
+
+    parsed = []
+    for index, (filename, approved_table, forbidden_table) in enumerate(specs):
+        infos = _read_stream_header_infos(filename)
+        by_id = {}
+        for info in infos:
+            stream_id = info["stream_id"]
+            if stream_id in by_id:
+                raise ValueError(
+                    f"Stream ID {stream_id} appears more than once in volume "
+                    f"{filename!r}; stream IDs are only unique within a volume."
+                )
+            by_id[stream_id] = info
+        for name, table in (
+            ("approved", approved_table),
+            ("forbidden", forbidden_table),
+        ):
+            missing = [stream_id for stream_id in table if stream_id not in by_id]
+            if missing:
+                raise ValueError(
+                    f"{name.title()} stream ID(s) {missing} are not present in "
+                    f"volume {filename!r}."
+                )
+        volume = {"index": index, "name": filename, "streams": []}
+        for stream_id, info in by_id.items():
+            declaration = _stream_declaration(
+                stream_id,
+                approved_table.get(stream_id),
+                forbidden_table.get(stream_id),
+            )
+            volume["streams"].append(
+                {
+                    "stream_id": stream_id,
+                    "declaration": declaration,
+                    "info": info,
+                    "volume": index,
+                    "volume_name": filename,
+                }
+            )
+        parsed.append(volume)
+
+    values = _available_values(parsed, candidate_fields, case_sensitive)
+    all_streams = [stream for volume in parsed for stream in volume["streams"]]
+    approved_streams = [s for s in all_streams if s["declaration"] == "approved"]
+    forbidden_streams = [
+        s
+        for s in all_streams
+        if s["declaration"] == "forbidden"
+        or (not allow_unreviewed and s["declaration"] == "unreviewed")
+    ]
+    if not approved_streams:
+        raise ValueError("No approved streams were found in the supplied volumes.")
+
+    conflicts = _find_conflicts(
+        approved_streams, forbidden_streams, candidate_fields, case_sensitive
+    )
+    if conflicts:
+        return _make_plan(
+            parsed,
+            [],
+            conflicts,
+            candidate_fields,
+            values,
+            case_sensitive,
+        )
+
+    query = _solve_query(
+        all_streams,
+        approved_streams,
+        forbidden_streams,
+        candidate_fields,
+        values,
+        case_sensitive,
+    )
+    if query is None:
+        raise ValueError(
+            "The approved streams cannot be selected without also selecting a "
+            "forbidden stream using the allowed fields."
+        )
+    return _make_plan(
+        parsed,
+        query,
+        [],
+        candidate_fields,
+        values,
+        case_sensitive,
+    )
+
+
+def _parse_unreviewed(unreviewed):
+    if isinstance(unreviewed, str):
+        value = unreviewed.lower()
+        if value in {"allow", "allowed", "include"}:
+            return True
+        if value in {"deny", "denied", "exclude"}:
+            return False
+        raise ValueError("unreviewed must be a bool or 'allow'/'deny'.")
+    if isinstance(unreviewed, bool):
+        return unreviewed
+    raise ValueError("unreviewed must be a bool or 'allow'/'deny'.")
+
+
+def _normalize_fields(fields):
+    if fields is None:
+        return list(_STREAMINFO_CANDIDATE_FIELDS)
+    if isinstance(fields, str):
+        fields = [fields]
+    else:
+        fields = list(fields)
+    if not fields:
+        raise ValueError("At least one candidate field is required.")
+    if len(set(fields)) != len(fields):
+        raise ValueError("Candidate fields must be unique.")
+    unsupported = [f for f in fields if f not in _STREAMINFO_CANDIDATE_FIELDS]
+    if unsupported:
+        raise ValueError(
+            f"Unsupported candidate field(s) {unsupported}; supported fields are "
+            f"{list(_STREAMINFO_CANDIDATE_FIELDS)}."
+        )
+    return fields
+
+
+def _normalize_volumes(volumes, approved, forbidden):
+    if isinstance(volumes, (str, bytes, Path)) or hasattr(volumes, "read"):
+        volumes = [volumes]
+    else:
+        volumes = list(volumes)
+    approved_tables = _normalize_table_argument(approved, len(volumes))
+    forbidden_tables = _normalize_table_argument(forbidden, len(volumes))
+
+    specs = []
+    for index, volume in enumerate(volumes):
+        if isinstance(volume, Mapping):
+            if "filename" in volume:
+                filename = volume["filename"]
+            elif "path" in volume:
+                filename = volume["path"]
+            else:
+                raise ValueError("A volume mapping needs a 'filename' or 'path'.")
+            specs.append(
+                (
+                    filename,
+                    _coerce_table(volume.get("approved", approved_tables[index])),
+                    _coerce_table(volume.get("forbidden", forbidden_tables[index])),
+                )
+            )
+        elif isinstance(volume, tuple) and len(volume) == 3:
+            specs.append(
+                (volume[0], _coerce_table(volume[1]), _coerce_table(volume[2]))
+            )
+        else:
+            specs.append((volume, approved_tables[index], forbidden_tables[index]))
+    return specs
+
+
+def _normalize_table_argument(tables, count):
+    if tables is None:
+        return [{} for _ in range(count)]
+    if isinstance(tables, Mapping):
+        tables = [tables] * count
+    else:
+        tables = list(tables)
+        if not tables:
+            return [{} for _ in range(count)]
+        if len(tables) == 1 and count > 1:
+            tables = tables * count
+    if len(tables) != count:
+        raise ValueError(f"Expected one table per volume ({count}), got {len(tables)}.")
+    return [_coerce_table(table) for table in tables]
+
+
+def _coerce_table(table):
+    if table is None:
+        return {}
+    if isinstance(table, Mapping):
+        coerced = {}
+        for key, value in table.items():
+            if value is not None and not isinstance(value, bool):
+                raise ValueError("Table values must be True, False or None.")
+            coerced[int(key)] = value
+        return coerced
+    values = list(table)
+    if not values:
+        return {}
+    if all(isinstance(v, Mapping) and "stream_id" in v for v in values):
+        coerced = {}
+        for value in values:
+            declaration = value.get("declaration", value.get("approved", True))
+            if declaration not in {True, False, None}:
+                raise ValueError("Table entries must carry True, False or None.")
+            coerced[int(value["stream_id"])] = declaration
+        return coerced
+    return {int(stream_id): True for stream_id in values}
+
+
+def _stream_declaration(stream_id, approved, forbidden):
+    if approved is True and forbidden is True:
+        raise ValueError(f"Stream {stream_id} is both approved and forbidden.")
+    if forbidden is True or approved is False:
+        return "forbidden"
+    if approved is True or forbidden is False:
+        return "approved"
+    return "unreviewed"
+
+
+def _available_values(volumes, fields, case_sensitive):
+    values = {}
+    for field in fields:
+        grouped = {}
+        for volume in volumes:
+            for stream in volume["streams"]:
+                value = stream["info"].get(field)
+                key = _normalized(value, case_sensitive)
+                if key not in grouped:
+                    grouped[key] = {"value": value, "count": 0, "sources": []}
+                grouped[key]["count"] += 1
+                grouped[key]["sources"].append(
+                    {"volume": volume["index"], "stream_id": stream["stream_id"]}
+                )
+        values[field] = list(grouped.values())
+    return values
+
+
+def _normalized(value, case_sensitive):
+    if isinstance(value, str) and not case_sensitive:
+        return value.lower()
+    return value
+
+
+def _find_conflicts(approved_streams, forbidden_streams, fields, case_sensitive):
+    conflicts = []
+    for approved in approved_streams:
+        for forbidden in forbidden_streams:
+            same = all(
+                _normalized(approved["info"].get(field), case_sensitive)
+                == _normalized(forbidden["info"].get(field), case_sensitive)
+                for field in fields
+            )
+            if same:
+                conflicts.append(
+                    StreamQueryConflict(
+                        fields=fields,
+                        values={field: approved["info"].get(field) for field in fields},
+                        approved=_header_evidence(approved),
+                        forbidden=_header_evidence(forbidden),
+                    )
+                )
+    return conflicts
+
+
+def _header_evidence(stream):
+    return {
+        "volume": stream["volume"],
+        "volume_name": stream["volume_name"],
+        "stream_id": stream["stream_id"],
+        "header": dict(stream["info"]),
+    }
+
+
+def _solve_query(
+    streams,
+    approved_streams,
+    forbidden_streams,
+    fields,
+    values,
+    case_sensitive,
+):
+    forbidden_ids = {id(stream) for stream in forbidden_streams}
+    for size in range(1, len(fields) + 1):
+        best_query = None
+        best_key = None
+        for field_indices in itertools.combinations(range(len(fields)), size):
+            selected_fields = tuple(fields[i] for i in field_indices)
+            if any(
+                _signature_equal(a, f, selected_fields, case_sensitive)
+                for a in approved_streams
+                for f in forbidden_streams
+            ):
+                continue
+            candidates = _candidate_entries(
+                streams,
+                approved_streams,
+                forbidden_ids,
+                selected_fields,
+                field_indices,
+                values,
+                case_sensitive,
+            )
+            covered_indices = _minimum_cover(candidates, len(approved_streams))
+            if covered_indices is None:
+                continue
+            ordered = sorted(covered_indices, key=lambda i: candidates[i]["rank"])
+            key = tuple(candidates[i]["rank"] for i in ordered)
+            if best_key is None or key < best_key:
+                best_key = key
+                best_query = [dict(candidates[i]["entry"]) for i in ordered]
+        if best_query is not None:
+            return best_query
+    return None
+
+
+def _signature_equal(first, second, fields, case_sensitive):
+    return all(
+        _normalized(first["info"].get(field), case_sensitive)
+        == _normalized(second["info"].get(field), case_sensitive)
+        for field in fields
+    )
+
+
+def _candidate_entries(
+    streams,
+    approved_streams,
+    forbidden_ids,
+    fields,
+    field_indices,
+    values,
+    case_sensitive,
+):
+    candidates = []
+    for subset_size in range(1, len(fields) + 1):
+        for subset in itertools.combinations(range(len(fields)), subset_size):
+            groups = {}
+            for stream in streams:
+                signature = tuple(
+                    _normalized(stream["info"].get(field), case_sensitive)
+                    for field in (fields[i] for i in subset)
+                )
+                group = groups.setdefault(
+                    signature, {"approved": [], "forbidden": False, "first": None}
+                )
+                if id(stream) in forbidden_ids:
+                    group["forbidden"] = True
+                elif stream["declaration"] == "approved":
+                    group["approved"].append(stream)
+                    if group["first"] is None:
+                        group["first"] = stream
+                else:
+                    # A rejected query is only rejected if it selects a forbidden
+                    # header. Unreviewed headers have no say in the choice.
+                    continue
+            for group in groups.values():
+                if group["forbidden"] or not group["approved"]:
+                    continue
+                first = group["first"]
+                entry = {}
+                for i in subset:
+                    entry[fields[i]] = first["info"].get(fields[i])
+                if any(value is None for value in entry.values()):
+                    continue
+                mask = 0
+                for approved in group["approved"]:
+                    mask |= 1 << _stream_index(approved_streams, approved)
+                candidate_index = len(candidates)
+                candidates.append(
+                    {
+                        "entry": entry,
+                        "mask": mask,
+                        "rank": (
+                            len(subset),
+                            tuple(field_indices[i] for i in subset),
+                            tuple(
+                                _value_rank(
+                                    values, fields[i], entry[fields[i]], case_sensitive
+                                )
+                                for i in subset
+                            ),
+                            candidate_index,
+                        ),
+                    }
+                )
+    return candidates
+
+
+def _value_rank(values, field, value, case_sensitive):
+    key = _normalized(value, case_sensitive)
+    for index, record in enumerate(values[field]):
+        if _normalized(record["value"], case_sensitive) == key:
+            return index
+    return len(values[field])
+
+
+def _stream_index(streams, stream):
+    for index, candidate in enumerate(streams):
+        if candidate is stream:
+            return index
+    raise ValueError("stream is not part of this plan")
+
+
+def _minimum_cover(candidates, count):
+    if count == 0:
+        return []
+    full = (1 << count) - 1
+    options = [[] for _ in range(count)]
+    for index, candidate in enumerate(candidates):
+        mask = candidate["mask"]
+        while mask:
+            bit = (mask & -mask).bit_length() - 1
+            options[bit].append(index)
+            mask &= mask - 1
+    if any(not items for items in options):
+        return None
+
+    best = None
+    best_depth = count + 1
+    best_key = None
+
+    def search(uncovered, selected, depth):
+        nonlocal best, best_depth, best_key
+        if not uncovered:
+            key = tuple(sorted(candidates[i]["rank"] for i in selected))
+            if depth < best_depth or (
+                depth == best_depth and (best_key is None or key < best_key)
+            ):
+                best = list(selected)
+                best_depth = depth
+                best_key = key
+            return
+        if depth > best_depth:
+            return
+        pivot = min(
+            (bit for bit in range(count) if uncovered & (1 << bit)),
+            key=lambda bit: len(
+                [i for i in options[bit] if candidates[i]["mask"] & uncovered]
+            ),
+        )
+        candidates_for_pivot = [
+            i for i in options[pivot] if candidates[i]["mask"] & uncovered
+        ]
+        if not candidates_for_pivot:
+            return
+        max_add = max(
+            (candidates[i]["mask"] & uncovered).bit_count()
+            for i in candidates_for_pivot
+        )
+        if max_add == 0:
+            return
+        needed = (uncovered.bit_count() + max_add - 1) // max_add
+        if depth + needed > best_depth:
+            return
+        candidates_for_pivot.sort(
+            key=lambda i: (
+                -(candidates[i]["mask"] & uncovered).bit_count(),
+                candidates[i]["rank"],
+            )
+        )
+        for candidate_index in candidates_for_pivot:
+            search(
+                uncovered & ~candidates[candidate_index]["mask"],
+                selected + [candidate_index],
+                depth + 1,
+            )
+
+    search(full, [], 0)
+    if best is None:
+        return None
+    return best
+
+
+def _make_plan(
+    volumes,
+    query,
+    conflicts,
+    candidate_fields,
+    values,
+    case_sensitive,
+):
+    matches = []
+    approved_matches = []
+    selected = []
+    for volume in volumes:
+        volume_matches = {}
+        for stream in volume["streams"]:
+            hit = [
+                index
+                for index, entry in enumerate(query)
+                if _entry_matches(stream["info"], entry, case_sensitive)
+            ]
+            volume_matches[stream["stream_id"]] = hit
+            if hit:
+                selected.append(
+                    {
+                        "volume": volume["index"],
+                        "volume_name": volume["name"],
+                        "stream_id": stream["stream_id"],
+                        "declaration": stream["declaration"],
+                        "conditions": [dict(query[index]) for index in hit],
+                    }
+                )
+            if stream["declaration"] == "approved":
+                approved_matches.append(
+                    {
+                        "volume": volume["index"],
+                        "volume_name": volume["name"],
+                        "stream_id": stream["stream_id"],
+                        "matches": hit,
+                        "conditions": [dict(query[index]) for index in hit],
+                        "header": dict(stream["info"]),
+                    }
+                )
+        matches.append(volume_matches)
+
+    used_fields = []
+    for entry in query:
+        for field in entry:
+            if field not in used_fields:
+                used_fields.append(field)
+    feasible = bool(query) and not conflicts
+    return StreamQueryPlan(
+        query,
+        {
+            "feasible": feasible,
+            "matches": matches,
+            "approved_matches": approved_matches,
+            "selected": selected,
+            "conflicts": conflicts,
+            "fields": used_fields,
+            "candidate_fields": list(candidate_fields),
+            "entry_count": len(query),
+            "values": values,
+            "volumes": volumes,
+        },
+    )
+
+
+def _entry_matches(info, entry, case_sensitive):
+    for key, value in entry.items():
+        actual = info.get(key)
+        if case_sensitive:
+            if actual != value:
+                return False
+        elif isinstance(actual, str) and isinstance(value, str):
+            if actual.lower() != value.lower():
+                return False
+        elif actual != value:
+            return False
+    return True
+
+
+def _read_stream_header_infos(fname):
+    infos = []
+    with open_xdf(fname) as f:
+        while True:
+            try:
+                chunklen = _read_varlen_int(f)
+            except EOFError:
+                break
+            except Exception:
+                logger.exception("Error reading chunk length")
+                if f.read(1):
+                    logger.warning(
+                        "got zero-length chunk, scanning forward to next boundary "
+                        "chunk."
+                    )
+                    f.seek(-1, 1)
+                    if _scan_forward(f):
+                        continue
+                break
+            tag = struct.unpack("<H", f.read(2))[0]
+            if tag in (2, 3, 4, 6):
+                stream_id = struct.unpack("<I", f.read(4))[0]
+                if tag == 2:
+                    xml_string = f.read(chunklen - 6)
+                    try:
+                        xml = fromstring(xml_string.decode("utf-8", "replace"))
+                        infos.append(_streaminfo(stream_id, _parse_streamheader(xml)))
+                    except (KeyError, TypeError, ValueError) as exc:
+                        raise ValueError(
+                            f"Invalid StreamHeader for stream {stream_id} in {fname!r}."
+                        ) from exc
+                else:
+                    f.read(chunklen - 6)
+            else:
+                f.read(chunklen - 2)
+    return infos
+
+
+def plan_select_streams(*args, **kwargs):
+    """Alias for :func:`preview_select_streams`."""
+    return preview_select_streams(*args, **kwargs)
+
+
+def build_select_streams(*args, **kwargs):
+    """Return only the reusable query from :func:`preview_select_streams`."""
+    return preview_select_streams(*args, **kwargs).select_streams
+
+
+def resolve_stream_headers(fname):
+    """Read only StreamHeader chunks and return their public fields as parsed.
+
+    Unlike :func:`resolve_streams`, this stops at the header level: it skips
+    samples, footers and clock offsets, and it reads optional fields such as
+    ``created_at`` or ``hostname`` when they are present.
+
+    Args:
+        fname : str | pathlib.Path | io.RawIOBase
+          XDF file or an opened binary file.
+
+    Returns:
+        list[dict]
+          One dictionary per StreamHeader, with ``stream_id``, name, type,
+          source_id, uid, created_at, session_id, hostname, channel_count,
+          channel_format and nominal_srate when present.
+    """
+    return _read_stream_header_infos(fname)
 
 
 def resolve_streams(fname):

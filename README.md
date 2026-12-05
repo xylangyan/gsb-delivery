@@ -38,6 +38,29 @@ plt.show()
 
 Note that you need to have `matplotlib` installed to run this example (which is not a dependency of PyXDF itself).
 
+## Select streams across several recordings
+
+`select_streams` can be a list of dictionaries that is reused for several XDF
+files, which is useful when a recording is split into volumes whose temporary
+stream IDs differ. `preview_select_streams` reads only the StreamHeader chunks
+and derives such a query from per-volume approval and forbiddance tables:
+
+```python
+plan = pyxdf.preview_select_streams(
+    ["volume-1.xdf", "volume-2.xdf"],
+    approved=[{4: True}, {6: True}],
+    forbidden=[{5: True}, {4: True}],
+)
+for volume, filename in enumerate(["volume-1.xdf", "volume-2.xdf"]):
+    streams, _ = pyxdf.load_xdf(filename, select_streams=plan)
+```
+
+The returned plan is itself the reusable query. `plan.approved_matches` records
+which query condition each approved stream hits, and `plan.conflicts` reports any
+approved and forbidden headers that are identical on every allowed field. Sample
+values are never read to build the plan. `pyxdf.pyxdf.resolve_stream_headers`
+reads the same header-only metadata for one file.
+
 ## Command line interface (CLI)
 
 PyXDF has a command line interface (CLI) with the following commands:
