@@ -323,12 +323,12 @@ RSpec.describe Dry::Schema, "unexpected keys" do
       it "adds error messages when there are unexpected array elements" do
         matrix = [
           %w[a b c],
-          ["d", {foo: "unexpected"}, "f"]
+          ["d", 1, "f"]
         ]
         expect(schema.(matrix: matrix).errors.to_h)
           .to eq(
             matrix: {
-              1 => {1 => {foo: ["is not allowed"]}}
+              1 => {1 => ["must be a string"]}
             }
           )
       end
@@ -366,6 +366,155 @@ RSpec.describe Dry::Schema, "unexpected keys" do
 
       expect(child.(name: "Jane", email: "jane@doe.org", unexpected_key: "boo!").errors.to_h)
         .to eql({unexpected_key: ["is not allowed"]})
+    end
+  end
+
+  context "with literal keys that look like paths" do
+    subject(:schema) do
+      Dry::Schema.Params do
+        config.validate_keys = true
+
+        required(:"batch.code").filled(:integer)
+        required(:batch).hash do
+          required(:code).filled(:string)
+        end
+
+        required(:items).array(:hash) do
+          required(:qty).filled(:integer)
+          optional(:"box[0]").maybe(:string)
+        end
+      end
+    end
+
+    it "matches keys by their actual level and name" do
+      input = {
+        :"batch.code" => "12",
+        batch: {code: "x"},
+        items: [{qty: "abc"}, {qty: 2, :"qty.extra" => "x"}],
+        :"items[0].qty" => "root"
+      }
+
+      result = schema.(input)
+
+      expect(result.to_h).to eql(
+        :"batch.code" => 12,
+        batch: {code: "x"},
+        items: [{qty: "abc"}, {qty: 2}]
+      )
+
+      expect(result.errors.to_h).to eql(
+        :"items[0].qty" => ["is not allowed"],
+        items: {
+          1 => {:"qty.extra" => ["is not allowed"]},
+          0 => {qty: ["must be an integer"]}
+        }
+      )
+    end
+
+    it "reports only the keys that are still undeclared when values become valid" do
+      input = {
+        :"batch.code" => "12",
+        batch: {code: "x"},
+        items: [{qty: "10"}, {qty: "20", :"qty.extra" => "x"}],
+        :"items[0].qty" => "root"
+      }
+
+      expect(schema.(input).errors.to_h).to eql(
+        :"items[0].qty" => ["is not allowed"],
+        items: {1 => {:"qty.extra" => ["is not allowed"]}}
+      )
+    end
+
+    it "treats a literal root key as undeclared when it is removed from the schema" do
+      schema_without_literal_root = Dry::Schema.Params do
+        config.validate_keys = true
+
+        required(:batch).hash do
+          required(:code).filled(:string)
+        end
+
+        required(:items).array(:hash) do
+          required(:qty).filled(:integer)
+          optional(:"box[0]").maybe(:string)
+        end
+      end
+
+      input = {
+        :"batch.code" => "12",
+        batch: {code: "x"},
+        items: [{qty: 1}, {qty: 2}],
+        :"items[0].qty" => "root"
+      }
+
+      expect(schema_without_literal_root.(input).errors.to_h).to eql(
+        :"batch.code" => ["is not allowed"],
+        :"items[0].qty" => ["is not allowed"]
+      )
+    end
+  end
+
+  context "with empty arrays, invalid members and mismatched parents" do
+    subject(:schema) do
+      Dry::Schema.Params do
+        config.validate_keys = true
+
+        required(:items).array(:hash) do
+          required(:qty).filled(:integer)
+        end
+
+        required(:matrix).value(:array).each do
+          value(:array).each do
+            hash do
+              required(:name).filled(:string)
+            end
+          end
+        end
+      end
+    end
+
+    it "only reports keys that actually exist" do
+      input = {
+        items: [{qty: 1, extra: 2}, "not-a-hash"],
+        matrix: [[{name: "x", extra: 1}], []]
+      }
+
+      expect(schema.(input).errors.to_h).to eql(
+        items: {
+          0 => {extra: ["is not allowed"]},
+          1 => ["must be a hash"]
+        },
+        matrix: {0 => {0 => {extra: ["is not allowed"]}}}
+      )
+    end
+
+    it "keeps member type errors separate from unexpected keys" do
+      input = {
+        items: [{qty: "nope"}, {qty: 2}],
+        matrix: [[1, 2], [{name: "x"}]]
+      }
+
+      expect(schema.(input).errors.to_h).to eql(
+        items: {0 => {qty: ["must be an integer"]}},
+        matrix: {0 => {0 => ["must be a hash"], 1 => ["must be a hash"]}}
+      )
+    end
+
+    it "reports wrong parent types without inventing child paths" do
+      input = {
+        items: {qty: 1, extra: 2},
+        matrix: [[{name: "x"}], {name: "y"}]
+      }
+
+      expect(schema.(input).errors.to_h).to eql(
+        items: ["must be an array"],
+        matrix: {1 => ["must be an array"]}
+      )
+    end
+
+    it "does not flag empty containers or valid members" do
+      input = {items: [], matrix: [[], [{name: "x"}]]}
+
+      expect(schema.(input).errors.to_h).to eql({})
     end
   end
 end

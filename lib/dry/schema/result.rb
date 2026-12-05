@@ -133,6 +133,27 @@ module Dry
         message_set.any? { |msg| Path[msg.path].include?(Path[spec]) }
       end
 
+      # Check if there's a validation error for the provided spec, ignoring
+      # unexpected-key errors
+      #
+      # Unexpected keys are sanitized before values are coerced and rules are
+      # applied, so they must not prevent those steps from running for the
+      # surrounding structure.
+      #
+      # @param [Symbol, Hash<Symbol=>Symbol>] spec
+      #
+      # @return [Boolean]
+      #
+      # @api private
+      def structural_error?(spec)
+        message_set.any? { |msg|
+          predicate = msg.respond_to?(:predicate) ? msg.predicate : nil
+
+          !predicate.equal?(:unexpected_key) &&
+            Path[msg.path].include?(Path[spec])
+        }
+      end
+
       # Check if the result is successful
       #
       # @return [Boolean]

@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- With `config.validate_keys = true`, compare input keys against the schema's actual key hierarchy instead of flattened dot-notation strings. Literal keys containing dots, brackets, empty segments or digit-shaped names are matched at their declared level, array indices are reported as indices, and undeclared keys are always reported.
+
 ### Security
 
 [Unreleased]: https://github.com/dry-rb/dry-schema/compare/v1.17.0...main

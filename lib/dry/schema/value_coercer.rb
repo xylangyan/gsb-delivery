@@ -27,7 +27,7 @@ module Dry
 
             value = input[name]
 
-            hash[name] = input.error?(name) ? value : key[value]
+            hash[name] = input.structural_error?(name) ? value : key[value]
           end
         end
       end

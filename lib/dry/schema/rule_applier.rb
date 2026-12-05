@@ -25,7 +25,7 @@ module Dry
         results = EMPTY_ARRAY.dup
 
         rules.each do |name, rule|
-          next if input.error?(name)
+          next if input.structural_error?(name)
 
           result = rule.(input.to_h)
           results << result if result.failure?
