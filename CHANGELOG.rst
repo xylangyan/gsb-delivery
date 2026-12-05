@@ -1,6 +1,14 @@
 Changelog
 =========
 
+pyvcd-0.5.2.dev0
+----------------
+* feat: add `vcd.archive` for building sign-off GTKWave archives from an
+  unmodified VCD original. It selects the cheapest feasible assignment of
+  approved bit orders, emits one shared text translation filter keyed by the
+  actual displayed token, and refuses tampered values, conflicting entries, and
+  alias-only source bits.
+
 pyvcd-0.5.1 (2026-10-19)
 ------------------------
 * fix: declare the total bit width for aliases of compound vector variables

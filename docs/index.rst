@@ -11,6 +11,7 @@ Contents:
    vcd.writer
    vcd.common
    vcd.gtkw
+   vcd.archive
 
 .. include:: ../README.rst
 

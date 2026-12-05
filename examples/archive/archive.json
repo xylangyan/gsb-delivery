@@ -1,0 +1,148 @@
+{
+  "vcd": "bench.vcd",
+  "filter": "archive.xlate",
+  "total_cost": 1,
+  "orders": [
+    {
+      "lane": "alpha",
+      "cost": 0,
+      "approval_sequence": 1,
+      "bits_msb_first": [
+        {
+          "variable": "bench.alpha",
+          "index": 1
+        },
+        {
+          "variable": "bench.alpha",
+          "index": 0
+        }
+      ]
+    },
+    {
+      "lane": "beta",
+      "cost": 1,
+      "approval_sequence": 3,
+      "bits_msb_first": [
+        {
+          "variable": "bench.beta",
+          "index": 0
+        },
+        {
+          "variable": "bench.beta",
+          "index": 1
+        }
+      ]
+    },
+    {
+      "lane": "gamma",
+      "cost": 0,
+      "approval_sequence": 4,
+      "bits_msb_first": [
+        {
+          "variable": "bench.gamma",
+          "index": 2
+        },
+        {
+          "variable": "bench.gamma",
+          "index": 1
+        },
+        {
+          "variable": "bench.gamma",
+          "index": 0
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "lane": "alpha",
+      "time": 0,
+      "label": "BOOT",
+      "token": "10",
+      "shared": true,
+      "reason": "shared table entry",
+      "source_bits": [
+        {
+          "variable": "bench.alpha",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "variable": "bench.alpha",
+          "index": 1,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "lane": "beta",
+      "time": 0,
+      "label": "RUN",
+      "token": "01",
+      "shared": true,
+      "reason": "shared table entry",
+      "source_bits": [
+        {
+          "variable": "bench.beta",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "variable": "bench.beta",
+          "index": 1,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "lane": "beta",
+      "time": 10,
+      "label": "IDLE",
+      "token": "10",
+      "shared": false,
+      "reason": "token '10' is the shared label 'BOOT'; 'IDLE' is emitted as an actual-value trace",
+      "source_bits": [
+        {
+          "variable": "bench.beta",
+          "index": 0,
+          "value": 1
+        },
+        {
+          "variable": "bench.beta",
+          "index": 1,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "lane": "gamma",
+      "time": 10,
+      "label": "MODE_A",
+      "token": "010",
+      "shared": true,
+      "reason": "shared table entry",
+      "source_bits": [
+        {
+          "variable": "bench.gamma",
+          "index": 0,
+          "value": 0
+        },
+        {
+          "variable": "bench.gamma",
+          "index": 1,
+          "value": 1
+        },
+        {
+          "variable": "bench.gamma",
+          "index": 2,
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "filter_keys": [
+    "01",
+    "010",
+    "10"
+  ]
+}

@@ -1,0 +1,26 @@
+[dumpfile] "bench.vcd"
+[*] Archive generated from the unmodified VCD original.
+[*] Every bit below is a named VCD source bit; aliases add no source bits.
+[*] alpha: datafmt=bin width=2 cost=0 approval=1
+@802028
+^1 archive.xlate
+#{alpha} (1)bench.alpha[1:0] (0)bench.alpha[1:0]
+@1001200
+-group_end
+[*] beta: datafmt=bin width=2 cost=1 approval=3
+@802028
+^1 archive.xlate
+#{beta} (0)bench.beta[1:0] (1)bench.beta[1:0]
+@1001200
+-group_end
+[*] gamma: datafmt=bin width=3 cost=0 approval=4
+@802028
+^1 archive.xlate
+#{gamma} (2)bench.gamma[2:0] (1)bench.gamma[2:0] (0)bench.gamma[2:0]
+@1001200
+-group_end
+[*] actual sample beta@10: token 10 label IDLE is not in the shared table
+@800028
+#{beta_actual_10} (0)bench.beta[1:0] (1)bench.beta[1:0]
+@1001200
+-group_end

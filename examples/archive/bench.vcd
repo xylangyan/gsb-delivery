@@ -1,0 +1,25 @@
+$date
+  2026-12-06
+$end
+$version
+  bench-archive example
+$end
+$timescale
+  1ns
+$end
+$scope module bench $end
+$var wire 2 ! alpha [1:0] $end
+$var wire 2 " beta [1:0] $end
+$var wire 3 # gamma [2:0] $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+b10 !
+b10 "
+b110 #
+$end
+#10
+b01 !
+b01 "
+b010 #
