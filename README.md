@@ -438,6 +438,49 @@ data. If you accept DBF uploads (for example in a web application), also:
   `$VERBOSE` is nil). If a file you trust loses columns, its header has wrong
   length fields.
 
+## Reconstructing provenance across packs (清档)
+
+`DBF::Provenance` answers a forensic question: after one or more packs, which
+original record (原单) does each row of the current archive descend from —
+even when several records share identical values or raw field bytes?
+
+The evidence:
+
+* the DBF snapshots before and after each pack, loaded read-only with
+  `DBF::Provenance::Volume.from_dbf` (the original files are never written);
+* edit vouchers allowing alternative courses of old operations
+  (`Ops::Recall`, `Ops::Delete`, `Ops::Modify`, `Ops::ModifyRef`,
+  `Ops::Append`), registered with `Ledger#pack`;
+* pack orders covering two databases of the same batch, where each database
+  gets its own permitted actions but both share one choice cell
+  (`Ledger#add_pack_voucher`);
+* genuine receipts recording operations that certainly happened
+  (`Ledger#add_receipt`), such as "modify original row 1 to Y".
+
+```ruby
+ledger = DBF::Provenance::Ledger.new
+ledger.add_database(:main, [volume0, volume1, volume2])
+ledger.pack(:main, 0, alternatives: [
+  [DBF::Provenance::Ops::Recall.new(0), DBF::Provenance::Ops::Delete.new(1)],
+  [] # or simply pack
+])
+ledger.add_receipt(database: :main, transition: 1,
+                   ops: [DBF::Provenance::Ops::ModifyRef.new('v0', 1, 'Y')])
+
+solution = ledger.solve
+solution.correspondence(:main, 2)   # candidate identities per physical row
+solution.removed_originals(:main)   # originals purged in every history
+solution.pending(:main)             # row ranges still awaiting verification
+solution.verify(:main, volume: 1, row: 0) # candidates plus witness histories
+```
+
+Rows are tracked by identity, never by value: an appended record receives its
+own occurrence number (发生号) and can never impersonate a purged original,
+and a receipt that would have to rewrite a purged record eliminates the
+histories that require it. Solving is incremental — a supplementary receipt
+only re-examines the row segments that share a pack voucher with it, and
+unchanged runs of consecutive original rows stay collapsed into one segment.
+
 ## Limitations
 
 * DBF is read-only

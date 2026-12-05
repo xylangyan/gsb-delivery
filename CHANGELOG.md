@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `DBF::Provenance`: reconstructs which original record each row of a packed (清档) archive descends from, given the DBF snapshots around each pack (read-only), edit vouchers with alternative courses of old operations, pack orders that may share one choice cell across two databases, and genuine receipts. Reports established physical-row correspondences, originals established as removed, and pending ranges; re-checks only the row segments that share a pack voucher with a supplementary receipt
+
 ### Fixed
 
 - Security (CWE-248): `DBF::Database::Foxpro.new` raises `DBF::FileNotFoundError` for a path containing a null byte instead of `ArgumentError`, as `Table.new` already did
