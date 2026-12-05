@@ -36,6 +36,9 @@ This package exports the following modules and subpackages:
     legacy - the compatibility layer with 0.x version
     backend - the support for backend implementations.
     control - USB standard control requests.
+    util - USB utility functions.
+    labelplan - per-connection string-label collection plans and
+                simulated-descriptor replay (offline planning).
     libloader - helper module for backend library loading.
 
 Since version 1.0, main PyUSB implementation lives in the 'usb.core'
@@ -62,7 +65,7 @@ def _get_extended_version_info(version):
 extended_version_info = _get_extended_version_info(__version__)
 version_info = extended_version_info[:3]
 
-__all__ = ['legacy', 'control', 'core', 'backend', 'util', 'libloader']
+__all__ = ['legacy', 'control', 'core', 'backend', 'util', 'labelplan', 'libloader']
 
 def _setup_log():
     from usb import _debug
