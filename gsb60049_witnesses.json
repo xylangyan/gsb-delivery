@@ -1,0 +1,1307 @@
+{
+  "question_id": "GSB1109-PERSONAL-60049",
+  "generator": "tools/gsb60049_batch_report.py",
+  "slugify_version": "9.2.0",
+  "python_version": "3.12.13",
+  "pipeline": "slugify.slugify(algorithm='modern') with recorded config knobs",
+  "stations": [
+    {
+      "id": "WS-1",
+      "label": "工位一（WS-1）"
+    },
+    {
+      "id": "WS-2",
+      "label": "工位二（WS-2）"
+    }
+  ],
+  "signed_aliases": [
+    "legacy-green",
+    "old-blue",
+    "signed-harbor"
+  ],
+  "configs": [
+    {
+      "config_id": "cfg-green-hold",
+      "title": "绿档原批准：原名经 hold 复核后落 green",
+      "replacements": [
+        [
+          "hold",
+          "green"
+        ],
+        [
+          "g7-green",
+          "hold"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 32,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 1,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-blue-hold",
+      "title": "蓝档原批准（旧中转）：原名经 hold 复核后落 blue",
+      "replacements": [
+        [
+          "hold",
+          "blue"
+        ],
+        [
+          "b2-blue",
+          "hold"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 32,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 1,
+      "released_in_winning_plan": false
+    },
+    {
+      "config_id": "cfg-blue-wait",
+      "title": "蓝档后批批准：改用另一中转 wait 后落 blue",
+      "replacements": [
+        [
+          "wait",
+          "blue"
+        ],
+        [
+          "b2-blue",
+          "wait"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 32,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 3,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-alpha-cycle",
+      "title": "alpha 档原批准：真实合法二循环 alpha -> beta -> alpha",
+      "replacements": [
+        [
+          "alpha",
+          "be7a"
+        ],
+        [
+          "beta",
+          "alpha"
+        ],
+        [
+          "be7a",
+          "beta"
+        ]
+      ],
+      "stopwords": [],
+      "max_length": 32,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 1,
+      "released_in_winning_plan": false
+    },
+    {
+      "config_id": "cfg-alpha-settle",
+      "title": "alpha 档稳定化批准：alpha 一次落 omega 并保持",
+      "replacements": [
+        [
+          "alpha",
+          "omega"
+        ]
+      ],
+      "stopwords": [],
+      "max_length": 24,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 2,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-gsb-color",
+      "title": "gsb 前缀颜色档共享批准（珊瑚/沙丘/翡翠三件复用同一配置记录）",
+      "replacements": [
+        [
+          "c3-coral",
+          "coral"
+        ],
+        [
+          "d4-dune",
+          "dune"
+        ],
+        [
+          "e5-emerald",
+          "emerald"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 24,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 2,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-harbor-via-signed",
+      "title": "港档旧批准：中转名撞上已签别名 signed-harbor",
+      "replacements": [
+        [
+          "signed-harbor",
+          "harbor"
+        ],
+        [
+          "h8-harbor",
+          "signed-harbor"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 24,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 1,
+      "released_in_winning_plan": false
+    },
+    {
+      "config_id": "cfg-harbor-direct",
+      "title": "港档直达批准：原名一次落 harbor，不占已签别名",
+      "replacements": [
+        [
+          "h8-harbor",
+          "harbor"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 24,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 2,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-mist-shared",
+      "title": "雾档双件共享批准：两件都落同一终名 mist（同终名占用）",
+      "replacements": [
+        [
+          "m1-mist",
+          "mist"
+        ],
+        [
+          "m2-mist",
+          "mist"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 24,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 1,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-mist-distinct",
+      "title": "雾一档分流批准：雾一落 mist-one，避开同终名",
+      "replacements": [
+        [
+          "m1-mist",
+          "mist-one"
+        ]
+      ],
+      "stopwords": [
+        "gsb"
+      ],
+      "max_length": 24,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 2,
+      "released_in_winning_plan": true
+    },
+    {
+      "config_id": "cfg-frost-stop",
+      "title": "霜档批准：双停词 gsb/f6，替换后由正长度上限 5 硬切到 frost",
+      "replacements": [
+        [
+          "frosting",
+          "frosting-winter"
+        ]
+      ],
+      "stopwords": [
+        "gsb",
+        "f6"
+      ],
+      "max_length": 5,
+      "replacement_stage": "post",
+      "separator": "-",
+      "license_cost": 1,
+      "released_in_winning_plan": true
+    }
+  ],
+  "items": [
+    {
+      "item_id": "A-GREEN",
+      "title": "绿色小件：实际初始短名 gsb-g7-green",
+      "initial": "gsb-g7-green",
+      "station": "WS-1",
+      "station_label": "工位一（WS-1）",
+      "approved_config_ids": [
+        "cfg-green-hold"
+      ],
+      "winning_config_id": "cfg-green-hold"
+    },
+    {
+      "item_id": "A-BLUE",
+      "title": "蓝色小件：实际初始短名 gsb-b2-blue",
+      "initial": "gsb-b2-blue",
+      "station": "WS-2",
+      "station_label": "工位二（WS-2）",
+      "approved_config_ids": [
+        "cfg-blue-hold",
+        "cfg-blue-wait"
+      ],
+      "winning_config_id": "cfg-blue-wait"
+    },
+    {
+      "item_id": "A-ALPHA",
+      "title": "alpha/beta 循环件：实际初始短名 alpha",
+      "initial": "alpha",
+      "station": "WS-1",
+      "station_label": "工位一（WS-1）",
+      "approved_config_ids": [
+        "cfg-alpha-cycle",
+        "cfg-alpha-settle"
+      ],
+      "winning_config_id": "cfg-alpha-settle"
+    },
+    {
+      "item_id": "A-CORAL",
+      "title": "珊瑚件（共享 cfg-gsb-color）",
+      "initial": "gsb-c3-coral",
+      "station": "WS-1",
+      "station_label": "工位一（WS-1）",
+      "approved_config_ids": [
+        "cfg-gsb-color"
+      ],
+      "winning_config_id": "cfg-gsb-color"
+    },
+    {
+      "item_id": "A-DUNE",
+      "title": "沙丘件（共享 cfg-gsb-color）",
+      "initial": "gsb-d4-dune",
+      "station": "WS-2",
+      "station_label": "工位二（WS-2）",
+      "approved_config_ids": [
+        "cfg-gsb-color"
+      ],
+      "winning_config_id": "cfg-gsb-color"
+    },
+    {
+      "item_id": "A-EMERALD",
+      "title": "翡翠件（共享 cfg-gsb-color）",
+      "initial": "gsb-e5-emerald",
+      "station": "WS-1",
+      "station_label": "工位一（WS-1）",
+      "approved_config_ids": [
+        "cfg-gsb-color"
+      ],
+      "winning_config_id": "cfg-gsb-color"
+    },
+    {
+      "item_id": "A-HARBOR",
+      "title": "港件：旧批准经已签别名，新批准直达",
+      "initial": "gsb-h8-harbor",
+      "station": "WS-2",
+      "station_label": "工位二（WS-2）",
+      "approved_config_ids": [
+        "cfg-harbor-via-signed",
+        "cfg-harbor-direct"
+      ],
+      "winning_config_id": "cfg-harbor-direct"
+    },
+    {
+      "item_id": "A-MIST-1",
+      "title": "雾一件：旧共享批准与雾二同终名",
+      "initial": "gsb-m1-mist",
+      "station": "WS-1",
+      "station_label": "工位一（WS-1）",
+      "approved_config_ids": [
+        "cfg-mist-shared",
+        "cfg-mist-distinct"
+      ],
+      "winning_config_id": "cfg-mist-distinct"
+    },
+    {
+      "item_id": "A-MIST-2",
+      "title": "雾二件（共享 cfg-mist-shared）",
+      "initial": "gsb-m2-mist",
+      "station": "WS-2",
+      "station_label": "工位二（WS-2）",
+      "approved_config_ids": [
+        "cfg-mist-shared"
+      ],
+      "winning_config_id": "cfg-mist-shared"
+    },
+    {
+      "item_id": "A-FROST",
+      "title": "霜件：双停词 + 正长度上限",
+      "initial": "gsb-f6-frosting",
+      "station": "WS-1",
+      "station_label": "工位一（WS-1）",
+      "approved_config_ids": [
+        "cfg-frost-stop"
+      ],
+      "winning_config_id": "cfg-frost-stop"
+    }
+  ],
+  "winning_plan": {
+    "choices": [
+      {
+        "item_id": "A-GREEN",
+        "config_id": "cfg-green-hold"
+      },
+      {
+        "item_id": "A-BLUE",
+        "config_id": "cfg-blue-wait"
+      },
+      {
+        "item_id": "A-ALPHA",
+        "config_id": "cfg-alpha-settle"
+      },
+      {
+        "item_id": "A-CORAL",
+        "config_id": "cfg-gsb-color"
+      },
+      {
+        "item_id": "A-DUNE",
+        "config_id": "cfg-gsb-color"
+      },
+      {
+        "item_id": "A-EMERALD",
+        "config_id": "cfg-gsb-color"
+      },
+      {
+        "item_id": "A-HARBOR",
+        "config_id": "cfg-harbor-direct"
+      },
+      {
+        "item_id": "A-MIST-1",
+        "config_id": "cfg-mist-distinct"
+      },
+      {
+        "item_id": "A-MIST-2",
+        "config_id": "cfg-mist-shared"
+      },
+      {
+        "item_id": "A-FROST",
+        "config_id": "cfg-frost-stop"
+      }
+    ],
+    "cost_distinct_configs": 14,
+    "cost_per_archive_use": 18,
+    "distinct_config_ids": [
+      "cfg-alpha-settle",
+      "cfg-blue-wait",
+      "cfg-frost-stop",
+      "cfg-green-hold",
+      "cfg-gsb-color",
+      "cfg-harbor-direct",
+      "cfg-mist-distinct",
+      "cfg-mist-shared"
+    ],
+    "assignments_evaluated": 16,
+    "safe_under_all_interleavings": true,
+    "traces": [
+      {
+        "item_id": "A-GREEN",
+        "config_id": "cfg-green-hold",
+        "initial": "gsb-g7-green",
+        "nodes": [
+          "gsb-g7-green",
+          "hold",
+          "green"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-g7-green",
+            "output": "hold"
+          },
+          {
+            "step": 1,
+            "source": "hold",
+            "output": "green"
+          },
+          {
+            "step": 2,
+            "source": "green",
+            "output": "green"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "green",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-BLUE",
+        "config_id": "cfg-blue-wait",
+        "initial": "gsb-b2-blue",
+        "nodes": [
+          "gsb-b2-blue",
+          "wait",
+          "blue"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-b2-blue",
+            "output": "wait"
+          },
+          {
+            "step": 1,
+            "source": "wait",
+            "output": "blue"
+          },
+          {
+            "step": 2,
+            "source": "blue",
+            "output": "blue"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "blue",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-ALPHA",
+        "config_id": "cfg-alpha-settle",
+        "initial": "alpha",
+        "nodes": [
+          "alpha",
+          "omega"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "alpha",
+            "output": "omega"
+          },
+          {
+            "step": 1,
+            "source": "omega",
+            "output": "omega"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "omega",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-CORAL",
+        "config_id": "cfg-gsb-color",
+        "initial": "gsb-c3-coral",
+        "nodes": [
+          "gsb-c3-coral",
+          "coral"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-c3-coral",
+            "output": "coral"
+          },
+          {
+            "step": 1,
+            "source": "coral",
+            "output": "coral"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "coral",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-DUNE",
+        "config_id": "cfg-gsb-color",
+        "initial": "gsb-d4-dune",
+        "nodes": [
+          "gsb-d4-dune",
+          "dune"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-d4-dune",
+            "output": "dune"
+          },
+          {
+            "step": 1,
+            "source": "dune",
+            "output": "dune"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "dune",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-EMERALD",
+        "config_id": "cfg-gsb-color",
+        "initial": "gsb-e5-emerald",
+        "nodes": [
+          "gsb-e5-emerald",
+          "emerald"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-e5-emerald",
+            "output": "emerald"
+          },
+          {
+            "step": 1,
+            "source": "emerald",
+            "output": "emerald"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "emerald",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-HARBOR",
+        "config_id": "cfg-harbor-direct",
+        "initial": "gsb-h8-harbor",
+        "nodes": [
+          "gsb-h8-harbor",
+          "harbor"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-h8-harbor",
+            "output": "harbor"
+          },
+          {
+            "step": 1,
+            "source": "harbor",
+            "output": "harbor"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "harbor",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-MIST-1",
+        "config_id": "cfg-mist-distinct",
+        "initial": "gsb-m1-mist",
+        "nodes": [
+          "gsb-m1-mist",
+          "mist-one"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-m1-mist",
+            "output": "mist-one"
+          },
+          {
+            "step": 1,
+            "source": "mist-one",
+            "output": "mist-one"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "mist-one",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-MIST-2",
+        "config_id": "cfg-mist-shared",
+        "initial": "gsb-m2-mist",
+        "nodes": [
+          "gsb-m2-mist",
+          "mist"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-m2-mist",
+            "output": "mist"
+          },
+          {
+            "step": 1,
+            "source": "mist",
+            "output": "mist"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "mist",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-FROST",
+        "config_id": "cfg-frost-stop",
+        "initial": "gsb-f6-frosting",
+        "nodes": [
+          "gsb-f6-frosting",
+          "frost"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-f6-frosting",
+            "output": "frost"
+          },
+          {
+            "step": 1,
+            "source": "frost",
+            "output": "frost"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "frost",
+        "cycle_nodes": []
+      }
+    ],
+    "occupancy_hits": []
+  },
+  "headline_hold_conflict_replay_old_transit": {
+    "depth": 2,
+    "hit": {
+      "kind": "pair",
+      "name": "hold",
+      "depth": 2,
+      "item_id_a": "A-GREEN",
+      "node_index_a": 1,
+      "item_id_b": "A-BLUE",
+      "node_index_b": 1
+    },
+    "steps": [
+      {
+        "order": 1,
+        "station": "WS-1",
+        "item_id": "A-GREEN",
+        "config_id": "cfg-green-hold",
+        "source": "gsb-g7-green",
+        "target": "hold",
+        "position_after": 1,
+        "occupied_after": [
+          [
+            "A-GREEN",
+            "hold"
+          ],
+          [
+            "A-BLUE",
+            "gsb-b2-blue"
+          ]
+        ],
+        "collision": false,
+        "collision_detail": ""
+      },
+      {
+        "order": 2,
+        "station": "WS-2",
+        "item_id": "A-BLUE",
+        "config_id": "cfg-blue-hold",
+        "source": "gsb-b2-blue",
+        "target": "hold",
+        "position_after": 1,
+        "occupied_after": [
+          [
+            "A-GREEN",
+            "hold"
+          ],
+          [
+            "A-BLUE",
+            "hold"
+          ]
+        ],
+        "collision": true,
+        "collision_detail": "'hold' occupied by A-GREEN@node1 and A-BLUE@node1"
+      }
+    ],
+    "final_occupancy": [
+      [
+        "A-GREEN",
+        "hold"
+      ],
+      [
+        "A-BLUE",
+        "hold"
+      ]
+    ],
+    "states_explored": 7
+  },
+  "switched_wait_pair": {
+    "choices": {
+      "A-GREEN": "cfg-green-hold",
+      "A-BLUE": "cfg-blue-wait"
+    },
+    "safe_under_all_interleavings": true,
+    "min_conflict_depth": null,
+    "traces": [
+      {
+        "item_id": "A-GREEN",
+        "config_id": "cfg-green-hold",
+        "initial": "gsb-g7-green",
+        "nodes": [
+          "gsb-g7-green",
+          "hold",
+          "green"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-g7-green",
+            "output": "hold"
+          },
+          {
+            "step": 1,
+            "source": "hold",
+            "output": "green"
+          },
+          {
+            "step": 2,
+            "source": "green",
+            "output": "green"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "green",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-BLUE",
+        "config_id": "cfg-blue-wait",
+        "initial": "gsb-b2-blue",
+        "nodes": [
+          "gsb-b2-blue",
+          "wait",
+          "blue"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-b2-blue",
+            "output": "wait"
+          },
+          {
+            "step": 1,
+            "source": "wait",
+            "output": "blue"
+          },
+          {
+            "step": 2,
+            "source": "blue",
+            "output": "blue"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "blue",
+        "cycle_nodes": []
+      }
+    ]
+  },
+  "alpha_beta_cycle": {
+    "item_id": "A-ALPHA",
+    "cycle_config_id": "cfg-alpha-cycle",
+    "cycle_nodes": [
+      "alpha",
+      "beta"
+    ],
+    "repeated_outputs": [
+      "beta",
+      "alpha",
+      "beta",
+      "alpha",
+      "beta",
+      "alpha",
+      "beta",
+      "alpha"
+    ],
+    "stable_config_id": "cfg-alpha-settle",
+    "stable_repeated_outputs": [
+      "omega",
+      "omega",
+      "omega",
+      "omega",
+      "omega",
+      "omega"
+    ],
+    "winning_config_id": "cfg-alpha-settle"
+  },
+  "original_cheapest_assignment_diagnosis": {
+    "choices": {
+      "A-GREEN": "cfg-green-hold",
+      "A-BLUE": "cfg-blue-hold",
+      "A-ALPHA": "cfg-alpha-cycle",
+      "A-CORAL": "cfg-gsb-color",
+      "A-DUNE": "cfg-gsb-color",
+      "A-EMERALD": "cfg-gsb-color",
+      "A-HARBOR": "cfg-harbor-via-signed",
+      "A-MIST-1": "cfg-mist-shared",
+      "A-MIST-2": "cfg-mist-shared",
+      "A-FROST": "cfg-frost-stop"
+    },
+    "cost_distinct_configs": 8,
+    "safe": false,
+    "chains_stable": false,
+    "min_conflict_depth": 1,
+    "hits": [
+      {
+        "kind": "alias",
+        "name": "signed-harbor",
+        "depth": 1,
+        "item_id_a": "A-HARBOR",
+        "node_index_a": 1,
+        "item_id_b": null,
+        "node_index_b": null
+      },
+      {
+        "kind": "pair",
+        "name": "hold",
+        "depth": 2,
+        "item_id_a": "A-GREEN",
+        "node_index_a": 1,
+        "item_id_b": "A-BLUE",
+        "node_index_b": 1
+      },
+      {
+        "kind": "pair",
+        "name": "mist",
+        "depth": 2,
+        "item_id_a": "A-MIST-1",
+        "node_index_a": 1,
+        "item_id_b": "A-MIST-2",
+        "node_index_b": 1
+      }
+    ],
+    "traces": [
+      {
+        "item_id": "A-GREEN",
+        "config_id": "cfg-green-hold",
+        "initial": "gsb-g7-green",
+        "nodes": [
+          "gsb-g7-green",
+          "hold",
+          "green"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-g7-green",
+            "output": "hold"
+          },
+          {
+            "step": 1,
+            "source": "hold",
+            "output": "green"
+          },
+          {
+            "step": 2,
+            "source": "green",
+            "output": "green"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "green",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-BLUE",
+        "config_id": "cfg-blue-hold",
+        "initial": "gsb-b2-blue",
+        "nodes": [
+          "gsb-b2-blue",
+          "hold",
+          "blue"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-b2-blue",
+            "output": "hold"
+          },
+          {
+            "step": 1,
+            "source": "hold",
+            "output": "blue"
+          },
+          {
+            "step": 2,
+            "source": "blue",
+            "output": "blue"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "blue",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-ALPHA",
+        "config_id": "cfg-alpha-cycle",
+        "initial": "alpha",
+        "nodes": [
+          "alpha",
+          "beta"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "alpha",
+            "output": "beta"
+          },
+          {
+            "step": 1,
+            "source": "beta",
+            "output": "alpha"
+          }
+        ],
+        "status": "cycle",
+        "stable_name": null,
+        "cycle_nodes": [
+          "alpha",
+          "beta"
+        ]
+      },
+      {
+        "item_id": "A-CORAL",
+        "config_id": "cfg-gsb-color",
+        "initial": "gsb-c3-coral",
+        "nodes": [
+          "gsb-c3-coral",
+          "coral"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-c3-coral",
+            "output": "coral"
+          },
+          {
+            "step": 1,
+            "source": "coral",
+            "output": "coral"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "coral",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-DUNE",
+        "config_id": "cfg-gsb-color",
+        "initial": "gsb-d4-dune",
+        "nodes": [
+          "gsb-d4-dune",
+          "dune"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-d4-dune",
+            "output": "dune"
+          },
+          {
+            "step": 1,
+            "source": "dune",
+            "output": "dune"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "dune",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-EMERALD",
+        "config_id": "cfg-gsb-color",
+        "initial": "gsb-e5-emerald",
+        "nodes": [
+          "gsb-e5-emerald",
+          "emerald"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-e5-emerald",
+            "output": "emerald"
+          },
+          {
+            "step": 1,
+            "source": "emerald",
+            "output": "emerald"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "emerald",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-HARBOR",
+        "config_id": "cfg-harbor-via-signed",
+        "initial": "gsb-h8-harbor",
+        "nodes": [
+          "gsb-h8-harbor",
+          "signed-harbor",
+          "harbor"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-h8-harbor",
+            "output": "signed-harbor"
+          },
+          {
+            "step": 1,
+            "source": "signed-harbor",
+            "output": "harbor"
+          },
+          {
+            "step": 2,
+            "source": "harbor",
+            "output": "harbor"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "harbor",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-MIST-1",
+        "config_id": "cfg-mist-shared",
+        "initial": "gsb-m1-mist",
+        "nodes": [
+          "gsb-m1-mist",
+          "mist"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-m1-mist",
+            "output": "mist"
+          },
+          {
+            "step": 1,
+            "source": "mist",
+            "output": "mist"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "mist",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-MIST-2",
+        "config_id": "cfg-mist-shared",
+        "initial": "gsb-m2-mist",
+        "nodes": [
+          "gsb-m2-mist",
+          "mist"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-m2-mist",
+            "output": "mist"
+          },
+          {
+            "step": 1,
+            "source": "mist",
+            "output": "mist"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "mist",
+        "cycle_nodes": []
+      },
+      {
+        "item_id": "A-FROST",
+        "config_id": "cfg-frost-stop",
+        "initial": "gsb-f6-frosting",
+        "nodes": [
+          "gsb-f6-frosting",
+          "frost"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "gsb-f6-frosting",
+            "output": "frost"
+          },
+          {
+            "step": 1,
+            "source": "frost",
+            "output": "frost"
+          }
+        ],
+        "status": "stable",
+        "stable_name": "frost",
+        "cycle_nodes": []
+      }
+    ],
+    "unstable_traces": [
+      {
+        "item_id": "A-ALPHA",
+        "config_id": "cfg-alpha-cycle",
+        "initial": "alpha",
+        "nodes": [
+          "alpha",
+          "beta"
+        ],
+        "calls": [
+          {
+            "step": 0,
+            "source": "alpha",
+            "output": "beta"
+          },
+          {
+            "step": 1,
+            "source": "beta",
+            "output": "alpha"
+          }
+        ],
+        "status": "cycle",
+        "stable_name": null,
+        "cycle_nodes": [
+          "alpha",
+          "beta"
+        ]
+      }
+    ],
+    "shortest_replay": {
+      "depth": 1,
+      "hit": {
+        "kind": "alias",
+        "name": "signed-harbor",
+        "depth": 1,
+        "item_id_a": "A-HARBOR",
+        "node_index_a": 1,
+        "item_id_b": null,
+        "node_index_b": null
+      },
+      "steps": [
+        {
+          "order": 1,
+          "station": "WS-2",
+          "item_id": "A-HARBOR",
+          "config_id": "cfg-harbor-via-signed",
+          "source": "gsb-h8-harbor",
+          "target": "signed-harbor",
+          "position_after": 1,
+          "occupied_after": [
+            [
+              "A-GREEN",
+              "gsb-g7-green"
+            ],
+            [
+              "A-BLUE",
+              "gsb-b2-blue"
+            ],
+            [
+              "A-ALPHA",
+              "alpha"
+            ],
+            [
+              "A-CORAL",
+              "gsb-c3-coral"
+            ],
+            [
+              "A-DUNE",
+              "gsb-d4-dune"
+            ],
+            [
+              "A-EMERALD",
+              "gsb-e5-emerald"
+            ],
+            [
+              "A-HARBOR",
+              "signed-harbor"
+            ],
+            [
+              "A-MIST-1",
+              "gsb-m1-mist"
+            ],
+            [
+              "A-MIST-2",
+              "gsb-m2-mist"
+            ],
+            [
+              "A-FROST",
+              "gsb-f6-frosting"
+            ]
+          ],
+          "collision": true,
+          "collision_detail": "A-HARBOR occupies signed alias 'signed-harbor'"
+        }
+      ],
+      "final_occupancy": [
+        [
+          "A-GREEN",
+          "gsb-g7-green"
+        ],
+        [
+          "A-BLUE",
+          "gsb-b2-blue"
+        ],
+        [
+          "A-ALPHA",
+          "alpha"
+        ],
+        [
+          "A-CORAL",
+          "gsb-c3-coral"
+        ],
+        [
+          "A-DUNE",
+          "gsb-d4-dune"
+        ],
+        [
+          "A-EMERALD",
+          "gsb-e5-emerald"
+        ],
+        [
+          "A-HARBOR",
+          "signed-harbor"
+        ],
+        [
+          "A-MIST-1",
+          "gsb-m1-mist"
+        ],
+        [
+          "A-MIST-2",
+          "gsb-m2-mist"
+        ],
+        [
+          "A-FROST",
+          "gsb-f6-frosting"
+        ]
+      ],
+      "states_explored": 52
+    }
+  },
+  "planning_efficiency": {
+    "selection_verification": "pairwise chain node-set intersection + signed-alias set membership; no workstation permutation enumeration",
+    "replay_algorithm": "memoized BFS over joint position tuples; interleavings reaching the same tuple are merged",
+    "headline_replay_states_explored": 7,
+    "assignments_evaluated": 16,
+    "registered_config_records": 11,
+    "registered_items": 10,
+    "gsb_prefix_items": 9
+  }
+}
