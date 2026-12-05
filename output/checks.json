@@ -1,0 +1,210 @@
+[
+  {
+    "check": "stage1 switch positions",
+    "expected": [
+      "2.6",
+      "7.4"
+    ],
+    "actual": [
+      "2.6",
+      "7.4"
+    ],
+    "pass": true
+  },
+  {
+    "check": "stage1 exact switch roots",
+    "expected": [
+      "13/5",
+      "37/5"
+    ],
+    "actual": [
+      "13/5",
+      "37/5"
+    ],
+    "pass": true
+  },
+  {
+    "check": "stage1 boundary holder at 2.6 (smaller orig 100 wins tie)",
+    "expected": 100,
+    "actual": 100,
+    "pass": true
+  },
+  {
+    "check": "stage1 boundary holder at 7.4 (smaller orig 200 wins tie)",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "check": "stage1 start endpoint uses board 100",
+    "expected": 100,
+    "actual": 100,
+    "pass": true
+  },
+  {
+    "check": "stage1 end endpoint uses board 300",
+    "expected": 300,
+    "actual": 300,
+    "pass": true
+  },
+  {
+    "check": "stage1 decoy never cold-fetched",
+    "expected": false,
+    "actual": false,
+    "pass": true
+  },
+  {
+    "check": "stage1 decoy recorded as bb-pruned",
+    "expected": [
+      404
+    ],
+    "actual": [
+      404
+    ],
+    "pass": true
+  },
+  {
+    "check": "stage1 only three core cold reads",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "check": "stage2 transitions at approval boundaries",
+    "expected": [
+      4,
+      6
+    ],
+    "actual": [
+      4,
+      6
+    ],
+    "pass": true
+  },
+  {
+    "check": "stage2 x=4 holder is middle 200",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "check": "stage2 x=6 holder is middle 200 (closed end)",
+    "expected": 200,
+    "actual": 200,
+    "pass": true
+  },
+  {
+    "check": "stage2 just before 4 uses start 100",
+    "expected": 100,
+    "actual": 100,
+    "pass": true
+  },
+  {
+    "check": "stage2 just after 6 uses end 300",
+    "expected": 300,
+    "actual": 300,
+    "pass": true
+  },
+  {
+    "check": "stage3 x=5 uses smaller-number twin orig 3",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "check": "stage3 x=5 tie partners [3,7]",
+    "expected": [
+      3,
+      7
+    ],
+    "actual": [
+      3,
+      7
+    ],
+    "pass": true
+  },
+  {
+    "check": "stage3 x=4.99 uses renumbered middle 7",
+    "expected": 7,
+    "actual": 7,
+    "pass": true
+  },
+  {
+    "check": "stage3 x=5.01 uses renumbered middle 7",
+    "expected": 7,
+    "actual": 7,
+    "pass": true
+  },
+  {
+    "check": "stage3 x=4 uses middle 7",
+    "expected": 7,
+    "actual": 7,
+    "pass": true
+  },
+  {
+    "check": "stage3 x=6 uses middle 7",
+    "expected": 7,
+    "actual": 7,
+    "pass": true
+  },
+  {
+    "check": "stage3 has boundary-point-only event at 5",
+    "expected": [
+      "5"
+    ],
+    "actual": [
+      "5"
+    ],
+    "pass": true
+  },
+  {
+    "check": "final unreadable board is orig 707",
+    "expected": [
+      707
+    ],
+    "actual": [
+      707
+    ],
+    "pass": true
+  },
+  {
+    "check": "final undecided possible-change range is (6, 9.85)",
+    "expected": [
+      [
+        "6",
+        "9.85"
+      ]
+    ],
+    "actual": [
+      [
+        "6",
+        "9.85"
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "check": "final point x=9 is undecided",
+    "expected": "undecided",
+    "actual": "undecided",
+    "pass": true
+  },
+  {
+    "check": "final x=9 provisional winner is end board 300",
+    "expected": 300,
+    "actual": 300,
+    "pass": true
+  },
+  {
+    "check": "final decoy 404 is fetched once resolved far",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "check": "final x=5 still uses twin 3",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  }
+]

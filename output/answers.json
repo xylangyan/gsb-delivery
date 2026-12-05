@@ -1,0 +1,419 @@
+{
+  "profiles": {
+    "stage1_baseline": {
+      "expected_switch_x": [
+        2.6,
+        7.4
+      ],
+      "switch_exact": [
+        "13/5",
+        "37/5"
+      ],
+      "transitions": [
+        {
+          "station": "2.6",
+          "station_exact": "13/5",
+          "kind": "geometric_crossover",
+          "left_interval_board": 100,
+          "right_interval_board": 200,
+          "boundary_point_holder": 100,
+          "tie_at_boundary": true,
+          "detail": "switch at station x=2.6 (exact 13/5); distances tie exactly at the point; tie-break by original number holds orig 100 at the boundary; crossing solves (x-0)^2+0^2 = (x-5)^2+1^2, root x=2.6"
+        },
+        {
+          "station": "7.4",
+          "station_exact": "37/5",
+          "kind": "geometric_crossover",
+          "left_interval_board": 200,
+          "right_interval_board": 300,
+          "boundary_point_holder": 200,
+          "tie_at_boundary": true,
+          "detail": "switch at station x=7.4 (exact 37/5); distances tie exactly at the point; tie-break by original number holds orig 200 at the boundary; crossing solves (x-5)^2+1^2 = (x-10)^2+0^2, root x=7.4"
+        }
+      ],
+      "boundary_point_holders": {
+        "2.6": 100,
+        "7.4": 200
+      },
+      "tie_at_2.6_orig_ids": [
+        100,
+        200
+      ],
+      "tie_at_7.4_orig_ids": [
+        200,
+        300
+      ],
+      "decoy_orig_id": 404,
+      "decoy_bbox": [
+        0,
+        3,
+        10,
+        100
+      ],
+      "decoy_true_coord": [
+        5,
+        97
+      ],
+      "decoy_bb_lower_bound_distance": 3.0,
+      "decoy_was_cold_fetched": false,
+      "decoy_pruned": [
+        {
+          "orig_id": 404,
+          "local_id": 4,
+          "reason": "bbox lower bound strictly (lexicographically) worse than a resolved eligible board over the whole approval interval",
+          "possible_change_ranges": [],
+          "checked_pieces": 9
+        }
+      ],
+      "cold_successful_reads": 3,
+      "point_at_0": {
+        "station": "0",
+        "station_exact": "0",
+        "query_point_xy": [
+          "0",
+          "0"
+        ],
+        "directory_backend": "pure-box-directory",
+        "rtree_point_query_order_local_ids": [
+          1,
+          4,
+          2,
+          3
+        ],
+        "status": "unique",
+        "used_orig_id": 100,
+        "used_local_id": 1,
+        "used_coord": [
+          "0",
+          "0"
+        ],
+        "used_distance_exact": "0",
+        "tie": false,
+        "tie_orig_ids": [
+          100
+        ],
+        "uncertainty": [],
+        "boards": [
+          {
+            "local_id": 1,
+            "orig_id": 100,
+            "role": "start-side board at (0,0)",
+            "state": "resolved",
+            "coord": [
+              "0",
+              "0"
+            ],
+            "distance_sq_exact": "0",
+            "bb_lower_bound_sq_exact": "0",
+            "cold_fetch_ok": true,
+            "error": null,
+            "prune_proof": null
+          },
+          {
+            "local_id": 4,
+            "orig_id": 404,
+            "role": "legacy large-box decoy, real point far",
+            "state": "bb_pruned_at_point",
+            "coord": null,
+            "distance_sq_exact": null,
+            "bb_lower_bound_sq_exact": "9",
+            "cold_fetch_ok": false,
+            "error": null,
+            "prune_proof": {
+              "against_orig_id": 100,
+              "station": "0"
+            }
+          },
+          {
+            "local_id": 2,
+            "orig_id": 200,
+            "role": "middle board at (5,1)",
+            "state": "bb_pruned_at_point",
+            "coord": null,
+            "distance_sq_exact": null,
+            "bb_lower_bound_sq_exact": "23.68",
+            "cold_fetch_ok": false,
+            "error": null,
+            "prune_proof": {
+              "against_orig_id": 100,
+              "station": "0"
+            }
+          },
+          {
+            "local_id": 3,
+            "orig_id": 300,
+            "role": "end-side board at (10,0)",
+            "state": "bb_pruned_at_point",
+            "coord": null,
+            "distance_sq_exact": null,
+            "bb_lower_bound_sq_exact": "96.04",
+            "cold_fetch_ok": false,
+            "error": null,
+            "prune_proof": {
+              "against_orig_id": 100,
+              "station": "0"
+            }
+          }
+        ]
+      },
+      "point_at_10": {
+        "station": "10",
+        "station_exact": "10",
+        "query_point_xy": [
+          "10",
+          "0"
+        ],
+        "directory_backend": "pure-box-directory",
+        "rtree_point_query_order_local_ids": [
+          3,
+          4,
+          2,
+          1
+        ],
+        "status": "unique",
+        "used_orig_id": 300,
+        "used_local_id": 3,
+        "used_coord": [
+          "10",
+          "0"
+        ],
+        "used_distance_exact": "0",
+        "tie": false,
+        "tie_orig_ids": [
+          300
+        ],
+        "uncertainty": [],
+        "boards": [
+          {
+            "local_id": 3,
+            "orig_id": 300,
+            "role": "end-side board at (10,0)",
+            "state": "resolved",
+            "coord": [
+              "10",
+              "0"
+            ],
+            "distance_sq_exact": "0",
+            "bb_lower_bound_sq_exact": "0",
+            "cold_fetch_ok": true,
+            "error": null,
+            "prune_proof": null
+          },
+          {
+            "local_id": 4,
+            "orig_id": 404,
+            "role": "legacy large-box decoy, real point far",
+            "state": "bb_pruned_at_point",
+            "coord": null,
+            "distance_sq_exact": null,
+            "bb_lower_bound_sq_exact": "9",
+            "cold_fetch_ok": false,
+            "error": null,
+            "prune_proof": {
+              "against_orig_id": 300,
+              "station": "10"
+            }
+          },
+          {
+            "local_id": 2,
+            "orig_id": 200,
+            "role": "middle board at (5,1)",
+            "state": "bb_pruned_at_point",
+            "coord": null,
+            "distance_sq_exact": null,
+            "bb_lower_bound_sq_exact": "23.68",
+            "cold_fetch_ok": false,
+            "error": null,
+            "prune_proof": {
+              "against_orig_id": 300,
+              "station": "10"
+            }
+          },
+          {
+            "local_id": 1,
+            "orig_id": 100,
+            "role": "start-side board at (0,0)",
+            "state": "bb_pruned_at_point",
+            "coord": null,
+            "distance_sq_exact": null,
+            "bb_lower_bound_sq_exact": "96.04",
+            "cold_fetch_ok": false,
+            "error": null,
+            "prune_proof": {
+              "against_orig_id": 300,
+              "station": "10"
+            }
+          }
+        ]
+      }
+    },
+    "stage2_locked": {
+      "approval": {
+        "middle_orig_id": 200,
+        "interval": [
+          4,
+          6
+        ],
+        "endpoints_inclusive": true
+      },
+      "transitions_at": [
+        4,
+        6
+      ],
+      "transition_4": {
+        "station": "4",
+        "station_exact": "4",
+        "kind": "approval_boundary",
+        "left_interval_board": 100,
+        "right_interval_board": 200,
+        "boundary_point_holder": 200,
+        "tie_at_boundary": false,
+        "detail": "switch at station x=4 (exact 4); crossing solves (x-0)^2+0^2 = (x-5)^2+1^2, root x=4"
+      },
+      "transition_6": {
+        "station": "6",
+        "station_exact": "6",
+        "kind": "approval_boundary",
+        "left_interval_board": 200,
+        "right_interval_board": 300,
+        "boundary_point_holder": 200,
+        "tie_at_boundary": false,
+        "detail": "switch at station x=6 (exact 6); crossing solves (x-5)^2+1^2 = (x-10)^2+0^2, root x=6"
+      },
+      "point_holders": {
+        "3.99": 100,
+        "4": 200,
+        "5": 200,
+        "6": 200,
+        "6.01": 300
+      },
+      "cold_successful_reads": 3
+    },
+    "stage3_renumber_twin": {
+      "middle_orig_id": 7,
+      "twin_orig_id": 3,
+      "twin_approval": {
+        "station": 5,
+        "interval": [
+          5,
+          5
+        ],
+        "inclusive": true
+      },
+      "point_x5_used_orig_id": 3,
+      "point_x5_tie_orig_ids": [
+        3,
+        7
+      ],
+      "holders_around_x5": {
+        "4.99": 7,
+        "5.01": 7,
+        "4": 7,
+        "6": 7
+      },
+      "point_only_transition_at_5": [
+        {
+          "station": "5",
+          "station_exact": "5",
+          "kind": "boundary_point_only",
+          "left_interval_board": 7,
+          "right_interval_board": 7,
+          "boundary_point_holder": 3,
+          "tie_at_boundary": true,
+          "detail": "station 5 is the only approved point for board orig 3; adjacent open intervals use orig 7"
+        }
+      ],
+      "cold_successful_reads": 4
+    },
+    "final_live": {
+      "unreadable_orig_id": 707,
+      "uncertainties": [
+        {
+          "orig_id": 707,
+          "local_id": 6,
+          "role": "unreadable cold object with a straddling box",
+          "cold_object": "707.json",
+          "reason": "cold object missing",
+          "bbox": [
+            "83/10",
+            "-3/5",
+            "97/10",
+            "3/5"
+          ],
+          "possible_change_ranges": [
+            [
+              "6",
+              "9.85"
+            ]
+          ]
+        }
+      ],
+      "undecided_ranges": [
+        [
+          "6",
+          "9.85"
+        ]
+      ],
+      "point_x9_status": "undecided",
+      "point_x9_provisional_used_orig_id": 300,
+      "point_x9_uncertainty": [
+        {
+          "orig_id": 707,
+          "local_id": 6,
+          "cold_object": "707.json",
+          "reason": "cold object missing",
+          "station": "9",
+          "bb_lower_bound_sq": "0"
+        }
+      ],
+      "decoy_404_fetched": true,
+      "unreadable_fetch_attempt": [
+        {
+          "orig_id": 707,
+          "cold_object": "707.json",
+          "ok": false,
+          "reason": "cold object missing"
+        }
+      ],
+      "point_x5_used_orig_id": 3,
+      "cold_ledger": [
+        {
+          "orig_id": 3,
+          "cold_object": "3.json",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "orig_id": 7,
+          "cold_object": "7.json",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "orig_id": 100,
+          "cold_object": "100.json",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "orig_id": 300,
+          "cold_object": "300.json",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "orig_id": 404,
+          "cold_object": "404.json",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "orig_id": 707,
+          "cold_object": "707.json",
+          "ok": false,
+          "reason": "cold object missing"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "profile": "stage3_renumber_twin",
+  "segment": {
+    "p0": [
+      "0",
+      "0"
+    ],
+    "p1": [
+      "10",
+      "0"
+    ],
+    "length": "10",
+    "parameter": "station distance along the leg; for this horizontal leg equals x"
+  },
+  "unreadable_orig_ids": [],
+  "boards": [
+    {
+      "local_id": 1,
+      "orig_id": 100,
+      "role": "start-side board at (0,0)",
+      "bbox": [
+        "-1/5",
+        "-1/5",
+        "1/5",
+        "1/5"
+      ],
+      "approval": {
+        "start": "0",
+        "end": "10",
+        "start_inclusive": true,
+        "end_inclusive": true
+      },
+      "cold": "100.json"
+    },
+    {
+      "local_id": 2,
+      "orig_id": 7,
+      "role": "renumbered middle board at (5,1), approved [4,6]",
+      "bbox": [
+        "24/5",
+        "4/5",
+        "26/5",
+        "6/5"
+      ],
+      "approval": {
+        "start": "4",
+        "end": "6",
+        "start_inclusive": true,
+        "end_inclusive": true
+      },
+      "cold": "7.json"
+    },
+    {
+      "local_id": 3,
+      "orig_id": 300,
+      "role": "end-side board at (10,0)",
+      "bbox": [
+        "49/5",
+        "-1/5",
+        "51/5",
+        "1/5"
+      ],
+      "approval": {
+        "start": "0",
+        "end": "10",
+        "start_inclusive": true,
+        "end_inclusive": true
+      },
+      "cold": "300.json"
+    },
+    {
+      "local_id": 5,
+      "orig_id": 3,
+      "role": "same-coordinate twin approved only at x=5",
+      "bbox": [
+        "49/10",
+        "9/10",
+        "51/10",
+        "11/10"
+      ],
+      "approval": {
+        "start": "5",
+        "end": "5",
+        "start_inclusive": true,
+        "end_inclusive": true
+      },
+      "cold": "3.json"
+    }
+  ]
+}
