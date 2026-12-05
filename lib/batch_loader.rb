@@ -6,6 +6,7 @@ require_relative "./batch_loader/version"
 require_relative "./batch_loader/executor_proxy"
 require_relative "./batch_loader/middleware"
 require_relative "./batch_loader/graphql"
+require_relative "./batch_loader/lens"
 
 class BatchLoader
   IMPLEMENTED_INSTANCE_METHODS = %i[object_id __id__ __send__ singleton_method_added __sync respond_to? batch inspect].freeze
