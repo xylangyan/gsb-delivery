@@ -284,6 +284,40 @@ You can make the HTML output ignore the CRLF by passing the `:ignore_crlf` optio
     >> puts Diffy::Diff.new(" foo\nbar\n", "foo\r\nbar\r\n", ignore_crlf: true).to_s(:html)
       "<div class=\"diff\"></div>"
 
+Portable, context-anchored patches
+----------------------------------
+
+`Diffy::PortablePatch` turns the same changes Diffy would show into blocks that
+can be found in a copy that does not share line numbers, for example a
+received copy with an added header.  Lines are compared as raw bytes, including
+whether the line ends with LF.
+
+    old = "qty=2\nMID\nstate=active\nseal-A\nqty=2\nMID\nstate=active\nseal-B\n"
+    new = "qty=0\nMID\nstate=old\nseal-A\nqty=2\nMID\nstate=active\nseal-B\n"
+
+    patch = Diffy::PortablePatch.new(old, new, :approved_context => ['MID', 'seal-A'])
+    patch.complete?                    # => true
+    patch.published_unchanged_count    # => 2 (MID and seal-A only)
+    patch.apply("header\nheader 2\n" + old)  # => the received copy with the new text
+
+Only unchanged lines named in `:approved_context` may appear inside a block.
+An unchanged line is included only when it is needed to make the whole block's
+raw bytes occur exactly once in every supplied copy; adjacent changes are
+joined when that keeps the published unchanged lines at the minimum.  Ties are
+broken by fewer blocks and then original order.  A block is located by its raw
+bytes, so an added header shifts the result by its line count rather than
+breaking the target.
+
+When no approved context makes a change unique, the patch is incomplete and
+`#conflicts` reports each original line range, its reason (`:ambiguous`,
+`:original_line_mismatch`, `:no_approved_anchor` or `:no_unique_match`), and
+the actual candidate positions in each copy.  `#apply` raises
+`Diffy::PortablePatch::Conflict` instead of relying on Diffy's absolute line
+numbers.  `#verify` returns a per-copy result and does not raise.
+
+Pass `:copies` to verify the built blocks against the received copies while the
+patch is constructed, and use `#verify`/`#verify!` for an explicit check later.
+`#to_h` returns a serializable sheet (`diffy-portable-patch/1`).
 
 
 Default Diff Options

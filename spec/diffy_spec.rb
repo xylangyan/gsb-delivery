@@ -710,3 +710,108 @@ describe 'Diffy::CSS' do
   end
 end
 
+describe Diffy::PortablePatch do
+  let(:old_text) do
+    "qty=2\nMID\nstate=active\nseal-A\nqty=2\nMID\nstate=active\nseal-B\n"
+  end
+  let(:state_only) do
+    "qty=2\nMID\nstate=old\nseal-A\nqty=2\nMID\nstate=active\nseal-B\n"
+  end
+  let(:both) do
+    "qty=0\nMID\nstate=old\nseal-A\nqty=2\nMID\nstate=active\nseal-B\n"
+  end
+
+  it "keeps the change at line 2 unsafe when only MID is approved" do
+    patch = Diffy::PortablePatch.new(old_text, state_only, :approved_context => ['MID'])
+    expect(patch).not_to be_complete
+    expect(patch.conflicts.first.reason).to eq(:ambiguous)
+    expect(patch.conflicts.first.candidates.first[:positions]).to eq([1, 5])
+    expect(patch.blocks).to be_empty
+  end
+
+  it "uses an approved seal line to disambiguate the first section" do
+    patch = Diffy::PortablePatch.new(old_text, state_only, :approved_context => ['MID', 'seal-A'])
+    expect(patch).to be_complete
+    expect(patch.published_unchanged_count).to eq(1)
+    expect(patch.blocks.first.old_lines).to eq(["state=active\n", "seal-A\n"])
+  end
+
+  it "joins adjacent edits and publishes only the two approved unchanged lines" do
+    patch = Diffy::PortablePatch.new(old_text, both, :approved_context => ['MID', 'seal-A'])
+    expect(patch).to be_complete
+    expect(patch.blocks.length).to eq(1)
+    expect(patch.published_unchanged_count).to eq(2)
+    expect(patch.blocks.first.published_unchanged_line_numbers).to eq([1, 3])
+    expect(patch.blocks.first.changed_line_numbers).to eq([0, 2])
+  end
+
+  it "reports a conflict when the two approved lines cannot identify a section" do
+    patch = Diffy::PortablePatch.new(old_text, both, :approved_context => ['MID'])
+    expect(patch).not_to be_complete
+    expect(patch.conflicts.length).to eq(2)
+    expect(patch.conflicts.map(&:old_start)).to eq([0, 2])
+  end
+
+  it "locates blocks in a copy with an added header without using absolute lines" do
+    patch = Diffy::PortablePatch.new(old_text, both, :approved_context => ['MID', 'seal-A'])
+    copy = "division: north\nprinted: 2026-12-06\n" + old_text
+    expect(patch.apply(copy)).to eq("division: north\nprinted: 2026-12-06\n" + both)
+  end
+
+  it "requires every supplied copy to contain the block once" do
+    patch = Diffy::PortablePatch.new(old_text, both, :approved_context => ['MID', 'seal-A'])
+    result = patch.verify(["header\n" + old_text, old_text + old_text])
+    expect(result[:ok]).to eq(false)
+    expect(result[:copies][1][:conflicts].first.reason).to eq(:ambiguous)
+  end
+
+  describe "line endings" do
+    let(:unterminated_old) { "x=1\nnote=keep\nlast-same" }
+    let(:unterminated_new) { "x=2\nnote=keep\nlast-same" }
+
+    it "matches an unterminated last line only in an unterminated copy" do
+      patch = Diffy::PortablePatch.new(
+        unterminated_old, unterminated_new,
+        :approved_context => ['note=keep', 'last-same']
+      )
+      expect(patch.apply(unterminated_old)).to eq(unterminated_new)
+    end
+
+    it "reports the last original line when the copy has an extra LF" do
+      patch = Diffy::PortablePatch.new(
+        unterminated_old, unterminated_new,
+        :approved_context => ['note=keep', 'last-same']
+      )
+      result = patch.verify([unterminated_old + "\n"])
+      expect(result[:ok]).to eq(false)
+      expect(result[:conflicts].first.reason).to eq(:original_line_mismatch)
+      expect(result[:conflicts].first.old_start).to eq(2)
+    end
+  end
+
+  it "throws on apply when the copy does not match the original lines" do
+    patch = Diffy::PortablePatch.new(old_text, both, :approved_context => ['MID', 'seal-A'])
+    expect { patch.apply(old_text.sub('qty=2', 'qty=7')) }.
+      to raise_error(Diffy::PortablePatch::Conflict)
+  end
+
+  it "returns the unchanged input when there is nothing to patch" do
+    patch = Diffy::PortablePatch.new("a\nb\n", "a\nb\n")
+    expect(patch).to be_complete
+    expect(patch.apply("header\na\nb\n")).to eq("header\na\nb\n")
+  end
+
+  it "exposes the patch as a hash" do
+    patch = Diffy::PortablePatch.new(old_text, both, :approved_context => ['MID', 'seal-A'])
+    sheet = patch.to_h
+    expect(sheet['format']).to eq('diffy-portable-patch/1')
+    expect(sheet['complete']).to eq(true)
+    expect(sheet['blocks'].first['old_lines']).to eq(["qty=2\n", "MID\n", "state=active\n", "seal-A\n"])
+    expect(sheet['conflicts']).to eq([])
+  end
+
+  it "is available from Diff#portable_patch" do
+    patch = Diffy::Diff.new(old_text, both).portable_patch(:approved_context => ['MID', 'seal-A'])
+    expect(patch.apply(old_text)).to eq(both)
+  end
+end
