@@ -1,0 +1,9 @@
+# 基线“批准的已解析默认对象” D0：三条登记路线共用的批准默认。
+# 数值是哨兵值，便于在诊断里指出实际读错的路径与值。
+north {
+  route { early = "N-early" }
+  levels { wet = "N-wet" }
+}
+east {
+  route { early = "E-early" }
+}

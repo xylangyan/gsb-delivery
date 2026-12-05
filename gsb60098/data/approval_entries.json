@@ -1,0 +1,20 @@
+[
+  {
+    "id": "A",
+    "cost": 1,
+    "paths": ["north", "north.levels", "east"],
+    "note": "一条批准条同时点名 north、north.levels（两级对象）与 east 三个对象实际路径；整组不可拆分。"
+  },
+  {
+    "id": "B",
+    "cost": 1,
+    "paths": ["north"],
+    "note": "只点名两级对象 north 本身。"
+  },
+  {
+    "id": "C",
+    "cost": 1,
+    "paths": ["north.levels"],
+    "note": "north.levels 是未加引号的 HOCON 路径，按实际路径解析为 north -> levels 两级对象，不是字面键。"
+  }
+]

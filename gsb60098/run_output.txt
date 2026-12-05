@@ -1,0 +1,219 @@
+
+==============================================================================
+GSB1109-PERSONAL-60098  JSON 旧档 + 审批附表阻挡后备规划
+==============================================================================
+
+------------------------------------------------------------------------------
+1. 旧档与原库导出
+------------------------------------------------------------------------------
+archive.json（报表端按普通 JSON 原样读）:
+{
+  "east": {
+    "route": {}
+  },
+  "north": {
+    "levels": {
+      "dry": 1
+    },
+    "route": {}
+  }
+}
+普通 JSON 解析（报表视角）: {"east" => {"route" => {}}, "north" => {"levels" => {"dry" => 1}, "route" => {}}}
+原库 HOCON 普通 JSON 导出与存档一致: true
+
+原站 HOCON 解析后各对象的原生阻挡标记（ignores_fallbacks）:
+  BLOCK north
+  BLOCK north.levels
+
+==============================================================================
+场景：北区单独核（只验收 north 相关登记路线与默认）
+==============================================================================
+子集总数：8（审批条不可拆分；每条组内路径一起装阻挡）
+
+计划             费用 W:n.route.early        W:n.levels.wet         W:e.route.early    G:n.levels.wet   D:n.levels.wet
+------------------------------------------------------------------------------------------------------------------
+{}（空表）          0 "N-early"              "N-wet"                "E-early"          2                "N-wet"    no
+{A}             1 absent                 absent                 absent             absent           absent     FEASIBLE
+{B}             1 absent                 absent                 "E-early"          2                absent     no
+{C}             1 "N-early"              absent                 "E-early"          absent           absent     no
+{A+B}           2 absent                 absent                 absent             absent           absent     FEASIBLE
+{A+C}           2 absent                 absent                 absent             absent           absent     FEASIBLE
+{B+C}           2 absent                 absent                 "E-early"          absent           absent     FEASIBLE
+{A+B+C}         3 absent                 absent                 absent             absent           absent     FEASIBLE
+
+=> 最小总费用 1：{A}
+   选中条目实际阻挡路径：
+     - east
+     - north
+     - north.levels
+   合并效果复用缓存：命中 6 / 未命中 5（缓存键数 5）
+逐条起机路线回列（最优计划 {A}，费用 1）：
+
+  整树接默认 [whole_tree]
+    作用域内条目(engaged)：A
+    留一法必需(necessary)：A
+  先 get_config 子配置再接默认 [sub_get_then_defaults]
+    作用域内条目(engaged)：A
+    留一法必需(necessary)：A
+  先接站点默认再取子配置 [defaults_then_sub_get]
+    作用域内条目(engaged)：A
+    留一法必需(necessary)：A
+
+------------------------------------------------------------------------------
+原库 with_fallback / get_config 重开诊断
+------------------------------------------------------------------------------
+  反例：北区只选 B（只挡 north）时，路线二摘出 north.levels 接 {wet=2}：
+  工位批准默认 { wet = 2 }
+  计划 {B} 下 north.levels 子对象 ignores_fallbacks=false
+    get_config("north.levels").with_fallback({wet=2}).resolve -> {"dry" => 1, "wet" => 2}
+    重读 wet：present 2
+  对照：无附表 -> {"dry" => 1, "wet" => 2}
+    重读 wet：present 2
+
+==============================================================================
+场景：合看北区+东区·基线批准默认 D0（east.route.early 应进来）
+==============================================================================
+子集总数：8（审批条不可拆分；每条组内路径一起装阻挡）
+
+计划             费用 W:n.route.early        W:n.levels.wet         W:e.route.early    G:n.levels.wet   D:n.levels.wet
+------------------------------------------------------------------------------------------------------------------
+{}（空表）          0 "N-early"              "N-wet"                "E-early"          2                "N-wet"    no
+{A}             1 absent                 absent                 absent             absent           absent     no
+{B}             1 absent                 absent                 "E-early"          2                absent     no
+{C}             1 "N-early"              absent                 "E-early"          absent           absent     no
+{A+B}           2 absent                 absent                 absent             absent           absent     no
+{A+C}           2 absent                 absent                 absent             absent           absent     no
+{B+C}           2 absent                 absent                 "E-early"          absent           absent     FEASIBLE
+{A+B+C}         3 absent                 absent                 absent             absent           absent     no
+
+=> 最小总费用 2：{B+C}
+   选中条目实际阻挡路径：
+     - north
+     - north.levels
+   合并效果复用缓存：命中 15 / 未命中 10（缓存键数 10）
+逐条起机路线回列（最优计划 {B+C}，费用 2）：
+
+  整树接默认 [whole_tree]
+    作用域内条目(engaged)：B, C
+    留一法必需(necessary)：B
+  先 get_config 子配置再接默认 [sub_get_then_defaults]
+    作用域内条目(engaged)：C
+    留一法必需(necessary)：C
+  先接站点默认再取子配置 [defaults_then_sub_get]
+    作用域内条目(engaged)：B, C
+    留一法必需(necessary)：无（表内其他条目可兜底）
+
+------------------------------------------------------------------------------
+原库 with_fallback / get_config 重开诊断
+------------------------------------------------------------------------------
+  反例（多/少一个值）：基线 D0 下选 A，A 组同时给 east 加阻挡，导致 east.route.early 少放：
+  批准默认(base) east 子配置：{"route" => {"early" => "E-early"}}
+  批准默认提供 east.route.early = "E-early"
+  计划 {A} 下 east 子对象 ignores_fallbacks=true
+    get_config("east").with_fallback(D.east).resolve -> {"route" => {}}
+    重读 route.early：absent nil
+  对照：不装东区阻挡时同一重开 -> {"route" => {"early" => "E-early"}}
+    重读 route.early：present "E-early"
+  对照：完全不挂附表时，路线二会把工位默认 wet=2 多放进 north.levels：
+  工位批准默认 { wet = 2 }
+  计划 {}（空表） 下 north.levels 子对象 ignores_fallbacks=false
+    get_config("north.levels").with_fallback({wet=2}).resolve -> {"dry" => 1, "wet" => 2}
+    重读 wet：present 2
+  对照：无附表 -> {"dry" => 1, "wet" => 2}
+    重读 wet：present 2
+
+==============================================================================
+场景：合看北区+东区·东区默认收窄 D1（不为 east 添加原没有的值）
+==============================================================================
+子集总数：8（审批条不可拆分；每条组内路径一起装阻挡）
+
+计划             费用 W:n.route.early        W:n.levels.wet         W:e.route.early    G:n.levels.wet   D:n.levels.wet
+------------------------------------------------------------------------------------------------------------------
+{}（空表）          0 "N-early"              "N-wet"                absent             2                "N-wet"    no
+{A}             1 absent                 absent                 absent             absent           absent     FEASIBLE
+{B}             1 absent                 absent                 absent             2                absent     no
+{C}             1 "N-early"              absent                 absent             absent           absent     no
+{A+B}           2 absent                 absent                 absent             absent           absent     FEASIBLE
+{A+C}           2 absent                 absent                 absent             absent           absent     FEASIBLE
+{B+C}           2 absent                 absent                 absent             absent           absent     FEASIBLE
+{A+B+C}         3 absent                 absent                 absent             absent           absent     FEASIBLE
+
+=> 最小总费用 1：{A}
+   选中条目实际阻挡路径：
+     - east
+     - north
+     - north.levels
+   合并效果复用缓存：命中 21 / 未命中 15（缓存键数 15）
+逐条起机路线回列（最优计划 {A}，费用 1）：
+
+  整树接默认 [whole_tree]
+    作用域内条目(engaged)：A
+    留一法必需(necessary)：A
+  先 get_config 子配置再接默认 [sub_get_then_defaults]
+    作用域内条目(engaged)：A
+    留一法必需(necessary)：A
+  先接站点默认再取子配置 [defaults_then_sub_get]
+    作用域内条目(engaged)：A
+    留一法必需(necessary)：A
+
+------------------------------------------------------------------------------
+原库 with_fallback / get_config 重开诊断
+------------------------------------------------------------------------------
+  收窄东区默认 D1 后，用真合并结果重新核 A（不沿用旧排除结论）：
+  批准默认(narrow_east) east 子配置：{"route" => {}}
+  批准默认提供 east.route.early = nil
+  计划 {A} 下 east 子对象 ignores_fallbacks=true
+    get_config("east").with_fallback(D.east).resolve -> {"route" => {}}
+    重读 route.early：absent nil
+  对照：不装东区阻挡时同一重开 -> {"route" => {}}
+    重读 route.early：absent nil
+  结论：D1 的 east 只有 route={}，A 对 east 的阻挡不再删掉任何应来的值，A 重新可行且费用最低。
+
+==============================================================================
+重叠审批条部署演示（许多重叠条目；规划复用相同子配置/默认合并效果）
+==============================================================================
+
+------------------------------------------------------------------------------
+重叠目录下场景 combined_base
+------------------------------------------------------------------------------
+  最优计划：{B+C}，最小费用 2
+  可行计划（费用不超过最优+1）：
+    cost=2 {B+C} marks=[north, north.levels]
+    cost=2 {C+D} marks=[north.levels, north.route]
+    cost=3 {B+C2} marks=[north, north.levels]
+    cost=3 {C+B2} marks=[north, north.levels]
+    cost=3 {D+C2} marks=[north.levels, north.route]
+    cost=3 {B+C+D} marks=[north, north.levels, north.route]
+  复用缓存统计：{hits: 250, misses: 12, entries: 12}
+
+------------------------------------------------------------------------------
+重叠目录下场景 combined_narrow_east
+------------------------------------------------------------------------------
+  最优计划：{A}，最小费用 1
+  可行计划（费用不超过最优+1）：
+    cost=1 {A} marks=[east, north, north.levels]
+    cost=2 {A+B} marks=[east, north, north.levels]
+    cost=2 {A+C} marks=[east, north, north.levels]
+    cost=2 {A+D} marks=[east, north, north.levels, north.route]
+    cost=2 {B+C} marks=[north, north.levels]
+    cost=2 {C+D} marks=[north.levels, north.route]
+  复用缓存统计：{hits: 497, misses: 24, entries: 24}
+
+==============================================================================
+字面键 "north.levels" 与两级对象 north/levels 的实际路径核算
+==============================================================================
+演示 JSON（同时含两级对象与字面点键）：{"north":{"levels":{"dry":1}},"north.levels":{"literal_key":true}}
+  路径串 "north.levels"     实际元素=["north", "levels"] -> get_config 结果 {"dry" => 1}
+  路径串 '"north.levels"'   实际元素=["north.levels"] -> get_config 结果 {"literal_key" => true}
+  选 C（未加引号 north.levels）后阻挡标记落在：["north.levels"]
+  选 L（引号字面键）后阻挡标记落在：["\"north.levels\""]
+  => 字面键 north.levels 与两级对象 north/levels 各按各的实际路径计算，互不误点。
+
+==============================================================================
+最终结论
+==============================================================================
+  北区单独核：最小总费用 1，计划 {A}（A 一组覆盖 north+north.levels）。
+  合看东区·基线 D0：A 因组内含 east 会少放 east.route.early 而不可用；最小总费用 2，计划 {B+C}（B 挡 north、C 挡 north.levels，不可拆条各自计费）。
+  东区默认收窄为不新增值 D1 后：真合并重核 A 通过；最小总费用 1，计划 {A}（A 一条同时服务三条路线）。
+
+结构化结果已写入 gsb60098/result.json

@@ -1,0 +1,2801 @@
+{
+  "question": "GSB1109-PERSONAL-60098",
+  "canonical_approval_entries": [
+    {
+      "id": "A",
+      "cost": 1,
+      "paths": [
+        "north",
+        "north.levels",
+        "east"
+      ],
+      "note": "一条批准条同时点名 north、north.levels（两级对象）与 east 三个对象实际路径；整组不可拆分。"
+    },
+    {
+      "id": "B",
+      "cost": 1,
+      "paths": [
+        "north"
+      ],
+      "note": "只点名两级对象 north 本身。"
+    },
+    {
+      "id": "C",
+      "cost": 1,
+      "paths": [
+        "north.levels"
+      ],
+      "note": "north.levels 是未加引号的 HOCON 路径，按实际路径解析为 north -> levels 两级对象，不是字面键。"
+    }
+  ],
+  "canonical_scenarios": {
+    "north_only": {
+      "scenario": "north_only",
+      "title": "北区单独核（只验收 north 相关登记路线与默认）",
+      "minimum_cost": 1,
+      "best_plan": [
+        "A"
+      ],
+      "best_entry_costs": [
+        {
+          "id": "A",
+          "cost": 1,
+          "paths": [
+            "north",
+            "north.levels",
+            "east"
+          ]
+        }
+      ],
+      "attribution": {
+        "whole_tree": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        },
+        "sub_get_then_defaults": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        },
+        "defaults_then_sub_get": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        }
+      },
+      "feasible_plans": [
+        {
+          "ids": [
+            "A"
+          ],
+          "cost": 1
+        },
+        {
+          "ids": [
+            "A",
+            "B"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "B",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "cost": 3
+        }
+      ],
+      "cache_stats": {
+        "hits": 6,
+        "misses": 5,
+        "entries": 5
+      }
+    },
+    "combined_base": {
+      "scenario": "combined_base",
+      "title": "合看北区+东区·基线批准默认 D0（east.route.early 应进来）",
+      "minimum_cost": 2,
+      "best_plan": [
+        "B",
+        "C"
+      ],
+      "best_entry_costs": [
+        {
+          "id": "B",
+          "cost": 1,
+          "paths": [
+            "north"
+          ]
+        },
+        {
+          "id": "C",
+          "cost": 1,
+          "paths": [
+            "north.levels"
+          ]
+        }
+      ],
+      "attribution": {
+        "whole_tree": {
+          "engaged": [
+            "B",
+            "C"
+          ],
+          "necessary": [
+            "B"
+          ]
+        },
+        "sub_get_then_defaults": {
+          "engaged": [
+            "C"
+          ],
+          "necessary": [
+            "C"
+          ]
+        },
+        "defaults_then_sub_get": {
+          "engaged": [
+            "B",
+            "C"
+          ],
+          "necessary": []
+        }
+      },
+      "feasible_plans": [
+        {
+          "ids": [
+            "B",
+            "C"
+          ],
+          "cost": 2
+        }
+      ],
+      "cache_stats": {
+        "hits": 15,
+        "misses": 10,
+        "entries": 10
+      }
+    },
+    "combined_narrow_east": {
+      "scenario": "combined_narrow_east",
+      "title": "合看北区+东区·东区默认收窄 D1（不为 east 添加原没有的值）",
+      "minimum_cost": 1,
+      "best_plan": [
+        "A"
+      ],
+      "best_entry_costs": [
+        {
+          "id": "A",
+          "cost": 1,
+          "paths": [
+            "north",
+            "north.levels",
+            "east"
+          ]
+        }
+      ],
+      "attribution": {
+        "whole_tree": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        },
+        "sub_get_then_defaults": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        },
+        "defaults_then_sub_get": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        }
+      },
+      "feasible_plans": [
+        {
+          "ids": [
+            "A"
+          ],
+          "cost": 1
+        },
+        {
+          "ids": [
+            "A",
+            "B"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "B",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "cost": 3
+        }
+      ],
+      "cache_stats": {
+        "hits": 21,
+        "misses": 15,
+        "entries": 15
+      }
+    }
+  },
+  "overlap_catalog_scenarios": {
+    "combined_base": {
+      "scenario": "combined_base",
+      "title": "合看北区+东区·基线批准默认 D0（east.route.early 应进来）",
+      "minimum_cost": 2,
+      "best_plan": [
+        "B",
+        "C"
+      ],
+      "best_entry_costs": [
+        {
+          "id": "B",
+          "cost": 1,
+          "paths": [
+            "north"
+          ]
+        },
+        {
+          "id": "C",
+          "cost": 1,
+          "paths": [
+            "north.levels"
+          ]
+        }
+      ],
+      "attribution": {
+        "whole_tree": {
+          "engaged": [
+            "B",
+            "C"
+          ],
+          "necessary": [
+            "B"
+          ]
+        },
+        "sub_get_then_defaults": {
+          "engaged": [
+            "C"
+          ],
+          "necessary": [
+            "C"
+          ]
+        },
+        "defaults_then_sub_get": {
+          "engaged": [
+            "B",
+            "C"
+          ],
+          "necessary": []
+        }
+      },
+      "feasible_plans": [
+        {
+          "ids": [
+            "B",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "B",
+            "C2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "C",
+            "D"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "C",
+            "B2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "D",
+            "C2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "B2",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "C",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "B2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 7
+        }
+      ],
+      "cache_stats": {
+        "hits": 250,
+        "misses": 12,
+        "entries": 12
+      }
+    },
+    "combined_narrow_east": {
+      "scenario": "combined_narrow_east",
+      "title": "合看北区+东区·东区默认收窄 D1（不为 east 添加原没有的值）",
+      "minimum_cost": 1,
+      "best_plan": [
+        "A"
+      ],
+      "best_entry_costs": [
+        {
+          "id": "A",
+          "cost": 1,
+          "paths": [
+            "north",
+            "north.levels",
+            "east"
+          ]
+        }
+      ],
+      "attribution": {
+        "whole_tree": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        },
+        "sub_get_then_defaults": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        },
+        "defaults_then_sub_get": {
+          "engaged": [
+            "A"
+          ],
+          "necessary": [
+            "A"
+          ]
+        }
+      },
+      "feasible_plans": [
+        {
+          "ids": [
+            "A"
+          ],
+          "cost": 1
+        },
+        {
+          "ids": [
+            "A2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "E"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "B"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "D"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "A",
+            "A2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "B2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "A",
+            "C2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "A",
+            "E"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "B",
+            "A2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "C2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "B",
+            "E"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "C",
+            "D"
+          ],
+          "cost": 2
+        },
+        {
+          "ids": [
+            "C",
+            "A2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "C",
+            "B2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "C",
+            "E"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "D",
+            "A2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "D",
+            "C2"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "D",
+            "E"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A2",
+            "B2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B2",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B2",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "C2",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "B2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "B2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "C2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D"
+          ],
+          "cost": 3
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "B2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "B2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "C2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "B2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "C2"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "E"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "B2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "C",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "C",
+            "B2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "C",
+            "C2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "cost": 4
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "B2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "B2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "B2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "B2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "B2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "B2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "B2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "B2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "C2"
+          ],
+          "cost": 5
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "B2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "B2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "B",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "C",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "B2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "C2"
+          ],
+          "cost": 6
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "B2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "B2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "B2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 7
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "B",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "C",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "C2"
+          ],
+          "cost": 9
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "B2",
+            "C2"
+          ],
+          "cost": 8
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "B2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "C2",
+            "E"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "A",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 10
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "B",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2"
+          ],
+          "cost": 11
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "C2",
+            "E"
+          ],
+          "cost": 13
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 12
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 14
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 14
+        },
+        {
+          "ids": [
+            "A",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 14
+        },
+        {
+          "ids": [
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 14
+        },
+        {
+          "ids": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "A2",
+            "B2",
+            "C2",
+            "E"
+          ],
+          "cost": 15
+        }
+      ],
+      "cache_stats": {
+        "hits": 497,
+        "misses": 24,
+        "entries": 24
+      }
+    }
+  },
+  "headline": {
+    "north_only_min_cost": 1,
+    "north_only_best_plan": [
+      "A"
+    ],
+    "combined_base_min_cost": 2,
+    "combined_base_best_plan": [
+      "B",
+      "C"
+    ],
+    "combined_narrow_east_min_cost": 1,
+    "combined_narrow_east_best_plan": [
+      "A"
+    ]
+  }
+}

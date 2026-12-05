@@ -1,0 +1,11 @@
+{
+  "east": {
+    "route": {}
+  },
+  "north": {
+    "levels": {
+      "dry": 1
+    },
+    "route": {}
+  }
+}

@@ -1,0 +1,10 @@
+# 收窄后的东区可用默认 D1：只把 east 的默认收窄成“不为 east 添加任何
+# 原来没的值”。原 JSON 里 east 本来就有 route = {}，所以这里 east 也只给
+# route = {}（不含 early）。north 的默认保持 D0 不变。
+north {
+  route { early = "N-early" }
+  levels { wet = "N-wet" }
+}
+east {
+  route = {}
+}

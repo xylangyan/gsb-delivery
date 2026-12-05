@@ -1,0 +1,7 @@
+# 原站 north 的原始 HOCON 登记文本（阻挡后备行为的事实来源）。
+# 采集站把“已展开”的配置用原库普通 JSON 导出写入只收 JSON 的旧档：
+#   ruby -Ilib -e 'require "hocon/config_factory"; ...'
+# 导出结果即同目录 archive.json。
+north = null
+north = { route = {}, levels = null, levels = { dry = 1 } }
+east = { route = {} }

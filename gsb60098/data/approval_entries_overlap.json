@@ -1,0 +1,15 @@
+[
+  { "id": "A",  "cost": 1, "paths": ["north", "north.levels", "east"] },
+  { "id": "B",  "cost": 1, "paths": ["north"] },
+  { "id": "C",  "cost": 1, "paths": ["north.levels"] },
+  { "id": "D",  "cost": 1, "paths": ["north.route"],
+    "note": "重叠的更深阻挡点：只挡 north.route 自身与默认 route 的合并。" },
+  { "id": "A2", "cost": 3, "paths": ["north", "north.levels", "east"],
+    "note": "与 A 已证相同的子配置/阻挡效果，仅费用更高；规划应复用同一合并结果。" },
+  { "id": "B2", "cost": 2, "paths": ["north"],
+    "note": "与 B 同组、费用更高的重叠条。" },
+  { "id": "C2", "cost": 2, "paths": ["north.levels"],
+    "note": "与 C 同组、费用更高的重叠条。" },
+  { "id": "E",  "cost": 4, "paths": ["north", "north.levels", "east", "east.route"],
+    "note": "A 的超集组，费用更高。" }
+]
