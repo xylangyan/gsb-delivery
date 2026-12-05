@@ -1,0 +1,75 @@
+{
+  "title": "Mapping bench cross-collection CQL2 publication work order",
+  "description": "One CQL2-JSON filter is fanned out to several STAC collections. Every predicate must be legal under that collection's archived Queryables, every signed segment must be reachable, and every isolated cross combination must be excluded.",
+  "search": {
+    "endpoint": "https://stac.example.org/search",
+    "method": "POST",
+    "filter_lang": "cql2-json",
+    "collections_parameter": ["provider-a", "provider-b", "provider-c"]
+  },
+  "single_collection_interface": "Ordinary single-collection queries keep using CollectionClient (GET /collections/{id}/items); only the cross-collection publication goes through ItemSearch POST /search with filter-lang=cql2-json.",
+  "finite_value_tables": {
+    "resolution": [10, 30],
+    "asset": ["ortho", "preview"],
+    "platform": ["sentinel-2", "landsat-8", "landsat-9"],
+    "processing_level": ["L1C", "L2A"]
+  },
+  "approved_fields": {
+    "provider-a": ["resolution", "asset"],
+    "provider-b": ["resolution", "asset", "eo:cloud_cover"],
+    "provider-c": ["platform", "processing_level", "band_count", "eo:cloud_cover", "mosaicked"]
+  },
+  "signed_combinations": {
+    "provider-a": [
+      {"label": "A-ortho-10", "properties": {"resolution": 10, "asset": "ortho"}},
+      {"label": "A-preview-30", "properties": {"resolution": 30, "asset": "preview"}}
+    ],
+    "provider-b": [
+      {"label": "B-preview-30", "properties": {"resolution": 30, "asset": "preview"}}
+    ],
+    "provider-c": [
+      {"label": "C-s2-L2A", "properties": {"platform": "sentinel-2", "processing_level": "L2A"}},
+      {"label": "C-l8-L1C", "properties": {"platform": "landsat-8", "processing_level": "L1C"}},
+      {"label": "C-l9-L2A", "properties": {"platform": "landsat-9", "processing_level": "L2A"}}
+    ]
+  },
+  "isolated_combinations": {
+    "provider-a": [
+      {"label": "A-cross-preview-10", "properties": {"resolution": 10, "asset": "preview"}, "why": "resolution=10 branch forces asset=ortho"},
+      {"label": "A-cross-ortho-30", "properties": {"resolution": 30, "asset": "ortho"}, "why": "resolution=30 branch forces asset=preview"}
+    ],
+    "provider-b": [
+      {"label": "B-cross-ortho-30", "properties": {"resolution": 30, "asset": "ortho"}, "why": "resolution=30 branch forces asset=preview; resolution=30 and asset=ortho are each legal alone but illegal together"}
+    ],
+    "provider-c": [
+      {"label": "C-cross-s2-L1C", "properties": {"platform": "sentinel-2", "processing_level": "L1C"}, "why": "platform=sentinel-2 branch forces processing_level=L2A"},
+      {"label": "C-cross-l8-L2A", "properties": {"platform": "landsat-8", "processing_level": "L2A"}, "why": "platform=landsat-8 branch forces processing_level=L1C"},
+      {"label": "C-cross-l9-L1C", "properties": {"platform": "landsat-9", "processing_level": "L1C"}, "why": "platform=landsat-9 branch forces processing_level=L2A"}
+    ]
+  },
+  "independent_narrowing_demo": {
+    "provider-c": [
+      {"op": "between", "property": "band_count", "args": [4, 13]},
+      {"op": "lte", "property": "eo:cloud_cover", "value": 20},
+      {"op": "eq", "property": "mosaicked", "value": false}
+    ]
+  },
+  "infeasible_requests": [
+    {
+      "collection": "provider-a",
+      "requested": {"resolution": 10, "asset": "preview"},
+      "expected": "quarantine: report collection, actual properties, and the resolution=10 -> asset=ortho branch that makes it unsatisfiable; keep all other satisfiable candidates"
+    }
+  ],
+  "null_vs_missing": {
+    "provider-b": {
+      "eo:cloud_cover": {
+        "declared_type": ["number", "null"],
+        "range": [0, 100],
+        "null_semantics": "explicit JSON null = not assessed",
+        "missing_semantics": "property absent = not reported",
+        "rule": "null and absence follow the schema and must never be collapsed into one CQL2 predicate; no published filter references this nullable field"
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$id": "https://stac.example.org/collections/provider-c/queryables",
+  "type": "object",
+  "title": "STAC Queryables - provider-c (many independent fields, segment-signed)",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "required": ["id", "datetime", "platform", "processing_level", "band_count"],
+  "$defs": {
+    "platform_values": {
+      "title": "Approved public platform table",
+      "enum": ["sentinel-2", "landsat-8", "landsat-9"]
+    },
+    "processing_level_values": {
+      "title": "Approved public processing level table",
+      "enum": ["L1C", "L2A"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"platform": {"const": "sentinel-2"}},
+        "required": ["platform"]
+      },
+      "then": {
+        "properties": {"processing_level": {"const": "L2A"}},
+        "required": ["processing_level"]
+      }
+    },
+    {
+      "if": {
+        "properties": {"platform": {"const": "landsat-8"}},
+        "required": ["platform"]
+      },
+      "then": {
+        "properties": {"processing_level": {"const": "L1C"}},
+        "required": ["processing_level"]
+      }
+    },
+    {
+      "if": {
+        "properties": {"platform": {"const": "landsat-9"}},
+        "required": ["platform"]
+      },
+      "then": {
+        "properties": {"processing_level": {"const": "L2A"}},
+        "required": ["processing_level"]
+      }
+    }
+  ],
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.stacspec.org/v1.0.0/item-spec/json-schema/item.json#/definitions/core/allOf/2/properties/id",
+      "title": "Item identifier"
+    },
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(\\+00:00|Z)$",
+      "title": "Acquired"
+    },
+    "platform": {
+      "title": "Platform (approved table)",
+      "$ref": "#/$defs/platform_values"
+    },
+    "processing_level": {
+      "title": "Processing level (approved table)",
+      "$ref": "#/$defs/processing_level_values"
+    },
+    "band_count": {
+      "title": "Number of raster bands",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 13
+    },
+    "eo:cloud_cover": {
+      "title": "Cloud cover percentage (optional; absence means not reported)",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "mosaicked": {
+      "title": "Whether the item is a mosaic (optional boolean)",
+      "type": "boolean"
+    }
+  }
+}

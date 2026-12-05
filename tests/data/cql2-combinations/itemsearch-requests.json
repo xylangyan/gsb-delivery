@@ -1,0 +1,298 @@
+{
+  "description": "Concrete ItemSearch POST bodies (cql2-json) produced and verified by tests/cql2_combos. Scoping uses the collections parameter; the CQL2 filter only references declared, approved queryables.",
+  "groups": {
+    "resolution-asset": {
+      "method": "POST",
+      "url": "https://stac.example.org/search",
+      "json": {
+        "collections": [
+          "provider-a",
+          "provider-b"
+        ],
+        "filter": {
+          "op": "or",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "property": "asset"
+                    },
+                    "ortho"
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "property": "resolution"
+                    },
+                    10
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "property": "asset"
+                    },
+                    "preview"
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "property": "resolution"
+                    },
+                    30
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "filter-lang": "cql2-json"
+      }
+    },
+    "platform-level": {
+      "method": "POST",
+      "url": "https://stac.example.org/search",
+      "json": {
+        "collections": [
+          "provider-c"
+        ],
+        "filter": {
+          "op": "and",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "in",
+                      "args": [
+                        {
+                          "property": "platform"
+                        },
+                        [
+                          "landsat-9",
+                          "sentinel-2"
+                        ]
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "property": "processing_level"
+                        },
+                        "L2A"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "property": "platform"
+                        },
+                        "landsat-8"
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "property": "processing_level"
+                        },
+                        "L1C"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "between",
+              "args": [
+                {
+                  "property": "band_count"
+                },
+                4,
+                13
+              ]
+            },
+            {
+              "op": "lte",
+              "args": [
+                {
+                  "property": "eo:cloud_cover"
+                },
+                20
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "property": "mosaicked"
+                },
+                false
+              ]
+            }
+          ]
+        },
+        "filter-lang": "cql2-json"
+      }
+    }
+  },
+  "verification": {
+    "resolution-asset": {
+      "collections": [
+        "provider-a",
+        "provider-b"
+      ],
+      "leaf_predicates": 4,
+      "merges_applied": [],
+      "merges_rejected": [
+        "flat in-merge"
+      ],
+      "per_collection": {
+        "provider-a": {
+          "signed_reachable": true,
+          "isolated_excluded": true,
+          "matches_only_schema_legal": true,
+          "matched_keys": [
+            [
+              [
+                "asset",
+                "ortho"
+              ],
+              [
+                "resolution",
+                10
+              ]
+            ],
+            [
+              [
+                "asset",
+                "preview"
+              ],
+              [
+                "resolution",
+                30
+              ]
+            ]
+          ]
+        },
+        "provider-b": {
+          "signed_reachable": true,
+          "isolated_excluded": true,
+          "matches_only_schema_legal": true,
+          "matched_keys": [
+            [
+              [
+                "asset",
+                "ortho"
+              ],
+              [
+                "resolution",
+                10
+              ]
+            ],
+            [
+              [
+                "asset",
+                "preview"
+              ],
+              [
+                "resolution",
+                30
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "platform-level": {
+      "collections": [
+        "provider-c"
+      ],
+      "leaf_predicates": 7,
+      "merges_applied": [
+        "cluster-by-processing_level"
+      ],
+      "merges_rejected": [
+        "flat in-merge"
+      ],
+      "per_collection": {
+        "provider-c": {
+          "signed_reachable": true,
+          "isolated_excluded": true,
+          "matches_only_schema_legal": true,
+          "matched_keys": [
+            [
+              [
+                "platform",
+                "landsat-8"
+              ],
+              [
+                "processing_level",
+                "L1C"
+              ]
+            ],
+            [
+              [
+                "platform",
+                "landsat-9"
+              ],
+              [
+                "processing_level",
+                "L2A"
+              ]
+            ],
+            [
+              [
+                "platform",
+                "sentinel-2"
+              ],
+              [
+                "processing_level",
+                "L2A"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "quarantine": [
+    {
+      "collection_id": "provider-a",
+      "requested": {
+        "resolution": 10,
+        "asset": "preview"
+      },
+      "feasible": false,
+      "violated_branches": [
+        "if resolution=10 then asset='ortho'"
+      ],
+      "detail": "quarantined: each value is legal alone but the pairing violates a declared conditional branch; the other candidates stay publishable"
+    }
+  ]
+}
