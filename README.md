@@ -423,6 +423,51 @@ Left join
 df.left_join(other_df)
 ```
 
+## Provenance Corrections
+
+Plan corrections on published left-join views without enumerating the
+joined rows. Original row numbers and join keys stay fixed; a source
+table that appears on either side of several views remains one table.
+
+```ruby
+l = Rover::Corrections::SourceTable.new(name: "L", data: {k: [1, 1], note: ["旧一", "旧二"]})
+r = Rover::Corrections::SourceTable.new(name: "R", data: {k: [1, 1], note: [nil, "新"]})
+view = Rover::Corrections::View.new(name: "main", left: l, right: r, on: :k)
+
+# Rover's `right || left` fallback, with the original contributor reported
+view.read(0, 1, "note").to_h
+# => {view: "main", left_row: 0, right_row: 1, column: "note",
+#     value: "新", source: "R", source_row: 1}
+```
+
+Corrections name one published cell by its original row numbers. An
+allowance says which original cell may take which value at what fee.
+Signatures pin a delivered value or an original contribution cell; a
+signed cell may not change even to a coincidentally equal value.
+
+```ruby
+request = Rover::Corrections::Request.new(
+  view: "main", left_row: 0, right_row: 0, column: "note", value: "新",
+  origins: [Rover::Corrections::OriginalCell.new(source: "R", row: 0, column: "note")]
+)
+allowances = [
+  Rover::Corrections::Allowance.new(source: "L", column: "note", rows: 0..1, value: "新", cost: 1),
+  Rover::Corrections::Allowance.new(source: "R", column: "note", rows: 0..0, value: "新", cost: 2)
+]
+result = Rover::Corrections::Planner.new(
+  views: [view], sources: [l, r], requests: [request], allowances: allowances
+).solve
+result.applied?     # => true
+result.total_cost   # => 2
+result.edits        # => [#<Edit source="R" row=0 ...>]
+result.to_h         # receipts, including each cell re-read through the same join
+```
+
+A failed plan returns `applied? == false` with the signed or origin
+requirements that deadlock together. Repeated keys stay as row-number
+intervals: approvals and signatures accept cartesian blocks, so tens of
+thousands of rows per key are never materialized.
+
 ## Encoding
 
 One-hot encoding

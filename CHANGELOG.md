@@ -1,3 +1,7 @@
+## Unreleased
+
+- Added `Rover::Corrections` for provenance-preserving correction planning on left-join views
+
 ## 1.1.0 (2026-08-15)
 
 - Added support for integer vectors to `[]` method
