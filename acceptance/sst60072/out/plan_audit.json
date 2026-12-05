@@ -1,0 +1,194 @@
+{
+  "original_pointers": {
+    "表一!A1": 0,
+    "表二!B1": 0,
+    "表三!C1": 1
+  },
+  "original_slot_fragment": [
+    "F_BOLD_QA",
+    "F_PLAIN_QA",
+    "EXTERNAL::<si><t>QB</t></si>"
+  ],
+  "slot_si": [
+    "<si><r><rPr><b/><szval=\"11\"/><rFontval=\"Calibri\"/><familyval=\"2\"/></rPr><t>QA</t></r></si>",
+    "<si><t>QA</t></si>",
+    "<si><t>QB</t></si>"
+  ],
+  "candidate_count": 6,
+  "candidate_ledger": [
+    {
+      "a1_pointer": 0,
+      "slot1_fragment": "F_PLAIN_QA",
+      "fee": 0,
+      "pointer_fee": 0,
+      "slot_fee": 0,
+      "receipts": {
+        "R1-B1-bold-default": true,
+        "R2-C1-plain": true,
+        "R3-C1-plain-only": true
+      },
+      "correction": {
+        "CO-1": false
+      },
+      "feasible": false
+    },
+    {
+      "a1_pointer": 0,
+      "slot1_fragment": "F_BOLD_QA",
+      "fee": 1,
+      "pointer_fee": 0,
+      "slot_fee": 1,
+      "receipts": {
+        "R1-B1-bold-default": true,
+        "R2-C1-plain": true,
+        "R3-C1-plain-only": false
+      },
+      "correction": {
+        "CO-1": false
+      },
+      "feasible": false
+    },
+    {
+      "a1_pointer": 0,
+      "slot1_fragment": "F_ITALIC_QA",
+      "fee": 1,
+      "pointer_fee": 0,
+      "slot_fee": 1,
+      "receipts": {
+        "R1-B1-bold-default": true,
+        "R2-C1-plain": true,
+        "R3-C1-plain-only": false
+      },
+      "correction": {
+        "CO-1": false
+      },
+      "feasible": false
+    },
+    {
+      "a1_pointer": 1,
+      "slot1_fragment": "F_PLAIN_QA",
+      "fee": 1,
+      "pointer_fee": 1,
+      "slot_fee": 0,
+      "receipts": {
+        "R1-B1-bold-default": true,
+        "R2-C1-plain": true,
+        "R3-C1-plain-only": true
+      },
+      "correction": {
+        "CO-1": false
+      },
+      "feasible": false
+    },
+    {
+      "a1_pointer": 1,
+      "slot1_fragment": "F_BOLD_QA",
+      "fee": 2,
+      "pointer_fee": 1,
+      "slot_fee": 1,
+      "receipts": {
+        "R1-B1-bold-default": true,
+        "R2-C1-plain": true,
+        "R3-C1-plain-only": false
+      },
+      "correction": {
+        "CO-1": false
+      },
+      "feasible": false
+    },
+    {
+      "a1_pointer": 1,
+      "slot1_fragment": "F_ITALIC_QA",
+      "fee": 2,
+      "pointer_fee": 1,
+      "slot_fee": 1,
+      "receipts": {
+        "R1-B1-bold-default": true,
+        "R2-C1-plain": true,
+        "R3-C1-plain-only": false
+      },
+      "correction": {
+        "CO-1": true
+      },
+      "feasible": false
+    }
+  ],
+  "feasible_plan": null,
+  "relaxed_min_fee_plan": {
+    "pointers": {
+      "表一!A1": 1,
+      "表二!B1": 0,
+      "表三!C1": 1
+    },
+    "slot_fragment": [
+      "F_BOLD_QA",
+      "F_ITALIC_QA",
+      "EXTERNAL::<si><t>QB</t></si>"
+    ],
+    "fee": 2,
+    "pointer_fee": 1,
+    "slot_fee": 1,
+    "receipt_verdicts": [
+      {
+        "receipt_id": "R1-B1-bold-default",
+        "cell": "表二!B1",
+        "slot": 0,
+        "fragment_id": "F_BOLD_QA",
+        "plain_reading": "QA",
+        "default_reading": "<html><b>QA</b></html>",
+        "ok": true
+      },
+      {
+        "receipt_id": "R2-C1-plain",
+        "cell": "表三!C1",
+        "slot": 1,
+        "fragment_id": "F_ITALIC_QA",
+        "plain_reading": "QA",
+        "default_reading": "<html><i>QA</i></html>",
+        "ok": true
+      },
+      {
+        "receipt_id": "R3-C1-plain-only",
+        "cell": "表三!C1",
+        "slot": 1,
+        "fragment_id": "F_ITALIC_QA",
+        "plain_reading": "QA",
+        "default_reading": "<html><i>QA</i></html>",
+        "ok": false
+      }
+    ],
+    "correction_verdicts": [
+      {
+        "correction_id": "CO-1",
+        "cell": "表一!A1",
+        "slot": 1,
+        "fragment_id": "F_ITALIC_QA",
+        "plain_reading": "QA",
+        "default_reading": "<html><i>QA</i></html>",
+        "ok": true
+      }
+    ],
+    "feasible": false
+  },
+  "blocked_by": [
+    [
+      [
+        "CO-1",
+        "R3-C1-plain-only"
+      ],
+      3
+    ],
+    [
+      [
+        "CO-1"
+      ],
+      2
+    ],
+    [
+      [
+        "R3-C1-plain-only"
+      ],
+      1
+    ]
+  ]
+}

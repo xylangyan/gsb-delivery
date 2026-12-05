@@ -1,0 +1,30 @@
+{
+  "workbook": "batch_qa.xlsx",
+  "receipts": [
+    {
+      "id": "R1-B1-bold-default",
+      "cell": "表二!B1",
+      "locked_pointer": 0,
+      "mode": "default_roo",
+      "expect_default": "<html><b>QA</b></html>",
+      "note": "B1 已签粗体 QA，指针不能移"
+    },
+    {
+      "id": "R2-C1-plain",
+      "cell": "表三!C1",
+      "locked_pointer": 1,
+      "mode": "plaintext",
+      "expect_plain": "QA",
+      "note": "旧签单此时只核纯文本 QA"
+    },
+    {
+      "id": "R3-C1-plain-only",
+      "cell": "表三!C1",
+      "locked_pointer": 1,
+      "mode": "plaintext_only",
+      "expect_plain": "QA",
+      "reject_marked_default": true,
+      "note": "普通 Roo 旧回条，明确只接受不带标记的 QA"
+    }
+  ]
+}

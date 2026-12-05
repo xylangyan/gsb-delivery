@@ -1,0 +1,50 @@
+{
+  "workbook": "batch_qa.xlsx",
+  "slot_limit": 3,
+  "no_new_slots": true,
+  "no_reorder": true,
+  "fee_per_pointer_change": 1,
+  "fee_per_shared_string_replacement": 1,
+  "approved_fragments": {
+    "F_BOLD_QA": {
+      "text": "QA",
+      "marks": [
+        "b"
+      ],
+      "si_xml": "<si><r><rPr><b/><sz val=\"11\"/><rFont val=\"Calibri\"/><family val=\"2\"/></rPr><t>QA</t></r></si>"
+    },
+    "F_PLAIN_QA": {
+      "text": "QA",
+      "marks": [],
+      "si_xml": "<si><t>QA</t></si>"
+    },
+    "F_ITALIC_QA": {
+      "text": "QA",
+      "marks": [
+        "i"
+      ],
+      "si_xml": "<si><r><rPr><i/><sz val=\"11\"/><rFont val=\"Calibri\"/><family val=\"2\"/></rPr><t>QA</t></r></si>"
+    }
+  },
+  "pointer_locks": {
+    "表二!B1": 0,
+    "表三!C1": 1
+  },
+  "pointer_blacklist": {
+    "表一!A1": [
+      2
+    ]
+  },
+  "corrections": [
+    {
+      "id": "CO-1",
+      "cell": "表一!A1",
+      "want": "italic QA",
+      "want_default_reading": "<html><i>QA</i></html>",
+      "allowed_pointers": [
+        0,
+        1
+      ]
+    }
+  ]
+}

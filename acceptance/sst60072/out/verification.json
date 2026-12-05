@@ -1,0 +1,136 @@
+{
+  "original_roo": {
+    "表一!A1": {
+      "default_roo": "<html><b>QA</b></html>",
+      "plaintext": "QA"
+    },
+    "表二!B1": {
+      "default_roo": "<html><b>QA</b></html>",
+      "plaintext": "QA"
+    },
+    "表三!C1": {
+      "default_roo": "QA",
+      "plaintext": "QA"
+    }
+  },
+  "candidate_roo": {
+    "表一!A1": {
+      "default_roo": "<html><i>QA</i></html>",
+      "plaintext": "QA"
+    },
+    "表二!B1": {
+      "default_roo": "<html><b>QA</b></html>",
+      "plaintext": "QA"
+    },
+    "表三!C1": {
+      "default_roo": "<html><i>QA</i></html>",
+      "plaintext": "QA"
+    }
+  },
+  "original_raw": {
+    "slot_count": 3,
+    "slots": [
+      "<si><r><rPr><b/><szval=\"11\"/><rFontval=\"Calibri\"/><familyval=\"2\"/></rPr><t>QA</t></r></si>",
+      "<si><t>QA</t></si>",
+      "<si><t>QB</t></si>"
+    ],
+    "pointers": {
+      "xl/worksheets/sheet1.xml:A1": 0,
+      "xl/worksheets/sheet2.xml:B1": 0,
+      "xl/worksheets/sheet3.xml:C1": 1
+    }
+  },
+  "candidate_raw": {
+    "slot_count": 3,
+    "slots": [
+      "<si><r><rPr><b/><szval=\"11\"/><rFontval=\"Calibri\"/><familyval=\"2\"/></rPr><t>QA</t></r></si>",
+      "<si><r><rPr><i/><szval=\"11\"/><rFontval=\"Calibri\"/><familyval=\"2\"/></rPr><t>QA</t></r></si>",
+      "<si><t>QB</t></si>"
+    ],
+    "pointers": {
+      "xl/worksheets/sheet1.xml:A1": 1,
+      "xl/worksheets/sheet2.xml:B1": 0,
+      "xl/worksheets/sheet3.xml:C1": 1
+    }
+  },
+  "receipt_checks": [
+    {
+      "receipt_id": "R1-B1-bold-default",
+      "cell": "表二!B1",
+      "mode": "default_roo",
+      "actual_default_roo": "<html><b>QA</b></html>",
+      "actual_plaintext": "QA",
+      "ok": true
+    },
+    {
+      "receipt_id": "R2-C1-plain",
+      "cell": "表三!C1",
+      "mode": "plaintext",
+      "actual_default_roo": "<html><i>QA</i></html>",
+      "actual_plaintext": "QA",
+      "ok": true
+    },
+    {
+      "receipt_id": "R3-C1-plain-only",
+      "cell": "表三!C1",
+      "mode": "plaintext_only",
+      "actual_default_roo": "<html><i>QA</i></html>",
+      "actual_plaintext": "QA",
+      "ok": false
+    }
+  ],
+  "correction_checks": {
+    "correction_id": "CO-1",
+    "cell": "表一!A1",
+    "want_default": "<html><i>QA</i></html>",
+    "actual_default_roo": "<html><i>QA</i></html>",
+    "actual_plaintext": "QA",
+    "ok": true
+  },
+  "changed_entries": [
+    {
+      "entry": "[Content_Types].xml",
+      "changed": false
+    },
+    {
+      "entry": "_rels/.rels",
+      "changed": false
+    },
+    {
+      "entry": "xl/workbook.xml",
+      "changed": false
+    },
+    {
+      "entry": "xl/_rels/workbook.xml.rels",
+      "changed": false
+    },
+    {
+      "entry": "xl/styles.xml",
+      "changed": false
+    },
+    {
+      "entry": "xl/sharedStrings.xml",
+      "changed": true
+    },
+    {
+      "entry": "xl/worksheets/sheet1.xml",
+      "changed": true
+    },
+    {
+      "entry": "xl/worksheets/sheet2.xml",
+      "changed": false
+    },
+    {
+      "entry": "xl/worksheets/sheet3.xml",
+      "changed": false
+    }
+  ],
+  "feasibility": {
+    "candidate_plans_enumerated": 6,
+    "fully_feasible_plan": null,
+    "blocking_receipt": "R3-C1-plain-only",
+    "blocking_cell": "表三!C1",
+    "actual_slot_1_fragment": "F_ITALIC_QA",
+    "actual_slot_1_default_reading": "<html><i>QA</i></html>"
+  }
+}
