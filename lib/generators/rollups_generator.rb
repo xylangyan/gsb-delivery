@@ -15,6 +15,8 @@ class RollupsGenerator < Rails::Generators::Base
     case adapter
     when /postg/i
       "dimensions.rb"
+    when /sqlite/i
+      "dimensions_sqlite.rb"
     else
       "standard.rb"
     end

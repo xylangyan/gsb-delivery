@@ -20,7 +20,7 @@ def sqlite?
 end
 
 def dimensions_supported?
-  postgresql?
+  postgresql? || sqlite?
 end
 
 logger = ActiveSupport::Logger.new(ENV["VERBOSE"] ? STDOUT : nil)
@@ -62,7 +62,13 @@ ActiveRecord::Schema.define do
     t.string :name, null: false
     t.string :interval, null: false
     t.datetime :time, null: false
-    t.jsonb :dimensions, null: false, default: {} if dimensions_supported?
+    if dimensions_supported?
+      if sqlite?
+        t.json :dimensions, null: false, default: "{}"
+      else
+        t.jsonb :dimensions, null: false, default: {}
+      end
+    end
     t.float :value
   end
   if dimensions_supported?
@@ -74,7 +80,13 @@ ActiveRecord::Schema.define do
   create_table :users, force: true do |t|
     t.string :os
     t.string :browser
-    t.jsonb :properties if dimensions_supported?
+    if dimensions_supported?
+      if sqlite?
+        t.json :properties
+      else
+        t.jsonb :properties
+      end
+    end
     t.integer :visits
     t.date :joined_on
     t.timestamps

@@ -133,7 +133,7 @@ Works with `count`, `sum`, `minimum`, `maximum`, and `average`. For `median` and
 
 ### Dimensions
 
-*PostgreSQL only*
+Supported on PostgreSQL (`jsonb`) and on SQLite 3.38+ with a JSON `dimensions` column (the local JSON adapter). `where_dimensions` renders `dimensions ->> key` as text and, on SQLite, wraps it in `CAST(... AS TEXT)` because SQLite returns JSON scalars with their native type (integer `1` would otherwise not equal the text `"1"`). The standard migration without a `dimensions` column keeps the original behavior on every adapter.
 
 Create rollups with dimensions
 
@@ -221,7 +221,7 @@ Rollup.where(time: Date.current.all_year).series("New Users")
 
 ### Multiple Series
 
-*PostgreSQL only*
+PostgreSQL and SQLite with a JSON `dimensions` column
 
 Get multiple series grouped by dimensions
 
@@ -279,6 +279,95 @@ series.each do |s|
   s[:name] = s[:dimensions]["platform"]
 end
 ```
+
+## Versioned Classification and Corrections
+
+Historical dimension values can arrive in several shapes that the old raw
+queries must still distinguish. For a handover archive number (`档号`), one
+hour may contain four real buckets: the key was never submitted (`{}`), the
+key is explicit JSON `null` (`{"档号": null}`), the value is integer `1`, and
+the value is string `"1"` — with counts `5`, `7`, `2`, and `3`.
+
+The two already-signed read ports keep reading the immutable `rollups`
+warehouse exactly as before:
+
+```ruby
+# Precise fetch of one exact dimension group (shapes stay distinct)
+Rollup.where(name: "收件流水", interval: "hour", time: hour)
+      .where(dimensions: { "档号" => nil }).first.value # => 7
+
+# Text comparison and IS NULL grouping (the two null shapes both match)
+Rollup.where_dimensions(档号: nil).sum(:value) # => 12 (buckets 5 + 7)
+Rollup.where_dimensions(档号: 1).sum(:value)  # => 5  (integer 1 + string "1")
+```
+
+The new report layer lives in `Rollup::Report` and stores its own versioned
+projections (`rollup_report_manifests`, `rollup_report_versions`,
+`rollup_report_buckets`, `rollup_report_category_totals`). New reports read
+only those subtotals; raw details and versioned subtotals are never mixed.
+
+```ruby
+Rollup::Report.install! # create the projection tables (idempotent)
+
+classification = Rollup::Report::Classification.define do
+  category "pending_verify", label: "待核", rule: :nullish, dimension: "档号"
+  category "archive_1", label: "1档", rule: :text_eq, dimension: "档号", value: "1"
+end
+
+publisher = Rollup::Report::Publisher.new(
+  name: "收件流水", interval: "hour", classification: classification
+)
+
+# One accepted intake list = one manifest id; re-submitting it applies nothing.
+v1 = publisher.accept_manifest!("LIST-000-INITIAL", operations: []).version
+v1.category_value("待核") # => 12 (missing + JSON null)
+v1.category_value("1档") # => 5  (integer 1 + string "1")
+
+# Withdraw the string "1" bucket: v2's 1档 becomes 2 and the precise
+# versioned lookup no longer returns that bucket (a tombstone is retained).
+publisher.accept_manifest!("LIST-001-WITHDRAW-STRING", operations: [
+  { op: :withdraw_bucket, time: hour, dimensions: { "档号" => "1" } }
+])
+
+# A correction may set only the integer-1 bucket's value to nil while the
+# bucket stays live; the category subtotal is then nil (a valid bucket with
+# no number), not 0. Withdrawing that last member removes the category.
+publisher.accept_manifest!("LIST-002-CORRECT-INT-NIL", operations: [
+  { op: :set_bucket_value, time: hour, dimensions: { "档号" => 1 }, value: nil }
+])
+publisher.accept_manifest!("LIST-003-WITHDRAW-INT", operations: [
+  { op: :withdraw_bucket, time: hour, dimensions: { "档号" => 1 } }
+])
+
+# The append-only manifest ledger plus the raw rollups warehouse can rebuild
+# every published version step by step (recovery / replay).
+publisher.rebuild!
+```
+
+Corrections are scoped to the exact `(name, interval, time, dimensions)`
+fingerprint, so an unrelated hour's sign-offs are carried forward unchanged
+and never need to be re-submitted. The raw `rollups` table is never mutated
+by the correction layer, so the old report entries and v1 snapshots remain
+re-readable with their original groups and values.
+
+The end-to-end scenario with 100 assertions is the replayable acceptance
+script:
+
+```sh
+GEM_HOME="$PWD/.gems/ruby/4.0.0" GEM_PATH="$PWD/.gems/ruby/4.0.0" \
+  ADAPTER=sqlite TZ=UTC ruby scripts/acceptance_archive_versions.rb
+```
+
+The ordinary non-migration collection path (standard `rollups` table without a
+`dimensions` column) is separately checked by:
+
+```sh
+ruby scripts/verify_standard_collection.rb
+```
+
+The same scenario is covered by `test/archive_report_test.rb`; the shared
+test schema enables JSON dimensions on the sqlite adapter. Run the whole
+non-generator suite with `ADAPTER=sqlite ruby -Ilib -Itest -e 'Dir.glob("test/**/*_test.rb").reject { |f| f.include?("generator") }.sort.each { |f| require File.expand_path(f) }'`.
 
 ## Other Topics
 

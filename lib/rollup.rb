@@ -50,11 +50,11 @@ class Rollup < ActiveRecord::Base
         k = k.to_s
         relation =
           if v.nil?
-            relation.where("dimensions ->> ? IS NULL", k)
+            relation.where(Utils.dimension_null_sql, k)
           elsif v.is_a?(Array)
-            relation.where("dimensions ->> ? IN (?)", k, v.map { |vi| vi.as_json.to_s })
+            relation.where(Utils.dimension_in_sql, k, v.map { |vi| vi.as_json.to_s })
           else
-            relation.where("dimensions ->> ? = ?", k, v.as_json.to_s)
+            relation.where(Utils.dimension_eq_sql, k, v.as_json.to_s)
           end
       end
       relation

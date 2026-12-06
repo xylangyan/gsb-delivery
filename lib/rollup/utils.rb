@@ -23,13 +23,57 @@ class Rollup
 
       def dimensions_supported?
         unless defined?(@dimensions_supported)
-          @dimensions_supported = postgresql? && Rollup.column_names.include?("dimensions")
+          @dimensions_supported =
+            Rollup.column_names.include?("dimensions") &&
+            (postgresql? || sqlite_json?)
         end
         @dimensions_supported
       end
 
       def check_dimensions
         raise "Dimensions not supported" unless dimensions_supported?
+      end
+
+      # SQLite's ->> returns JSON scalars with their native storage class
+      # (a JSON integer comes back as an integer, so `->> 'k' = '1'` misses
+      # `1`). Casting to TEXT reproduces the text comparison semantics of
+      # PostgreSQL's ->>, where every extracted value is text.
+      def dimension_text_sql
+        sqlite? ? "CAST(dimensions ->> ? AS TEXT)" : "dimensions ->> ?"
+      end
+
+      def dimension_null_sql
+        "#{dimension_text_sql} IS NULL"
+      end
+
+      def dimension_eq_sql
+        "#{dimension_text_sql} = ?"
+      end
+
+      def dimension_in_sql
+        "#{dimension_text_sql} IN (?)"
+      end
+
+      def sqlite_json?
+        return false unless sqlite?
+        return @sqlite_json if defined?(@sqlite_json)
+        @sqlite_json =
+          begin
+            version = Rollup.connection.select_value("select sqlite_version()").to_s
+            sqlite_version_at_least?(version, 3, 38, 0)
+          rescue StandardError
+            false
+          end
+      end
+
+      def sqlite_version_at_least?(version, *minimum)
+        current = version.split(".").map(&:to_i)
+        minimum.each_with_index do |minimum_part, index|
+          current_part = current[index] || 0
+          return true if current_part > minimum_part
+          return false if current_part < minimum_part
+        end
+        true
       end
 
       def adapter_name

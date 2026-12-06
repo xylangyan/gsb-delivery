@@ -14,4 +14,5 @@ ActiveSupport.on_load(:active_record) do
   require_relative "rollup/aggregator"
   require_relative "rollup/utils"
   require_relative "rollup/version"
+  require_relative "rollup/report"
 end
