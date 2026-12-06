@@ -13,6 +13,7 @@ import stomp.adapter as adapter
 import stomp.connect as connect
 import stomp.listener as listener
 import stomp.log as log
+import stomp.receipt as receipt
 
 __version__ = "9.0.0"
 
@@ -58,6 +59,13 @@ WaitingListener = listener.WaitingListener
 ##
 # Access to the printing listener
 PrintingListener = listener.PrintingListener
+
+##
+# Generation-aware reliable session and its local replay transport double.
+#
+ReliableSession = receipt.ReliableSession
+LocalTransport = receipt.LocalTransport
+ReceivedMessage = receipt.ReceivedMessage
 
 def tuple_version():
     global __version__

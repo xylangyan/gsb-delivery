@@ -63,6 +63,14 @@ stomp.protocol module
     :undoc-members:
     :show-inheritance:
 
+stomp.receipt module
+--------------------
+
+.. automodule:: stomp.receipt
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 stomp.transport module
 ----------------------
 

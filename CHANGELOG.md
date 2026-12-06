@@ -1,3 +1,8 @@
+## Unreleased
+
+* Add `stomp.receipt.ReliableSession`, a generation-aware session listener which only hands complete MESSAGE frames to the consumer and only settles an ACK when its RECEIPT is claimed by the same connection generation, plus `stomp.receipt.LocalTransport`, an in-memory transport double for re-runnable replays without a broker
+
+
 ## Version 9.0.0 - May 2026
 
 * Update to docopt-ng (as per issue https://github.com/jasonrbriggs/stomp.py/issues/442)
