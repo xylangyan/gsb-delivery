@@ -156,6 +156,55 @@ To manually add a domain to the list:
 PublicSuffix::List.default << PublicSuffix::Rule.factory('onmicrosoft.com')
 ```
 
+## Offline archive audits
+
+`PublicSuffix::Archive` reconciles saved host counts against a frozen
+catalogue of approved rule versions. Public rules determine the platform;
+approved private wildcard, exception and normal rules determine the tenant.
+An observation is counted once, under exactly one complete rule version.
+
+```ruby
+report = PublicSuffix::Archive.audit(
+  versions: [
+    { id: "2025-06", public_rules: ["com"],
+      private_rules: ["*.svc.example.com", "!root.svc.example.com"],
+      effective_from: "2025-01-01", effective_to: "2025-06-30" },
+    { id: "2025-07", public_rules: ["com"],
+      private_rules: ["*.svc.example.com"],
+      effective_from: "2025-07-01" },
+  ],
+  observations: [
+    { id: "A-1", host: "cdn.a.svc.example.com", count: 2,
+      from: "2025-06-01", to: "2025-07-31" },
+    { id: "A-2", host: "a.svc.example.com", count: 1,
+      from: "2025-06-01", to: "2025-07-31" },
+    { id: "A-3", host: "assets.root.svc.example.com", count: 3,
+      from: "2025-06-01", to: "2025-07-31" },
+  ],
+  receipts: [
+    { id: "R-1", kind: :same_date, members: ["A-1", "A-2", "A-3"] },
+  ],
+)
+
+report.platform_counts # => {"example.com" => {range: 6..6, certain: true}}
+report.tenants         # tenant counts with possible ranges
+report.unresolved      # hosts equal to a private suffix, still on the platform
+report.endpoints       # extreme full-batch witnesses for every path
+report.attributions    # per original record: rule version, platform, tenant
+```
+
+A `:same_date` receipt forces every member to share one occurrence day and
+one complete rule version. A `:before` receipt orders two observation ids,
+batches or receipts chronologically. `date_proofs` pins an observation,
+batch or receipt to one original day; pass them to the same call to converge
+the affected witnesses.
+
+Reports are self-contained. `report.snapshot` is JSON-safe input, and
+`report.reopen` recomputes the batch from the same frozen rule tables and
+proofs, so a report issued before a later rule table still reopens with its
+original explanation. Infeasible batches expose `report.conflict` with the
+contradicting receipts and the earliest observation that cannot be satisfied.
+
 ## What is the public suffix list?
 
 The [Public Suffix List](https://publicsuffix.org) is a cross-vendor initiative to provide an accurate list of domain name suffixes.
