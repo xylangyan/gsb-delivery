@@ -1,0 +1,12 @@
+_:east-root <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "east-1" <http://example.org/graphs/east> .
+_:east-root <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:t <http://example.org/graphs/east> .
+_:t <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "原件" <http://example.org/graphs/east> .
+_:t <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/graphs/east> .
+_:middle-root <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "middle-1" <http://example.org/graphs/middle> .
+_:middle-root <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:middle-t <http://example.org/graphs/middle> .
+_:middle-t <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "原件" <http://example.org/graphs/middle> .
+_:middle-t <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/graphs/middle> .
+_:west-root <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "west-1" <http://example.org/graphs/west> .
+_:west-root <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:west-t <http://example.org/graphs/west> .
+_:west-t <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "原件" <http://example.org/graphs/west> .
+_:west-t <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> <http://example.org/graphs/west> .

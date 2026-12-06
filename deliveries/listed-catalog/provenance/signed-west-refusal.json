@@ -1,0 +1,26 @@
+[
+  {
+    "variant": "west-tail-signed",
+    "requested_view": "east+middle",
+    "status": "accepted",
+    "added_nodes": 1
+  },
+  {
+    "variant": "west-tail-signed",
+    "requested_view": "middle+west",
+    "status": "accepted",
+    "added_nodes": 1
+  },
+  {
+    "variant": "west-tail-signed",
+    "requested_view": "east+west",
+    "status": "refused",
+    "blocked_node": "_:t",
+    "signed_positions": [
+      "http://example.org/graphs/east",
+      "http://example.org/graphs/west"
+    ],
+    "message": "view http://example.org/graphs/east+http://example.org/graphs/west is blocked by signed occurrence _:t in http://example.org/graphs/east, http://example.org/graphs/west",
+    "added_nodes": 1
+  }
+]

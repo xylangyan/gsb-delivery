@@ -31,6 +31,8 @@ module RDF
       self.new(subject: nil, graph: nil, values: values)
     end
 
+    autoload :Reconciler, 'rdf/model/list/reconciler'
+
     ##
     # Initializes a newly-constructed list.
     #

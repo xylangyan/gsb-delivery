@@ -1,0 +1,278 @@
+[
+  {
+    "stage": "stage-1-original",
+    "graph": "http://example.org/graphs/east",
+    "root_original": "_:east-root",
+    "root": "_:east-root",
+    "root_changed": false,
+    "element_order_original": [
+      "east-1",
+      "原件"
+    ],
+    "element_order": [
+      "east-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:east-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:east-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-1-original",
+    "graph": "http://example.org/graphs/middle",
+    "root_original": "_:middle-root",
+    "root": "_:middle-root",
+    "root_changed": false,
+    "element_order_original": [
+      "middle-1",
+      "原件"
+    ],
+    "element_order": [
+      "middle-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:middle-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:middle-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-1-original",
+    "graph": "http://example.org/graphs/west",
+    "root_original": "_:west-root",
+    "root": "_:west-root",
+    "root_changed": false,
+    "element_order_original": [
+      "west-1",
+      "原件"
+    ],
+    "element_order": [
+      "west-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:west-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:west-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-2a-east-middle",
+    "graph": "http://example.org/graphs/east",
+    "root_original": "_:east-root",
+    "root": "_:east-root",
+    "root_changed": false,
+    "element_order_original": [
+      "east-1",
+      "原件"
+    ],
+    "element_order": [
+      "east-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:east-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:east-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-2a-east-middle",
+    "graph": "http://example.org/graphs/middle",
+    "root_original": "_:middle-root",
+    "root": "_:middle-root",
+    "root_changed": false,
+    "element_order_original": [
+      "middle-1",
+      "原件"
+    ],
+    "element_order": [
+      "middle-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:middle-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:middle-root",
+      "_:middle-t"
+    ]
+  },
+  {
+    "stage": "stage-2a-east-middle",
+    "graph": "http://example.org/graphs/west",
+    "root_original": "_:west-root",
+    "root": "_:west-root",
+    "root_changed": false,
+    "element_order_original": [
+      "west-1",
+      "原件"
+    ],
+    "element_order": [
+      "west-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:west-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:west-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-2b-middle-west",
+    "graph": "http://example.org/graphs/east",
+    "root_original": "_:east-root",
+    "root": "_:east-root",
+    "root_changed": false,
+    "element_order_original": [
+      "east-1",
+      "原件"
+    ],
+    "element_order": [
+      "east-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:east-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:east-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-2b-middle-west",
+    "graph": "http://example.org/graphs/middle",
+    "root_original": "_:middle-root",
+    "root": "_:middle-root",
+    "root_changed": false,
+    "element_order_original": [
+      "middle-1",
+      "原件"
+    ],
+    "element_order": [
+      "middle-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:middle-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:middle-root",
+      "_:middle-t"
+    ]
+  },
+  {
+    "stage": "stage-2b-middle-west",
+    "graph": "http://example.org/graphs/west",
+    "root_original": "_:west-root",
+    "root": "_:west-root",
+    "root_changed": false,
+    "element_order_original": [
+      "west-1",
+      "原件"
+    ],
+    "element_order": [
+      "west-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:west-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:west-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-2c-east-west",
+    "graph": "http://example.org/graphs/east",
+    "root_original": "_:east-root",
+    "root": "_:east-root",
+    "root_changed": false,
+    "element_order_original": [
+      "east-1",
+      "原件"
+    ],
+    "element_order": [
+      "east-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:east-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:east-root",
+      "_:t"
+    ]
+  },
+  {
+    "stage": "stage-2c-east-west",
+    "graph": "http://example.org/graphs/middle",
+    "root_original": "_:middle-root",
+    "root": "_:middle-root",
+    "root_changed": false,
+    "element_order_original": [
+      "middle-1",
+      "原件"
+    ],
+    "element_order": [
+      "middle-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:middle-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:middle-root",
+      "_:middle-t"
+    ]
+  },
+  {
+    "stage": "stage-2c-east-west",
+    "graph": "http://example.org/graphs/west",
+    "root_original": "_:west-root",
+    "root": "_:west-root",
+    "root_changed": false,
+    "element_order_original": [
+      "west-1",
+      "原件"
+    ],
+    "element_order": [
+      "west-1",
+      "原件"
+    ],
+    "cells_original": [
+      "_:west-root",
+      "_:t"
+    ],
+    "cells": [
+      "_:west-root",
+      "_:west-t"
+    ]
+  }
+]
