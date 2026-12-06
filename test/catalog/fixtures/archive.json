@@ -1,0 +1,216 @@
+{
+  "pages": [
+    {
+      "id": "a-alpha-g1-first",
+      "library": "lib-a",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "a-alpha-g1-first.xml",
+      "receivedAt": "2026-11-20T05:00:00Z"
+    },
+    {
+      "id": "a-beta-g1-first",
+      "library": "lib-a",
+      "set": "beta",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "a-beta-g1-first.xml",
+      "receivedAt": "2026-11-20T05:10:00Z"
+    },
+    {
+      "id": "a-beta-g1-tail",
+      "library": "lib-a",
+      "set": "beta",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "a-beta-g1-tail.xml",
+      "receivedAt": "2026-11-20T05:11:00Z"
+    },
+    {
+      "id": "b-alpha-g1-first",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "b-alpha-g1-first.xml",
+      "receivedAt": "2026-11-20T06:00:00Z"
+    },
+    {
+      "id": "b-alpha-g1-divA",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "b-alpha-g1-divA.xml",
+      "receivedAt": "2026-11-20T06:01:00Z",
+      "archivedFrom": "token 2, archive copy A"
+    },
+    {
+      "id": "b-alpha-g1-divA-tail",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "b-alpha-g1-divA-tail.xml",
+      "receivedAt": "2026-11-20T06:02:00Z"
+    },
+    {
+      "id": "b-alpha-g1-divB",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "b-alpha-g1-divB.xml",
+      "receivedAt": "2026-11-20T06:03:00Z",
+      "archivedFrom": "token 2, archive copy B"
+    },
+    {
+      "id": "b-alpha-g1-divB-tail",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "b-alpha-g1-divB-tail.xml",
+      "receivedAt": "2026-11-20T06:04:00Z"
+    },
+    {
+      "id": "b-alpha-g2-first",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 2,
+      "scope": "full",
+      "path": "b-alpha-g2-first.xml",
+      "receivedAt": "2026-11-22T06:00:00Z"
+    },
+    {
+      "id": "b-alpha-g2-divA",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 2,
+      "scope": "full",
+      "path": "b-alpha-g2-divA.xml",
+      "receivedAt": "2026-11-22T06:01:00Z",
+      "archivedFrom": "token 4, archive copy A"
+    },
+    {
+      "id": "b-alpha-g2-divA-tail",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 2,
+      "scope": "full",
+      "path": "b-alpha-g2-divA-tail.xml",
+      "receivedAt": "2026-11-22T06:02:00Z"
+    },
+    {
+      "id": "b-alpha-g2-divB",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 2,
+      "scope": "full",
+      "path": "b-alpha-g2-divB.xml",
+      "receivedAt": "2026-11-22T06:03:00Z",
+      "archivedFrom": "token 4, archive copy B"
+    },
+    {
+      "id": "b-alpha-g2-divB-tail",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 2,
+      "scope": "full",
+      "path": "b-alpha-g2-divB-tail.xml",
+      "receivedAt": "2026-11-22T06:04:00Z"
+    },
+    {
+      "id": "b-alpha-g3-dangling",
+      "library": "lib-b",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 3,
+      "scope": "full",
+      "path": "b-alpha-g3-dangling.xml",
+      "receivedAt": "2026-11-24T06:00:00Z"
+    },
+    {
+      "id": "a-alpha-g2-plus-deleted",
+      "library": "lib-a",
+      "set": "alpha",
+      "format": "oai_dc_plus",
+      "generation": 2,
+      "scope": "partial",
+      "path": "a-alpha-g2-plus-deleted.xml",
+      "receivedAt": "2026-11-21T05:00:00Z"
+    },
+    {
+      "id": "a-alpha-g2-live",
+      "library": "lib-a",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 2,
+      "scope": "partial",
+      "path": "a-alpha-g2-live.xml",
+      "receivedAt": "2026-11-21T06:00:00Z"
+    },
+    {
+      "id": "a-alpha-g3-live",
+      "library": "lib-a",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 3,
+      "scope": "partial",
+      "path": "a-alpha-g3-live.xml",
+      "receivedAt": "2026-11-23T05:00:00Z"
+    },
+    {
+      "id": "a-alpha-late-g1-live",
+      "library": "lib-a",
+      "set": "alpha",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "partial",
+      "path": "a-alpha-late-g1-live.xml",
+      "receivedAt": "2026-11-21T07:00:00Z"
+    },
+    {
+      "id": "a-gamma-g1-first",
+      "library": "lib-a",
+      "set": "gamma",
+      "format": "oai_dc",
+      "generation": 1,
+      "scope": "full",
+      "path": "a-gamma-g1-first.xml",
+      "receivedAt": "2026-11-21T08:00:00Z"
+    }
+  ],
+  "attestations": [
+    {
+      "id": "tag-revoke-g2-divA",
+      "page": "b-alpha-g2-divA",
+      "revoked": true,
+      "replacement": "b-alpha-g2-divB",
+      "signedBy": "lib-b registry",
+      "receivedAt": "2026-11-23T00:00:00Z",
+      "note": "archive copy A of token 4 is withdrawn; copy B is the valid response"
+    },
+    {
+      "id": "tag-confirm-g2-divB",
+      "page": "b-alpha-g2-divB",
+      "valid": true,
+      "signedBy": "lib-b registry",
+      "receivedAt": "2026-11-23T00:00:01Z"
+    }
+  ]
+}

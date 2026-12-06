@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/
+                             http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+  <responseDate>2026-11-20T01:02:00Z</responseDate>
+  <request verb="ListRecords" metadataPrefix="oai_dc" set="alpha" resumptionToken="3a">http://lib-b.example.org/oai</request>
+  <!-- archived by union catalogue lib-b for set alpha, oai_dc -->
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:lib-b:alpha:106</identifier>
+        <datestamp>2026-11-19</datestamp>
+        <setSpec>alpha</setSpec>
+      </header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+                   xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:identifier>oai:lib-b:alpha:106</dc:identifier>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+  </ListRecords>
+</OAI-PMH>

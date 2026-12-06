@@ -5,4 +5,5 @@ require 'date'
 # can selectively load them.
 require 'oai/client'
 require 'oai/provider'
+require 'oai/catalog'
 

@@ -19,7 +19,7 @@ Rake::TestTask.new('test') do |t|
 
   t.libs << ['lib', 'test/client', 'test/provider', 'test/activerecord_provider']
 
-  t.pattern = 'test/{client,provider,activerecord_provider}/tc_*.rb'
+  t.pattern = 'test/{client,provider,activerecord_provider,catalog}/tc_*.rb'
   #t.verbose = true
   t.warning = false
 end
@@ -54,6 +54,14 @@ namespace :test do
     t.libs << ['lib', 'test/activerecord_provider']
     t.pattern = 'test/activerecord_provider/tc_*.rb'
     #t.verbose = true
+    t.warning = false
+  end
+
+  Rake::TestTask.new('catalog') do |t|
+    t.description = "Archived-response catalogue reconciliation tests"
+
+    t.libs << ['lib', 'test/catalog']
+    t.pattern = 'test/catalog/tc_*.rb'
     t.warning = false
   end
 end

@@ -88,6 +88,50 @@ The OAI-PMH client shell allows OAI Harvesting to be configured in an interactiv
 
 See {OAI::Harvester::Shell} for more details
 
+Catalogue Reconstruction
+------------------------
+
+`OAI::Catalog` rebuilds a current catalogue from OAI-PMH responses that were
+already archived, for example by a union library. Each archived page is signed
+with its library, setSpec, metadataPrefix, publication generation, and whether
+it came from a full harvest or a partial increment. Signed page tags can revoke
+a response and name a valid replacement.
+
+```ruby
+ledger = OAI::Catalog::Ledger.new
+ledger.ingest_page('library' => 'lib-a', 'set' => 'alpha',
+                   'format' => 'oai_dc', 'generation' => 2, 'scope' => 'full',
+                   'path' => 'responses/a-alpha-g2.xml')
+ledger.ingest_attestation('page' => 'a-alpha-g2', 'revoked' => true,
+                          'replacement' => 'a-alpha-g2-replacement')
+puts ledger.report      # coverage, holdings, removals, conflicts, evidence
+ledger.catalogue        # confirmed holdings only
+```
+
+The ledger follows these rules:
+
+* Coverage of a set and format is proven only by a full harvest that starts at
+  a first page, follows the real resumptionToken each page emits to the page
+  whose request carries that token, and ends at a terminal page. Token values
+  are scoped by library, set, and format; the same number in another library is
+  a different chain.
+* A live header proves a member is present. An effective deleted header applies
+  throughout its library.
+* Absence proves removal only when every possible completed chain for the range
+  omits the member. If one chain contains it and another omits it, the member
+  stays pending with both pieces of evidence.
+* The highest publication generation wins. A late, lower-generation live header
+  cannot undo a higher-generation deletion, and protocol datestamps that fall on
+  the same day do not order same-generation events; those become conflicts.
+* A completed range in an independent library, or a completed scope, keeps its
+  evidence even when another upstream chain is corrected. A revoked response
+  stops contributing evidence, and replaying pages or tags is idempotent.
+* The report cites each original response as `path:line:column` and names the
+  late, conflicting, or tag-dependent evidence behind each conclusion.
+
+Run the catalogue tests with `bundle exec rake test:catalog`, or reproduce the
+acceptance report with `bundle exec ruby -Ilib test/catalog/acceptance.rb`.
+
 Installation
 ------------
 
