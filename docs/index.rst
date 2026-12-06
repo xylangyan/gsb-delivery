@@ -11,6 +11,7 @@ pysimdjson
    performance
    dropin
    native
+   segment-handoff
 
 .. toctree::
    :caption: Development:
