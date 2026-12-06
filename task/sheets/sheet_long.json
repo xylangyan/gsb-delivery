@@ -1,0 +1,61 @@
+{
+  "schema": "gsb-trace-attribution/receipt/v1",
+  "volume": "../data/long_repeat.segy",
+  "note": "长卷重复键连续段 + 交接单压缩区间。300 道 crossline  runs：0-29=100，30-129=101，130-229=102，230-299=101。区间即压缩后的可选物理道范围；求解器只对选中站出明细。期望联合最早一套：甲 J1=0,J2=30,J3(可选)=130；乙 Y1=31,Y2=131,Y3(可选)=230。",
+  "voyages": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "stations": [
+        {
+          "station_id": "jia-j1-xl100-run0",
+          "name": "甲-J1-crossline100连续段",
+          "conditions": {"inline_number": 3001, "crossline_number": 100},
+          "trace_ranges": [[0, 29]],
+          "required": true
+        },
+        {
+          "station_id": "jia-j2-xl101-run1",
+          "name": "甲-J2-crossline101长连续段（与乙Y1争用）",
+          "conditions": {"inline_number": 3001, "crossline_number": 101},
+          "trace_ranges": [[30, 129]],
+          "required": true
+        },
+        {
+          "station_id": "jia-j3-xl102-optional",
+          "name": "甲-J3-crossline102段（可选）",
+          "conditions": {"inline_number": 3001, "crossline_number": 102},
+          "trace_ranges": [[130, 229]],
+          "required": false
+        }
+      ]
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "stations": [
+        {
+          "station_id": "yi-y1-xl101-run1",
+          "name": "乙-Y1-crossline101长连续段（与甲J2争用）",
+          "conditions": {"inline_number": 3001, "crossline_number": 101},
+          "trace_ranges": [[30, 129]],
+          "required": true
+        },
+        {
+          "station_id": "yi-y2-xl102-run2",
+          "name": "乙-Y2-crossline102连续段",
+          "conditions": {"inline_number": 3001, "crossline_number": 102},
+          "trace_ranges": [[130, 229]],
+          "required": true
+        },
+        {
+          "station_id": "yi-y3-xl101-run3-optional",
+          "name": "乙-Y3-crossline101尾段（可选，区间与Y2次序天然分开）",
+          "conditions": {"inline_number": 3001, "crossline_number": 101},
+          "trace_ranges": [[230, 299]],
+          "required": false
+        }
+      ]
+    }
+  ]
+}

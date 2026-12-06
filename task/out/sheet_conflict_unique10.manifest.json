@@ -1,0 +1,235 @@
+{
+  "manifest_schema": "gsb-trace-attribution/manifest/v1",
+  "tool": {
+    "package": "trace_attribution",
+    "segpy_version": "2.1.0",
+    "read_path": "frozen Segpy physical-order scan (headers only during attribution)"
+  },
+  "segy": {
+    "path": "task/data/small4.segy",
+    "file_size_bytes": 4624,
+    "num_physical_traces": 4,
+    "endian": ">",
+    "revision_raw": 256,
+    "data_sample_format_code": 3,
+    "sample_type": "16 bit signed integer",
+    "bytes_per_sample": 2,
+    "trace_header_bytes": 240,
+    "scan_end_offset": 4624,
+    "trailing_bytes_after_scan": 0
+  },
+  "receipt": {
+    "path": "task/sheets/sheet_conflict_unique10.json",
+    "schema": "gsb-trace-attribution/receipt/v1",
+    "voyage_order": [
+      "jia",
+      "yi"
+    ]
+  },
+  "status": "infeasible",
+  "objective": {
+    "rule": "maximise signed optional stations first; then choose the lexicographically earliest sorted set of claimed physical trace numbers; receipt voyage/station order enforces strictly increasing matched sequences",
+    "mandatory_total": 3,
+    "mandatory_signed": 0,
+    "optional_total": 0,
+    "optional_signed": 0
+  },
+  "stations": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "station_id": "jia-s1-xl10",
+      "station_name": "甲-站点1-领crossline10",
+      "station_index_within_voyage": 0,
+      "receipt_order_index": 0,
+      "required": true,
+      "allow_missing": false,
+      "receivable_trace_ranges": [
+        [
+          0,
+          3
+        ]
+      ],
+      "conditions": {
+        "crossline_number": 10
+      },
+      "candidate_trace_count": 1,
+      "status": "unresolved",
+      "trace_number": null,
+      "trace_header_offset": null,
+      "trace_header_byte_range": null,
+      "matched_conditions": {},
+      "sample_range": null
+    },
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "station_id": "jia-s2-xl11",
+      "station_name": "甲-站点2-领crossline11",
+      "station_index_within_voyage": 1,
+      "receipt_order_index": 1,
+      "required": true,
+      "allow_missing": false,
+      "receivable_trace_ranges": [
+        [
+          0,
+          3
+        ]
+      ],
+      "conditions": {
+        "crossline_number": 11
+      },
+      "candidate_trace_count": 2,
+      "status": "unresolved",
+      "trace_number": null,
+      "trace_header_offset": null,
+      "trace_header_byte_range": null,
+      "matched_conditions": {},
+      "sample_range": null
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "station_id": "yi-s1-xl10",
+      "station_name": "乙-站点1-同样要求crossline10（必交）",
+      "station_index_within_voyage": 0,
+      "receipt_order_index": 2,
+      "required": true,
+      "allow_missing": false,
+      "receivable_trace_ranges": [
+        [
+          0,
+          3
+        ]
+      ],
+      "conditions": {
+        "crossline_number": 10
+      },
+      "candidate_trace_count": 1,
+      "status": "unresolved",
+      "trace_number": null,
+      "trace_header_offset": null,
+      "trace_header_byte_range": null,
+      "matched_conditions": {},
+      "sample_range": null
+    }
+  ],
+  "voyage_sequences": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "matched_sequence": [],
+      "trace_numbers_in_order": [],
+      "strictly_increasing": true
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "matched_sequence": [],
+      "trace_numbers_in_order": [],
+      "strictly_increasing": true
+    }
+  ],
+  "trace_claim_check": {
+    "claimed_trace_numbers_in_receipt_order": [],
+    "one_physical_trace_claimed_once": true,
+    "all_voyage_sequences_increasing": true,
+    "mandatory_all_signed": false
+  },
+  "unclaimed_trace_numbers": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "unclaimed_trace_ranges": [
+    [
+      0,
+      3
+    ]
+  ],
+  "independent_early_per_voyage": {
+    "jia": {
+      "voyage_name": "甲（补测航线一）",
+      "passes_alone": true,
+      "assignments": [
+        {
+          "station_id": "jia-s1-xl10",
+          "station_name": "甲-站点1-领crossline10",
+          "trace_number": 0
+        },
+        {
+          "station_id": "jia-s2-xl11",
+          "station_name": "甲-站点2-领crossline11",
+          "trace_number": 1
+        }
+      ],
+      "optional_unassignable": [],
+      "stuck": null
+    },
+    "yi": {
+      "voyage_name": "乙（补测航线二）",
+      "passes_alone": true,
+      "assignments": [
+        {
+          "station_id": "yi-s1-xl10",
+          "station_name": "乙-站点1-同样要求crossline10（必交）",
+          "trace_number": 0
+        }
+      ],
+      "optional_unassignable": [],
+      "stuck": null
+    }
+  },
+  "diagnostics": {
+    "empty_candidate_stations": [],
+    "dead_end": {
+      "stuck_voyage_id": "yi",
+      "stuck_voyage_name": "乙（补测航线二）",
+      "stuck_station_id": "yi-s1-xl10",
+      "stuck_station_name": "乙-站点1-同样要求crossline10（必交）",
+      "stuck_receipt_order_index": 2,
+      "candidate_count": 1,
+      "empty_domain": false,
+      "prefix_assignments": [
+        {
+          "voyage_id": "jia",
+          "station_id": "jia-s1-xl10",
+          "trace_number": 0
+        },
+        {
+          "voyage_id": "jia",
+          "station_id": "jia-s2-xl11",
+          "trace_number": 1
+        }
+      ],
+      "candidate_evidence": [
+        {
+          "trace_number": 0,
+          "blockers": [
+            {
+              "type": "contention",
+              "trace_number": 0,
+              "claimed_by_voyage": "jia",
+              "claimed_by_station": "jia-s1-xl10",
+              "detail": "physical trace 0 is already claimed by jia/jia-s1-xl10"
+            }
+          ],
+          "blocked": true
+        }
+      ],
+      "summary": "joint signing cannot place mandatory station yi/yi-s1-xl10; every candidate is blocked (contention)"
+    },
+    "skipped_optional": []
+  },
+  "reconciliation": {
+    "all_checks_passed": true,
+    "selected_trace_numbers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "report_file": "sheet_conflict_unique10.reconciliation.json"
+  }
+}

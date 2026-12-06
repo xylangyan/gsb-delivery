@@ -1,0 +1,27 @@
+{
+  "schema": "gsb-trace-attribution/receipt/v1",
+  "volume": "../data/small5.segy",
+  "note": "次序证据失败：甲第一站 crossline12 被区间[4,4]限定为第4道；第二站 crossline11 的候选只有第1、3道，都不大于第4道，违反航线内匹配序号递增。卡住甲第二站，证据为 order。",
+  "voyages": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "stations": [
+        {
+          "station_id": "jia-s1-xl12-forced-t4",
+          "name": "甲-站点1-领crossline12且仅限第4道",
+          "conditions": {"crossline_number": 12},
+          "trace_ranges": [[4, 4]],
+          "required": true
+        },
+        {
+          "station_id": "jia-s2-xl11-too-early",
+          "name": "甲-站点2-领crossline11（候选1、3均早于4）",
+          "conditions": {"crossline_number": 11},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        }
+      ]
+    }
+  ]
+}

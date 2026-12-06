@@ -1,0 +1,172 @@
+{
+  "reconciliation_schema": "gsb-trace-attribution/reconciliation/v1",
+  "segy_path": "task/data/small4.segy",
+  "manifest_status": "infeasible",
+  "selected_trace_numbers": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selection": {
+    "explicit": true,
+    "max_traces": null,
+    "rule": "explicit list"
+  },
+  "segpy_reader": "segpy.reader.create_reader(cache_directory=None)",
+  "all_checks_passed": true,
+  "traces": [
+    {
+      "trace_number": 0,
+      "segpy_trace_index_in_physical_order": 0,
+      "trace_header_offset": 3600,
+      "header_bytes_sha256": "8a02fec354767de54185915d623aa51666f64acc40a0e313fc1f33bc3d6815d8",
+      "sample_range": [
+        3840,
+        3856
+      ],
+      "sample_count": 8,
+      "sample_bytes_sha256": "caf9bb08bd4e486c4958461b986e75c8de98c03a0c4748502a45acb712cf24f5",
+      "decoded_sample_first": 10,
+      "decoded_sample_last": 17,
+      "decoded_sample_sum": 108,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 3600,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 8,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            3840,
+            3856
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 1,
+      "segpy_trace_index_in_physical_order": 1,
+      "trace_header_offset": 3856,
+      "header_bytes_sha256": "37f1ff7b0dde77dd16c4270ee8ead263629734e475e5ed9b5499f94683f88be0",
+      "sample_range": [
+        4096,
+        4112
+      ],
+      "sample_count": 8,
+      "sample_bytes_sha256": "68c9910f42d4185306887e6405d1e4bbaf8588462cebf3fd07a0b8f93896f35a",
+      "decoded_sample_first": 20,
+      "decoded_sample_last": 27,
+      "decoded_sample_sum": 188,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 3856,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 8,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            4096,
+            4112
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 2,
+      "segpy_trace_index_in_physical_order": 2,
+      "trace_header_offset": 4112,
+      "header_bytes_sha256": "b980683d543ddcc2dcd6d2eab5a8afa74bae6807139f14a64c69e44b530670e8",
+      "sample_range": [
+        4352,
+        4368
+      ],
+      "sample_count": 8,
+      "sample_bytes_sha256": "04c69cb6f01fce82120507141a53a706bb774c552f2e449b4742448a2c9d6c88",
+      "decoded_sample_first": 30,
+      "decoded_sample_last": 37,
+      "decoded_sample_sum": 268,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 4112,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 8,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            4352,
+            4368
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 3,
+      "segpy_trace_index_in_physical_order": 3,
+      "trace_header_offset": 4368,
+      "header_bytes_sha256": "025acaefaeecf29a0a817332459c7a0cf3c74bdb41bf777bc6f6d7c85d880f4d",
+      "sample_range": [
+        4608,
+        4624
+      ],
+      "sample_count": 8,
+      "sample_bytes_sha256": "b093145aa212f2cf2801f5141a5849d4b796ddf6eeda0c5ad3dcc3ae6a0fa83d",
+      "decoded_sample_first": 40,
+      "decoded_sample_last": 47,
+      "decoded_sample_sum": 348,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 4368,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": null,
+          "observed_by_segpy": 8,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            4608,
+            4624
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

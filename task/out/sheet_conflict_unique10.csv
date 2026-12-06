@@ -1,0 +1,4 @@
+voyage_id,voyage_name,station_id,station_name,station_index_within_voyage,receipt_order_index,required,status,trace_number,trace_header_offset,trace_header_byte_range,sample_index_start,sample_index_end,sample_count,sample_byte_offset_start,sample_byte_offset_end,sample_byte_length,data_sample_format_code,candidate_trace_count,conditions,matched_headers
+jia,甲（补测航线一）,jia-s1-xl10,甲-站点1-领crossline10,0,0,True,unresolved,,,,,,,,,,,1,"{""crossline_number"": 10}",{}
+jia,甲（补测航线一）,jia-s2-xl11,甲-站点2-领crossline11,1,1,True,unresolved,,,,,,,,,,,2,"{""crossline_number"": 11}",{}
+yi,乙（补测航线二）,yi-s1-xl10,乙-站点1-同样要求crossline10（必交）,0,2,True,unresolved,,,,,,,,,,,1,"{""crossline_number"": 10}",{}

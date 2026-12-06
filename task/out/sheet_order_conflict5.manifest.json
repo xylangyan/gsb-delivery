@@ -1,0 +1,198 @@
+{
+  "manifest_schema": "gsb-trace-attribution/manifest/v1",
+  "tool": {
+    "package": "trace_attribution",
+    "segpy_version": "2.1.0",
+    "read_path": "frozen Segpy physical-order scan (headers only during attribution)"
+  },
+  "segy": {
+    "path": "task/data/small5.segy",
+    "file_size_bytes": 4880,
+    "num_physical_traces": 5,
+    "endian": ">",
+    "revision_raw": 256,
+    "data_sample_format_code": 3,
+    "sample_type": "16 bit signed integer",
+    "bytes_per_sample": 2,
+    "trace_header_bytes": 240,
+    "scan_end_offset": 4880,
+    "trailing_bytes_after_scan": 0
+  },
+  "receipt": {
+    "path": "task/sheets/sheet_order_conflict5.json",
+    "schema": "gsb-trace-attribution/receipt/v1",
+    "voyage_order": [
+      "jia"
+    ]
+  },
+  "status": "infeasible",
+  "objective": {
+    "rule": "maximise signed optional stations first; then choose the lexicographically earliest sorted set of claimed physical trace numbers; receipt voyage/station order enforces strictly increasing matched sequences",
+    "mandatory_total": 2,
+    "mandatory_signed": 0,
+    "optional_total": 0,
+    "optional_signed": 0
+  },
+  "stations": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "station_id": "jia-s1-xl12-forced-t4",
+      "station_name": "甲-站点1-领crossline12且仅限第4道",
+      "station_index_within_voyage": 0,
+      "receipt_order_index": 0,
+      "required": true,
+      "allow_missing": false,
+      "receivable_trace_ranges": [
+        [
+          4,
+          4
+        ]
+      ],
+      "conditions": {
+        "crossline_number": 12
+      },
+      "candidate_trace_count": 1,
+      "status": "unresolved",
+      "trace_number": null,
+      "trace_header_offset": null,
+      "trace_header_byte_range": null,
+      "matched_conditions": {},
+      "sample_range": null
+    },
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "station_id": "jia-s2-xl11-too-early",
+      "station_name": "甲-站点2-领crossline11（候选1、3均早于4）",
+      "station_index_within_voyage": 1,
+      "receipt_order_index": 1,
+      "required": true,
+      "allow_missing": false,
+      "receivable_trace_ranges": [
+        [
+          0,
+          4
+        ]
+      ],
+      "conditions": {
+        "crossline_number": 11
+      },
+      "candidate_trace_count": 2,
+      "status": "unresolved",
+      "trace_number": null,
+      "trace_header_offset": null,
+      "trace_header_byte_range": null,
+      "matched_conditions": {},
+      "sample_range": null
+    }
+  ],
+  "voyage_sequences": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "matched_sequence": [],
+      "trace_numbers_in_order": [],
+      "strictly_increasing": true
+    }
+  ],
+  "trace_claim_check": {
+    "claimed_trace_numbers_in_receipt_order": [],
+    "one_physical_trace_claimed_once": true,
+    "all_voyage_sequences_increasing": true,
+    "mandatory_all_signed": false
+  },
+  "unclaimed_trace_numbers": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "unclaimed_trace_ranges": [
+    [
+      0,
+      4
+    ]
+  ],
+  "independent_early_per_voyage": {
+    "jia": {
+      "voyage_name": "甲（补测航线一）",
+      "passes_alone": false,
+      "assignments": [
+        {
+          "station_id": "jia-s1-xl12-forced-t4",
+          "station_name": "甲-站点1-领crossline12且仅限第4道",
+          "trace_number": 4
+        }
+      ],
+      "optional_unassignable": [],
+      "stuck": {
+        "station_id": "jia-s2-xl11-too-early",
+        "station_name": "甲-站点2-领crossline11（候选1、3均早于4）",
+        "last_trace_number": 4,
+        "candidate_count": 2
+      }
+    }
+  },
+  "diagnostics": {
+    "empty_candidate_stations": [],
+    "dead_end": {
+      "stuck_voyage_id": "jia",
+      "stuck_voyage_name": "甲（补测航线一）",
+      "stuck_station_id": "jia-s2-xl11-too-early",
+      "stuck_station_name": "甲-站点2-领crossline11（候选1、3均早于4）",
+      "stuck_receipt_order_index": 1,
+      "candidate_count": 2,
+      "empty_domain": false,
+      "prefix_assignments": [
+        {
+          "voyage_id": "jia",
+          "station_id": "jia-s1-xl12-forced-t4",
+          "trace_number": 4
+        }
+      ],
+      "candidate_evidence": [
+        {
+          "trace_number": 1,
+          "blockers": [
+            {
+              "type": "order",
+              "trace_number": 1,
+              "previous_trace_number": 4,
+              "requires": "matched trace must be strictly greater than 4",
+              "detail": "trace 1 is not after the voyage's previous matched trace 4"
+            }
+          ],
+          "blocked": true
+        },
+        {
+          "trace_number": 3,
+          "blockers": [
+            {
+              "type": "order",
+              "trace_number": 3,
+              "previous_trace_number": 4,
+              "requires": "matched trace must be strictly greater than 4",
+              "detail": "trace 3 is not after the voyage's previous matched trace 4"
+            }
+          ],
+          "blocked": true
+        }
+      ],
+      "summary": "joint signing cannot place mandatory station jia/jia-s2-xl11-too-early; every candidate is blocked (order)"
+    },
+    "skipped_optional": []
+  },
+  "reconciliation": {
+    "all_checks_passed": true,
+    "selected_trace_numbers": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "report_file": "sheet_order_conflict5.reconciliation.json"
+  }
+}

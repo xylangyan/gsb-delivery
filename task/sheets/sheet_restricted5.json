@@ -1,0 +1,47 @@
+{
+  "schema": "gsb-trace-attribution/receipt/v1",
+  "volume": "../data/small5.segy",
+  "note": "在 fifth-trace 场景上限定甲第二站只能领到第2道以前（零基物理道号 <2，即区间[0,1]）。甲被迫取0、1；乙只能走第3（xl11）、4（xl12）道，第2道留空。",
+  "voyages": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "stations": [
+        {
+          "station_id": "jia-s1-xl10",
+          "name": "甲-站点1-领crossline10",
+          "conditions": {"inline_number": 2024, "crossline_number": 10},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        },
+        {
+          "station_id": "jia-s2-xl11-before-trace2",
+          "name": "甲-站点2-领crossline11且仅限第2道以前",
+          "conditions": {"inline_number": 2024, "crossline_number": 11},
+          "trace_ranges": [[0, 1]],
+          "required": true
+        }
+      ]
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "stations": [
+        {
+          "station_id": "yi-s1-xl11",
+          "name": "乙-站点1-领crossline11",
+          "conditions": {"inline_number": 2024, "crossline_number": 11},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        },
+        {
+          "station_id": "yi-s2-xl12",
+          "name": "乙-站点2-领crossline12",
+          "conditions": {"inline_number": 2024, "crossline_number": 12},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        }
+      ]
+    }
+  ]
+}

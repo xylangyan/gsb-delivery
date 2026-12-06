@@ -1,0 +1,54 @@
+{
+  "schema": "gsb-trace-attribution/receipt/v1",
+  "volume": "../data/small4.segy",
+  "note": "可选站受阻场景：small4 中 crossline12 只有第2道，且乙必交第二站已实领第2道；乙末尾的可选 xl12 站无法再领（一个物理道只能领一次且序号须递增），按最大化可选签认仍只能缺交并给出证据。",
+  "voyages": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "stations": [
+        {
+          "station_id": "jia-s1-xl10",
+          "name": "甲-站点1-领crossline10",
+          "conditions": {"crossline_number": 10},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        },
+        {
+          "station_id": "jia-s2-xl11",
+          "name": "甲-站点2-领crossline11",
+          "conditions": {"crossline_number": 11},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        }
+      ]
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "stations": [
+        {
+          "station_id": "yi-s1-xl11",
+          "name": "乙-站点1-领crossline11",
+          "conditions": {"crossline_number": 11},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        },
+        {
+          "station_id": "yi-s2-xl12",
+          "name": "乙-站点2-领crossline12（必交）",
+          "conditions": {"crossline_number": 12},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        },
+        {
+          "station_id": "yi-s3-xl12-extra-optional",
+          "name": "乙-站点3-再领crossline12（可选）",
+          "conditions": {"crossline_number": 12},
+          "trace_ranges": [[0, 3]],
+          "required": false
+        }
+      ]
+    }
+  ]
+}

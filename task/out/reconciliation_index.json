@@ -1,0 +1,77 @@
+{
+  "sheet_joint4": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "sheet_joint5": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "sheet_restricted5": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      3,
+      4
+    ]
+  },
+  "sheet_optional5": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "sheet_optional_blocked4": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "sheet_conflict_unique10": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "sheet_order_conflict5": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "sheet_long": {
+    "all_checks_passed": true,
+    "reconciled_traces": [
+      0,
+      30,
+      31,
+      130,
+      131,
+      230
+    ]
+  }
+}

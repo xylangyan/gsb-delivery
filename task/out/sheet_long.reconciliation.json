@@ -1,0 +1,322 @@
+{
+  "reconciliation_schema": "gsb-trace-attribution/reconciliation/v1",
+  "segy_path": "task/data/long_repeat.segy",
+  "manifest_status": "complete",
+  "selected_trace_numbers": [
+    0,
+    30,
+    31,
+    130,
+    131,
+    230
+  ],
+  "selection": {
+    "explicit": false,
+    "max_traces": null,
+    "rule": "all signed traces"
+  },
+  "segpy_reader": "segpy.reader.create_reader(cache_directory=None)",
+  "all_checks_passed": true,
+  "traces": [
+    {
+      "trace_number": 0,
+      "segpy_trace_index_in_physical_order": 0,
+      "trace_header_offset": 3600,
+      "header_bytes_sha256": "39dab04c8528b7e8036c66247f7bb42b7dfc8d3e5a734b38e351a09d87ff5c3f",
+      "sample_range": [
+        3840,
+        3872
+      ],
+      "sample_count": 16,
+      "sample_bytes_sha256": "ee19ae0295f17c238fb842dd0afb7753bf5611e06c8fcb9018282536c96ca5eb",
+      "decoded_sample_first": 1,
+      "decoded_sample_last": 16,
+      "decoded_sample_sum": 136,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": 3600,
+          "observed_by_segpy": 3600,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": 16,
+          "observed_by_segpy": 16,
+          "passed": true
+        },
+        {
+          "check": "header_key:inline_number",
+          "expected_from_manifest": 3001,
+          "observed_by_segpy": 3001,
+          "passed": true
+        },
+        {
+          "check": "header_key:crossline_number",
+          "expected_from_manifest": 100,
+          "observed_by_segpy": 100,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            3840,
+            3872
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 30,
+      "segpy_trace_index_in_physical_order": 30,
+      "trace_header_offset": 11760,
+      "header_bytes_sha256": "d797e490750a1214f44e8ad4792e2e0a3ccdb9f77262c5ff25e70e6d69ff56bb",
+      "sample_range": [
+        12000,
+        12032
+      ],
+      "sample_count": 16,
+      "sample_bytes_sha256": "63bc81215e82bfc6fa9a8cb747388a7c8ae307345eb47805f196c2c924f8554b",
+      "decoded_sample_first": 481,
+      "decoded_sample_last": 496,
+      "decoded_sample_sum": 7816,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": 11760,
+          "observed_by_segpy": 11760,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": 16,
+          "observed_by_segpy": 16,
+          "passed": true
+        },
+        {
+          "check": "header_key:inline_number",
+          "expected_from_manifest": 3001,
+          "observed_by_segpy": 3001,
+          "passed": true
+        },
+        {
+          "check": "header_key:crossline_number",
+          "expected_from_manifest": 101,
+          "observed_by_segpy": 101,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            12000,
+            12032
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 31,
+      "segpy_trace_index_in_physical_order": 31,
+      "trace_header_offset": 12032,
+      "header_bytes_sha256": "d30032898480e2f32177956728c78eb16211e977e30b203ef5592133b43c88ea",
+      "sample_range": [
+        12272,
+        12304
+      ],
+      "sample_count": 16,
+      "sample_bytes_sha256": "9dd692e91fc106b5522009d770f243776b3799e084d11596a16205fd5a7e77e3",
+      "decoded_sample_first": 497,
+      "decoded_sample_last": 512,
+      "decoded_sample_sum": 8072,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": 12032,
+          "observed_by_segpy": 12032,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": 16,
+          "observed_by_segpy": 16,
+          "passed": true
+        },
+        {
+          "check": "header_key:inline_number",
+          "expected_from_manifest": 3001,
+          "observed_by_segpy": 3001,
+          "passed": true
+        },
+        {
+          "check": "header_key:crossline_number",
+          "expected_from_manifest": 101,
+          "observed_by_segpy": 101,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            12272,
+            12304
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 130,
+      "segpy_trace_index_in_physical_order": 130,
+      "trace_header_offset": 38960,
+      "header_bytes_sha256": "86e78fcb75fdafcfc870f3b9b679e4c899adf18f4540c924868c3b19e5e63b2c",
+      "sample_range": [
+        39200,
+        39232
+      ],
+      "sample_count": 16,
+      "sample_bytes_sha256": "42bf5fd349a8c2d1c2911ed2b02e4fe10de78b3c0373ba0510ef2f5e56dab367",
+      "decoded_sample_first": 2081,
+      "decoded_sample_last": 2096,
+      "decoded_sample_sum": 33416,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": 38960,
+          "observed_by_segpy": 38960,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": 16,
+          "observed_by_segpy": 16,
+          "passed": true
+        },
+        {
+          "check": "header_key:inline_number",
+          "expected_from_manifest": 3001,
+          "observed_by_segpy": 3001,
+          "passed": true
+        },
+        {
+          "check": "header_key:crossline_number",
+          "expected_from_manifest": 102,
+          "observed_by_segpy": 102,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            39200,
+            39232
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 131,
+      "segpy_trace_index_in_physical_order": 131,
+      "trace_header_offset": 39232,
+      "header_bytes_sha256": "ca27ae4b2c1d0eb32588ed4e4d4a519ee04ac68222d736531eb19c0efb1109ce",
+      "sample_range": [
+        39472,
+        39504
+      ],
+      "sample_count": 16,
+      "sample_bytes_sha256": "a9d9364c5df65dccdf84434d6bb6924f001611d9ed5f41909496c64351f5a552",
+      "decoded_sample_first": 2097,
+      "decoded_sample_last": 2112,
+      "decoded_sample_sum": 33672,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": 39232,
+          "observed_by_segpy": 39232,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": 16,
+          "observed_by_segpy": 16,
+          "passed": true
+        },
+        {
+          "check": "header_key:inline_number",
+          "expected_from_manifest": 3001,
+          "observed_by_segpy": 3001,
+          "passed": true
+        },
+        {
+          "check": "header_key:crossline_number",
+          "expected_from_manifest": 102,
+          "observed_by_segpy": 102,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            39472,
+            39504
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "trace_number": 230,
+      "segpy_trace_index_in_physical_order": 230,
+      "trace_header_offset": 66160,
+      "header_bytes_sha256": "bcb62dd82495eac42e72126d04e1b0b96070ad734c34ae13a791bb000cb8714e",
+      "sample_range": [
+        66400,
+        66432
+      ],
+      "sample_count": 16,
+      "sample_bytes_sha256": "e604df34241ca3c91f7b0e7b081727d9c71730ef33f66ca6a936e5b6560739d6",
+      "decoded_sample_first": 3681,
+      "decoded_sample_last": 3696,
+      "decoded_sample_sum": 59016,
+      "checks": [
+        {
+          "check": "trace_header_offset",
+          "expected_from_manifest": 66160,
+          "observed_by_segpy": 66160,
+          "passed": true
+        },
+        {
+          "check": "sample_count",
+          "expected_from_manifest": 16,
+          "observed_by_segpy": 16,
+          "passed": true
+        },
+        {
+          "check": "header_key:inline_number",
+          "expected_from_manifest": 3001,
+          "observed_by_segpy": 3001,
+          "passed": true
+        },
+        {
+          "check": "header_key:crossline_number",
+          "expected_from_manifest": 101,
+          "observed_by_segpy": 101,
+          "passed": true
+        },
+        {
+          "check": "sample_byte_range",
+          "observed": [
+            66400,
+            66432
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+voyage_id,voyage_name,station_id,station_name,station_index_within_voyage,receipt_order_index,required,status,trace_number,trace_header_offset,trace_header_byte_range,sample_index_start,sample_index_end,sample_count,sample_byte_offset_start,sample_byte_offset_end,sample_byte_length,data_sample_format_code,candidate_trace_count,conditions,matched_headers
+jia,甲（补测航线一）,jia-s1-xl12-forced-t4,甲-站点1-领crossline12且仅限第4道,0,0,True,unresolved,,,,,,,,,,,1,"{""crossline_number"": 12}",{}
+jia,甲（补测航线一）,jia-s2-xl11-too-early,甲-站点2-领crossline11（候选1、3均早于4）,1,1,True,unresolved,,,,,,,,,,,2,"{""crossline_number"": 11}",{}

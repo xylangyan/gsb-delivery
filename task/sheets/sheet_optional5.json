@@ -1,0 +1,47 @@
+{
+  "schema": "gsb-trace-attribution/receipt/v1",
+  "volume": "../data/small5.segy",
+  "note": "乙最后一站改为允许缺交的可选站：先尽可能多签可选站，该站仍可签（候选2、4），按最早一套实际签第2道。",
+  "voyages": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "stations": [
+        {
+          "station_id": "jia-s1-xl10",
+          "name": "甲-站点1-领crossline10",
+          "conditions": {"crossline_number": 10},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        },
+        {
+          "station_id": "jia-s2-xl11",
+          "name": "甲-站点2-领crossline11",
+          "conditions": {"crossline_number": 11},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        }
+      ]
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "stations": [
+        {
+          "station_id": "yi-s1-xl11",
+          "name": "乙-站点1-领crossline11",
+          "conditions": {"crossline_number": 11},
+          "trace_ranges": [[0, 4]],
+          "required": true
+        },
+        {
+          "station_id": "yi-s2-xl12-optional",
+          "name": "乙-站点2-领crossline12（可选，允许缺交）",
+          "conditions": {"crossline_number": 12},
+          "trace_ranges": [[0, 4]],
+          "required": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "gsb-trace-attribution/receipt/v1",
+  "volume": "../data/small4.segy",
+  "note": "必交争用失败：全卷唯一 crossline10 是第0道；甲、乙的第一站都要求 crossline10 且都必交。两条航线各自最早取都能通过（乙只有一站），合签时乙第一站被甲第0道争用卡住，证据为 contention。",
+  "voyages": [
+    {
+      "voyage_id": "jia",
+      "voyage_name": "甲（补测航线一）",
+      "stations": [
+        {
+          "station_id": "jia-s1-xl10",
+          "name": "甲-站点1-领crossline10",
+          "conditions": {"crossline_number": 10},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        },
+        {
+          "station_id": "jia-s2-xl11",
+          "name": "甲-站点2-领crossline11",
+          "conditions": {"crossline_number": 11},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        }
+      ]
+    },
+    {
+      "voyage_id": "yi",
+      "voyage_name": "乙（补测航线二）",
+      "stations": [
+        {
+          "station_id": "yi-s1-xl10",
+          "name": "乙-站点1-同样要求crossline10（必交）",
+          "conditions": {"crossline_number": 10},
+          "trace_ranges": [[0, 3]],
+          "required": true
+        }
+      ]
+    }
+  ]
+}
