@@ -371,4 +371,5 @@ module Kafka
   end
 end
 
+require "kafka/dispatch_preflight"
 require "kafka/client"
