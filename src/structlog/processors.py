@@ -41,6 +41,7 @@ from ._frames import (
 from ._log_levels import NAME_TO_LEVEL, add_log_level
 from ._utils import get_processname
 from .contextvars import _ASYNC_CALLING_THREAD
+from .logfmt_sidecar import LogfmtSidecar, LogfmtTicket, SidecarValue
 from .tracebacks import ExceptionDictTransformer
 from .typing import (
     EventDict,
@@ -59,6 +60,9 @@ __all__ = [
     "JSONRenderer",
     "KeyValueRenderer",
     "LogfmtRenderer",
+    "LogfmtSidecar",
+    "LogfmtTicket",
+    "SidecarValue",
     "StackInfoRenderer",
     "TimeStamper",
     "UnicodeDecoder",

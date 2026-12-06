@@ -227,6 +227,42 @@ API Reference
       >>> LogfmtRenderer(key_order=["b", "a"], bool_as_flag=False)(None, "", event_dict)
       'b="[1, 2, 3]" a=42 flag=true'
 
+.. autoclass:: LogfmtTicket
+
+.. autoclass:: LogfmtSidecar
+
+   .. doctest::
+
+      >>> from structlog.logfmt_sidecar import MISSING, LogfmtSidecar
+      >>> sidecar = LogfmtSidecar(
+      ...     key_order=["slot", "ok"],
+      ...     fields={"slot": [MISSING, None, ""], "ok": [False, "false"]},
+      ...     bool_as_flag=False,
+      ... )
+      >>> line = "slot= ok=false"
+      >>> sidecar.count(line)
+      6
+      >>> sidecar.bit_width(line)
+      3
+      >>> sidecar.encode(line, {"slot": "", "ok": False})
+      '100'
+      >>> sidecar.decode(line, '100')
+      {'slot': '', 'ok': False}
+
+.. autoclass:: structlog.logfmt_sidecar.LogfmtLineAnalysis
+
+.. autoclass:: structlog.logfmt_sidecar.LogfmtSidecarIndex
+
+.. autofunction:: structlog.logfmt_sidecar.count_explanations
+
+.. autofunction:: structlog.logfmt_sidecar.encode_ordinal
+
+.. autofunction:: structlog.logfmt_sidecar.decode_ordinal
+
+.. autoexception:: structlog.logfmt_sidecar.UnrecognizedLineError
+
+.. autoexception:: structlog.logfmt_sidecar.InvalidOrdinalError
+
 .. autoclass:: EventRenamer
 
 .. autofunction:: add_log_level

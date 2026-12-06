@@ -21,6 +21,13 @@ You can find our backwards-compatibility policy [here](https://github.com/hynek/
   This makes `import structlog` significantly faster.
 
 
+### Added
+
+- `structlog.logfmt_sidecar` and `structlog.processors.LogfmtSidecar` add an opt-in sidecar index for lines rendered by `structlog.processors.LogfmtRenderer`.
+  Given a ticket of permitted values per key, it counts exactly how many original structures render to a given line and stores a fixed-width binary ordinal next to the unchanged *logfmt* line, so the original structure can be restored unambiguously -- including cases like `None` vs. an empty string, or `False` vs. the string `"false"`.
+  Lines a ticket can't explain are reported instead of guessed at.
+
+
 ## [26.1.0](https://github.com/hynek/structlog/compare/25.5.0...26.1.0) - 2026-06-06
 
 ### Removed
