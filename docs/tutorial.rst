@@ -131,3 +131,56 @@ the returned :class:`~sickle.iterator.OAIItemIterator` will skip deleted records
     use the :class:`sickle.iterator.OAIResponseIterator`, the resulting OAI
     responses will still contain the deleted records.
 
+
+Replaying Retained Responses Offline
+====================================
+
+When a harvest has to be handed to another repository, Sickle can replay the
+responses that were already received without contacting the server again::
+
+    >>> from sickle.replay import pages_from_xml, ticket_from_pages
+    >>> pages = pages_from_xml([first_response_xml, second_response_xml])
+    >>> ticket = ticket_from_pages(
+    ...     pages, confirmed=['A'], delivered=['B'], filtered=['X'])
+    >>> run = sickle.replay(pages, ticket=ticket)
+    >>> [item.identifier for item in run]
+    ['C']
+
+Each retained page keeps its original item order, including deleted items.
+``cursor`` and ``completeListSize`` are only reported as response material.
+Continuation follows the resumption token that was actually present in the
+response, together with the original verb and harvesting scope; tokens are
+never borrowed across verbs or sets.  A token with an empty body ends the
+replay and repeated attempts do not start again from the original parameters.
+
+Tickets record three states per original position: ``confirmed`` (the target
+repository acknowledged it), ``delivered`` (it was handed out but not
+acknowledged), and ``filtered`` (it was omitted by a view such as
+``ignore_deleted``).  Pass ``repository='live'`` or ``repository='deleted'``
+to select the applicable view; ``repository='both'`` emits both in original
+page order.
+
+If a page changed after it was cached, Sickle refuses to carry old positions
+implicitly.  A signed :class:`sickle.replay.CorrectionReceipt` must map the
+old positions to the new ones and explicitly mark which items are retained::
+
+    >>> from sickle.replay import correction_receipt
+    >>> receipt = correction_receipt(previous, current, [
+    ...     {'old_position': 0, 'new_position': 0, 'retained': True},
+    ...     {'old_position': None, 'new_position': 1, 'retained': False},
+    ... ])
+    >>> run = sickle.replay(
+    ...     pages, ticket=ticket, receipt=receipt,
+    ...     correction_secret='shared-secret', strict=True)
+
+A new item without an old counterpart, and any old item without a valid
+correspondence, is reported as pending review with its old page, position and
+evidence instead of being silently skipped or shifted.
+
+Older tickets that only recorded the then-current resumption token are still
+replayed by starting at that retained page::
+
+    >>> from sickle.replay import ReplayTicket
+    >>> legacy = ReplayTicket(token='t2', verb='ListRecords')
+    >>> [item.identifier for item in sickle.replay(pages, ticket=legacy)]
+

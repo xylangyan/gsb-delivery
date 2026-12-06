@@ -1,6 +1,17 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+- offline replay of retained OAI-PMH responses (``sickle.replay``)
+- signed replay tickets that keep confirmed, delivered and filtered original
+  positions, including deleted items and unchanged view switches
+- signed correction receipts for changed pages, with conflicts and
+  pending-review evidence instead of silent index reuse
+- resumption tokens are only followed within their original verb and
+  harvesting scope; empty tokens end replay even for repeated requests
+
 Version 0.7.0
 -------------
 

@@ -65,6 +65,22 @@ Iterating over OAI Responses
 
 
 
+Offline Replay
+==============
+
+.. automodule:: sickle.replay
+    :members:
+    :undoc-members:
+
+    .. note::
+
+        ``ReplayTicket`` is a signed account of confirmed, delivered and
+        filtered original positions.  ``CorrectionReceipt`` is a signed
+        correspondence between a replaced page and its revision.
+        ``ReplayRun`` iterates deliveries in original page order and reports
+        page conflicts and pending-review entries.
+
+
 Classes for OAI Items
 =====================
 

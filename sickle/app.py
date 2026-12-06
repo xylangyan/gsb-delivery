@@ -194,6 +194,52 @@ class Sickle(object):
         params.update({'verb': 'ListMetadataFormats'})
         return self.iterator(self, params)
 
+    def replay(self, pages, ticket=None, view=None, repository=None,
+               ignore_deleted=None, correction_secret=None,
+               receipt=None, receipts=None, strict=True,
+               allow_unacknowledged_deliveries=False,
+               ticket_secret=None, start_page=None, start_token=None,
+               start_scope=None, scope=None):
+        """Replay a harvest from retained responses, without HTTP requests.
+
+        :param pages: Retained pages or request/response dictionaries.
+        :param ticket: A :class:`sickle.replay.ReplayTicket` with what was
+                       already confirmed or delivered.
+        :param view: ``live``, ``all`` or ``deleted``.  ``ignore_deleted`` is
+                     the older spelling for the live view.
+        :param repository: Target repository used for the outbox.
+        :param correction_secret: Secret used to verify correction receipts.
+        :param receipt: A signed correspondence receipt.
+        :param receipts: A sequence of signed correspondence receipts.
+        :param strict: Raise on a changed page without a valid receipt.
+        :param allow_unacknowledged_deliveries: Emit items that were handed
+            out but not acknowledged by the target repository.
+        :rtype: :class:`sickle.replay.ReplayRun`
+        """
+        from sickle.replay import (
+            ReplayRun, VIEW_ALL, VIEW_LIVE, default_view_for_repository,
+            normalize_pages, ticket_from_pages)
+
+        pages = normalize_pages(pages)
+        if view is None:
+            if ignore_deleted is not None:
+                view = VIEW_LIVE if ignore_deleted else VIEW_ALL
+            elif repository is not None:
+                view = default_view_for_repository(repository)
+        if ticket is None:
+            ticket = ticket_from_pages(
+                pages, repository=repository or 'live',
+                view=view or VIEW_LIVE, secret=ticket_secret)
+        return ReplayRun(
+            ticket, pages, view=view, repository=repository,
+            correction_secret=correction_secret,
+            receipts=receipts if receipts is not None else receipt,
+            strict=strict,
+            allow_unacknowledged_deliveries=allow_unacknowledged_deliveries,
+            class_mapping=self.class_mapping, ticket_secret=ticket_secret,
+            start_page=start_page, start_token=start_token,
+            scope=start_scope if start_scope is not None else scope)
+
     def get_retry_after(self, http_response):
         if http_response.status_code == 503:
             try:
