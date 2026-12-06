@@ -213,6 +213,8 @@ class Minitar::Reader
   def each_entry
     return to_enum unless block_given?
 
+    global_mtime = nil
+
     loop do
       return if @io.eof?
 
@@ -222,22 +224,56 @@ class Minitar::Reader
 
       raise Minitar::InvalidTarStream if header.size < 0
 
-      if header.long_name?
-        name_block = (header.size / 512.0).ceil * 512
+      gnu_long_name = nil
+      local_pax = nil
 
-        long_name = @io.read(name_block).rstrip
+      # A member may be preceded by any chain of extension headers: a PAX
+      # global header (`g`), a GNU long name (`L`), and/or a PAX local header
+      # (`x`). Each extension payload is read using that extension header's
+      # own physical size.
+      while extension_header?(header)
+        extension_size = header.size
+        extension_block = (extension_size / 512.0).ceil * 512
+
+        payload = @io.read(extension_block)
+        raise Minitar::InvalidTarStream if payload.nil? || payload.bytesize < extension_size
+
+        content = payload[0, extension_size]
+
+        if header.pax_global_header?
+          global_pax = Minitar::PaxHeader.from_data(content)
+          if global_pax.attributes.key?("mtime")
+            global_mtime = Minitar::PosixHeader.normalize_mtime(global_pax.mtime)
+          end
+        elsif header.long_name?
+          gnu_long_name = content.rstrip
+        elsif header.pax_header?
+          local_pax = Minitar::PaxHeader.from_data(content)
+        end
+
         header = Minitar::PosixHeader.from_stream(@io)
 
         return if header.empty?
-        header.long_name = long_name
-      elsif header.pax_header?
-        pax_header = Minitar::PaxHeader.from_stream(@io, header)
-
-        header = Minitar::PosixHeader.from_stream(@io)
-        return if header.empty?
-
-        header.size = pax_header.size if pax_header.size
+        raise Minitar::InvalidTarStream unless header.valid?
       end
+
+      # Name precedence: ordinary name, then GNU long name, then PAX local
+      # path (which wins last).
+      header.long_name = gnu_long_name if gnu_long_name && !gnu_long_name.empty?
+      if local_pax
+        header.long_name = local_pax.path if local_pax.path && !local_pax.path.empty?
+        header.size = local_pax.size if local_pax.size
+      end
+
+      # mtime precedence: ordinary header mtime, then PAX global mtime (which
+      # applies to every later member in the volume), then PAX local mtime for
+      # this member alone.
+      effective_mtime = header.mtime
+      effective_mtime = global_mtime if global_mtime
+      if local_pax && local_pax.attributes.key?("mtime")
+        effective_mtime = Minitar::PosixHeader.normalize_mtime(local_pax.mtime)
+      end
+      header.mtime = effective_mtime
 
       entry = EntryStream.new(header, @io)
       size = entry.size
@@ -271,6 +307,10 @@ class Minitar::Reader
   def close = nil
 
   private
+
+  def extension_header?(header)
+    header.long_name? || header.pax_header? || header.pax_global_header?
+  end
 
   def try_seek(bytes)
     @io.seek(bytes, IO::SEEK_CUR)

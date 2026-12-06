@@ -62,6 +62,50 @@ ensure
 end
 ```
 
+## Resumable, chunk-fed reading
+
+`Minitar::ResumableReader` is the entry point for archives delivered bit by bit
+from a read-only pipeline. Each batch names the archive number, the zero-based
+byte position in the original volume, and the batch bytes:
+
+```ruby
+sinks = {}
+reader = Minitar::ResumableReader.new(archive_id: "volume-42") do |member|
+  # The caller's staging end for this member's body. The reader only writes
+  # body bytes here; it never reads the staging end back.
+  sinks[member.number] = File.open("staging/#{member.number}.body", "wb")
+end
+
+# Pipeline batch: archive number, absolute offset, bytes.
+reader.receive("volume-42", 0, batch_bytes)
+
+# When the pipeline pauses, snapshot verification progress (extension
+# metadata, incremental SHA-256 state, and the small carry buffer).
+checkpoint = reader.checkpoint
+
+# A successor attaches the same persistent staging ends by stable credential
+# number and continues with only the bytes still outstanding.
+successor = Minitar::ResumableReader.restore(checkpoint) do |member|
+  sinks.fetch(member.number)
+end
+successor.receive("volume-42", next_offset, next_batch)
+
+successor.credentials.each do |credential|
+  credential.path      # resolved name: ordinary name <- GNU long name <- PAX local path
+  credential.size      # ordinary header size, overridden by the member's PAX local size
+  credential.mtime     # PAX local mtime > PAX global mtime > header mtime
+  credential.sha256    # SHA-256 of the complete body, streamed incrementally
+  credential.number    # stable credential number for the same member on re-proposal
+end
+```
+
+A member credential is only produced after its complete header, body, and block
+padding have been verified; an unfinished member stays resumable from its
+checkpoint. PAX global headers (`g`) contribute only `mtime`, applied to every
+later member in the volume; PAX local headers (`x`) override name, size, and
+`mtime` for that member alone. The ordinary one-shot `Minitar::Reader` and
+`Minitar::Input` traversal APIs are unchanged.
+
 ## Minitar and Security
 
 See [SECURITY](./SECURITY.md)

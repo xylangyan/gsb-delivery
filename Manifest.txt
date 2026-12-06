@@ -13,6 +13,7 @@ lib/minitar/output.rb
 lib/minitar/pax_header.rb
 lib/minitar/posix_header.rb
 lib/minitar/reader.rb
+lib/minitar/resumable_reader.rb
 lib/minitar/version.rb
 lib/minitar/writer.rb
 licenses/bsdl.txt

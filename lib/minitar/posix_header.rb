@@ -55,6 +55,7 @@ class Minitar::PosixHeader
   end
 
   attr_writer :size
+  attr_writer :mtime
 
   # The pack format passed to Array#pack for encoding a header.
   HEADER_PACK_FORMAT = "a100a8a8a8a12a12a7aaa100a6a2a32a32a8a8a155"
@@ -106,6 +107,16 @@ class Minitar::PosixHeader
         empty: empty,
         linkname: linkname
       )
+    end
+
+    # Normalizes a PAX or header mtime value to an Integer epoch second when it
+    # is whole and a Float when it carries fractional seconds.
+    def normalize_mtime(value)
+      return nil if value.nil?
+
+      numeric = value.is_a?(Numeric) ? value : value.to_f
+      whole = numeric.to_i
+      numeric == whole ? whole : numeric
     end
 
     private
@@ -167,6 +178,10 @@ class Minitar::PosixHeader
   # Returns `true` if the header is a PAX extended header which contains
   # metadata for the next file entry.
   def pax_header? = typeflag == "x"
+
+  # Returns `true` if the header is a PAX global extended header. Global PAX
+  # attributes apply to every subsequent member in the same volume.
+  def pax_global_header? = typeflag == "g"
 
   # Sets the `name` to the `value` provided and clears `prefix`.
   #
