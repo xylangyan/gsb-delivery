@@ -151,6 +151,44 @@ http = Net::HTTP.new(uri.host, uri.port)
 http.set_debug_output($stdout)
 ```
 
+### Preflighted, resumable uploads
+
+`Multipart::Post::Preflight` checks a whole batch before any request is sent.
+It accepts ordered entries (fields and length-declared files), approved
+boundaries in preference order, and an optional per-request byte limit.
+
+``` ruby
+require 'multipart/post'
+
+preflight = Multipart::Post::Preflight.new(
+  [
+    Multipart::Post::Preflight::Entry.new("note", "inspection"),
+    Multipart::Post::Preflight::Entry.new("file", upload_io, length: file_size)
+  ],
+  boundaries: ["a7", "b7"],
+  max_bytes: 1_048_576,
+  batch: "batch-42"
+)
+
+preflight.plan!
+# If no approved boundary works, NoBoundary is raised and no volume is written.
+```
+
+Each planned volume is a complete multipart body with its own `Content-Type`
+boundary and exact `Content-Length`. `UploadSession` sends them and only marks a
+volume signed after receiving a matching whole-volume receipt.
+
+``` ruby
+session = Multipart::Post::UploadSession.new(preflight, "http://127.0.0.1:9000/upload")
+session.upload
+
+session.signed_volume_numbers # => [0, 1, ...]
+session.reconnect([1, 2])     # re-check retained volumes on reconnect
+```
+
+`Multipart::Post::LoopbackReceiver` provides a real local HTTP stand-in for
+exercising the same flow.
+
 ## Versioning
 
 This library aims to adhere to [Semantic Versioning 2.0.0](http://semver.org/).

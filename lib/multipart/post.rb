@@ -6,3 +6,7 @@
 
 require_relative 'post/multipartable'
 require_relative 'post/upload_io'
+require_relative 'post/spool'
+require_relative 'post/parser'
+require_relative 'post/preflight'
+require_relative 'post/upload_session'

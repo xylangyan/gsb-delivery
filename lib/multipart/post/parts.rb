@@ -21,6 +21,8 @@
 
 require 'stringio'
 
+require_relative 'composite_read_io'
+
 module Multipart
   module Post
     module Parts
