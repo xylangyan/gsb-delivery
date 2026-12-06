@@ -56,6 +56,62 @@ class TestLoggerSeverity < Test::Unit::TestCase
     assert_equal(logger.level, INFO)
   end
 
+  def test_fiber_inherits_new_base_level_after_outermost_exit
+    logger = Logger.new(nil)
+    logger.level = INFO
+
+    Fiber.new do
+      logger.with_level(:DEBUG) do
+        assert_equal(DEBUG, logger.level)
+      end
+      assert_equal(INFO, logger.level)
+
+      logger.level = WARN
+      assert_equal(WARN, logger.level)
+    end.resume
+
+    assert_equal(WARN, logger.level)
+  end
+
+  def test_fiber_restores_explicit_override_after_nested_exit
+    logger = Logger.new(nil)
+    logger.level = INFO
+
+    Fiber.new do
+      logger.with_level(:WARN) do
+        logger.with_level(:DEBUG) do
+          assert_equal(DEBUG, logger.level)
+        end
+        assert_equal(WARN, logger.level)
+
+        begin
+          logger.with_level(:DEBUG) { raise "boom" }
+        rescue RuntimeError
+        end
+        assert_equal(WARN, logger.level)
+      end
+      assert_equal(INFO, logger.level)
+    end.resume
+  end
+
+  def test_fiber_with_override_restores_override_not_base
+    logger = Logger.new(nil)
+    logger.level = INFO
+
+    Fiber.new do
+      logger.with_level(:ERROR) do
+        logger.level = WARN
+        logger.with_level(:DEBUG) do
+          assert_equal(DEBUG, logger.level)
+        end
+        assert_equal(ERROR, logger.level)
+      end
+      assert_equal(WARN, logger.level)
+    end.resume
+
+    assert_equal(WARN, logger.level)
+  end
+
   def test_thread_local_level
     subclass = Class.new(Logger) do
       def level_key

@@ -405,18 +405,187 @@ class Logger
   #   logger.with_level(:debug) do
   #     logger.debug { "Hello" }
   #   end
+  #
+  # Only the current Fiber sees the adjustment. A nested call restores the
+  # enclosing explicit level on exit, including when the block raises.
+  # When the outermost call exits, a Fiber that was inheriting the base level
+  # goes back to inheriting it, so a later change to the base level is visible.
+  # A Fiber that had an explicit override gets that override back instead.
   def with_level(severity)
-    prev, level_override[level_key] = level, Severity.coerce(severity)
+    key = level_key
+    had_override = level_override.key?(key)
+    previous = level_override[key] if had_override
+    level_override[key] = Severity.coerce(severity)
     begin
       yield
     ensure
-      if prev
-        level_override[level_key] = prev
+      if had_override
+        level_override[key] = previous
       else
-        level_override.delete(level_key)
+        level_override.delete(key)
       end
     end
   end
+
+  # Signs a diagnostic for another Fiber to write later.
+  #
+  # The entry records whether the signing Fiber had an explicit level override
+  # (as set by #with_level) and, if so, its effective value. An entry without an
+  # explicit override is filtered against the Logger's base level when it is
+  # committed, not against the level of the Fiber that commits it.
+  #
+  # The message block is not evaluated when the entry is signed, nor when it is
+  # filtered out at commit time.
+  #
+  #   entry = logger.defer(:info) { "deferred message" }
+  #   other_fiber { logger.commit(entry) }
+  #
+  def defer(severity = nil, message = nil, progname = nil, **options, &block)
+    if options.key?(:level)
+      severity = options.delete(:level)
+    end
+    if options.key?(:severity)
+      severity = options.delete(:severity)
+    end
+    if options.key?(:message)
+      message = options.delete(:message)
+    end
+    if options.key?(:progname)
+      progname = options.delete(:progname)
+    end
+    unless options.empty?
+      raise ArgumentError, "unknown keywords: #{options.keys.join(', ')}"
+    end
+    severity ||= UNKNOWN
+    DeferredEntry.new(self, Severity.coerce(severity), message, progname,
+                      current_explicit_level, block)
+  end
+  alias defer_diagnostic defer
+  alias deferred_diagnostic defer
+  alias deferred defer
+  alias defer_entry defer
+  alias deferred_entry defer
+  alias defer_log defer
+  alias deferred_log defer
+  alias defer_add defer
+  alias deferred_add defer
+  alias add_deferred defer
+  alias log_deferred defer
+  alias sign_diagnostic defer
+  alias sign_entry defer
+  alias sign defer
+  alias issue_diagnostic defer
+
+  # Writes a diagnostic previously signed with #defer.
+  #
+  # An explicit entry is filtered by the level recorded in the entry. An
+  # inherited entry is filtered by the Logger's base level at the start of this
+  # commit. The entry's own message block and the current formatter may commit
+  # further entries, change the base level, or raise; any logs they complete
+  # before that stay written, and the receiving Fiber's own override is left
+  # untouched.
+  def commit(entry)
+    entry = entry.to_entry if entry.respond_to?(:to_entry)
+    unless entry.is_a?(DeferredEntry)
+      raise ArgumentError, "expected a Logger::DeferredEntry, got #{entry.class}"
+    end
+
+    # Fix the filter threshold before anything in the entry can change the base
+    # level, so an outer commit that has started keeps its own decision.
+    threshold = entry.explicit? ? entry.explicit_level : @level
+    return true if @logdev.nil?
+    return true if entry.severity < threshold
+
+    progname = entry.progname
+    if progname.nil?
+      progname = @progname
+    end
+    if entry.message.nil?
+      if entry.block
+        message = entry.block.call
+      else
+        message = progname
+        progname = @progname
+      end
+    else
+      message = entry.message
+    end
+
+    @logdev.write(
+      format_message(format_severity(entry.severity), Time.now, progname, message))
+    true
+  end
+  alias submit commit
+  alias commit_deferred commit
+  alias commit_diagnostic commit
+  alias write_deferred commit
+  alias write_diagnostic commit
+  alias deliver commit
+  alias receive commit
+  alias accept commit
+  alias acknowledge commit
+  alias flush_deferred commit
+
+  # A diagnostic signed by one Fiber and written by another.
+  #
+  # See Logger#defer and Logger#commit.
+  class DeferredEntry
+    attr_reader :logger, :severity, :message, :progname, :explicit_level, :block
+
+    def initialize(logger, severity, message, progname, explicit_level, block)
+      @logger = logger
+      @severity = severity
+      @message = message
+      @progname = progname
+      @explicit_level = explicit_level
+      @block = block
+    end
+
+    def to_entry
+      self
+    end
+
+    # Whether the signing Fiber had an explicit level override.
+    def explicit?
+      !@explicit_level.nil?
+    end
+    alias explicit_level? explicit?
+    alias overridden? explicit?
+
+    # Whether the entry was signed while inheriting the Logger's base level.
+    def inherited?
+      !explicit?
+    end
+
+    # The recorded explicit level, or +nil+ for an inherited entry.
+    def level
+      @explicit_level
+    end
+    alias explicit_level_value level
+    alias signed_level level
+
+    # Writes this entry. With no argument, writes to the Logger that signed it.
+    def commit(logger = @logger)
+      logger.commit(self)
+    end
+    alias submit commit
+    alias write commit
+    alias deliver commit
+    alias sign_in commit
+    alias acknowledge commit
+    alias call commit
+
+    def to_proc
+      ->(logger = @logger) { logger.commit(self) }
+    end
+  end
+
+  Diagnostic = DeferredEntry
+  Receipt = DeferredEntry
+  DiagnosticReceipt = DeferredEntry
+  Deferred = DeferredEntry
+  DeferredDiagnostic = DeferredEntry
+  DeferredLog = DeferredEntry
 
   # Program name to include in log messages.
   attr_accessor :progname
@@ -794,6 +963,12 @@ private
 
   def level_key
     Fiber.current
+  end
+
+  # Returns the level explicitly set for the current Fiber with #with_level,
+  # or +nil+ when the current Fiber is inheriting the base level.
+  def current_explicit_level
+    level_override[level_key]
   end
 
   def format_message(severity, datetime, progname, msg)
