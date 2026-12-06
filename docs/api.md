@@ -8,7 +8,7 @@ title: API reference
 
 ## Modules
 
-stream-unzip exposes a single Python module: `stream_unzip`.
+stream-unzip exposes the `stream_unzip` module and the optional `stream_unzip.resume` helper module.
 
 
 ## Functions
@@ -17,6 +17,17 @@ The `stream_unzip` module exposes two functions:
 
 - [`stream_unzip.stream_unzip`](/api/functions/#stream-unzip-stream-unzip)
 - [`stream_unzip.async_stream_unzip`](/api/functions/#stream-unzip-async-stream-unzip)
+
+
+## Resumability
+
+The `stream_unzip.resume` module exposes read-only planning and verification helpers for reopening an interrupted transfer of an unencrypted Deflate or stored ZIP:
+
+- `stream_unzip.resume.index_zip`
+- `stream_unzip.resume.make_resume_plan`
+- `stream_unzip.resume.verify_resume_plan`
+
+Visit [Resumability](/api/resumability/) for the checkpoint, retention, evidence and verification contract.
 
 
 ## Encryption types
