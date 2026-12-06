@@ -11,6 +11,8 @@ __version__ = config.VERSION
 
 from .cli import cli
 from .stream import Stream
+from .stream import Page
+from .stream import PageReceipt
 from .loader import Loader
 from .parser import Parser
 from .writer import Writer

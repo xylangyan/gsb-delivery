@@ -1146,6 +1146,53 @@ __Returns__
         and `extended` arguments.
 
 
+#### Confirmable pages and safe re-claim
+
+Within one `open()` (and until the next `reset()`), every `read`/`iter`/
+`read_page` call shares a single processing round. The skip/pick processors —
+including the buffer that stages the last rows for negative `skip_rows` such
+as `-1` — keep their state across pages, so rows prefetched but not yet claimed
+are never dropped at a page boundary. `offset_rows` and `limit_rows` count the
+processed output of the round exactly once.
+
+A receiver that needs to acknowledge work can claim a confirmable page with
+`stream.read_page(limit)` (aliases: `claim_page`, `fetch_page`, `page`). The
+returned `Page` is a list of the rows actually output this round and keeps
+their `(row_number, headers, row)` identities. Confirm a contiguous prefix
+with `page.confirm(...)` (the delivered row, an extended tuple, a keyed dict, a
+scalar, an original row number or a prefix count), then put the page away with
+`page.close()`. The unconfirmed suffix stays in the round's continuation
+queue: the next ordinary `stream.read(limit=...)`/`stream.iter()` continues
+from the first unconfirmed row and re-claims it from page memory, without
+reading a forward-only source again.
+
+```python
+stream = Stream('volume.csv', headers=1, sample_size=2,
+                skip_rows=[-1, 4])  # -1 drops the ledger tail, 4 is the note
+stream.open()
+
+page = stream.read_page(limit=2)   # -> [A, B] (original rows 2 and 3)
+page.confirm(page[0])               # only A is confirmed (contiguous prefix)
+page.close()                        # put the page away; B stays re-claimable
+
+stream.read(limit=1)                # -> [B]  (first unconfirmed row)
+list(stream.iter())                 # -> [C]  (the note and the tail ledger are skipped)
+
+stream.reset()                      # new round: samples/headers/row numbers/quota rebuilt
+page.confirm(page.extended_rows[1])  # late B ack from the old round is ignored
+stream.read()                       # -> [A, B, C] with original row numbers 2, 3, 5
+```
+
+Confirmations and pages are scoped to the round that created them; a
+confirmation submitted after `reset()` (or a second `open()`) is recorded as
+stale in `stream.stale_confirmations` and cannot make the new round skip
+same-numbered rows. The per-round processing ledger, including every row held
+by the negative-tail buffer and its final skip/release basis, is available as
+`stream.processing_trace` (alias `stream.trace`). Plain `read`/`iter` calls
+without a receipt keep the original forward-only behavior and return only the
+current page to the caller.
+
+
 #### `stream.save`
 ```python
 stream.save(target, format=None, encoding=None, **options)
