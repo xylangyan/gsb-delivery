@@ -40,3 +40,30 @@ Issue Tracker
 
 Please post any bugs, issues, feature requests or questions to the
 [GitHub issue tracker](https://github.com/tzinfo/tzinfo-data/issues).
+
+
+Source Data Reconciliation
+--------------------------
+
+When a tzdata source revision changes the time reference (the `u`, `s` or `w`
+suffix) of a Zone line's until time, two revisions can keep the same wall clock
+and abbreviation while disagreeing about the standard offset and seasonal
+adjustment underneath. `TZInfo::Data::TZDataReconciler` compiles two revisions
+with the same `TZDataParser` used to build the data modules and reconciles them
+over a half-open UTC window.
+
+Each segment reports the base (standard) offset, seasonal adjustment, observed
+offset and abbreviation on each side, together with the source Zone line (and
+Rule line where a seasonal rule applies). Observance handoffs record the time
+reference and the offsets used to convert the local until time to UTC, including
+rules that never took effect because the handoff took precedence. Pass
+`OUTPUT` to also write ordinary TZInfo data modules for both revisions:
+
+    rake reconcile_tz LEFT=path/to/old RIGHT=path/to/new \
+      ZONE=Example/Zone FROM="2023-12-31 22:00:00" TO="2024-01-01 01:00:00" \
+      OUTPUT=path/to/modules
+
+The window is half open (`[FROM, TO)`) and is split only at transition
+boundaries, so no per-second records are generated. See
+`test/tc_tzdata_reconcile.rb` for a worked example with synthetic Zone and Rule
+sources.

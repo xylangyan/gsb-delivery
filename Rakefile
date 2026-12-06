@@ -397,6 +397,22 @@ task :build_countries => 'env:tzdata' do
   p.execute
 end
 
+desc 'Reconcile two tzdata source revisions over a half-open UTC window (LEFT, RIGHT, ZONE, FROM, TO, optional OUTPUT, LEFT_LABEL, RIGHT_LABEL)'
+task :reconcile_tz do
+  require File.join(LIB_DIR, 'tzinfo', 'data', 'tzdatareconciler')
+
+  %w[LEFT RIGHT ZONE FROM TO].each do |var|
+    raise "The #{var} environment variable is required" unless ENV[var]
+  end
+
+  args = [ENV['LEFT'], ENV['RIGHT'], ENV['ZONE'], ENV['FROM'], ENV['TO']]
+  args.concat(['--output', ENV['OUTPUT']]) if ENV['OUTPUT']
+  args.concat(['--label-left', ENV['LEFT_LABEL']]) if ENV['LEFT_LABEL']
+  args.concat(['--label-right', ENV['RIGHT_LABEL']]) if ENV['RIGHT_LABEL']
+
+  TZInfo::Data::TZDataReconciler.run(args)
+end
+
 
 
 directory TZDB_DIR

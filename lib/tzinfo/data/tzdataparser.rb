@@ -131,6 +131,12 @@ module TZInfo
       # array containing zone identifiers).
       attr_accessor :exclude_zones
 
+      # The zones parsed from the tz data, keyed by zone identifier.
+      attr_reader :zones
+
+      # The rule sets parsed from the tz data, keyed by rule name.
+      attr_reader :rule_sets
+
       # Initializes a new TZDataParser. input_dir must contain the extracted
       # tzdata tarball. output_dir is the location to output the modules
       # (in definitions and indexes directories).
@@ -168,7 +174,7 @@ module TZInfo
         files.each {|file| load_zones(file) }
         files.each {|file| load_links(file) }
 
-        load_countries
+        load_countries if @generate_countries
 
         if @generate_zones
           modules = []
@@ -200,8 +206,8 @@ module TZInfo
 
           # Files are in ASCII, but may change to UTF-8 (a superset of ASCII)
           # in the future.
-          open_file(File.join(@input_dir, file), 'r', :external_encoding => 'UTF-8', :internal_encoding => 'UTF-8') do |file|
-            file.each_line do |line|
+          open_file(File.join(@input_dir, file), 'r', :external_encoding => 'UTF-8', :internal_encoding => 'UTF-8') do |io|
+            io.each_line do |line|
               line = line.gsub(/#.*$/, '')
               line = line.gsub(/\s+$/, '')
 
@@ -213,7 +219,10 @@ module TZInfo
                   @rule_sets[name] = TZDataRuleSet.new(name)
                 end
 
-                @rule_sets[name].add_rule(TZDataRule.new($2, $3, $4, $5, $6, $7, $8, $9))
+                rule = TZDataRule.new($2, $3, $4, $5, $6, $7, $8, $9)
+                rule.source_file = file
+                rule.source_line = io.lineno
+                @rule_sets[name].add_rule(rule)
               end
             end
           end
@@ -241,15 +250,18 @@ module TZInfo
 
           # Files are in ASCII, but may change to UTF-8 (a superset of ASCII)
           # in the future.
-          open_file(File.join(@input_dir, file), 'r', :external_encoding => 'UTF-8', :internal_encoding => 'UTF-8') do |file|
-            file.each_line do |line|
+          open_file(File.join(@input_dir, file), 'r', :external_encoding => 'UTF-8', :internal_encoding => 'UTF-8') do |io|
+            io.each_line do |line|
               line = line.gsub(/#.*$/, '')
               line = line.gsub(/\s+$/, '')
 
               if in_zone
                 if line =~ /^\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)(\s+([0-9]+(\s+.*)?))?$/
 
-                  in_zone.add_observance(TZDataObservance.new($1, get_rules($2), $3, $5))
+                  observance = TZDataObservance.new($1, get_rules($2), $3, $5)
+                  observance.source_file = file
+                  observance.source_line = io.lineno
+                  in_zone.add_observance(observance)
 
                   in_zone = nil if $4.nil?
                 end
@@ -261,7 +273,10 @@ module TZInfo
                     @zones[name] = TZDataZone.new(name, @min_year..@max_year)
                   end
 
-                  @zones[name].add_observance(TZDataObservance.new($2, get_rules($3), $4, $6))
+                  observance = TZDataObservance.new($2, get_rules($3), $4, $6)
+                  observance.source_file = file
+                  observance.source_line = io.lineno
+                  @zones[name].add_observance(observance)
 
                   in_zone = @zones[name] if !$5.nil?
                 end
@@ -494,6 +509,11 @@ module TZInfo
       attr_reader :save
       attr_reader :letter
 
+      # The name of the tz data source file and the 1-based line number of the
+      # Rule line this rule was parsed from. Set by TZDataParser#load_rules.
+      attr_accessor :source_file
+      attr_accessor :source_line
+
       def initialize(from, to, type, in_month, on_day, at_time, save, letter)
         @from = parse_from(from)
         @to = parse_to(to)
@@ -508,6 +528,8 @@ module TZInfo
         @at_time = TZDataTime.new(at_time)
         @save = parse_offset(save)
         @letter = parse_letter(letter)
+        @source_file = nil
+        @source_line = nil
       end
 
       def activate(year)
@@ -674,14 +696,40 @@ module TZInfo
 
       attr_reader :observances
 
+      # Records of how each Zone line's until time was converted to UTC. Populated
+      # by #find_transitions.
+      attr_reader :handoffs
+
       def initialize(name, years)
         super(name)
         @years = years
         @observances = []
+        @handoffs = []
       end
 
       def add_observance(observance)
         @observances << observance
+      end
+
+      # Returns the compiled transitions after the same sorting and redundant
+      # transition optimization used when writing the module, but without
+      # removing the final transition to standard time. Each transition carries
+      # the Zone line (and, where applicable, Rule line) it was compiled from.
+      def compiled_transitions
+        find_transitions.optimized_transitions
+      end
+
+      # Returns the compiled transition in effect at the given UTC timestamp
+      # (seconds since 1970-01-01 00:00:00 UTC), i.e. the last transition whose
+      # time is not after the timestamp. The initial transition, which has no
+      # time, is always a candidate.
+      def transition_for_utc(timestamp_value)
+        result = nil
+        compiled_transitions.each do |transition|
+          at = transition.timestamp_value
+          result = transition if at.nil? || at <= timestamp_value
+        end
+        result
       end
 
       # Writes the module for the zone. Iterates all the periods and asks them
@@ -710,6 +758,7 @@ module TZInfo
       private
         def find_transitions
           transitions = TZDataTransitions.new(@years)
+          @handoffs = []
 
           # algorithm from zic.c outzone
 
@@ -725,18 +774,22 @@ module TZInfo
             start_zone_id = nil
             start_utc_offset = observance.utc_offset
             start_std_offset = 0
+            start_rule = nil
+            suppressed_rules = []
+            zone_sources = {:zone_file => observance.source_file,
+              :zone_line => observance.source_line}
 
             if observance.rule_set.count == 0
               std_offset = observance.std_offset
               start_zone_id = observance.format.expand(utc_offset, std_offset, nil)
 
               if use_start
-                transitions << TZDataTransition.new(start_time, utc_offset, std_offset, start_zone_id)
+                transitions << TZDataTransition.new(start_time, utc_offset, std_offset, start_zone_id, zone_sources)
                 use_start = false
               else
                 # zic algorithm only outputs this if std_offset is non-zero
                 # to get the initial LMT range, we output this regardless
-                transitions << TZDataTransition.new(nil, utc_offset, std_offset, start_zone_id)
+                transitions << TZDataTransition.new(nil, utc_offset, std_offset, start_zone_id, zone_sources)
               end
             else
               @years.each {|year|
@@ -765,7 +818,13 @@ module TZInfo
 
                   break if earliest.nil?
                   activated_rules.delete(earliest)
-                  break if use_until && earliest.at >= until_time
+                  if use_until && earliest.at >= until_time
+                    # The rule would switch at or after the Zone line's until
+                    # time, so the observance handoff takes precedence. Keep the
+                    # rule as evidence that it never took effect.
+                    suppressed_rules << earliest
+                    break
+                  end
                   std_offset = earliest.rule.save
                   use_start = false if use_start && earliest.at == start_time
 
@@ -773,17 +832,23 @@ module TZInfo
                     if earliest.at < start_time
                       start_utc_offset = observance.utc_offset
                       start_std_offset = std_offset
+                      start_rule = earliest.rule
                       start_zone_id = observance.format.expand(start_utc_offset, earliest.rule.save, earliest.rule.letter)
                       next
                     end
 
                     if start_zone_id.nil? && start_utc_offset + start_std_offset == observance.utc_offset + std_offset
+                      start_rule = earliest.rule
                       start_zone_id = observance.format.expand(start_utc_offset, earliest.rule.save, earliest.rule.letter)
                     end
                   end
 
                   zone_id = observance.format.expand(observance.utc_offset, earliest.rule.save, earliest.rule.letter)
-                  transitions << TZDataTransition.new(earliest.at, observance.utc_offset, earliest.rule.save, zone_id)
+                  transitions << TZDataTransition.new(earliest.at, observance.utc_offset, earliest.rule.save, zone_id,
+                    :zone_file => observance.source_file,
+                    :zone_line => observance.source_line,
+                    :rule_file => earliest.rule.source_file,
+                    :rule_line => earliest.rule.source_line)
                 end
               }
             end
@@ -791,7 +856,20 @@ module TZInfo
             if use_start
               start_zone_id = observance.format.expand(nil, nil, nil) if start_zone_id.nil? && observance.format.fixed?
               raise 'Could not determine time zone abbreviation to use just after until time' if start_zone_id.nil?
-              transitions << TZDataTransition.new(start_time, start_utc_offset, start_std_offset, start_zone_id)
+              start_sources = zone_sources.dup
+              if start_rule
+                start_sources[:rule_file] = start_rule.source_file
+                start_sources[:rule_line] = start_rule.source_line
+              end
+              transitions << TZDataTransition.new(start_time, start_utc_offset, start_std_offset, start_zone_id, start_sources)
+            end
+
+            if use_until
+              handoff_utc = observance.valid_until.to_utc(utc_offset, std_offset)
+              @handoffs << TZDataHandoff.new(
+                observance.source_file, observance.source_line,
+                observance.valid_until, handoff_utc,
+                utc_offset, std_offset, suppressed_rules)
             end
 
             start_time = observance.valid_until.to_utc(utc_offset, std_offset) if use_until
@@ -812,11 +890,19 @@ module TZInfo
       attr_reader :format
       attr_reader :valid_until
 
+      # The name of the tz data source file and the 1-based line number of the
+      # Zone line this observance was parsed from. Set by
+      # TZDataParser#load_zones.
+      attr_accessor :source_file
+      attr_accessor :source_line
+
       def initialize(utc_offset, rule_set, format, valid_until)
         @utc_offset = parse_offset(utc_offset)
         @rule_set = rule_set
         @format = TZDataFormat.new(format)
         @valid_until = valid_until.nil? ? nil : TZDataUntil.new(valid_until)
+        @source_file = nil
+        @source_line = nil
       end
 
       def std_offset
@@ -834,6 +920,10 @@ module TZInfo
     class TZDataTransitions #:nodoc:
       include TZDataParserUtils
 
+      # The transitions collected so far. #output_module sorts and optimizes
+      # this array in place.
+      attr_reader :transitions
+
       def initialize(years)
         @years = years
         @transitions = []
@@ -841,6 +931,16 @@ module TZInfo
 
       def << (transition)
         @transitions << transition
+      end
+
+      # Returns a copy of the transitions after the same sorting and redundant
+      # transition optimization used by #output_module. Unlike #output_module,
+      # the final transition to standard time is retained.
+      def optimized_transitions
+        copy = TZDataTransitions.new(@years)
+        @transitions.each {|transition| copy << transition }
+        copy.send(:optimize)
+        copy.transitions
       end
 
       def output_module(file)
@@ -980,12 +1080,29 @@ module TZInfo
       attr_reader :zone_id
       attr_accessor :offset_name
 
-      def initialize(at_utc, utc_offset, std_offset, zone_id)
+      # Source location of the Zone line that defines the offset used by this
+      # transition.
+      attr_reader :zone_source_file
+      attr_reader :zone_source_line
+
+      # Source location of the Rule line that causes this transition, or nil if
+      # the transition is defined entirely by a Zone line (a fixed adjustment
+      # or an observance boundary).
+      attr_reader :rule_source_file
+      attr_reader :rule_source_line
+
+      def initialize(at_utc, utc_offset, std_offset, zone_id, sources = nil)
         @at_utc = at_utc
         @utc_offset = utc_offset
         @std_offset = std_offset
         @zone_id = zone_id
         @offset_name = nil
+
+        sources ||= {}
+        @zone_source_file = sources[:zone_file]
+        @zone_source_line = sources[:zone_line]
+        @rule_source_file = sources[:rule_file]
+        @rule_source_line = sources[:rule_line]
       end
 
       def to_s
@@ -1008,8 +1125,18 @@ module TZInfo
         @utc_offset + @std_offset
       end
 
+      # The time of the transition as a number of seconds since 1970-01-01
+      # 00:00:00 UTC, or nil for the initial transition (which has no time).
+      def timestamp_value
+        @at_utc ? ((@at_utc - EPOCH) * 86400).to_i : nil
+      end
+
       def clone_with_at(at_utc)
-        TZDataTransition.new(at_utc, @utc_offset, @std_offset, @zone_id)
+        TZDataTransition.new(at_utc, @utc_offset, @std_offset, @zone_id,
+          :zone_file => @zone_source_file,
+          :zone_line => @zone_source_line,
+          :rule_file => @rule_source_file,
+          :rule_line => @rule_source_line)
       end
 
       def write(file)
@@ -1186,7 +1313,11 @@ module TZInfo
       attr_reader :day
       attr_reader :time
 
+      # The original until specification as it appeared on the Zone line.
+      attr_reader :spec
+
       def initialize(spec)
+        @spec = spec
         parts = spec.split(/\s+/)
         raise "Invalid until: #{spec}" if parts.length < 1
 
@@ -1200,6 +1331,67 @@ module TZInfo
       def to_utc(utc_offset, std_offset)
         absolute = @day.to_absolute(@year, @month)
         @time.to_utc(utc_offset, std_offset, absolute.year, absolute.month, absolute.day)
+      end
+    end
+
+    # Records how a Zone line's until time was converted to a UTC handoff time.
+    # The record keeps the offsets used in the conversion and any rules that
+    # were discarded because they would have switched at or after the handoff
+    # time (the observance boundary takes precedence).
+    #
+    # @private
+    class TZDataHandoff #:nodoc:
+      attr_reader :source_file
+      attr_reader :source_line
+      attr_reader :until_time
+      attr_reader :at_utc
+      attr_reader :utc_offset
+      attr_reader :std_offset
+      attr_reader :suppressed_rules
+
+      def initialize(source_file, source_line, until_time, at_utc, utc_offset, std_offset, suppressed_rules)
+        @source_file = source_file
+        @source_line = source_line
+        @until_time = until_time
+        @at_utc = at_utc
+        @utc_offset = utc_offset
+        @std_offset = std_offset
+        @suppressed_rules = suppressed_rules
+      end
+
+      # The handoff time as a number of seconds since 1970-01-01 00:00:00 UTC.
+      def timestamp_value
+        ((@at_utc - TZDataTransition::EPOCH) * 86400).to_i
+      end
+
+      # The reference of the until specification: :utc, :standard or
+      # :wall_clock.
+      def time_reference
+        @until_time.time.ref
+      end
+
+      # The offsets subtracted from the local until specification to obtain the
+      # UTC handoff time.
+      def conversion_offsets
+        {:utc_offset => @utc_offset, :std_offset => @std_offset}
+      end
+
+      # True if one or more rules were discarded because the observance
+      # handoff took precedence over them.
+      def suppressed_rules?
+        !@suppressed_rules.empty?
+      end
+
+      # Details of each discarded rule: its source location, the UTC time at
+      # which it would have switched and its saved (seasonal) offset.
+      def suppressed_rule_sources
+        @suppressed_rules.collect do |activated_rule|
+          rule = activated_rule.rule
+          {:file => rule.source_file,
+            :line => rule.source_line,
+            :at_utc => activated_rule.at,
+            :save => rule.save}
+        end
       end
     end
 

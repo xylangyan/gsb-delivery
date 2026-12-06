@@ -1,0 +1,14 @@
+# Synthetic tzdata source for the reconciliation tests (old revision).
+# The until time ending the middle observance is given in wall-clock time (w).
+# Line numbers are referenced by the tests, so keep this file stable.
+
+Rule R 2023 only - Jan 2 00:00u 1:00 -
+Rule R 2023 only - Dec 31 22:30u 0:30 -
+
+Zone Recon/Fixed 2:00 - ARC 2023 Jan 1 0:00u
+    1:00 1:00 ARC 2024 Jan 1 0:30w
+    2:00 - ARC
+
+Zone Recon/Ruled 2:00 - ARC 2023 Jan 1 0:00u
+    1:00 R ARC 2024 Jan 1 0:30w
+    2:00 - ARC
