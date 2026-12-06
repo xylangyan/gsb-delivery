@@ -54,7 +54,7 @@ docs = [
 scrapyd = "scrapyd.__main__:main"
 
 [tool.setuptools]
-packages = ["scrapyd"]
+packages = ["scrapyd", "scrapyd.export"]
 zip-safe = false  # The scrapyd.__main__ module requires the txapp.py file to be decompressed. #49
 
 [tool.ruff]

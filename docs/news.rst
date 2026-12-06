@@ -10,6 +10,11 @@ Added
 ~~~~~
 
 - Add DEBUG-level messages to the :ref:`schedule.json` and :ref:`cancel.json` webservices.
+- Add a retention-aware exporter (``scrapyd.export.FinishedJobExporter``) for the SQLite job storage. Cleanup
+  retains the rows with the latest ``end_time`` (ties broken by insertion order) and deletes other rows only once
+  their exact content version is acknowledged and no read ticket remains open; previews are re-validated when
+  committed, and tickets survive a database close/reopen. The legacy ``SqliteFinishedJobs.clear`` rule is
+  unchanged for existing entry points.
 
 Changed
 ~~~~~~~
