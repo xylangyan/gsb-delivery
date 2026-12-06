@@ -550,6 +550,52 @@ stream = Stream('data.csv', delimiter=',')
 It supports all options from the Python CSV library. Check [their
 documentation][pydoc-csv] for more information.
 
+#### forward csv (read only, pause/resume)
+
+`ForwardStream` reads a CSV that can only move forward, lets an auditor claim
+the first few data rows, pause, and later resume the same stream without any
+row being skipped or read twice. The lines read while guessing the dialect are
+kept in the checkpoint, so they are treated as ordinary reading position.
+
+Every returned row is an `(entry_number, row, physical_lines)` tuple, where
+`physical_lines` is the inclusive `(first, last)` range of physical lines the
+logical row occupies in the original text (quoted fields may span several
+physical lines). Entry numbers count data rows only; the leading header row is
+excluded.
+
+```python
+from tabulator import ForwardStream
+
+with ForwardStream(source, snif_bytes=100) as stream:
+    stream.headers                 # ['id', 'title', 'qty']
+    stream.read_rows(limit=1)      # [(1, ['1', ...], (2, 3))]
+    stream.signed_records()        # [1]  - completely handed out
+    stream.seen_record()           # (3, [5]) - beginning seen, not complete
+    snapshot = stream.snapshot()   # JSON-serialisable handover state
+
+# Next shift: reopen and continue from the same logical point
+with ForwardStream.resume(source, snapshot) as stream:
+    stream.signed_records()        # [1]
+    stream.read_rows()             # remaining complete entries
+    stream.physical_lines(3)       # (5, 6)
+```
+
+Resume `ForwardStream.resume(source, snapshot, reopened=False)` against the
+same, already positioned forward-only object to guarantee that not a single
+physical line is read again; the default `reopened=True` fast-forwards a fresh
+source to the checkpoint.
+
+The dialect is guessed strictly. A sniffing sample with no trustworthy
+delimiter raises `DialectError` (the submission is rejected), and a sample that
+two legal dialects turn into a different number of storage columns raises
+`AmbiguousDialectError` and is held for verification. A normal one-shot read
+still returns every data row:
+
+```python
+with ForwardStream(source) as stream:
+    stream.read()
+```
+
 #### xls/xlsx (read & write)
 
 > Tabulator is unable to stream `xls` files, so the entire file is loaded in

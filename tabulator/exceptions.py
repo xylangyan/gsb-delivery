@@ -43,6 +43,27 @@ class CompressionError(TabulatorException):
     pass
 
 
+class DialectError(FormatError):
+    """CSV dialect (delimiter) could not be trusted from the available sample.
+
+    Raised when the sniffing sample is too short to contain a trustworthy
+    delimiter. The submission has to be rejected instead of guessing.
+    """
+    pass
+
+
+class AmbiguousDialectError(DialectError):
+    """More than one legal CSV dialect fits the sample.
+
+    The candidate dialects parse the same sample into a different number of
+    storage columns, so the batch has to be held for verification instead of
+    picking one arbitrarily.
+    """
+    def __init__(self, message, candidates=None):
+        super(AmbiguousDialectError, self).__init__(message)
+        self.candidates = candidates or {}
+
+
 # Deprecated
 
 OptionsError = TabulatorException

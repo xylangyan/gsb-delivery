@@ -24,6 +24,9 @@ HTTP_HEADERS = {
                 'Chrome/54.0.2840.87 Safari/537.36'
 }
 CSV_SAMPLE_LINES = 100
+# Forward-only CSV reading: sniffing budget (bytes) and candidate delimiters
+CSV_FORWARD_SNIF_BYTES = 100
+CSV_SNIFF_DELIMITERS = [',', '\t', ';', '|']
 # http://docs.sqlalchemy.org/en/latest/dialects/index.html
 SQL_SCHEMES = ['firebird', 'mssql', 'mysql', 'oracle', 'postgresql', 'sqlite', 'sybase']
 S3_DEFAULT_ENDPOINT_URL = 'https://s3.amazonaws.com'
@@ -45,6 +48,7 @@ LOADERS = {
 
 PARSERS = {
     'csv': 'tabulator.parsers.csv.CSVParser',
+    'fcsv': 'tabulator.parsers.forward_csv.ForwardCSVParser',
     'datapackage': 'tabulator.parsers.datapackage.DataPackageParser',
     'gsheet': 'tabulator.parsers.gsheet.GsheetParser',
     'html': 'tabulator.parsers.html.HTMLTableParser',

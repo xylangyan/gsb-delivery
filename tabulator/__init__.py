@@ -11,6 +11,8 @@ __version__ = config.VERSION
 
 from .cli import cli
 from .stream import Stream
+from .forward import ForwardStream
+from .checkpoint import Checkpoint
 from .loader import Loader
 from .parser import Parser
 from .writer import Writer
@@ -21,6 +23,8 @@ from .exceptions import SchemeError
 from .exceptions import FormatError
 from .exceptions import EncodingError
 from .exceptions import CompressionError
+from .exceptions import DialectError
+from .exceptions import AmbiguousDialectError
 
 # Deprecated
 
