@@ -1,0 +1,72 @@
+{
+  "schema": "gsb-thrift-frame-handoff/1",
+  "description": "GSB1109 collection: Header(A,outer=7,zlib,Compact,msg=7) + framed Binary + Header(B,outer=21)",
+  "anchor_volume": "VOL_PRIMARY",
+  "idl": "frame_collection.thrift",
+  "volumes": [
+    {
+      "id": "VOL_PRIMARY",
+      "path": "primary-roll.bin",
+      "confirmation_order": 1,
+      "role": "primary-roll"
+    },
+    {
+      "id": "VOL_CORRECT",
+      "path": "corrected-roll.bin",
+      "confirmation_order": 2,
+      "role": "corrected-roll"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "B0",
+      "offset": 0,
+      "signature": "gsb1109-sig:B0:1",
+      "confirm_seq": 1,
+      "signed_by": "handoff-clerk",
+      "detail": "start of F1 Header/Compact-zlib"
+    },
+    {
+      "id": "B1",
+      "offset": 127,
+      "signature": "gsb1109-sig:B1:2",
+      "confirm_seq": 2,
+      "signed_by": "handoff-clerk",
+      "detail": "F1/F2 boundary, after the compressed payload"
+    },
+    {
+      "id": "B2",
+      "offset": 209,
+      "signature": "gsb1109-sig:B2:3",
+      "confirm_seq": 3,
+      "signed_by": "handoff-clerk",
+      "detail": "F2/F3 boundary before Header site B"
+    },
+    {
+      "id": "B3",
+      "offset": 303,
+      "signature": "gsb1109-sig:B3:4",
+      "confirm_seq": 4,
+      "signed_by": "handoff-clerk",
+      "detail": "end of roll"
+    }
+  ],
+  "fragments": [
+    {
+      "id": "CF_MID",
+      "volume_id": "VOL_CORRECT",
+      "source_start": 64,
+      "source_end": 273,
+      "from_boundary": "B0",
+      "to_boundary": "B2",
+      "internal_boundary": "B1",
+      "confirmation_order": 2,
+      "role": "correction",
+      "covers_frames": [
+        "F0001",
+        "F0002"
+      ],
+      "note": "Corrected slice whose real range covers the middle two frames; replaces the damaged F1/F2 bytes only."
+    }
+  ]
+}

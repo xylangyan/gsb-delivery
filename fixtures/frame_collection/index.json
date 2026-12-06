@@ -1,0 +1,653 @@
+{
+  "schema": "gsb-thrift-frame-index-manifest/1",
+  "handoff": {
+    "schema": "gsb-thrift-frame-handoff/1",
+    "description": "GSB1109 collection: Header(A,outer=7,zlib,Compact,msg=7) + framed Binary + Header(B,outer=21)",
+    "anchor_volume": "VOL_PRIMARY",
+    "idl": "frame_collection.thrift",
+    "volumes": [
+      {
+        "id": "VOL_PRIMARY",
+        "path": "primary-roll.bin",
+        "confirmation_order": 1,
+        "role": "primary-roll"
+      },
+      {
+        "id": "VOL_CORRECT",
+        "path": "corrected-roll.bin",
+        "confirmation_order": 2,
+        "role": "corrected-roll"
+      }
+    ],
+    "boundaries": [
+      {
+        "id": "B0",
+        "offset": 0,
+        "signature": "gsb1109-sig:B0:1",
+        "confirm_seq": 1,
+        "signed_by": "handoff-clerk",
+        "detail": "start of F1 Header/Compact-zlib"
+      },
+      {
+        "id": "B1",
+        "offset": 127,
+        "signature": "gsb1109-sig:B1:2",
+        "confirm_seq": 2,
+        "signed_by": "handoff-clerk",
+        "detail": "F1/F2 boundary, after the compressed payload"
+      },
+      {
+        "id": "B2",
+        "offset": 209,
+        "signature": "gsb1109-sig:B2:3",
+        "confirm_seq": 3,
+        "signed_by": "handoff-clerk",
+        "detail": "F2/F3 boundary before Header site B"
+      },
+      {
+        "id": "B3",
+        "offset": 303,
+        "signature": "gsb1109-sig:B3:4",
+        "confirm_seq": 4,
+        "signed_by": "handoff-clerk",
+        "detail": "end of roll"
+      }
+    ],
+    "fragments": [
+      {
+        "id": "CF_MID",
+        "volume_id": "VOL_CORRECT",
+        "source_start": 64,
+        "source_end": 273,
+        "from_boundary": "B0",
+        "to_boundary": "B2",
+        "internal_boundary": "B1",
+        "confirmation_order": 2,
+        "role": "correction",
+        "covers_frames": [
+          "F0001",
+          "F0002"
+        ],
+        "note": "Corrected slice whose real range covers the middle two frames; replaces the damaged F1/F2 bytes only."
+      }
+    ]
+  },
+  "volumes": [
+    {
+      "id": "VOL_PRIMARY",
+      "size": 303,
+      "sha256": "606d9eee5868cc93f78e509956fcb29e5633582220304eaa17e5d84b9bf0d2d6",
+      "path": "primary-roll.bin"
+    },
+    {
+      "id": "VOL_CORRECT",
+      "size": 304,
+      "sha256": "9f6d57deac29f907577e008d6a8567678d367d30f878c12053c2a90936d39bf2",
+      "path": "corrected-roll.bin"
+    }
+  ],
+  "idl": "frame_collection.thrift",
+  "gates": [
+    {
+      "fragment_id": "CF_MID",
+      "adopted": true,
+      "checks": [
+        {
+          "name": "volume-present",
+          "ok": true,
+          "detail": "volume 'VOL_CORRECT'"
+        },
+        {
+          "name": "range-within-volume",
+          "ok": true,
+          "detail": "[64,273) of 304"
+        },
+        {
+          "name": "boundary-span-ordered",
+          "ok": true,
+          "detail": "B0->B2 covers 2 slot(s)"
+        },
+        {
+          "name": "boundaries-signed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "frame-count-matches-boundaries",
+          "ok": true,
+          "detail": "fragment has 2 frames, span needs 2"
+        },
+        {
+          "name": "fragment-frames-valid",
+          "ok": true,
+          "detail": "framed-binary; header"
+        },
+        {
+          "name": "whole-range-compatible-evidence",
+          "ok": true,
+          "detail": "all covered signed slots present in anchor roll"
+        }
+      ],
+      "frame_count": 2
+    }
+  ],
+  "records": [
+    {
+      "frame_id": "F0001",
+      "slot": 0,
+      "from_boundary": "B0",
+      "to_boundary": "B1",
+      "status": "ok",
+      "reason": null,
+      "protocol": "header",
+      "inner_protocol": "compact",
+      "adopted": {
+        "evidence_id": "CF_MID",
+        "volume_id": "VOL_CORRECT",
+        "start": 64,
+        "end": 191,
+        "order": 2,
+        "role": "correction",
+        "sha256": "820b4afac93ddc04c697b578e2cce4c64f2b61a555f45dd27e45e1cb6ba6bd14"
+      },
+      "evidence": [
+        {
+          "evidence_id": "anchor:VOL_PRIMARY",
+          "volume_id": "VOL_PRIMARY",
+          "start": 0,
+          "end": 127,
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "9eca930afdea473a974b144626e7cc077d95d341a9c397aac03717187ec14546"
+        },
+        {
+          "evidence_id": "CF_MID",
+          "volume_id": "VOL_CORRECT",
+          "start": 64,
+          "end": 191,
+          "order": 2,
+          "role": "correction",
+          "sha256": "820b4afac93ddc04c697b578e2cce4c64f2b61a555f45dd27e45e1cb6ba6bd14"
+        }
+      ],
+      "corroborating": [],
+      "conflicts": [],
+      "gate_notes": [],
+      "frame_range": {
+        "volume_id": "VOL_CORRECT",
+        "start": 64,
+        "end": 191,
+        "length": 127
+      },
+      "ranges": {
+        "length_prefix": {
+          "volume_id": "VOL_CORRECT",
+          "start": 64,
+          "end": 68,
+          "length": 4
+        },
+        "message": {
+          "volume_id": "VOL_CORRECT",
+          "start": 102,
+          "end": 191,
+          "length": 89
+        },
+        "outer_seq": {
+          "volume_id": "VOL_CORRECT",
+          "start": 72,
+          "end": 76,
+          "length": 4
+        },
+        "header_section": {
+          "volume_id": "VOL_CORRECT",
+          "start": 78,
+          "end": 102,
+          "length": 24
+        },
+        "wire_payload": {
+          "volume_id": "VOL_CORRECT",
+          "start": 102,
+          "end": 191,
+          "length": 89
+        },
+        "header_key:site#0": {
+          "volume_id": "VOL_CORRECT",
+          "start": 89,
+          "end": 90,
+          "length": 1
+        },
+        "header_key:device#1": {
+          "volume_id": "VOL_CORRECT",
+          "start": 98,
+          "end": 102,
+          "length": 4
+        },
+        "transform:zlib": {
+          "volume_id": "VOL_CORRECT",
+          "start": 80,
+          "end": 81,
+          "length": 1
+        }
+      },
+      "header": {
+        "magic": "0x0FFF",
+        "flags": 0,
+        "outer_seq": 7,
+        "outer_seq_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 72,
+          "end": 76,
+          "length": 4
+        },
+        "header_length_words": 6,
+        "header_section_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 78,
+          "end": 102,
+          "length": 24
+        },
+        "protocol_id": 2,
+        "inner_protocol": "compact",
+        "protocol_id_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 78,
+          "end": 79,
+          "length": 1
+        },
+        "transforms": [
+          {
+            "id": 1,
+            "name": "zlib",
+            "id_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 80,
+              "end": 81,
+              "length": 1
+            }
+          }
+        ],
+        "keys": [
+          {
+            "key": "site",
+            "key_hex": "73697465",
+            "value": "A",
+            "value_hex": "41",
+            "key_bytes_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 84,
+              "end": 88,
+              "length": 4
+            },
+            "value_bytes_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 89,
+              "end": 90,
+              "length": 1
+            },
+            "encoded_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 83,
+              "end": 90,
+              "length": 7
+            }
+          },
+          {
+            "key": "device",
+            "key_hex": "646576696365",
+            "value": "D-07",
+            "value_hex": "442d3037",
+            "key_bytes_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 91,
+              "end": 97,
+              "length": 6
+            },
+            "value_bytes_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 98,
+              "end": 102,
+              "length": 4
+            },
+            "encoded_range": {
+              "volume_id": "VOL_CORRECT",
+              "start": 90,
+              "end": 102,
+              "length": 12
+            }
+          }
+        ],
+        "wire_payload_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 102,
+          "end": 191,
+          "length": 89
+        },
+        "transform_error": null
+      },
+      "message": {
+        "method": "appendCapture",
+        "message_type": 1,
+        "seqid": 7,
+        "fields": {
+          "record": {
+            "site": "A",
+            "sequence": 7,
+            "command_note": "header outer seq 7; compact message seq 7; zlib",
+            "tags": [
+              "zlib",
+              "compact",
+              "site-A"
+            ]
+          }
+        },
+        "idl_loaded": true,
+        "decoded_bytes": 96,
+        "consumed_bytes": 96,
+        "carrier_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 102,
+          "end": 191,
+          "length": 89
+        },
+        "wire_bytes": 96,
+        "decompressed_bytes": 96,
+        "compressed_payload_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 102,
+          "end": 191,
+          "length": 89
+        },
+        "compressed_bytes": 89
+      },
+      "sha256": "820b4afac93ddc04c697b578e2cce4c64f2b61a555f45dd27e45e1cb6ba6bd14",
+      "error": null
+    },
+    {
+      "frame_id": "F0002",
+      "slot": 1,
+      "from_boundary": "B1",
+      "to_boundary": "B2",
+      "status": "ok",
+      "reason": null,
+      "protocol": "framed-binary",
+      "inner_protocol": "binary",
+      "adopted": {
+        "evidence_id": "CF_MID",
+        "volume_id": "VOL_CORRECT",
+        "start": 191,
+        "end": 273,
+        "order": 2,
+        "role": "correction",
+        "sha256": "4d9c634039e4c3310f48e5b22f2b9de1729c75bd5b3d1572fe65ff2e10388a80"
+      },
+      "evidence": [
+        {
+          "evidence_id": "anchor:VOL_PRIMARY",
+          "volume_id": "VOL_PRIMARY",
+          "start": 127,
+          "end": 209,
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "636b8c76992347f8d3150ea4db1b87ae19cf42ef82c200f486ba5a04372bd84a"
+        },
+        {
+          "evidence_id": "CF_MID",
+          "volume_id": "VOL_CORRECT",
+          "start": 191,
+          "end": 273,
+          "order": 2,
+          "role": "correction",
+          "sha256": "4d9c634039e4c3310f48e5b22f2b9de1729c75bd5b3d1572fe65ff2e10388a80"
+        }
+      ],
+      "corroborating": [],
+      "conflicts": [],
+      "gate_notes": [],
+      "frame_range": {
+        "volume_id": "VOL_CORRECT",
+        "start": 191,
+        "end": 273,
+        "length": 82
+      },
+      "ranges": {
+        "length_prefix": {
+          "volume_id": "VOL_CORRECT",
+          "start": 191,
+          "end": 195,
+          "length": 4
+        },
+        "message": {
+          "volume_id": "VOL_CORRECT",
+          "start": 195,
+          "end": 273,
+          "length": 78
+        }
+      },
+      "header": null,
+      "message": {
+        "method": "markSwitch",
+        "message_type": 1,
+        "seqid": 8,
+        "fields": {
+          "event": {
+            "site": "A",
+            "from_volume": "VOL_PRIMARY",
+            "to_volume": "VOL_CORRECT",
+            "overlap_offset": 0
+          }
+        },
+        "idl_loaded": true,
+        "decoded_bytes": 78,
+        "consumed_bytes": 78,
+        "carrier_range": {
+          "volume_id": "VOL_CORRECT",
+          "start": 195,
+          "end": 273,
+          "length": 78
+        },
+        "wire_bytes": 78
+      },
+      "sha256": "4d9c634039e4c3310f48e5b22f2b9de1729c75bd5b3d1572fe65ff2e10388a80",
+      "error": null
+    },
+    {
+      "frame_id": "F0003",
+      "slot": 2,
+      "from_boundary": "B2",
+      "to_boundary": "B3",
+      "status": "ok",
+      "reason": null,
+      "protocol": "header",
+      "inner_protocol": "binary",
+      "adopted": {
+        "evidence_id": "anchor:VOL_PRIMARY",
+        "volume_id": "VOL_PRIMARY",
+        "start": 209,
+        "end": 303,
+        "order": 1,
+        "role": "primary-roll",
+        "sha256": "afc73c9d9d3274a7c74d03ab30f133ea1f99f1f17d1582b9ebcda1b535cb9d75"
+      },
+      "evidence": [
+        {
+          "evidence_id": "anchor:VOL_PRIMARY",
+          "volume_id": "VOL_PRIMARY",
+          "start": 209,
+          "end": 303,
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "afc73c9d9d3274a7c74d03ab30f133ea1f99f1f17d1582b9ebcda1b535cb9d75"
+        }
+      ],
+      "corroborating": [],
+      "conflicts": [],
+      "gate_notes": [],
+      "frame_range": {
+        "volume_id": "VOL_PRIMARY",
+        "start": 209,
+        "end": 303,
+        "length": 94
+      },
+      "ranges": {
+        "length_prefix": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 209,
+          "end": 213,
+          "length": 4
+        },
+        "message": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 247,
+          "end": 303,
+          "length": 56
+        },
+        "outer_seq": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 217,
+          "end": 221,
+          "length": 4
+        },
+        "header_section": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 223,
+          "end": 247,
+          "length": 24
+        },
+        "wire_payload": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 247,
+          "end": 303,
+          "length": 56
+        },
+        "header_key:site#0": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 233,
+          "end": 234,
+          "length": 1
+        },
+        "header_key:device#1": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 242,
+          "end": 246,
+          "length": 4
+        }
+      },
+      "header": {
+        "magic": "0x0FFF",
+        "flags": 0,
+        "outer_seq": 21,
+        "outer_seq_range": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 217,
+          "end": 221,
+          "length": 4
+        },
+        "header_length_words": 6,
+        "header_section_range": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 223,
+          "end": 247,
+          "length": 24
+        },
+        "protocol_id": 0,
+        "inner_protocol": "binary",
+        "protocol_id_range": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 223,
+          "end": 224,
+          "length": 1
+        },
+        "transforms": [],
+        "keys": [
+          {
+            "key": "site",
+            "key_hex": "73697465",
+            "value": "B",
+            "value_hex": "42",
+            "key_bytes_range": {
+              "volume_id": "VOL_PRIMARY",
+              "start": 228,
+              "end": 232,
+              "length": 4
+            },
+            "value_bytes_range": {
+              "volume_id": "VOL_PRIMARY",
+              "start": 233,
+              "end": 234,
+              "length": 1
+            },
+            "encoded_range": {
+              "volume_id": "VOL_PRIMARY",
+              "start": 227,
+              "end": 234,
+              "length": 7
+            }
+          },
+          {
+            "key": "device",
+            "key_hex": "646576696365",
+            "value": "D-09",
+            "value_hex": "442d3039",
+            "key_bytes_range": {
+              "volume_id": "VOL_PRIMARY",
+              "start": 235,
+              "end": 241,
+              "length": 6
+            },
+            "value_bytes_range": {
+              "volume_id": "VOL_PRIMARY",
+              "start": 242,
+              "end": 246,
+              "length": 4
+            },
+            "encoded_range": {
+              "volume_id": "VOL_PRIMARY",
+              "start": 234,
+              "end": 246,
+              "length": 12
+            }
+          }
+        ],
+        "wire_payload_range": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 247,
+          "end": 303,
+          "length": 56
+        },
+        "transform_error": null
+      },
+      "message": {
+        "method": "announceSite",
+        "message_type": 1,
+        "seqid": 21,
+        "fields": {
+          "notice": {
+            "site": "B",
+            "outer_sequence": 21,
+            "role": "relay"
+          }
+        },
+        "idl_loaded": true,
+        "decoded_bytes": 56,
+        "consumed_bytes": 56,
+        "carrier_range": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 247,
+          "end": 303,
+          "length": 56
+        },
+        "wire_bytes": 56,
+        "decompressed_bytes": 56,
+        "compressed_payload_range": {
+          "volume_id": "VOL_PRIMARY",
+          "start": 247,
+          "end": 303,
+          "length": 56
+        },
+        "compressed_bytes": 56
+      },
+      "sha256": "afc73c9d9d3274a7c74d03ab30f133ea1f99f1f17d1582b9ebcda1b535cb9d75",
+      "error": null
+    }
+  ]
+}

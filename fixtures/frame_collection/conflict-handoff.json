@@ -1,0 +1,67 @@
+{
+  "schema": "gsb-thrift-frame-handoff/1",
+  "description": "Two same-confirmation-order rolls overlap on F2; bytes differ -> F0002 pending, F0001/F0003 readable",
+  "anchor_volume": "VOL_PEER_A",
+  "idl": "frame_collection.thrift",
+  "volumes": [
+    {
+      "id": "VOL_PEER_A",
+      "path": "conflict-roll-a.bin",
+      "confirmation_order": 1,
+      "role": "primary-roll"
+    },
+    {
+      "id": "VOL_PEER_B",
+      "path": "conflict-roll-b.bin",
+      "confirmation_order": 1,
+      "role": "peer-roll"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "CB0",
+      "offset": 0,
+      "signature": "gsb1109-sig:CB0:1",
+      "confirm_seq": 1,
+      "signed_by": "handoff-clerk",
+      "detail": "start"
+    },
+    {
+      "id": "CB1",
+      "offset": 92,
+      "signature": "gsb1109-sig:CB1:2",
+      "confirm_seq": 2,
+      "signed_by": "handoff-clerk",
+      "detail": "F1/F2"
+    },
+    {
+      "id": "CB2",
+      "offset": 181,
+      "signature": "gsb1109-sig:CB2:3",
+      "confirm_seq": 3,
+      "signed_by": "handoff-clerk",
+      "detail": "F2/F3 overlap end"
+    },
+    {
+      "id": "CB3",
+      "offset": 271,
+      "signature": "gsb1109-sig:CB3:4",
+      "confirm_seq": 4,
+      "signed_by": "handoff-clerk",
+      "detail": "end"
+    }
+  ],
+  "fragments": [
+    {
+      "id": "PEER_MID",
+      "volume_id": "VOL_PEER_B",
+      "source_start": 92,
+      "source_end": 179,
+      "from_boundary": "CB1",
+      "to_boundary": "CB2",
+      "confirmation_order": 1,
+      "role": "peer-roll",
+      "note": "Same-level overlapping dump with different bytes."
+    }
+  ]
+}

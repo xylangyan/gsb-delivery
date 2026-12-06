@@ -1,0 +1,358 @@
+{
+  "schema": "gsb-thrift-frame-index-manifest/1",
+  "handoff": {
+    "schema": "gsb-thrift-frame-handoff/1",
+    "description": "Two same-confirmation-order rolls overlap on F2; bytes differ -> F0002 pending, F0001/F0003 readable",
+    "anchor_volume": "VOL_PEER_A",
+    "idl": "frame_collection.thrift",
+    "volumes": [
+      {
+        "id": "VOL_PEER_A",
+        "path": "conflict-roll-a.bin",
+        "confirmation_order": 1,
+        "role": "primary-roll"
+      },
+      {
+        "id": "VOL_PEER_B",
+        "path": "conflict-roll-b.bin",
+        "confirmation_order": 1,
+        "role": "peer-roll"
+      }
+    ],
+    "boundaries": [
+      {
+        "id": "CB0",
+        "offset": 0,
+        "signature": "gsb1109-sig:CB0:1",
+        "confirm_seq": 1,
+        "signed_by": "handoff-clerk",
+        "detail": "start"
+      },
+      {
+        "id": "CB1",
+        "offset": 92,
+        "signature": "gsb1109-sig:CB1:2",
+        "confirm_seq": 2,
+        "signed_by": "handoff-clerk",
+        "detail": "F1/F2"
+      },
+      {
+        "id": "CB2",
+        "offset": 181,
+        "signature": "gsb1109-sig:CB2:3",
+        "confirm_seq": 3,
+        "signed_by": "handoff-clerk",
+        "detail": "F2/F3 overlap end"
+      },
+      {
+        "id": "CB3",
+        "offset": 271,
+        "signature": "gsb1109-sig:CB3:4",
+        "confirm_seq": 4,
+        "signed_by": "handoff-clerk",
+        "detail": "end"
+      }
+    ],
+    "fragments": [
+      {
+        "id": "PEER_MID",
+        "volume_id": "VOL_PEER_B",
+        "source_start": 92,
+        "source_end": 179,
+        "from_boundary": "CB1",
+        "to_boundary": "CB2",
+        "confirmation_order": 1,
+        "role": "peer-roll",
+        "note": "Same-level overlapping dump with different bytes."
+      }
+    ]
+  },
+  "volumes": [
+    {
+      "id": "VOL_PEER_A",
+      "size": 271,
+      "sha256": "3f342ec42e342edb5fc30615f03aad84d5b20ee97a5834a4f27c7f819dceb90d",
+      "path": "conflict-roll-a.bin"
+    },
+    {
+      "id": "VOL_PEER_B",
+      "size": 269,
+      "sha256": "f8d9ca3c88addb5c4a271f615cb1e707e84318a02b700b4fdbaadd928a85dc88",
+      "path": "conflict-roll-b.bin"
+    }
+  ],
+  "idl": "frame_collection.thrift",
+  "gates": [
+    {
+      "fragment_id": "PEER_MID",
+      "adopted": true,
+      "checks": [
+        {
+          "name": "volume-present",
+          "ok": true,
+          "detail": "volume 'VOL_PEER_B'"
+        },
+        {
+          "name": "range-within-volume",
+          "ok": true,
+          "detail": "[92,179) of 269"
+        },
+        {
+          "name": "boundary-span-ordered",
+          "ok": true,
+          "detail": "CB1->CB2 covers 1 slot(s)"
+        },
+        {
+          "name": "boundaries-signed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "frame-count-matches-boundaries",
+          "ok": true,
+          "detail": "fragment has 1 frames, span needs 1"
+        },
+        {
+          "name": "fragment-frames-valid",
+          "ok": true,
+          "detail": "framed-binary"
+        },
+        {
+          "name": "whole-range-compatible-evidence",
+          "ok": true,
+          "detail": "all covered signed slots present in anchor roll"
+        }
+      ],
+      "frame_count": 1
+    }
+  ],
+  "records": [
+    {
+      "frame_id": "F0001",
+      "slot": 0,
+      "from_boundary": "CB0",
+      "to_boundary": "CB1",
+      "status": "ok",
+      "reason": null,
+      "protocol": "framed-binary",
+      "inner_protocol": "binary",
+      "adopted": {
+        "evidence_id": "anchor:VOL_PEER_A",
+        "volume_id": "VOL_PEER_A",
+        "start": 0,
+        "end": 92,
+        "order": 1,
+        "role": "primary-roll",
+        "sha256": "bc23d0a6a14f96da2b898be72706c483a34d0f63c7828161d4731121350d7612"
+      },
+      "evidence": [
+        {
+          "evidence_id": "anchor:VOL_PEER_A",
+          "volume_id": "VOL_PEER_A",
+          "start": 0,
+          "end": 92,
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "bc23d0a6a14f96da2b898be72706c483a34d0f63c7828161d4731121350d7612"
+        }
+      ],
+      "corroborating": [],
+      "conflicts": [],
+      "gate_notes": [],
+      "frame_range": {
+        "volume_id": "VOL_PEER_A",
+        "start": 0,
+        "end": 92,
+        "length": 92
+      },
+      "ranges": {
+        "length_prefix": {
+          "volume_id": "VOL_PEER_A",
+          "start": 0,
+          "end": 4,
+          "length": 4
+        },
+        "message": {
+          "volume_id": "VOL_PEER_A",
+          "start": 4,
+          "end": 92,
+          "length": 88
+        }
+      },
+      "header": null,
+      "message": {
+        "method": "appendCapture",
+        "message_type": 1,
+        "seqid": 1,
+        "fields": {
+          "record": {
+            "site": "A",
+            "sequence": 1,
+            "command_note": "independent-before",
+            "tags": [
+              "before"
+            ]
+          }
+        },
+        "idl_loaded": true,
+        "decoded_bytes": 88,
+        "consumed_bytes": 88,
+        "carrier_range": {
+          "volume_id": "VOL_PEER_A",
+          "start": 4,
+          "end": 92,
+          "length": 88
+        },
+        "wire_bytes": 88
+      },
+      "sha256": "bc23d0a6a14f96da2b898be72706c483a34d0f63c7828161d4731121350d7612",
+      "error": null
+    },
+    {
+      "frame_id": "F0002",
+      "slot": 1,
+      "from_boundary": "CB1",
+      "to_boundary": "CB2",
+      "status": "pending_verification",
+      "reason": "same_level_conflicting_bytes",
+      "protocol": null,
+      "inner_protocol": null,
+      "adopted": null,
+      "evidence": [
+        {
+          "evidence_id": "anchor:VOL_PEER_A",
+          "volume_id": "VOL_PEER_A",
+          "start": 92,
+          "end": 181,
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "0d0cdd86a045f90ec7b419953097d8f254ad4cba6a19f3fa06a5d300348e101b"
+        },
+        {
+          "evidence_id": "PEER_MID",
+          "volume_id": "VOL_PEER_B",
+          "start": 92,
+          "end": 179,
+          "order": 1,
+          "role": "peer-roll",
+          "sha256": "bf0df5bb44d697de04db42eeb047df657d2d352e04af096c153164c25372dbdc"
+        }
+      ],
+      "corroborating": [],
+      "conflicts": [
+        {
+          "evidence_id": "anchor:VOL_PEER_A",
+          "range": {
+            "volume_id": "VOL_PEER_A",
+            "start": 92,
+            "end": 181,
+            "length": 89
+          },
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "0d0cdd86a045f90ec7b419953097d8f254ad4cba6a19f3fa06a5d300348e101b"
+        },
+        {
+          "evidence_id": "PEER_MID",
+          "range": {
+            "volume_id": "VOL_PEER_B",
+            "start": 92,
+            "end": 179,
+            "length": 87
+          },
+          "order": 1,
+          "role": "peer-roll",
+          "sha256": "bf0df5bb44d697de04db42eeb047df657d2d352e04af096c153164c25372dbdc"
+        }
+      ],
+      "gate_notes": [],
+      "frame_range": null,
+      "ranges": {},
+      "header": null,
+      "message": null,
+      "sha256": null,
+      "error": "same confirmation order evidences disagree on the overlapping bytes; frame held for verification"
+    },
+    {
+      "frame_id": "F0003",
+      "slot": 2,
+      "from_boundary": "CB2",
+      "to_boundary": "CB3",
+      "status": "ok",
+      "reason": null,
+      "protocol": "framed-binary",
+      "inner_protocol": "binary",
+      "adopted": {
+        "evidence_id": "anchor:VOL_PEER_A",
+        "volume_id": "VOL_PEER_A",
+        "start": 181,
+        "end": 271,
+        "order": 1,
+        "role": "primary-roll",
+        "sha256": "401423c2969fa1cadce37e42d8bcc28d591fd3a8b980f4c17f4ee8c183e7fc14"
+      },
+      "evidence": [
+        {
+          "evidence_id": "anchor:VOL_PEER_A",
+          "volume_id": "VOL_PEER_A",
+          "start": 181,
+          "end": 271,
+          "order": 1,
+          "role": "primary-roll",
+          "sha256": "401423c2969fa1cadce37e42d8bcc28d591fd3a8b980f4c17f4ee8c183e7fc14"
+        }
+      ],
+      "corroborating": [],
+      "conflicts": [],
+      "gate_notes": [],
+      "frame_range": {
+        "volume_id": "VOL_PEER_A",
+        "start": 181,
+        "end": 271,
+        "length": 90
+      },
+      "ranges": {
+        "length_prefix": {
+          "volume_id": "VOL_PEER_A",
+          "start": 181,
+          "end": 185,
+          "length": 4
+        },
+        "message": {
+          "volume_id": "VOL_PEER_A",
+          "start": 185,
+          "end": 271,
+          "length": 86
+        }
+      },
+      "header": null,
+      "message": {
+        "method": "appendCapture",
+        "message_type": 1,
+        "seqid": 3,
+        "fields": {
+          "record": {
+            "site": "A",
+            "sequence": 3,
+            "command_note": "independent-after",
+            "tags": [
+              "after"
+            ]
+          }
+        },
+        "idl_loaded": true,
+        "decoded_bytes": 86,
+        "consumed_bytes": 86,
+        "carrier_range": {
+          "volume_id": "VOL_PEER_A",
+          "start": 185,
+          "end": 271,
+          "length": 86
+        },
+        "wire_bytes": 86
+      },
+      "sha256": "401423c2969fa1cadce37e42d8bcc28d591fd3a8b980f4c17f4ee8c183e7fc14",
+      "error": null
+    }
+  ]
+}
