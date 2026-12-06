@@ -1,4 +1,5 @@
 import gc
+import threading
 from contextlib import contextmanager
 
 import msgpack
@@ -24,20 +25,29 @@ class _MsgpackExtensions:
       does not recognize it.
     """
 
-    __slots__ = ("_ext",)
+    __slots__ = ("_ext", "_lock")
 
     def __init__(self):
         self._ext = {}
+        self._lock = threading.Lock()
 
     def register(self, name, func):
         """Register a custom encoder/decoder function"""
-        self._ext[name] = func
+        with self._lock:
+            self._ext[name] = func
 
     def deregister(self, name):
-        del self._ext[name]
+        with self._lock:
+            del self._ext[name]
+
+    def _snapshot(self):
+        """Copy the registered callbacks in registration order. The lock is
+        only held for the copy, never while running any callback."""
+        with self._lock:
+            return tuple(self._ext.values())
 
     def _run(self, obj):
-        for func in self._ext.values():
+        for func in self._snapshot():
             out = func(obj)
             if out is not obj:
                 return out
@@ -90,14 +100,79 @@ msgpack_encoders.register("complex", func=encode_complex)
 msgpack_decoders.register("complex", func=decode_complex)
 
 
+class _DecodeGcGuard:
+    """Process-wide reference-counted guard for the gc state during decoding.
+
+    msgpack-python docs suggest disabling gc before unpacking large messages.
+    The gc state from before the first decode scope is entered is restored
+    only after the last concurrently active scope has exited, whether it
+    exits normally or with an error.
+    """
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._count = 0
+        self._was_enabled = True
+
+    def acquire(self):
+        with self._lock:
+            if self._count == 0:
+                self._was_enabled = gc.isenabled()
+                gc.disable()
+            self._count += 1
+
+    def release(self):
+        with self._lock:
+            self._count -= 1
+            if self._count == 0 and self._was_enabled:
+                gc.enable()
+
+
+_decode_gc = _DecodeGcGuard()
+_decode_state = threading.local()
+
+
+def _make_object_hook(decoders):
+    """Build an object hook bound to one fixed, ordered decoder version."""
+
+    def object_hook(obj):
+        for func in decoders:
+            out = func(obj)
+            if out is not obj:
+                return out
+        return obj
+
+    return object_hook
+
+
 @contextmanager
-def _without_gc():
-    """msgpack-python docs suggest disabling gc before unpacking large messages"""
-    gc.disable()
+def _decode_scope():
+    """Scope for decoding one msgpack input (from bytes or file).
+
+    The decoder version is fixed when the scope is entered and shared by all
+    objects decoded within it, so a registry change mid-decode never mixes
+    two versions in one document. A scope entered while another decode is in
+    progress on the same thread (e.g. a decoder callback that decodes another
+    document) reuses the enclosing scope's version, while a scope entered on
+    a different thread sees the current registry. Registration and decoding
+    never block on each other's locks while callbacks are running.
+    """
+    _decode_gc.acquire()
     try:
-        yield
+        decoders = getattr(_decode_state, "decoders", None)
+        if decoders is None:
+            decoders = msgpack_decoders._snapshot()
+            _decode_state.decoders = decoders
+            owns_decoders = True
+        else:
+            owns_decoders = False
+        try:
+            yield _make_object_hook(decoders)
+        finally:
+            if owns_decoders:
+                _decode_state.decoders = None
     finally:
-        gc.enable()
+        _decode_gc.release()
 
 
 def msgpack_dumps(data: JSONInputBin) -> bytes:
@@ -123,9 +198,9 @@ def msgpack_loads(data: bytes, use_list: bool = True) -> JSONOutputBin:
         deserialization slower.
     RETURNS: The deserialized Python object.
     """
-    with _without_gc():
+    with _decode_scope() as object_hook:
         return msgpack.loads(
-            data, raw=False, use_list=use_list, object_hook=msgpack_decoders._run
+            data, raw=False, use_list=use_list, object_hook=object_hook
         )
 
 
@@ -133,7 +208,7 @@ def write_msgpack(path: FilePath, data: JSONInputBin) -> None:
     """Create a msgpack file and dump contents.
 
     location (FilePath): The file path.
-    data (JSONInputBin): The data to serialize.
+    data (FilePath): The data to serialize.
     """
     file_path = force_path(path, require_exists=False)
     with file_path.open("wb") as f:
@@ -149,7 +224,7 @@ def read_msgpack(path: FilePath, use_list: bool = True) -> JSONOutputBin:
     RETURNS (JSONOutputBin): The loaded and deserialized content.
     """
     file_path = force_path(path)
-    with file_path.open("rb") as f, _without_gc():
+    with file_path.open("rb") as f, _decode_scope() as object_hook:
         return msgpack.load(
-            f, raw=False, use_list=use_list, object_hook=msgpack_decoders._run
+            f, raw=False, use_list=use_list, object_hook=object_hook
         )
