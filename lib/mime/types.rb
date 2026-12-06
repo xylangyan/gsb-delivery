@@ -72,6 +72,32 @@ class MIME::Types
   def initialize
     @type_variants = Container.new
     @extension_index = Container.new
+    @revision_version = 0
+  end
+
+  # The number of directory corrections (MIME::Types::Revision) that have
+  # been applied to this catalog. A MIME::Types::Query opened against the
+  # catalog is pinned to this value for its whole lifetime.
+  def revision_version
+    @revision_version || 0
+  end
+
+  # Applies an atomic directory correction. The revision is verified
+  # against every live catalog before any definition is touched, so an
+  # invalid or withdrawn change leaves no catalog in a half-applied state.
+  # Catalogs sharing a corrected MIME::Type definition all update their
+  # extension holdings through the normal reindex broadcast.
+  def apply_revision(revision)
+    MIME::Types.send(:apply_revision_to_instances, revision)
+    self
+  end
+
+  # Opens a version-pinned read session. All lookups performed on the
+  # returned MIME::Types::Query resolve against the catalog revision that
+  # was current when the query opened, regardless of corrections applied
+  # later.
+  def query
+    MIME::Types::Query.new(self)
   end
 
   # Returns the number of known type variants.
@@ -201,12 +227,30 @@ class MIME::Types
 
   private
 
+  def owns_type?(mime_type)
+    @type_variants[mime_type.simplified].any? { |variant| variant.equal?(mime_type) }
+  end
+
+  def extension_snapshot
+    @extension_index.to_hash.transform_values(&:to_a)
+  end
+
+  def bump_revision_version!
+    @revision_version = revision_version + 1
+  end
+
   def add_type_variant!(mime_type)
     @type_variants.add(mime_type.simplified, mime_type)
   end
 
-  def reindex_extensions!(mime_type)
-    return unless @type_variants[mime_type.simplified].include?(mime_type)
+  def reindex_extensions!(mime_type, previous_extensions = nil)
+    return unless owns_type?(mime_type)
+
+    if previous_extensions
+      previous_extensions.each do |ext|
+        @extension_index.remove(ext, mime_type) unless mime_type.extensions.include?(ext)
+      end
+    end
 
     index_extensions!(mime_type)
   end
@@ -238,6 +282,8 @@ require "mime/types/cache"
 require "mime/types/container"
 require "mime/types/loader"
 require "mime/types/logger"
+require "mime/types/revision"
+require "mime/types/query"
 require "mime/types/_columnar"
 require "mime/types/registry"
 require "mime/types/version"

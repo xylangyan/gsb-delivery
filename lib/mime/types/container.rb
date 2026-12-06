@@ -92,6 +92,15 @@ class MIME::Types::Container # :nodoc:
     (container[key] ||= Set.new).add(value)
   end
 
+  # Removes a +value+ from the Set stored at +key+. When the Set becomes empty
+  # after the removal, the +key+ is removed from the container entirely.
+  def remove(key, value)
+    return unless (set = container[key])
+
+    set.delete(value)
+    container.delete(key) if set.empty?
+  end
+
   def marshal_dump
     {}.merge(container)
   end

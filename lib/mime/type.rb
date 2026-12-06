@@ -329,8 +329,9 @@ class MIME::Type
   ##
   def extensions=(value) # :nodoc:
     clear_sort_priority
+    previous_extensions = defined?(@extensions) ? @extensions.to_a : []
     @extensions = Set[*Array(value).flatten.compact].freeze
-    MIME::Types.send(:reindex_extensions, self)
+    MIME::Types.send(:reindex_extensions, self, previous_extensions)
   end
 
   # Merge the +extensions+ provided into this MIME::Type. The extensions added

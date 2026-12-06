@@ -42,6 +42,16 @@ class << MIME::Types
     __types__.add(*types)
   end
 
+  # MIME::Types#apply_revision against the default MIME::Types registry.
+  def apply_revision(revision)
+    __types__.apply_revision(revision)
+  end
+
+  # MIME::Types#query against the default MIME::Types registry.
+  def query
+    __types__.query
+  end
+
   private
 
   def lazy_load?
@@ -78,11 +88,35 @@ class << MIME::Types
     @__instances__ ||= Set.new
   end
 
-  def reindex_extensions(type)
+  def reindex_extensions(type, previous_extensions = nil)
     __instances__.each do |instance|
-      instance.send(:reindex_extensions!, type)
+      instance.send(:reindex_extensions!, type, previous_extensions)
     end
     true
+  end
+
+  # Applies a verified revision to every catalog instance. Verification
+  # runs across all instances before any definition changes, so a revision
+  # that references a withdrawn extension or an unknown definition rejects
+  # atomically and no catalog can expose a half-applied change group.
+  def apply_revision_to_instances(revision)
+    instances = __instances__.to_a
+
+    affected = revision.verify!(instances)
+
+    revision.changes.each do |change|
+      type = change.fetch(:type)
+
+      type.extensions = type.extensions - change[:remove] + change[:add]
+
+      if change[:set_preferred]
+        type.preferred_extension = change[:preferred_extension]
+      end
+    end
+
+    affected.each { |instance| instance.send(:bump_revision_version!) }
+
+    revision
   end
 end
 

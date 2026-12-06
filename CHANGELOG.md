@@ -2,6 +2,33 @@
 
 ## NEXT / YYYY-MM-DD
 
+### Fixes
+
+- Re-registering a MIME::Type's extensions through `MIME::Type#extensions=`
+  now withdraws extensions that are no longer present from every catalog
+  holding the definition, instead of leaving stale entries in the extension
+  index. Catalog ownership for reindexing is decided by object identity, so
+  an independently registered type that merely compares equal can no longer
+  be updated in a catalog that does not hold it.
+
+### Features
+
+- Added `MIME::Types::Revision`, an atomic directory correction that can
+  withdraw an extension from one definition, hand it to another
+  registration, and swap preferred extensions in one validated operation.
+  Revisions only accept non-empty ASCII lowercase alphanumeric extensions;
+  an invalid shape or a change against an already-withdrawn extension
+  rejects the whole revision before any catalog changes.
+- Added `MIME::Types#apply_revision` and the matching
+  `MIME::Types.apply_revision` entry point for the default registry.
+- Added `MIME::Types#query`, returning a version-pinned
+  `MIME::Types::Query`. A query snapshots the catalog revision at open
+  time, so a whole group of files is resolved against the clean catalog
+  from that moment even when a correction is published between lookups.
+  Results are `MIME::Types::Query::Match` receipts identifying the concrete
+  definition, the catalog revision, the effective extensions, and the
+  reason two same-display-name matches come from separate registrations.
+
 ### Governance
 
 As of 2025-10-15, all contribution commits require `Signed-off-by` trailers to

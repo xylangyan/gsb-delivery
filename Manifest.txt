@@ -19,7 +19,9 @@ lib/mime/types/deprecations.rb
 lib/mime/types/full.rb
 lib/mime/types/loader.rb
 lib/mime/types/logger.rb
+lib/mime/types/query.rb
 lib/mime/types/registry.rb
+lib/mime/types/revision.rb
 lib/mime/types/version.rb
 licences/dco.txt
 test/bad-fixtures/malformed
@@ -33,3 +35,4 @@ test/test_mime_types_cache.rb
 test/test_mime_types_class.rb
 test/test_mime_types_lazy.rb
 test/test_mime_types_loader.rb
+test/test_mime_types_revision.rb
