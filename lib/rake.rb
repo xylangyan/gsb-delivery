@@ -60,6 +60,7 @@ require_relative "rake/name_space"
 require_relative "rake/task_manager"
 require_relative "rake/application"
 require_relative "rake/backtrace"
+require_relative "rake/intake"
 
 # :stopdoc:
 #

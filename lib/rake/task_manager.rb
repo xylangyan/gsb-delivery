@@ -6,6 +6,11 @@ module Rake
     # Track the last comment made in the Rakefile.
     attr_accessor :last_description
 
+    # List of the defined rules.  Each rule is a
+    # [pattern, arg_names, extensions, order_only, block] tuple, kept in
+    # the order the rules were declared.
+    attr_reader :rules
+
     def initialize # :nodoc:
       super
       @tasks = Hash.new
@@ -162,6 +167,13 @@ module Rake
     rescue Rake::RuleRecursionOverflowError => ex
       ex.add_target(task_name)
       fail ex
+    end
+
+    # Compute the source list a rule's +extensions+ produce for
+    # +task_name+, using the same expansion Rake uses when attempting
+    # rules.  Handles suffix extensions as well as fixed source names.
+    def rule_sources(task_name, task_pattern, extensions)
+      make_sources(task_name, task_pattern, extensions)
     end
 
     # List of all defined tasks in this application.
