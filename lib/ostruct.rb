@@ -490,3 +490,5 @@ class OpenStruct
     private :block_given!
   end
 end
+
+require_relative "ostruct/field_handover"

@@ -66,6 +66,41 @@ Removing the presence of an attribute requires the execution of the delete_field
   first_pet == second_pet   # => true
 ```
 
+## Batch field handover
+
+When rows come from several suppliers, the same original field can be spelled as
+both a string and a symbol key, and can also collide with a method defined on a
+receiving subclass. `OpenStruct.field_handover` runs one batch in which every
+original field keeps a single approved name across all receiving classes.
+
+Reads go straight to the internal table, so `"grade"` and `:grade` stay distinct
+and no attribute method (including side-effecting builtins such as `display`) is
+ever invoked during verification.
+
+```ruby
+  require "ostruct"
+
+  class DepotRow < OpenStruct
+    def grade; "待验"; end
+  end
+
+  batch = OpenStruct.field_handover(receivers: [OpenStruct, DepotRow])
+  batch.take(row_a, row_b)
+  batch.publish!("grade" => :grade_text, :grade => :grade_mark,
+                 :board => :display, :screen => :display)
+
+  batch.read(row, :grade_text)   # new entry: resolves the approved name
+  batch.legacy_read(row, "grade") # old entry: reads the original key directly
+```
+
+An approved name may be shared by two original fields only while they never occur
+on the same receiver. A later row that makes them overlap, or a receiving method
+with the same name, is reported by `blockage_for`; `replan` then chooses the
+cheapest replacement by the number of affected historical read points (equal cost
+follows approval order) and yields a mapping for an atomic `republish!`. An invalid
+batch raises and leaves no intermediate release, while older releases stay
+readable through `read(row, name, release: version)`.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
