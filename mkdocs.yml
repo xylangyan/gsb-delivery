@@ -94,6 +94,7 @@ nav:
           - BottomUp: code-reference/detection/bottomup-reference.md
           - Window: code-reference/detection/window-reference.md
           - L1Potts: code-reference/detection/l1potts-reference.md
+      - Offline Binseg audit: code-reference/audit-reference.md
       - Cost functions:
           - 'CostL1': code-reference/costs/costl1-reference.md
           - 'CostL2': code-reference/costs/costl2-reference.md

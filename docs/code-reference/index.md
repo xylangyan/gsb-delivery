@@ -7,6 +7,8 @@ Roughly, each module corresponds to a certain type of procedure:
 
 - `ruptures.base`: base classes;
 - `ruptures.detection`: search methods;
+- `ruptures.audit`: offline review of a penalty-driven Binseg report against
+  exact global L2 segmentations;
 - `ruptures.costs`: costs functions;
 - `ruptures.datasets`: data set generating utilities;
 - `ruptures.metrics`: evaluation metrics;
