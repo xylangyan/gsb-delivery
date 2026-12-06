@@ -1,0 +1,13 @@
+# 签单一:只改 consumer_one 的 timeout(局部覆写,两口联合可满足)
+signoff: consumer_one 超时更正
+target: consumer_one
+signature:
+  base_table: {retries: 3, timeout: 30, mode: base}
+  derived_table: {retries: 3, timeout: 60, mode: base}
+  consumer_two: {retries: 3, timeout: 60, mode: base, label: second}
+expect:
+  timeout: 45
+changes:
+  - op: set
+    key: "timeout"
+    value: 45

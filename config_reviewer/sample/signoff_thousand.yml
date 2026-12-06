@@ -1,0 +1,15 @@
+# 签单二:只改 consumer_one 的裸键 1000(就地改写)。
+# 该命令只能在 strict_integer 口达成目标;默认口中 `1,000` 字面仍遮蔽它,
+# 强行达成会额外改变 strict_integer 口的未签键 "1,000" —— 不可联合满足。
+signoff: consumer_one 千位键更正
+target: consumer_one
+signature:
+  base_table: {retries: 3, timeout: 30, mode: base}
+  derived_table: {retries: 3, timeout: 60, mode: base}
+  consumer_two: {retries: 3, timeout: 60, mode: base, label: second}
+expect:
+  1000: 999
+changes:
+  - op: set
+    key: "1000"
+    value: 999

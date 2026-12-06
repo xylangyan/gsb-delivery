@@ -1,0 +1,78 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# 配置审阅器 CLI
+#   ruby bin/review CONFIG.yml                      双口来源报告 + 键面分歧
+#   ruby bin/review CONFIG.yml --signoff S.yml [--out OUT.yml]
+#                                                   应用签单并双口验证,写出出件
+require "optparse"
+
+here = File.expand_path(__dir__)
+$LOAD_PATH.unshift File.join(here, "..", "lib")          # config_reviewer/lib
+$LOAD_PATH.unshift File.expand_path(File.join(here, "..", "..", "lib")) # 仓库内 psych
+
+require "config_reviewer"
+
+options = {}
+parser = OptionParser.new do |o|
+  o.banner = "usage: review CONFIG.yml [--signoff SIGNOFF.yml] [--out OUT.yml]"
+  o.on("--signoff PATH") { |v| options[:signoff] = v }
+  o.on("--out PATH") { |v| options[:out] = v }
+end
+parser.parse!(ARGV)
+
+config_path = ARGV.shift or abort parser.to_s
+yaml = File.read(config_path)
+
+include ConfigReviewer # rubocop:disable Style/MixinUsage
+
+resolvers = {
+  default: Resolver.new(yaml),
+  strict: Resolver.new(yaml, strict_integer: true),
+}
+
+# 与真实 Psych 读取对拍
+parity = {
+  default: resolvers[:default].effective_document == Psych.safe_load(yaml, aliases: true),
+  strict: resolvers[:strict].effective_document == Psych.safe_load(yaml, aliases: true, strict_integer: true),
+}
+
+puts "== 来源报告(默认整数模式)=="
+print Reporter.source_report(resolvers[:default])
+puts
+puts "== 来源报告(strict_integer 模式)=="
+print Reporter.source_report(resolvers[:strict])
+puts
+puts "== 双口键面分歧 =="
+div = Reporter.divergence_report(resolvers[:default], resolvers[:strict])
+puts(div.empty? ? "(无)" : div)
+puts "解析器对拍(原始配置): 默认口 #{parity[:default] ? '一致' : '不一致!'} / strict_integer 口 #{parity[:strict] ? '一致' : '不一致!'}"
+puts
+
+if options[:signoff]
+  report = Verifier.new(yaml, options[:signoff]).run
+  puts "== 签单验证: #{options[:signoff]} =="
+  print Reporter.verify_report(report)
+
+  out_path = options[:out]
+  if out_path
+    File.write(out_path, report.corrected_yaml)
+    puts
+    puts "== 出件有效匹配: #{out_path} =="
+    artifact = File.read(out_path)
+    artifact_resolvers = {
+      default: Resolver.new(artifact),
+      strict: Resolver.new(artifact, strict_integer: true),
+    }
+    real = {
+      default: Psych.safe_load(artifact, aliases: true),
+      strict: Psych.safe_load(artifact, aliases: true, strict_integer: true),
+    }
+    puts "真实 Psych 读取对拍: 默认口 #{artifact_resolvers[:default].effective_document == real[:default] ? '一致' : '不一致!'} / " \
+         "strict_integer 口 #{artifact_resolvers[:strict].effective_document == real[:strict] ? '一致' : '不一致!'}"
+    puts "[默认整数模式]"
+    print Reporter.effective_match_report(artifact_resolvers[:default])
+    puts "[strict_integer 模式]"
+    print Reporter.effective_match_report(artifact_resolvers[:strict])
+  end
+end

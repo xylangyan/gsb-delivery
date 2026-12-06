@@ -1,0 +1,28 @@
+# ============================
+# 评审样例:共享默认表 + 两个消费映射
+# ============================
+
+# 基础锚:共享默认表
+base_table: &base
+  retries: 3        # 重试次数
+  timeout: 30       # 基础超时(秒)
+  mode: base
+
+# 派生锚:在基础锚上覆盖一个局部键
+derived_table: &derived
+  <<: *base         # 继承基础锚
+  timeout: 60       # 派生覆盖:超时提高
+
+# 消费映射一:先并 base 再并 derived(列表中靠前者优先)
+consumer_one:
+  <<: [*base, *derived]
+  retries: 5        # 本地覆写
+  1000: bare-literal      # 裸键
+  1,000: grouped-literal  # 分组写法:默认口与上一行同键,strict_integer 口独立
+  !!str <<: literal-chevrons  # 带 !!str 的 "<<" 是普通字符串键,不是合并键
+  timeout: 45
+
+# 消费映射二:合并顺序相反(derived 优先)
+consumer_two:
+  <<: [*derived, *base]
+  label: second

@@ -1,0 +1,13 @@
+# 签单三:只改 consumer_two 的合并别名(重写别名,两口联合可满足)
+signoff: consumer_two 别名重写
+target: consumer_two
+signature:
+  base_table: {retries: 3, timeout: 30, mode: base}
+  derived_table: {retries: 3, timeout: 60, mode: base}
+  consumer_one: {retries: 5, timeout: 30, mode: base}
+expect:
+  timeout: 30
+changes:
+  - op: rewrite_alias
+    from: derived
+    to: base
