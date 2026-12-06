@@ -81,6 +81,34 @@ Work in progress algorithms that compare two strings as array of bits:
 
 See [blog post](https://articles.life4web.ru/other/ncd/) for more details about NCD.
 
+`RLENCD` also exposes `merge_plan` for auditing fragments from several incoming
+lines. Each fragment is an original occurrence with a positive run count, and
+only run counts are processed, so counts can reach billions without expansion:
+
+```python
+import textdistance
+
+# occurrence id -> runs of (ascii char, count)
+fragments = {
+    1: [('a', 9)],
+    2: [('a', 1)],
+    3: [('a', 2), ('b', 1)],
+}
+# line 1 lists occurrences 1, 2; line 2 lists occurrence 3. Within a line,
+# earlier occurrences must stay earlier in the merged result.
+plan = textdistance.RLENCD().merge_plan(fragments, lines=[[1, 2], [3]], first=1)
+plan.order            # (1, 2, 3)
+plan.fragment_sizes   # (2, 1, 3)
+plan.compressed_size  # 4
+plan.distance         # 0.6666666666666666, same NCD formula as rle_ncd
+plan.runs             # merged runs, each listing the occurrences it spans
+```
+
+`before=[(a, b)]` adds explicit orders and `conflicts` reports contradictory
+requests instead of returning a plan. On equal sizes the lexicographically
+first occurrence sequence wins.
+
+
 ### Phonetic
 
 | Algorithm                                                                    | Class    | Functions |
