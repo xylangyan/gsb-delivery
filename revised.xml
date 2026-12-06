@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collection xmlns:p="urn:gsb:p" xmlns:q="urn:gsb:q">
+  <batch type="array">
+    <slot type="array">
+      <q:note type="integer">40</q:note>
+      <q:note type="integer">50</q:note>
+    </slot>
+    <slot type="array">
+      <p:line type="integer">007</p:line>
+      <q:fee type="integer">8</q:fee>
+      <q:audit type="integer">007</q:audit>
+    </slot>
+  </batch>
+  <ledger type="array">
+    <q:fee type="integer">9</q:fee>
+  </ledger>
+</collection>
