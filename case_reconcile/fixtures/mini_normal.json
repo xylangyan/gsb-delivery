@@ -1,0 +1,78 @@
+{
+  "说明": "GSB1109-PERSONAL-60153 题面小单校准夹具（A/B + 纸票7/8）",
+  "tickets": [
+    {
+      "号": "7",
+      "工单次序": 0,
+      "品号": "P-7",
+      "全文": "Traceback (most recent call last):\n  File \"/srv/line/dispatch_stack.py\", line 137, in run_dispatch\n    raise RuntimeError(\"stack count mismatch\")\nRuntimeError: stack count mismatch\n",
+      "允许的机台列表": [
+        "甲",
+        "乙"
+      ],
+      "strict": true,
+      "班": "白班"
+    },
+    {
+      "号": "8",
+      "工单次序": 1,
+      "品号": "P-8",
+      "全文": "Traceback (most recent call last):\n  File \"/srv/line/dispatch_stack.py\", line 137, in run_dispatch\n    raise RuntimeError(\"stack count mismatch\")\nRuntimeError: stack count mismatch\n",
+      "允许的机台列表": [
+        "乙"
+      ],
+      "strict": true,
+      "班": "白班"
+    }
+  ],
+  "originals": [
+    {
+      "tb_frame": {
+        "f_globals": {
+          "__file__": "/srv/line/dispatch_stack.py",
+          "__name__": "dispatch_stack"
+        },
+        "f_locals": {
+          "stack": [
+            "a",
+            "b"
+          ]
+        },
+        "f_code": {
+          "co_filename": "/srv/line/dispatch_stack.py",
+          "co_name": "run_dispatch"
+        },
+        "f_lineno": 90
+      },
+      "tb_lineno": 137,
+      "tb_next": null,
+      "原号": "A",
+      "采集机台": "甲",
+      "班": "白班"
+    },
+    {
+      "tb_frame": {
+        "f_globals": {
+          "__file__": "/srv/line/dispatch_stack.py",
+          "__name__": "dispatch_stack"
+        },
+        "f_locals": {
+          "stack": [
+            "a",
+            "b"
+          ]
+        },
+        "f_code": {
+          "co_filename": "/srv/line/dispatch_stack.py",
+          "co_name": "run_dispatch"
+        },
+        "f_lineno": 99
+      },
+      "tb_lineno": 137,
+      "tb_next": null,
+      "原号": "B",
+      "采集机台": "乙",
+      "班": "白班"
+    }
+  ]
+}

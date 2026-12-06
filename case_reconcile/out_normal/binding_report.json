@@ -1,0 +1,216 @@
+{
+  "meta": {
+    "generated_at": "2026-12-07T05:48:16+08:00",
+    "tblib_version": "3.2.2",
+    "rules": {
+      "text_parser": "tblib.Traceback.from_string(text, strict=<ticket.strict>)",
+      "dict_reader": "tblib.Traceback.from_dict(as_dict)",
+      "match_fields": [
+        "co_filename",
+        "co_name(仅纸面写出方法名时核)",
+        "tb_lineno"
+      ],
+      "ignored_evidence": [
+        "tb_frame.f_lineno",
+        "f_globals/__name__",
+        "f_locals"
+      ],
+      "constraints": [
+        "帧序列等长且逐帧顺序一致",
+        "原件机台 ∈ 票允许机台",
+        "同一班 shift 相等",
+        "每票/每原件至多一次"
+      ]
+    }
+  },
+  "counts": {
+    "tickets_total": 2,
+    "tickets_readable": 2,
+    "tickets_unreadable": 0,
+    "originals_total": 2,
+    "edges_total": 3,
+    "maximum_bindings": 2,
+    "fixed_edges_count": 2,
+    "canonical_matched_tickets": 2,
+    "canonical_unmatched_tickets": 0
+  },
+  "maximum_example": {
+    "order_basis": "工单给定纸票次序；原号按自然序；未配排在一切原号之后",
+    "assignments": [
+      {
+        "ticket": "7",
+        "original": "A"
+      },
+      {
+        "ticket": "8",
+        "original": "B"
+      }
+    ],
+    "original_sequence_in_ticket_order": [
+      "A",
+      "B"
+    ],
+    "unmatched_tickets": []
+  },
+  "fixed_relations": [
+    {
+      "ticket": "7",
+      "original": "A"
+    },
+    {
+      "ticket": "8",
+      "original": "B"
+    }
+  ],
+  "tickets": [
+    {
+      "ticket": "7",
+      "order": 0,
+      "product": "P-7",
+      "strict": true,
+      "allowed_machines": [
+        "甲",
+        "乙"
+      ],
+      "shift": "白班",
+      "readable": true,
+      "parse_error": null,
+      "frame_projection": [
+        [
+          "/srv/line/dispatch_stack.py",
+          137,
+          "run_dispatch"
+        ]
+      ],
+      "candidate_originals": [
+        "A",
+        "B"
+      ],
+      "candidate_count": 2,
+      "canonical_original": "A",
+      "matched_in_canonical": true,
+      "can_be_unmatched_in_same_size": false,
+      "fixed_original": "A"
+    },
+    {
+      "ticket": "8",
+      "order": 1,
+      "product": "P-8",
+      "strict": true,
+      "allowed_machines": [
+        "乙"
+      ],
+      "shift": "白班",
+      "readable": true,
+      "parse_error": null,
+      "frame_projection": [
+        [
+          "/srv/line/dispatch_stack.py",
+          137,
+          "run_dispatch"
+        ]
+      ],
+      "candidate_originals": [
+        "B"
+      ],
+      "candidate_count": 1,
+      "canonical_original": "B",
+      "matched_in_canonical": true,
+      "can_be_unmatched_in_same_size": false,
+      "fixed_original": "B"
+    }
+  ],
+  "unreadable_tickets": [],
+  "edges": [
+    {
+      "ticket": "7",
+      "original": "A"
+    },
+    {
+      "ticket": "7",
+      "original": "B"
+    },
+    {
+      "ticket": "8",
+      "original": "B"
+    }
+  ],
+  "groups": [
+    {
+      "shift": "白班",
+      "machine": "乙",
+      "projection": "/srv/line/dispatch_stack.py#137#run_dispatch",
+      "original_count": 1,
+      "original_range": {
+        "min": "B",
+        "max": "B",
+        "count": 1
+      },
+      "original_members": [
+        "B"
+      ],
+      "ticket_count": 2,
+      "ticket_range": {
+        "min": "7",
+        "max": "8",
+        "count": 2
+      },
+      "ticket_members": [
+        "7",
+        "8"
+      ],
+      "paper_projections": [
+        "/srv/line/dispatch_stack.py#137#run_dispatch"
+      ]
+    },
+    {
+      "shift": "白班",
+      "machine": "甲",
+      "projection": "/srv/line/dispatch_stack.py#137#run_dispatch",
+      "original_count": 1,
+      "original_range": {
+        "min": "A",
+        "max": "A",
+        "count": 1
+      },
+      "original_members": [
+        "A"
+      ],
+      "ticket_count": 1,
+      "ticket_range": {
+        "min": "7",
+        "max": "7",
+        "count": 1
+      },
+      "ticket_members": [
+        "7"
+      ],
+      "paper_projections": [
+        "/srv/line/dispatch_stack.py#137#run_dispatch"
+      ]
+    }
+  ],
+  "edge_checks": [
+    {
+      "edge": {
+        "ticket": "8",
+        "original": "B"
+      },
+      "is_fixed": true,
+      "in_candidate_graph": true,
+      "same_size_lists": {
+        "contains": {
+          "7": "A",
+          "8": "B"
+        },
+        "excludes": {
+          "7": "A"
+        },
+        "contains_size": 2,
+        "excludes_size": 1,
+        "contains_is_max": true,
+        "excludes_is_max": false
+      }
+    }
+  ]
+}
