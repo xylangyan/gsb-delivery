@@ -1,9 +1,10 @@
 import asyncio
+import functools
 import inspect
 import sys
 from datetime import datetime, timedelta, timezone
 from logging import basicConfig, getLogger
-from typing import Any, TypeAlias
+from typing import Any, NamedTuple, TypeAlias
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pycron
@@ -18,6 +19,92 @@ logger = getLogger(__name__)
 
 
 ScheduleId: TypeAlias = str
+ScheduleGeneration: TypeAlias = str
+
+#: Generation used for registrations whose source does not report one.
+#: All legacy registrations of the same ``(source, schedule_id)`` share it,
+#: preserving the original identity semantics.
+LEGACY_SCHEDULE_GENERATION: ScheduleGeneration = ""
+
+
+class ScheduleKey(NamedTuple):
+    """Source-scoped identity of one schedule registration.
+
+    A ``schedule_id`` (the source's stable registration number) is only
+    unique inside one source: two different sources may both name a
+    registration ``daily``. ``generation`` is the actual creation epoch
+    reported by the source; it changes when a registration is removed and
+    recreated with the same stable number inside the same source.
+
+    The tuple shape also makes the key usable as a plain mapping key and
+    comparable with ``(source, schedule_id, generation)`` tuples.
+    """
+
+    source: ScheduleSource
+    schedule_id: ScheduleId
+    generation: ScheduleGeneration = LEGACY_SCHEDULE_GENERATION
+
+
+def schedule_generation_of(task: ScheduledTask) -> ScheduleGeneration:
+    """
+    Resolve the creation generation of a scheduled task.
+
+    Sources report the generation on the task's ``schedule_generation``
+    field (the ``generation`` constructor name is accepted as an alias).
+    A ``generation`` attribute on task subclasses is honored as well.
+    Tasks without an explicit generation share the legacy sentinel so that
+    ordinary single-source schedules keep their original identity.
+    """
+    generation: Any = task.schedule_generation
+    if generation is None:
+        generation = getattr(task, "generation", None)
+    if generation is None:
+        return LEGACY_SCHEDULE_GENERATION
+    return str(generation)
+
+
+def schedule_key(source: ScheduleSource, task: ScheduledTask) -> ScheduleKey:
+    """Build the source-scoped identity for a schedule task."""
+    return ScheduleKey(
+        source=source,
+        schedule_id=task.schedule_id,
+        generation=schedule_generation_of(task),
+    )
+
+
+def source_label(source: ScheduleSource) -> str:
+    """Return a human-readable, stable-ish label for a source in logs."""
+    name = getattr(source, "name", None)
+    if isinstance(name, str) and name:
+        return f"{type(source).__name__}({name!r})"
+    return type(source).__name__
+
+
+def discard_running_schedule(
+    running_schedules: dict[ScheduleKey, "asyncio.Task[Any]"],
+    key: ScheduleKey,
+    done_task: "asyncio.Task[Any]",
+) -> None:
+    """
+    Drop a finished send's in-flight slot.
+
+    The slot is removed only when it still points at this exact send task.
+    A late completion of an old generation that reused the same stable
+    schedule number must never release the slot (or otherwise mutate the
+    state) of the current generation's send.
+    """
+    if running_schedules.get(key) is done_task:
+        running_schedules.pop(key, None)
+    if not done_task.cancelled():
+        send_error = done_task.exception()
+        if send_error is not None:
+            logger.warning(
+                "Send task for schedule %s from source %s (generation=%s) failed: %r",
+                key.schedule_id,
+                source_label(key.source),
+                key.generation or "legacy",
+                send_error,
+            )
 
 
 def to_tz_aware(time: datetime) -> datetime:
@@ -225,9 +312,13 @@ class SchedulerLoop:
         self._event_loop = event_loop or asyncio.get_event_loop()
 
         # Variables for control the last run of schedules.
-        self.cron_tasks_last_run: dict[ScheduleId, datetime] = {}
-        self.interval_tasks_last_run: dict[ScheduleId, datetime] = {}
-        self.time_tasks_last_run: dict[ScheduleId, datetime] = {}
+        # Keys are scoped by source + stable schedule id + creation
+        # generation, so same-numbered registrations of different sources
+        # (or different generations of one rebuilt registration) never
+        # share their per-time-point judgment state.
+        self.cron_tasks_last_run: dict[ScheduleKey, datetime] = {}
+        self.interval_tasks_last_run: dict[ScheduleKey, datetime] = {}
+        self.time_tasks_last_run: dict[ScheduleKey, datetime] = {}
 
         self.scheduled_tasks: list[tuple[ScheduleSource, list[ScheduledTask]]] = []
         self.scheduled_tasks_updated_at: datetime | None = None
@@ -236,18 +327,22 @@ class SchedulerLoop:
     def _update_schedules_task_future_callback(self, task_: asyncio.Task[Any]) -> None:
         self.scheduled_tasks = task_.result()
 
-        new_schedules_ids: set[ScheduleId] = set()
+        current_keys: set[ScheduleKey] = set()
         for source, task_list in self.scheduled_tasks:
             logger.debug("Got %d schedules from source %s.", len(task_list), source)
-            new_schedules_ids.update({t.schedule_id for t in task_list})
+            current_keys.update(schedule_key(source, task) for task in task_list)
 
         # Deleting irrelevant scheduled tasks so they don't take up memory.
-        for id_ in self.cron_tasks_last_run.keys() - new_schedules_ids:
-            del self.cron_tasks_last_run[id_]
-        for id_ in self.interval_tasks_last_run.keys() - new_schedules_ids:
-            del self.interval_tasks_last_run[id_]
-        for id_ in self.time_tasks_last_run.keys() - new_schedules_ids:
-            del self.time_tasks_last_run[id_]
+        # Keys are source/generation scoped, so removing one source's
+        # registration (or replacing it with a same-numbered new generation)
+        # only prunes that exact registration's last-run state.
+        for last_run in (
+            self.cron_tasks_last_run,
+            self.interval_tasks_last_run,
+            self.time_tasks_last_run,
+        ):
+            for stale_key in list(last_run.keys() - current_keys):
+                del last_run[stale_key]
 
     async def _update_scheduled_tasks(self) -> None:
         if (
@@ -269,15 +364,17 @@ class SchedulerLoop:
 
     def _mark_cron_tasks_as_already_run(self) -> None:
         current_minute = datetime.now(tz=timezone.utc).replace(second=0, microsecond=0)
-        for _, task_list in self.scheduled_tasks:
+        for source, task_list in self.scheduled_tasks:
             for task in task_list:
                 if task.cron is not None:
-                    self.cron_tasks_last_run[task.schedule_id] = current_minute
+                    key = schedule_key(source, task)
+                    self.cron_tasks_last_run[key] = current_minute
 
     def _is_schedule_ready_to_send(
         self,
         task: ScheduledTask,
         now: datetime,
+        key: ScheduleKey,
     ) -> bool:
         is_ready_to_send: bool = False
 
@@ -287,7 +384,7 @@ class SchedulerLoop:
                     cron_value=task.cron,
                     now=now,
                     offset=task.cron_offset,
-                    last_run=self.cron_tasks_last_run.get(task.schedule_id),
+                    last_run=self.cron_tasks_last_run.get(key),
                 )
             except CronValueError:
                 logger.warning(
@@ -297,29 +394,29 @@ class SchedulerLoop:
                     task.schedule_id,
                 )
             if is_ready_to_send:
-                self.cron_tasks_last_run[task.schedule_id] = now
+                self.cron_tasks_last_run[key] = now
 
         if not is_ready_to_send and task.interval is not None:
             is_ready_to_send = is_interval_task_now(
                 interval_value=task.interval,
                 now=now,
-                last_run=self.interval_tasks_last_run.get(task.schedule_id),
+                last_run=self.interval_tasks_last_run.get(key),
             )
             if is_ready_to_send:
-                self.interval_tasks_last_run[task.schedule_id] = now
+                self.interval_tasks_last_run[key] = now
 
         if not is_ready_to_send and task.time is not None:
             is_ready_to_send = is_time_task_now(
                 time_value=task.time,
                 now=now,
-                last_run=self.time_tasks_last_run.get(task.schedule_id),
+                last_run=self.time_tasks_last_run.get(key),
             )
             if is_ready_to_send:
-                self.time_tasks_last_run[task.schedule_id] = now
+                self.time_tasks_last_run[key] = now
 
         return is_ready_to_send
 
-    async def run(  # noqa: C901
+    async def run(  # noqa: C901, PLR0912
         self,
         *,
         update_interval: timedelta | None = None,
@@ -351,7 +448,7 @@ class SchedulerLoop:
         if send_timeout is not None and send_timeout <= 0:
             raise ValueError("send_timeout must be > 0 when provided")
 
-        running_schedules: dict[ScheduleId, asyncio.Task[Any]] = {}
+        running_schedules: dict[ScheduleKey, asyncio.Task[Any]] = {}
 
         self.scheduled_tasks = await get_all_schedules(self.scheduler)
         self.scheduled_tasks_updated_at = datetime.now(tz=timezone.utc)
@@ -371,34 +468,63 @@ class SchedulerLoop:
 
             for source, task_list in self.scheduled_tasks:
                 for task in task_list:
+                    key = schedule_key(source, task)
                     is_ready_to_send: bool = self._is_schedule_ready_to_send(
                         task=task,
                         now=now,
+                        key=key,
                     )
 
-                    if is_ready_to_send and task.schedule_id not in running_schedules:
-                        if send_timeout is not None:
-                            send_coro = send_with_timeout(
-                                self.scheduler,
-                                source,
-                                task,
-                                timeout=send_timeout,
-                            )
-                        else:
-                            send_coro = send(self.scheduler, source, task)
-                        send_task = self._event_loop.create_task(
-                            send_coro,
-                            # We need to set the name of the task
-                            # to be able to discard its reference
-                            # after it is done.
-                            name=f"schedule_{task.schedule_id}",
+                    if not is_ready_to_send:
+                        continue
+
+                    in_flight_send = running_schedules.get(key)
+                    if in_flight_send is not None and not in_flight_send.done():
+                        # Same registration (same source, stable number and
+                        # generation) is still being sent: keep the original
+                        # skip-while-sending rule. Other sources and other
+                        # generations of this source are unaffected because
+                        # the key is source/generation scoped.
+                        logger.info(
+                            "Skipping schedule %s of source %s "
+                            "(generation=%s): a send for this registration "
+                            "is already in progress.",
+                            key.schedule_id,
+                            source_label(source),
+                            key.generation or "legacy",
                         )
-                        running_schedules[task.schedule_id] = send_task
-                        send_task.add_done_callback(
-                            lambda task_future: running_schedules.pop(
-                                task_future.get_name().removeprefix("schedule_"),
-                            ),
+                        continue
+
+                    if in_flight_send is not None:
+                        # The send finished but its done callback has not
+                        # run yet; drop the stale reference so the slot is
+                        # free for this tick's dispatch.
+                        running_schedules.pop(key, None)
+
+                    if send_timeout is not None:
+                        send_coro = send_with_timeout(
+                            self.scheduler,
+                            source,
+                            task,
+                            timeout=send_timeout,
                         )
+                    else:
+                        send_coro = send(self.scheduler, source, task)
+                    send_task = self._event_loop.create_task(
+                        send_coro,
+                        # We need to set the name of the task
+                        # to be able to discard its reference
+                        # after it is done.
+                        name=f"schedule_{key.schedule_id}_{key.generation or 'legacy'}",
+                    )
+                    running_schedules[key] = send_task
+                    send_task.add_done_callback(
+                        functools.partial(
+                            discard_running_schedule,
+                            running_schedules,
+                            key,
+                        ),
+                    )
 
             delay = next_run - datetime.now(tz=timezone.utc)
             logger.debug(

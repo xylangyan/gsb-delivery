@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 from taskiq.scheduler.scheduled_task.validators import (
     CronOffset,
@@ -19,12 +19,18 @@ else:
 class ScheduledTask(BaseModel):
     """Abstraction over task schedule."""
 
+    model_config = ConfigDict(populate_by_name=True)
+
     task_name: str
     labels: dict[str, Any]
     args: list[Any]
     kwargs: dict[str, Any]
     task_id: str | None = None
     schedule_id: str = Field(default_factory=lambda: uuid.uuid4().hex)
+    schedule_generation: str | int | None = Field(
+        default=None,
+        validation_alias=AliasChoices("schedule_generation", "generation"),
+    )
     cron: str | None = None
     cron_offset: CronOffset | None = None
     time: datetime | None = None
