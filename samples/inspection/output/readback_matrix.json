@@ -1,0 +1,4663 @@
+{
+  "rig": {
+    "name": "fixed-local-equirect-rig-v1",
+    "metersPerDegreeLat": 111000.0,
+    "metersPerDegreeLon": 85000.0
+  },
+  "viewports": [
+    {
+      "name": "VP-FAR-全区拉远",
+      "widthPx": 1280,
+      "heightPx": 800,
+      "centerLon": 116.37,
+      "centerLat": 39.93,
+      "metersPerPixel": 120.0,
+      "note": "拉远视口：全区框投影约 99px，东框约 50px，高层均未达阈值，只见上层示意"
+    },
+    {
+      "name": "VP-T-LOW-阈值下",
+      "widthPx": 1280,
+      "heightPx": 800,
+      "centerLon": 116.37,
+      "centerLat": 39.93,
+      "metersPerPixel": 24.85,
+      "note": "E1 东框整数像素 239，恰好低于 minLodPixels=240"
+    },
+    {
+      "name": "VP-T-AT-刚跨阈值",
+      "widthPx": 1280,
+      "heightPx": 800,
+      "centerLon": 116.37,
+      "centerLat": 39.93,
+      "metersPerPixel": 24.79166666666425,
+      "note": "E1 东框投影恰为 240，达到 minLodPixels=240（刚跨阈值）"
+    },
+    {
+      "name": "VP-T-HIGH-阈值之上",
+      "widthPx": 1280,
+      "heightPx": 800,
+      "centerLon": 116.37,
+      "centerLat": 39.93,
+      "metersPerPixel": 24.0,
+      "note": "E1 东框约 248px，高层稳定可见"
+    },
+    {
+      "name": "VP-CROSS-跨两邻区触交集",
+      "widthPx": 1600,
+      "heightPx": 1000,
+      "centerLon": 116.37,
+      "centerLat": 39.93,
+      "metersPerPixel": 15.0,
+      "note": "视口地理窗同时跨西区/东区，并触及 E1∩E2 高层交集（E2 框）"
+    }
+  ],
+  "times": {
+    "before_shift": "2026-12-07T07:59:59+08:00",
+    "day_start_0800": "2026-12-07T08:00:00+08:00",
+    "segment_a_1000": "2026-12-07T10:00:00+08:00",
+    "revision_start_1200": "2026-12-07T12:00:00+08:00",
+    "revision_mid_1400": "2026-12-07T14:00:00+08:00",
+    "before_rollback_155959": "2026-12-07T15:59:59+08:00",
+    "rollback_1600": "2026-12-07T16:00:00+08:00",
+    "day_end_2000": "2026-12-07T20:00:00+08:00",
+    "night_mid_2200": "2026-12-07T22:00:00+08:00",
+    "night_end_0800": "2026-12-08T08:00:00+08:00"
+  },
+  "shifts": {
+    "S1-DAY-20261207": {
+      "kml": "inspection_S1-DAY-20261207.kml",
+      "cells": [
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 49
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 49
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 49
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 49
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 26
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 49
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 37
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 26
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 26
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 26
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 49
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 37
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 26
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 26
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 26
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 49
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 37
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 26
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 26
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 49
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 49
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 239
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 239
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 239
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 239
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T00-FB"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 129
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 239
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 178
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 129
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 129
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 129
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 239
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 178
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 129
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 129
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 129
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 239
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 178
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 129
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 129
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 239
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 239
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T00-FB"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 130
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 179
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 130
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 130
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 130
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 179
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 130
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 130
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 130
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 179
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 130
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 130
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 240
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 134
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 185
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 134
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 134
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 134
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 185
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 134
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 134
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "lod_fallback",
+              "lodMetricPx": 134
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 185
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 134
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 134
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T00-FB"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 247
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S00-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S00-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 296
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V2-REV",
+              "layerId": "PL-S1-DAY-20261207-S01-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V2-REV",
+              "layerId": "PL-S1-DAY-20261207-S01-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 296
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V2-REV",
+              "layerId": "PL-S1-DAY-20261207-S01-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V2-REV",
+              "layerId": "PL-S1-DAY-20261207-S01-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T00",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T02",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 296
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T03",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S01-T04",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01",
+              "productKind": "owner",
+              "lodMetricPx": 215
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V2-REV",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-01"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V2-REV",
+              "layerId": "PL-S1-DAY-20261207-S01-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V2-REV",
+              "layerId": "PL-S1-DAY-20261207-S01-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T02"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S01-T04"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T00",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            },
+            {
+              "layerId": "PL-S1-DAY-20261207-S02-T01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02",
+              "productKind": "owner",
+              "lodMetricPx": 396
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-EAST-V1",
+              "segmentId": "S1-DAY-20261207-SEG-02"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S1-DAY-20261207-S02-T01"
+            },
+            "shared_core": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-EAST-V1",
+              "layerId": "PL-S1-DAY-20261207-S02-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        }
+      ]
+    },
+    "S2-NIGHT-20261207": {
+      "kml": "inspection_S2-NIGHT-20261207.kml",
+      "cells": [
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 99
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 99
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-FAR-全区拉远",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 478
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 478
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-LOW-阈值下",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 480
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 480
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-AT-刚跨阈值",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 495
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 495
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-T-HIGH-阈值之上",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "before_shift",
+          "instant": "2026-12-07T07:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "day_start_0800",
+          "instant": "2026-12-07T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "segment_a_1000",
+          "instant": "2026-12-07T10:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "revision_start_1200",
+          "instant": "2026-12-07T12:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "revision_mid_1400",
+          "instant": "2026-12-07T14:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "before_rollback_155959",
+          "instant": "2026-12-07T15:59:59+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "rollback_1600",
+          "instant": "2026-12-07T16:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "day_end_2000",
+          "instant": "2026-12-07T20:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 793
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "night_mid_2200",
+          "instant": "2026-12-07T22:00:00+08:00",
+          "activeLayers": [
+            {
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00",
+              "productKind": "owner",
+              "lodMetricPx": 793
+            }
+          ],
+          "timeActiveLandmarks": [
+            {
+              "businessId": "DEV-W-01",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-SHARED-E07",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-BOUNDARY-11637",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            },
+            {
+              "businessId": "DEV-E-EDGE-09",
+              "sourceId": "SRC-OV-DISTRICT",
+              "segmentId": "S2-NIGHT-20261207-SEG-00"
+            }
+          ],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shared_core": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "boundary_meridian": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "shrunk_strip": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            },
+            "e2_north_outside": {
+              "sourceId": "SRC-OV-DISTRICT",
+              "layerId": "PL-S2-NIGHT-20261207-S00-T00"
+            }
+          }
+        },
+        {
+          "viewport": "VP-CROSS-跨两邻区触交集",
+          "time": "night_end_0800",
+          "instant": "2026-12-08T08:00:00+08:00",
+          "activeLayers": [],
+          "timeActiveLandmarks": [],
+          "probeWinners": {
+            "west_device": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shared_core": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "boundary_meridian": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "shrunk_strip": {
+              "sourceId": null,
+              "layerId": null
+            },
+            "e2_north_outside": {
+              "sourceId": null,
+              "layerId": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

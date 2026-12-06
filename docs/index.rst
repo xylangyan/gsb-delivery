@@ -31,8 +31,9 @@ Table of Contents
 
    download
    gettingstarted
-   reference    
+   reference
    styling
+   inspection
    tutorials
    releasehistory
    

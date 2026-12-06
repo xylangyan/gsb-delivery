@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="482">
+        <name>临江城市巡检交接小样｜夜班巡检 12-07 20:00 – 12-08 08:00 · 可切换巡检图层</name>
+        <open>1</open>
+        <description>本 KML 由 simplekml.inspection.export_shift 按交接单生成：图层按班次半开时段、授权矩形半开范围、Region/Lod 像素阈值与源优先级切割为互不重叠的可切换成品；每个 GroundOverlay 的 ExtendedData 记录其实际来源授权源图；业务地标同源去重，同一时刻同一设备仅一处。</description>
+        <ExtendedData>
+            <Data name="exportEntry">
+                <value>simplekml.inspection.export_shift</value>
+            </Data>
+            <Data name="shiftId">
+                <value>S2-NIGHT-20261207</value>
+            </Data>
+            <Data name="handoverHalfOpenRules">
+                <value>area=[west,east)x[south,north]; time=[begin,end)</value>
+            </Data>
+            <Data name="rigName">
+                <value>fixed-local-equirect-rig-v1</value>
+            </Data>
+            <Data name="rigMetersPerDegreeLat">
+                <value>111000.0</value>
+            </Data>
+            <Data name="rigMetersPerDegreeLon">
+                <value>85000.0</value>
+            </Data>
+            <Data name="tileCount">
+                <value>1</value>
+            </Data>
+            <Data name="landmarkCount">
+                <value>4</value>
+            </Data>
+        </ExtendedData>
+        <Folder id="492">
+            <name>一、可切换地图图层（Region + Lod + TimeSpan）</name>
+            <open>1</open>
+            <GroundOverlay id="493">
+                <name>[S2-NIGHT-20261207-SEG-00] 全区示意层（覆盖两个邻区）｜示意底图实幅 [116.3000,116.4400)x[39.9100,39.9500)</name>
+                <description>成品图层 PL-S2-NIGHT-20261207-S00-T00；实际来自授权源图 SRC-OV-DISTRICT《全区示意层（覆盖两个邻区）》（image: images/overview.png，优先级 10）。成品有效范围（半开）[116.3000,116.4400)x[39.9100,39.9500)；Region/Lod 像素可见范围 min=0, max=-1（max&lt;0 为不限）；时段 2026-12-07T20:00:00+08:00 / 2026-12-08T08:00:00+08:00（半开 [begin,end)）。组织说明：授权源 SRC-OV-DISTRICT（优先级 10）的矩形 [116.3000,116.4400)x[39.9100,39.9500) 经更高优先级/修订框按半开规则差集切割后，在本时段的实际可见范围 [116.3000,116.4400)x[39.9100,39.9500)</description>
+                <TimeSpan id="499">
+                    <begin>2026-12-07T20:00:00+08:00</begin>
+                    <end>2026-12-08T08:00:00+08:00</end>
+                </TimeSpan>
+                <Region>
+                    <LatLonAltBox>
+                        <north>39.95</north>
+                        <south>39.91</south>
+                        <east>116.44</east>
+                        <west>116.3</west>
+                        <minAltitude>0</minAltitude>
+                        <maxAltitude>0</maxAltitude>
+                        <altitudeMode>clampToGround</altitudeMode>
+                    </LatLonAltBox>
+                    <Lod>
+                        <minLodPixels>0</minLodPixels>
+                        <maxLodPixels>-1</maxLodPixels>
+                        <minFadeExtent>0</minFadeExtent>
+                        <maxFadeExtent>0</maxFadeExtent>
+                    </Lod>
+                </Region>
+                <ExtendedData>
+                    <Data name="inspectionLayerId">
+                        <value>PL-S2-NIGHT-20261207-S00-T00</value>
+                    </Data>
+                    <Data name="shiftId">
+                        <value>S2-NIGHT-20261207</value>
+                    </Data>
+                    <Data name="segmentId">
+                        <value>S2-NIGHT-20261207-SEG-00</value>
+                    </Data>
+                    <Data name="authorizedSourceId">
+                        <value>SRC-OV-DISTRICT</value>
+                    </Data>
+                    <Data name="authorizedSourceName">
+                        <value>全区示意层（覆盖两个邻区）</value>
+                    </Data>
+                    <Data name="authorizedSourceImage">
+                        <value>images/overview.png</value>
+                    </Data>
+                    <Data name="sourcePriority">
+                        <value>10</value>
+                    </Data>
+                    <Data name="productKind">
+                        <value>owner</value>
+                    </Data>
+                    <Data name="sourceRole">
+                        <value>overview</value>
+                    </Data>
+                    <Data name="effectiveWest">
+                        <value>116.3</value>
+                    </Data>
+                    <Data name="effectiveEast">
+                        <value>116.44</value>
+                    </Data>
+                    <Data name="effectiveSouth">
+                        <value>39.91</value>
+                    </Data>
+                    <Data name="effectiveNorth">
+                        <value>39.95</value>
+                    </Data>
+                    <Data name="lodMinPixels">
+                        <value>0</value>
+                    </Data>
+                    <Data name="lodMaxPixels">
+                        <value>-1</value>
+                    </Data>
+                    <Data name="derivation">
+                        <value>授权源 SRC-OV-DISTRICT（优先级 10）的矩形 [116.3000,116.4400)x[39.9100,39.9500) 经更高优先级/修订框按半开规则差集切割后，在本时段的实际可见范围 [116.3000,116.4400)x[39.9100,39.9500)</value>
+                    </Data>
+                </ExtendedData>
+                <Icon id="494">
+                    <href>images/overview.png</href>
+                </Icon>
+                <LatLonBox>
+                    <north>39.95</north>
+                    <south>39.91</south>
+                    <east>116.44</east>
+                    <west>116.3</west>
+                </LatLonBox>
+            </GroundOverlay>
+        </Folder>
+        <Folder id="517">
+            <name>二、业务地标（同源去重 · 按实际可见范围安排）</name>
+            <open>1</open>
+            <Placemark id="519">
+                <name>西城区巡检设备 W-01 [DEV-W-01]</name>
+                <TimeSpan id="520">
+                    <begin>2026-12-07T20:00:00+08:00</begin>
+                    <end>2026-12-08T08:00:00+08:00</end>
+                </TimeSpan>
+                <Region>
+                    <LatLonAltBox>
+                        <north>39.93001</north>
+                        <south>39.92999</south>
+                        <east>116.33501</east>
+                        <west>116.33498999999999</west>
+                        <minAltitude>0</minAltitude>
+                        <maxAltitude>0</maxAltitude>
+                        <altitudeMode>clampToGround</altitudeMode>
+                    </LatLonAltBox>
+                    <Lod>
+                        <minLodPixels>0</minLodPixels>
+                        <maxLodPixels>-1</maxLodPixels>
+                        <minFadeExtent>0</minFadeExtent>
+                        <maxFadeExtent>0</maxFadeExtent>
+                    </Lod>
+                </Region>
+                <ExtendedData>
+                    <Data name="inspectionLayerId">
+                        <value>PLM-S2-NIGHT-20261207-S00-L00</value>
+                    </Data>
+                    <Data name="businessId">
+                        <value>DEV-W-01</value>
+                    </Data>
+                    <Data name="shiftId">
+                        <value>S2-NIGHT-20261207</value>
+                    </Data>
+                    <Data name="segmentId">
+                        <value>S2-NIGHT-20261207-SEG-00</value>
+                    </Data>
+                    <Data name="authorizedSourceId">
+                        <value>SRC-OV-DISTRICT</value>
+                    </Data>
+                    <Data name="authorizedSourceName">
+                        <value>全区示意层（覆盖两个邻区）</value>
+                    </Data>
+                    <Data name="ownerLayerId">
+                        <value>PL-S2-NIGHT-20261207-S00-T00</value>
+                    </Data>
+                    <Data name="dedupRule">
+                        <value>业务地标 DEV-W-01 原见于授权源图 [SRC-OV-DISTRICT]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.33500,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark</value>
+                    </Data>
+                </ExtendedData>
+                <Point id="518">
+                    <coordinates>116.335,39.93,0.0</coordinates>
+                </Point>
+            </Placemark>
+            <Placemark id="534">
+                <name>东区共用业务地标 E-CORE（同一台设备） [DEV-SHARED-E07]</name>
+                <TimeSpan id="535">
+                    <begin>2026-12-07T20:00:00+08:00</begin>
+                    <end>2026-12-08T08:00:00+08:00</end>
+                </TimeSpan>
+                <Region>
+                    <LatLonAltBox>
+                        <north>39.93001</north>
+                        <south>39.92999</south>
+                        <east>116.38501000000001</east>
+                        <west>116.38499</west>
+                        <minAltitude>0</minAltitude>
+                        <maxAltitude>0</maxAltitude>
+                        <altitudeMode>clampToGround</altitudeMode>
+                    </LatLonAltBox>
+                    <Lod>
+                        <minLodPixels>0</minLodPixels>
+                        <maxLodPixels>-1</maxLodPixels>
+                        <minFadeExtent>0</minFadeExtent>
+                        <maxFadeExtent>0</maxFadeExtent>
+                    </Lod>
+                </Region>
+                <ExtendedData>
+                    <Data name="inspectionLayerId">
+                        <value>PLM-S2-NIGHT-20261207-S00-L01</value>
+                    </Data>
+                    <Data name="businessId">
+                        <value>DEV-SHARED-E07</value>
+                    </Data>
+                    <Data name="shiftId">
+                        <value>S2-NIGHT-20261207</value>
+                    </Data>
+                    <Data name="segmentId">
+                        <value>S2-NIGHT-20261207-SEG-00</value>
+                    </Data>
+                    <Data name="authorizedSourceId">
+                        <value>SRC-OV-DISTRICT</value>
+                    </Data>
+                    <Data name="authorizedSourceName">
+                        <value>全区示意层（覆盖两个邻区）</value>
+                    </Data>
+                    <Data name="ownerLayerId">
+                        <value>PL-S2-NIGHT-20261207-S00-T00</value>
+                    </Data>
+                    <Data name="dedupRule">
+                        <value>业务地标 DEV-SHARED-E07 原见于授权源图 [SRC-OV-DISTRICT,SRC-EAST-V1,SRC-EAST-V2-REV]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.38500,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark</value>
+                    </Data>
+                </ExtendedData>
+                <Point id="533">
+                    <coordinates>116.385,39.93,0.0</coordinates>
+                </Point>
+            </Placemark>
+            <Placemark id="549">
+                <name>分界经线设备 B-11637 [DEV-BOUNDARY-11637]</name>
+                <TimeSpan id="550">
+                    <begin>2026-12-07T20:00:00+08:00</begin>
+                    <end>2026-12-08T08:00:00+08:00</end>
+                </TimeSpan>
+                <Region>
+                    <LatLonAltBox>
+                        <north>39.93001</north>
+                        <south>39.92999</south>
+                        <east>116.37001000000001</east>
+                        <west>116.36999</west>
+                        <minAltitude>0</minAltitude>
+                        <maxAltitude>0</maxAltitude>
+                        <altitudeMode>clampToGround</altitudeMode>
+                    </LatLonAltBox>
+                    <Lod>
+                        <minLodPixels>0</minLodPixels>
+                        <maxLodPixels>-1</maxLodPixels>
+                        <minFadeExtent>0</minFadeExtent>
+                        <maxFadeExtent>0</maxFadeExtent>
+                    </Lod>
+                </Region>
+                <ExtendedData>
+                    <Data name="inspectionLayerId">
+                        <value>PLM-S2-NIGHT-20261207-S00-L02</value>
+                    </Data>
+                    <Data name="businessId">
+                        <value>DEV-BOUNDARY-11637</value>
+                    </Data>
+                    <Data name="shiftId">
+                        <value>S2-NIGHT-20261207</value>
+                    </Data>
+                    <Data name="segmentId">
+                        <value>S2-NIGHT-20261207-SEG-00</value>
+                    </Data>
+                    <Data name="authorizedSourceId">
+                        <value>SRC-OV-DISTRICT</value>
+                    </Data>
+                    <Data name="authorizedSourceName">
+                        <value>全区示意层（覆盖两个邻区）</value>
+                    </Data>
+                    <Data name="ownerLayerId">
+                        <value>PL-S2-NIGHT-20261207-S00-T00</value>
+                    </Data>
+                    <Data name="dedupRule">
+                        <value>业务地标 DEV-BOUNDARY-11637 原见于授权源图 [SRC-OV-DISTRICT,SRC-EAST-V1,SRC-EAST-V2-REV]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.37000,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark</value>
+                    </Data>
+                </ExtendedData>
+                <Point id="548">
+                    <coordinates>116.37,39.93,0.0</coordinates>
+                </Point>
+            </Placemark>
+            <Placemark id="564">
+                <name>东条带设备 E-EDGE-09 [DEV-E-EDGE-09]</name>
+                <TimeSpan id="565">
+                    <begin>2026-12-07T20:00:00+08:00</begin>
+                    <end>2026-12-08T08:00:00+08:00</end>
+                </TimeSpan>
+                <Region>
+                    <LatLonAltBox>
+                        <north>39.93001</north>
+                        <south>39.92999</south>
+                        <east>116.42001</east>
+                        <west>116.41999</west>
+                        <minAltitude>0</minAltitude>
+                        <maxAltitude>0</maxAltitude>
+                        <altitudeMode>clampToGround</altitudeMode>
+                    </LatLonAltBox>
+                    <Lod>
+                        <minLodPixels>0</minLodPixels>
+                        <maxLodPixels>-1</maxLodPixels>
+                        <minFadeExtent>0</minFadeExtent>
+                        <maxFadeExtent>0</maxFadeExtent>
+                    </Lod>
+                </Region>
+                <ExtendedData>
+                    <Data name="inspectionLayerId">
+                        <value>PLM-S2-NIGHT-20261207-S00-L03</value>
+                    </Data>
+                    <Data name="businessId">
+                        <value>DEV-E-EDGE-09</value>
+                    </Data>
+                    <Data name="shiftId">
+                        <value>S2-NIGHT-20261207</value>
+                    </Data>
+                    <Data name="segmentId">
+                        <value>S2-NIGHT-20261207-SEG-00</value>
+                    </Data>
+                    <Data name="authorizedSourceId">
+                        <value>SRC-OV-DISTRICT</value>
+                    </Data>
+                    <Data name="authorizedSourceName">
+                        <value>全区示意层（覆盖两个邻区）</value>
+                    </Data>
+                    <Data name="ownerLayerId">
+                        <value>PL-S2-NIGHT-20261207-S00-T00</value>
+                    </Data>
+                    <Data name="dedupRule">
+                        <value>业务地标 DEV-E-EDGE-09 原见于授权源图 [SRC-OV-DISTRICT,SRC-EAST-V1]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.42000,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark</value>
+                    </Data>
+                </ExtendedData>
+                <Point id="563">
+                    <coordinates>116.42,39.93,0.0</coordinates>
+                </Point>
+            </Placemark>
+        </Folder>
+    </Document>
+</kml>

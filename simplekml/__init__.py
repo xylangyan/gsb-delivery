@@ -32,5 +32,32 @@ from simplekml.substyle import BalloonStyle,IconStyle,LabelStyle,LineStyle,ListS
 from simplekml.timeprimitive import GxTimeSpan,GxTimeStamp,TimeSpan,TimeStamp
 from simplekml.tour import GxAnimatedUpdate,GxFlyTo,GxPlaylist,GxSoundCue,GxTour,GxTourControl,GxWait,Update
 from simplekml.networklinkcontrol import LinkSnippet, NetworkLinkControl
+from simplekml.inspection import (
+    HandoverError,
+    HandoverSheet,
+    BusinessLandmark,
+    Shift,
+    SourceLayer,
+    TimeRange,
+    Rect,
+    Viewport,
+    ProjectionRig,
+    InspectionPlan,
+    PlannedTile,
+    PlannedLandmark,
+    ExportResult,
+    plan_shift,
+    plan_all_shifts,
+    build_kml,
+    export_shift,
+    export_inspection_map,
+    export_all_shifts,
+    read_kml,
+    read_kml_text,
+    evaluate,
+    time_active_landmarks,
+    projected_pixels,
+    viewport_ground_rect,
+)
 
 __version__ = "1.3.2"

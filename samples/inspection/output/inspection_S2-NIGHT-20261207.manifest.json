@@ -1,0 +1,161 @@
+{
+  "sheet": "临江城市巡检交接小样",
+  "exportEntry": "simplekml.inspection.export_shift",
+  "halfOpenRules": {
+    "area": "[west, east) x [south, north)",
+    "time": "[begin, end)"
+  },
+  "shift": {
+    "id": "S2-NIGHT-20261207",
+    "name": "夜班巡检 12-07 20:00 – 12-08 08:00",
+    "begin": "2026-12-07T20:00:00+08:00",
+    "end": "2026-12-08T08:00:00+08:00"
+  },
+  "segments": [
+    {
+      "id": "S2-NIGHT-20261207-SEG-00",
+      "index": 0,
+      "begin": "2026-12-07T20:00:00+08:00",
+      "end": "2026-12-08T08:00:00+08:00",
+      "label": "仅上层示意"
+    }
+  ],
+  "tiles": [
+    {
+      "id": "PL-S2-NIGHT-20261207-S00-T00",
+      "shift_id": "S2-NIGHT-20261207",
+      "segment_id": "S2-NIGHT-20261207-SEG-00",
+      "segment_begin": "2026-12-07T20:00:00+08:00",
+      "segment_end": "2026-12-08T08:00:00+08:00",
+      "source_id": "SRC-OV-DISTRICT",
+      "source_name": "全区示意层（覆盖两个邻区）",
+      "image_href": "images/overview.png",
+      "priority": 10,
+      "lod_min": 0,
+      "lod_max": -1,
+      "kind": "owner",
+      "role": "overview",
+      "derivation": "授权源 SRC-OV-DISTRICT（优先级 10）的矩形 [116.3000,116.4400)x[39.9100,39.9500) 经更高优先级/修订框按半开规则差集切割后，在本时段的实际可见范围 [116.3000,116.4400)x[39.9100,39.9500)",
+      "box": {
+        "west": 116.3,
+        "east": 116.44,
+        "south": 39.91,
+        "north": 39.95
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "PLM-S2-NIGHT-20261207-S00-L00",
+      "business_id": "DEV-W-01",
+      "name": "西城区巡检设备 W-01",
+      "lon": 116.335,
+      "lat": 39.93,
+      "shift_id": "S2-NIGHT-20261207",
+      "segment_id": "S2-NIGHT-20261207-SEG-00",
+      "begin": "2026-12-07T20:00:00+08:00",
+      "end": "2026-12-08T08:00:00+08:00",
+      "source_id": "SRC-OV-DISTRICT",
+      "source_name": "全区示意层（覆盖两个邻区）",
+      "owner_tile_id": "PL-S2-NIGHT-20261207-S00-T00",
+      "arrangement": "业务地标 DEV-W-01 原见于授权源图 [SRC-OV-DISTRICT]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.33500,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark"
+    },
+    {
+      "id": "PLM-S2-NIGHT-20261207-S00-L01",
+      "business_id": "DEV-SHARED-E07",
+      "name": "东区共用业务地标 E-CORE（同一台设备）",
+      "lon": 116.385,
+      "lat": 39.93,
+      "shift_id": "S2-NIGHT-20261207",
+      "segment_id": "S2-NIGHT-20261207-SEG-00",
+      "begin": "2026-12-07T20:00:00+08:00",
+      "end": "2026-12-08T08:00:00+08:00",
+      "source_id": "SRC-OV-DISTRICT",
+      "source_name": "全区示意层（覆盖两个邻区）",
+      "owner_tile_id": "PL-S2-NIGHT-20261207-S00-T00",
+      "arrangement": "业务地标 DEV-SHARED-E07 原见于授权源图 [SRC-OV-DISTRICT,SRC-EAST-V1,SRC-EAST-V2-REV]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.38500,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark"
+    },
+    {
+      "id": "PLM-S2-NIGHT-20261207-S00-L02",
+      "business_id": "DEV-BOUNDARY-11637",
+      "name": "分界经线设备 B-11637",
+      "lon": 116.37,
+      "lat": 39.93,
+      "shift_id": "S2-NIGHT-20261207",
+      "segment_id": "S2-NIGHT-20261207-SEG-00",
+      "begin": "2026-12-07T20:00:00+08:00",
+      "end": "2026-12-08T08:00:00+08:00",
+      "source_id": "SRC-OV-DISTRICT",
+      "source_name": "全区示意层（覆盖两个邻区）",
+      "owner_tile_id": "PL-S2-NIGHT-20261207-S00-T00",
+      "arrangement": "业务地标 DEV-BOUNDARY-11637 原见于授权源图 [SRC-OV-DISTRICT,SRC-EAST-V1,SRC-EAST-V2-REV]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.37000,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark"
+    },
+    {
+      "id": "PLM-S2-NIGHT-20261207-S00-L03",
+      "business_id": "DEV-E-EDGE-09",
+      "name": "东条带设备 E-EDGE-09",
+      "lon": 116.42,
+      "lat": 39.93,
+      "shift_id": "S2-NIGHT-20261207",
+      "segment_id": "S2-NIGHT-20261207-SEG-00",
+      "begin": "2026-12-07T20:00:00+08:00",
+      "end": "2026-12-08T08:00:00+08:00",
+      "source_id": "SRC-OV-DISTRICT",
+      "source_name": "全区示意层（覆盖两个邻区）",
+      "owner_tile_id": "PL-S2-NIGHT-20261207-S00-T00",
+      "arrangement": "业务地标 DEV-E-EDGE-09 原见于授权源图 [SRC-OV-DISTRICT,SRC-EAST-V1]；按 S2-NIGHT-20261207-SEG-00 时段的实际可见范围唯一安排到 SRC-OV-DISTRICT 的成品图层 PL-S2-NIGHT-20261207-S00-T00（坐标 116.42000,39.93000，半开边界归属按交接单）；同一时刻同一业务地标只输出一个 Placemark"
+    }
+  ],
+  "rig": {
+    "name": "fixed-local-equirect-rig-v1",
+    "meters_per_degree_lat": 111000.0,
+    "meters_per_degree_lon": 85000.0
+  },
+  "viewports": [
+    {
+      "name": "VP-FAR-全区拉远",
+      "width_px": 1280,
+      "height_px": 800,
+      "center_lon": 116.37,
+      "center_lat": 39.93,
+      "meters_per_pixel": 120.0,
+      "note": "拉远视口：全区框投影约 99px，东框约 50px，高层均未达阈值，只见上层示意"
+    },
+    {
+      "name": "VP-T-LOW-阈值下",
+      "width_px": 1280,
+      "height_px": 800,
+      "center_lon": 116.37,
+      "center_lat": 39.93,
+      "meters_per_pixel": 24.85,
+      "note": "E1 东框整数像素 239，恰好低于 minLodPixels=240"
+    },
+    {
+      "name": "VP-T-AT-刚跨阈值",
+      "width_px": 1280,
+      "height_px": 800,
+      "center_lon": 116.37,
+      "center_lat": 39.93,
+      "meters_per_pixel": 24.79166666666425,
+      "note": "E1 东框投影恰为 240，达到 minLodPixels=240（刚跨阈值）"
+    },
+    {
+      "name": "VP-T-HIGH-阈值之上",
+      "width_px": 1280,
+      "height_px": 800,
+      "center_lon": 116.37,
+      "center_lat": 39.93,
+      "meters_per_pixel": 24.0,
+      "note": "E1 东框约 248px，高层稳定可见"
+    },
+    {
+      "name": "VP-CROSS-跨两邻区触交集",
+      "width_px": 1600,
+      "height_px": 1000,
+      "center_lon": 116.37,
+      "center_lat": 39.93,
+      "meters_per_pixel": 15.0,
+      "note": "视口地理窗同时跨西区/东区，并触及 E1∩E2 高层交集（E2 框）"
+    }
+  ]
+}

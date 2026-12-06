@@ -1,0 +1,114 @@
+==============================================================================
+城市巡检可切换 KML 本机回读报告  ·  产物目录: /Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-60133/workspace/samples/inspection/output
+==============================================================================
+[PASS] 产物存在：白班 KML
+        /Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-60133/workspace/samples/inspection/output/inspection_S1-DAY-20261207.kml
+[PASS] 产物存在：夜班 KML
+        /Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-60133/workspace/samples/inspection/output/inspection_S2-NIGHT-20261207.kml
+[PASS] 白班成品图层数量=12（A 段 3 + B 段 6 + C 段 3；每个高层实幅配一条互补填补带）
+        实际 GroundOverlay 数: 12
+[PASS] 夜班成品图层数量=1（仅全区示意一个实幅）
+        实际 GroundOverlay 数: 1
+[PASS] 业务地标 Placemark 数：白班 4 地标×3 时段=12；夜班 4
+        白班 12，夜班 4
+[PASS] 每个图层都带半开 TimeSpan（begin/end 齐全）
+        缺失: []
+[PASS] 每个图层都带 Region + Lod 像素范围
+        缺失: []
+[PASS] 实际写出的 KML 使用现有 Region、Lod、TimeSpan 元素（含 id 属性形式）
+[PASS] 新班地图不携带任何 Camera/LookAt 视图状态（每次导出全新 Kml）
+[PASS] 每个成品图层都能指出实际来自哪份授权源图（ExtendedData）
+        全部图层 sourceId/sourceImage/derivation 与交接单一致
+[PASS] Manifest 旁车文件存在：inspection_S1-DAY-20261207.manifest.json
+[PASS] S1-DAY-20261207 manifest 中每个 tile 记录授权来源
+        来源集合: ['SRC-EAST-V1', 'SRC-EAST-V2-REV', 'SRC-OV-DISTRICT']
+[PASS] Manifest 旁车文件存在：inspection_S2-NIGHT-20261207.manifest.json
+[PASS] S2-NIGHT-20261207 manifest 中每个 tile 记录授权来源
+        来源集合: ['SRC-OV-DISTRICT']
+[PASS] 时间半开规则：07:59:59 早于白班 begin=08:00，白班 KML 无任何时段生效
+        可见图层 0，时段内地标 0
+[PASS] 时间半开规则：恰在 08:00:00（begin 含）A 段全部图层生效
+        A 段图层 3 个
+[PASS] 时间半开规则：恰在 12:00:00，B 修订段 begin 生效、A 段 end 排除
+[PASS] 时间半开规则：恰在 16:00:00 回退点，B 段 end 排除（v2 退场）、C 段 v1 恢复
+[PASS] 时间半开规则：恰在 20:00:00 白班 end，白班全部时段失效
+[PASS] 班次交接：恰在 20:00:00 夜班 begin，夜班全区示意层生效
+[PASS] 时间半开规则：次日 08:00:00 夜班 end 排除
+[PASS] 像素刚跨阈值：固定视口下 E1 东框整数像素 239（阈值下）→ 240（恰好阈值）
+        VP-T-LOW-阈值下: E1 metric=239px (w=239.4,h=178.7) lod_ok=False; OV填补带 metric=239 lod_ok=True; shared_core 胜者=SRC-OV-DISTRICT; 同点覆盖层=['PL-S1-DAY-20261207-S00-T00-FB']
+        VP-T-AT-刚跨阈值: E1 metric=240px (w=240.0,h=179.1) lod_ok=True; OV填补带 metric=240 lod_ok=False; shared_core 胜者=SRC-EAST-V1; 同点覆盖层=['PL-S1-DAY-20261207-S00-T00']
+        VP-T-HIGH-阈值之上: E1 metric=247px (w=247.9,h=185.0) lod_ok=True; OV填补带 metric=247 lod_ok=False; shared_core 胜者=SRC-EAST-V1; 同点覆盖层=['PL-S1-DAY-20261207-S00-T00']
+[PASS] 阈值下（239<240）：共用地标所在东侧由上层 OV 互补填补带显示，且同点仅一层
+        胜者=PL-S1-DAY-20261207-S00-T00-FB
+[PASS] 刚跨阈值（240≥240）：切换到 E1 高层实幅，OV 填补带 Lod 上界 239 退出，同点仅一层
+        胜者=PL-S1-DAY-20261207-S00-T00
+[PASS] VP-CROSS 地理窗跨 W/E 两个邻区，并触及 E1∩E2 高层交集（=E2 缩框）
+        视口地理窗 [116.2288,116.5112)x[39.8624,39.9976)；E1∩E2=[116.3700,116.4080)x[39.9180,39.9420)
+[PASS] VP-CROSS 缩放档下 E2 交集框达到其 200px 阈值并处于激活
+        PL-S1-DAY-20261207-S00-T00: metric=396 lod_ok=True active=False
+        PL-S1-DAY-20261207-S01-T00: metric=215 lod_ok=True active=True
+        PL-S1-DAY-20261207-S01-T02: metric=296 lod_ok=True active=True
+[PASS] 跨框视口·修订段：西邻区探针 → 上层 OV 西框成品（S01-T01）
+        source=SRC-OV-DISTRICT layer=PL-S1-DAY-20261207-S01-T01 covering=['PL-S1-DAY-20261207-S01-T01']
+[PASS] 跨框视口·修订段：高层交集内共用地标探针 → E2 修订高层（S01-T00）
+        source=SRC-EAST-V2-REV layer=PL-S1-DAY-20261207-S01-T00 covering=['PL-S1-DAY-20261207-S01-T00']
+[PASS] 半开边界：恰在 116.370 分界经线的地标归东侧 E2（west 边含），不落入西区
+        source=SRC-EAST-V2-REV layer=PL-S1-DAY-20261207-S01-T00
+[PASS] 修订缩框：缩出去的东条带在修订段重新见到仍生效的上层 OV（S01-T02 东条带）
+        source=SRC-OV-DISTRICT layer=PL-S1-DAY-20261207-S01-T02 covering=['PL-S1-DAY-20261207-S01-T02']
+[PASS] 修订缩框：E2 北缘外的北条带同样由上层 OV 填补
+        source=SRC-OV-DISTRICT layer=PL-S1-DAY-20261207-S01-T04
+[PASS] 跨框视口·班初 A 段：东框全部由 E1 接管，西区仍为 OV
+        shared=SRC-EAST-V1/PL-S1-DAY-20261207-S00-T00; strip=SRC-EAST-V1/PL-S1-DAY-20261207-S00-T00; west=SRC-OV-DISTRICT/PL-S1-DAY-20261207-S00-T01
+[PASS] 业务地标去重：白班每个检查时刻同一 businessId 至多一个 TimeSpan 生效（无同处画两次）
+        全部 10 个时刻、4 个业务地标均唯一
+[PASS] 共用地标随时段唯一安排：14:00 归 E2 交集层；16:00 回退后归恢复的 E1
+        day_start_0800               DEV-SHARED-E07: SRC-EAST-V1 <- S1-DAY-20261207-SEG-00
+        day_start_0800               DEV-E-EDGE-09: SRC-EAST-V1 <- S1-DAY-20261207-SEG-00
+        segment_a_1000               DEV-SHARED-E07: SRC-EAST-V1 <- S1-DAY-20261207-SEG-00
+        segment_a_1000               DEV-E-EDGE-09: SRC-EAST-V1 <- S1-DAY-20261207-SEG-00
+        revision_start_1200          DEV-SHARED-E07: SRC-EAST-V2-REV <- S1-DAY-20261207-SEG-01
+        revision_start_1200          DEV-E-EDGE-09: SRC-OV-DISTRICT <- S1-DAY-20261207-SEG-01
+        revision_mid_1400            DEV-SHARED-E07: SRC-EAST-V2-REV <- S1-DAY-20261207-SEG-01
+        revision_mid_1400            DEV-E-EDGE-09: SRC-OV-DISTRICT <- S1-DAY-20261207-SEG-01
+        before_rollback_155959       DEV-SHARED-E07: SRC-EAST-V2-REV <- S1-DAY-20261207-SEG-01
+        before_rollback_155959       DEV-E-EDGE-09: SRC-OV-DISTRICT <- S1-DAY-20261207-SEG-01
+        rollback_1600                DEV-SHARED-E07: SRC-EAST-V1 <- S1-DAY-20261207-SEG-02
+        rollback_1600                DEV-E-EDGE-09: SRC-EAST-V1 <- S1-DAY-20261207-SEG-02
+[PASS] 东条带地标 DEV-E-EDGE-09：修订期安排到上层 OV，回退点切回 E1
+        14:00 source=SRC-OV-DISTRICT; 16:00 source=SRC-EAST-V1
+[PASS] 修订回退后的一次切换：15:00–18:00 逐分钟回读，东条带仅在 16:00 由 OV 切回 E1 一次
+        切换序列: 2026-12-07T16:00:00+08:00 SRC-OV-DISTRICT -> SRC-EAST-V1
+[PASS] 班次变化：夜班 KML 只含全区示意 OV 图层，不含任何白班 E1/E2 高层
+        夜班图层来源集合: {'SRC-OV-DISTRICT'}; segment 集合: {'S2-NIGHT-20261207-SEG-00'}
+[PASS] 夜班地图业务地标仍各仅一处（4 个设备，全部安排给 OV），不迁白班重复状态
+        夜班 22:00 地标计数: {'DEV-W-01': 1, 'DEV-SHARED-E07': 1, 'DEV-BOUNDARY-11637': 1, 'DEV-E-EDGE-09': 1}
+[PASS] 夜班 VP-CROSS 所有探针（含东框/分界/条带）均由 OV 示意层应答
+        探针胜者来源: {'west_device': 'SRC-OV-DISTRICT', 'shared_core': 'SRC-OV-DISTRICT', 'boundary_meridian': 'SRC-OV-DISTRICT', 'shrunk_strip': 'SRC-OV-DISTRICT', 'e2_north_outside': 'SRC-OV-DISTRICT'}
+[PASS] 夜班 KML 不包含任何白班图层/地标 id 或视图状态残留
+[PASS] 附：固定视口像素阈值表（供人工复核）
+        固定视口像素表（本机 rig，整数 metric=floor(max(w,h))）:
+          VP-FAR-全区拉远                  E1 w=   49.6 h=   37.0 metric=  49 threshold=240
+          VP-FAR-全区拉远                  E2 w=   26.9 h=   22.2 metric=  26 threshold=200
+          VP-FAR-全区拉远                  D  w=   99.2 h=   37.0 metric=  99 threshold=0
+          VP-T-LOW-阈值下                 E1 w=  239.4 h=  178.7 metric= 239 threshold=240
+          VP-T-LOW-阈值下                 E2 w=  130.0 h=  107.2 metric= 129 threshold=200
+          VP-T-LOW-阈值下                 D  w=  478.9 h=  178.7 metric= 478 threshold=0
+          VP-T-AT-刚跨阈值                 E1 w=  240.0 h=  179.1 metric= 240 threshold=240
+          VP-T-AT-刚跨阈值                 E2 w=  130.3 h=  107.5 metric= 130 threshold=200
+          VP-T-AT-刚跨阈值                 D  w=  480.0 h=  179.1 metric= 480 threshold=0
+          VP-T-HIGH-阈值之上               E1 w=  247.9 h=  185.0 metric= 247 threshold=240
+          VP-T-HIGH-阈值之上               E2 w=  134.6 h=  111.0 metric= 134 threshold=200
+          VP-T-HIGH-阈值之上               D  w=  495.8 h=  185.0 metric= 495 threshold=0
+          VP-CROSS-跨两邻区触交集             E1 w=  396.7 h=  296.0 metric= 396 threshold=240
+          VP-CROSS-跨两邻区触交集             E2 w=  215.3 h=  177.6 metric= 215 threshold=200
+          VP-CROSS-跨两邻区触交集             D  w=  793.3 h=  296.0 metric= 793 threshold=0
+[PASS] 全矩阵回读产物 readback_matrix.json：每班 5 视口 × 10 时刻 = 50 个单元格
+        /Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-60133/workspace/samples/inspection/output/readback_matrix.json
+[PASS] 矩阵关键单元格：阈值跨越/交集/回退后 E1 均为激活图层
+        VP-T-AT-刚跨阈值 @ segment_a_1000: PL-S1-DAY-20261207-S00-T00 active=True
+        VP-CROSS-跨两邻区触交集 @ revision_mid_1400: PL-S1-DAY-20261207-S01-T00 active=True
+        VP-CROSS-跨两邻区触交集 @ rollback_1600: PL-S1-DAY-20261207-S02-T00 active=True
+------------------------------------------------------------------------------
+合计 43 项检查，通过 43，失败 0
+结论：全部符合预期 ✅
