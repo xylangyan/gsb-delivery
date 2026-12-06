@@ -1,0 +1,111 @@
+{
+  "format": "gsb-cookie-supplement/1",
+  "standard_file": "handoff/cookies.txt",
+  "clock_anchor_unix": 1893456000,
+  "entries": [
+    {
+      "record_no": 1001,
+      "field": "created_at",
+      "value": "100.5",
+      "binding": {
+        "record_no": 1001,
+        "line_no": 1002,
+        "byte_start": 61019,
+        "byte_end": 61076,
+        "sha256": "6b474c8212180bfc45d62fe4b75da68be0d670928657723dbdd8fb55ff89b7e6"
+      },
+      "source_permit": "P-A-CRE"
+    },
+    {
+      "record_no": 1001,
+      "field": "expires_at",
+      "value": "103.5",
+      "binding": {
+        "record_no": 1001,
+        "line_no": 1002,
+        "byte_start": 61019,
+        "byte_end": 61076,
+        "sha256": "6b474c8212180bfc45d62fe4b75da68be0d670928657723dbdd8fb55ff89b7e6"
+      },
+      "source_permit": "P-A-EXP"
+    },
+    {
+      "record_no": 1002,
+      "field": "created_at",
+      "value": "101.5",
+      "binding": {
+        "record_no": 1002,
+        "line_no": 1003,
+        "byte_start": 61076,
+        "byte_end": 61138,
+        "sha256": "34ca9083f0c89aaba61a74c7bdf2b4f7b517e027b77c6db0e82fa7a043b216a1"
+      },
+      "source_permit": "P-B-CRE"
+    },
+    {
+      "record_no": 1002,
+      "field": "expires_at",
+      "value": "900.25",
+      "binding": {
+        "record_no": 1002,
+        "line_no": 1003,
+        "byte_start": 61076,
+        "byte_end": 61138,
+        "sha256": "34ca9083f0c89aaba61a74c7bdf2b4f7b517e027b77c6db0e82fa7a043b216a1"
+      },
+      "source_permit": "P-B-EXP"
+    },
+    {
+      "record_no": 2003,
+      "field": "created_at",
+      "value": "500.25",
+      "binding": {
+        "record_no": 2003,
+        "line_no": 2004,
+        "byte_start": 122138,
+        "byte_end": 122192,
+        "sha256": "5ab80189ec72b5110a948cbde186640e26ce7d7b68122cda2417bfa575198c1e"
+      },
+      "source_permit": "P-G2-BATCH"
+    },
+    {
+      "record_no": 2003,
+      "field": "expires_at",
+      "value": "510.25",
+      "binding": {
+        "record_no": 2003,
+        "line_no": 2004,
+        "byte_start": 122138,
+        "byte_end": 122192,
+        "sha256": "5ab80189ec72b5110a948cbde186640e26ce7d7b68122cda2417bfa575198c1e"
+      },
+      "source_permit": "P-G2-BATCH"
+    },
+    {
+      "record_no": 2004,
+      "field": "created_at",
+      "value": "501.75",
+      "binding": {
+        "record_no": 2004,
+        "line_no": 2005,
+        "byte_start": 122192,
+        "byte_end": 122251,
+        "sha256": "a278d2c8d3d9f9838447fc6532fb98550c674cca0b89acdda3c68037f9dadd60"
+      },
+      "source_permit": "P-G2-BATCH"
+    },
+    {
+      "record_no": 2004,
+      "field": "expires_at",
+      "value": "900.0",
+      "binding": {
+        "record_no": 2004,
+        "line_no": 2005,
+        "byte_start": 122192,
+        "byte_end": 122251,
+        "sha256": "a278d2c8d3d9f9838447fc6532fb98550c674cca0b89acdda3c68037f9dadd60"
+      },
+      "source_permit": "P-G2-BATCH"
+    }
+  ]
+}

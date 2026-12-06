@@ -1,0 +1,55 @@
+{
+  "question_id": "GSB1109-PERSONAL-60100",
+  "description": "Synthetic offline CookieJar cookies.txt handoff and multi-shift outbound audit",
+  "clock_anchor_unix": 1893456000,
+  "record_count": 4004,
+  "permit_count": 4010,
+  "routine_record_count": 4000,
+  "revocation_permit": "P-A-EXP",
+  "canonical": {
+    "A": {
+      "fixture_id": "A",
+      "created_at": "100.5",
+      "max_age": 3,
+      "true_expires_at": "103.5",
+      "file_expires_integer_offset": "103",
+      "scope": {
+        "name": "pair",
+        "domain": "g1-parent.gsb",
+        "for_domain": true,
+        "path": "/"
+      }
+    },
+    "B": {
+      "fixture_id": "B",
+      "created_at": "101.5",
+      "value_sorts_before_A": true,
+      "scope": {
+        "name": "pair",
+        "domain": "child.g1-parent.gsb",
+        "for_domain": false,
+        "path": "/"
+      }
+    },
+    "acceptance": [
+      {
+        "at": "102.00",
+        "url": "http://child.g1-parent.gsb/",
+        "expected_order_ids": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "at": "103.25",
+        "url": "http://child.g1-parent.gsb/",
+        "A_present": true
+      },
+      {
+        "at": "103.50",
+        "url": "http://child.g1-parent.gsb/",
+        "A_present": false
+      }
+    ]
+  }
+}
