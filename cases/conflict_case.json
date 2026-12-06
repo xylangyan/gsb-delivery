@@ -1,0 +1,68 @@
+{
+  "case_id": "GSB1109-PERSONAL-60146-F-receipt-conflict",
+  "handover_utc_second": 0,
+  "rules": [
+    {
+      "id": "R-LEGAL-01",
+      "description": "合法替身：整秒桶 <0 offset 0；>=0 offset +00:30（半开整秒区间，整分钟）",
+      "segments": [
+        {
+          "start": null,
+          "end": 0,
+          "offset_seconds": 0
+        },
+        {
+          "start": 0,
+          "end": null,
+          "offset_seconds": 1800
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "S-COLLIDE",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "candidates_seconds": [
+        -4e-07,
+        4e-07
+      ]
+    },
+    {
+      "id": "S-CHECK-PIN",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "candidates_seconds": [
+        4e-07
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "id": "R-VERIFY-04",
+      "kind": "verified_value",
+      "sample_id": "S-CHECK-PIN",
+      "value_seconds": 4e-07,
+      "note": "回单核到另一条原值为 +0.4 微秒"
+    },
+    {
+      "id": "R-GAP-IMPOSSIBLE",
+      "kind": "separation_window",
+      "sample_id": "S-COLLIDE",
+      "other_sample_id": "S-CHECK-PIN",
+      "min_separation_seconds": 1e-07,
+      "max_separation_seconds": 3e-07,
+      "note": "间隔窗口与两个标签候选都不相容：0.8us 超上限，0us 低于下限"
+    }
+  ],
+  "groups": [
+    {
+      "id": "G-CONFLICT",
+      "sample_ids": [
+        "S-COLLIDE",
+        "S-CHECK-PIN"
+      ]
+    }
+  ]
+}

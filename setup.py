@@ -10,7 +10,7 @@ setup(
     author='Daniel Richman, Adam Greig',
     author_email='main@danielrichman.co.uk',
     url='http://www.danielrichman.co.uk/libraries/strict-rfc3339.html',
-    py_modules=['strict_rfc3339'],
+    py_modules=['strict_rfc3339', 'duty_reconcile'],
     description="Strict, simple, lightweight RFC3339 functions",
     long_description=readme,
     license="GNU General Public License Version 3",

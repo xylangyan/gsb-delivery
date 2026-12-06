@@ -1,0 +1,46 @@
+{
+  "case_id": "GSB1109-PERSONAL-60146-A-label-collision",
+  "handover_utc_second": 0,
+  "rules": [
+    {
+      "id": "R-LEGAL-01",
+      "description": "合法替身：整秒桶 <0 offset 0；>=0 offset +00:30（半开整秒区间，整分钟）",
+      "segments": [
+        {
+          "start": null,
+          "end": 0,
+          "offset_seconds": 0
+        },
+        {
+          "start": 0,
+          "end": null,
+          "offset_seconds": 1800
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "S-COLLIDE",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "candidates_seconds": [
+        -4e-07,
+        4e-07
+      ],
+      "allowed_interval": {
+        "lo": -1e-05,
+        "hi": 1e-05
+      }
+    }
+  ],
+  "receipts": [],
+  "groups": [
+    {
+      "id": "G-LABEL-ONLY",
+      "sample_ids": [
+        "S-COLLIDE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "GSB1109-PERSONAL-60146-D-rule-non-whole-minute",
+  "handover_utc_second": 0,
+  "rules": [
+    {
+      "id": "R-WACKY-02",
+      "description": "登记的另一版规则：桶秒 >=0 偏差 +00:29:30，不是整分钟，冻结本地格式会抛异常",
+      "segments": [
+        {
+          "start": null,
+          "end": 0,
+          "offset_seconds": 0
+        },
+        {
+          "start": 0,
+          "end": null,
+          "offset_seconds": 1770
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "S-WACKY-REC",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "candidates_seconds": [
+        4e-07
+      ],
+      "allowed_interval": {
+        "lo": -1e-05,
+        "hi": 1e-05
+      }
+    }
+  ],
+  "receipts": [],
+  "groups": [
+    {
+      "id": "G-ANOMALY",
+      "sample_ids": [
+        "S-WACKY-REC"
+      ]
+    }
+  ]
+}

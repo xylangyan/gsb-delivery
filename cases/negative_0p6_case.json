@@ -1,0 +1,74 @@
+{
+  "case_id": "GSB1109-PERSONAL-60146-C-negative-0p6us",
+  "handover_utc_second": 0,
+  "rules": [
+    {
+      "id": "R-LEGAL-01",
+      "description": "合法替身：整秒桶 <0 offset 0；>=0 offset +00:30（半开整秒区间，整分钟）",
+      "segments": [
+        {
+          "start": null,
+          "end": 0,
+          "offset_seconds": 0
+        },
+        {
+          "start": 0,
+          "end": null,
+          "offset_seconds": 1800
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "S-COLLIDE-06",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "candidates_seconds": [
+        -6e-07,
+        4e-07
+      ],
+      "allowed_interval": {
+        "lo": -1e-05,
+        "hi": 1e-05
+      }
+    },
+    {
+      "id": "S-CHECK",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "candidates_seconds": [
+        2e-07
+      ],
+      "allowed_interval": {
+        "lo": -1e-05,
+        "hi": 1e-05
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "id": "R-VERIFY-02",
+      "kind": "verified_value",
+      "sample_id": "S-CHECK",
+      "value_seconds": 2e-07
+    },
+    {
+      "id": "R-GAP-01",
+      "kind": "separation_window",
+      "sample_id": "S-COLLIDE-06",
+      "other_sample_id": "S-CHECK",
+      "min_separation_seconds": 1e-07,
+      "max_separation_seconds": 3e-07
+    }
+  ],
+  "groups": [
+    {
+      "id": "G-VARIANT-06",
+      "sample_ids": [
+        "S-COLLIDE-06",
+        "S-CHECK"
+      ]
+    }
+  ]
+}

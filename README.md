@@ -133,3 +133,22 @@ Notes
  - RFC3339 generation using `gmtime` or `localtime` may be limited by the size
    of `time_t` on the system: if it is 32 bit, you're limited to dates between
    (approx) 1901 and 2038. This does not affect `rfc3339_to_timestamp`.
+
+Offline duty-desk reconciliation
+----------------------------------
+
+The frozen dual-label behaviour (UTC `Z` plus a rule-based local offset over
+half-open whole-second buckets, microsecond rounding and label read-back) is
+used by the offline shift reconciliation tool in `duty_reconcile.py`. It
+replays the exact formatting above with registered offset rules as pure data
+(no `TZ`/clock changes), intersects label rounding cells with device-allowed
+binary-float domains and verification receipts, and classifies signing groups
+as confirmed / pending review / cannot sign together while naming the
+conflicting receipts. The original two entry points are unchanged.
+
+    python -m unittest test_duty_reconcile
+    python duty_reconcile.py --demo
+    python duty_reconcile.py cases/narrative_case.json --text
+
+See `DUTY_RECONCILIATION.md` for the worked GSB1109-PERSONAL-60146
+determinations.

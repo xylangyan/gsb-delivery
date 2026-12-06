@@ -1,0 +1,70 @@
+{
+  "case_id": "GSB1109-PERSONAL-60146-E-big-roll-formula",
+  "handover_utc_second": 0,
+  "rules": [
+    {
+      "id": "R-LEGAL-01",
+      "description": "合法替身：整秒桶 <0 offset 0；>=0 offset +00:30（半开整秒区间，整分钟）",
+      "segments": [
+        {
+          "start": null,
+          "end": 0,
+          "offset_seconds": 0
+        },
+        {
+          "start": 0,
+          "end": null,
+          "offset_seconds": 1800
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "S-ROLL-A",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "allowed_formula": {
+        "base": -4e-07,
+        "step": 2e-07,
+        "count": 100000
+      }
+    },
+    {
+      "id": "S-ROLL-B",
+      "utc_label": "1970-01-01T00:00:00Z",
+      "local_label": "1970-01-01T00:30:00+00:30",
+      "allowed_formula": {
+        "base": -4e-07,
+        "step": 2e-07,
+        "count": 100000
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "id": "R-VERIFY-BIG",
+      "kind": "verified_value",
+      "sample_id": "S-ROLL-B",
+      "value_seconds": 2e-07,
+      "note": "回单核到公式 k=3 的实际二进制档位 +0.2us"
+    },
+    {
+      "id": "R-GAP-BIG",
+      "kind": "separation_window",
+      "sample_id": "S-ROLL-A",
+      "other_sample_id": "S-ROLL-B",
+      "min_separation_seconds": 1e-07,
+      "max_separation_seconds": 3e-07
+    }
+  ],
+  "groups": [
+    {
+      "id": "G-BIG-ROLL",
+      "sample_ids": [
+        "S-ROLL-A",
+        "S-ROLL-B"
+      ]
+    }
+  ]
+}
