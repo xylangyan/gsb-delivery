@@ -37,6 +37,14 @@ from strictyaml.compound import Seq
 from strictyaml.compound import UniqueSeq
 from strictyaml.compound import FixedSeq
 
+# Read only, per item inspection of CommaSeparated fields
+from strictyaml.inspection import (
+    inspect_comma_field,
+    CommaFieldInspection,
+    CommaItemReport,
+    FoldSpace,
+)
+
 # Base exception from strictyaml.ruamel (all exceptions inherit from this)
 from strictyaml.ruamel import YAMLError
 

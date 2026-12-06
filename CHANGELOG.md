@@ -3,6 +3,7 @@
 
 ### Latest
 
+* FEATURE : Read only inspect_comma_field() reports every CommaSeparated item separately, each with a half open range of the original text; load() behavior is unchanged.
 * BUGFIX : Fully parse URL, fix #141
 
 
