@@ -48,6 +48,25 @@ class TestMechanizeLink < Mechanize::TestCase
     assert @mech.visited?("http://localhost/index.html")
   end
 
+  def test_click_old_link_uses_original_base
+    page = page URI('http://google.com/tc_links.html'), 'text/html', <<-BODY
+<base href="http://localhost/relative/">
+<a href="tc_relative_links.html">relative</a>
+    BODY
+    link = page.links.first
+
+    page.encoding = 'UTF-8'
+    page.body = <<-BODY
+<base href="http://localhost/">
+<a href="tc_relative_links.html">relative</a>
+    BODY
+    page.reset
+
+    @mech.click link
+
+    assert_equal '/relative/tc_relative_links.html', requests.last.path
+  end
+
   def test_click_unsupported_scheme
     page = @mech.get("http://google.com/tc_links.html")
     link = page.link_with(:text => 'javascript link')

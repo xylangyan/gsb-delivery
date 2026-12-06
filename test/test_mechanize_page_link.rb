@@ -296,6 +296,101 @@ class TestMechanizePageLink < Mechanize::TestCase
     assert_equal(18, page.links.length)
   end unless RUBY_ENGINE == 'jruby'  # NekoHTML does not parse FRAME outside of FRAMESET
 
+  CANONICAL_LINKS = <<-HTML.dup
+<base href="http://east/\xA1/">
+<a href="\xA1one.html">one</a>
+<a href="\xA1two.html">two</a>
+  HTML
+  CANONICAL_LINKS.force_encoding Encoding::BINARY if defined? Encoding
+
+  def canonical_page encoding
+    page = Mechanize::Page.new(URI('http://east/index'),
+                               { 'content-type' => 'text/html' },
+                               CANONICAL_LINKS.dup, 200, @mech)
+    page.encoding = encoding
+    page
+  end
+
+  def test_links_keep_reference_when_page_is_reparsed
+    page = canonical_page 'ISO-8859-1'
+    links = page.links
+
+    assert_equal 'http://east/%C2%A1/%C2%A1one.html',
+                 links.first.resolved_uri.to_s
+
+    page.encoding = 'ISO-8859-2'
+
+    assert_equal 'http://east/%C2%A1/%C2%A1one.html',
+                 links.first.resolved_uri.to_s
+    assert_equal 'http://east/%C2%A1/%C2%A1two.html',
+                 links.last.resolved_uri.to_s
+
+    assert_equal %w[http://east/%C4%84/%C4%84one.html
+                     http://east/%C4%84/%C4%84two.html],
+                 page.links.map { |link| link.resolved_uri.to_s }
+  end
+
+  def test_links_keep_href_when_page_is_reparsed
+    page = canonical_page 'ISO-8859-1'
+    links = page.links
+
+    page.encoding = 'ISO-8859-2'
+
+    assert_equal ['¡one.html', '¡two.html'], links.map(&:href)
+    assert_equal ['Ąone.html', 'Ątwo.html'], page.links.map(&:href)
+  end
+
+  def test_links_fall_back_from_relative_or_invalid_base
+    page = page URI('http://east/index'), 'text/html', <<-BODY
+<base href="relative/">
+<a href="one.html">one</a>
+    BODY
+
+    assert_equal 'http://east/one.html', page.links.first.resolved_uri.to_s
+
+    page = page URI('http://east/index'), 'text/html', <<-BODY
+<base href="http://bad host/">
+<a href="one.html">one</a>
+    BODY
+
+    assert_equal 'http://east/one.html', page.links.first.resolved_uri.to_s
+    assert_equal 'http://east/index', page.links.first.reference.uri.to_s
+    assert_empty page.links.first.reference.bases
+  end
+
+  def test_links_use_only_the_last_base
+    page = page URI('http://east/index'), 'text/html', <<-BODY
+<base href="http://base.example/">
+<base href="relative/">
+<a href="one.html">one</a>
+    BODY
+
+    assert_equal 'http://east/one.html', page.links.first.resolved_uri.to_s
+    assert_equal ['http://base.example/', 'relative/'],
+                 page.bases.map { |base| base.uri.to_s }
+  end
+
+  def test_links_keep_old_base_when_page_is_reparsed
+    page = page URI('http://east/index'), 'text/html', <<-BODY
+<base href="http://east/one/">
+<a href="next.html">next</a>
+    BODY
+    link = page.links.first
+
+    page.encoding = 'UTF-8'
+    page.uri = URI('http://west/index')
+    page.body = <<-BODY
+<base href="http://west/two/">
+<a href="next.html">next</a>
+    BODY
+    page.reset
+
+    assert_equal 'http://east/one/next.html', link.resolved_uri.to_s
+    assert_equal 'http://east/index', link.reference.uri.to_s
+    assert_equal 'http://west/two/next.html',
+                 page.links.first.resolved_uri.to_s
+  end
+
   def test_links_with_bold
     page = @mech.get("http://localhost/tc_links.html")
     link = page.links_with(:text => /Bold Dude/)

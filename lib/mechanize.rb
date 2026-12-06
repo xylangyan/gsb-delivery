@@ -358,11 +358,9 @@ class Mechanize
           raise RobotsDisallowedError.new(link.href)
         end
       end
+      href = @agent.resolve(link.href, link.reference || referer)
       if link.noreferrer?
-        href = @agent.resolve(link.href, link.page || current_page)
         referer = Page.new
-      else
-        href = link.href
       end
       get href, [], referer
     when String, Regexp then

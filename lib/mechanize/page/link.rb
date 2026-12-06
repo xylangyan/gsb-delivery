@@ -12,10 +12,26 @@
 require 'addressable/uri'
 
 class Mechanize::Page::Link
+  class Reference # :nodoc:
+    Base = Struct.new(:uri) # :nodoc:
+
+    attr_reader :uri
+    attr_reader :bases
+
+    def initialize(uri, base)
+      @uri   = uri
+      @bases = base ? [Base.new(base)] : []
+    end
+
+    def parser
+      true
+    end
+  end
   attr_reader :node
   attr_reader :href
   attr_reader :attributes
   attr_reader :page
+  attr_reader :reference # :nodoc:
   alias :referer :page
 
   def initialize(node, mech, page)
@@ -26,6 +42,7 @@ class Mechanize::Page::Link
     @page       = page
     @text       = nil
     @uri        = nil
+    @reference  = page_reference(page, node)
   end
 
   # Click on this link
@@ -106,9 +123,31 @@ class Mechanize::Page::Link
              end
   end
 
-  # A fully resolved URI for the #href for this link.
+  # A fully resolved URI for the #href for this link.  Resolution uses the
+  # page's final URI and effective base as they were when this link was
+  # acquired, so a later reparse of the page does not change the result.
   def resolved_uri
-    @mech.resolve uri
+    @resolved_uri ||= @mech.agent.resolve uri, @reference
+  end
+
+  private
+
+  def page_reference(page, node)
+    return page unless page && page.respond_to?(:uri) && page.uri
+
+    if self.class == Mechanize::Page::Base
+      return Reference.new page.uri, nil
+    end
+
+    base = begin
+             bases = page.respond_to?(:bases) ? page.bases : []
+             base = bases.last
+             base.uri if base && base.uri.absolute?
+           rescue URI::InvalidURIError
+             nil
+           end
+
+    Reference.new page.uri, base
   end
 
 end
