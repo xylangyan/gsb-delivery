@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:spdx="http://spdx.org/rdf/terms#">
+  <spdx:SpdxDocument rdf:about="https://archive.invalid/register/merged#SPDXRef-DOCUMENT">
+    <spdx:specVersion>SPDX-2.3</spdx:specVersion>
+    <spdx:dataLicense rdf:resource="http://spdx.org/licenses/CC0-1.0" />
+    <spdx:name>merged-archive-register</spdx:name>
+    <spdx:creationInfo>
+      <spdx:CreationInfo>
+        <spdx:created>2026-12-06T20:18:17Z</spdx:created>
+        <spdx:creator>Tool: archive-desk</spdx:creator>
+        <rdfs:comment>stage 1 (all-evidence); fee 6; external document refs restricted to work-order evidence</rdfs:comment>
+      </spdx:CreationInfo>
+    </spdx:creationInfo>
+    <spdx:externalDocumentRef>
+      <spdx:ExternalDocumentRef rdf:about="https://archive.invalid/register/merged#DocumentRef-sealed-P-Q">
+        <spdx:spdxDocument rdf:resource="https://archive.invalid/copies/pq-sealed" />
+        <spdx:checksum>
+          <spdx:Checksum>
+            <spdx:algorithm rdf:resource="http://spdx.org/rdf/terms#checksumAlgorithm_sha256" />
+            <spdx:checksumValue>3333333333333333333333333333333333333333333333333333333333333333</spdx:checksumValue>
+          </spdx:Checksum>
+        </spdx:checksum>
+        <spdx:externalDocumentId>DocumentRef-sealed-P-Q</spdx:externalDocumentId>
+      </spdx:ExternalDocumentRef>
+    </spdx:externalDocumentRef>
+    <spdx:externalDocumentRef>
+      <spdx:ExternalDocumentRef rdf:about="https://archive.invalid/register/merged#DocumentRef-sealed-U">
+        <spdx:spdxDocument rdf:resource="https://archive.invalid/copies/u-sealed" />
+        <spdx:checksum>
+          <spdx:Checksum>
+            <spdx:algorithm rdf:resource="http://spdx.org/rdf/terms#checksumAlgorithm_sha256" />
+            <spdx:checksumValue>1111111111111111111111111111111111111111111111111111111111111111</spdx:checksumValue>
+          </spdx:Checksum>
+        </spdx:checksum>
+        <spdx:externalDocumentId>DocumentRef-sealed-U</spdx:externalDocumentId>
+      </spdx:ExternalDocumentRef>
+    </spdx:externalDocumentRef>
+    <spdx:externalDocumentRef>
+      <spdx:ExternalDocumentRef rdf:about="https://archive.invalid/register/merged#DocumentRef-sealed-V">
+        <spdx:spdxDocument rdf:resource="https://archive.invalid/copies/v-sealed" />
+        <spdx:checksum>
+          <spdx:Checksum>
+            <spdx:algorithm rdf:resource="http://spdx.org/rdf/terms#checksumAlgorithm_sha256" />
+            <spdx:checksumValue>2222222222222222222222222222222222222222222222222222222222222222</spdx:checksumValue>
+          </spdx:Checksum>
+        </spdx:checksum>
+        <spdx:externalDocumentId>DocumentRef-sealed-V</spdx:externalDocumentId>
+      </spdx:ExternalDocumentRef>
+    </spdx:externalDocumentRef>
+    <spdx:relationship>
+      <spdx:Relationship>
+        <spdx:relatedSpdxElement rdf:resource="https://archive.invalid/register/merged#SPDXRef-register" />
+        <spdx:relationshipType rdf:resource="http://spdx.org/rdf/terms#relationshipType_describes" />
+      </spdx:Relationship>
+    </spdx:relationship>
+  </spdx:SpdxDocument>
+  <spdx:Package rdf:about="https://archive.invalid/register/merged#SPDXRef-register">
+    <spdx:name>software-bill-archive</spdx:name>
+    <spdx:downloadLocation rdf:resource="http://spdx.org/rdf/terms#noassertion" />
+    <spdx:filesAnalyzed rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</spdx:filesAnalyzed>
+    <spdx:licenseConcluded rdf:resource="http://spdx.org/rdf/terms#noassertion" />
+    <spdx:licenseDeclared rdf:resource="http://spdx.org/rdf/terms#noassertion" />
+    <spdx:copyrightText rdf:resource="http://spdx.org/rdf/terms#noassertion" />
+    <spdx:relationship>
+      <spdx:Relationship>
+        <spdx:relatedSpdxElement rdf:resource="https://archive.invalid/copies/u-sealed#SPDXRef-lib" />
+        <spdx:relationshipType rdf:resource="http://spdx.org/rdf/terms#relationshipType_dependsOn" />
+        <rdfs:comment>paper record: register -&gt; U lib</rdfs:comment>
+      </spdx:Relationship>
+    </spdx:relationship>
+    <spdx:relationship>
+      <spdx:Relationship>
+        <spdx:relatedSpdxElement rdf:resource="https://archive.invalid/copies/v-sealed#SPDXRef-lib" />
+        <spdx:relationshipType rdf:resource="http://spdx.org/rdf/terms#relationshipType_dependsOn" />
+        <rdfs:comment>paper record: register -&gt; V lib</rdfs:comment>
+      </spdx:Relationship>
+    </spdx:relationship>
+    <spdx:relationship>
+      <spdx:Relationship>
+        <spdx:relatedSpdxElement rdf:resource="https://archive.invalid/copies/pq-sealed#SPDXRef-lib" />
+        <spdx:relationshipType rdf:resource="http://spdx.org/rdf/terms#relationshipType_copyOf" />
+        <rdfs:comment>paper record: register -&gt; P lib</rdfs:comment>
+      </spdx:Relationship>
+    </spdx:relationship>
+    <spdx:relationship>
+      <spdx:Relationship>
+        <spdx:relatedSpdxElement rdf:resource="https://archive.invalid/copies/pq-sealed#SPDXRef-lib" />
+        <spdx:relationshipType rdf:resource="http://spdx.org/rdf/terms#relationshipType_copyOf" />
+        <rdfs:comment>paper record: register -&gt; Q lib, same physical item as P</rdfs:comment>
+      </spdx:Relationship>
+    </spdx:relationship>
+  </spdx:Package>
+</rdf:RDF>

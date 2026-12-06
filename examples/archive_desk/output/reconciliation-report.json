@@ -1,0 +1,1192 @@
+{
+  "work_order": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-60137/workspace/examples/archive_desk/work_order_uv.json",
+  "plan_only": false,
+  "reference_graph_check": {
+    "candidate_uris": {
+      "copy-u": "https://archive.invalid/copies/u-sealed",
+      "copy-v": "https://archive.invalid/copies/v-sealed",
+      "copy-p": "https://archive.invalid/copies/pq-sealed",
+      "shadow-u": "https://archive.invalid/register/merged"
+    },
+    "node_owners": {
+      "https://archive.invalid/copies/u-sealed#SPDXRef-lib": [
+        "U"
+      ],
+      "https://archive.invalid/register/merged#SPDXRef-lib": [
+        "U"
+      ],
+      "https://archive.invalid/copies/v-sealed#SPDXRef-lib": [
+        "V"
+      ],
+      "https://archive.invalid/copies/pq-sealed#SPDXRef-lib": [
+        "P"
+      ],
+      "https://archive.invalid/current#SPDXRef-lib": [
+        "P",
+        "Q",
+        "U",
+        "V"
+      ]
+    },
+    "ambiguous_nodes": {
+      "https://archive.invalid/current#SPDXRef-lib": [
+        "P",
+        "Q",
+        "U",
+        "V"
+      ]
+    },
+    "namespace_shadow_candidate_labels": [
+      "shadow-u"
+    ],
+    "findings": []
+  },
+  "native_rdf_backend_available": false,
+  "rdf_reader_mode": "stdlib-fallback",
+  "rdf_verification_note": "rdflib is not installed in this offline environment, so the native spdx-tools RDF backend cannot run; RDF outputs are written and re-read by the stdlib fallback that mirrors the native graph term for term. Install rdflib and re-run to obtain native RDF verification without any other change.",
+  "stages": [
+    {
+      "stage_number": 1,
+      "name": "all-evidence",
+      "withdrawn_candidate_labels": [],
+      "total_fee": 6,
+      "registrations": [
+        {
+          "versions": [
+            "P",
+            "Q"
+          ],
+          "document_ref_id": "DocumentRef-sealed-P-Q",
+          "document_uri": "https://archive.invalid/copies/pq-sealed",
+          "rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "P": "SEAL-P-0003",
+            "Q": "SEAL-Q-0004"
+          },
+          "checksums": {
+            "P": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+            "Q": "SHA256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-p",
+          "fee": 2,
+          "evidence_backed": {
+            "P": true,
+            "Q": true
+          },
+          "original_document_ref_aliases": {
+            "P": "DocumentRef-dup",
+            "Q": "DocumentRef-dup"
+          },
+          "warnings": [
+            "same-byte copy sealing the physical item shared by P and Q"
+          ]
+        },
+        {
+          "versions": [
+            "U"
+          ],
+          "document_ref_id": "DocumentRef-sealed-U",
+          "document_uri": "https://archive.invalid/copies/u-sealed",
+          "rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "U": "SEAL-U-0001"
+          },
+          "checksums": {
+            "U": "SHA256:1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-u",
+          "fee": 3,
+          "evidence_backed": {
+            "U": true
+          },
+          "original_document_ref_aliases": {
+            "U": "DocumentRef-lib"
+          },
+          "warnings": [
+            "independent same-byte copy of U"
+          ]
+        },
+        {
+          "versions": [
+            "V"
+          ],
+          "document_ref_id": "DocumentRef-sealed-V",
+          "document_uri": "https://archive.invalid/copies/v-sealed",
+          "rdf_node": "https://archive.invalid/copies/v-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "V": "SEAL-V-0002"
+          },
+          "checksums": {
+            "V": "SHA256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-v",
+          "fee": 1,
+          "evidence_backed": {
+            "V": true
+          },
+          "original_document_ref_aliases": {
+            "V": "DocumentRef-lib"
+          },
+          "warnings": [
+            "independent same-byte copy of V, cheapest"
+          ]
+        }
+      ],
+      "node_collisions": [],
+      "unfulfillable_claim_ids": [],
+      "warnings": [
+        "b",
+        "o",
+        "t",
+        "h",
+        " ",
+        "s",
+        "e",
+        "a",
+        "l",
+        "e",
+        "d",
+        " ",
+        "c",
+        "o",
+        "p",
+        "i",
+        "e",
+        "s",
+        " ",
+        "a",
+        "v",
+        "a",
+        "i",
+        "l",
+        "a",
+        "b",
+        "l",
+        "e",
+        ";",
+        " ",
+        "m",
+        "i",
+        "n",
+        "i",
+        "m",
+        "u",
+        "m",
+        "-",
+        "f",
+        "e",
+        "e",
+        " ",
+        "a",
+        "s",
+        "s",
+        "i",
+        "g",
+        "n",
+        "m",
+        "e",
+        "n",
+        "t",
+        " ",
+        "k",
+        "e",
+        "e",
+        "p",
+        "s",
+        " ",
+        "U",
+        " ",
+        "a",
+        "n",
+        "d",
+        " ",
+        "V",
+        " ",
+        "o",
+        "n",
+        " ",
+        "d",
+        "i",
+        "s",
+        "t",
+        "i",
+        "n",
+        "c",
+        "t",
+        " ",
+        "n",
+        "o",
+        "d",
+        "e",
+        "s"
+      ],
+      "unredeemable_claims": [],
+      "writers": {
+        "json": "native-spdx-tools-json",
+        "rdf": "stdlib-fallback-rdf"
+      },
+      "outputs": {
+        "json": "examples/archive_desk/output/stage-1-all-evidence/register.spdx.json",
+        "rdf": "examples/archive_desk/output/stage-1-all-evidence/register.spdx.rdf.xml"
+      },
+      "readers": {
+        "json": "native-spdx-tools-json",
+        "rdf": "stdlib-fallback-rdf"
+      },
+      "native_read": {
+        "json": true,
+        "rdf": false
+      },
+      "reconciliation": [
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "U",
+          "original_archive_id": "SEAL-U-0001",
+          "original_checksum": "SHA256:1111111111111111111111111111111111111111111111111111111111111111",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "V",
+          "original_archive_id": "SEAL-V-0002",
+          "original_checksum": "SHA256:2222222222222222222222222222222222222222222222222222222222222222",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> V lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-P",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "P",
+          "original_archive_id": "SEAL-P-0003",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> P lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-Q",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "Q",
+          "original_archive_id": "SEAL-Q-0004",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> Q lib, same physical item as P"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "U",
+          "original_archive_id": "SEAL-U-0001",
+          "original_checksum": "SHA256:1111111111111111111111111111111111111111111111111111111111111111",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "V",
+          "original_archive_id": "SEAL-V-0002",
+          "original_checksum": "SHA256:2222222222222222222222222222222222222222222222222222222222222222",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/v-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> V lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-P",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "P",
+          "original_archive_id": "SEAL-P-0003",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> P lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-Q",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "Q",
+          "original_archive_id": "SEAL-Q-0004",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> Q lib, same physical item as P"
+        }
+      ],
+      "read_failures": []
+    },
+    {
+      "stage_number": 2,
+      "name": "v-license-withdrawn",
+      "withdrawn_candidate_labels": [
+        "copy-v"
+      ],
+      "total_fee": 8,
+      "registrations": [
+        {
+          "versions": [
+            "P",
+            "Q"
+          ],
+          "document_ref_id": "DocumentRef-sealed-P-Q",
+          "document_uri": "https://archive.invalid/copies/pq-sealed",
+          "rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "P": "SEAL-P-0003",
+            "Q": "SEAL-Q-0004"
+          },
+          "checksums": {
+            "P": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+            "Q": "SHA256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-p",
+          "fee": 2,
+          "evidence_backed": {
+            "P": true,
+            "Q": true
+          },
+          "original_document_ref_aliases": {
+            "P": "DocumentRef-dup",
+            "Q": "DocumentRef-dup"
+          },
+          "warnings": [
+            "same-byte copy sealing the physical item shared by P and Q"
+          ]
+        },
+        {
+          "versions": [
+            "U"
+          ],
+          "document_ref_id": "DocumentRef-sealed-U",
+          "document_uri": "https://archive.invalid/copies/u-sealed",
+          "rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "U": "SEAL-U-0001"
+          },
+          "checksums": {
+            "U": "SHA256:1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-u",
+          "fee": 3,
+          "evidence_backed": {
+            "U": true
+          },
+          "original_document_ref_aliases": {
+            "U": "DocumentRef-lib"
+          },
+          "warnings": [
+            "independent same-byte copy of U"
+          ]
+        },
+        {
+          "versions": [
+            "V"
+          ],
+          "document_ref_id": "DocumentRef-sealed-V",
+          "document_uri": "https://archive.invalid/copies/u-sealed",
+          "rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "V": "SEAL-V-0002"
+          },
+          "checksums": {
+            "V": "SHA256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-u",
+          "fee": 3,
+          "evidence_backed": {
+            "V": false,
+            "U": true
+          },
+          "original_document_ref_aliases": {
+            "V": "DocumentRef-lib"
+          },
+          "warnings": [
+            "version V: URI https://archive.invalid/copies/u-sealed is not backed by local same-byte evidence (work-order-reassignment)",
+            "URI https://archive.invalid/copies/u-sealed has no local same-byte evidence for V (sealed checksum SHA256:2222222222222222222222222222222222222222222222222222222222222222 vs candidate checksum SHA256:1111111111111111111111111111111111111111111111111111111111111111); reuse explicitly authorized by work order"
+          ]
+        }
+      ],
+      "node_collisions": [
+        {
+          "rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "versions": [
+            "U",
+            "V"
+          ],
+          "claim_ids": [
+            "rel-U",
+            "rel-V"
+          ]
+        }
+      ],
+      "unfulfillable_claim_ids": [],
+      "warnings": [
+        "V",
+        " ",
+        "l",
+        "o",
+        "s",
+        "e",
+        "s",
+        " ",
+        "i",
+        "t",
+        "s",
+        " ",
+        "c",
+        "o",
+        "p",
+        "y",
+        " ",
+        "l",
+        "i",
+        "c",
+        "e",
+        "n",
+        "s",
+        "e",
+        ";",
+        " ",
+        "d",
+        "i",
+        "s",
+        "t",
+        "i",
+        "n",
+        "c",
+        "t",
+        " ",
+        "D",
+        "o",
+        "c",
+        "u",
+        "m",
+        "e",
+        "n",
+        "t",
+        "R",
+        "e",
+        "f",
+        " ",
+        "n",
+        "a",
+        "m",
+        "e",
+        "s",
+        " ",
+        "c",
+        "a",
+        "n",
+        "n",
+        "o",
+        "t",
+        " ",
+        "p",
+        "r",
+        "e",
+        "v",
+        "e",
+        "n",
+        "t",
+        " ",
+        "a",
+        "n",
+        " ",
+        "R",
+        "D",
+        "F",
+        " ",
+        "s",
+        "a",
+        "m",
+        "e",
+        "-",
+        "n",
+        "o",
+        "d",
+        "e",
+        " ",
+        "c",
+        "o",
+        "l",
+        "l",
+        "i",
+        "s",
+        "i",
+        "o",
+        "n",
+        "version V: URI https://archive.invalid/copies/u-sealed is not backed by local same-byte evidence (work-order-reassignment)",
+        "URI https://archive.invalid/copies/u-sealed has no local same-byte evidence for V (sealed checksum SHA256:2222222222222222222222222222222222222222222222222222222222222222 vs candidate checksum SHA256:1111111111111111111111111111111111111111111111111111111111111111); reuse explicitly authorized by work order"
+      ],
+      "unredeemable_claims": [],
+      "writers": {
+        "json": "native-spdx-tools-json",
+        "rdf": "stdlib-fallback-rdf"
+      },
+      "outputs": {
+        "json": "examples/archive_desk/output/stage-2-v-license-withdrawn/register.spdx.json",
+        "rdf": "examples/archive_desk/output/stage-2-v-license-withdrawn/register.spdx.rdf.xml"
+      },
+      "readers": {
+        "json": "native-spdx-tools-json",
+        "rdf": "stdlib-fallback-rdf"
+      },
+      "native_read": {
+        "json": true,
+        "rdf": false
+      },
+      "reconciliation": [
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "U",
+          "original_archive_id": "SEAL-U-0001",
+          "original_checksum": "SHA256:1111111111111111111111111111111111111111111111111111111111111111",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "V",
+          "original_archive_id": "SEAL-V-0002",
+          "original_checksum": "SHA256:2222222222222222222222222222222222222222222222222222222222222222",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> V lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-P",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "P",
+          "original_archive_id": "SEAL-P-0003",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> P lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-Q",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "Q",
+          "original_archive_id": "SEAL-Q-0004",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> Q lib, same physical item as P"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "U",
+          "original_archive_id": "SEAL-U-0001",
+          "original_checksum": "SHA256:1111111111111111111111111111111111111111111111111111111111111111",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-U:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": true,
+          "fulfilled": true,
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "V",
+          "original_archive_id": "SEAL-V-0002",
+          "original_checksum": "SHA256:2222222222222222222222222222222222222222222222222222222222222222",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-V:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/u-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> V lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-P",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "P",
+          "original_archive_id": "SEAL-P-0003",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> P lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-Q",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "Q",
+          "original_archive_id": "SEAL-Q-0004",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> Q lib, same physical item as P"
+        }
+      ],
+      "read_failures": [
+        "rdf: claim rel-U intended DocumentRef-sealed-U:SPDXRef-lib but the shared node https://archive.invalid/copies/u-sealed#SPDXRef-lib re-reads as DocumentRef-sealed-V:SPDXRef-lib; the second DocumentRef name is not recoverable"
+      ]
+    },
+    {
+      "stage_number": 3,
+      "name": "u-license-withdrawn",
+      "withdrawn_candidate_labels": [
+        "copy-u"
+      ],
+      "total_fee": 2,
+      "registrations": [
+        {
+          "versions": [
+            "P",
+            "Q"
+          ],
+          "document_ref_id": "DocumentRef-sealed-P-Q",
+          "document_uri": "https://archive.invalid/copies/pq-sealed",
+          "rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "archive_ids": {
+            "P": "SEAL-P-0003",
+            "Q": "SEAL-Q-0004"
+          },
+          "checksums": {
+            "P": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+            "Q": "SHA256:3333333333333333333333333333333333333333333333333333333333333333"
+          },
+          "tail_id": "SPDXRef-lib",
+          "candidate_label": "copy-p",
+          "fee": 2,
+          "evidence_backed": {
+            "P": true,
+            "Q": true
+          },
+          "original_document_ref_aliases": {
+            "P": "DocumentRef-dup",
+            "Q": "DocumentRef-dup"
+          },
+          "warnings": [
+            "same-byte copy sealing the physical item shared by P and Q"
+          ]
+        }
+      ],
+      "node_collisions": [
+        {
+          "rdf_node": "https://archive.invalid/current#SPDXRef-lib",
+          "versions": [
+            "U",
+            "V"
+          ],
+          "claim_ids": [
+            "rel-U",
+            "rel-V"
+          ]
+        }
+      ],
+      "unfulfillable_claim_ids": [
+        "rel-U",
+        "rel-V"
+      ],
+      "warnings": [
+        "n",
+        "o",
+        " ",
+        "s",
+        "e",
+        "a",
+        "l",
+        "e",
+        "d",
+        " ",
+        "c",
+        "o",
+        "p",
+        "y",
+        " ",
+        "r",
+        "e",
+        "m",
+        "a",
+        "i",
+        "n",
+        "s",
+        " ",
+        "f",
+        "o",
+        "r",
+        " ",
+        "U",
+        " ",
+        "o",
+        "r",
+        " ",
+        "V",
+        ";",
+        " ",
+        "o",
+        "n",
+        "l",
+        "y",
+        " ",
+        "t",
+        "h",
+        "e",
+        " ",
+        "a",
+        "p",
+        "p",
+        "r",
+        "o",
+        "v",
+        "e",
+        "d",
+        " ",
+        "o",
+        "n",
+        "l",
+        "i",
+        "n",
+        "e",
+        " ",
+        "a",
+        "d",
+        "d",
+        "r",
+        "e",
+        "s",
+        "s",
+        " ",
+        "i",
+        "s",
+        " ",
+        "l",
+        "e",
+        "f",
+        "t",
+        " ",
+        "a",
+        "n",
+        "d",
+        " ",
+        "b",
+        "o",
+        "t",
+        "h",
+        " ",
+        "r",
+        "e",
+        "l",
+        "a",
+        "t",
+        "i",
+        "o",
+        "n",
+        "s",
+        "h",
+        "i",
+        "p",
+        "s",
+        " ",
+        "c",
+        "o",
+        "l",
+        "l",
+        "a",
+        "p",
+        "s",
+        "e",
+        " ",
+        "o",
+        "n",
+        "t",
+        "o",
+        " ",
+        "o",
+        "n",
+        "e",
+        " ",
+        "n",
+        "o",
+        "d",
+        "e",
+        "versions ['U'] have no eligible URI at stage 3; their relationships are retained in the report but cannot be redeemed",
+        "versions ['V'] have no eligible URI at stage 3; their relationships are retained in the report but cannot be redeemed"
+      ],
+      "unredeemable_claims": [
+        {
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "target_version": "U",
+          "target_element_id": "SPDXRef-lib",
+          "intended_rdf_node": "https://archive.invalid/current#SPDXRef-lib",
+          "reason": "no evidence-backed, collision-free external URI available; relationship withheld",
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "target_version": "V",
+          "target_element_id": "SPDXRef-lib",
+          "intended_rdf_node": "https://archive.invalid/current#SPDXRef-lib",
+          "reason": "no evidence-backed, collision-free external URI available; relationship withheld",
+          "note": "paper record: register -> V lib"
+        }
+      ],
+      "writers": {
+        "json": "native-spdx-tools-json",
+        "rdf": "stdlib-fallback-rdf"
+      },
+      "outputs": {
+        "json": "examples/archive_desk/output/stage-3-u-license-withdrawn/register.spdx.json",
+        "rdf": "examples/archive_desk/output/stage-3-u-license-withdrawn/register.spdx.rdf.xml"
+      },
+      "readers": {
+        "json": "native-spdx-tools-json",
+        "rdf": "stdlib-fallback-rdf"
+      },
+      "native_read": {
+        "json": true,
+        "rdf": false
+      },
+      "reconciliation": [
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "U",
+          "original_archive_id": "SEAL-U-0001",
+          "original_checksum": "SHA256:1111111111111111111111111111111111111111111111111111111111111111",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": null,
+          "re_read_target_spdx_id": null,
+          "re_read_rdf_node": null,
+          "namespace_shadowed": null,
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": false,
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "V",
+          "original_archive_id": "SEAL-V-0002",
+          "original_checksum": "SHA256:2222222222222222222222222222222222222222222222222222222222222222",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": null,
+          "re_read_target_spdx_id": null,
+          "re_read_rdf_node": null,
+          "namespace_shadowed": null,
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": false,
+          "note": "paper record: register -> V lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-P",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "P",
+          "original_archive_id": "SEAL-P-0003",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> P lib"
+        },
+        {
+          "format": "json",
+          "native_read": true,
+          "claim_id": "rel-Q",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "Q",
+          "original_archive_id": "SEAL-Q-0004",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> Q lib, same physical item as P"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-U",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "U",
+          "original_archive_id": "SEAL-U-0001",
+          "original_checksum": "SHA256:1111111111111111111111111111111111111111111111111111111111111111",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": null,
+          "re_read_target_spdx_id": null,
+          "re_read_rdf_node": null,
+          "namespace_shadowed": null,
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": false,
+          "note": "paper record: register -> U lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-V",
+          "origin": "SPDXRef-register",
+          "relationship_type": "DEPENDS_ON",
+          "source_version": "V",
+          "original_archive_id": "SEAL-V-0002",
+          "original_checksum": "SHA256:2222222222222222222222222222222222222222222222222222222222222222",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-lib",
+          "expected_target_spdx_id": null,
+          "re_read_target_spdx_id": null,
+          "re_read_rdf_node": null,
+          "namespace_shadowed": null,
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": false,
+          "note": "paper record: register -> V lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-P",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "P",
+          "original_archive_id": "SEAL-P-0003",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> P lib"
+        },
+        {
+          "format": "rdf",
+          "native_read": false,
+          "claim_id": "rel-Q",
+          "origin": "SPDXRef-register",
+          "relationship_type": "COPY_OF",
+          "source_version": "Q",
+          "original_archive_id": "SEAL-Q-0004",
+          "original_checksum": "SHA256:3333333333333333333333333333333333333333333333333333333333333333",
+          "original_tail_id": "SPDXRef-DOCUMENT",
+          "original_element_id": "SPDXRef-lib",
+          "original_document_ref_alias": "DocumentRef-dup",
+          "expected_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_target_spdx_id": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+          "re_read_rdf_node": "https://archive.invalid/copies/pq-sealed#SPDXRef-lib",
+          "namespace_shadowed": "false",
+          "document_ref_prefix_collapsed": false,
+          "fulfilled": true,
+          "note": "paper record: register -> Q lib, same physical item as P"
+        }
+      ],
+      "read_failures": []
+    }
+  ],
+  "namespace_shadow_probes": [
+    {
+      "candidate_label": "shadow-u",
+      "uri": "https://archive.invalid/register/merged",
+      "version": "U",
+      "merged_document_namespace": "https://archive.invalid/register/merged",
+      "rdf_node": "https://archive.invalid/register/merged#SPDXRef-lib",
+      "resolved_as_local_element": true,
+      "note": "RDF re-read classifies this target as a fragment of the merged document's own namespace; the parser returns the bare local id and never produces a DocumentRef external reference"
+    }
+  ]
+}

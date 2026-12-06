@@ -1,0 +1,54 @@
+{
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "creationInfo": {
+        "created": "2026-12-06T20:18:17Z",
+        "creators": [
+            "Tool: archive-desk"
+        ],
+        "comment": "stage 3 (u-license-withdrawn); fee 2; external document refs restricted to work-order evidence"
+    },
+    "dataLicense": "CC0-1.0",
+    "externalDocumentRefs": [
+        {
+            "externalDocumentId": "DocumentRef-sealed-P-Q",
+            "spdxDocument": "https://archive.invalid/copies/pq-sealed",
+            "checksum": {
+                "algorithm": "SHA256",
+                "checksumValue": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+        }
+    ],
+    "name": "merged-archive-register",
+    "spdxVersion": "SPDX-2.3",
+    "documentNamespace": "https://archive.invalid/register/merged",
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-register",
+            "copyrightText": "NOASSERTION",
+            "downloadLocation": "NOASSERTION",
+            "filesAnalyzed": false,
+            "licenseConcluded": "NOASSERTION",
+            "licenseDeclared": "NOASSERTION",
+            "name": "software-bill-archive"
+        }
+    ],
+    "relationships": [
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-register",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-register",
+            "comment": "paper record: register -> P lib",
+            "relatedSpdxElement": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+            "relationshipType": "COPY_OF"
+        },
+        {
+            "spdxElementId": "SPDXRef-register",
+            "comment": "paper record: register -> Q lib, same physical item as P",
+            "relatedSpdxElement": "DocumentRef-sealed-P-Q:SPDXRef-lib",
+            "relationshipType": "COPY_OF"
+        }
+    ]
+}

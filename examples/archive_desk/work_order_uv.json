@@ -1,0 +1,74 @@
+{
+  "register": {
+    "name": "merged-archive-register",
+    "document_spdx_id": "SPDXRef-DOCUMENT",
+    "package_spdx_id": "SPDXRef-register",
+    "package_name": "software-bill-archive",
+    "document_namespace": "https://archive.invalid/register/merged",
+    "document_ref_prefix": "DocumentRef-sealed",
+    "creator_tool": "archive-desk",
+    "shared_fallback_uri": "https://archive.invalid/current"
+  },
+  "originals": {
+    "U": {
+      "source_format": "json",
+      "archive_id": "SEAL-U-0001",
+      "document_namespace": "https://archive.invalid/originals/u",
+      "document_tail_id": "SPDXRef-DOCUMENT",
+      "checksum": {"algorithm": "SHA256", "value": "1111111111111111111111111111111111111111111111111111111111111111"},
+      "document_ref_alias": "DocumentRef-lib",
+      "element_id": "SPDXRef-lib",
+      "note": "version U body, JSON original"
+    },
+    "V": {
+      "source_format": "rdf",
+      "archive_id": "SEAL-V-0002",
+      "document_namespace": "https://archive.invalid/originals/v",
+      "document_tail_id": "SPDXRef-DOCUMENT",
+      "checksum": {"algorithm": "SHA256", "value": "2222222222222222222222222222222222222222222222222222222222222222"},
+      "document_ref_alias": "DocumentRef-lib",
+      "element_id": "SPDXRef-lib",
+      "note": "version V body differs from U, RDF/XML original"
+    },
+    "P": {
+      "source_format": "json",
+      "archive_id": "SEAL-P-0003",
+      "document_namespace": "https://archive.invalid/originals/p",
+      "document_tail_id": "SPDXRef-DOCUMENT",
+      "checksum": {"algorithm": "SHA256", "value": "3333333333333333333333333333333333333333333333333333333333333333"},
+      "document_ref_alias": "DocumentRef-dup",
+      "element_id": "SPDXRef-lib",
+      "note": "same body as Q, JSON original"
+    },
+    "Q": {
+      "source_format": "rdf",
+      "archive_id": "SEAL-Q-0004",
+      "document_namespace": "https://archive.invalid/originals/q",
+      "document_tail_id": "SPDXRef-DOCUMENT",
+      "checksum": {"algorithm": "SHA256", "value": "3333333333333333333333333333333333333333333333333333333333333333"},
+      "document_ref_alias": "DocumentRef-dup",
+      "element_id": "SPDXRef-lib",
+      "note": "same body as P, RDF/XML original; work order confirms one physical item"
+    }
+  },
+  "relationships": [
+    {"claim_id": "rel-U", "spdx_element_id": "SPDXRef-register", "relationship_type": "DEPENDS_ON", "target_version": "U", "target_element_id": "SPDXRef-lib", "note": "paper record: register -> U lib"},
+    {"claim_id": "rel-V", "spdx_element_id": "SPDXRef-register", "relationship_type": "DEPENDS_ON", "target_version": "V", "target_element_id": "SPDXRef-lib", "note": "paper record: register -> V lib"},
+    {"claim_id": "rel-P", "spdx_element_id": "SPDXRef-register", "relationship_type": "COPY_OF", "target_version": "P", "target_element_id": "SPDXRef-lib", "note": "paper record: register -> P lib"},
+    {"claim_id": "rel-Q", "spdx_element_id": "SPDXRef-register", "relationship_type": "COPY_OF", "target_version": "Q", "target_element_id": "SPDXRef-lib", "note": "paper record: register -> Q lib, same physical item as P"}
+  ],
+  "candidates": [
+    {"label": "copy-u", "uri": "https://archive.invalid/copies/u-sealed", "for_version": "U", "archive_id": "SEAL-U-0001", "checksum": {"algorithm": "SHA256", "value": "1111111111111111111111111111111111111111111111111111111111111111"}, "fee": 3, "stage": 1, "note": "independent same-byte copy of U"},
+    {"label": "copy-v", "uri": "https://archive.invalid/copies/v-sealed", "for_version": "V", "archive_id": "SEAL-V-0002", "checksum": {"algorithm": "SHA256", "value": "2222222222222222222222222222222222222222222222222222222222222222"}, "fee": 1, "stage": 1, "note": "independent same-byte copy of V, cheapest"},
+    {"label": "copy-p", "uri": "https://archive.invalid/copies/pq-sealed", "for_version": "P", "archive_id": "SEAL-P-0003", "checksum": {"algorithm": "SHA256", "value": "3333333333333333333333333333333333333333333333333333333333333333"}, "fee": 2, "stage": 1, "note": "same-byte copy sealing the physical item shared by P and Q"},
+    {"label": "shadow-u", "uri": "https://archive.invalid/register/merged", "for_version": "U", "archive_id": "SEAL-U-0001", "checksum": {"algorithm": "SHA256", "value": "1111111111111111111111111111111111111111111111111111111111111111"}, "fee": 0, "stage": 1, "note": "probe: URI equals the merged document namespace and must read back as a local element"}
+  ],
+  "stages": [
+    {"name": "all-evidence", "comment": "both sealed copies available; minimum-fee assignment keeps U and V on distinct nodes"},
+    {"name": "v-license-withdrawn", "withdraw": ["copy-v"], "reassign": [{"version": "V", "candidate_label": "copy-u", "note": "explicit authorization to reuse U's sealed copy for V"}], "comment": "V loses its copy license; distinct DocumentRef names cannot prevent an RDF same-node collision"},
+    {"name": "u-license-withdrawn", "withdraw": ["copy-u"], "comment": "no sealed copy remains for U or V; only the approved online address is left and both relationships collapse onto one node"}
+  ],
+  "physical_identities": [
+    {"versions": ["P", "Q"], "confirmed": true, "note": "work order explicitly confirms P and Q are the same physical item with identical sealed bytes"}
+  ]
+}
