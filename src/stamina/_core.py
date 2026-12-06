@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import datetime as dt
 import random
+import sys
 import warnings
 
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
-from contextlib import AbstractContextManager
+from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from dataclasses import dataclass, replace
 from functools import wraps
 from inspect import (
@@ -549,6 +550,7 @@ class _RetryContextIterator:
         "_attempts",
         "_kw",
         "_name",
+        "_observers",
         "_t_a_retrying",
         "_t_kw",
         "_wait_exp_base",
@@ -558,6 +560,7 @@ class _RetryContextIterator:
     )
     _t_kw: dict[str, object]
     _t_a_retrying: _t.AsyncRetrying
+    _observers: _Observers | None
     _name: str
     _args: tuple[object, ...]
     _kw: dict[str, object]
@@ -627,6 +630,7 @@ class _RetryContextIterator:
                 "reraise": True,
             },
             _t_a_retrying=_LAZY_NO_ASYNC_RETRY,
+            _observers=None,
         )
 
         inst._t_kw["wait"] = inst._jittered_backoff_for_rcs
@@ -678,22 +682,35 @@ class _RetryContextIterator:
 
             return
 
-        before_attempt, before_sleep = _make_hook_callbacks(
+        before_attempt, before_sleep, observers = _make_hook_callbacks(
             self._name, CONFIG, self._args, self._kw
         )
 
-        for r in _t.Retrying(
-            before=before_attempt,
-            before_sleep=before_sleep,
-            **self._apply_maybe_test_mode_to_tenacity_kw(CONFIG.testing),
-        ):
-            yield Attempt(r, self._backoff_for_attempt_number)
+        try:
+            for r in _t.Retrying(
+                before=before_attempt,
+                before_sleep=before_sleep,
+                **self._apply_maybe_test_mode_to_tenacity_kw(CONFIG.testing),
+            ):
+                yield Attempt(r, self._backoff_for_attempt_number)
+        except BaseException as exc:
+            # The iteration ended between scheduling a retry and attempting
+            # it, so before_attempt didn't get to close the window.
+            observers.close(primary=exc)
+            raise
+        else:
+            observers.close()
 
     def __aiter__(self) -> AsyncIterator[Attempt]:
+        self._observers = None
+
         if CONFIG.is_active:
-            before_attempt, before_sleep = _make_hook_callbacks(
-                self._name, CONFIG, self._args, self._kw
+            before_attempt, before_sleep, observers = (
+                _make_async_hook_callbacks(
+                    self._name, CONFIG, self._args, self._kw
+                )
             )
+            self._observers = observers
             self._t_a_retrying = _t.AsyncRetrying(
                 sleep=_smart_sleep,
                 before=before_attempt,
@@ -710,14 +727,45 @@ class _RetryContextIterator:
             t_attempt = await self._t_a_retrying.__anext__()
         except TryAgain as e:
             if e.__cause__ is None:
+                await self._close_observers_on_error(e)
                 raise
 
             cause = e.__cause__
+        except BaseException as exc:
+            await self._close_observers_on_error(exc)
+            raise
         else:
             return Attempt(t_attempt, self._backoff_for_attempt_number)
 
         # Same as in __iter__.
+        await self._close_observers_on_error(cause)
         raise cause
+
+    async def _close_observers_on_error(self, exc: BaseException) -> None:
+        """
+        Close a retry window that outlived its iteration.
+
+        Errors from exiting observers stay diagnosable, but *exc* remains the
+        exception that the caller actually receives.
+        """
+        observers = self._observers
+
+        if observers is not None:
+            await observers.aclose(
+                (type(exc), exc, exc.__traceback__), primary=exc
+            )
+
+    async def aclose(self, primary: BaseException | None = None) -> None:
+        """
+        Close the current retry window without starting another iteration.
+
+        Only does work if the iteration stopped between a scheduled retry and
+        its `before_attempt` callback.
+        """
+        observers = self._observers
+
+        if observers is not None:
+            await observers.aclose(primary=primary)
 
     def _backoff_for_attempt_number(self, num: int) -> float:
         """
@@ -812,13 +860,313 @@ def _compute_backoff(
         return max_backoff
 
 
+class _EnteredObserver:
+    """
+    An entered context manager and whether it must be exited asynchronously.
+    """
+
+    __slots__ = ("cm", "is_async")
+
+    def __init__(self, cm: object, is_async: bool) -> None:
+        self.cm = cm
+        self.is_async = is_async
+
+
+def _add_close_notes(
+    primary: BaseException, errors: list[BaseException]
+) -> None:
+    """
+    Keep *primary* primary, but make errors from closing diagnosable.
+    """
+    for error in errors:
+        primary.add_note(f"An observer failed to exit: {error!r}")
+
+
+def _is_cancellation(exc: BaseException) -> bool:
+    """
+    Return whether *exc* is asyncio's or trio's cancellation exception.
+
+    Checked by name to stay independent of the active async library and of
+    optional imports.
+    """
+    return any(
+        cls.__name__ in {"Cancelled", "CancelledError"}
+        for cls in type(exc).__mro__
+    )
+
+
+async def _await_shielded(
+    awaitable: Awaitable[None],
+) -> BaseException | None:
+    """
+    Await *awaitable* even if the current task is canceled again meanwhile.
+
+    Returns the latest cancellation, if any, so that a caller that was closing
+    on its own can still deliver it once closing is done. Returns None if the
+    close finished without a new cancellation.
+    """
+    async def run() -> None:
+        await awaitable
+
+    io = current_async_library()
+
+    match io:
+        case "asyncio":
+            import asyncio
+
+            task = asyncio.ensure_future(run())
+            latest: BaseException | None = None
+
+            while True:
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError as exc:
+                    if task.done():
+                        task.result()
+                        # The close finished, but we were canceled while
+                        # waiting for it. Deliver the cancellation afterwards.
+                        return exc
+
+                    # A new cancellation arrived. The close keeps running;
+                    # remember the first one and keep waiting for the close to
+                    # finish. Further cancellations are absorbed.
+                    if latest is None:
+                        latest = exc
+                    current = asyncio.current_task()
+                    if current is not None:
+                        current.uncancel()
+                    continue
+                else:
+                    return latest
+        case "trio":
+            import trio
+
+            with trio.CancelScope(shield=True):
+                await run()
+
+            # A delivered cancellation is re-raised by trio's own machinery
+            # once we leave the shield. Don't try to capture it here.
+            return None
+        case _:  # pragma: no cover
+            msg = f"Unknown async library: {io!r}"
+            raise RuntimeError(msg)
+
+
+class _Observers:
+    """
+    The window in which context managers returned by on-retry hooks are open.
+
+    Context managers are entered in hook order and exited in reverse order.
+    Closing is best-effort: an error from one observer doesn't keep the
+    remaining ones open.
+
+    One instance is used per run of a retry context iterator, so windows of
+    concurrent runs -- even those sharing the same configuration -- are
+    independent.
+    """
+
+    __slots__ = ("_entered",)
+
+    def __init__(self) -> None:
+        self._entered: list[_EnteredObserver] = []
+
+    def _close_sync(
+        self, exc_info: tuple[object, ...]
+    ) -> list[BaseException]:
+        errors = []
+
+        while self._entered:
+            entry = self._entered.pop()
+
+            if entry.is_async:  # pragma: no cover -- never on a sync path
+                continue
+
+            try:
+                entry.cm.__exit__(  # type: ignore[attr-defined]
+                    *exc_info
+                )
+            except BaseException as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        return errors
+
+    def enter(
+        self, details: RetryDetails, hooks: tuple[object, ...]
+    ) -> None:
+        """
+        Call the hooks and enter the returned synchronous context managers.
+        """
+        try:
+            for hook in hooks:
+                maybe_cm = hook(details)  # type: ignore[operator]
+
+                if isinstance(maybe_cm, AbstractContextManager):
+                    maybe_cm.__enter__()
+                    self._entered.append(_EnteredObserver(maybe_cm, False))
+        except BaseException as exc:
+            errors = self._close_sync(sys.exc_info())
+            _add_close_notes(exc, errors)
+            raise
+
+    def close(
+        self,
+        exc_info: tuple[object, ...] = (None, None, None),
+        primary: BaseException | None = None,
+    ) -> None:
+        """
+        Exit all entered observers in reverse order.
+
+        If *primary* is passed, it was the exception that caused the cleanup
+        and remains the exception that propagates. Errors from exiting are
+        only attached to it as notes.
+        """
+        errors = self._close_sync(exc_info)
+
+        if not errors:
+            return
+
+        if primary is not None:
+            _add_close_notes(primary, errors)
+        else:
+            raise errors[0]
+
+    async def _close_async(
+        self, exc_info: tuple[object, ...]
+    ) -> tuple[list[BaseException], BaseException | None]:
+        """
+        Exit all entered observers and report close errors and any external
+        cancellation that arrived while closing.
+        """
+        errors = []
+        cancelled: BaseException | None = None
+
+        while self._entered:
+            entry = self._entered.pop()
+
+            try:
+                if entry.is_async:
+                    aexit = cast(
+                        AbstractAsyncContextManager[None], entry.cm
+                    ).__aexit__
+                    new_cancel = await _await_shielded(
+                        aexit(*exc_info)  # type: ignore[arg-type]
+                    )
+                    if new_cancel is not None:
+                        cancelled = new_cancel
+                else:
+                    entry.cm.__exit__(  # type: ignore[attr-defined]
+                        *exc_info
+                    )
+            except BaseException as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        return errors, cancelled
+
+    async def aenter(
+        self, details: RetryDetails, hooks: tuple[object, ...]
+    ) -> None:
+        """
+        Call the hooks and enter their synchronous or asynchronous context
+        managers.
+
+        Entered observers are owned as soon as they are entered, so a
+        cancellation during *any* later hook or `__aenter__` still exits the
+        ones that already entered.
+        """
+        try:
+            for hook in hooks:
+                maybe_cm = hook(details)  # type: ignore[operator]
+
+                if isinstance(maybe_cm, AbstractAsyncContextManager):
+                    await maybe_cm.__aenter__()
+                    self._entered.append(_EnteredObserver(maybe_cm, True))
+                elif isinstance(maybe_cm, AbstractContextManager):
+                    maybe_cm.__enter__()
+                    self._entered.append(_EnteredObserver(maybe_cm, False))
+        except BaseException as exc:
+            # The exception cut the entry short; exit everything that entered.
+            errors, cancelled = await self._close_async(sys.exc_info())
+
+            if cancelled is not None:
+                # The entry was canceled. Now that everything is closed,
+                # deliver the cancellation as the primary exception.
+                _add_close_notes(cancelled, errors)
+                raise cancelled from exc
+
+            if _is_cancellation(exc) and errors:
+                # A cancellation already interrupted entry; now everything is
+                # closed, so the caller must receive it rather than an error
+                # caused by exiting observers.
+                _add_close_notes(exc, errors)
+                raise
+
+            _add_close_notes(exc, errors)
+            raise
+
+    async def aclose(
+        self,
+        exc_info: tuple[object, ...] = (None, None, None),
+        primary: BaseException | None = None,
+    ) -> None:
+        """
+        Exit all entered observers in reverse order, awaiting async ones.
+
+        See [`close()`][stamina._core._Observers.close] for *primary*.
+        """
+        errors, cancelled = await self._close_async(exc_info)
+
+        if cancelled is not None:
+            # We were closing normally, but were canceled meanwhile. Closing
+            # still finished; now deliver the cancellation -- it outranks the
+            # previous attempt's failure that motivated the retry.
+            _add_close_notes(cancelled, errors)
+            raise cancelled
+
+        if not errors:
+            return
+
+        if primary is not None:
+            _add_close_notes(primary, errors)
+        else:
+            raise errors[0]
+
+
+def _make_details(
+    name: str,
+    rcs: _t.RetryCallState,
+    config: _Config,
+    args: tuple[object, ...],
+    kw: dict[str, object],
+    last_idle_for: float,
+) -> RetryDetails:
+    wait_for = rcs.idle_for - last_idle_for
+
+    details = RetryDetails(
+        name=name,
+        retry_num=rcs.attempt_number,
+        wait_for=wait_for,
+        waited_so_far=rcs.idle_for - wait_for,
+        caused_by=rcs.outcome.exception(),
+        args=args,
+        kwargs=kw,
+    )
+
+    process_details = config.process_details
+    if process_details is not None:
+        details = process_details(details)
+
+    return details
+
+
 def _make_hook_callbacks(
     name: str,
     config: _Config,
     args: tuple[object, ...],
     kw: dict[str, object],
 ) -> tuple[
-    Callable[[_t.RetryCallState], None], Callable[[_t.RetryCallState], None]
+    Callable[[_t.RetryCallState], None],
+    Callable[[_t.RetryCallState], None],
+    _Observers,
 ]:
     """
     Create the `before_attempt` and `before_sleep` callbacks for one retry run.
@@ -827,44 +1175,268 @@ def _make_hook_callbacks(
     If a hook returns a context manager, `before_sleep` enters it when the
     retry is scheduled and `before_attempt` exits it right before the retry is
     attempted.
+
+    The returned `_Observers` owns everything that was entered during this run.
+    Callers are responsible for closing it if the run ends before the next
+    attempt's `before_attempt` gets to run.
     """
 
-    hook_cms: list[AbstractContextManager[None]] = []
+    observers = _Observers()
     last_idle_for = 0.0
+    cause: BaseException | None = None
 
     def before_attempt(_: _t.RetryCallState) -> None:
-        while hook_cms:
-            hook_cms.pop().__exit__(None, None, None)
+        observers.close(primary=cause)
 
     def before_sleep(rcs: _t.RetryCallState) -> None:
-        nonlocal last_idle_for
+        nonlocal last_idle_for, cause
 
-        wait_for = rcs.idle_for - last_idle_for
+        cause = rcs.outcome.exception() if rcs.outcome is not None else None
 
-        details = RetryDetails(
-            name=name,
-            retry_num=rcs.attempt_number,
-            wait_for=wait_for,
-            waited_so_far=rcs.idle_for - wait_for,
-            caused_by=rcs.outcome.exception(),
-            args=args,
-            kwargs=kw,
-        )
+        details = _make_details(name, rcs, config, args, kw, last_idle_for)
 
-        process_details = config.process_details
-        if process_details is not None:
-            details = process_details(details)
-
-        for hook in config.on_retry:
-            maybe_cm = hook(details)
-
-            if isinstance(maybe_cm, AbstractContextManager):
-                maybe_cm.__enter__()
-                hook_cms.append(maybe_cm)
+        observers.enter(details, config.on_retry)
 
         last_idle_for = rcs.idle_for
 
-    return before_attempt, before_sleep
+    return before_attempt, before_sleep, observers
+
+
+def _make_async_hook_callbacks(
+    name: str,
+    config: _Config,
+    args: tuple[object, ...],
+    kw: dict[str, object],
+) -> tuple[
+    Callable[[_t.RetryCallState], Awaitable[None]],
+    Callable[[_t.RetryCallState], Awaitable[None]],
+    _Observers,
+]:
+    """
+    Async variant of `_make_hook_callbacks`.
+
+    Unlike the sync variant, it also enters context managers that are
+    asynchronous.
+    """
+    observers = _Observers()
+    last_idle_for = 0.0
+    cause: BaseException | None = None
+
+    async def before_attempt(_: _t.RetryCallState) -> None:
+        await observers.aclose(primary=cause)
+
+    async def before_sleep(rcs: _t.RetryCallState) -> None:
+        nonlocal last_idle_for, cause
+
+        cause = rcs.outcome.exception() if rcs.outcome is not None else None
+
+        details = _make_details(name, rcs, config, args, kw, last_idle_for)
+
+        await observers.aenter(details, config.on_retry)
+
+        last_idle_for = rcs.idle_for
+
+    return before_attempt, before_sleep, observers
+
+
+_EMPTY = object()
+
+
+class _AsyncGenIterator:
+    """
+    Drive a retried async generator without losing a cancellation that arrives
+    while stamina waits for the next attempt.
+
+    If the caller cancels `__anext__` during backoff, the cancellation is
+    captured, the retry window and the wrapped generator are closed, and only
+    then it is re-raised. A result of the abandoned iteration is never yielded.
+    """
+
+    __slots__ = (
+        "_agen",
+        "_args",
+        "_attempt",
+        "_cw",
+        "_gen",
+        "_kw",
+    )
+
+    def __init__(
+        self,
+        retry_ctx: _RetryContextIterator,
+        wrapped: Callable[..., AsyncIterator[object]],
+        args: tuple[object, ...],
+        kw: dict[str, object],
+    ) -> None:
+        self._cw = retry_ctx.__aiter__()
+        self._gen = wrapped
+        self._args = args
+        self._kw = kw
+        self._attempt: Attempt | None = None
+        self._agen: AsyncIterator[object] | None = None
+
+    def __aiter__(self) -> _AsyncGenIterator:
+        return self
+
+    async def _current_agen(
+        self,
+    ) -> tuple[AsyncIterator[object], bool]:
+        """
+        Return the wrapped generator of the open attempt, starting one if
+        necessary.
+
+        Retried generator functions are restarted from scratch, just like
+        retried regular calls. The second item says whether the generator was
+        just started; its first await must then be `__anext__`.
+        """
+        while True:
+            if self._attempt is None:
+                try:
+                    self._attempt = await self._cw.__anext__()
+                except StopAsyncIteration:
+                    raise
+                except BaseException as exc:
+                    await self._cw.aclose(primary=exc)
+                    raise
+
+                self._attempt.__enter__()
+                self._agen = cast(
+                    AsyncIterator[object], self._gen(*self._args, **self._kw)
+                )
+
+                return self._agen, True
+
+            return cast(AsyncIterator[object], self._agen), False
+
+    async def _run(
+        self, op: Callable[[AsyncIterator[object]], Awaitable[object]]
+    ) -> object:
+        """
+        Run *op* on the current generator, retrying until it produces a result.
+
+        If the error is retryable, the attempt is exited -- which records the
+        outcome for tenacity -- and the next attempt starts a fresh generator.
+        """
+        while True:
+            try:
+                agen, fresh = await self._current_agen()
+            except BaseException as exc:
+                if _is_cancellation(exc):
+                    await self.aclose(
+                        (type(exc), exc, exc.__traceback__), primary=exc
+                    )
+                raise
+
+            call: Callable[[], Awaitable[object]]
+
+            if fresh:
+                # A restarted generator always begins with its first item,
+                # even if the caller asked for asend() or athrow().
+                call = agen.__anext__
+            else:
+                call = lambda: op(agen)  # noqa: B023
+
+            try:
+                return await call()
+            except StopAsyncIteration:
+                return _EMPTY
+            except BaseException as exc:
+                # Close the generator first. A cancellation here must not
+                # interrupt the rest of stamina's cleanup.
+                agen_to_close, self._agen = self._agen, None
+                attempt, self._attempt = self._attempt, None
+
+                if agen_to_close is not None:
+                    try:
+                        await agen_to_close.aclose()
+                    except BaseException as close_exc:  # noqa: BLE001
+                        if not _is_cancellation(close_exc):
+                            _add_close_notes(exc, [close_exc])
+
+                if attempt is not None:
+                    # Record success/failure for the retry machinery. For
+                    # `on`/`TryAgain` failures this returns True and we loop
+                    # into the next attempt.
+                    handled = attempt.__exit__(
+                        type(exc), exc, exc.__traceback__
+                    )
+                else:  # pragma: no cover
+                    handled = False
+
+                if not handled:
+                    if _is_cancellation(exc):
+                        await self.aclose(
+                            (type(exc), exc, exc.__traceback__), primary=exc
+                        )
+                    raise
+
+    async def __anext__(self) -> object:
+        item = await self._run(lambda agen: agen.__anext__())
+
+        if item is _EMPTY:
+            raise StopAsyncIteration
+
+        return item
+
+    async def asend(self, value: object) -> object:
+        item = await self._run(
+            lambda agen: agen.asend(value)  # type: ignore[attr-defined]
+        )
+
+        if item is _EMPTY:
+            raise StopAsyncIteration
+
+        return item
+
+    async def athrow(self, typ: object, *args: object) -> object:
+        item = await self._run(
+            lambda agen: agen.athrow(typ, *args)  # type: ignore[attr-defined]
+        )
+
+        if item is _EMPTY:
+            raise StopAsyncIteration
+
+        return item
+
+    async def aclose(
+        self,
+        exc_info: tuple[object, ...] = (None, None, None),
+        primary: BaseException | None = None,
+    ) -> None:
+        """
+        Close the retry context and the wrapped generator.
+
+        *primary* is the exception that caused us to close and remains the one
+        that the caller receives. Errors from closing are attached to it.
+        """
+        agen, self._agen = self._agen, None
+        if agen is not None:
+            try:
+                await agen.aclose()
+            except BaseException as exc:  # noqa: BLE001
+                if primary is not None:
+                    if not _is_cancellation(exc):
+                        _add_close_notes(primary, [exc])
+                elif not _is_cancellation(exc):
+                    raise
+
+        attempt, self._attempt = self._attempt, None
+        if attempt is not None:
+            attempt.__exit__(*exc_info)  # type: ignore[arg-type]
+
+        # If we're between attempts, stamina is sleeping with the observer
+        # window open; closing the retry context closes it.
+        try:
+            await self._cw.aclose(primary=primary)
+        except BaseException as exc:  # noqa: BLE001
+            if primary is not None and _is_cancellation(exc):
+                # The outer caller re-raises *primary*; don't shadow it with
+                # the cancellation it just delivered.
+                pass
+            elif primary is not None:
+                _add_close_notes(primary, [exc])
+            else:
+                raise
 
 
 def _make_stop(*, attempts: int | None, timeout: float | None) -> _t.stop_base:
@@ -1033,36 +1605,41 @@ def retry(  # noqa: C901
 
             @wraps(wrapped)
             async def async_gen_inner(*args: P.args, **kw: P.kwargs) -> T:  # type: ignore[misc]
-                async for attempt in retry_ctx.with_name(name, args, kw):
-                    with attempt:
-                        agen = wrapped(*args, **kw)
-                        try:
-                            try:
-                                item = await agen.__anext__()
-                            except StopAsyncIteration:
-                                return
+                inner_gen = _AsyncGenIterator(
+                    retry_ctx.with_name(name, args, kw), wrapped, args, kw
+                )
 
-                            while True:
-                                try:
-                                    to_send = yield item
-                                except GeneratorExit:
-                                    await agen.aclose()
-                                    raise
-                                except BaseException as thrown:  # noqa: BLE001
-                                    try:
-                                        item = await agen.athrow(thrown)
-                                    except StopAsyncIteration:
-                                        return
-                                else:
-                                    try:
-                                        if to_send is None:
-                                            item = await agen.__anext__()
-                                        else:
-                                            item = await agen.asend(to_send)
-                                    except StopAsyncIteration:
-                                        return
-                        finally:
-                            await agen.aclose()
+                finished = False
+
+                try:
+                    item = await inner_gen.__anext__()
+
+                    while True:
+                        try:
+                            to_send = yield item
+                        except GeneratorExit:
+                            raise
+                        except BaseException as thrown:  # noqa: BLE001
+                            item = await inner_gen.athrow(thrown)
+                        else:
+                            if to_send is None:
+                                item = await inner_gen.__anext__()
+                            else:
+                                item = await inner_gen.asend(to_send)
+                except StopAsyncIteration:
+                    finished = True
+                    return
+                except BaseException as exc:
+                    # Whoever stops consuming us -- normally GeneratorExit or
+                    # a cancellation during the backoff -- must not leave the
+                    # inner iterator's observer window open.
+                    await inner_gen.aclose(
+                        (type(exc), exc, exc.__traceback__), primary=exc
+                    )
+                    raise
+                finally:
+                    if finished:
+                        await inner_gen.aclose()
 
             return async_gen_inner
 

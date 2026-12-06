@@ -15,6 +15,24 @@ You can find our backwards-compatibility policy [here](https://github.com/hynek/
 
 ## [Unreleased](https://github.com/hynek/stamina/compare/26.2.0...HEAD)
 
+### Added
+
+- Async retry entry points now also accept observers that return asynchronous context managers.
+  Their `__aenter__` and `__aexit__` are awaited, so hooks can await local, asynchronous record keeping.
+  Synchronous context managers keep working in async retries and in all synchronous entry points.
+  [#161](https://github.com/hynek/stamina/issues/161)
+
+
+### Fixed
+
+- Context managers returned by `stamina.instrumentation.RetryHook`s no longer leak when the wait is cut short.
+  Previously, they were only exited by the next attempt, so a cancellation during the backoff left the window open.
+  They are now exited in reverse order as soon as the retry window ends -- including cancellations of coroutines, async generator functions, and the synchronous entry points.
+  If entering an observer fails, the observers that already entered are exited, too.
+  Closing the remaining observers continues even if one raises, and the original cancellation or failure stays the primary exception.
+  [#161](https://github.com/hynek/stamina/issues/161)
+
+
 
 ## [26.2.0](https://github.com/hynek/stamina/compare/26.1.0...26.2.0) - 2026-11-15
 

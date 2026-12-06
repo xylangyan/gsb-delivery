@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from contextlib import AbstractContextManager
+from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypeAlias
 
 
 def guess_name(obj: object) -> str:
@@ -75,6 +75,11 @@ class RetryDetails:
     caused_by: BaseException
 
 
+RetryHookCM: TypeAlias = (
+    AbstractContextManager[None] | AbstractAsyncContextManager[None] | None
+)
+
+
 class RetryHook(Protocol):
     """
     A callable that gets called after an attempt has failed and a retry has
@@ -86,6 +91,11 @@ class RetryHook(Protocol):
 
     If the hook returns a context manager, it will be entered when the retry is
     scheduled and exited right before the retry is attempted.
+
+    Async retries also accept [`AbstractAsyncContextManager`][contextlib.AbstractAsyncContextManager]s.
+    Those are entered and exited with `await`, so their work can be
+    asynchronous. Synchronous context managers keep working in async retries
+    and in all synchronous entry points.
 
     For example:
 
@@ -100,11 +110,12 @@ class RetryHook(Protocol):
 
     !!! version-added "Added in 25.1.0"
         Added support for context managers.
+
+    !!! version-added "Added in 26.3.0"
+        Async entry points accept asynchronous context managers.
     """
 
-    def __call__(
-        self, details: RetryDetails
-    ) -> AbstractContextManager[None] | None: ...
+    def __call__(self, details: RetryDetails) -> RetryHookCM: ...
 
 
 @dataclass(frozen=True)

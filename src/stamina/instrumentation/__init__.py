@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from ._data import RetryDetails, RetryHook, RetryHookFactory
+from ._data import RetryDetails, RetryHook, RetryHookCM, RetryHookFactory
 from ._hooks import (
     get_on_retry_hooks,
     get_process_details,
@@ -21,6 +21,7 @@ __all__ = [
     "PrometheusOnRetryHook",
     "RetryDetails",
     "RetryHook",
+    "RetryHookCM",
     "RetryHookFactory",
     "StructlogOnRetryHook",
     "get_on_retry_hooks",

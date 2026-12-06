@@ -12,7 +12,12 @@ from __future__ import annotations
 import datetime as dt
 
 from collections.abc import AsyncGenerator, Callable, Generator
-from contextlib import contextmanager
+from contextlib import (
+    AbstractAsyncContextManager,
+    AbstractContextManager,
+    asynccontextmanager,
+    contextmanager,
+)
 from typing import assert_type
 
 from stamina import (
@@ -178,11 +183,37 @@ def cm_hook(details: RetryDetails) -> Generator[None]:
     yield
 
 
+@asynccontextmanager
+async def async_cm_hook(details: RetryDetails) -> AsyncGenerator[None]:
+    yield
+
+
+async_cm: AbstractAsyncContextManager[None] = async_cm_hook(RetryDetails(
+    name="f",
+    args=(),
+    kwargs={},
+    retry_num=1,
+    wait_for=0.0,
+    waited_so_far=0.0,
+    caused_by=ValueError(),
+))
+
+sync_cm: AbstractContextManager[None] = cm_hook(RetryDetails(
+    name="f",
+    args=(),
+    kwargs={},
+    retry_num=1,
+    wait_for=0.0,
+    waited_so_far=0.0,
+    caused_by=ValueError(),
+))
+
+
 def init() -> RetryHook:
     return hook
 
 
-set_on_retry_hooks([hook, RetryHookFactory(init), cm_hook])
+set_on_retry_hooks([hook, RetryHookFactory(init), cm_hook, async_cm_hook])
 
 hooks: tuple[RetryHook, ...] = get_on_retry_hooks()
 

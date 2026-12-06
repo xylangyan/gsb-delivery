@@ -48,8 +48,39 @@ def print_wait_hook(
 stamina.instrumentation.set_on_retry_hooks([print_wait_hook])
 ```
 
+If your instrumentation has to await I/O on enter or exit and you retry async
+callables, return an asynchronous context manager instead:
+
+```python
+import stamina
+
+
+class WaitSpan:
+    def __init__(self, details: stamina.instrumentation.RetryDetails) -> None:
+        self.details = details
+
+    async def __aenter__(self) -> None:
+        await open_span_async(self.details)
+
+    async def __aexit__(self, *_exc_info: object) -> None:
+        await close_span_async(self.details)
+```
+
 !!! note
-    *stamina* only supports synchronous context managers.
+    Async retry entry points -- [`stamina.retry()`][stamina.retry] on async
+    callables and async generator functions, [`stamina.AsyncRetryingCaller`][],
+    and async [`stamina.retry_context()`][stamina.retry_context] -- also accept
+    [asynchronous context managers][contextlib.AbstractAsyncContextManager].
+    Their `__aenter__` and `__aexit__` are awaited, so you can await local
+    record keeping.
+
+    Synchronous context managers keep working everywhere, including in async
+    retries. The synchronous entry points only support synchronous context
+    managers.
+
+    Observers are entered in hook order and exited in reverse order. They are
+    closed right before the next attempt -- or as soon as a wait is cut short by
+    cancellation or when the retries end without another attempt.
 
 
 ## Hook factories
