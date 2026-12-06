@@ -1420,3 +1420,6 @@ if RUBY_ENGINE == 'jruby'
     require 'open3/jruby'
   end
 end
+
+# Local release preflight for the three-stage pipeline (取料/整列/封包).
+require 'open3/preflight'

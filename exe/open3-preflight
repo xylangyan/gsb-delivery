@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Gem executable for the Open3 three-stage release preflight.
+require_relative "../lib/open3/preflight"
+
+exit Open3::Preflight::CLI.run(ARGV)

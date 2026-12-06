@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Local release pre-check for the three-stage Open3 pipeline.
+# See lib/open3/preflight.rb and README.md ("Release Preflight").
+
+require_relative "../lib/open3/preflight"
+
+exit Open3::Preflight::CLI.run(ARGV)
