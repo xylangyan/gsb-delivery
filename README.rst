@@ -717,6 +717,65 @@ Download records(low memory usage):
     )
 
 
+Resumable, page-verified download:
+
+``download_resumable`` (and the generator variant ``iter_download_pages`` /
+``download_pages``) adds a page acceptance layer on top of the Bulk 2.0
+download.  Each results page is streamed to a single raw byte file, parsed
+with the batch's explicit ``column_delimiter``, ``line_ending`` and
+``quoting`` configuration (UTF-8, doubled-quote escaping, configured line
+endings and CRLF inside quoted fields), and handed back only after the
+number of logical CSV data rows equals the service
+``Sforce-NumberOfRecords`` header.  Every receipt exposes the raw byte
+file, the per-record byte intervals (``record_byte_ranges``), the confirmed
+record count and the next locator:
+
+.. code-block:: python
+
+    receipts = sf.bulk2.Contact.download_resumable(
+        query,
+        path="results/",
+        line_ending="CRLF",          # matches the job's lineEnding
+        column_delimiter="COMMA",
+        wait=5,
+    )
+    for page in receipts:
+        print(page.index, page.record_count, page.locator)
+        print(page.raw_file, page.byte_length, page.record_byte_ranges)
+
+Network truncation is retried from the same locator.  When the response
+carries a page version credential (read from ``Sforce-Page-Version`` and
+the other common version/ETag headers, or forced with
+``version_header=...``), a re-fetch whose leading bytes are
+byte-for-byte identical to the locally received raw prefix is appended to
+the same page file; chunk boundaries may differ.  If the version or any
+prefix byte changes, the prefix and its resume eligibility are discarded,
+the first divergence offset is reported in the receipt's
+``divergences`` list (and via the ``on_event`` callback), and the position
+is re-received from scratch.  Already accepted pages are never affected.
+CSV failures (an unterminated quoted field or a row-count mismatch) raise
+``SalesforceBulk2UnterminatedQuote`` /
+``SalesforceBulk2RecordCountMismatch`` and the incomplete page is not
+committed.
+
+The download state (a ``state.json`` manifest plus one raw file per
+accepted page) lives in ``<path>/.bulk2-resume-<job_id>`` (or the explicit
+``state_dir``).  After a restart the state can be reopened, the original
+receipt confirmations re-verified from the raw bytes, and the download
+continued from the recorded next locator; pages that have not passed
+acceptance are never listed in ``receipts``:
+
+.. code-block:: python
+
+    downloader = sf.bulk2.Contact.resume_download("results/.bulk2-resume-Job-1")
+    print(all(check["ok"] for check in downloader.verify_receipts()))
+    for page in downloader.run():
+        print(page.record_count, page.locator)
+
+The legacy ``download`` method remains available and unchanged for simple
+stream-to-file use.
+
+
 Delete records (soft deletion):
 
 .. code-block:: text

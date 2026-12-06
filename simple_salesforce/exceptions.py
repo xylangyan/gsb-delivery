@@ -1,5 +1,5 @@
 """All exceptions for Simple Salesforce"""
-from typing import Optional, Union
+from typing import Any, Optional, Union
 
 
 class SalesforceError(Exception):
@@ -163,3 +163,110 @@ class SalesforceBulkV2ExtractError(SalesforceOperationError):
     """
     Error occurred during bulk 2.0 extract
     """
+
+
+class SalesforceBulk2PageValidationError(SalesforceBulkV2ExtractError):
+    """A downloaded Bulk 2.0 result page failed acceptance validation.
+
+    The raw bytes of the page are preserved next to the download state so
+    that the failure can be inspected; no partial page is ever handed to
+    callers as an accepted page.
+    """
+
+
+class SalesforceBulk2RecordCountMismatch(SalesforceBulk2PageValidationError):
+    """The number of logical CSV data rows differs from the service count."""
+
+    def __init__(
+            self,
+            job_id: str,
+            locator: str,
+            service_count: int,
+            actual_count: int,
+            raw_file: Optional[str] = None,
+            ) -> None:
+        self.job_id = job_id
+        self.locator = locator
+        self.service_count = service_count
+        self.actual_count = actual_count
+        self.raw_file = raw_file
+        super().__init__(
+            f"Bulk 2.0 page validation failed for job {job_id!r} "
+            f"locator {locator!r}: service reported {service_count} "
+            f"records but the complete CSV contains {actual_count} data "
+            f"rows"
+            + (f" (raw page: {raw_file})" if raw_file else "")
+            )
+
+
+class SalesforceBulk2UnterminatedQuote(SalesforceBulk2PageValidationError):
+    """A complete page ends while a quoted CSV field is still open."""
+
+    def __init__(
+            self,
+            job_id: str,
+            locator: str,
+            offset: int,
+            raw_file: Optional[str] = None,
+            ) -> None:
+        self.job_id = job_id
+        self.locator = locator
+        self.offset = offset
+        self.raw_file = raw_file
+        super().__init__(
+            f"Bulk 2.0 page validation failed for job {job_id!r} "
+            f"locator {locator!r}: unterminated quoted CSV field starting "
+            f"at byte offset {offset}"
+            + (f" (raw page: {raw_file})" if raw_file else "")
+            )
+
+
+class SalesforceBulk2PagePrefixDivergence(
+        SalesforceBulkV2ExtractError
+        ):
+    """A re-fetched page prefix no longer matches the locally held bytes.
+
+    Raised while comparing a versioned re-fetch against the raw prefix
+    received from an earlier truncated attempt.  ``offset`` is the absolute
+    byte offset of the first differing byte; the stale prefix and its
+    continuation eligibility must be discarded and the locator re-fetched.
+    """
+
+    def __init__(
+            self,
+            job_id: str,
+            locator: str,
+            reason: str,
+            offset: int = 0,
+            expected: Optional[Union[bytes, str]] = None,
+            actual: Optional[Union[bytes, str]] = None,
+            prefix_length: Optional[int] = None,
+            ) -> None:
+        self.job_id = job_id
+        self.locator = locator
+        self.reason = reason
+        self.offset = offset
+        self.expected = expected
+        self.actual = actual
+        self.prefix_length = prefix_length
+        #: Parsed response headers of the divergent attempt, when available.
+        self.headers: Any = None
+        if reason == "version":
+            message = (
+                f"Bulk 2.0 page version changed for job {job_id!r} "
+                f"locator {locator!r}: stored credential {expected!r} "
+                f"vs returned credential {actual!r}; the received prefix "
+                f"and its resume eligibility are invalidated"
+                )
+        else:
+            message = (
+                f"Bulk 2.0 page prefix divergence for job {job_id!r} "
+                f"locator {locator!r} at byte offset {offset}: local prefix "
+                f"has {expected!r} but the re-fetched page has {actual!r}; "
+                f"the prefix and its resume eligibility are invalidated"
+                )
+        super().__init__(message)
+
+
+class SalesforceBulk2DownloadStateError(SalesforceBulkV2ExtractError):
+    """Persistent resumable download state is missing or inconsistent."""
