@@ -97,6 +97,36 @@ reader  = PDF::Reader.new("somefile.pdf")
 puts reader.objects.inspect
 ```
 
+# Text Auditing
+
+Page#text returns the formal text for a page, including any ActualText
+replacement declared by the outermost enclosing marked-content sequence.
+If you also need to inspect the original glyphs that were painted underneath
+that replacement, use the opt-in audit API:
+
+```ruby
+page  = PDF::Reader.new("somefile.pdf").page(1)
+audit = page.text_audit
+
+audit.formal_text
+# => "formal text with ActualText replacements"
+
+audit.evidence.each do |draw|
+  puts [draw.occurrence, draw.text, draw.tag, draw.page_number].inspect
+end
+
+audit.shadowed_declarations.each do |marker|
+  puts [marker.index, marker.actual_text, marker.overridden_by.actual_text].inspect
+end
+```
+
+The formal ledger delivers an outer ActualText replacement once, at the first
+real text draw inside its BDC/EMC span. Later real draws in the same span stay
+in the evidence ledger with their original text. Nested declarations are
+reported as shadowed markers and do not add a second replacement to the formal
+text. A plain BMC does not change which declaration owns its draws, and each
+Form XObject invocation is recorded separately.
+
 # Text Encoding
 
 Regardless of the internal encoding used in the PDF all text will be converted

@@ -11,6 +11,15 @@ data/TJ_starts_with_a_number.pdf:
 data/actual_text_marked_content.pdf:
   :bytes: 6651
   :md5: 3fa1e5422adb93486eaad8a75bd3323c
+data/actual_text_form_repeat.pdf:
+  :bytes: 869
+  :md5: d414a558d9eae1d116d25b9dde38a6bc
+data/actual_text_nested_sum.pdf:
+  :bytes: 729
+  :md5: d9b1abba4a98d4c898c3dd0f783b2e2d
+data/actual_text_standalone_note.pdf:
+  :bytes: 646
+  :md5: 33a497bd8abb8aec4a24edff2dec41ff
 data/adobe_sample.pdf:
   :bytes: 378345
   :md5: 07ab19345bfd5d22af6301a5751f94c2

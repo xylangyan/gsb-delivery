@@ -148,6 +148,25 @@ module PDF
         receiver.runs(opts)
       end
 
+      # Opt-in audit of the text on this page. Returns an
+      # PDF::Reader::TextAudit with two ledgers: formal text resolved through
+      # ActualText replacements, and the original glyph paints that actually
+      # occurred underneath it.
+      #
+      #   audit = page.text_audit
+      #   audit.formal_text
+      #   audit.evidence.each { |draw| puts [draw.occurrence, draw.text].inspect }
+      #
+      #: (?Hash[Symbol, untyped]) -> PDF::Reader::TextAudit
+      def text_audit(opts = {})
+        receiver = PageTextReceiver.new
+        walk(receiver)
+        receiver.audit(opts)
+      end
+
+      alias :audit :text_audit
+      alias :text_evidence :text_audit
+
       # processes the raw content stream for this page in sequential order and
       # passes callbacks to the receiver objects.
       #
