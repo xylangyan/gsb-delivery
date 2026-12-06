@@ -17,6 +17,9 @@ module GemVerification
     README.md
     SECURITY.md
     lib/marcel.rb
+    lib/marcel/loan_manifest.rb
+    lib/marcel/loan_manifest/card_types.rb
+    lib/marcel/loan_manifest/planner.rb
     lib/marcel/magic.rb
     lib/marcel/magic/definitions.rb
     lib/marcel/magic/xml.rb
