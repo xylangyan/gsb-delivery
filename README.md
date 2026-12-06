@@ -84,6 +84,31 @@ Access it with ParseConfig:
 
 ```
 
+## Incremental Editing / Syntax Preview
+
+For editor integrations that re-preview on every line change,
+`ParseConfig::Editor` updates the parse model and diagnostics from the text
+delta instead of re-reading the whole file:
+
+```ruby
+require 'parseconfig'
+
+session = ParseConfig.editor(buffer_text)
+session.replace_line(42, 'listen_port = 9999')
+session.current.ok?          # true
+session['listen_port']       # => "9999"
+session.report.reread_segments   # only the scope segment(s) actually re-parsed
+session.diagnostic           # exact error line + earlier conflicting declaration
+session.undo                 # new version; failed and restored versions stay reviewable
+```
+
+Candidates are folded through the same `ParseConfig#add` machinery as the
+native reader, so key order, group order, types and values match a complete
+native re-read.  See [`doc/editor.md`](doc/editor.md) for the full API and
+impact/diagnostic report reference, and run the self-checking walkthrough
+with `ruby utils/editor_demo.rb`.  The original `ParseConfig.new(path)`
+reader is unchanged.
+
 ## Development
 
 ### Docker

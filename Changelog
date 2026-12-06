@@ -1,4 +1,19 @@
 
+Mon Dec 07, 2026 - Unreleased
+- Add ParseConfig::Editor, a text-change driven incremental parse and
+  diagnostic entry point for configuration editors.  Edits are localized to
+  scope segments and only changed segments are re-tokenized; the event stream
+  is replayed through the same ParseConfig#add / add_to_group machinery, so
+  key order, group order, types and values match a complete native re-read.
+  Reports identify affected group scopes and top-level/group keys, later
+  declarations that shadow an edited value, and the segments actually
+  re-read.  Type-conflict diagnostics report the real error line and the
+  earlier conflicting declaration; versioned snapshots retain the last good
+  parse across errors and undo/redo with source positions.
+- Add tests/test_editor_session.rb (differential coverage plus randomized
+  edit fuzz) and the self-checking utils/editor_demo.rb workflow.
+- The original ParseConfig.new(path) whole-file reader is unchanged.
+
 Wed Sep 29, 2021 - v1.1.2
 - Dev and test against recent versions of Ruby (2.6+, 3.0+)
 - Docker development support

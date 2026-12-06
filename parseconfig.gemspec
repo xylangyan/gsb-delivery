@@ -19,6 +19,8 @@ Gem::Specification.new do |s|
              'LICENSE',
              'doc/',
              'lib/parseconfig.rb',
+             'lib/parseconfig/editor.rb',
              'lib/version.rb',
-             'tests']
+             'tests',
+             'utils']
 end

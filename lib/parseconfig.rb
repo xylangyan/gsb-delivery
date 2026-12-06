@@ -207,3 +207,7 @@ class ParseConfig
   end
   alias == eql?
 end
+
+# Incremental, text-change driven editor session (ParseConfig::Editor).
+# The original ParseConfig file reader above is unchanged.
+require_relative 'parseconfig/editor'
