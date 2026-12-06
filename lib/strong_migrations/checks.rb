@@ -1,6 +1,12 @@
+require "digest"
+
 # TODO better pattern
 module StrongMigrations
   module Checks
+    CHECK_HELPER_PREFIX = "strong_migrations_"
+    CHECK_HELPER_SUFFIX = "_null"
+    CHECK_HELPER_MAX_VARIANTS = 100
+
     private
 
     def check_add_check_constraint(*args)
@@ -330,44 +336,38 @@ module StrongMigrations
       table, column, null, default = args
       if !null
         if postgresql?
-          constraints = connection.check_constraints(table)
-          safe = constraints.any? { |c| c.options[:validate] && (c.expression == "#{column} IS NOT NULL" || c.expression == "#{connection.quote_column_name(column)} IS NOT NULL") }
+          if StrongMigrations.safe_by_default
+            check_safe_change_column_null(table, column, default)
+          else
+            constraints = connection.check_constraints(table)
+            safe = constraints.any? { |c| c.options[:validate] && (c.expression == "#{column} IS NOT NULL" || c.expression == "#{connection.quote_column_name(column)} IS NOT NULL") }
 
-          unless safe
-            expression = "#{quote_column_if_needed(column)} IS NOT NULL"
+            unless safe
+              expression = "#{quote_column_if_needed(column)} IS NOT NULL"
 
-            # match https://github.com/nullobject/rein
-            constraint_name = "#{table}_#{column}_null"
-            if adapter.max_constraint_name_length && constraint_name.bytesize > adapter.max_constraint_name_length
-              constraint_name = connection.check_constraint_options(table, expression, {})[:name]
-
-              # avoid collision with Active Record naming for safe_by_default
-              if StrongMigrations.safe_by_default
-                constraint_name = constraint_name.sub("rails", "strong_migrations")
+              # match https://github.com/nullobject/rein
+              constraint_name = "#{table}_#{column}_null"
+              if adapter.max_constraint_name_length && constraint_name.bytesize > adapter.max_constraint_name_length
+                constraint_name = connection.check_constraint_options(table, expression, {})[:name]
               end
+
+              add_args = [table, expression, {name: constraint_name, validate: false}]
+              validate_args = [table, {name: constraint_name}]
+              change_args = [table, column, null]
+              remove_args = [table, {name: constraint_name}]
+
+              add_constraint_code = command_str("add_check_constraint", add_args)
+
+              up_code = String.new(command_str("validate_check_constraint", validate_args))
+              up_code << "\n    #{command_str("change_column_null", change_args)}"
+              up_code << "\n    #{command_str("remove_check_constraint", remove_args)}"
+              down_code = "#{add_constraint_code}\n    #{command_str("change_column_null", [table, column, true])}"
+              validate_constraint_code = "def up\n    #{up_code}\n  end\n\n  def down\n    #{down_code}\n  end"
+
+              raise_error :change_column_null_postgresql,
+                add_constraint_code: add_constraint_code,
+                validate_constraint_code: validate_constraint_code
             end
-
-            add_args = [table, expression, {name: constraint_name, validate: false}]
-            validate_args = [table, {name: constraint_name}]
-            change_args = [table, column, null]
-            remove_args = [table, {name: constraint_name}]
-
-            if StrongMigrations.safe_by_default
-              safe_change_column_null(add_args, validate_args, change_args, remove_args, table, column, default, constraints)
-              throw :safe
-            end
-
-            add_constraint_code = command_str("add_check_constraint", add_args)
-
-            up_code = String.new(command_str("validate_check_constraint", validate_args))
-            up_code << "\n    #{command_str("change_column_null", change_args)}"
-            up_code << "\n    #{command_str("remove_check_constraint", remove_args)}"
-            down_code = "#{add_constraint_code}\n    #{command_str("change_column_null", [table, column, true])}"
-            validate_constraint_code = "def up\n    #{up_code}\n  end\n\n  def down\n    #{down_code}\n  end"
-
-            raise_error :change_column_null_postgresql,
-              add_constraint_code: add_constraint_code,
-              validate_constraint_code: validate_constraint_code
           end
         elsif mysql? || mariadb?
           unless adapter.strict_mode?
@@ -380,6 +380,40 @@ module StrongMigrations
             code: backfill_code(table, column, default)
         end
       end
+    end
+
+    def check_safe_change_column_null(table, column, default)
+      constraints = table_check_constraints(table)
+      helper = program_check_constraint(constraints, table, column)
+      evidence = constraints.find { |c| constraint_validated?(c) && null_check_constraint?(c, column) }
+
+      if helper
+        # A previous attempt added our auxiliary constraint. Confirm it still
+        # represents this column before validating and removing it.
+        constraint_name = constraint_name_for(helper)
+      elsif evidence
+        # A validated check that actually covers this column is enough
+        # evidence. Leave it untouched and let the original call run.
+        return
+      else
+        # Create an auxiliary constraint whose deterministic name identifies
+        # it as ours. Its definition is checked before it is validated.
+        constraint_name = next_check_constraint_name(constraints, table, column)
+      end
+
+      add_args, validate_args, change_args, remove_args = change_column_null_args(table, column, constraint_name)
+      safe_change_column_null(add_args, validate_args, change_args, remove_args, table, column, default, constraints)
+      throw :safe
+    end
+
+    def change_column_null_args(table, column, constraint_name)
+      expression = null_check_expression(column)
+      add_args = [table, expression, {name: constraint_name, validate: false}]
+      validate_args = [table, {name: constraint_name}]
+      change_args = [table, column, false]
+      remove_args = [table, {name: constraint_name}]
+
+      [add_args, validate_args, change_args, remove_args]
     end
 
     def check_change_table
@@ -496,6 +530,187 @@ module StrongMigrations
     end
 
     # helpers
+
+    # Only constraints on the actual table can count as evidence.
+    #
+    # With a real Postgres connection, resolve the relation the same way DDL
+    # does (including the search path for unqualified names) so a same-named
+    # table in another schema is never included. A test double only needs to
+    # provide check_constraints; constraints that report a schema are still
+    # filtered against the table being changed.
+    def table_check_constraints(table)
+      return postgresql_check_constraints(table) if real_postgresql_connection?
+
+      connection.check_constraints(table).select { |constraint| constraint_applies_to_table?(constraint, table) }
+    end
+
+    def real_postgresql_connection?
+      defined?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter) &&
+        connection.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+    end
+
+    def postgresql_check_constraints(table)
+      quoted_table = connection.quote(connection.quote_table_name(table))
+      rows = connection.select_all(<<~SQL)
+        SELECT
+          c.conname,
+          pg_get_constraintdef(c.oid, true) AS constraintdef,
+          c.convalidated AS valid
+        FROM pg_constraint c
+        WHERE c.contype = 'c' AND
+          c.conrelid = to_regclass(#{quoted_table})::oid
+      SQL
+
+      definition_class =
+        if ActiveRecord::ConnectionAdapters.const_defined?(:CheckConstraintDefinition, false)
+          ActiveRecord::ConnectionAdapters::CheckConstraintDefinition
+        else
+          Struct.new(:table_name, :expression, :options) do
+            def name
+              options[:name]
+            end
+
+            def validate?
+              options[:validate]
+            end
+          end
+        end
+
+      rows.map do |row|
+        definition = row["constraintdef"].to_s
+        expression = definition[/CHECK \((.+)\)/m, 1] || definition
+
+        definition_class.new(table, expression, {name: row["conname"], validate: truthy_validate(row["valid"])})
+      end
+    end
+
+    def truthy_validate(value)
+      value == true || value.to_s == "t"
+    end
+
+    def constraint_applies_to_table?(constraint, table)
+      return true unless constraint.respond_to?(:table_name)
+
+      constraint_table = constraint.table_name
+      return true if constraint_table.nil? || constraint_table.to_s.empty?
+
+      requested_schema, requested_name = split_table_name(table)
+      constraint_schema, constraint_name = split_table_name(constraint_table)
+
+      return false unless constraint_name == requested_name
+      return true unless constraint_schema
+
+      if requested_schema
+        constraint_schema == requested_schema
+      else
+        # an unqualified table resolves relative to the current schema
+        constraint_schema == current_schema_name
+      end
+    end
+
+    def split_table_name(table)
+      parts = table.to_s.scan(/[^".]+|"[^"]*"/)
+      if parts.size > 1
+        [unquote_identifier(parts[-2]), unquote_identifier(parts[-1])]
+      else
+        [nil, unquote_identifier(parts.last.to_s)]
+      end
+    end
+
+    def unquote_identifier(identifier)
+      identifier.to_s.delete_prefix('"').delete_suffix('"')
+    end
+
+    def current_schema_name
+      if connection.respond_to?(:current_schema)
+        schema = connection.current_schema
+        return schema.to_s unless schema.nil?
+      end
+
+      "public"
+    end
+
+    def constraint_name_for(constraint)
+      name = constraint.name if constraint.respond_to?(:name)
+      name = constraint.options[:name] if name.nil? && constraint.respond_to?(:options)
+      name.to_s
+    end
+
+    def constraint_validated?(constraint)
+      value =
+        if constraint.respond_to?(:validate?)
+          constraint.validate?
+        elsif constraint.respond_to?(:options)
+          constraint.options.fetch(:validate, true)
+        else
+          true
+        end
+
+      value == true || value.to_s == "t"
+    end
+
+    # The check must be exactly "<column> IS NOT NULL". A constraint with the
+    # same name but a different column or a different definition is not
+    # evidence for this column.
+    def null_check_constraint?(constraint, constraint_column)
+      expression = constraint.expression.to_s.strip
+
+      # Postgres can wrap the expression in extra parentheses
+      expression = expression[1..-2].strip while expression.start_with?("(") && expression.end_with?(")")
+
+      candidates = [constraint_column.to_s, connection.quote_column_name(constraint_column)].uniq
+      candidates.any? { |candidate| /\A#{Regexp.escape(candidate)}\s+IS\s+NOT\s+NULL\z/.match?(expression) }
+    end
+
+    # Identifies an auxiliary constraint left behind by an earlier attempt of
+    # this same change. Both the deterministic name and the definition must
+    # match, so a constraint that merely happens to share a name is ignored.
+    def program_check_constraint(constraints, table, constraint_column)
+      names = helper_check_constraint_names(table, constraint_column)
+      constraints.find { |constraint| names.include?(constraint_name_for(constraint)) && null_check_constraint?(constraint, constraint_column) }
+    end
+
+    def next_check_constraint_name(constraints, table, constraint_column)
+      helper_check_constraint_names(table, constraint_column).each do |name|
+        return name unless constraints.any? { |constraint| constraint_name_for(constraint) == name }
+      end
+
+      raise StrongMigrations::Error, "Could not find an available check constraint name"
+    end
+
+    def null_check_expression(constraint_column)
+      "#{quote_column_if_needed(constraint_column)} IS NOT NULL"
+    end
+
+    def helper_check_constraint_names(table, constraint_column)
+      CHECK_HELPER_MAX_VARIANTS.times.map do |variant|
+        helper_check_constraint_name(table, constraint_column, variant)
+      end.uniq
+    end
+
+    # The name is derived from the table and column only, so the same
+    # auxiliary constraint is recognized across retries and across equivalent
+    # expression formatting. The definition is checked separately, so a
+    # same-named constraint for another column or another definition is never
+    # adopted or removed.
+    def helper_check_constraint_name(table, constraint_column, variant)
+      digest = Digest::SHA256.hexdigest([table.to_s, constraint_column.to_s, variant].join("\0"))
+      name = "#{CHECK_HELPER_PREFIX}#{digest[0, 10]}#{CHECK_HELPER_SUFFIX}"
+
+      limit = adapter.max_constraint_name_length
+      return name unless limit && name.bytesize > limit
+
+      # Keep the marker and the fixed suffix when they fit, and shorten only
+      # the digest; otherwise preserve as much of the marker as possible.
+      available = limit - CHECK_HELPER_PREFIX.bytesize - CHECK_HELPER_SUFFIX.bytesize
+      if available >= 1
+        "#{CHECK_HELPER_PREFIX}#{digest[0, available]}#{CHECK_HELPER_SUFFIX}"
+      elsif limit >= 5
+        "sm_#{digest[0, limit - 3]}"
+      else
+        digest[0, [limit, 1].max]
+      end
+    end
 
     def postgresql?
       adapter.instance_of?(Adapters::PostgreSQLAdapter)

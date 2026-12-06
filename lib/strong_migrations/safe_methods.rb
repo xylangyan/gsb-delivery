@@ -112,14 +112,17 @@ module StrongMigrations
           validate_options = validate_args.extract_options!
           remove_options = remove_args.extract_options!
 
-          # only skip invalid constraints
-          unless constraints.any? { |c| c.options[:name] == validate_options[:name] && !c.options[:validate] }
+          # Only reuse a constraint if the caller already established that its
+          # name and definition identify it as ours.
+          existing = constraints.find { |c| constraint_name_for(c) == validate_options[:name] }
+          if existing.nil?
             @migration.add_check_constraint(*add_args, **add_options)
           end
           disable_transaction
 
           connection.begin_db_transaction
-          @migration.validate_check_constraint(*validate_args, **validate_options)
+          # validating an already-validated constraint repeats the work
+          @migration.validate_check_constraint(*validate_args, **validate_options) unless existing && constraint_validated?(existing)
           @migration.change_column_null(*change_args)
           @migration.remove_check_constraint(*remove_args, **remove_options)
           connection.commit_db_transaction

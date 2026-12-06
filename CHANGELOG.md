@@ -1,3 +1,9 @@
+## Unreleased
+
+- Made `change_column_null` with `safe_by_default` identify its auxiliary check constraint across retries
+- Only used validated checks that actually apply to the same column as evidence
+- Kept existing validated checks in place instead of removing them
+
 ## 2.8.0 (2026-05-14)
 
 - Added check for `rename_enum_value`

@@ -890,6 +890,10 @@ Add to `config/initializers/strong_migrations.rb`:
 StrongMigrations.safe_by_default = true
 ```
 
+With `safe_by_default`, the temporary check constraint added by Strong Migrations uses a deterministic name of the form `strong_migrations_<digest>_null`, shortened to fit the adapter's constraint name limit. If an attempt stops after adding it, the next attempt recognizes the constraint by both name and definition and resumes instead of adding another one. Only that auxiliary constraint is removed afterward.
+
+When a validated constraint that actually covers the same column is already present (for example, one added by `rein` or a previous migration), it is used as evidence and left in place. A constraint on another column, or one on a same-named table in another schema, is not treated as evidence. Constraints created by the program can be recognized across retries; constraints not created by it are never removed.
+
 ## Custom Checks
 
 Add your own custom checks with:
