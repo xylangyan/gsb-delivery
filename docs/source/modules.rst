@@ -5,6 +5,7 @@ SPARQLWrapper package
 
    SPARQLWrapper.Wrapper
    SPARQLWrapper.SmartWrapper
+   SPARQLWrapper.handoff
    SPARQLWrapper.SPARQLExceptions
    SPARQLWrapper.KeyCaseInsensitiveDict
 

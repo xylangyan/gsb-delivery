@@ -1,0 +1,27 @@
+{
+  "head": {
+    "vars": ["asset", "linked", "note"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "asset": {"type": "bnode", "value": "b0"},
+        "linked": {"type": "literal", "value": "greeting", "xml:lang": "en"},
+        "note": {"type": "literal", "value": "B-note"}
+      },
+      {
+        "asset": {"type": "literal", "value": "B-asset"},
+        "linked": {"type": "uri", "value": "http://example.org/b/link"}
+      },
+      {
+        "asset": {"type": "bnode", "value": "b0"},
+        "linked": {"type": "literal", "value": ""},
+        "note": {
+          "type": "typed-literal",
+          "value": "mystery-value",
+          "datatype": "https://unknown-domain.example/ns/datatype#mystery"
+        }
+      }
+    ]
+  }
+}

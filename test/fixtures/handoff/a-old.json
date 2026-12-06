@@ -1,0 +1,38 @@
+{
+  "head": {
+    "vars": ["asset", "linked", "note"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "asset": {"type": "bnode", "value": "b0"},
+        "linked": {"type": "bnode", "value": "b0"},
+        "note": {"type": "literal", "value": "overlap-row-one"}
+      },
+      {
+        "asset": {"type": "bnode", "value": "b1"},
+        "linked": {"type": "bnode", "value": "b1"},
+        "note": {"type": "literal", "value": "overlap-row-two"}
+      },
+      {
+        "asset": {"type": "bnode", "value": "b2"},
+        "linked": {"type": "bnode", "value": "b3"},
+        "note": {"type": "literal", "value": "cross-reference"}
+      },
+      {
+        "asset": {"type": "literal", "value": "greeting", "xml:lang": "en"},
+        "linked": {"type": "literal", "value": ""},
+        "note": {"type": "typed-literal", "value": "7", "datatype": "http://www.w3.org/2001/XMLSchema#integer"}
+      },
+      {
+        "asset": {"type": "literal", "value": "greeting", "xml:lang": "en"},
+        "linked": {"type": "literal", "value": ""},
+        "note": {"type": "typed-literal", "value": "7", "datatype": "http://www.w3.org/2001/XMLSchema#integer"}
+      },
+      {
+        "asset": {"type": "uri", "value": "http://example.org/asset/42"},
+        "linked": {"type": "bnode", "value": "b2"}
+      }
+    ]
+  }
+}

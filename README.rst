@@ -427,6 +427,78 @@ in the return value). This features becomes particularly useful when the ``OPTIO
         print(e)
 
 
+Local handoff of SELECT JSON and blank-node reconciliation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Re-fetching the same ``SELECT`` query can renumber blank nodes (``b0``,
+``b1``, ...) in the JSON response. Two different answer sheets may both contain
+a label such as ``b0`` while denoting unrelated objects; a cross-sheet
+comparison is only meaningful when a named receipt proves that an old handed-off
+sheet and a re-fetched continuation belong to the same answer-sheet chain.
+
+The :mod:`SPARQLWrapper.handoff` module adds a local handoff exit. It imports
+the same SPARQL SELECT JSON payloads decoded by
+:class:`SPARQLWrapper.SmartWrapper.Bindings` and serializes a bundle that keeps
+the result column order (``head.vars``), every actual row occurrence (duplicate
+rows are never removed), each cell's RDF type (``uri`` / ``literal`` /
+``typed-literal`` / ``bnode``), language tag and datatype, and the explicit
+absence of a genuinely unbound variable.
+
+.. code-block:: python
+
+    from SPARQLWrapper.handoff import Sheet, Receipt, RowLink, export_handoff, reconcile
+
+    old = Sheet.from_json(old_json, sheet_id="A-old", source_name="a-old.json")
+    new = Sheet.from_json(new_json, sheet_id="A-new", source_name="a-new.json")
+
+    receipt = Receipt(
+        receipt_id="R-CONT-01",
+        old_sheet_id="A-old",
+        new_sheet_id="A-new",
+        links=[RowLink(old_row=0, new_row=0, role="overlap"),
+               RowLink(old_row=1, new_row=1, role="overlap")],
+    )
+
+    export_handoff([old, new], [receipt], path="handoff-bundle.json")
+
+    report = reconcile(old, new, [receipt])
+    print(report.status, len(report.candidates))
+    for row in report.confirmed_rows():
+        print("confirmed row", row.row)
+    for cell in report.ambiguous_cells():
+        print("review cell", cell.row, cell.variable, cell.alternatives)
+
+The reconciler enumerates every legal one-to-one old-label to new-label
+correspondence consistent with the receipt's overlap rows and cross-references;
+the same blank node appearing in several variables stays one correspondence,
+and plain literals (including a string whose lexical form is ``"b0"``) never
+map to a blank node. Rows invariant across all legal correspondences are the
+confirmed rows; the specific original cells whose resolution depends on the
+choice carry one alternative per candidate for later review. Sheets without a
+linking receipt (for example an unrelated answer sheet ``B``) keep separate
+scopes, and every blank-node occurrence and unknown datatype retains its
+source coordinates. A previously exported bundle is read back with
+:func:`SPARQLWrapper.handoff.load_handoff`, replaying the original blank-node
+numbering and all row occurrences.
+
+The same exit is available from the command line:
+
+.. code-block:: bash
+
+    python -m SPARQLWrapper.handoff export \
+        --sheet A-old=a-old.json --sheet A-new=a-new.json --sheet B=b.json \
+        --receipts receipts.json -o handoff-bundle.json
+    python -m SPARQLWrapper.handoff reconcile \
+        --handoff handoff-bundle.json --old A-old --new A-new \
+        --receipt R-CONT-01 --out report.json
+
+A runnable end-to-end scenario (two overlap rows with two legal renamings, the
+two-variable cross-reference that decides the mapping, the ambiguity retained
+after removing the decision receipt, the unrelated sheet ``B`` and the
+SmartWrapper type comparison) lives in ``scripts/handoff_verify.py`` and is
+covered by ``test/test_handoff.py``.
+
+
 GET or POST
 ^^^^^^^^^^^
 

@@ -1,0 +1,40 @@
+{
+  "receipts": [
+    {
+      "receipt_id": "R-DEMO-CONT-01",
+      "title": "A 卷续件具名回单：两份重叠确证原行",
+      "old_sheet_id": "A-old",
+      "new_sheet_id": "A-new",
+      "note": "同一查询重取；本回单具名证明 A-old（已交接旧版，原始编号）与 A-new（重取续件）属于同一答卷续件。两条重叠原行提供空白节点改名的比对约束。",
+      "links": [
+        {
+          "old_row": 0,
+          "new_row": 0,
+          "role": "overlap",
+          "evidence": "note=overlap-row-one；asset 与 linked 是同一个旧 b0，新行两列同为 b2"
+        },
+        {
+          "old_row": 1,
+          "new_row": 1,
+          "role": "overlap",
+          "evidence": "note=overlap-row-two；asset 与 linked 是同一个旧 b1，新行两列同为 b0"
+        }
+      ]
+    },
+    {
+      "receipt_id": "R-DEMO-XREF-02",
+      "title": "决定关联的交叉引用回执",
+      "old_sheet_id": "A-old",
+      "new_sheet_id": "A-new",
+      "note": "后续交叉引用行在 asset 与 linked 两个变量上同时引用待决空白节点；只有一种全局一一对应能同时满足两个变量。",
+      "links": [
+        {
+          "old_row": 2,
+          "new_row": 2,
+          "role": "cross-ref",
+          "evidence": "asset: 旧 b2 / 新 b1；linked: 旧 b3 / 新 b3，两个变量须同时符合"
+        }
+      ]
+    }
+  ]
+}

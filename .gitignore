@@ -12,3 +12,5 @@ doc
 .venv/
 .tox/
 .coverage
+.pytest_cache/
+handoff-output/
