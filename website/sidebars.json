@@ -12,7 +12,8 @@
     "Storage": [
       "storage/file-system",
       "storage/s3",
-      "storage/memory"
+      "storage/memory",
+      "storage-manifest"
     ],
     "Features": [
       "direct-s3",
