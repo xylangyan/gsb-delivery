@@ -5,6 +5,23 @@ import sqlite3
 import sqlite_utils
 import tqdm
 
+from .batch import (
+    BatchError,
+    BatchPlan,
+    ConflictError,
+    Mapping,
+    plan_transform,
+    run_batch,
+    suggest_column_types as _suggest_column_types,
+)
+from .identity import (
+    IdentityUnavailable,
+    TableNotFoundError,
+    locate_and_update,
+    quote_identifier,
+    resolve_identity,
+)
+
 sqlite3.enable_callback_tracebacks(True)
 
 
@@ -218,7 +235,10 @@ def lambda_(
             print(row[1])
             print()
     elif multi:
-        _transform_multi(db_path, table, columns[0], fn, drop, silent)
+        try:
+            _transform_multi(db_path, table, columns[0], fn, drop, silent)
+        except (IdentityUnavailable, TableNotFoundError) as exc:
+            raise click.ClickException(str(exc))
     else:
         _transform(db_path, table, columns, fn, output, output_type, drop, silent)
 
@@ -263,22 +283,29 @@ def _transform(db_path, table, columns, fn, output, output_type, drop, silent):
 
 def _transform_multi(db_path, table, column, fn, drop, silent):
     db = sqlite_utils.Database(db_path)
-    # First we execute the function
-    pk_to_values = {}
+    # Resolve the real row identity before reading anything.  A business
+    # column named rowid/_rowid_/oid must never be mistaken for the rowid
+    # alias; resolve_identity picks a non-shadowed alias or the declared key.
+    identity = resolve_identity(db.conn, table)
+    # First we execute the function against the original physical rows and
+    # keep one plan entry per physical row, keyed by the resolved identity.
+    row_writes = []
     new_column_types = {}
-    pks = [column.name for column in db[table].columns if column.is_pk]
-    if not pks:
-        pks = ["rowid"]
     with tqdm.tqdm(total=db[table].count, disable=silent, desc="1: Evaluating") as bar:
-        for row in db[table].rows_where(
-            select=", ".join(
-                "[{}]".format(column_name) for column_name in (pks + [column])
-            )
-        ):
-            row_pk = tuple(row[pk] for pk in pks)
-            if len(row_pk) == 1:
-                row_pk = row_pk[0]
-            values = fn(row[column])
+        id_fragment, id_aliases = identity.select_expressions()
+        source_fragment = "{} AS {}".format(
+            quote_identifier(column), quote_identifier("__gsb_source__")
+        )
+        select_sql = "SELECT {}, {} FROM {} ORDER BY {}".format(
+            id_fragment,
+            source_fragment,
+            quote_identifier(table),
+            identity.order_by_sql(),
+        )
+        for raw_row in db.conn.execute(select_sql).fetchall():
+            key_values = tuple(raw_row[index] for index in range(len(id_aliases)))
+            source_value = raw_row[len(id_aliases)]
+            values = fn(source_value)
             if values is not None and not isinstance(values, dict):
                 raise click.ClickException(
                     "With --multi code must return a Python dictionary - returned {}".format(
@@ -288,8 +315,17 @@ def _transform_multi(db_path, table, column, fn, drop, silent):
             if values:
                 for key, value in values.items():
                     new_column_types.setdefault(key, set()).add(type(value))
-                pk_to_values[row_pk] = values
+                row_writes.append((key_values, values))
             bar.update(1)
+
+    # A newly created target column could occupy the chosen rowid alias name
+    # and shadow it once the column exists.  Re-resolve with planned targets
+    # reserved so the locator always stays a real row identity (or we refuse
+    # before any schema/write change).
+    if identity.is_rowid:
+        identity = resolve_identity(
+            db.conn, table, reserved_names=list(new_column_types.keys())
+        )
 
     # Add any new columns
     columns_to_create = _suggest_column_types(new_column_types)
@@ -297,38 +333,150 @@ def _transform_multi(db_path, table, column, fn, drop, silent):
         if column_name not in db[table].columns_dict:
             db[table].add_column(column_name, column_type)
 
-    # Run the updates
+    # Run the updates, one located statement per physical row inside a single
+    # transaction.  Every output value was computed from the entry snapshot,
+    # so later columns or same-named target keys cannot move a write to
+    # another row.
     with tqdm.tqdm(total=db[table].count, disable=silent, desc="2: Updating") as bar:
         with db.conn:
-            for pk, updates in pk_to_values.items():
-                db[table].update(pk, updates)
+            for key_values, updates in row_writes:
+                locate_and_update(db.conn, table, identity, key_values, updates)
                 bar.update(1)
             if drop:
                 db[table].transform(drop=(column,))
 
 
-def _suggest_column_types(all_column_types):
-    column_types = {}
-    for key, types in all_column_types.items():
-        # Ignore null values if at least one other type present:
-        if len(types) > 1:
-            types.discard(None.__class__)
-        if {None.__class__} == types:
-            t = str
-        elif len(types) == 1:
-            t = list(types)[0]
-            # But if it's a subclass of list / tuple / dict, use str
-            # instead as we will be storing it as JSON in the table
-            for superclass in (list, tuple, dict):
-                if issubclass(t, superclass):
-                    t = str
-        elif {int, bool}.issuperset(types):
-            t = int
-        elif {int, float, bool}.issuperset(types):
-            t = float
-        elif {bytes, str}.issuperset(types):
-            t = bytes
-        else:
-            t = str
-        column_types[key] = t
-    return column_types
+def _load_mappings(spec_path):
+    with open(spec_path, "r", encoding="utf-8") as handle:
+        spec = json.load(handle)
+    raw_mappings = spec.get("mappings", spec if isinstance(spec, list) else [])
+    mappings = []
+    for item in raw_mappings:
+        if "source" not in item or "target" not in item:
+            raise click.ClickException(
+                "Each mapping needs 'source' and 'target': {}".format(item)
+            )
+        mappings.append(
+            Mapping(
+                source=item["source"],
+                target=item["target"],
+                code=item.get("code"),
+                output_type=item.get("output_type"),
+                imports=tuple(item.get("imports", [])),
+            )
+        )
+    return mappings
+
+
+@cli.group(name="batch")
+def batch_group():
+    """Plan and confirm multi-column transformations with conflict checks."""
+
+
+@batch_group.command(name="plan")
+@click.argument(
+    "db_path",
+    type=click.Path(file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+)
+@click.argument("table", type=str)
+@click.option(
+    "--spec",
+    "spec_path",
+    type=click.Path(exists=True, file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+    help="JSON file with a 'mappings' list of {source, target, code} objects",
+)
+@click.option(
+    "--plan-file",
+    "plan_file",
+    type=click.Path(file_okay=True, dir_okay=False, allow_dash=False),
+    default=None,
+    help="Where to write the frozen plan JSON (default: <db>.plan.json)",
+)
+@click.option("--silent", "-s", is_flag=True, help="Hide progress output")
+def batch_plan(db_path, table, spec_path, plan_file, silent):
+    """Read the original rows, compute every output and freeze a plan."""
+    mappings = _load_mappings(spec_path)
+    try:
+        plan = plan_transform(db_path, table, mappings)
+    except (IdentityUnavailable, TableNotFoundError, BatchError) as exc:
+        raise click.ClickException(str(exc))
+    if plan_file is None:
+        plan_file = "{}.{}.plan.json".format(db_path, table)
+    saved_path = plan.save(plan_file)
+    summary = {
+        "status": "planned",
+        "plan_id": plan.plan_id,
+        "plan_file": saved_path,
+        "db_path": plan.db_path,
+        "table": plan.table,
+        "identity": plan.identity.to_dict(),
+        "rows_planned": len(plan.rows),
+        "target_columns": plan.target_columns,
+    }
+    click.echo(json.dumps(summary, ensure_ascii=False, indent=2))
+    if not silent:
+        click.echo(
+            "Plan written to {}; review it then run: sqlite-transform batch confirm {}".format(
+                saved_path, saved_path
+            ),
+            err=True,
+        )
+
+
+@batch_group.command(name="confirm")
+@click.argument(
+    "plan_file",
+    type=click.Path(exists=True, file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+)
+def batch_confirm(plan_file):
+    """Re-check the frozen plan against the live table and commit it.
+
+    If any planned row was externally changed or removed after planning the
+    whole batch is rejected and the first conflict is reported as JSON.
+    """
+    try:
+        plan = BatchPlan.load(plan_file)
+    except (ValueError, OSError) as exc:
+        raise click.ClickException("Cannot load plan {}: {}".format(plan_file, exc))
+    try:
+        receipt = plan.confirm()
+    except ConflictError as exc:
+        click.echo(exc.receipt.to_json())
+        raise click.ClickException(exc.first_conflict["message"])
+    except (IdentityUnavailable, TableNotFoundError, BatchError) as exc:
+        raise click.ClickException(str(exc))
+    click.echo(receipt.to_json())
+
+
+@batch_group.command(name="run")
+@click.argument(
+    "db_path",
+    type=click.Path(file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+)
+@click.argument("table", type=str)
+@click.option(
+    "--spec",
+    "spec_path",
+    type=click.Path(exists=True, file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+    help="JSON file with a 'mappings' list of {source, target, code} objects",
+)
+def batch_run(db_path, table, spec_path):
+    """Plan and immediately confirm a multi-column transformation."""
+    mappings = _load_mappings(spec_path)
+    try:
+        receipt = run_batch(db_path, table, mappings)
+    except ConflictError as exc:
+        click.echo(exc.receipt.to_json())
+        raise click.ClickException(exc.first_conflict["message"])
+    except (IdentityUnavailable, TableNotFoundError, BatchError) as exc:
+        raise click.ClickException(str(exc))
+    click.echo(receipt.to_json())
+
+
+if __name__ == "__main__":
+    cli()
