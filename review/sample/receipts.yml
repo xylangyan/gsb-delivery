@@ -1,0 +1,49 @@
+# 离线补查替身的回执存档（与真实补查服务返回同构，供本机离线核查）。
+# 键为票号；每条回执必须落在该票 manifest 声明的探针（行/列/粒度）内。
+# 票 30 的存档回执即题面给定的实查结果：
+#   第一行没有金额键（key_present=false）；第二行金额出现但值为 nil（NilClass）。
+receipts:
+  "1":
+    - id: receipt-1-row1-paper
+      row: 1
+      field: 金额
+      granularity: paper
+      observed:
+        surface: blank
+  "2":
+    - id: receipt-2-row3-paper
+      row: 3
+      field: 金额
+      granularity: paper
+      observed:
+        surface: text
+        text: "1"
+  "10":
+    - id: receipt-10-row1-key
+      row: 1
+      field: 金额
+      granularity: key
+      observed:
+        key_present: false
+  "20":
+    - id: receipt-20-row2-value
+      row: 2
+      field: 金额
+      granularity: ruby_value
+      observed:
+        state: nil
+        ruby_class: NilClass
+  "30":
+    - id: receipt-30-row1-key
+      row: 1
+      field: 金额
+      granularity: key
+      observed:
+        key_present: false
+    - id: receipt-30-row2-value
+      row: 2
+      field: 金额
+      granularity: ruby_value
+      observed:
+        state: nil
+        ruby_class: NilClass

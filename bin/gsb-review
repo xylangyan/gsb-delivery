@@ -1,0 +1,199 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# GSB 旧进货单本机复核入口。
+#
+# 子命令：
+#   plan          读取原件并按现存票联排除配置，输出补查前固定的最低总费用票单
+#   review        plan + 离线补查替身回放 + 新仓补入清单（接班人交接报告）
+#   double        输出某张补查票号的离线替身回执
+#   verify-paths  用 Ruby 纯解析路径与原生 C 路径分别读取并比对事实矩阵
+#   demo          运行题面三条小样的完整叙事与自检（应选 30；撤去 30 选 10、20；实查 30 选 A）
+#   help          显示帮助
+begin
+  $LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
+  require 'gsb_review'
+rescue LoadError => e
+  warn "无法加载 gsb_review: #{e.message}"
+  warn '请在仓库根目录用 ruby bin/gsb-review ... 或 bundle exec ruby bin/gsb-review ... 运行'
+  exit 1
+end
+
+module GsbReviewCli
+  module_function
+
+  def repo_root
+    File.expand_path('..', __dir__)
+  end
+
+  def default_case
+    File.join(repo_root, 'review', 'sample')
+  end
+
+  def parse_options(args)
+    opts = { case_dir: default_case, format: 'text', tickets: nil }
+    rest = []
+    i = 0
+    while i < args.size
+      arg = args[i]
+      case arg
+      when '--case'
+        opts[:case_dir] = args[i + 1]
+        i += 2
+      when '--format'
+        opts[:format] = args[i + 1]
+        i += 2
+      when '--tickets'
+        opts[:tickets] = args[i + 1].to_s.split(',').map(&:strip).reject(&:empty?)
+        i += 2
+      when '-h', '--help'
+        rest << 'help'
+        i += 1
+      else
+        rest << arg
+        i += 1
+      end
+    end
+    [rest, opts]
+  end
+
+  def run(argv)
+    args, opts = parse_options(argv)
+    command = args.shift || 'help'
+
+    case command
+    when 'help', '-h', '--help'
+      puts help_text
+      return 0
+    when 'demo'
+      result = GsbReview::Demo.run(case_dir: opts[:case_dir])
+      return result[:ok] ? 0 : 1
+    when 'verify-paths'
+      return verify_paths(opts)
+    when 'double'
+      return double(args, opts)
+    when 'plan'
+      return plan(opts)
+    when 'review', 'apply'
+      return review(opts)
+    else
+      warn "未知子命令: #{command}"
+      puts help_text
+      2
+    end
+  rescue GsbReview::Error => e
+    warn "复核失败: #{e.class}: #{e.message}"
+    1
+  rescue StandardError => e
+    warn "内部错误: #{e.class}: #{e.message}"
+    warn e.backtrace.first(8).map { |l| "  #{l}" }.join("\n") if ENV['GSB_DEBUG']
+    1
+  end
+
+  def load_case(opts)
+    GsbReview::CaseLoader.load(opts[:case_dir])
+  end
+
+  def plan(opts)
+    case_ = load_case(opts)
+    review = GsbReview::Review.new(case_)
+    if opts[:format] == 'json'
+      puts JSON.pretty_generate(review.to_h.slice('case', 'baseline', 'plan', 'fields'))
+    else
+      puts GsbReview::TextReport.plan_sheet(review)
+    end
+    review.baseline.conflict ? 3 : 0
+  end
+
+  def review(opts)
+    case_ = load_case(opts)
+    review = GsbReview::Review.new(case_)
+    if opts[:tickets]
+      apply_explicit_tickets(review, opts[:tickets])
+    else
+      review.apply_offline_double!
+    end
+    if opts[:format] == 'json'
+      puts review.to_json
+    else
+      puts GsbReview::TextReport.handoff(review)
+    end
+    return 3 if review.application&.conflict || review.baseline.conflict
+    review.field_report.any? { |e| !e.determined } ? 4 : 0
+  end
+
+  def apply_explicit_tickets(review, ticket_ids)
+    double = GsbReview::LookupDouble.new(review.case_)
+    receipts = ticket_ids.map { |id| double.fetch(id) }
+    query_records = receipts.flat_map(&:records)
+    review.instance_variable_set(:@receipts, receipts)
+    review.instance_variable_set(:@application,
+                                  GsbReview::Evidence.filter(review.runs, review.case_.stubs + query_records))
+  end
+
+  def double(args, opts)
+    ticket_id = args.shift || opts[:tickets]&.first
+    if ticket_id.nil?
+      warn 'double 需要票号参数，例如: bin/gsb-review double 30'
+      return 2
+    end
+    case_ = load_case(opts)
+    receipt = GsbReview::LookupDouble.new(case_).fetch(ticket_id)
+    if opts[:format] == 'json'
+      puts JSON.pretty_generate(receipt.to_h)
+    else
+      puts "离线补查替身回执 · 票 #{receipt.ticket.id}（价格 #{receipt.ticket.price}，只收一次）"
+      receipt.records.each { |rec| puts "  - #{rec.description}" }
+      puts JSON.pretty_generate(receipt.to_h) if ENV['GSB_VERBOSE']
+    end
+    0
+  end
+
+  def verify_paths(opts)
+    case_ = load_case(opts)
+    GsbReview::NativePath.ensure_available!
+    ruby_runs = GsbReview::Runner.read_case(case_, path: :ruby)
+    native_runs = GsbReview::Runner.read_case(case_, path: :native)
+    ruby_matrix = matrix(ruby_runs)
+    native_matrix = matrix(native_runs)
+    puts "Ruby 纯解析路径: #{ruby_runs.size} 个配置全部读取成功"
+    puts "原生 C 解析路径: #{GsbReview::NativePath.available? ? '扩展已加载' : '扩展不可用'}；#{native_runs.size} 个配置全部读取成功"
+    if ruby_matrix == native_matrix
+      puts 'VERIFY OK: 两条解析路径的事实矩阵（行号/列/状态/值/类型）完全一致。'
+      0
+    else
+      warn 'VERIFY FAILED: 两条路径结果不一致'
+      1
+    end
+  end
+
+  def matrix(runs)
+    runs.map do |run|
+      [run.config_id, run.facts.sort.map { |(row, field), fact| [[row, field], fact.to_h] }]
+    end
+  end
+
+  def help_text
+    <<~HELP
+      gsb-review — 旧进货单 SmarterCSV 配置本机复核入口
+
+      用法:
+        bin/gsb-review plan [--case DIR] [--format text|json]
+            用核准配置实际读取原 CSV，按现存票联排除配置，输出补查前固定的
+            最低总费用票单（同价按升序票号列表字典序取最优）。
+        bin/gsb-review review [--case DIR] [--format text|json] [--tickets 10,20]
+            执行 plan，并用随附离线补查替身回放规划票单回执，输出新仓补入清单。
+        bin/gsb-review double TICKET_ID [--case DIR] [--format json]
+            查看某张补查票号的离线替身回执（可见字段与粒度以票单声明为准）。
+        bin/gsb-review verify-paths [--case DIR]
+            Ruby 路径与原生 C 路径分别读取并回验同一小样。
+        bin/gsb-review demo [--case DIR]
+            题面三条小样完整自检：应选 30；撤去 30 选 10、20；
+            实查 30 返回“第一行无金额键、第二行金额 nil”后选定 A，货号仍为文本 001。
+
+      默认案件目录: review/sample（可复制为新案件目录，替换 original.csv/configs.rb/manifest.yml/receipts.yml）
+    HELP
+  end
+end
+
+exit GsbReviewCli.run(ARGV)

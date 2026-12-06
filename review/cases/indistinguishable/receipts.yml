@@ -1,0 +1,8 @@
+receipts:
+  "5":
+    - id: receipt-5-row1-paper
+      row: 1
+      field: 金额
+      granularity: paper
+      observed:
+        surface: blank

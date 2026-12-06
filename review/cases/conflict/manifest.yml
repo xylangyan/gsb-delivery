@@ -1,0 +1,38 @@
+name: conflict-demo
+title: 无匹配配置演示：第二条已知核查记录最先无法相容
+csv: original.csv
+fields: [货号, 金额]
+
+# 记录按顺序应用：
+#   R1（键核查）说第一行金额键不存在 → 只相容 X（X 把零删掉，键 absent；Y 的键在、值 nil）。
+#   R2（Ruby 值核查）说第一行金额留下的是数值 0（Integer）→ X 的事实是 absent，不相容；
+#   于是候选集在 R2 处第一次清空，工具必须指出 R2 是最先无法相容的已知核查记录。
+stubs:
+  - id: stub-r1-key-absent
+    source: 现存票联
+    ticket: 票联-C1
+    row: 1
+    field: 金额
+    granularity: key
+    observed:
+      key_present: false
+  - id: stub-r2-ruby-numeric-zero
+    source: 现存票联（补查回执存档）
+    ticket: 回执-C2
+    row: 1
+    field: 金额
+    granularity: ruby_value
+    observed:
+      state: numeric
+      value: 0
+      ruby_class: Integer
+
+# 即使有票可查，也没有配置能同时满足两条已知记录；规划阶段不会执行。
+tickets:
+  - id: 10
+    price: 2
+    title: 查第一行金额完整 Ruby 事实
+    probes:
+      - row: 1
+        field: 金额
+        granularity: ruby_value

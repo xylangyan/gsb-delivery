@@ -1,0 +1,25 @@
+name: indistinguishable-demo
+title: 买齐票仍不可区分：absent 与 nil 只有纸面证据
+csv: original.csv
+fields: [货号, 金额]
+
+# 现存旧纸票联：第一行金额是空栏。
+stubs:
+  - id: stub-paper-row1-blank
+    source: 现存票联
+    ticket: 票联-I1
+    row: 1
+    field: 金额
+    granularity: paper
+    observed:
+      surface: blank
+
+# 目录里只有一张纸面补查票，能力与旧纸相同：对 P（absent）和 Q（nil）都返回空栏。
+tickets:
+  - id: 5
+    price: 1
+    title: 补查第一行金额旧纸面（仅空白/文字粒度）
+    probes:
+      - row: 1
+        field: 金额
+        granularity: paper

@@ -1,0 +1,70 @@
+name: purchase-60135-sample
+title: 旧进货单票联复核小样（三条记录，货号均为 001，金额原件为 0 / NA / 1）
+description: >-
+  题面规定的本地小样：统一保留空值键，仅金额列自动转数值；
+  A 去零且 NA 判 nil，B 不去零且 0 与 NA 都判 nil，C 去零但 NA 不判 nil。
+csv: original.csv
+fields: [货号, 金额]
+
+# 现存票联（已知核查记录）。旧纸只留下：第一行金额的空栏、第三行金额的印刷 1。
+# 粒度固定为 paper：只能看旧纸面（空白 / 印刷文字），不能据此推断键是否存在或 Ruby 类型。
+stubs:
+  - id: stub-paper-row1-amount-blank
+    source: 现存票联
+    ticket: 票联-P1（入库后打印）
+    row: 1
+    field: 金额
+    granularity: paper
+    observed:
+      surface: blank
+  - id: stub-paper-row3-amount-one
+    source: 现存票联
+    ticket: 票联-P3（入库后打印）
+    row: 3
+    field: 金额
+    granularity: paper
+    observed:
+      surface: text
+      text: "1"
+
+# 可以补查的票号目录。每张票能看到的行/列与粒度固定；一张票覆盖多个字段只收一次费。
+# 粒度：paper=旧纸面；key=原字段键是否存在；ruby_value=当时实际留下的 Ruby 值与类型。
+tickets:
+  - id: 1
+    price: 1
+    title: 更便宜的复述票：只复述第一行金额旧纸空栏
+    probes:
+      - row: 1
+        field: 金额
+        granularity: paper
+  - id: 2
+    price: 1
+    title: 更便宜的复述票：只复述第三行金额旧纸 1
+    probes:
+      - row: 3
+        field: 金额
+        granularity: paper
+  - id: 10
+    price: 2
+    title: 查第一行金额键是否存在
+    probes:
+      - row: 1
+        field: 金额
+        granularity: key
+  - id: 20
+    price: 2
+    title: 查第二行完整金额（当时留下的 Ruby 值与类型）
+    probes:
+      - row: 2
+        field: 金额
+        granularity: ruby_value
+  - id: 30
+    price: 3
+    title: 一票同时查第一行金额键与第二行完整金额（只收一次费）
+    probes:
+      - row: 1
+        field: 金额
+        granularity: key
+      - row: 2
+        field: 金额
+        granularity: ruby_value
