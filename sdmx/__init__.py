@@ -6,14 +6,28 @@ from sdmx.convert.pandas import to_pandas
 from sdmx.format.xml.common import install_schemas, validate_xml
 from sdmx.reader import read_sdmx, to_sdmx
 from sdmx.rest import Resource
+from sdmx.revision import (
+    Handover,
+    PublicationLibrary,
+    RevisionLedger,
+    Scope,
+    SheetRejected,
+    WithdrawalReason,
+)
 from sdmx.source import add_source, get_source, list_sources
 from sdmx.writer.csv import to_csv
 from sdmx.writer.xml import to_xml
 
 __all__ = [
     "Client",
+    "Handover",
+    "PublicationLibrary",
     "Request",
     "Resource",
+    "RevisionLedger",
+    "Scope",
+    "SheetRejected",
+    "WithdrawalReason",
     "add_source",
     "get_source",
     "install_schemas",

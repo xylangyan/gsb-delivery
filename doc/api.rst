@@ -38,6 +38,12 @@ Top-level methods and classes
    .. autosummary::
 
       Client
+      Handover
+      PublicationLibrary
+      RevisionLedger
+      Scope
+      SheetRejected
+      WithdrawalReason
       Resource
       add_source
       get_source
@@ -51,6 +57,13 @@ Top-level methods and classes
       to_xml
       to_sdmx
       validate_xml
+
+``revision``: Stage-revision intake ledger
+==========================================
+
+.. automodule:: sdmx.revision
+   :members:
+   :show-inheritance:
 
 ``compare``: Compare SDMX artefacts
 ===================================
