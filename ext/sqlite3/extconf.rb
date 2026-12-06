@@ -148,6 +148,7 @@ module Sqlite3
         have_func("sqlite3_error_offset", "sqlite3.h") # v3.38.0
         have_func("sqlite3_serialize", "sqlite3.h") # v3.23.0
         have_func("sqlite3_deserialize", "sqlite3.h") # v3.23.0
+        have_func("sqlite3_create_window_function", "sqlite3.h") # v3.25.0
 
         have_type("sqlite3_int64", "sqlite3.h")
         have_type("sqlite3_uint64", "sqlite3.h")

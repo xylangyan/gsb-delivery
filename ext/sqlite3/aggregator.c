@@ -14,7 +14,8 @@ static VALUE cAggregatorWrapper;
  * the xFinal callback.
  *
  * An AggregatorInstance holds the following instance variables:
- * -handler_instance: the instance to call `step` and `finalize` on. */
+ * -handler_instance: the instance to call `step`, `inverse`, `value` and
+ *                    `finalize` on. */
 static VALUE cAggregatorInstance;
 
 /* interned at init, because interning can allocate and rb_sqlite3_aggregator_pin
@@ -22,13 +23,17 @@ static VALUE cAggregatorInstance;
 static ID id_instances;
 static ID id_handler_instance;
 
-/* sqlite's aggregate context for one invocation of an aggregate function. */
+/* sqlite's aggregate context for one invocation of an aggregate function.
+ * For a window function, sqlite keeps the same context for the whole query and
+ * drives one handler instance through xStep (row enters the window), xInverse
+ * (row leaves), xValue (current window value) and xFinal (window is finished),
+ * so the handler state must live for all of those callbacks. */
 typedef struct {
     /* the AggregatorInstance: Qfalse until the first callback creates it, Qnil
      * once xFinal destroys it */
     VALUE inst;
     /* != 0 once a callback for this invocation raised, threw or was skipped.
-     * After that, `step` and `finalize` won't be called any more. */
+     * After that, the handler's Ruby methods won't be called any more. */
     int exc_status;
 } aggregate_context_t;
 
@@ -39,8 +44,8 @@ typedef struct {
     sqlite3_value **argv;
 } aggregator_call_t;
 
-/* called in the step and final callbacks. Returns the invocation's handler
- * instance, creating it on the first call. */
+/* called in every callback. Returns the invocation's handler instance,
+ * creating it on the first call. */
 static VALUE
 rb_sqlite3_aggregate_handler_instance(aggregator_call_t *call)
 {
@@ -107,6 +112,36 @@ rb_sqlite3_aggregator_step_protected(VALUE call_value)
 }
 
 static VALUE
+rb_sqlite3_aggregator_inverse_protected(VALUE call_value)
+{
+    aggregator_call_t *call = (aggregator_call_t *)call_value;
+    VALUE handler_instance = rb_sqlite3_aggregate_handler_instance(call);
+    VALUE params = rb_ary_new2(call->argc);
+    int i;
+
+    for (i = 0; i < call->argc; i++) {
+        rb_ary_push(params, sqlite3val2rb(call->argv[i]));
+    }
+
+    return rb_apply(handler_instance, rb_intern("inverse"), params);
+}
+
+static VALUE
+rb_sqlite3_aggregator_value_protected(VALUE call_value)
+{
+    aggregator_call_t *call = (aggregator_call_t *)call_value;
+    VALUE handler_instance = rb_sqlite3_aggregate_handler_instance(call);
+
+    /* the handler may run a read-only query on the same connection here.
+     * sqlite's serialized threading mode lets the same thread re-enter the
+     * connection with an independent prepared statement while this callback is
+     * on the stack; after it returns, the outer window scan keeps going. */
+    set_sqlite3_func_result(call->ctx, rb_funcall(handler_instance, rb_intern("value"), 0));
+
+    return Qnil;
+}
+
+static VALUE
 rb_sqlite3_aggregator_final_protected(VALUE call_value)
 {
     aggregator_call_t *call = (aggregator_call_t *)call_value;
@@ -117,15 +152,26 @@ rb_sqlite3_aggregator_final_protected(VALUE call_value)
     return Qnil;
 }
 
+static aggregate_context_t *
+rb_sqlite3_aggregate_context(sqlite3_context *ctx)
+{
+    aggregate_context_t *agg = sqlite3_aggregate_context(ctx, (int)sizeof(aggregate_context_t));
+
+    if (!agg) {
+        sqlite3_result_error_nomem(ctx);
+    }
+
+    return agg;
+}
+
 static void
 rb_sqlite3_aggregator_step(sqlite3_context *ctx, int argc, sqlite3_value **argv)
 {
     aggregator_call_t call = {
-        .ctx = ctx, .agg = sqlite3_aggregate_context(ctx, (int)sizeof(aggregate_context_t)), .argc = argc, .argv = argv
+        .ctx = ctx, .agg = rb_sqlite3_aggregate_context(ctx), .argc = argc, .argv = argv
     };
 
     if (!call.agg) {
-        sqlite3_result_error_nomem(ctx);
         return;
     }
 
@@ -134,18 +180,57 @@ rb_sqlite3_aggregator_step(sqlite3_context *ctx, int argc, sqlite3_value **argv)
     }
 }
 
-/* we assume that this function is only called once per execution context */
+/* a row leaves the window. sqlite only calls this on a function registered as
+ * a window function, and always with the same arguments it previously handed
+ * to xStep, so removing one weighing never tears down the whole pallet. */
 static void
-rb_sqlite3_aggregator_final(sqlite3_context *ctx)
+rb_sqlite3_aggregator_inverse(sqlite3_context *ctx, int argc, sqlite3_value **argv)
 {
-    aggregator_call_t call = { .ctx = ctx, .agg = sqlite3_aggregate_context(ctx, (int)sizeof(aggregate_context_t)) };
+    aggregator_call_t call = {
+        .ctx = ctx, .agg = rb_sqlite3_aggregate_context(ctx), .argc = argc, .argv = argv
+    };
 
     if (!call.agg) {
-        sqlite3_result_error_nomem(ctx);
         return;
     }
 
     if (!call.agg->exc_status) {
+        rb_sqlite3_protect_callback(rb_sqlite3_aggregator_inverse_protected, (VALUE)&call, &call.agg->exc_status);
+    }
+}
+
+/* the current value of a sliding window. Unlike xFinal this leaves the handler
+ * instance alive, so the next row keeps the accumulated state instead of
+ * replaying every row still in the window. */
+static void
+rb_sqlite3_aggregator_value(sqlite3_context *ctx)
+{
+    aggregator_call_t call = { .ctx = ctx, .agg = rb_sqlite3_aggregate_context(ctx) };
+
+    if (!call.agg) {
+        return;
+    }
+
+    if (!call.agg->exc_status) {
+        rb_sqlite3_protect_callback(rb_sqlite3_aggregator_value_protected, (VALUE)&call, &call.agg->exc_status);
+    }
+}
+
+/* we assume that this function is only called once per execution context */
+static void
+rb_sqlite3_aggregator_final(sqlite3_context *ctx)
+{
+    aggregator_call_t call = { .ctx = ctx, .agg = rb_sqlite3_aggregate_context(ctx) };
+
+    if (!call.agg) {
+        return;
+    }
+
+    if (!call.agg->exc_status) {
+        /* for a plain aggregate the return value of `finalize` is the
+         * function's result. for a window function xValue already produced
+         * every output row, so sqlite discards the xFinal result; `finalize`
+         * still runs to close the window instance. */
         rb_sqlite3_protect_callback(rb_sqlite3_aggregator_final_protected, (VALUE)&call, &call.agg->exc_status);
     }
 
@@ -157,6 +242,69 @@ rb_sqlite3_aggregator_final(sqlite3_context *ctx)
     }
 
     rb_sqlite3_aggregate_instance_destroy(ctx, call.agg);
+}
+
+/* Shared setup for the plain and window registrations: validates the arity,
+ * creates the AggregatorWrapper and returns its sqlite registration status.
+ * When window is nonzero the function is registered with xValue/xInverse so
+ * sqlite can drive it through an OVER clause; otherwise it is a traditional
+ * aggregate, which keeps working on sqlite versions without window functions. */
+static int
+rb_sqlite3_register_aggregator(sqlite3 *db, VALUE self, VALUE aggregator, VALUE ruby_name, VALUE aw, int window)
+{
+    int arity, status;
+
+    if (rb_respond_to(aggregator, rb_intern("arity"))) {
+        VALUE ruby_arity = rb_funcall(aggregator, rb_intern("arity"), 0);
+        arity = NUM2INT(ruby_arity);
+    } else {
+        arity = -1;
+    }
+
+    if (arity < -1 || arity > 127) {
+#ifdef PRIsVALUE
+        rb_raise(rb_eArgError, "%"PRIsVALUE" arity=%d out of range -1..127",
+                 self, arity);
+#else
+        rb_raise(rb_eArgError, "Aggregator arity=%d out of range -1..127", arity);
+#endif
+    }
+
+    rb_iv_set(aw, "-handler_klass", aggregator);
+    rb_iv_set(aw, "-instances", rb_ary_new());
+
+    if (window) {
+#ifdef HAVE_SQLITE3_CREATE_WINDOW_FUNCTION
+        status = sqlite3_create_window_function(
+                     db,
+                     StringValueCStr(ruby_name),
+                     arity,
+                     SQLITE_UTF8,
+                     (void *)aw,
+                     rb_sqlite3_aggregator_step,
+                     rb_sqlite3_aggregator_final,
+                     rb_sqlite3_aggregator_value,
+                     rb_sqlite3_aggregator_inverse,
+                     NULL
+                 );
+#else
+        rb_raise(rb_path2class("SQLite3::UnsupportedException"),
+                 "linked sqlite3 library has no sqlite3_create_window_function");
+#endif
+    } else {
+        status = sqlite3_create_function(
+                     db,
+                     StringValueCStr(ruby_name),
+                     arity,
+                     SQLITE_UTF8,
+                     (void *)aw,
+                     NULL,
+                     rb_sqlite3_aggregator_step,
+                     rb_sqlite3_aggregator_final
+                 );
+    }
+
+    return status;
 }
 
 /* call-seq: define_aggregator2(aggregator)
@@ -194,28 +342,12 @@ rb_sqlite3_define_aggregator2(VALUE self, VALUE aggregator, VALUE ruby_name)
 {
     /* define_aggregator is added as a method to SQLite3::Database in database.c */
     sqlite3RubyPtr ctx = sqlite3_database_unwrap(self);
-    int arity, status;
+    int status;
     VALUE aw;
     VALUE aggregators;
 
     if (!ctx->db) {
         rb_raise(rb_path2class("SQLite3::Exception"), "cannot use a closed database");
-    }
-
-    if (rb_respond_to(aggregator, rb_intern("arity"))) {
-        VALUE ruby_arity = rb_funcall(aggregator, rb_intern("arity"), 0);
-        arity = NUM2INT(ruby_arity);
-    } else {
-        arity = -1;
-    }
-
-    if (arity < -1 || arity > 127) {
-#ifdef PRIsVALUE
-        rb_raise(rb_eArgError, "%"PRIsVALUE" arity=%d out of range -1..127",
-                 self, arity);
-#else
-        rb_raise(rb_eArgError, "Aggregator arity=%d out of range -1..127", arity);
-#endif
     }
 
     if (!rb_ivar_defined(self, rb_intern("-aggregators"))) {
@@ -224,19 +356,7 @@ rb_sqlite3_define_aggregator2(VALUE self, VALUE aggregator, VALUE ruby_name)
     aggregators = rb_iv_get(self, "-aggregators");
 
     aw = rb_class_new_instance(0, NULL, cAggregatorWrapper);
-    rb_iv_set(aw, "-handler_klass", aggregator);
-    rb_iv_set(aw, "-instances", rb_ary_new());
-
-    status = sqlite3_create_function(
-                 ctx->db,
-                 StringValueCStr(ruby_name),
-                 arity,
-                 SQLITE_UTF8,
-                 (void *)aw,
-                 NULL,
-                 rb_sqlite3_aggregator_step,
-                 rb_sqlite3_aggregator_final
-             );
+    status = rb_sqlite3_register_aggregator(ctx->db, self, aggregator, ruby_name, aw, 0);
 
     CHECK(ctx->db, status);
 
@@ -244,6 +364,54 @@ rb_sqlite3_define_aggregator2(VALUE self, VALUE aggregator, VALUE ruby_name)
     RB_OBJ_WRITE(self, &ctx->aggregators, aggregators);
 
     return self;
+}
+
+/* call-seq: define_window_aggregator2(aggregator)
+ *
+ * Like define_aggregator2, but registers the function with the xValue and
+ * xInverse callbacks so sqlite drives the handler's +value+ and +inverse+
+ * methods when it is used in an OVER window. Each sqlite window instance gets
+ * its own handler instance and aggregate context. */
+VALUE
+rb_sqlite3_define_window_aggregator2(VALUE self, VALUE aggregator, VALUE ruby_name)
+{
+    sqlite3RubyPtr ctx = sqlite3_database_unwrap(self);
+    int status;
+    VALUE aw;
+    VALUE aggregators;
+
+    if (!ctx->db) {
+        rb_raise(rb_path2class("SQLite3::Exception"), "cannot use a closed database");
+    }
+
+    if (!rb_ivar_defined(self, rb_intern("-aggregators"))) {
+        rb_iv_set(self, "-aggregators", rb_ary_new());
+    }
+    aggregators = rb_iv_get(self, "-aggregators");
+
+    aw = rb_class_new_instance(0, NULL, cAggregatorWrapper);
+    status = rb_sqlite3_register_aggregator(ctx->db, self, aggregator, ruby_name, aw, 1);
+
+    CHECK(ctx->db, status);
+
+    rb_ary_push(aggregators, aw);
+    RB_OBJ_WRITE(self, &ctx->aggregators, aggregators);
+
+    return self;
+}
+
+/* whether the sqlite library this extension is linked against exposes the
+ * native window function entry point. Used by the Ruby layer to fail loudly
+ * when a window-capable aggregator is requested on an old sqlite instead of
+ * silently running it as an aggregate that never removes rows from a window. */
+VALUE
+rb_sqlite3_supports_window_functions(VALUE UNUSED(self))
+{
+#ifdef HAVE_SQLITE3_CREATE_WINDOW_FUNCTION
+    return Qtrue;
+#else
+    return Qfalse;
+#endif
 }
 
 void

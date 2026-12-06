@@ -617,6 +617,146 @@ module SQLite3
       self
     end
 
+    # Whether the loaded SQLite library can drive Ruby aggregates as window
+    # functions. This needs the native sqlite3_create_window_function entry
+    # point, available since SQLite 3.25.0. When false, #create_window_aggregate
+    # and #define_window_aggregator fail up front instead of silently running a
+    # function that never removes rows leaving an OVER window.
+    def window_functions_supported?
+      native_supports_window_functions?
+    end
+
+    # Creates a window-capable aggregate function +name+ with the given +arity+
+    # for use in an OVER clause. (For variable arity functions, use -1.)
+    #
+    # The block defines the four callbacks SQLite drives for one window
+    # instance, which stays alive for the whole query. Each callback receives
+    # the per-instance FunctionProxy +ctx+, where state can be kept between
+    # rows:
+    #
+    # +step+::    called with the row's arguments when the row enters the
+    #             window.
+    # +inverse+:: called with the same arguments when that row later leaves the
+    #             window, so a single removed weighing never discards the whole
+    #             group.
+    # +value+::   returns the current window value. It is called once per output
+    #             row without tearing the instance down, so the rows still in
+    #             the window are not replayed.
+    # +finalize+:: called once when the window instance is finished.
+    #
+    # Example:
+    #
+    #   db.create_window_aggregate("pallet_weight", 2) do
+    #     step do |ctx, pallet, weight|
+    #       rows = (ctx[:rows] ||= Hash.new { |h, k| h[k] = [] })
+    #       rows[pallet] << weight unless weight.nil?
+    #     end
+    #
+    #     inverse do |ctx, pallet, weight|
+    #       ctx[:rows][pallet].delete(weight) unless weight.nil?
+    #     end
+    #
+    #     value do |ctx|
+    #       (ctx[:rows] || {}).sum { |_, weights| weights.compact.last.to_i }
+    #     end
+    #
+    #     finalize { |ctx| ctx.result = value }
+    #   end
+    #
+    # Raises SQLite3::UnsupportedException when the linked SQLite has no native
+    # window function support.
+    def create_window_aggregate(name, arity, &block)
+      ensure_window_functions_supported!
+
+      proxy = Class.new do
+        def self.step(&block)
+          define_method(:step_with_ctx, &block)
+        end
+
+        def self.inverse(&block)
+          define_method(:inverse_with_ctx, &block)
+        end
+
+        def self.value(&block)
+          define_method(:value_with_ctx, &block)
+        end
+
+        def self.finalize(&block)
+          define_method(:finalize_with_ctx, &block)
+        end
+
+        def initialize
+          @ctx = FunctionProxy.new
+        end
+
+        def step(*args)
+          step_with_ctx(@ctx, *args)
+        end
+
+        def inverse(*args)
+          inverse_with_ctx(@ctx, *args)
+        end
+
+        def value
+          value_with_ctx(@ctx)
+        end
+
+        def finalize
+          finalize_with_ctx(@ctx)
+          @ctx.result
+        end
+      end
+
+      proxy.instance_eval(&block)
+      require_window_callbacks!(proxy)
+
+      proxy.define_singleton_method(:name) { name }
+      proxy.define_singleton_method(:arity) { arity }
+
+      define_window_aggregator2(proxy, name)
+      self
+    end
+
+    # Registers +aggregator+ as the window function +name+. +aggregator+ is the
+    # template for every SQLite window instance: each invocation receives a
+    # fresh #clone, which must respond to +step+, +inverse+, +value+ and
+    # +finalize+ (see #create_window_aggregate for their roles). The function's
+    # arity is the arity of the template's +step+ method.
+    #
+    # Raises SQLite3::UnsupportedException when the linked SQLite has no native
+    # window function support.
+    def define_window_aggregator(name, aggregator)
+      ensure_window_functions_supported!
+      require_window_aggregator_methods!(aggregator)
+
+      define_window_aggregator2(AggregatorFactory.new(aggregator), name)
+      self
+    end
+
+    private def ensure_window_functions_supported!
+      return if native_supports_window_functions?
+
+      raise SQLite3::UnsupportedException,
+            "the loaded SQLite3 library (#{SQLite3::SQLITE_LOADED_VERSION}) has no " \
+            "sqlite3_create_window_function; window aggregates need SQLite 3.25.0 or newer"
+    end
+
+    private def require_window_callbacks!(proxy)
+      %i[step inverse value finalize].each do |callback|
+        unless proxy.method_defined?("#{callback}_with_ctx")
+          raise ArgumentError, "window aggregate requires a #{callback} callback"
+        end
+      end
+    end
+
+    private def require_window_aggregator_methods!(aggregator)
+      %i[step inverse value finalize].each do |callback|
+        unless aggregator.respond_to?(callback)
+          raise ArgumentError, "window aggregator must respond to ##{callback}"
+        end
+      end
+    end
+
     # Begins a new transaction. Note that nested transactions are not allowed
     # by SQLite, so attempting to nest a transaction will result in a runtime
     # exception.

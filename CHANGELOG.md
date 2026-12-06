@@ -4,6 +4,7 @@
 
 ### Added
 
+- Ruby aggregate handlers can now be driven as native SQLite window functions. `Database#create_window_aggregate` (block DSL) and `Database#define_window_aggregator` (object template) register a handler with four callbacks: `step` (a row enters the window), `inverse` (a row leaves it), `value` (the current window value, without replaying the rows still in the window) and `finalize`. Each SQLite window instance keeps its own handler state, so multiple windows in one statement and interleaved statements stay independent and survive garbage collection. `Database#window_functions_supported?` reports whether the linked SQLite exposes `sqlite3_create_window_function` (3.25.0+); on older libraries the new methods raise `SQLite3::UnsupportedException` instead of silently running a window-less aggregate. Existing `create_aggregate`/`define_aggregator` behavior is unchanged.
 - Experimental Ractor support. On Ruby 3.4 and later, when SQLite is compiled thread-safe, the extension declares itself Ractor-safe, and each Ractor can open and use its own connections. `SQLite3.ractor_safe?` reports whether the extension made the declaration. See [RACTOR.md](RACTOR.md) for the limits on sharing connections between Ractors and on fork safety. We welcome bug reports, but we recommend caution before using Ractor support in production applications. #749 @rubys @sandlerr @tenderlove @flavorjones
 
 ### Changed
