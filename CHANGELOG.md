@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added
+  - Optional `field_rules` argument to `tomli.load`/`tomli.loads` for converting
+    number tokens selected by effective field path, array-of-tables occurrence
+    index and table instance conditions. Adds `tomli.FieldRule`,
+    `tomli.NumberToken` and `tomli.FieldRuleConflictError`.
+
 ## 2.3.2
 
 - Fixed

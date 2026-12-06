@@ -10,6 +10,7 @@ __lazy_modules__ = ["tomli._re", "tomllib._re"]
 
 import sys
 
+from ._fields import FieldRule, _NumberSite, finalize_fields
 from ._re import (
     RE_DATETIME,
     RE_LOCALTIME,
@@ -149,7 +150,12 @@ class TOMLDecodeError(ValueError):
         self.colno = colno
 
 
-def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:
+def load(
+    __fp: IO[bytes],
+    *,
+    parse_float: ParseFloat = float,
+    field_rules: Iterable[FieldRule] | None = None,
+) -> dict[str, Any]:
     """Parse TOML from a binary file object."""
     b = __fp.read()
     try:
@@ -158,11 +164,23 @@ def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:
         raise TypeError(
             "File must be opened in binary mode, e.g. use `open('foo.toml', 'rb')`"
         ) from None
-    return loads(s, parse_float=parse_float)
+    return loads(s, parse_float=parse_float, field_rules=field_rules)
 
 
-def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
-    """Parse TOML from a string."""
+def loads(
+    __s: str,
+    *,
+    parse_float: ParseFloat = float,
+    field_rules: Iterable[FieldRule] | None = None,
+) -> dict[str, Any]:
+    """Parse TOML from a string.
+
+    If `field_rules` is given, number tokens matched by a rule are
+    converted with the rule's callback instead of `parse_float`. The
+    callbacks are invoked only after the whole document has parsed
+    without errors, at most once per token, in the order the numbers
+    appear in the document. See `tomli.FieldRule` for details.
+    """
 
     # The spec allows converting "\r\n" to "\n", even in string
     # literals. Let's do so to simplify parsing.
@@ -176,6 +194,7 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
     out = Output()
     header: Key = ()
     parse_float = make_safe_parse_float(parse_float)
+    sites: list[_NumberSite] | None = [] if field_rules else None
 
     # Parse one statement at a time
     # (typically means one line in TOML source)
@@ -199,7 +218,7 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
             pos += 1
             continue
         if char in KEY_INITIAL_CHARS:
-            pos = key_value_rule(src, pos, out, header, parse_float)
+            pos = key_value_rule(src, pos, out, header, parse_float, sites)
             pos = skip_chars(src, pos, TOML_WS)
         elif char == "[":
             try:
@@ -229,6 +248,8 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
             )
         pos += 1
 
+    if sites is not None and field_rules is not None:
+        finalize_fields(out.data.dict, sites, field_rules, __s)
     return out.data.dict
 
 
@@ -426,9 +447,14 @@ def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
 
 
 def key_value_rule(
-    src: str, pos: Pos, out: Output, header: Key, parse_float: ParseFloat
+    src: str,
+    pos: Pos,
+    out: Output,
+    header: Key,
+    parse_float: ParseFloat,
+    sites: list[_NumberSite] | None = None,
 ) -> Pos:
-    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0)
+    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0, sites=sites)
     key_parent, key_stem = key[:-1], key[-1]
     abs_key_parent = header + key_parent
 
@@ -460,7 +486,11 @@ def key_value_rule(
 
 
 def parse_key_value_pair(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str,
+    pos: Pos,
+    parse_float: ParseFloat,
+    nest_lvl: int,
+    sites: list[_NumberSite] | None = None,
 ) -> tuple[Pos, Key, Any]:
     pos, key = parse_key(src, pos)
     try:
@@ -471,7 +501,7 @@ def parse_key_value_pair(
         raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
     pos += 1
     pos = skip_chars(src, pos, TOML_WS)
-    pos, value = parse_value(src, pos, parse_float, nest_lvl)
+    pos, value = parse_value(src, pos, parse_float, nest_lvl, sites)
     return pos, key, value
 
 
@@ -519,7 +549,11 @@ def parse_one_line_basic_str(src: str, pos: Pos) -> tuple[Pos, str]:
 
 
 def parse_array(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str,
+    pos: Pos,
+    parse_float: ParseFloat,
+    nest_lvl: int,
+    sites: list[_NumberSite] | None = None,
 ) -> tuple[Pos, list[Any]]:
     pos += 1
     array: list[Any] = []
@@ -528,7 +562,7 @@ def parse_array(
     if src.startswith("]", pos):
         return pos + 1, array
     while True:
-        pos, val = parse_value(src, pos, parse_float, nest_lvl)
+        pos, val = parse_value(src, pos, parse_float, nest_lvl, sites)
         array.append(val)
         pos = skip_comments_and_array_ws(src, pos)
 
@@ -545,7 +579,11 @@ def parse_array(
 
 
 def parse_inline_table(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str,
+    pos: Pos,
+    parse_float: ParseFloat,
+    nest_lvl: int,
+    sites: list[_NumberSite] | None = None,
 ) -> tuple[Pos, dict[str, Any]]:
     pos += 1
     nested_dict = NestedDict()
@@ -555,7 +593,7 @@ def parse_inline_table(
     if src.startswith("}", pos):
         return pos + 1, nested_dict.dict
     while True:
-        pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl)
+        pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl, sites)
         key_parent, key_stem = key[:-1], key[-1]
         if flags.is_(key, Flags.FROZEN):
             raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
@@ -701,7 +739,11 @@ def parse_basic_str(src: str, pos: Pos, *, multiline: bool) -> tuple[Pos, str]:
 
 
 def parse_value(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str,
+    pos: Pos,
+    parse_float: ParseFloat,
+    nest_lvl: int,
+    sites: list[_NumberSite] | None = None,
 ) -> tuple[Pos, Any]:
     if nest_lvl > MAX_INLINE_NESTING:
         # Pure Python should have raised RecursionError already.
@@ -740,11 +782,11 @@ def parse_value(
 
     # Arrays
     if char == "[":
-        return parse_array(src, pos, parse_float, nest_lvl + 1)
+        return parse_array(src, pos, parse_float, nest_lvl + 1, sites)
 
     # Inline tables
     if char == "{":
-        return parse_inline_table(src, pos, parse_float, nest_lvl + 1)
+        return parse_inline_table(src, pos, parse_float, nest_lvl + 1, sites)
 
     # Dates and times
     datetime_match = RE_DATETIME.match(src, pos)
@@ -763,17 +805,52 @@ def parse_value(
     # char, so needs to be located after handling of dates and times.
     number_match = RE_NUMBER.match(src, pos)
     if number_match:
-        return number_match.end(), match_to_number(number_match, parse_float)
+        value = match_to_number(number_match, parse_float)
+        if sites is None:
+            return number_match.end(), value
+        site = _NumberSite(
+            pos=pos,
+            literal=number_match.group(),
+            kind=_number_kind(number_match),
+            value=value,
+        )
+        sites.append(site)
+        return number_match.end(), site
 
     # Special floats
     first_three = src[pos : pos + 3]
     if first_three in {"inf", "nan"}:
-        return pos + 3, parse_float(first_three)
+        value = parse_float(first_three)
+        if sites is None:
+            return pos + 3, value
+        site = _NumberSite(pos=pos, literal=first_three, kind="float", value=value)
+        sites.append(site)
+        return pos + 3, site
     first_four = src[pos : pos + 4]
     if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-        return pos + 4, parse_float(first_four)
+        value = parse_float(first_four)
+        if sites is None:
+            return pos + 4, value
+        site = _NumberSite(pos=pos, literal=first_four, kind="float", value=value)
+        sites.append(site)
+        return pos + 4, site
 
     raise TOMLDecodeError("Invalid value", src, pos)
+
+
+def _number_kind(match: Any) -> str:
+    if match.group("floatpart"):
+        return "float"
+    literal = match.group()
+    if literal.startswith("0") and len(literal) > 1:
+        base_prefix = literal[1]
+        if base_prefix == "x":
+            return "hex_int"
+        if base_prefix == "b":
+            return "bin_int"
+        if base_prefix == "o":
+            return "oct_int"
+    return "int"
 
 
 def is_unicode_scalar_value(codepoint: int) -> bool:

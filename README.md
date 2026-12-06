@@ -16,6 +16,7 @@
   - [Parse a TOML file](#parse-a-toml-file)
   - [Handle invalid TOML](#handle-invalid-toml)
   - [Construct `decimal.Decimal`s from TOML floats](#construct-decimaldecimals-from-toml-floats)
+  - [Convert numbers by field path](#convert-numbers-by-field-path)
   - [Building a `tomli`/`tomllib` compatibility layer](#building-a-tomlitomllib-compatibility-layer)
 - [FAQ](#faq)
   - [Why this parser?](#why-this-parser)
@@ -117,6 +118,59 @@ The `decimal.Decimal` is, however, a practical choice for use cases where float 
 
 Illegal types are `dict` and `list`, and their subtypes.
 A `ValueError` will be raised if `parse_float` produces illegal types.
+
+### Convert numbers by field path<a name="convert-numbers-by-field-path"></a>
+
+For finer control than `parse_float`, `loads` and `load` accept a
+`field_rules` argument: a list of `tomli.FieldRule`s that select number
+tokens by their effective field path and convert them individually.
+
+```python
+from decimal import Decimal
+import tomli
+
+toml_str = """
+[[lots]]
+quota = 1.20
+mode = "audit"
+
+[[lots]]
+quota = 1.20
+"""
+
+def audit_decimal(token):
+    # token.path == ("lots", 0, "quota"), token.kind == "float",
+    # token.literal == "1.20", and token.source[token.pos:...] points at
+    # the original bytes of the number.
+    return Decimal(token.literal)
+
+toml_dict = tomli.loads(
+    toml_str,
+    field_rules=[
+        tomli.FieldRule(
+            path=("lots", 0, "quota"),
+            convert=audit_decimal,
+            requires={"mode": "audit"},
+        )
+    ],
+)
+assert toml_dict["lots"][0]["quota"] == Decimal("1.20")
+assert toml_dict["lots"][1]["quota"] == 1.2
+```
+
+A rule's `path` uses real key segments (`str`) and array/array-of-tables
+occurrence indices (`int`), so a quoted key like `"limit.rate"` is a
+single segment and never matches the two-segment path `("limit", "rate")`.
+`requires` conditions are checked against the fully parsed table instance
+the field resides in, so the declaring keys (e.g. `mode`) may appear after
+the number, or in a later separately opened table of the same instance.
+
+Conversion callbacks run only after the whole document has parsed without
+errors: each selected token is converted exactly once, in the order the
+numbers appear in the document, and a failed parse leaves no callback
+side effects. If mutually exclusive rules select the same position,
+`tomli.FieldRuleConflictError` is raised before any callback runs.
+Calls without `field_rules` follow the plain `parse_float` contract.
 
 ### Building a `tomli`/`tomllib` compatibility layer<a name="building-a-tomlitomllib-compatibility-layer"></a>
 
