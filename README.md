@@ -129,3 +129,17 @@ setup(
 Then simply `pip install ./my_tiktoken_extension` and you should be able to use your
 custom encodings! Make sure **not** to use an editable install.
 
+
+## Reindex ledger for errata-applied batches
+
+This workspace additionally ships a reindex ledger for ASCII batches stored as
+raw slices plus single-byte repeat segments, with deletion intervals and
+insertion slices applied against original coordinates. It answers whether an
+old token survives, its new index, and the original/inserted bytes behind a new
+index, skipping billion-byte repeats arithmetically.
+
+- Documentation and manifest schema: [`REINDEX_LEDGER.md`](REINDEX_LEDGER.md)
+- Implementation: `tiktoken/reindex_ledger.py` (top-level re-export package `reindex_ledger/`)
+- CLI: `python -m reindex_ledger examples/sample_aa_task.json --groups --mixed`
+- Tests: `pytest tests/test_reindex_ledger.py -q`
+

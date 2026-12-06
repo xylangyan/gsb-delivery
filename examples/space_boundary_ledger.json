@@ -1,0 +1,402 @@
+{
+  "encoding": {
+    "name": "gsb-space-boundary",
+    "pat_str": "[A-Za-z]+|[ \\t\\r\\n\\v\\f]+|[^A-Za-z \\t\\r\\n\\v\\f]+",
+    "rank_table_size": 257
+  },
+  "batch": {
+    "segments": [
+      {
+        "type": "repeat",
+        "length": 101,
+        "byte": 97,
+        "data_b64": null
+      },
+      {
+        "type": "raw",
+        "length": 1,
+        "byte": null,
+        "data_b64": "IA=="
+      },
+      {
+        "type": "repeat",
+        "length": 100,
+        "byte": 97,
+        "data_b64": null
+      }
+    ],
+    "original_length": 202
+  },
+  "errata": {
+    "deletions": [
+      {
+        "start": 101,
+        "end": 102
+      }
+    ],
+    "insertions": [],
+    "new_length": 201
+  },
+  "counts": {
+    "old_tokens": 102,
+    "new_tokens": 101,
+    "retained": 50,
+    "mixed_tokens": 1
+  },
+  "mapping_groups": [
+    {
+      "kind": "retained",
+      "cause": null,
+      "old_start": 0,
+      "old_end": 50,
+      "new_start": 0,
+      "new_end": 50,
+      "step": 1,
+      "count": 50
+    },
+    {
+      "kind": "lost",
+      "cause": "realignment",
+      "old_start": 50,
+      "old_end": 51,
+      "new_start": null,
+      "new_end": null,
+      "step": null,
+      "count": 1
+    },
+    {
+      "kind": "lost",
+      "cause": "deletion",
+      "old_start": 51,
+      "old_end": 52,
+      "new_start": null,
+      "new_end": null,
+      "step": null,
+      "count": 1
+    },
+    {
+      "kind": "lost",
+      "cause": "realignment",
+      "old_start": 52,
+      "old_end": 102,
+      "new_start": null,
+      "new_end": null,
+      "step": null,
+      "count": 50
+    }
+  ],
+  "retained_groups": [
+    {
+      "kind": "retained",
+      "cause": null,
+      "old_start": 0,
+      "old_end": 50,
+      "new_start": 0,
+      "new_end": 50,
+      "step": 1,
+      "count": 50
+    }
+  ],
+  "mixed_tokens": [
+    {
+      "index": 50,
+      "rank": 256,
+      "token_b64": "YWE=",
+      "token_ascii": "aa",
+      "stream_start": 100,
+      "stream_end": 102,
+      "sources": [
+        {
+          "type": "orig",
+          "start": 100,
+          "end": 101
+        },
+        {
+          "type": "orig",
+          "start": 102,
+          "end": 103
+        }
+      ]
+    }
+  ],
+  "queries": {
+    "old": [
+      {
+        "old_index": 0,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "original_span": [
+          0,
+          2
+        ],
+        "group": {
+          "kind": "retained",
+          "cause": null,
+          "old_start": 0,
+          "old_end": 50,
+          "new_start": 0,
+          "new_end": 50,
+          "step": 1,
+          "count": 50
+        },
+        "cause": null,
+        "retained": true,
+        "new_index": 0,
+        "new_span": [
+          0,
+          2
+        ],
+        "new_sources": [
+          {
+            "type": "orig",
+            "start": 0,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "old_index": 49,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "original_span": [
+          98,
+          100
+        ],
+        "group": {
+          "kind": "retained",
+          "cause": null,
+          "old_start": 0,
+          "old_end": 50,
+          "new_start": 0,
+          "new_end": 50,
+          "step": 1,
+          "count": 50
+        },
+        "cause": null,
+        "retained": true,
+        "new_index": 49,
+        "new_span": [
+          98,
+          100
+        ],
+        "new_sources": [
+          {
+            "type": "orig",
+            "start": 98,
+            "end": 100
+          }
+        ]
+      },
+      {
+        "old_index": 50,
+        "rank": 97,
+        "token_b64": "YQ==",
+        "token_ascii": "a",
+        "original_span": [
+          100,
+          101
+        ],
+        "group": {
+          "kind": "lost",
+          "cause": "realignment",
+          "old_start": 50,
+          "old_end": 51,
+          "new_start": null,
+          "new_end": null,
+          "step": null,
+          "count": 1
+        },
+        "cause": "realignment",
+        "retained": false,
+        "new_index": null
+      },
+      {
+        "old_index": 51,
+        "rank": 32,
+        "token_b64": "IA==",
+        "token_ascii": " ",
+        "original_span": [
+          101,
+          102
+        ],
+        "group": {
+          "kind": "lost",
+          "cause": "deletion",
+          "old_start": 51,
+          "old_end": 52,
+          "new_start": null,
+          "new_end": null,
+          "step": null,
+          "count": 1
+        },
+        "cause": "deletion",
+        "retained": false,
+        "new_index": null
+      },
+      {
+        "old_index": 52,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "original_span": [
+          102,
+          104
+        ],
+        "group": {
+          "kind": "lost",
+          "cause": "realignment",
+          "old_start": 52,
+          "old_end": 102,
+          "new_start": null,
+          "new_end": null,
+          "step": null,
+          "count": 50
+        },
+        "cause": "realignment",
+        "retained": false,
+        "new_index": null
+      },
+      {
+        "old_index": 101,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "original_span": [
+          200,
+          202
+        ],
+        "group": {
+          "kind": "lost",
+          "cause": "realignment",
+          "old_start": 52,
+          "old_end": 102,
+          "new_start": null,
+          "new_end": null,
+          "step": null,
+          "count": 50
+        },
+        "cause": "realignment",
+        "retained": false,
+        "new_index": null
+      }
+    ],
+    "new": [
+      {
+        "new_index": 0,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "new_span": [
+          0,
+          2
+        ],
+        "sources": [
+          {
+            "type": "orig",
+            "start": 0,
+            "end": 2
+          }
+        ],
+        "retained_old": 0
+      },
+      {
+        "new_index": 49,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "new_span": [
+          98,
+          100
+        ],
+        "sources": [
+          {
+            "type": "orig",
+            "start": 98,
+            "end": 100
+          }
+        ],
+        "retained_old": 49
+      },
+      {
+        "new_index": 50,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "new_span": [
+          100,
+          102
+        ],
+        "sources": [
+          {
+            "type": "orig",
+            "start": 100,
+            "end": 101
+          },
+          {
+            "type": "orig",
+            "start": 102,
+            "end": 103
+          }
+        ],
+        "retained_old": null
+      },
+      {
+        "new_index": 51,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "new_span": [
+          102,
+          104
+        ],
+        "sources": [
+          {
+            "type": "orig",
+            "start": 103,
+            "end": 105
+          }
+        ],
+        "retained_old": null
+      },
+      {
+        "new_index": 52,
+        "rank": 256,
+        "token_b64": "YWE=",
+        "token_ascii": "aa",
+        "new_span": [
+          104,
+          106
+        ],
+        "sources": [
+          {
+            "type": "orig",
+            "start": 105,
+            "end": 107
+          }
+        ],
+        "retained_old": null
+      },
+      {
+        "new_index": 100,
+        "rank": 97,
+        "token_b64": "YQ==",
+        "token_ascii": "a",
+        "new_span": [
+          200,
+          201
+        ],
+        "sources": [
+          {
+            "type": "orig",
+            "start": 201,
+            "end": 202
+          }
+        ],
+        "retained_old": null
+      }
+    ]
+  },
+  "retained_count": 50
+}
