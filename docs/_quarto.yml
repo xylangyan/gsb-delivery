@@ -118,6 +118,30 @@ quartodoc:
             - decode.TagReaderRegistry
             - decode.read_stream
 
+        - path: "rewriting"
+          kind: page
+          summary:
+            name: Rewriting audited data
+            desc: |
+              `v8serialize.rewrite` replaces approved value slots in existing
+              serialized data while preserving signed spans and back-references.
+          contents:
+            - rewrite.rewrite
+            - rewrite.ApprovalSheet
+            - rewrite.Slot
+            - rewrite.ByteSpan
+            - rewrite.RewriteResult
+            - rewrite.RewriteNoPlanError
+            - rewrite.RewriteViolation
+            - rewrite.BackReference
+            - rewrite.FreshObject
+            - rewrite.FreshArray
+            - rewrite.OneByteText
+            - rewrite.Scalar
+            - rewrite.KeepOriginal
+            - rewrite.parse_document
+            - rewrite.find_value
+
         - path: "exceptions"
           kind: page
           summary:
@@ -132,6 +156,8 @@ quartodoc:
             - FeatureNotEnabledEncodeV8SerializeError
             - UnhandledTagDecodeV8SerializeError
             - IllegalCyclicReferenceV8SerializeError
+            - rewrite.RewriteNoPlanError
+            - rewrite.RewriteViolation
 
         - path: "types_protocols"
           kind: page

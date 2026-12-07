@@ -37,3 +37,15 @@ from v8serialize.decode import loads as loads
 from v8serialize.encode import Encoder as Encoder
 from v8serialize.encode import default_encode_steps as default_encode_steps
 from v8serialize.encode import dumps as dumps
+from v8serialize.rewrite import ApprovalSheet as ApprovalSheet
+from v8serialize.rewrite import BackReference as BackReference
+from v8serialize.rewrite import ByteSpan as ByteSpan
+from v8serialize.rewrite import FreshArray as FreshArray
+from v8serialize.rewrite import FreshObject as FreshObject
+from v8serialize.rewrite import KeepOriginal as KeepOriginal
+from v8serialize.rewrite import OneByteText as OneByteText
+from v8serialize.rewrite import RewriteNoPlanError as RewriteNoPlanError
+from v8serialize.rewrite import RewriteResult as RewriteResult
+from v8serialize.rewrite import Scalar as Scalar
+from v8serialize.rewrite import Slot as Slot
+from v8serialize.rewrite import rewrite as rewrite

@@ -8,7 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `v8serialize.rewrite`: rewrite approved value slots in existing V8-serialized
+  data while preserving signed byte spans and object back-references.
+
+  An `ApprovalSheet` lists replaceable slots and the forms approved for each.
+  The planner returns the plan that changes the fewest bytes, breaking ties by
+  the order the forms appear in the sheet. Only named slots are rewritten, so
+  other objects keep their original bytes and identity even when they decode to
+  equal fields and values. Back-references are never silently re-pointed: a
+  plan that would shift a referenced registration's id is rejected with a
+  `RewriteNoPlanError` describing the failing reference or signed span.
 
 ## [0.4.0]
 

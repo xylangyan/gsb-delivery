@@ -92,6 +92,10 @@ class SerializedObjectLog:
                 serialized_id=serialized_id,
             ) from None
 
+    def __len__(self) -> int:
+        """Return the number of objects recorded in the log."""
+        return len(self._object_by_serialized_id)
+
     def record_reference(self, obj: object) -> SerializedId:
         serialized_id = SerializedId(len(self._object_by_serialized_id))
         self._object_by_serialized_id.append(obj)
