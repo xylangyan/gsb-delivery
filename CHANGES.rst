@@ -5,7 +5,13 @@
 6.5 (unreleased)
 ================
 
-- Nothing changed yet.
+- Add ``ZODB.release``, a cross-database release signing facility.  It
+  previews bounded alternative routes from several source databases,
+  requires every previewed revision to still be current when signing,
+  and writes exactly one release record to a separate signing database.
+  Sources are only read; committing a source change that invalidates a
+  route makes it unavailable, and a signature never writes to a source.
+  See ``docs/release.rst``.
 
 
 6.4 (2026-10-12)

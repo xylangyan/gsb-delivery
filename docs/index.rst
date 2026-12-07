@@ -34,6 +34,7 @@ Learning more
    ConflictResolution
    collaborations
    cross-database-references
+   release
    event
    historical_connections
    persistentclass
