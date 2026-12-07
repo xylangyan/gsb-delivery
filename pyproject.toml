@@ -181,3 +181,9 @@ lint.per-file-ignores."src/crate/client/{connection.py,http.py,_pool.py,_respons
 lint.per-file-ignores."tests/client/test_http.py" = [
     "A004", # Import `ConnectionError` is shadowing a Python builtin
 ]
+# GSB1109 离线案卷重建工具包：中文报告长行、CLI 标准输出与测试断言。
+lint.per-file-ignores."gsb1109/*" = [
+    "E501", # 中文核验报告与行迹表天然超过 80 列
+    "T201", # reconstruct.py 是命令行报告入口
+    "S101", # 测试模块使用 assert
+]
