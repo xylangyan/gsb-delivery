@@ -1,0 +1,254 @@
+{
+  "task_id": "GSB1109-PERSONAL-62269",
+  "output_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62269/workspace/gsb1109_delivery/output",
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "all_passed": true,
+  "book_layout_tree": {
+    "class": "RecordArray",
+    "fields": [
+      "furnace_id",
+      "X",
+      "Y"
+    ],
+    "contents": {
+      "furnace_id": {
+        "class": "ListOffsetArray",
+        "content": {
+          "class": "NumpyArray",
+          "dtype": "uint8"
+        },
+        "length": 4
+      },
+      "X": {
+        "class": "IndexedOptionArray",
+        "content": {
+          "class": "ListOffsetArray",
+          "content": {
+            "class": "IndexedOptionArray",
+            "content": {
+              "class": "NumpyArray",
+              "dtype": "int64"
+            },
+            "mask": [
+              0,
+              1,
+              -1
+            ]
+          },
+          "length": 3
+        },
+        "mask": [
+          0,
+          1,
+          2,
+          -1
+        ]
+      },
+      "Y": {
+        "class": "ListOffsetArray",
+        "content": {
+          "class": "NumpyArray",
+          "dtype": "int64"
+        },
+        "length": 4
+      }
+    }
+  },
+  "fine_layout_tree": {
+    "class": "IndexedOptionArray",
+    "content": {
+      "class": "ListOffsetArray",
+      "content": {
+        "class": "IndexedOptionArray",
+        "content": {
+          "class": "RecordArray",
+          "fields": [
+            "X",
+            "Y"
+          ],
+          "contents": {
+            "X": {
+              "class": "NumpyArray",
+              "dtype": "int64"
+            },
+            "Y": {
+              "class": "NumpyArray",
+              "dtype": "int64"
+            }
+          }
+        },
+        "mask": [
+          0,
+          1,
+          -1
+        ]
+      },
+      "length": 3
+    },
+    "mask": [
+      0,
+      1,
+      2,
+      -1
+    ]
+  },
+  "observed": {
+    "furnace_book": [
+      {
+        "furnace_id": "F1",
+        "X": [
+          7,
+          2
+        ],
+        "Y": [
+          10,
+          20
+        ]
+      },
+      {
+        "furnace_id": "F2",
+        "X": [
+          null
+        ],
+        "Y": [
+          30
+        ]
+      },
+      {
+        "furnace_id": "F3",
+        "X": [],
+        "Y": []
+      },
+      {
+        "furnace_id": "F4",
+        "X": null,
+        "Y": [
+          40
+        ]
+      }
+    ],
+    "quality_fine": [
+      [
+        {
+          "X": 7,
+          "Y": 10
+        },
+        {
+          "X": 2,
+          "Y": 20
+        }
+      ],
+      [
+        null
+      ],
+      [],
+      null
+    ]
+  },
+  "checks": [
+    {
+      "id": "REREAD_PICKLE_JSON",
+      "title": "两份成品均可被 pickle 与 ak.from_json 两种现有读法复验且内容一致",
+      "ok": true,
+      "evidence": "book=4 * {furnace_id: string, X: option[var * ?int64], Y: var * int64}; fine=4 * option[var * ?{X: int64, Y: int64}]"
+    },
+    {
+      "id": "REREAD_PARQUET",
+      "title": "两份成品的 Parquet 读法(ak.from_parquet/pyarrow)往返一致",
+      "ok": true,
+      "evidence": "book parquet type=4 * {furnace_id: string, X: option[var * ?int64], Y: var * int64}; fine parquet type=4 * option[var * ?{X: int64, Y: int64}]"
+    },
+    {
+      "id": "LEVEL_BOOK_FURNACE_RECORD",
+      "title": "炉册是 depth_limit=1 的炉级 RecordArray，字段为整段 X/Y 原列",
+      "ok": true,
+      "evidence": "layout=RecordArray, fields=['furnace_id', 'X', 'Y']; type=4 * {furnace_id: string, X: option[var * ?int64], Y: var * int64}"
+    },
+    {
+      "id": "LEVEL_FINE_POINT_RECORD",
+      "title": "细件外层为炉槽 option[var * point-record]，点记录为 {X,Y} 且缺项在 record 外",
+      "ok": true,
+      "evidence": "type=4 * option[var * ?{X: int64, Y: int64}]"
+    },
+    {
+      "id": "BOOK_F1_X0_BACKFILLED_7",
+      "title": "中选补录后炉册第一炉 X 首点为 7（同一份批单落位，顺序长度不变）",
+      "ok": true,
+      "evidence": "book[0]={'furnace_id': 'F1', 'X': [7, 2], 'Y': [10, 20]}"
+    },
+    {
+      "id": "FINE_F1_P0_IS_7_10",
+      "title": "细件第一炉第一个点实际为 (7,10)，为完整细件",
+      "ok": true,
+      "evidence": "fine[0][0]=(7,10)"
+    },
+    {
+      "id": "BOOK_F2_X0_STILL_PENDING",
+      "title": "炉册签第二炉 X 首个值仍未确认：原位保持 null",
+      "ok": true,
+      "evidence": "book[1].X=[None]"
+    },
+    {
+      "id": "BOOK_F2_Y_30",
+      "title": "炉册第二炉仍能看 Y=30",
+      "ok": true,
+      "evidence": "book[1].Y=[30]"
+    },
+    {
+      "id": "FINE_F2_INPLACE_MISSING",
+      "title": "第二炉细件保一个原位缺项：长度 1、唯一点位为 record 外 None，下标未调整",
+      "ok": true,
+      "evidence": "fine[1]=[None]"
+    },
+    {
+      "id": "BOOK_F3_GENUINE_EMPTY",
+      "title": "第三炉炉册保真正空列表（X=[] 且 Y=[]，区别于整路缺席）",
+      "ok": true,
+      "evidence": "book[2]={'furnace_id': 'F3', 'X': [], 'Y': []}"
+    },
+    {
+      "id": "FINE_F3_GENUINE_EMPTY_LIST",
+      "title": "第三炉细件保真正空列表 fine[2]==[]",
+      "ok": true,
+      "evidence": "fine[2]=[]"
+    },
+    {
+      "id": "BOOK_F4_Y40_X_CHANNEL_ABSENT",
+      "title": "第四炉炉册仍能看 Y=[40]，且 X 为炉级整路缺席(null 字段)而非空列表",
+      "ok": true,
+      "evidence": "book[3]={'furnace_id': 'F4', 'X': None, 'Y': [40]}"
+    },
+    {
+      "id": "FINE_F4_MISSING_FURNACE_RECORD",
+      "title": "第四炉因缺 X 一路列表，细件外层保缺炉记录 fine[3]=None，未拿别炉补位",
+      "ok": true,
+      "evidence": "fine[3]=None"
+    },
+    {
+      "id": "INDICES_AND_LENGTHS_PRESERVED",
+      "title": "未删除任何缺位：4 个炉槽、各炉 X 长度/缺席形态与原炉号位置一一对应",
+      "ok": true,
+      "evidence": "book X=[[7, 2], [None], [], None]; fine lengths=[2, 1, 0, None]"
+    },
+    {
+      "id": "RAW_AUDIT_PRESERVES_ORIGINAL_PENDING",
+      "title": "审计留档的未补录炉册仍为原列：F1 X 首点待核、F2 首点待核、F3 空、F4 整路缺",
+      "ok": true,
+      "evidence": "raw book X=[[None, 2], [None], [], None]"
+    },
+    {
+      "id": "DECISION_SELECTS_COST3_ORDER",
+      "title": "最低总费用可行选择为费用 3 的单炉批准单（同价编号规则已在台账声明）",
+      "ok": true,
+      "evidence": "selected=ORDER-COST3-SINGLE-F1-X0-7, cost=3, applied=[{'furnace_id': 'F1', 'channel': 'X', 'position': 0, 'value': 7}]"
+    },
+    {
+      "id": "DECISION_REJECTS_COST1_BATCH",
+      "title": "费用 1 整批单因连带补第二炉 X 首点、违反仍未确认签态与原位缺项要求而判不可行",
+      "ok": true,
+      "evidence": "cost1 conflicts=['VIOLATES_SIGNED_PENDING', 'VIOLATES_SIGNED_PENDING']; cost3 feasible=True"
+    }
+  ]
+}

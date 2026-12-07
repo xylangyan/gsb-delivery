@@ -1,0 +1,425 @@
+{
+  "task_id": "GSB1109-PERSONAL-62269",
+  "tie_break_rule": "same_cost_order_id_ascending",
+  "source_sample": "GSB1109-PERSONAL-62269-original-small-roll",
+  "order_evaluation": [
+    {
+      "order_id": "ORDER-COST1-BATCH-F1F2-X0-7",
+      "cost": 1,
+      "scope": "whole_batch",
+      "prompt_label": "费用 1 的整批补录：给第一炉和第二炉两个空值都写 7",
+      "lines": [
+        {
+          "furnace_id": "F1",
+          "channel": "X",
+          "position": 0,
+          "value": 7
+        },
+        {
+          "furnace_id": "F2",
+          "channel": "X",
+          "position": 0,
+          "value": 7
+        }
+      ],
+      "feasible": false,
+      "conflicts": [
+        {
+          "code": "VIOLATES_SIGNED_PENDING",
+          "detail": "ORDER-COST1-BATCH-F1F2-X0-7 补了 F2.X[0]，与两仓签署的仍未确认状态不相容"
+        },
+        {
+          "code": "VIOLATES_SIGNED_PENDING",
+          "detail": "ORDER-COST1-BATCH-F1F2-X0-7 补了 F2.X[0]，与两仓签署的仍未确认状态不相容"
+        }
+      ],
+      "ledger_checks": [
+        {
+          "warehouse": "quality",
+          "furnace_id": "F1",
+          "channel": "X",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 7
+        },
+        {
+          "warehouse": "quality",
+          "furnace_id": "F1",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 10
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F1",
+          "channel": "X",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 2
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F1",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 20
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F2",
+          "channel": "X",
+          "signed_state": "pending_unconfirmed",
+          "ok": false,
+          "detail": "F2.X[0] 签态为仍未确认，该单模拟后值=7（原位缺项被填平）",
+          "observed_final_value": 7
+        },
+        {
+          "warehouse": "quality",
+          "furnace_id": "F2",
+          "channel": "X",
+          "signed_state": "pending_unconfirmed",
+          "ok": false,
+          "detail": "F2.X[0] 签态为仍未确认，该单模拟后值=7（原位缺项被填平）",
+          "observed_final_value": 7
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F2",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 30
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F3",
+          "channel": "X",
+          "signed_state": "list_empty",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F3",
+          "channel": "Y",
+          "signed_state": "list_empty",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F4",
+          "channel": "X",
+          "signed_state": "channel_absent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F4",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 40
+        }
+      ]
+    },
+    {
+      "order_id": "ORDER-COST3-SINGLE-F1-X0-7",
+      "cost": 3,
+      "scope": "single_furnace",
+      "prompt_label": "费用 3 的单炉批准：只给第一炉首点写 7",
+      "lines": [
+        {
+          "furnace_id": "F1",
+          "channel": "X",
+          "position": 0,
+          "value": 7
+        }
+      ],
+      "feasible": true,
+      "conflicts": [],
+      "ledger_checks": [
+        {
+          "warehouse": "quality",
+          "furnace_id": "F1",
+          "channel": "X",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 7
+        },
+        {
+          "warehouse": "quality",
+          "furnace_id": "F1",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 10
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F1",
+          "channel": "X",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 2
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F1",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 20
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F2",
+          "channel": "X",
+          "signed_state": "pending_unconfirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": null
+        },
+        {
+          "warehouse": "quality",
+          "furnace_id": "F2",
+          "channel": "X",
+          "signed_state": "pending_unconfirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": null
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F2",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 30
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F3",
+          "channel": "X",
+          "signed_state": "list_empty",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F3",
+          "channel": "Y",
+          "signed_state": "list_empty",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F4",
+          "channel": "X",
+          "signed_state": "channel_absent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "warehouse": "duty_book",
+          "furnace_id": "F4",
+          "channel": "Y",
+          "signed_state": "confirmed",
+          "ok": true,
+          "detail": "",
+          "observed_final_value": 40
+        }
+      ]
+    }
+  ],
+  "status": "delivered",
+  "selected_order_id": "ORDER-COST3-SINGLE-F1-X0-7",
+  "selected_order": {
+    "order_id": "ORDER-COST3-SINGLE-F1-X0-7",
+    "cost": 3,
+    "scope": "single_furnace",
+    "prompt_label": "费用 3 的单炉批准：只给第一炉首点写 7",
+    "lines": [
+      {
+        "furnace_id": "F1",
+        "channel": "X",
+        "position": 0,
+        "value": 7
+      }
+    ]
+  },
+  "total_cost": 3,
+  "applied_lines": [
+    {
+      "furnace_id": "F1",
+      "channel": "X",
+      "position": 0,
+      "value": 7
+    }
+  ],
+  "coordinate_manifest": [
+    {
+      "furnace_id": "F1",
+      "furnace_no": 1,
+      "furnace_index": 0,
+      "channel": "X",
+      "position": 0,
+      "position_no": 1,
+      "level": "point",
+      "raw_state": "pending_unconfirmed",
+      "raw_value": null,
+      "selected_order_id": "ORDER-COST3-SINGLE-F1-X0-7",
+      "applied_value": 7,
+      "final_state": "confirmed"
+    },
+    {
+      "furnace_id": "F1",
+      "furnace_no": 1,
+      "furnace_index": 0,
+      "channel": "X",
+      "position": 1,
+      "position_no": 2,
+      "level": "point",
+      "raw_state": "confirmed",
+      "raw_value": 2,
+      "selected_order_id": null,
+      "applied_value": 2,
+      "final_state": "confirmed"
+    },
+    {
+      "furnace_id": "F1",
+      "furnace_no": 1,
+      "furnace_index": 0,
+      "channel": "Y",
+      "position": 0,
+      "position_no": 1,
+      "level": "point",
+      "raw_state": "confirmed",
+      "raw_value": 10,
+      "selected_order_id": null,
+      "applied_value": 10,
+      "final_state": "confirmed"
+    },
+    {
+      "furnace_id": "F1",
+      "furnace_no": 1,
+      "furnace_index": 0,
+      "channel": "Y",
+      "position": 1,
+      "position_no": 2,
+      "level": "point",
+      "raw_state": "confirmed",
+      "raw_value": 20,
+      "selected_order_id": null,
+      "applied_value": 20,
+      "final_state": "confirmed"
+    },
+    {
+      "furnace_id": "F2",
+      "furnace_no": 2,
+      "furnace_index": 1,
+      "channel": "X",
+      "position": 0,
+      "position_no": 1,
+      "level": "point",
+      "raw_state": "pending_unconfirmed",
+      "raw_value": null,
+      "selected_order_id": null,
+      "applied_value": null,
+      "final_state": "pending_unconfirmed"
+    },
+    {
+      "furnace_id": "F2",
+      "furnace_no": 2,
+      "furnace_index": 1,
+      "channel": "Y",
+      "position": 0,
+      "position_no": 1,
+      "level": "point",
+      "raw_state": "confirmed",
+      "raw_value": 30,
+      "selected_order_id": null,
+      "applied_value": 30,
+      "final_state": "confirmed"
+    },
+    {
+      "furnace_id": "F3",
+      "furnace_no": 3,
+      "furnace_index": 2,
+      "channel": "X",
+      "level": "list",
+      "state": "list_empty",
+      "length": 0
+    },
+    {
+      "furnace_id": "F3",
+      "furnace_no": 3,
+      "furnace_index": 2,
+      "channel": "Y",
+      "level": "list",
+      "state": "list_empty",
+      "length": 0
+    },
+    {
+      "furnace_id": "F4",
+      "furnace_no": 4,
+      "furnace_index": 3,
+      "channel": "X",
+      "level": "channel",
+      "state": "channel_absent"
+    },
+    {
+      "furnace_id": "F4",
+      "furnace_no": 4,
+      "furnace_index": 3,
+      "channel": "Y",
+      "position": 0,
+      "position_no": 1,
+      "level": "point",
+      "raw_state": "confirmed",
+      "raw_value": 40,
+      "selected_order_id": null,
+      "applied_value": 40,
+      "final_state": "confirmed"
+    }
+  ],
+  "products": {
+    "furnace_book": {
+      "awkward_pickle": "furnace_book.pkl",
+      "json_reread": "furnace_book.json",
+      "ak_type": "4 * {furnace_id: string, X: option[var * ?int64], Y: var * int64}",
+      "pickle_bytes": 1271,
+      "construction": "ak.zip({furnace_id,X,Y}, depth_limit=1)",
+      "parquet_reread": "furnace_book.parquet"
+    },
+    "quality_fine": {
+      "awkward_pickle": "quality_fine.pkl",
+      "json_reread": "quality_fine.json",
+      "ak_type": "4 * option[var * ?{X: int64, Y: int64}]",
+      "pickle_bytes": 859,
+      "construction": "逐炉 ak.zip({X,Y}, optiontype_outside_record=True)；缺一路列表的炉次外层保 None 缺炉记录",
+      "parquet_reread": "quality_fine.parquet"
+    },
+    "audit_raw_furnace_book": {
+      "awkward_pickle": "audit/furnace_book_raw_original.pkl",
+      "json_reread": "audit/furnace_book_raw_original.json",
+      "ak_type": "4 * {furnace_id: string, X: option[var * ?int64], Y: var * int64}",
+      "note": "未补录的原列炉册，留档证明三种缺失语义与唯一落点"
+    }
+  }
+}

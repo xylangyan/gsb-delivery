@@ -1,0 +1,25 @@
+{
+  "orders_note": "批单按整张计费(cost 为整张批准单费用)；一张单可给多个炉各补一个已明示位置的待核字段。题面未给出原批准编号字面值，order_id 按题面要素(费用/范围/靶点)固化；若上游批单提供原批准编号，直接替换 order_id 即可，决胜规则为 (cost 升序, order_id 字典序)。",
+  "tie_break": "same_cost_order_id_ascending",
+  "orders": [
+    {
+      "order_id": "ORDER-COST1-BATCH-F1F2-X0-7",
+      "cost": 1,
+      "scope": "whole_batch",
+      "prompt_label": "费用 1 的整批补录：给第一炉和第二炉两个空值都写 7",
+      "lines": [
+        {"furnace_id": "F1", "channel": "X", "position": 0, "value": 7},
+        {"furnace_id": "F2", "channel": "X", "position": 0, "value": 7}
+      ]
+    },
+    {
+      "order_id": "ORDER-COST3-SINGLE-F1-X0-7",
+      "cost": 3,
+      "scope": "single_furnace",
+      "prompt_label": "费用 3 的单炉批准：只给第一炉首点写 7",
+      "lines": [
+        {"furnace_id": "F1", "channel": "X", "position": 0, "value": 7}
+      ]
+    }
+  ]
+}

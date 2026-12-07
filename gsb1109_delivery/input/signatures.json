@@ -1,0 +1,17 @@
+{
+  "ledger_id": "GSB1109-PERSONAL-62269-signed-field-states",
+  "description": "两仓(值班炉册仓 / 质量库)按源炉与原测点签署的字段状态。任一成品表都必须按此台账复核；补录选择不得违反其中任何签态。",
+  "states": [
+    {"warehouse": "quality", "furnace_id": "F1", "channel": "X", "position": 0, "signed_state": "confirmed", "expected_value": 7, "note": "细件第一炉第一个点实际为 (7,10)，X 首点须由批准补录确认为 7"},
+    {"warehouse": "quality", "furnace_id": "F1", "channel": "Y", "position": 0, "signed_state": "confirmed", "expected_value": 10},
+    {"warehouse": "duty_book", "furnace_id": "F1", "channel": "X", "position": 1, "signed_state": "confirmed", "expected_value": 2},
+    {"warehouse": "duty_book", "furnace_id": "F1", "channel": "Y", "position": 1, "signed_state": "confirmed", "expected_value": 20},
+    {"warehouse": "duty_book", "furnace_id": "F2", "channel": "X", "position": 0, "signed_state": "pending_unconfirmed", "note": "炉册签第二炉 X 的首个值仍未确认；补录不得覆盖该原位待核点"},
+    {"warehouse": "quality", "furnace_id": "F2", "channel": "X", "position": 0, "signed_state": "pending_unconfirmed", "note": "第二炉细件保一个原位缺项(option outside record 的缺记录)"},
+    {"warehouse": "duty_book", "furnace_id": "F2", "channel": "Y", "position": 0, "signed_state": "confirmed", "expected_value": 30, "note": "炉册仍能看 Y=30"},
+    {"warehouse": "duty_book", "furnace_id": "F3", "channel": "X", "signed_state": "list_empty", "note": "第三炉 X 保真正空列表"},
+    {"warehouse": "duty_book", "furnace_id": "F3", "channel": "Y", "signed_state": "list_empty", "note": "第三炉 Y 保真正空列表"},
+    {"warehouse": "duty_book", "furnace_id": "F4", "channel": "X", "signed_state": "channel_absent", "note": "第四炉 X 整路缺席，不得拿别炉补位"},
+    {"warehouse": "duty_book", "furnace_id": "F4", "channel": "Y", "position": 0, "signed_state": "confirmed", "expected_value": 40, "note": "第四炉炉册仍能看 Y=[40]"}
+  ]
+}

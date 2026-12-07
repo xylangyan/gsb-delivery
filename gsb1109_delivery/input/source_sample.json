@@ -1,0 +1,17 @@
+{
+  "sample_id": "GSB1109-PERSONAL-62269-original-small-roll",
+  "description": "入仓采样原库小样：按炉存两路(X/Y)不等长测点表。null(点级)表示该点待核；X 通道在某炉为 null(炉级)表示整路缺席；[] 表示采到空列表。",
+  "point_state_legend": {
+    "number": "已确认测点值",
+    "null_inside_list": "该炉该路该点位待核（原位空值，保留下标）",
+    "empty_list": "该炉该路采到，但整段为空列表",
+    "null_channel": "该炉该路整路未采到（外层缺席）"
+  },
+  "furnaces": [
+    {"furnace_id": "F1", "furnace_no": 1, "X": [null, 2], "Y": [10, 20]},
+    {"furnace_id": "F2", "furnace_no": 2, "X": [null], "Y": [30]},
+    {"furnace_id": "F3", "furnace_no": 3, "X": [], "Y": []},
+    {"furnace_id": "F4", "furnace_no": 4, "X": null, "Y": [40]}
+  ],
+  "source_precondition": "同一炉内两路均在场(X/Y 均非 null)时，两路测点列表长度已相等：F1=2/2, F2=1/1, F3=0/0；F4 的 X 整路缺席，细件保缺炉内记录。"
+}
