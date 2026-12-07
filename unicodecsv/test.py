@@ -917,3 +917,136 @@ class TestUnicodeErrors(unittest.TestCase):
                            data_encoding='iso-8859-1')
         reader = csv.DictReader(file, encoding='ascii', errors='ignore')
         self.assertEqual(list(reader)[0]['name'], 'Lwis')
+
+
+class TestChunkedReaders(unittest.TestCase):
+    def _chunks(self, raw, cuts, base=0):
+        chunks = []
+        previous = 0
+        for cut in cuts:
+            if cut > previous:
+                chunks.append((base + previous, raw[previous:cut]))
+            previous = cut
+        if previous < len(raw):
+            chunks.append((base + previous, raw[previous:]))
+        return chunks
+
+    def test_chunked_reader_utf16_be_receipts(self):
+        text = 'id,payload\r\n7,"a\r\nb",\U0001F600\r\n8,x﻿'
+        raw = b'\xfe\xff' + text.encode('utf-16-be')
+        reader = csv.reader(encoding='utf-16-be', chunked=True)
+        for offset in range(0, len(raw), 3):
+            reader.feed((offset, raw[offset:offset + 3]))
+        reader.finish()
+        receipts = reader.receipts
+        self.assertEqual([receipt.row for receipt in receipts],
+                         [['id', 'payload'], ['7', 'a\r\nb', '\U0001F600'],
+                          ['8', 'x﻿']])
+        self.assertEqual([receipt.byte_range for receipt in receipts],
+                         [(2, 26), (26, 52), (52, 60)])
+        self.assertEqual(reader.signature_range, (0, 2))
+        self.assertEqual([receipt.raw for receipt in receipts],
+                         [raw[b:e] for b, e in
+                          [(2, 26), (26, 52), (52, 60)]])
+
+    def test_chunked_reader_resume_skips_delivered_rows(self):
+        text = 'h1,h2\r\n1,"a\r\nb",\U0001F600\r\n8,last﻿'
+        raw = b'\xfe\xff' + text.encode('utf-16-be')
+        reader = csv.reader(encoding='utf-16-be', chunked=True)
+        for offset in range(0, len(raw), 4):
+            reader.feed((offset, raw[offset:offset + 4]))
+        reader.finish()
+        first = reader.receipts[0]
+        saved = reader.state()
+        state = csv.ResumeState(
+            volume_id='disk-7', position=first.end, records=(first,),
+            segments=saved.segments, byte_order=saved.byte_order,
+            encoding=saved.encoding, errors=saved.errors)
+        start = first.end
+        resumed = csv.reader(encoding='utf-16-be', chunked=True,
+                             resume=state, start=start)
+        for chunk in self._chunks(raw[start:], [4, 8, 12], base=start):
+            resumed.feed(chunk)
+        resumed.finish()
+        self.assertEqual([receipt.row for receipt in resumed.receipts],
+                         [['1', 'a\r\nb', '\U0001F600'],
+                          ['8', 'last﻿']])
+
+    def test_chunked_reader_replay_inside_record_does_not_duplicate(self):
+        raw = b'\xfe\xff' + 'a,b\r\nc,d\r\n'.encode('utf-16-be')
+        reader = csv.reader(encoding='utf-16-be', chunked=True)
+        reader.feed((0, raw))
+        reader.finish()
+        first = reader.receipts[0]
+        state = csv.ResumeState(position=first.end, records=(first,),
+                                byte_order='big', encoding='utf-16-be',
+                                segments=reader.state().segments)
+        start = first.start - 2
+        resumed = csv.reader(encoding='utf-16-be', chunked=True,
+                             resume=state, start=start)
+        resumed.feed((start, raw[start:]))
+        resumed.finish()
+        self.assertEqual([receipt.row for receipt in resumed.receipts],
+                         [['c', 'd']])
+
+    def test_chunked_reader_detects_changed_confirmed_range(self):
+        raw = 'a,b\r\nc,d\r\n'.encode('utf-8')
+        reader = csv.reader(encoding='utf-8', chunked=True)
+        reader.feed((0, raw))
+        reader.finish()
+        state = reader.state()
+        changed = bytearray(raw)
+        changed[1] = ord('X')
+        resumed = csv.reader(encoding='utf-8', chunked=True, resume=state,
+                             start=0)
+        self.assertRaises(csv.ResumeConflict, resumed.feed,
+                          (0, bytes(changed)))
+        self.assertTrue(resumed.suspended)
+        self.assertEqual(resumed.position, 0)
+
+    def test_chunked_reader_utf8_sig_only_strips_volume_signature(self):
+        text = 'a,b\r\nc,d﻿'
+        raw = b'\xef\xbb\xbf' + text.encode('utf-8')
+        reader = csv.reader(encoding='utf-8-sig', chunked=True)
+        for offset in range(0, len(raw), 2):
+            reader.feed((offset, raw[offset:offset + 2]))
+        reader.finish()
+        receipts = reader.receipts
+        self.assertEqual([receipt.row for receipt in receipts],
+                         [['a', 'b'], ['c', 'd﻿']])
+        self.assertEqual(reader.signature_range, (0, 3))
+        start = receipts[1].start
+        resumed = csv.reader(encoding='utf-8-sig', chunked=True, start=start)
+        resumed.feed((start, raw[start:]))
+        resumed.finish()
+        self.assertEqual([receipt.row for receipt in resumed.receipts],
+                         [['c', 'd﻿']])
+
+    def test_chunked_reader_strict_eof_exposes_raw_bytes(self):
+        raw = b'\xfe\xff' + 'a,b\r\nc,d'.encode('utf-16-be') + b'\x00'
+        reader = csv.reader(encoding='utf-16-be', chunked=True)
+        reader.feed((0, raw))
+        self.assertEqual([receipt.row for receipt in reader.receipts],
+                         [['a', 'b']])
+        with self.assertRaises(csv.ChunkDecodeError) as caught:
+            reader.finish()
+        self.assertEqual(caught.exception.raw, b'\x00')
+        self.assertEqual([receipt.row for receipt in reader.receipts],
+                         [['a', 'b']])
+
+    def test_chunked_dict_reader(self):
+        raw = 'h1,h2\r\n1,2\r\n3,4\r\n'.encode('utf-8')
+        reader = csv.DictReader(raw.split(b'\n'), chunked=True)
+        self.assertEqual([receipt.row for receipt in reader],
+                         [{'h1': '1', 'h2': '2'},
+                          {'h1': '3', 'h2': '4'}])
+        self.assertEqual(reader.fieldnames, ['h1', 'h2'])
+
+    def test_chunked_dict_reader_feed(self):
+        reader = csv.DictReader(chunked=True)
+        self.assertEqual(reader.feed(b'h1,h2\r\n'), [])
+        batch = reader.feed(b'1,2\r\n')
+        self.assertEqual([receipt.row for receipt in batch],
+                         [{'h1': '1', 'h2': '2'}])
+        self.assertEqual(reader.fieldnames, ['h1', 'h2'])
+        self.assertEqual(reader.position, 12)
