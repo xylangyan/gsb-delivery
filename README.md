@@ -27,3 +27,40 @@ pip install cbor
 
 For Go implementation, see:
 https://github.com/brianolson/cbor_go
+
+---
+
+## Offline catalog backfill
+
+`cbor.backfill` splices late records into existing CBOR catalogs without
+re-encoding untouched bytes. Signed byte ranges are re-read at their original
+file number, start and length; reservation byte strings lose only an approved
+number of trailing zero bytes. A batch publishes all files or none.
+
+```python
+from cbor import Catalog, Append, SignedRange, Reservation, ReservationOccurrence, backfill
+
+result = backfill(
+    [Catalog("f1", data)],
+    appends=[Append("f1", [0], values=[1, 2])],
+    ranges=[SignedRange("f1", 54, 1, 7)],
+    reservations=[
+        Reservation("R", 1, [ReservationOccurrence("f1", 24, 4)]),
+        Reservation("S", 1, [ReservationOccurrence("f1", 28, 26)]),
+    ],
+)
+result.published        # False means nothing was published
+result.files["f1"]      # complete new bytes for every original file
+result.trims            # chosen trim per reservation number
+```
+
+From the command line:
+
+```
+python -m cbor.backfill_cli job.json --output-dir new-catalogs
+```
+
+The job JSON carries the same fields (`catalogs`, `appends`, `signed_ranges`,
+`reservations`). Catalog data is hex encoded; append values are JSON values, or
+`{"raw_cbor_hex": "..."}` for exact encoded bytes. Only definite-length arrays
+and byte strings are accepted.
