@@ -54,6 +54,26 @@ Top Level Functions
    get_avro_schema
 
 
+Sampling date summaries
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Path-aware ``days_between`` with explicit dotted-path selection, literal
+dotted field names (one-element tuples), registration-number bag/cell
+pairing and atomic multi-route quality-control write-back.
+
+.. autofunction:: akimbo.sampling.days_between
+.. autofunction:: akimbo.sampling.qc_day_diffs
+.. autofunction:: akimbo.sampling.write_day_diffs
+.. autoclass:: akimbo.sampling.DayWrite
+   :members:
+.. autoclass:: akimbo.sampling.QcReport
+   :members:
+.. autoclass:: akimbo.sampling.PairingError
+   :members:
+.. autoclass:: akimbo.sampling.QcConflictError
+   :members:
+
+
 Extensions
 ~~~~~~~~~~
 

@@ -279,6 +279,16 @@ class EagerAccessor(ArithmeticMixin):
         @functools.wraps(func)
         def f(*others, where=None, **kwargs):
             others = [self._to_arr(other) for other in others]
+            if getattr(func, "_akimbo_full_entry", False):
+                # Self-contained entries (e.g. path-aware dt.days_between)
+                # own where/path/pairing resolution and write-back; pass the
+                # raw control kwargs (pairing tables, path flags, ...) through.
+                ak_arr = func(args[0], *others, where=where, **kwargs)
+                if isinstance(ak_arr, ak.Array):
+                    if frame and ak_arr.fields == args[0].fields:
+                        return self.to_output(ak_arr).ak.unpack()
+                    return self.to_output(ak_arr)
+                return ak_arr
             kwargs = {k: self._to_arr(v) for k, v in kwargs.items()}
             if where:
                 arr0 = args[0]

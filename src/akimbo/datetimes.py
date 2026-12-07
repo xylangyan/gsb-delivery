@@ -2,6 +2,14 @@ import pyarrow.compute as pc
 
 from akimbo.apply_tree import dec
 from akimbo.mixin import EagerAccessor, LazyAccessor
+from akimbo.sampling import days_between
+
+__all__ = [
+    "DatetimeAccessor",
+    "days_between",
+    "match",
+    "methods",
+]
 
 
 def match(*layouts):
@@ -52,6 +60,9 @@ methods = [
 
 class DatetimeAccessor:
     def __getattr__(self, item):
+        if item == "days_between":
+            # Full path-aware / pairing-capable entry (see akimbo.sampling).
+            return days_between
         if item in methods:
             func = getattr(pc, item)
         else:

@@ -97,6 +97,7 @@ def dec(
                 o.__getitem__(bits) if isinstance(o, ak.Array) else o for o in others
             ]
         else:
+            bits = None
             part = arr
 
         out = run_with_transform(
@@ -110,7 +111,9 @@ def dec(
             **kwargs,
         )
         if where:
-            out = ak.with_field(arr, out, where=where)
+            # Write back at the same resolved location that was read; a tuple
+            # of field names keeps dotted literal keys distinct from paths.
+            out = ak.with_field(arr, out, where=bits if bits is not None else where)
         return out
 
     f.__doc__ = f"""Run vectorized functions on nested/ragged/complex array
