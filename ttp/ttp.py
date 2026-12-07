@@ -8,6 +8,7 @@ import logging
 import copy
 import ast
 import pickle
+import traceback
 from xml.etree import cElementTree as ET
 from multiprocessing import Process, cpu_count, JoinableQueue, Queue
 from sys import version_info
@@ -450,6 +451,14 @@ class ttp:
     def __parse_in_multiprocess(self):
         """Method to parse data in bulk by parsing each data item
         against each template and saving results in results list.
+
+        Worker processes finish tasks in non deterministic order, so each
+        task is tagged with its original sequence position and result
+        handovers are placed back into input order before being delivered
+        to the template. This keeps per_input result positions aligned with
+        the input items (including literally identical inputs) and makes
+        per_template delivery follow the same original order as the single
+        process parsing path.
         """
         log.info("ttp.parse: parse using multiple processes")
         num_processes = cpu_count()
@@ -475,24 +484,155 @@ class ttp:
             for w in workers:
                 w.start()
 
+            # build jobs in the same order as the single process parser and
+            # tag each job with its original sequence position
+            jobs = []
             for input_name, input_obj in template.inputs.items():
                 for datum in input_obj.data:
-                    task_dict = {
-                        "data": datum,
-                        "groups_indexes": input_obj.groups_indexes,
-                        "input_functions": input_obj.functions,
-                    }
-                    tasks.put(task_dict)
+                    jobs.append(
+                        {
+                            "seq": num_jobs,
+                            "index": num_jobs,
+                            "data": datum,
+                            "groups_indexes": input_obj.groups_indexes,
+                            "input_functions": input_obj.functions,
+                        }
+                    )
                     num_jobs += 1
+            for task_dict in jobs:
+                tasks.put(task_dict)
             for i in range(num_processes):
                 tasks.put(None)
 
             # wait for all tasks to complete
             tasks.join()
 
-            for i in range(num_jobs):
-                result = results_queue.get()
-                template.form_results(result)
+            # collect handovers and restore their original sequence order
+            ordered_outcomes = [None] * num_jobs
+            arrival_outcomes = []
+            tagged_count = 0
+            for _ in range(num_jobs):
+                handover = results_queue.get()
+                seq, outcome = self._unpack_worker_handover(handover)
+                arrival_outcomes.append(outcome)
+                if seq is not None and 0 <= seq < num_jobs:
+                    ordered_outcomes[seq] = outcome
+                    tagged_count += 1
+                elif seq is not None:
+                    log.error(
+                        "ttp.parse: worker handover sequence '{}' is out of range 0-{}".format(
+                            seq, num_jobs - 1
+                        )
+                    )
+
+            if tagged_count == num_jobs:
+                for seq, outcome in enumerate(ordered_outcomes):
+                    if outcome is None:
+                        outcome = {
+                            "error": {
+                                "error_type": "WorkerHandoverError",
+                                "message": "missing result for input sequence {}".format(
+                                    seq
+                                ),
+                                "traceback": "",
+                            }
+                        }
+                    self._deliver_worker_outcome(template, seq, outcome)
+            else:
+                # handovers without sequence tags, e.g. custom worker doubles,
+                # are delivered in queue arrival order preserving legacy behavior
+                for outcome in arrival_outcomes:
+                    self._deliver_worker_outcome(template, None, outcome)
+
+    @staticmethod
+    def _unpack_worker_handover(handover):
+        """Normalize a worker result handover into ``(sequence, outcome)``.
+
+        Supports the tagged envelope protocol used by :class:`_worker`
+        (``{"seq": i, "result": ...}`` or ``{"seq": i, "error": {...}}``),
+        ``(seq, result)`` tuples and bare result objects returned by custom
+        worker doubles. Bare results get ``seq=None`` and are delivered in
+        queue arrival order.
+
+        :param handover: object received from the results queue
+        :returns: tuple of ``(seq, outcome)`` where outcome is a dict with
+            either a ``result`` or an ``error`` key
+        """
+        if isinstance(handover, dict):
+            seq_key = next(
+                (
+                    key
+                    for key in ("seq", "index", "idx", "task_id")
+                    if key in handover
+                ),
+                None,
+            )
+            if seq_key is not None and (
+                "result" in handover
+                or "error" in handover
+                or "exception" in handover
+            ):
+                seq = handover[seq_key]
+                if isinstance(seq, bool) or not isinstance(seq, int):
+                    seq = None
+                if "error" in handover:
+                    return seq, {"error": handover["error"]}
+                if "exception" in handover:
+                    exception = handover["exception"]
+                    return seq, {
+                        "error": {
+                            "error_type": type(exception).__name__
+                            if isinstance(exception, BaseException)
+                            else "WorkerError",
+                            "message": str(exception),
+                            "traceback": "",
+                        }
+                    }
+                return seq, {"result": handover["result"]}
+        if (
+            isinstance(handover, (tuple, list))
+            and len(handover) == 2
+            and isinstance(handover[0], int)
+            and not isinstance(handover[0], bool)
+        ):
+            return handover[0], {"result": handover[1]}
+        return None, {"result": handover}
+
+    @staticmethod
+    def _deliver_worker_outcome(template, seq, outcome):
+        """Deliver one ordered worker outcome to a template.
+
+        Successful results go through ``template.form_results`` as in the
+        single process path. A failed work item is recorded as an error
+        marker at its own sequence position, so per_input result positions
+        stay aligned and the following item never shifts into the failed
+        item's slot.
+
+        :param template: :class:`_template_class` to deliver results to
+        :param seq: original input sequence position, ``None`` for untagged
+            legacy handovers
+        :param outcome: normalized outcome dict with ``result`` or ``error``
+        """
+        if "error" in outcome:
+            error_info = outcome.get("error") or {}
+            log.error(
+                "ttp.parse: work item at input sequence %s failed: %s: %s",
+                seq,
+                error_info.get("error_type", "Exception"),
+                error_info.get("message", ""),
+            )
+            template.form_results(
+                {
+                    "_ttp_error_": {
+                        "seq": seq,
+                        "error_type": error_info.get("error_type", "Exception"),
+                        "message": error_info.get("message", ""),
+                        "traceback": error_info.get("traceback", ""),
+                    }
+                }
+            )
+        else:
+            template.form_results(outcome.get("result"))
 
     def __parse_in_one_process(self):
         """Method to parse data in single process, each data item parsed
@@ -865,18 +1005,40 @@ class _worker(Process):
             if next_task is None:
                 self.task_queue.task_done()
                 break
-            # set parser object parameters
-            self.parserObj.set_data(
-                next_task["data"],
-                main_results={},
-                input_functions=next_task["input_functions"],
-            )
-            # parse and get results
-            self.parserObj.parse(groups_indexes=next_task["groups_indexes"])
-            result = self.parserObj.main_results
-            # put results in the queue and finish task
-            self.task_queue.task_done()
-            self.results_queue.put(result)
+            seq = next_task.get("seq") if isinstance(next_task, dict) else None
+            try:
+                # set parser object parameters
+                self.parserObj.set_data(
+                    next_task["data"],
+                    main_results={},
+                    input_functions=next_task["input_functions"],
+                )
+                # parse and get results
+                self.parserObj.parse(groups_indexes=next_task["groups_indexes"])
+                result = self.parserObj.main_results
+                handover = {"seq": seq, "result": result}
+            except Exception as exc:
+                # contain the failure so this worker keeps processing tasks
+                # and the parent can place the error at the task's own sequence
+                log.error(
+                    "multiprocess_worker.run: task sequence {} failed: {}: {}".format(
+                        seq, type(exc).__name__, exc
+                    ),
+                    exc_info=True,
+                )
+                handover = {
+                    "seq": seq,
+                    "error": {
+                        "error_type": type(exc).__name__,
+                        "message": str(exc),
+                        "traceback": traceback.format_exc(),
+                    },
+                }
+            finally:
+                # finish task even if parsing failed so queue join cannot hang
+                self.task_queue.task_done()
+            # put sequence tagged handover in the queue
+            self.results_queue.put(handover)
         return
 
 
