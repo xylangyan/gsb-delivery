@@ -60,6 +60,44 @@ end
 #=> [[4], [2, 3], [1]]
 ```
 
+## Paged, resumable catalogs
+
+`TSort::PagedCatalog` produces the same strongly connected component
+release groups as a native TSort run, but reads the dependency catalog
+through cursor-based pages that may be reclaimed once acknowledged.
+
+A catalog object must implement:
+
+* `version` - the fixed catalog version for the whole run
+* `root_cursor` - first cursor of the root job listing
+* `fetch_page(cursor)` - returns `[page_number, entries, next_cursor]`
+* `dependency_cursor(job)` - first cursor of a job's dependency list
+* `tail?(cursor)` - whether a cursor is the explicit end-of-listing marker
+
+An empty page is a normal page; only the explicit tail marker ends a
+listing. Unacknowledged pages may be re-fetched unchanged; acknowledged
+pages are never requested again. All resumable state, including the
+release groups, lives in a `TSort::PagedCatalog::Stub` and is committed
+one page acknowledgement at a time inside a local transaction, so a
+restart simply continues from the stub.
+
+```ruby
+require 'tsort/paged_catalog'
+
+stub = TSort::PagedCatalog::Stub.new(catalog.version)
+TSort::PagedCatalog.new(catalog, stub).run
+stub.release_table
+#=> [{members: [:D], self_waiting: false},
+#    {members: [:C], self_waiting: false},
+#    {members: [:A, :B], self_waiting: false}]
+```
+
+A one-job group whose dependency points back at itself is tagged
+`self_waiting: true`. The stub keeps the job numbers, component state
+and in-flight pages; the bodies of consumed pages are dropped on
+acknowledgement. Use `run_once` to commit a single transaction, or
+`Stub#to_h`/`Stub.from_h` to persist and reopen across processes.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
