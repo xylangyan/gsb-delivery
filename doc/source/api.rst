@@ -47,6 +47,30 @@ Itertoolz
    topk
    unique
 
+Recoverable round reading
+-------------------------
+
+Crash-recoverable round-robin reading over registered supply sources,
+with immutable round reports, separate late-supplement receipts and
+suspended sequence conflicts.  The ordinary :func:`toolz.interleave`
+entry is unchanged.
+
+.. currentmodule:: toolz.recoverable
+
+.. autosummary::
+   RecoverableRoundReader
+   round_read
+   recoverable_interleave
+   Record
+   Cargo
+   RoundReport
+   SupplementReceipt
+   SeqConflict
+   Checkpoint
+   MemoryCheckpointStore
+   JsonCheckpointStore
+   ListSupplySource
+
 Functoolz
 ---------
 
@@ -112,6 +136,9 @@ Definitions
 -----------
 
 .. automodule:: toolz.itertoolz
+   :members:
+
+.. automodule:: toolz.recoverable
    :members:
 
 .. automodule:: toolz.recipes
