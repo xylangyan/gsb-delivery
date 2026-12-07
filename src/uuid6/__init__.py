@@ -90,6 +90,19 @@ def uuid1_to_uuid6(uuid1: uuid.UUID) -> UUID:
     return UUID(hex=h, is_safe=uuid1.is_safe)
 
 
+def uuid6_to_uuid1(uuid6: uuid.UUID) -> uuid.UUID:
+    r"""Generate a UUID version 1 object from a UUID version 6 object.
+
+    This is the inverse of :func:`uuid1_to_uuid6`.  The timestamp, clock
+    sequence, node, variant, and safety information are preserved.
+    """
+    if uuid6.version != 6:
+        raise ValueError("given UUID's version number must be 6")
+    h = uuid6.hex
+    h = h[7:12] + h[13:16] + h[3:7] + "1" + h[0:3] + h[16:]
+    return uuid.UUID(hex=h, is_safe=uuid6.is_safe)
+
+
 _last_v6_timestamp = None
 _last_v7_timestamp = None
 _last_v8_timestamp = None

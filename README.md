@@ -41,6 +41,21 @@ my_uuid = uuid.UUID(hex="C232AB00-9414-11EC-B3C8-9E6BDECED846")
 assert uuid6.uuid1_to_uuid6(my_uuid) == uuid.UUID(hex="1EC9414C-232A-6B00-B3C8-9E6BDECED846")
 ```
 
+Ledger reconciliation:
+
+```python
+from uuid6.materials import LegacyRow, OfficialEntry, reconcile_materials
+
+result = reconcile_materials(
+    [[LegacyRow("A", 1, uuid1_a)], [LegacyRow("B", 1, uuid1_b)]],
+    {("A", 1): (1, 2), ("B", 1): 1},
+    identity_merges=[(("A", 1), ("B", 1))],
+    official=[OfficialEntry(existing_v6, ("A", 1))],
+)
+result.uuid_for("A", 1)
+result.sorted_uuids()
+```
+
 # Versioning
 
 > **Important Notice:** Starting with version `2025.0.0`, this project will transition from Calendar Versioning (YYYY.MM.DD) to Semantic Versioning (MAJOR.MINOR.PATCH).
@@ -90,6 +105,14 @@ If your use case requires greater granularity than UUID version 7 can provide, y
 ### uuid6.uuid1_to_uuid6(*uuid1*)
 
 Generate a UUID version 6 object from a UUID version 1 object.
+
+### uuid6.uuid6_to_uuid1(*uuid6*)
+
+Generate a UUID version 1 object from a UUID version 6 object. This is the inverse of `uuid1_to_uuid6`; timestamp, clock sequence, node, and variant round-trip exactly.
+
+### uuid6.materials.reconcile_materials(...)
+
+Reconcile legacy UUIDv1 material ledgers into one sortable UUIDv6 index. Material identity is `(source, row)`, so equal UUIDv1 bytes in different sources remain different entities unless an approval explicitly merges them. Only `clock_seq` is reassigned; time and node are preserved. See the module docstring for the rule set and the conflict types.
 
 ### uuid6.uuid6(*node=None*, *clock_seq=None*)
 
