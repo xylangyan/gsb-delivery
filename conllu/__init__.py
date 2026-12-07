@@ -5,11 +5,18 @@ from conllu.models import Metadata, SentenceGenerator, SentenceList, Token, Toke
 from conllu.parser import (
     DEFAULT_FIELDS, _FieldParserType, _MetadataParserType, parse_sentences, parse_token_and_metadata,
 )
+from conllu.sampling import (
+    EnhancedEdge, MergeProposal, ReviewEntry, ReviewLedger, SampleResult, SamplingError,
+    SourceEntry, SourceLedger, sample, sample_corpus, sample_sentence,
+)
 
 __all__ = [
     "parse", "parse_incr", "parse_tree", "parse_tree_incr",
     "SentenceGenerator", "SentenceList", "TokenList", "TokenTree", "Token", "Metadata",
     "parse_sentences", "parse_token_and_metadata",
+    "EnhancedEdge", "MergeProposal", "ReviewEntry", "ReviewLedger", "SampleResult",
+    "SamplingError", "SourceEntry", "SourceLedger", "sample", "sample_corpus",
+    "sample_sentence",
 ]
 
 def parse(data: str, fields: T.Optional[T.Sequence[str]] = None,

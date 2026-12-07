@@ -336,6 +336,47 @@ If you want to write it back to a file, you can use something like this:
 ...     f.writelines([sentence.serialize() + "\n" for sentence in sentences])
 ```
 
+## Build a compact sample from merged words
+
+When a checked corpus should yield fewer ordinary word lines, describe the
+allowed merges and ask for a sample. Each `MergeProposal` covers consecutive
+ordinary words, gives the confirmed surface form of the product word, and names
+the representative word that is kept:
+
+```python
+>>> from conllu import parse, sample_sentence, MergeProposal, EnhancedEdge
+>>> sentence = parse(data)[0]
+>>> candidates = [
+...     MergeProposal(1, 2, "ab", 1),   # words 1-2 become "ab", keeping word 1
+...     MergeProposal(3, 4, "cd", 3),   # words 3-4 become "cd", keeping word 3
+... ]
+>>> # Enhanced edges that must stay individually discoverable:
+>>> circled = [EnhancedEdge(3, 1, "ref"), EnhancedEdge(4, 2, "ref")]
+>>> result = sample_sentence(sentence, candidates, circled)
+>>> result.serialize()
+```
+
+The sampler selects as few ordinary lines as possible, never combines
+overlapping proposals, and breaks ties by proposal order. The result contains:
+
+- `result.sentence`: a `TokenList` whose ordinary words are renumbered in product
+  order. A representative's basic head is mapped to its product number; a head
+  inside the group is recorded rather than kept.
+- `result.source_ledger`: one entry for every original line and every removed
+  basic or enhanced edge, with the original head/dependent still readable.
+- `result.review_ledger`: one entry per product `(source, target, relation)`
+  triple for the circled edges, so two circled edges can never collapse into a
+  single entry or into a self-loop.
+
+Empty nodes stay on their own lines after the product word of their anchor,
+renumbered `1.1`, `1.2`, ... in original order. Multiword-token ranges follow
+the new numbering; a range that shrinks to one word only remains in the source
+ledger. A candidate may not cut across a range boundary. Enhanced dependencies
+that cross product words are written back to `DEPS`.
+
+Serialization uses the normal serializer and parses back with the normal
+`parse()`. Nothing changes for callers that don't use `sample_sentence`.
+
 ## Customizing parsing to handle strange variations of CoNLL-U
 
 Far from all CoNLL-U files found in the wild follow the CoNLL-U format specification. CoNLL-U tries to parse even files that are malformed according to the specification, but sometimes that doesn't work. For those situations you can change how conllu parses your files.
