@@ -29,6 +29,7 @@ See more details at https://x12.org/.
       - [Loop Operations](#loop-operations)
       - [Segment Operations](#segment-operations)
     - [3. Optional: Analyze parsed loop.](#3-optional-analyze-parsed-loop)
+    - [4. Optional: Align segments and resolve a class code table.](#4-optional-align-segments-and-resolve-a-class-code-table)
   - [Contributing](#contributing)
   - [License](#license)
 
@@ -237,6 +238,45 @@ print(analyze(loop))
 ![analyze](https://user-images.githubusercontent.com/1224609/223810446-b3371fe5-5d41-4d2e-ba24-2245edb8f1d2.jpg)
 - Red indicates missing loops / segments.
 - Yellow indicates unexpected segments.
+
+### 4. Optional: Align segments and resolve a class code table.
+
+Use `x12.parser.align` to check which slot every original segment occupies
+in an already parsed loop, and to pick one code table shared by a whole
+class of transactions.
+
+```py
+from x12.parser.align import Transaction, TranslationOption, resolve_batch
+
+result = resolve_batch(
+    [
+        Transaction("甲", ("REF*X", "REF*M")),
+        Transaction("乙", ("REF*H", "REF*X")),
+        Transaction("丙", ("REF*H", "REF*X")),
+    ],
+    slots,  # segment schemas with usage, predicate and unique
+    [TranslationOption("X", ("X", "H", "M"))],  # original code first
+)
+
+result.code_table    # -> {"X": "M"}
+result.accepted_ids  # -> ["乙", "丙"]
+result.pending_ids   # -> ["甲"]
+```
+
+- Each original segment occupies exactly one slot that matches its predicate;
+  segments keep their original order and are neither dropped nor duplicated.
+- A required slot must be occupied, an optional slot may stay empty, a unique
+  slot at most once and a non-unique slot any number of times.
+- The code table replaces the designated element of original segments.  The
+  lookup is a single pass, so a translated code is never translated again.
+- The table maximizes approved transactions, then minimizes the number of
+  original codes that are not kept as-is.  Ties follow handover order of
+  original codes and candidate order, taking the first table.
+- Every approved transaction uses the lexicographically first slot-number
+  sequence.  Unresolved transactions stay pending with one slot or missing
+  slot position that cannot be completed under the final table.
+- `Transaction.style` lets repeated transaction shapes share one cached
+  alignment; `transaction_from_loop` builds a transaction from a parsed loop.
 
 
 ---
