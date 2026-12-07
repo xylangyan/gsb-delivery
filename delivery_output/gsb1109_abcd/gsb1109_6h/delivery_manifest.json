@@ -1,0 +1,2865 @@
+{
+  "batch_id": "gsb1109-abcd-6h",
+  "created_at": "2026-12-08T03:37:33",
+  "tool": {
+    "grib_delivery": "1.0.0",
+    "cfgrib": "0.9.15.1",
+    "eccodes": "2.50.0",
+    "eccodes_python": "2.50.0",
+    "python": "3.12.13"
+  },
+  "family": {
+    "signature": [
+      2,
+      260074,
+      "prmsl",
+      "regular_ll",
+      "b2bfc13c15ee1bf3995cc2c306ea1d0b",
+      "meanSea",
+      0.0,
+      "instant"
+    ],
+    "param_id": 260074,
+    "short_name": "prmsl",
+    "grid_type": "regular_ll",
+    "grid_md5": "b2bfc13c15ee1bf3995cc2c306ea1d0b",
+    "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+    "type_of_level": "meanSea",
+    "level": 0.0,
+    "step_type": "instant"
+  },
+  "registry": {
+    "batch_id": "gsb1109-abcd-6h",
+    "groups": [
+      {
+        "id": "A",
+        "messages": [
+          {
+            "source": "received_6h.grib",
+            "number": 1
+          },
+          {
+            "source": "received_6h.grib",
+            "number": 2
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "messages": [
+          {
+            "source": "received_6h.grib",
+            "number": 3
+          },
+          {
+            "source": "received_6h.grib",
+            "number": 4
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "messages": [
+          {
+            "source": "received_6h.grib",
+            "number": 5
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "messages": [
+          {
+            "source": "received_6h.grib",
+            "number": 6
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "label": "received_6h.grib",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/received_6h.grib",
+      "message_count": 6,
+      "messages": [
+        {
+          "number": 1,
+          "offset": 0,
+          "length": 114212,
+          "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+          "time_seconds": 1767225600,
+          "step_seconds": 0,
+          "valid_seconds": 1767225600,
+          "all_missing": false
+        },
+        {
+          "number": 2,
+          "offset": 114212,
+          "length": 114212,
+          "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+          "time_seconds": 1767247200,
+          "step_seconds": 0,
+          "valid_seconds": 1767247200,
+          "all_missing": false
+        },
+        {
+          "number": 3,
+          "offset": 228424,
+          "length": 114212,
+          "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+          "time_seconds": 1767247200,
+          "step_seconds": 0,
+          "valid_seconds": 1767247200,
+          "all_missing": false
+        },
+        {
+          "number": 4,
+          "offset": 342636,
+          "length": 114212,
+          "sha256": "abc453dda74ff07ab9e1fd29148bf1b5da3339549daa2c92081c3f83ca303301",
+          "time_seconds": 1767247200,
+          "step_seconds": 21600,
+          "valid_seconds": 1767268800,
+          "all_missing": false
+        },
+        {
+          "number": 5,
+          "offset": 456848,
+          "length": 114212,
+          "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+          "time_seconds": 1767225600,
+          "step_seconds": 21600,
+          "valid_seconds": 1767247200,
+          "all_missing": false
+        },
+        {
+          "number": 6,
+          "offset": 571060,
+          "length": 114212,
+          "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+          "time_seconds": 1767225600,
+          "step_seconds": 0,
+          "valid_seconds": 1767225600,
+          "all_missing": false
+        }
+      ]
+    }
+  ],
+  "planning": {
+    "solver": "exact-memoized-anchor-set-partition",
+    "group_count": 4,
+    "minimum_volume_count": 3,
+    "partition": [
+      [
+        "A"
+      ],
+      [
+        "B"
+      ],
+      [
+        "C",
+        "D"
+      ]
+    ],
+    "all_subsets_evaluated": true,
+    "subset_checks": [
+      {
+        "mask": 1,
+        "binary": "0001",
+        "groups": [
+          "A"
+        ],
+        "message_count": 2,
+        "ok": true,
+        "violation_kinds": [],
+        "violations": [],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 2,
+        "binary": "0010",
+        "groups": [
+          "B"
+        ],
+        "message_count": 2,
+        "ok": true,
+        "violation_kinds": [],
+        "violations": [],
+        "time_axis": [
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 3,
+        "binary": "0011",
+        "groups": [
+          "A",
+          "B"
+        ],
+        "message_count": 4,
+        "ok": false,
+        "violation_kinds": [
+          "duplicate_coordinate",
+          "phantom_cell",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "duplicate_coordinate",
+            "message": "同一册内存在相同 (time, step) 坐标的两份原场，cfgrib 只会保留其中一份；两份原件必须分属不同册：2026-01-01T06:00:00 + 0h -> received_6h.grib#msg2(组 A), received_6h.grib#msg3(组 B)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "coordinates": [
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767247200,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "phantom_cell",
+            "message": "起点、步长各自成轴后出现没有原场的笛卡尔空位，cfgrib 会把它读成全缺测，不允许留这种空位：(2026-01-01T00:00:00, 6h)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 4,
+                "sha256": "abc453dda74ff07ab9e1fd29148bf1b5da3339549daa2c92081c3f83ca303301",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T12:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "time_axis": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "step_axis": [
+                "0h",
+                "6h"
+              ],
+              "phantom_cells": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "6h",
+                  "coordinate": [
+                    1767225600,
+                    21600
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg2(组 A), (2026-01-01T06:00:00, 0h) received_6h.grib#msg3(组 B)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": [
+          {
+            "time": "2026-01-01T00:00:00",
+            "step": "6h"
+          }
+        ]
+      },
+      {
+        "mask": 4,
+        "binary": "0100",
+        "groups": [
+          "C"
+        ],
+        "message_count": 1,
+        "ok": true,
+        "violation_kinds": [],
+        "violations": [],
+        "time_axis": [
+          "2026-01-01T00:00:00"
+        ],
+        "step_axis": [
+          "6h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 5,
+        "binary": "0101",
+        "groups": [
+          "A",
+          "C"
+        ],
+        "message_count": 3,
+        "ok": false,
+        "violation_kinds": [
+          "phantom_cell",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "phantom_cell",
+            "message": "起点、步长各自成轴后出现没有原场的笛卡尔空位，cfgrib 会把它读成全缺测，不允许留这种空位：(2026-01-01T06:00:00, 6h)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "time_axis": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "step_axis": [
+                "0h",
+                "6h"
+              ],
+              "phantom_cells": [
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step": "6h",
+                  "coordinate": [
+                    1767247200,
+                    21600
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg2(组 A), (2026-01-01T00:00:00, 6h) received_6h.grib#msg5(组 C)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "6h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 5,
+                      "group_id": "C"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": [
+          {
+            "time": "2026-01-01T06:00:00",
+            "step": "6h"
+          }
+        ]
+      },
+      {
+        "mask": 6,
+        "binary": "0110",
+        "groups": [
+          "B",
+          "C"
+        ],
+        "message_count": 3,
+        "ok": false,
+        "violation_kinds": [
+          "phantom_cell",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "phantom_cell",
+            "message": "起点、步长各自成轴后出现没有原场的笛卡尔空位，cfgrib 会把它读成全缺测，不允许留这种空位：(2026-01-01T00:00:00, 0h)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 4,
+                "sha256": "abc453dda74ff07ab9e1fd29148bf1b5da3339549daa2c92081c3f83ca303301",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T12:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "time_axis": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "step_axis": [
+                "0h",
+                "6h"
+              ],
+              "phantom_cells": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767225600,
+                    0
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg3(组 B), (2026-01-01T00:00:00, 6h) received_6h.grib#msg5(组 C)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "6h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 5,
+                      "group_id": "C"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": [
+          {
+            "time": "2026-01-01T00:00:00",
+            "step": "0h"
+          }
+        ]
+      },
+      {
+        "mask": 7,
+        "binary": "0111",
+        "groups": [
+          "A",
+          "B",
+          "C"
+        ],
+        "message_count": 5,
+        "ok": false,
+        "violation_kinds": [
+          "duplicate_coordinate",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "duplicate_coordinate",
+            "message": "同一册内存在相同 (time, step) 坐标的两份原场，cfgrib 只会保留其中一份；两份原件必须分属不同册：2026-01-01T06:00:00 + 0h -> received_6h.grib#msg2(组 A), received_6h.grib#msg3(组 B)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "coordinates": [
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767247200,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg2(组 A), (2026-01-01T06:00:00, 0h) received_6h.grib#msg3(组 B), (2026-01-01T00:00:00, 6h) received_6h.grib#msg5(组 C)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "6h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 5,
+                      "group_id": "C"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 8,
+        "binary": "1000",
+        "groups": [
+          "D"
+        ],
+        "message_count": 1,
+        "ok": true,
+        "violation_kinds": [],
+        "violations": [],
+        "time_axis": [
+          "2026-01-01T00:00:00"
+        ],
+        "step_axis": [
+          "0h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 9,
+        "binary": "1001",
+        "groups": [
+          "A",
+          "D"
+        ],
+        "message_count": 3,
+        "ok": false,
+        "violation_kinds": [
+          "duplicate_coordinate",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "duplicate_coordinate",
+            "message": "同一册内存在相同 (time, step) 坐标的两份原场，cfgrib 只会保留其中一份；两份原件必须分属不同册：2026-01-01T00:00:00 + 0h -> received_6h.grib#msg1(组 A), received_6h.grib#msg6(组 D)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "coordinates": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767225600,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T00:00:00 <- (2026-01-01T00:00:00, 0h) received_6h.grib#msg1(组 A), (2026-01-01T00:00:00, 0h) received_6h.grib#msg6(组 D)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T00:00:00",
+                  "valid_seconds": 1767225600,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 10,
+        "binary": "1010",
+        "groups": [
+          "B",
+          "D"
+        ],
+        "message_count": 3,
+        "ok": false,
+        "violation_kinds": [
+          "phantom_cell"
+        ],
+        "violations": [
+          {
+            "kind": "phantom_cell",
+            "message": "起点、步长各自成轴后出现没有原场的笛卡尔空位，cfgrib 会把它读成全缺测，不允许留这种空位：(2026-01-01T00:00:00, 6h)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 4,
+                "sha256": "abc453dda74ff07ab9e1fd29148bf1b5da3339549daa2c92081c3f83ca303301",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T12:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "time_axis": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "step_axis": [
+                "0h",
+                "6h"
+              ],
+              "phantom_cells": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "6h",
+                  "coordinate": [
+                    1767225600,
+                    21600
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": [
+          {
+            "time": "2026-01-01T00:00:00",
+            "step": "6h"
+          }
+        ]
+      },
+      {
+        "mask": 11,
+        "binary": "1011",
+        "groups": [
+          "A",
+          "B",
+          "D"
+        ],
+        "message_count": 5,
+        "ok": false,
+        "violation_kinds": [
+          "duplicate_coordinate",
+          "phantom_cell",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "duplicate_coordinate",
+            "message": "同一册内存在相同 (time, step) 坐标的两份原场，cfgrib 只会保留其中一份；两份原件必须分属不同册：2026-01-01T00:00:00 + 0h -> received_6h.grib#msg1(组 A), received_6h.grib#msg6(组 D); 2026-01-01T06:00:00 + 0h -> received_6h.grib#msg2(组 A), received_6h.grib#msg3(组 B)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "coordinates": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767225600,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                },
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767247200,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "phantom_cell",
+            "message": "起点、步长各自成轴后出现没有原场的笛卡尔空位，cfgrib 会把它读成全缺测，不允许留这种空位：(2026-01-01T00:00:00, 6h)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 4,
+                "sha256": "abc453dda74ff07ab9e1fd29148bf1b5da3339549daa2c92081c3f83ca303301",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T12:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "time_axis": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "step_axis": [
+                "0h",
+                "6h"
+              ],
+              "phantom_cells": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "6h",
+                  "coordinate": [
+                    1767225600,
+                    21600
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T00:00:00 <- (2026-01-01T00:00:00, 0h) received_6h.grib#msg1(组 A), (2026-01-01T00:00:00, 0h) received_6h.grib#msg6(组 D); 2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg2(组 A), (2026-01-01T06:00:00, 0h) received_6h.grib#msg3(组 B)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T00:00:00",
+                  "valid_seconds": 1767225600,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                },
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": [
+          {
+            "time": "2026-01-01T00:00:00",
+            "step": "6h"
+          }
+        ]
+      },
+      {
+        "mask": 12,
+        "binary": "1100",
+        "groups": [
+          "C",
+          "D"
+        ],
+        "message_count": 2,
+        "ok": true,
+        "violation_kinds": [],
+        "violations": [],
+        "time_axis": [
+          "2026-01-01T00:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 13,
+        "binary": "1101",
+        "groups": [
+          "A",
+          "C",
+          "D"
+        ],
+        "message_count": 4,
+        "ok": false,
+        "violation_kinds": [
+          "duplicate_coordinate",
+          "phantom_cell",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "duplicate_coordinate",
+            "message": "同一册内存在相同 (time, step) 坐标的两份原场，cfgrib 只会保留其中一份；两份原件必须分属不同册：2026-01-01T00:00:00 + 0h -> received_6h.grib#msg1(组 A), received_6h.grib#msg6(组 D)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "coordinates": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767225600,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "phantom_cell",
+            "message": "起点、步长各自成轴后出现没有原场的笛卡尔空位，cfgrib 会把它读成全缺测，不允许留这种空位：(2026-01-01T06:00:00, 6h)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "time_axis": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "step_axis": [
+                "0h",
+                "6h"
+              ],
+              "phantom_cells": [
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step": "6h",
+                  "coordinate": [
+                    1767247200,
+                    21600
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T00:00:00 <- (2026-01-01T00:00:00, 0h) received_6h.grib#msg1(组 A), (2026-01-01T00:00:00, 0h) received_6h.grib#msg6(组 D); 2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg2(组 A), (2026-01-01T00:00:00, 6h) received_6h.grib#msg5(组 C)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T00:00:00",
+                  "valid_seconds": 1767225600,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                },
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "6h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 5,
+                      "group_id": "C"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": [
+          {
+            "time": "2026-01-01T06:00:00",
+            "step": "6h"
+          }
+        ]
+      },
+      {
+        "mask": 14,
+        "binary": "1110",
+        "groups": [
+          "B",
+          "C",
+          "D"
+        ],
+        "message_count": 4,
+        "ok": false,
+        "violation_kinds": [
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg3(组 B), (2026-01-01T00:00:00, 6h) received_6h.grib#msg5(组 C)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "6h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 5,
+                      "group_id": "C"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": []
+      },
+      {
+        "mask": 15,
+        "binary": "1111",
+        "groups": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "message_count": 6,
+        "ok": false,
+        "violation_kinds": [
+          "duplicate_coordinate",
+          "valid_time_collision"
+        ],
+        "violations": [
+          {
+            "kind": "duplicate_coordinate",
+            "message": "同一册内存在相同 (time, step) 坐标的两份原场，cfgrib 只会保留其中一份；两份原件必须分属不同册：2026-01-01T00:00:00 + 0h -> received_6h.grib#msg1(组 A), received_6h.grib#msg6(组 D); 2026-01-01T06:00:00 + 0h -> received_6h.grib#msg2(组 A), received_6h.grib#msg3(组 B)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "coordinates": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767225600,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                },
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step": "0h",
+                  "coordinate": [
+                    1767247200,
+                    0
+                  ],
+                  "original_messages": [
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "valid_time_collision",
+            "message": "同一册内 cfgrib valid_time 有效时刻撞车，交接台要求每个有效时刻本册只对应一份场：2026-01-01T00:00:00 <- (2026-01-01T00:00:00, 0h) received_6h.grib#msg1(组 A), (2026-01-01T00:00:00, 0h) received_6h.grib#msg6(组 D); 2026-01-01T06:00:00 <- (2026-01-01T06:00:00, 0h) received_6h.grib#msg2(组 A), (2026-01-01T06:00:00, 0h) received_6h.grib#msg3(组 B), (2026-01-01T00:00:00, 6h) received_6h.grib#msg5(组 C)",
+            "refs": [
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 1,
+                "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+                "group_id": "A",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 6,
+                "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+                "group_id": "D",
+                "time": "2026-01-01T00:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T00:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 2,
+                "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+                "group_id": "A",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 3,
+                "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+                "group_id": "B",
+                "time": "2026-01-01T06:00:00",
+                "step": "0h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              },
+              {
+                "source": "received_6h.grib",
+                "source_file": "received_6h.grib",
+                "original_message_number": 5,
+                "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+                "group_id": "C",
+                "time": "2026-01-01T00:00:00",
+                "step": "6h",
+                "valid_time": "2026-01-01T06:00:00",
+                "all_missing": false
+              }
+            ],
+            "detail": {
+              "collisions": [
+                {
+                  "valid_time": "2026-01-01T00:00:00",
+                  "valid_seconds": 1767225600,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 1,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 6,
+                      "group_id": "D"
+                    }
+                  ]
+                },
+                {
+                  "valid_time": "2026-01-01T06:00:00",
+                  "valid_seconds": 1767247200,
+                  "fields": [
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 2,
+                      "group_id": "A"
+                    },
+                    {
+                      "time": "2026-01-01T06:00:00",
+                      "step": "0h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 3,
+                      "group_id": "B"
+                    },
+                    {
+                      "time": "2026-01-01T00:00:00",
+                      "step": "6h",
+                      "source": "received_6h.grib",
+                      "original_message_number": 5,
+                      "group_id": "C"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "time_axis": [
+          "2026-01-01T00:00:00",
+          "2026-01-01T06:00:00"
+        ],
+        "step_axis": [
+          "0h",
+          "6h"
+        ],
+        "phantom_cells": []
+      }
+    ]
+  },
+  "volumes": [
+    {
+      "index": 1,
+      "file": "vol-01_A.grib",
+      "groups": [
+        "A"
+      ],
+      "group_indices": [
+        0
+      ],
+      "message_count": 2,
+      "axes": {
+        "time_axis_seconds": [
+          1767225600,
+          1767247200
+        ],
+        "step_axis_seconds": [
+          0
+        ],
+        "time_is_scalar": false,
+        "step_is_scalar": true,
+        "valid_time_dims": [
+          "time"
+        ]
+      },
+      "entries": [
+        {
+          "order": 0,
+          "group_id": "A",
+          "source": "received_6h.grib",
+          "source_file": "received_6h.grib",
+          "original_message_number": 1,
+          "offset": 0,
+          "length": 114212,
+          "sha256": "f9f501fab0e3df4d958c95519dafac5c5f66850b29d00b4bdb52d92b61fd33f6",
+          "edition": 2,
+          "param_id": 260074,
+          "short_name": "prmsl",
+          "grid_type": "regular_ll",
+          "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+          "type_of_level": "meanSea",
+          "level": 0.0,
+          "time_seconds": 1767225600,
+          "time_iso": "2026-01-01T00:00:00",
+          "step_seconds": 0,
+          "step_hours": 0.0,
+          "step_label": "0h",
+          "valid_seconds": 1767225600,
+          "valid_time_iso": "2026-01-01T00:00:00",
+          "native_valid_time_iso": null,
+          "number_of_points": 65160,
+          "number_of_missing": 0,
+          "all_missing": false
+        },
+        {
+          "order": 1,
+          "group_id": "A",
+          "source": "received_6h.grib",
+          "source_file": "received_6h.grib",
+          "original_message_number": 2,
+          "offset": 114212,
+          "length": 114212,
+          "sha256": "6a44e33111918591efe298e0e9764cc8d7a7aadc705a59dec9c5f832bd8c4e42",
+          "edition": 2,
+          "param_id": 260074,
+          "short_name": "prmsl",
+          "grid_type": "regular_ll",
+          "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+          "type_of_level": "meanSea",
+          "level": 0.0,
+          "time_seconds": 1767247200,
+          "time_iso": "2026-01-01T06:00:00",
+          "step_seconds": 0,
+          "step_hours": 0.0,
+          "step_label": "0h",
+          "valid_seconds": 1767247200,
+          "valid_time_iso": "2026-01-01T06:00:00",
+          "native_valid_time_iso": null,
+          "number_of_points": 65160,
+          "number_of_missing": 0,
+          "all_missing": false
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "vol-02_B.grib",
+      "groups": [
+        "B"
+      ],
+      "group_indices": [
+        1
+      ],
+      "message_count": 2,
+      "axes": {
+        "time_axis_seconds": [
+          1767247200
+        ],
+        "step_axis_seconds": [
+          0,
+          21600
+        ],
+        "time_is_scalar": true,
+        "step_is_scalar": false,
+        "valid_time_dims": [
+          "step"
+        ]
+      },
+      "entries": [
+        {
+          "order": 0,
+          "group_id": "B",
+          "source": "received_6h.grib",
+          "source_file": "received_6h.grib",
+          "original_message_number": 3,
+          "offset": 228424,
+          "length": 114212,
+          "sha256": "2b6a1e69696144e9bba389ae6810a2de88ea4b62164b49ca3c0bac03b07bfeca",
+          "edition": 2,
+          "param_id": 260074,
+          "short_name": "prmsl",
+          "grid_type": "regular_ll",
+          "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+          "type_of_level": "meanSea",
+          "level": 0.0,
+          "time_seconds": 1767247200,
+          "time_iso": "2026-01-01T06:00:00",
+          "step_seconds": 0,
+          "step_hours": 0.0,
+          "step_label": "0h",
+          "valid_seconds": 1767247200,
+          "valid_time_iso": "2026-01-01T06:00:00",
+          "native_valid_time_iso": null,
+          "number_of_points": 65160,
+          "number_of_missing": 0,
+          "all_missing": false
+        },
+        {
+          "order": 1,
+          "group_id": "B",
+          "source": "received_6h.grib",
+          "source_file": "received_6h.grib",
+          "original_message_number": 4,
+          "offset": 342636,
+          "length": 114212,
+          "sha256": "abc453dda74ff07ab9e1fd29148bf1b5da3339549daa2c92081c3f83ca303301",
+          "edition": 2,
+          "param_id": 260074,
+          "short_name": "prmsl",
+          "grid_type": "regular_ll",
+          "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+          "type_of_level": "meanSea",
+          "level": 0.0,
+          "time_seconds": 1767247200,
+          "time_iso": "2026-01-01T06:00:00",
+          "step_seconds": 21600,
+          "step_hours": 6.0,
+          "step_label": "6h",
+          "valid_seconds": 1767268800,
+          "valid_time_iso": "2026-01-01T12:00:00",
+          "native_valid_time_iso": null,
+          "number_of_points": 65160,
+          "number_of_missing": 0,
+          "all_missing": false
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "vol-03_C-D.grib",
+      "groups": [
+        "C",
+        "D"
+      ],
+      "group_indices": [
+        2,
+        3
+      ],
+      "message_count": 2,
+      "axes": {
+        "time_axis_seconds": [
+          1767225600
+        ],
+        "step_axis_seconds": [
+          0,
+          21600
+        ],
+        "time_is_scalar": true,
+        "step_is_scalar": false,
+        "valid_time_dims": [
+          "step"
+        ]
+      },
+      "entries": [
+        {
+          "order": 0,
+          "group_id": "C",
+          "source": "received_6h.grib",
+          "source_file": "received_6h.grib",
+          "original_message_number": 5,
+          "offset": 456848,
+          "length": 114212,
+          "sha256": "53ceee8e4997a8da957c457d112c3f564151179dbf800802b3db9c342cec96ea",
+          "edition": 2,
+          "param_id": 260074,
+          "short_name": "prmsl",
+          "grid_type": "regular_ll",
+          "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+          "type_of_level": "meanSea",
+          "level": 0.0,
+          "time_seconds": 1767225600,
+          "time_iso": "2026-01-01T00:00:00",
+          "step_seconds": 21600,
+          "step_hours": 6.0,
+          "step_label": "6h",
+          "valid_seconds": 1767247200,
+          "valid_time_iso": "2026-01-01T06:00:00",
+          "native_valid_time_iso": null,
+          "number_of_points": 65160,
+          "number_of_missing": 0,
+          "all_missing": false
+        },
+        {
+          "order": 1,
+          "group_id": "D",
+          "source": "received_6h.grib",
+          "source_file": "received_6h.grib",
+          "original_message_number": 6,
+          "offset": 571060,
+          "length": 114212,
+          "sha256": "87e34a2b15f3bc12460f12ae88938ad85b72876317958fb91326bf065173dca0",
+          "edition": 2,
+          "param_id": 260074,
+          "short_name": "prmsl",
+          "grid_type": "regular_ll",
+          "grid_summary": "regular_ll Nx=360 Ny=181 Ni=360 Nj=181 iDirectionIncrementInDegrees=1 jDirectionIncrementInDegrees=1 longitudeOfFirstGridPointInDegrees=0 latitudeOfFirstGridPointInDegrees=90 longitudeOfLastGridPointInDegrees=359 latitudeOfLastGridPointInDegrees=-90",
+          "type_of_level": "meanSea",
+          "level": 0.0,
+          "time_seconds": 1767225600,
+          "time_iso": "2026-01-01T00:00:00",
+          "step_seconds": 0,
+          "step_hours": 0.0,
+          "step_label": "0h",
+          "valid_seconds": 1767225600,
+          "valid_time_iso": "2026-01-01T00:00:00",
+          "native_valid_time_iso": null,
+          "number_of_points": 65160,
+          "number_of_missing": 0,
+          "all_missing": false
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "volume_reports": [
+      {
+        "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/vol-01_A.grib",
+        "passed": true,
+        "message_count": 2,
+        "checks": [
+          {
+            "station": "native",
+            "name": "output_message_count",
+            "ok": true,
+            "detail": {
+              "expected": 2,
+              "actual": 2
+            }
+          },
+          {
+            "station": "bytes",
+            "name": "original_message_bytes_identical",
+            "ok": true,
+            "detail": "2/2 messages byte-identical"
+          },
+          {
+            "station": "native",
+            "name": "header_coordinates_match_manifest",
+            "ok": true,
+            "detail": "2/2 coordinates match"
+          },
+          {
+            "station": "native",
+            "name": "eccodes_validity_matches_time_plus_step",
+            "ok": true,
+            "detail": "2/2 native validity keys agree"
+          },
+          {
+            "station": "observatory",
+            "name": "time_and_step_axes_preserved",
+            "ok": true,
+            "detail": {
+              "time_axis_seconds": [
+                1767225600,
+                1767247200
+              ],
+              "time_is_scalar": false,
+              "step_axis_seconds": [
+                0
+              ],
+              "step_is_scalar": true,
+              "time_dimensions": [
+                "time"
+              ],
+              "step_dimensions": []
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "cfgrib_index_message_count",
+            "ok": true,
+            "detail": {
+              "indexed_messages": 2,
+              "manifest_entries": 2
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "each_time_step_combo_has_exactly_one_original_field",
+            "ok": true,
+            "detail": {
+              "combo_counts": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step_seconds": 0,
+                  "messages": 1
+                },
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step_seconds": 0,
+                  "messages": 1
+                }
+              ]
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "no_phantom_cartesian_slots",
+            "ok": true,
+            "detail": {
+              "axis_product_size": 2,
+              "backed_combos": 2,
+              "phantom_cells": [],
+              "extra_combinations": []
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "manifest_combos_equal_cfgrib_combos",
+            "ok": true,
+            "detail": {
+              "expected": [
+                [
+                  1767225600,
+                  0
+                ],
+                [
+                  1767247200,
+                  0
+                ]
+              ],
+              "cfgrib": [
+                [
+                  1767225600,
+                  0
+                ],
+                [
+                  1767247200,
+                  0
+                ]
+              ]
+            }
+          },
+          {
+            "station": "handover",
+            "name": "valid_time_each_value_matches_coordinate_combo",
+            "ok": true,
+            "detail": {
+              "valid_time_dims": [
+                "time"
+              ],
+              "cells": [
+                {
+                  "group_id": "A",
+                  "original_message_number": 1,
+                  "time": "2026-01-01T00:00:00",
+                  "step_seconds": 0,
+                  "valid_time_dims": [
+                    "time"
+                  ],
+                  "valid_time_value": "2026-01-01T00:00:00",
+                  "expected_valid_time": "2026-01-01T00:00:00",
+                  "matches": true,
+                  "all_missing": false
+                },
+                {
+                  "group_id": "A",
+                  "original_message_number": 2,
+                  "time": "2026-01-01T06:00:00",
+                  "step_seconds": 0,
+                  "valid_time_dims": [
+                    "time"
+                  ],
+                  "valid_time_value": "2026-01-01T06:00:00",
+                  "expected_valid_time": "2026-01-01T06:00:00",
+                  "matches": true,
+                  "all_missing": false
+                }
+              ]
+            }
+          },
+          {
+            "station": "handover",
+            "name": "each_valid_time_maps_to_exactly_one_field_in_volume",
+            "ok": true,
+            "detail": {
+              "valid_times": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "duplicates": []
+            }
+          },
+          {
+            "station": "handover",
+            "name": "valid_time_coordinate_has_no_duplicate_entries",
+            "ok": true,
+            "detail": {
+              "valid_time_size": 2,
+              "entries": 2
+            }
+          },
+          {
+            "station": "xarray",
+            "name": "xarray_cfgrib_open_load_and_missing_fields",
+            "ok": true,
+            "detail": {
+              "data_variable": "prmsl",
+              "data_dims": [
+                "time",
+                "latitude",
+                "longitude"
+              ],
+              "data_shape": [
+                2,
+                181,
+                360
+              ],
+              "xarray_time_seconds": [
+                1767225600,
+                1767247200
+              ],
+              "xarray_step_seconds": [
+                0
+              ],
+              "all_missing_fields_still_present_and_read_nan": []
+            }
+          }
+        ]
+      },
+      {
+        "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/vol-02_B.grib",
+        "passed": true,
+        "message_count": 2,
+        "checks": [
+          {
+            "station": "native",
+            "name": "output_message_count",
+            "ok": true,
+            "detail": {
+              "expected": 2,
+              "actual": 2
+            }
+          },
+          {
+            "station": "bytes",
+            "name": "original_message_bytes_identical",
+            "ok": true,
+            "detail": "2/2 messages byte-identical"
+          },
+          {
+            "station": "native",
+            "name": "header_coordinates_match_manifest",
+            "ok": true,
+            "detail": "2/2 coordinates match"
+          },
+          {
+            "station": "native",
+            "name": "eccodes_validity_matches_time_plus_step",
+            "ok": true,
+            "detail": "2/2 native validity keys agree"
+          },
+          {
+            "station": "observatory",
+            "name": "time_and_step_axes_preserved",
+            "ok": true,
+            "detail": {
+              "time_axis_seconds": [
+                1767247200
+              ],
+              "time_is_scalar": true,
+              "step_axis_seconds": [
+                0,
+                21600
+              ],
+              "step_is_scalar": false,
+              "time_dimensions": [],
+              "step_dimensions": [
+                "step"
+              ]
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "cfgrib_index_message_count",
+            "ok": true,
+            "detail": {
+              "indexed_messages": 2,
+              "manifest_entries": 2
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "each_time_step_combo_has_exactly_one_original_field",
+            "ok": true,
+            "detail": {
+              "combo_counts": [
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step_seconds": 0,
+                  "messages": 1
+                },
+                {
+                  "time": "2026-01-01T06:00:00",
+                  "step_seconds": 21600,
+                  "messages": 1
+                }
+              ]
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "no_phantom_cartesian_slots",
+            "ok": true,
+            "detail": {
+              "axis_product_size": 2,
+              "backed_combos": 2,
+              "phantom_cells": [],
+              "extra_combinations": []
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "manifest_combos_equal_cfgrib_combos",
+            "ok": true,
+            "detail": {
+              "expected": [
+                [
+                  1767247200,
+                  0
+                ],
+                [
+                  1767247200,
+                  21600
+                ]
+              ],
+              "cfgrib": [
+                [
+                  1767247200,
+                  0
+                ],
+                [
+                  1767247200,
+                  21600
+                ]
+              ]
+            }
+          },
+          {
+            "station": "handover",
+            "name": "valid_time_each_value_matches_coordinate_combo",
+            "ok": true,
+            "detail": {
+              "valid_time_dims": [
+                "step"
+              ],
+              "cells": [
+                {
+                  "group_id": "B",
+                  "original_message_number": 3,
+                  "time": "2026-01-01T06:00:00",
+                  "step_seconds": 0,
+                  "valid_time_dims": [
+                    "step"
+                  ],
+                  "valid_time_value": "2026-01-01T06:00:00",
+                  "expected_valid_time": "2026-01-01T06:00:00",
+                  "matches": true,
+                  "all_missing": false
+                },
+                {
+                  "group_id": "B",
+                  "original_message_number": 4,
+                  "time": "2026-01-01T06:00:00",
+                  "step_seconds": 21600,
+                  "valid_time_dims": [
+                    "step"
+                  ],
+                  "valid_time_value": "2026-01-01T12:00:00",
+                  "expected_valid_time": "2026-01-01T12:00:00",
+                  "matches": true,
+                  "all_missing": false
+                }
+              ]
+            }
+          },
+          {
+            "station": "handover",
+            "name": "each_valid_time_maps_to_exactly_one_field_in_volume",
+            "ok": true,
+            "detail": {
+              "valid_times": [
+                "2026-01-01T06:00:00",
+                "2026-01-01T12:00:00"
+              ],
+              "duplicates": []
+            }
+          },
+          {
+            "station": "handover",
+            "name": "valid_time_coordinate_has_no_duplicate_entries",
+            "ok": true,
+            "detail": {
+              "valid_time_size": 2,
+              "entries": 2
+            }
+          },
+          {
+            "station": "xarray",
+            "name": "xarray_cfgrib_open_load_and_missing_fields",
+            "ok": true,
+            "detail": {
+              "data_variable": "prmsl",
+              "data_dims": [
+                "step",
+                "latitude",
+                "longitude"
+              ],
+              "data_shape": [
+                2,
+                181,
+                360
+              ],
+              "xarray_time_seconds": [
+                1767247200
+              ],
+              "xarray_step_seconds": [
+                0,
+                21600
+              ],
+              "all_missing_fields_still_present_and_read_nan": []
+            }
+          }
+        ]
+      },
+      {
+        "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/vol-03_C-D.grib",
+        "passed": true,
+        "message_count": 2,
+        "checks": [
+          {
+            "station": "native",
+            "name": "output_message_count",
+            "ok": true,
+            "detail": {
+              "expected": 2,
+              "actual": 2
+            }
+          },
+          {
+            "station": "bytes",
+            "name": "original_message_bytes_identical",
+            "ok": true,
+            "detail": "2/2 messages byte-identical"
+          },
+          {
+            "station": "native",
+            "name": "header_coordinates_match_manifest",
+            "ok": true,
+            "detail": "2/2 coordinates match"
+          },
+          {
+            "station": "native",
+            "name": "eccodes_validity_matches_time_plus_step",
+            "ok": true,
+            "detail": "2/2 native validity keys agree"
+          },
+          {
+            "station": "observatory",
+            "name": "time_and_step_axes_preserved",
+            "ok": true,
+            "detail": {
+              "time_axis_seconds": [
+                1767225600
+              ],
+              "time_is_scalar": true,
+              "step_axis_seconds": [
+                0,
+                21600
+              ],
+              "step_is_scalar": false,
+              "time_dimensions": [],
+              "step_dimensions": [
+                "step"
+              ]
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "cfgrib_index_message_count",
+            "ok": true,
+            "detail": {
+              "indexed_messages": 2,
+              "manifest_entries": 2
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "each_time_step_combo_has_exactly_one_original_field",
+            "ok": true,
+            "detail": {
+              "combo_counts": [
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step_seconds": 0,
+                  "messages": 1
+                },
+                {
+                  "time": "2026-01-01T00:00:00",
+                  "step_seconds": 21600,
+                  "messages": 1
+                }
+              ]
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "no_phantom_cartesian_slots",
+            "ok": true,
+            "detail": {
+              "axis_product_size": 2,
+              "backed_combos": 2,
+              "phantom_cells": [],
+              "extra_combinations": []
+            }
+          },
+          {
+            "station": "observatory",
+            "name": "manifest_combos_equal_cfgrib_combos",
+            "ok": true,
+            "detail": {
+              "expected": [
+                [
+                  1767225600,
+                  0
+                ],
+                [
+                  1767225600,
+                  21600
+                ]
+              ],
+              "cfgrib": [
+                [
+                  1767225600,
+                  0
+                ],
+                [
+                  1767225600,
+                  21600
+                ]
+              ]
+            }
+          },
+          {
+            "station": "handover",
+            "name": "valid_time_each_value_matches_coordinate_combo",
+            "ok": true,
+            "detail": {
+              "valid_time_dims": [
+                "step"
+              ],
+              "cells": [
+                {
+                  "group_id": "C",
+                  "original_message_number": 5,
+                  "time": "2026-01-01T00:00:00",
+                  "step_seconds": 21600,
+                  "valid_time_dims": [
+                    "step"
+                  ],
+                  "valid_time_value": "2026-01-01T06:00:00",
+                  "expected_valid_time": "2026-01-01T06:00:00",
+                  "matches": true,
+                  "all_missing": false
+                },
+                {
+                  "group_id": "D",
+                  "original_message_number": 6,
+                  "time": "2026-01-01T00:00:00",
+                  "step_seconds": 0,
+                  "valid_time_dims": [
+                    "step"
+                  ],
+                  "valid_time_value": "2026-01-01T00:00:00",
+                  "expected_valid_time": "2026-01-01T00:00:00",
+                  "matches": true,
+                  "all_missing": false
+                }
+              ]
+            }
+          },
+          {
+            "station": "handover",
+            "name": "each_valid_time_maps_to_exactly_one_field_in_volume",
+            "ok": true,
+            "detail": {
+              "valid_times": [
+                "2026-01-01T00:00:00",
+                "2026-01-01T06:00:00"
+              ],
+              "duplicates": []
+            }
+          },
+          {
+            "station": "handover",
+            "name": "valid_time_coordinate_has_no_duplicate_entries",
+            "ok": true,
+            "detail": {
+              "valid_time_size": 2,
+              "entries": 2
+            }
+          },
+          {
+            "station": "xarray",
+            "name": "xarray_cfgrib_open_load_and_missing_fields",
+            "ok": true,
+            "detail": {
+              "data_variable": "prmsl",
+              "data_dims": [
+                "step",
+                "latitude",
+                "longitude"
+              ],
+              "data_shape": [
+                2,
+                181,
+                360
+              ],
+              "xarray_time_seconds": [
+                1767225600
+              ],
+              "xarray_step_seconds": [
+                0,
+                21600
+              ],
+              "all_missing_fields_still_present_and_read_nan": []
+            }
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "name": "every_original_delivered_exactly_once",
+      "ok": true,
+      "detail": {
+        "delivered_message_blocks": 6,
+        "registered_original_messages": 6,
+        "duplicate_copies": 0
+      }
+    },
+    "cross_volume_coordinate_reuse": {
+      "2026-01-01T00:00:00 + 0h": [
+        "vol-01:A#1",
+        "vol-03:D#6"
+      ],
+      "2026-01-01T06:00:00 + 0h": [
+        "vol-01:A#2",
+        "vol-02:B#3"
+      ]
+    }
+  }
+}

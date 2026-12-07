@@ -1,0 +1,36 @@
+{
+  "batch_id": "gsb1109-abcd-12h",
+  "description": "GSB1109 A/B/C/D local example. Groups are indivisible source registrations; each number is the 1-based GRIB message ordinal in the received original.",
+  "groups": [
+    {
+      "id": "A",
+      "source": "received_12h.grib",
+      "messages": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "B",
+      "source": "received_12h.grib",
+      "messages": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "C",
+      "source": "received_12h.grib",
+      "messages": [
+        5
+      ]
+    },
+    {
+      "id": "D",
+      "source": "received_12h.grib",
+      "messages": [
+        6
+      ]
+    }
+  ]
+}

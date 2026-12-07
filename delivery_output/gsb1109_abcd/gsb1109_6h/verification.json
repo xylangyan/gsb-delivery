@@ -1,0 +1,639 @@
+{
+  "passed": true,
+  "volume_reports": [
+    {
+      "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/vol-01_A.grib",
+      "passed": true,
+      "message_count": 2,
+      "checks": [
+        {
+          "station": "native",
+          "name": "output_message_count",
+          "ok": true,
+          "detail": {
+            "expected": 2,
+            "actual": 2
+          }
+        },
+        {
+          "station": "bytes",
+          "name": "original_message_bytes_identical",
+          "ok": true,
+          "detail": "2/2 messages byte-identical"
+        },
+        {
+          "station": "native",
+          "name": "header_coordinates_match_manifest",
+          "ok": true,
+          "detail": "2/2 coordinates match"
+        },
+        {
+          "station": "native",
+          "name": "eccodes_validity_matches_time_plus_step",
+          "ok": true,
+          "detail": "2/2 native validity keys agree"
+        },
+        {
+          "station": "observatory",
+          "name": "time_and_step_axes_preserved",
+          "ok": true,
+          "detail": {
+            "time_axis_seconds": [
+              1767225600,
+              1767247200
+            ],
+            "time_is_scalar": false,
+            "step_axis_seconds": [
+              0
+            ],
+            "step_is_scalar": true,
+            "time_dimensions": [
+              "time"
+            ],
+            "step_dimensions": []
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "cfgrib_index_message_count",
+          "ok": true,
+          "detail": {
+            "indexed_messages": 2,
+            "manifest_entries": 2
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "each_time_step_combo_has_exactly_one_original_field",
+          "ok": true,
+          "detail": {
+            "combo_counts": [
+              {
+                "time": "2026-01-01T00:00:00",
+                "step_seconds": 0,
+                "messages": 1
+              },
+              {
+                "time": "2026-01-01T06:00:00",
+                "step_seconds": 0,
+                "messages": 1
+              }
+            ]
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "no_phantom_cartesian_slots",
+          "ok": true,
+          "detail": {
+            "axis_product_size": 2,
+            "backed_combos": 2,
+            "phantom_cells": [],
+            "extra_combinations": []
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "manifest_combos_equal_cfgrib_combos",
+          "ok": true,
+          "detail": {
+            "expected": [
+              [
+                1767225600,
+                0
+              ],
+              [
+                1767247200,
+                0
+              ]
+            ],
+            "cfgrib": [
+              [
+                1767225600,
+                0
+              ],
+              [
+                1767247200,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "station": "handover",
+          "name": "valid_time_each_value_matches_coordinate_combo",
+          "ok": true,
+          "detail": {
+            "valid_time_dims": [
+              "time"
+            ],
+            "cells": [
+              {
+                "group_id": "A",
+                "original_message_number": 1,
+                "time": "2026-01-01T00:00:00",
+                "step_seconds": 0,
+                "valid_time_dims": [
+                  "time"
+                ],
+                "valid_time_value": "2026-01-01T00:00:00",
+                "expected_valid_time": "2026-01-01T00:00:00",
+                "matches": true,
+                "all_missing": false
+              },
+              {
+                "group_id": "A",
+                "original_message_number": 2,
+                "time": "2026-01-01T06:00:00",
+                "step_seconds": 0,
+                "valid_time_dims": [
+                  "time"
+                ],
+                "valid_time_value": "2026-01-01T06:00:00",
+                "expected_valid_time": "2026-01-01T06:00:00",
+                "matches": true,
+                "all_missing": false
+              }
+            ]
+          }
+        },
+        {
+          "station": "handover",
+          "name": "each_valid_time_maps_to_exactly_one_field_in_volume",
+          "ok": true,
+          "detail": {
+            "valid_times": [
+              "2026-01-01T00:00:00",
+              "2026-01-01T06:00:00"
+            ],
+            "duplicates": []
+          }
+        },
+        {
+          "station": "handover",
+          "name": "valid_time_coordinate_has_no_duplicate_entries",
+          "ok": true,
+          "detail": {
+            "valid_time_size": 2,
+            "entries": 2
+          }
+        },
+        {
+          "station": "xarray",
+          "name": "xarray_cfgrib_open_load_and_missing_fields",
+          "ok": true,
+          "detail": {
+            "data_variable": "prmsl",
+            "data_dims": [
+              "time",
+              "latitude",
+              "longitude"
+            ],
+            "data_shape": [
+              2,
+              181,
+              360
+            ],
+            "xarray_time_seconds": [
+              1767225600,
+              1767247200
+            ],
+            "xarray_step_seconds": [
+              0
+            ],
+            "all_missing_fields_still_present_and_read_nan": []
+          }
+        }
+      ]
+    },
+    {
+      "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/vol-02_B.grib",
+      "passed": true,
+      "message_count": 2,
+      "checks": [
+        {
+          "station": "native",
+          "name": "output_message_count",
+          "ok": true,
+          "detail": {
+            "expected": 2,
+            "actual": 2
+          }
+        },
+        {
+          "station": "bytes",
+          "name": "original_message_bytes_identical",
+          "ok": true,
+          "detail": "2/2 messages byte-identical"
+        },
+        {
+          "station": "native",
+          "name": "header_coordinates_match_manifest",
+          "ok": true,
+          "detail": "2/2 coordinates match"
+        },
+        {
+          "station": "native",
+          "name": "eccodes_validity_matches_time_plus_step",
+          "ok": true,
+          "detail": "2/2 native validity keys agree"
+        },
+        {
+          "station": "observatory",
+          "name": "time_and_step_axes_preserved",
+          "ok": true,
+          "detail": {
+            "time_axis_seconds": [
+              1767247200
+            ],
+            "time_is_scalar": true,
+            "step_axis_seconds": [
+              0,
+              21600
+            ],
+            "step_is_scalar": false,
+            "time_dimensions": [],
+            "step_dimensions": [
+              "step"
+            ]
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "cfgrib_index_message_count",
+          "ok": true,
+          "detail": {
+            "indexed_messages": 2,
+            "manifest_entries": 2
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "each_time_step_combo_has_exactly_one_original_field",
+          "ok": true,
+          "detail": {
+            "combo_counts": [
+              {
+                "time": "2026-01-01T06:00:00",
+                "step_seconds": 0,
+                "messages": 1
+              },
+              {
+                "time": "2026-01-01T06:00:00",
+                "step_seconds": 21600,
+                "messages": 1
+              }
+            ]
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "no_phantom_cartesian_slots",
+          "ok": true,
+          "detail": {
+            "axis_product_size": 2,
+            "backed_combos": 2,
+            "phantom_cells": [],
+            "extra_combinations": []
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "manifest_combos_equal_cfgrib_combos",
+          "ok": true,
+          "detail": {
+            "expected": [
+              [
+                1767247200,
+                0
+              ],
+              [
+                1767247200,
+                21600
+              ]
+            ],
+            "cfgrib": [
+              [
+                1767247200,
+                0
+              ],
+              [
+                1767247200,
+                21600
+              ]
+            ]
+          }
+        },
+        {
+          "station": "handover",
+          "name": "valid_time_each_value_matches_coordinate_combo",
+          "ok": true,
+          "detail": {
+            "valid_time_dims": [
+              "step"
+            ],
+            "cells": [
+              {
+                "group_id": "B",
+                "original_message_number": 3,
+                "time": "2026-01-01T06:00:00",
+                "step_seconds": 0,
+                "valid_time_dims": [
+                  "step"
+                ],
+                "valid_time_value": "2026-01-01T06:00:00",
+                "expected_valid_time": "2026-01-01T06:00:00",
+                "matches": true,
+                "all_missing": false
+              },
+              {
+                "group_id": "B",
+                "original_message_number": 4,
+                "time": "2026-01-01T06:00:00",
+                "step_seconds": 21600,
+                "valid_time_dims": [
+                  "step"
+                ],
+                "valid_time_value": "2026-01-01T12:00:00",
+                "expected_valid_time": "2026-01-01T12:00:00",
+                "matches": true,
+                "all_missing": false
+              }
+            ]
+          }
+        },
+        {
+          "station": "handover",
+          "name": "each_valid_time_maps_to_exactly_one_field_in_volume",
+          "ok": true,
+          "detail": {
+            "valid_times": [
+              "2026-01-01T06:00:00",
+              "2026-01-01T12:00:00"
+            ],
+            "duplicates": []
+          }
+        },
+        {
+          "station": "handover",
+          "name": "valid_time_coordinate_has_no_duplicate_entries",
+          "ok": true,
+          "detail": {
+            "valid_time_size": 2,
+            "entries": 2
+          }
+        },
+        {
+          "station": "xarray",
+          "name": "xarray_cfgrib_open_load_and_missing_fields",
+          "ok": true,
+          "detail": {
+            "data_variable": "prmsl",
+            "data_dims": [
+              "step",
+              "latitude",
+              "longitude"
+            ],
+            "data_shape": [
+              2,
+              181,
+              360
+            ],
+            "xarray_time_seconds": [
+              1767247200
+            ],
+            "xarray_step_seconds": [
+              0,
+              21600
+            ],
+            "all_missing_fields_still_present_and_read_nan": []
+          }
+        }
+      ]
+    },
+    {
+      "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62280/workspace/delivery_output/gsb1109_abcd/gsb1109_6h/vol-03_C-D.grib",
+      "passed": true,
+      "message_count": 2,
+      "checks": [
+        {
+          "station": "native",
+          "name": "output_message_count",
+          "ok": true,
+          "detail": {
+            "expected": 2,
+            "actual": 2
+          }
+        },
+        {
+          "station": "bytes",
+          "name": "original_message_bytes_identical",
+          "ok": true,
+          "detail": "2/2 messages byte-identical"
+        },
+        {
+          "station": "native",
+          "name": "header_coordinates_match_manifest",
+          "ok": true,
+          "detail": "2/2 coordinates match"
+        },
+        {
+          "station": "native",
+          "name": "eccodes_validity_matches_time_plus_step",
+          "ok": true,
+          "detail": "2/2 native validity keys agree"
+        },
+        {
+          "station": "observatory",
+          "name": "time_and_step_axes_preserved",
+          "ok": true,
+          "detail": {
+            "time_axis_seconds": [
+              1767225600
+            ],
+            "time_is_scalar": true,
+            "step_axis_seconds": [
+              0,
+              21600
+            ],
+            "step_is_scalar": false,
+            "time_dimensions": [],
+            "step_dimensions": [
+              "step"
+            ]
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "cfgrib_index_message_count",
+          "ok": true,
+          "detail": {
+            "indexed_messages": 2,
+            "manifest_entries": 2
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "each_time_step_combo_has_exactly_one_original_field",
+          "ok": true,
+          "detail": {
+            "combo_counts": [
+              {
+                "time": "2026-01-01T00:00:00",
+                "step_seconds": 0,
+                "messages": 1
+              },
+              {
+                "time": "2026-01-01T00:00:00",
+                "step_seconds": 21600,
+                "messages": 1
+              }
+            ]
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "no_phantom_cartesian_slots",
+          "ok": true,
+          "detail": {
+            "axis_product_size": 2,
+            "backed_combos": 2,
+            "phantom_cells": [],
+            "extra_combinations": []
+          }
+        },
+        {
+          "station": "observatory",
+          "name": "manifest_combos_equal_cfgrib_combos",
+          "ok": true,
+          "detail": {
+            "expected": [
+              [
+                1767225600,
+                0
+              ],
+              [
+                1767225600,
+                21600
+              ]
+            ],
+            "cfgrib": [
+              [
+                1767225600,
+                0
+              ],
+              [
+                1767225600,
+                21600
+              ]
+            ]
+          }
+        },
+        {
+          "station": "handover",
+          "name": "valid_time_each_value_matches_coordinate_combo",
+          "ok": true,
+          "detail": {
+            "valid_time_dims": [
+              "step"
+            ],
+            "cells": [
+              {
+                "group_id": "C",
+                "original_message_number": 5,
+                "time": "2026-01-01T00:00:00",
+                "step_seconds": 21600,
+                "valid_time_dims": [
+                  "step"
+                ],
+                "valid_time_value": "2026-01-01T06:00:00",
+                "expected_valid_time": "2026-01-01T06:00:00",
+                "matches": true,
+                "all_missing": false
+              },
+              {
+                "group_id": "D",
+                "original_message_number": 6,
+                "time": "2026-01-01T00:00:00",
+                "step_seconds": 0,
+                "valid_time_dims": [
+                  "step"
+                ],
+                "valid_time_value": "2026-01-01T00:00:00",
+                "expected_valid_time": "2026-01-01T00:00:00",
+                "matches": true,
+                "all_missing": false
+              }
+            ]
+          }
+        },
+        {
+          "station": "handover",
+          "name": "each_valid_time_maps_to_exactly_one_field_in_volume",
+          "ok": true,
+          "detail": {
+            "valid_times": [
+              "2026-01-01T00:00:00",
+              "2026-01-01T06:00:00"
+            ],
+            "duplicates": []
+          }
+        },
+        {
+          "station": "handover",
+          "name": "valid_time_coordinate_has_no_duplicate_entries",
+          "ok": true,
+          "detail": {
+            "valid_time_size": 2,
+            "entries": 2
+          }
+        },
+        {
+          "station": "xarray",
+          "name": "xarray_cfgrib_open_load_and_missing_fields",
+          "ok": true,
+          "detail": {
+            "data_variable": "prmsl",
+            "data_dims": [
+              "step",
+              "latitude",
+              "longitude"
+            ],
+            "data_shape": [
+              2,
+              181,
+              360
+            ],
+            "xarray_time_seconds": [
+              1767225600
+            ],
+            "xarray_step_seconds": [
+              0,
+              21600
+            ],
+            "all_missing_fields_still_present_and_read_nan": []
+          }
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "name": "every_original_delivered_exactly_once",
+    "ok": true,
+    "detail": {
+      "delivered_message_blocks": 6,
+      "registered_original_messages": 6,
+      "duplicate_copies": 0
+    }
+  },
+  "cross_volume_coordinate_reuse": {
+    "2026-01-01T00:00:00 + 0h": [
+      "vol-01:A#1",
+      "vol-03:D#6"
+    ],
+    "2026-01-01T06:00:00 + 0h": [
+      "vol-01:A#2",
+      "vol-02:B#3"
+    ]
+  }
+}

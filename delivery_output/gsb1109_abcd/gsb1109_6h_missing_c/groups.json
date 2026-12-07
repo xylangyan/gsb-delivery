@@ -1,0 +1,36 @@
+{
+  "batch_id": "gsb1109-abcd-6h_missing_c",
+  "description": "GSB1109 A/B/C/D local example. Groups are indivisible source registrations; each number is the 1-based GRIB message ordinal in the received original.",
+  "groups": [
+    {
+      "id": "A",
+      "source": "received_6h_missing_c.grib",
+      "messages": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "B",
+      "source": "received_6h_missing_c.grib",
+      "messages": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "C",
+      "source": "received_6h_missing_c.grib",
+      "messages": [
+        5
+      ]
+    },
+    {
+      "id": "D",
+      "source": "received_6h_missing_c.grib",
+      "messages": [
+        6
+      ]
+    }
+  ]
+}
