@@ -1036,6 +1036,34 @@ def test_underestimate_zip64_via_compression(monkeypatch):
         _make_zip(NUMS)
 
 
+def test_per_entry_comments():
+    """Test per-entry comments round-trip and are counted in the sized length"""
+
+    # unsized: comments survive generation and read back from the central dir
+    zs = ZipStream()
+    zs.add(b"one", "one.txt", comment="first note")
+    zs.add(b"two", "two.txt", comment=b"second note")
+    zs.add(b"three", "three.txt")  # no comment
+
+    zinfos = _get_zip(zs).infolist()
+    assert [x.filename for x in zinfos] == ["one.txt", "two.txt", "three.txt"]
+    assert zinfos[0].comment == b"first note"
+    assert zinfos[1].comment == b"second note"
+    assert zinfos[2].comment == b""
+
+    # sized: the registered length must include the per-entry comment bytes
+    szs = ZipStream(sized=True)
+    szs.add(b"one", "one.txt", comment="first note")
+    szs.add(b"two", "two.txt", comment=b"second note")
+    data = bytes(szs)
+    assert len(data) == len(szs)
+
+    zinfos = _get_zip(data).infolist()
+    assert zinfos[0].comment == b"first note"
+    assert zinfos[1].comment == b"second note"
+    assert _get_zip(data).read(zinfos[0]) == b"one"
+
+
 def test_adding_comment(caplog):
     caplog.set_level(logging.WARNING)
 

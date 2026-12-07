@@ -1,6 +1,14 @@
 zipstream-ng changelog
 ======================
 
+### [Unreleased]
+- Add optional per-entry `comment` support to `ZipStream.add` and `ZipStream.add_path`; the bytes
+  are included in each entry's central directory record and counted in the pre-calculated length of
+  a sized stream
+- Add the `zipstream.tickets` module: a multi-ticket sized export office that freezes per-ticket
+  member order, names, and comments from declared source lengths and spools each shared source into
+  a local buffer so it is only iterated once even when several tickets consume it
+
 ### [v1.9.3]
 - Fix length calculation when adding extended ascii filenames (only affects Python 3.13.14+, 3.14.6+, 3.15+)
 
