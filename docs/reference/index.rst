@@ -21,6 +21,7 @@ Reference
 
     Datatest Core <datatest-core>
     Data Handling <data-handling>
+    Joint Submission Roster <roster>
     unittest-support
 
 See the :ref:`Package Index <genindex>` for a full list of classes

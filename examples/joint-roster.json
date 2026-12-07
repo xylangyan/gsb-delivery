@@ -1,0 +1,712 @@
+{
+  "entries": {},
+  "segments": [
+    {
+      "name": "S01",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S01A",
+              "value": "action-01",
+              "position": 0
+            },
+            {
+              "id": "S01B",
+              "value": "action-01",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-01"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S01B",
+              "value": "payload-01",
+              "position": 0
+            },
+            {
+              "id": "S01A",
+              "value": "category-01",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-01"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S02",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S02A",
+              "value": "action-02",
+              "position": 0
+            },
+            {
+              "id": "S02B",
+              "value": "action-02",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-02"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S02B",
+              "value": "payload-02",
+              "position": 0
+            },
+            {
+              "id": "S02A",
+              "value": "category-02",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-02"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S03",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S03A",
+              "value": "action-03",
+              "position": 0
+            },
+            {
+              "id": "S03B",
+              "value": "action-03",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-03"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S03B",
+              "value": "payload-03",
+              "position": 0
+            },
+            {
+              "id": "S03A",
+              "value": "category-03",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-03"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S04",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S04A",
+              "value": "action-04",
+              "position": 0
+            },
+            {
+              "id": "S04B",
+              "value": "action-04",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-04"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S04B",
+              "value": "payload-04",
+              "position": 0
+            },
+            {
+              "id": "S04A",
+              "value": "category-04",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-04"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S05",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S05A",
+              "value": "action-05",
+              "position": 0
+            },
+            {
+              "id": "S05B",
+              "value": "action-05",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-05"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S05B",
+              "value": "payload-05",
+              "position": 0
+            },
+            {
+              "id": "S05A",
+              "value": "category-05",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-05"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S06",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S06A",
+              "value": "action-06",
+              "position": 0
+            },
+            {
+              "id": "S06B",
+              "value": "action-06",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-06"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S06B",
+              "value": "payload-06",
+              "position": 0
+            },
+            {
+              "id": "S06A",
+              "value": "category-06",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-06"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S07",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S07A",
+              "value": "action-07",
+              "position": 0
+            },
+            {
+              "id": "S07B",
+              "value": "action-07",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-07"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S07B",
+              "value": "payload-07",
+              "position": 0
+            },
+            {
+              "id": "S07A",
+              "value": "category-07",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-07"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S08",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S08A",
+              "value": "action-08",
+              "position": 0
+            },
+            {
+              "id": "S08B",
+              "value": "action-08",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-08"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S08B",
+              "value": "payload-08",
+              "position": 0
+            },
+            {
+              "id": "S08A",
+              "value": "category-08",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-08"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S09",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S09A",
+              "value": "action-09",
+              "position": 0
+            },
+            {
+              "id": "S09B",
+              "value": "action-09",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-09"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S09B",
+              "value": "payload-09",
+              "position": 0
+            },
+            {
+              "id": "S09A",
+              "value": "category-09",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-09"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S10",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S10A",
+              "value": "action-10",
+              "position": 0
+            },
+            {
+              "id": "S10B",
+              "value": "action-10",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-10"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S10B",
+              "value": "payload-10",
+              "position": 0
+            },
+            {
+              "id": "S10A",
+              "value": "category-10",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-10"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S11",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S11A",
+              "value": "action-11",
+              "position": 0
+            },
+            {
+              "id": "S11B",
+              "value": "action-11",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-11"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S11B",
+              "value": "payload-11",
+              "position": 0
+            },
+            {
+              "id": "S11A",
+              "value": "category-11",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-11"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S12",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S12A",
+              "value": "action-12",
+              "position": 0
+            },
+            {
+              "id": "S12B",
+              "value": "action-12",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-12"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S12B",
+              "value": "payload-12",
+              "position": 0
+            },
+            {
+              "id": "S12A",
+              "value": "category-12",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-12"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S13",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S13A",
+              "value": "action-13",
+              "position": 0
+            },
+            {
+              "id": "S13B",
+              "value": "action-13",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-13"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S13B",
+              "value": "payload-13",
+              "position": 0
+            },
+            {
+              "id": "S13A",
+              "value": "category-13",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-13"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S14",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S14A",
+              "value": "action-14",
+              "position": 0
+            },
+            {
+              "id": "S14B",
+              "value": "action-14",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-14"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S14B",
+              "value": "payload-14",
+              "position": 0
+            },
+            {
+              "id": "S14A",
+              "value": "category-14",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-14"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S15",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S15A",
+              "value": "action-15",
+              "position": 0
+            },
+            {
+              "id": "S15B",
+              "value": "action-15",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-15"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S15B",
+              "value": "payload-15",
+              "position": 0
+            },
+            {
+              "id": "S15A",
+              "value": "category-15",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-15"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S16",
+      "exits": {
+        "gate": {
+          "order": [
+            {
+              "id": "S16A",
+              "value": "action-16",
+              "position": 0
+            },
+            {
+              "id": "S16B",
+              "value": "action-16",
+              "position": 1
+            }
+          ],
+          "target": [
+            "action-16"
+          ]
+        },
+        "ledger": {
+          "order": [
+            {
+              "id": "S16B",
+              "value": "payload-16",
+              "position": 0
+            },
+            {
+              "id": "S16A",
+              "value": "category-16",
+              "position": 1
+            }
+          ],
+          "target": [
+            "category-16"
+          ]
+        }
+      }
+    }
+  ],
+  "fees": {
+    "S01A": 1,
+    "S01B": 9,
+    "S02A": 1,
+    "S02B": 9,
+    "S03A": 1,
+    "S03B": 9,
+    "S04A": 1,
+    "S04B": 9,
+    "S05A": 1,
+    "S05B": 9,
+    "S06A": 1,
+    "S06B": 9,
+    "S07A": 1,
+    "S07B": 9,
+    "S08A": 1,
+    "S08B": 9,
+    "S09A": 1,
+    "S09B": 9,
+    "S10A": 1,
+    "S10B": 9,
+    "S11A": 1,
+    "S11B": 9,
+    "S12A": 1,
+    "S12B": 9,
+    "S13A": 1,
+    "S13B": 9,
+    "S14A": 1,
+    "S14B": 9,
+    "S15A": 1,
+    "S15B": 9,
+    "S16A": 1,
+    "S16B": 9
+  },
+  "holdable": null,
+  "bindings": [
+    [
+      "S01A",
+      "S02A"
+    ],
+    [
+      "S07A",
+      "S08B"
+    ]
+  ],
+  "locks": [
+    "S07A",
+    "S08B"
+  ],
+  "priority": [
+    "S01A",
+    "S02A",
+    "S03A",
+    "S04A",
+    "S05A",
+    "S06A",
+    "S07A",
+    "S08A",
+    "S09A",
+    "S10A",
+    "S11A",
+    "S12A",
+    "S13A",
+    "S14A",
+    "S15A",
+    "S16A",
+    "S01B",
+    "S02B",
+    "S03B",
+    "S04B",
+    "S05B",
+    "S06B",
+    "S07B",
+    "S08B",
+    "S09B",
+    "S10B",
+    "S11B",
+    "S12B",
+    "S13B",
+    "S14B",
+    "S15B",
+    "S16B"
+  ]
+}

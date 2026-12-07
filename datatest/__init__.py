@@ -27,6 +27,10 @@ from .main import main
 from ._working_directory import working_directory
 from ._vendor.repeatingcontainer import RepeatingContainer
 
+# Joint submission roster preflight.
+from .roster import preflight
+from .roster import solve
+
 #############################################
 # Register traceback formatting handler.
 #############################################
