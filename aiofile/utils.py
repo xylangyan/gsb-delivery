@@ -5,7 +5,9 @@ import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Generator, Generic, Optional, Tuple, TypeVar, Union
+from typing import (
+    Any, Generator, Generic, Optional, Tuple, TypeVar, Union, cast,
+)
 
 from .aio import AIOFile, FileIOType
 
@@ -17,10 +19,226 @@ ENCODING_MAP = MappingProxyType({
     "UTF-16": 8,
 })
 
+_UTF16_ENCODINGS = frozenset({
+    "utf-16", "utf16", "utf-16-be", "utf16-be",
+    "utf-16-le", "utf16-le", "unicode",
+})
+_UTF16_BE_BOM = b"\xfe\xff"
+_UTF16_LE_BOM = b"\xff\xfe"
+_INCOMPLETE = object()
+_EOF = object()
+
+
+def _normalize_encoding(encoding: str) -> str:
+    return encoding.lower().replace("_", "-")
+
+
+def _is_utf16_encoding(encoding: str) -> bool:
+    return _normalize_encoding(encoding) in _UTF16_ENCODINGS
+
+
+def _detect_utf16(
+    data: bytes, encoding: str,
+) -> Tuple[str, Optional[bytes]]:
+    normalized = _normalize_encoding(encoding)
+
+    if normalized.endswith("-le"):
+        return "utf-16-le", None
+
+    if normalized.endswith("-be"):
+        return "utf-16-be", None
+
+    if data[:2] == _UTF16_BE_BOM:
+        return "utf-16-be", _UTF16_BE_BOM
+
+    if data[:2] == _UTF16_LE_BOM:
+        return "utf-16-le", _UTF16_LE_BOM
+
+    # A BOM-less UTF-16 stream is treated as big-endian, and this choice is
+    # kept for the whole file even when later chunks contain no BOM.
+    return "utf-16-be", None
+
+
+def _decode_error(
+    byteorder: Optional[str], start: int, end: int, reason: str,
+) -> UnicodeDecodeError:
+    start = max(0, start)
+    end = max(start + 1, end)
+    return UnicodeDecodeError(
+        byteorder or "utf-16", b"", start, end, reason,
+    )
+
+
+class _UTF16Cursor:
+    """Incremental UTF-16 reader that tracks exact file byte positions.
+
+    Every operation owns its cursor, so a decoder that is waiting for a low
+    surrogate never leaks its pending state into another concurrent read.
+    """
+
+    def __init__(
+        self, read_bytes: Any, offset: int, encoding: str,
+        byteorder: str, bom: Optional[bytes],
+    ):
+        self._read_bytes = read_bytes
+        self._encoding = encoding
+        self.byteorder = byteorder
+        self.bom = bom
+        self._start_offset = offset
+        self._fetch_offset = offset
+        self._buffer = b""
+        self._bom_pending = bool(offset == 0 and bom)
+        self.logical_offset = offset
+        self.incomplete_start = offset
+        self.incomplete_end = offset
+        self.incomplete_reason = "truncated data"
+
+    @property
+    def _position(self) -> int:
+        return self._fetch_offset - len(self._buffer)
+
+    async def _fill(self, size: int) -> bool:
+        while len(self._buffer) < size:
+            data = await self._read_bytes(
+                size - len(self._buffer), self._fetch_offset,
+            )
+            if not data:
+                return False
+
+            self._buffer += data
+            self._fetch_offset += len(data)
+
+        return True
+
+    def _take(self, size: int) -> bytes:
+        data = self._buffer[:size]
+        self._buffer = self._buffer[size:]
+        return data
+
+    def _incomplete(self, start: int, end: int, reason: str) -> object:
+        self.incomplete_start = start
+        self.incomplete_end = end
+        self.incomplete_reason = reason
+        return _INCOMPLETE
+
+    def error(self) -> UnicodeDecodeError:
+        return _decode_error(
+            self.byteorder, self.incomplete_start, self.incomplete_end,
+            self.incomplete_reason,
+        )
+
+    async def next_char(self) -> Union[str, object]:
+        if self._start_offset % 2:
+            raise _decode_error(
+                self.byteorder, self._start_offset, self._start_offset + 1,
+                "truncated data",
+            )
+
+        if self._bom_pending and self.bom is not None:
+            if not await self._fill(2):
+                if self._buffer:
+                    return self._incomplete(
+                        self._position, self._fetch_offset,
+                        "truncated data",
+                    )
+                return _EOF
+
+            if self._buffer[:2] == self.bom:
+                self._take(2)
+                self.logical_offset = self._position
+
+            self._bom_pending = False
+
+        if not await self._fill(2):
+            if self._buffer:
+                return self._incomplete(
+                    self._position, self._fetch_offset, "truncated data",
+                )
+            return _EOF
+
+        unit_start = self._position
+        raw = self._take(2)
+        unit = int.from_bytes(
+            raw, "big" if self.byteorder == "utf-16-be" else "little",
+        )
+
+        if 0xDC00 <= unit <= 0xDFFF:
+            raise _decode_error(
+                self.byteorder, unit_start, unit_start + 2,
+                "illegal encoding",
+            )
+
+        if 0xD800 <= unit <= 0xDBFF:
+            if not await self._fill(2):
+                return self._incomplete(
+                    unit_start, self._fetch_offset, "unexpected end of data",
+                )
+
+            low_raw = self._take(2)
+            low = int.from_bytes(
+                low_raw,
+                "big" if self.byteorder == "utf-16-be" else "little",
+            )
+
+            if not 0xDC00 <= low <= 0xDFFF:
+                raise _decode_error(
+                    self.byteorder, unit_start, unit_start + 4,
+                    "illegal UTF-16 surrogate",
+                )
+
+            char = chr(
+                0x10000 + ((unit - 0xD800) << 10) + (low - 0xDC00)
+            )
+        else:
+            char = chr(unit)
+
+        self.logical_offset = self._position
+        return char
+
+
+async def _utf16_chunk_reader(
+    afp: AIOFile, chunk_size: int, offset: int, encoding: str,
+) -> Tuple[int, str]:
+    if offset % 2:
+        byteorder, _ = _detect_utf16(b"", encoding)
+        raise _decode_error(byteorder, offset, offset + 1, "truncated data")
+
+    head = b""
+    if not _normalize_encoding(encoding).endswith(("-le", "-be")):
+        head = await afp.read_bytes(2, 0)
+
+    byteorder, bom = _detect_utf16(head, encoding)
+    cursor = _UTF16Cursor(afp.read_bytes, offset, encoding, byteorder, bom)
+
+    # A BOM is metadata only at the very beginning of the file.  Later
+    # occurrences of the same code point are normal text.
+    if offset != 0:
+        cursor._bom_pending = False
+
+    chunk = ""
+    while chunk_size < 0 or len(chunk) < chunk_size:
+        char = await cursor.next_char()
+
+        if char is _EOF:
+            break
+
+        if char is _INCOMPLETE:
+            if not chunk:
+                raise cursor.error()
+            break
+
+        chunk += cast(str, char)
+
+    consumed = cursor.logical_offset - offset
+    return consumed, chunk
+
 
 async def unicode_reader(
     afp: AIOFile, chunk_size: int, offset: int, encoding: str = "utf-8",
 ) -> Tuple[int, str]:
+
+    if _is_utf16_encoding(encoding):
+        return await _utf16_chunk_reader(afp, chunk_size, offset, encoding)
 
     if chunk_size < 0:
         chunk_bytes = await afp.read_bytes(-1, offset)
@@ -162,6 +380,7 @@ class FileIOWrapperBase(ABC):
     def __init__(self, afp: AIOFile, *, offset: int = 0):
         self._offset = offset
         self._lock = asyncio.Lock()
+        self._generation = 0
         self.file = afp
 
         if self.file.mode.appending:
@@ -184,8 +403,31 @@ class FileIOWrapperBase(ABC):
     ) -> Union[str, bytes]:
         raise NotImplementedError
 
+    def _start_read(self) -> Tuple[int, int]:
+        return self._offset, self._generation
+
+    def _advance(self, start_offset: int, generation: int, offset: int) -> None:
+        """Publish a completed read position only if the cursor it belongs to
+        is still the one the wrapper is logically pointing at.
+
+        A read that was issued before an explicit ``seek`` must still return
+        the bytes it actually read to its own caller, but it must not move the
+        visible position past whatever the ``seek`` selected.  A cancelled
+        read never reaches this point, so its unreturned characters are not
+        counted as consumed.
+        """
+        if generation != self._generation:
+            return
+
+        if self._offset != start_offset:
+            return
+
+        self._offset = offset
+        self._generation += 1
+
     def seek(self, offset: int) -> None:
         self._offset = offset
+        self._generation += 1
 
     def tell(self) -> int:
         return self._offset
@@ -274,9 +516,54 @@ class TextFileWrapper(FileIOWrapperBase):
             raise ValueError("Expected file in text mode")
         super().__init__(afp)
         self.encoding = self.file.encoding
+        self._utf16_byteorder: Optional[str] = None
+        self._utf16_bom: Optional[bytes] = None
 
-    async def __read(self, length: int) -> str:
-        offset = self._offset
+    def _ensure_utf16_byteorder(self, head: bytes) -> None:
+        if self._utf16_byteorder is None:
+            self._utf16_byteorder, self._utf16_bom = _detect_utf16(
+                head, self.encoding,
+            )
+
+    async def _utf16_cursor(self, offset: int) -> _UTF16Cursor:
+        head = b""
+        if self._utf16_byteorder is None:
+            if not _normalize_encoding(self.encoding).endswith(("-le", "-be")):
+                head = await self.file.read_bytes(2, 0)
+
+        self._ensure_utf16_byteorder(head)
+        return _UTF16Cursor(
+            self.file.read_bytes, offset, self.encoding,
+            cast(str, self._utf16_byteorder), self._utf16_bom,
+        )
+
+    async def __read_utf16(
+        self, length: int, start_offset: int,
+    ) -> Tuple[str, int]:
+        cursor = await self._utf16_cursor(start_offset)
+        chunk = ""
+
+        while length < 0 or len(chunk) < length:
+            char = await cursor.next_char()
+
+            if char is _EOF:
+                break
+
+            if char is _INCOMPLETE:
+                if not chunk:
+                    raise cursor.error()
+                # The trailing partial character is left unconsumed; report
+                # the prefix and keep the read position on its boundary.
+                break
+
+            chunk += cast(str, char)
+
+            if 0 < length <= len(chunk):
+                break
+
+        return chunk, cursor.logical_offset
+
+    async def __read_text(self, length: int, offset: int) -> Tuple[str, int]:
         chunk = ""
         while length < 0 or length > len(chunk):
             part_offset, part = await unicode_reader(
@@ -294,47 +581,100 @@ class TextFileWrapper(FileIOWrapperBase):
             chunk = chunk[:length]
             offset -= len(extra.encode(self.encoding))
 
-        self._offset = offset
+        return chunk, offset
+
+    async def __read(self, length: int) -> str:
+        start_offset, generation = self._start_read()
+
+        if not _is_utf16_encoding(self.encoding):
+            chunk, offset = await self.__read_text(length, start_offset)
+        else:
+            chunk, offset = await self.__read_utf16(length, start_offset)
+
+        self._advance(start_offset, generation, offset)
         return chunk
 
     async def read(self, length: int = -1) -> str:
-        async with self._lock:
-            return await self.__read(length)
+        return await self.__read(length)
 
     async def write(self, data: str) -> int:
         async with self._lock:
             data_bytes = data.encode(self.encoding)
             operation = self.file.write_bytes(data_bytes, self._offset)
             self._offset += len(data_bytes)
+            self._generation += 1
 
         await operation
         return len(data_bytes)
 
     async def readline(self, size: int = -1, newline: str = "\n") -> str:
-        async with self._lock:
-            offset = self._offset
-            with io.StringIO() as fp:
-                while True:
-                    chunk = await self.__read(self._READLINE_CHUNK_SIZE)
+        if not _is_utf16_encoding(self.encoding):
+            return await self.__readline_text(size, newline)
 
-                    if chunk:
-                        if newline not in chunk:
-                            fp.write(chunk)
-                            continue
+        start_offset, generation = self._start_read()
+        cursor = await self._utf16_cursor(start_offset)
 
+        result = ""
+        while True:
+            char = await cursor.next_char()
+
+            if char is _EOF:
+                break
+
+            if char is _INCOMPLETE:
+                if not result:
+                    raise cursor.error()
+                break
+
+            result += cast(str, char)
+
+            if 0 < size <= len(result):
+                break
+
+            if char == newline:
+                break
+
+        self._advance(start_offset, generation, cursor.logical_offset)
+        return result
+
+    async def __readline_text(self, size: int, newline: str) -> str:
+        start_offset = self._offset
+        generation = self._generation
+        offset = start_offset
+
+        with io.StringIO() as fp:
+            while True:
+                chunk, offset = await self.__read_text(
+                    self._READLINE_CHUNK_SIZE, offset,
+                )
+
+                if chunk:
+                    if newline not in chunk:
                         fp.write(chunk)
+                        continue
 
-                    if 0 < size <= fp.tell():
-                        fp.seek(size)
-                        fp.truncate(size)
-                        return fp.getvalue()
+                    fp.write(chunk)
 
-                    fp.seek(0)
-                    line = fp.readline()
-                    self._offset = offset + len(
-                        line.encode(encoding=self.encoding),
+                if 0 < size <= fp.tell():
+                    fp.seek(size)
+                    fp.truncate(size)
+                    self._advance(
+                        start_offset, generation,
+                        start_offset + len(
+                            fp.getvalue().encode(encoding=self.encoding),
+                        ),
                     )
-                    return line
+                    return fp.getvalue()
+
+                fp.seek(0)
+                line = fp.readline()
+                self._advance(
+                    start_offset, generation,
+                    start_offset + len(
+                        line.encode(encoding=self.encoding),
+                    ),
+                )
+                return line
 
 
 def async_open(

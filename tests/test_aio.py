@@ -22,6 +22,43 @@ from aiofile.utils import (
 from .impl import split_by
 
 
+UTF16_BE_BYTES = bytes.fromhex(
+    "FE FF 00 41 D8 3D DE 42 00 0A 00 42 00 0A"
+)
+UTF16_LE_BYTES = bytes.fromhex(
+    "FF FE 41 00 3D D8 3D DE 0A 00 42 00 0A 00"
+)
+
+
+class ControlledReads:
+    """Positional read stand-in that can hold specific offsets."""
+
+    def __init__(self, data: bytes):
+        self.data = data
+        self.calls = []
+        self.gates: dict = {}
+
+    def hold(self, offset: int, end: int) -> asyncio.Future:
+        gate = asyncio.get_running_loop().create_future()
+        self.gates[offset] = (gate, end)
+        return gate
+
+    async def read_bytes(self, size: int, offset: int = 0) -> bytes:
+        self.calls.append((offset, size))
+        gate = self.gates.get(offset)
+        if gate is not None:
+            future, end = gate
+            await future
+            return self.data[offset:min(offset + size, end)]
+
+        return self.data[offset:offset + size]
+
+    async def wait_for(self, call) -> None:
+        while call not in self.calls:
+            await asyncio.sleep(0)
+
+
+
 class CoroutineMock(Mock):
     async def __call__(self, *args, **kwargs):
         return super().__call__(*args, **kwargs)
@@ -737,3 +774,207 @@ async def test_clone_close(
 
         async with clone(afp):
             assert await afp.read()
+
+
+async def test_utf16_be_read_unicode_positions(async_open, tmp_path: Path):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        assert await afp.read(1) == "A"
+        assert afp.tell() == 4
+
+        assert await afp.read(1) == "🙂"
+        assert afp.tell() == 8
+
+        assert await afp.readline() == "\n"
+        assert afp.tell() == 10
+
+        afp.seek(10)
+        assert await afp.read() == "B\n"
+        assert afp.tell() == 14
+
+
+async def test_utf16_le_read_unicode_positions(async_open, tmp_path: Path):
+    path = tmp_path / "utf16-le.txt"
+    path.write_bytes(UTF16_LE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        assert await afp.read(1) == "A"
+        assert afp.tell() == 4
+
+        assert await afp.read(1) == "😽"
+        assert afp.tell() == 8
+
+        assert await afp.readline() == "\n"
+        assert afp.tell() == 10
+
+        afp.seek(10)
+        assert await afp.read() == "B\n"
+        assert afp.tell() == 14
+
+
+async def test_utf16_keeps_byteorder_across_bomless_chunks(
+    async_open, tmp_path: Path,
+):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        for expected, position in (
+            ("A", 4), ("🙂", 8), ("\n", 10), ("B", 12), ("\n", 14),
+        ):
+            assert await afp.read(1) == expected
+            assert afp.tell() == position
+
+        assert await afp.read() == ""
+
+
+async def test_utf16_body_bom_is_text(async_open, tmp_path: Path):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(b"\xfe\xff\x00B\xfe\xff\x00A")
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        assert await afp.read(1) == "B"
+        assert afp.tell() == 4
+
+        assert await afp.read(1) == "﻿"
+        assert afp.tell() == 6
+
+        assert await afp.read(1) == "A"
+        assert afp.tell() == 8
+
+
+async def test_utf16_whole_and_chunked_reads_agree(
+    async_open, tmp_path: Path,
+):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        assert await afp.read() == "A🙂\nB\n"
+        assert afp.tell() == 14
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        chunks = []
+        while chunk := await afp.read(2):
+            chunks.append(chunk)
+            assert len(chunk) <= 2
+
+        assert "".join(chunks) == "A🙂\nB\n"
+        assert afp.tell() == 14
+
+
+async def test_utf16_write_read_roundtrip(async_open, tmp_path: Path):
+    path = tmp_path / "utf16.txt"
+
+    async with async_open(path, "w", encoding="utf-16") as afp:
+        await afp.write("A🙂\nB\n")
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        assert await afp.read(1) == "A"
+        assert await afp.read(1) == "🙂"
+        assert await afp.readline() == "\n"
+        afp.seek(10)
+        assert await afp.read() == "B\n"
+        assert afp.tell() == 14
+
+
+async def test_utf16_truncated_low_surrogate(async_open, tmp_path: Path):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES[:6])
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        assert await afp.read() == "A"
+        assert afp.tell() == 4
+
+        with pytest.raises(UnicodeDecodeError) as raises:
+            await afp.read(1)
+        assert afp.tell() == 4
+        assert raises.value.start == 4
+        assert raises.value.end == 6
+
+
+async def test_utf16_mid_character_seek_reports_raw_position(
+    async_open, tmp_path: Path,
+):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        afp.seek(6)
+        with pytest.raises(UnicodeDecodeError) as raises:
+            await afp.read(1)
+        assert afp.tell() == 6
+        assert raises.value.start == 6
+
+
+async def test_utf16_chunked_iteration_agrees(async_open, tmp_path: Path):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    for chunk_size in (1, 2, 3, 4, 8, 25):
+        async with async_open(path, "r", encoding="utf-16") as afp:
+            chunks = []
+            async for chunk in afp.iter_chunked(chunk_size):
+                if not chunk:
+                    break
+                chunks.append(chunk)
+
+            assert "".join(chunks) == "A🙂\nB\n"
+
+
+async def test_utf16_old_read_cannot_move_new_seek(
+    async_open, tmp_path: Path,
+):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        controlled = ControlledReads(UTF16_BE_BYTES)
+        afp.file.read_bytes = controlled.read_bytes
+
+        assert await afp.read(1) == "A"
+        assert afp.tell() == 4
+
+        controlled.hold(6, 8)
+        old = asyncio.ensure_future(afp.readline())
+        await controlled.wait_for((6, 2))
+
+        afp.seek(10)
+        assert await afp.read(1) == "B"
+        assert afp.tell() == 12
+
+        controlled.gates[6][0].set_result(True)
+        assert await old == "🙂\n"
+        assert afp.tell() == 12
+
+        assert await afp.read(1) == "\n"
+        assert afp.tell() == 14
+
+
+async def test_utf16_cancelled_read_does_not_consume(
+    async_open, tmp_path: Path,
+):
+    path = tmp_path / "utf16.txt"
+    path.write_bytes(UTF16_BE_BYTES)
+
+    async with async_open(path, "r", encoding="utf-16") as afp:
+        controlled = ControlledReads(UTF16_BE_BYTES)
+        afp.file.read_bytes = controlled.read_bytes
+
+        assert await afp.read(1) == "A"
+        assert afp.tell() == 4
+
+        controlled.hold(6, 8)
+        old = asyncio.ensure_future(afp.read(1))
+        await controlled.wait_for((6, 2))
+
+        old.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await old
+        assert afp.tell() == 4
+
+        del controlled.gates[6]
+        assert await afp.read(1) == "🙂"
+        assert afp.tell() == 8
