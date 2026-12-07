@@ -67,6 +67,11 @@ class Client(object):
                            Default: False. Means that parameters are rendered
                            on driver's side.
                            New in version *0.2.7*.
+        * ``ordered_maps`` -- Read ``Map`` columns as
+                           ``OrderedMap`` instead of ``dict``, preserving
+                           every duplicate key in arrival order. Writing
+                           accepts both forms regardless of this flag.
+                           Default: False.
     """
 
     available_client_settings = (
@@ -79,7 +84,8 @@ class Client(object):
         'quota_key',
         'input_format_null_as_default',
         'namedtuple_as_json',
-        'server_side_params'
+        'server_side_params',
+        'ordered_maps'
     )
 
     def __init__(self, *args, **kwargs):
@@ -115,6 +121,9 @@ class Client(object):
             ),
             'server_side_params': self.settings.pop(
                 'server_side_params', False
+            ),
+            'ordered_maps': self.settings.pop(
+                'ordered_maps', False
             )
         }
 

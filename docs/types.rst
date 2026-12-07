@@ -471,6 +471,25 @@ INSERT types: :class:`dict`.
 
 SELECT type: :class:`dict`.
 
+ClickHouse ``Map`` keys are not unique: the native block keeps every
+``(key, value)`` pair in arrival order, including duplicate keys. A plain
+:class:`dict` only keeps the last value for a repeated key, so the driver
+offers an opt-in ordered pair mode. Pass the client setting
+``ordered_maps=True`` to read ``Map`` columns as
+:class:`clickhouse_driver.columns.orderedmap.OrderedMap` instead of
+:class:`dict`. ``OrderedMap`` preserves every pair and its order; writing
+accepts both ``dict`` and ``OrderedMap`` regardless of the setting, and the
+default (``ordered_maps=False``) dict interface is unchanged.
+
+Long ``Map(String, JSON)`` and ``Array(Map(String, JSON))`` archives can be
+serialised from a forward-only pair source without holding the whole block in
+memory. See :mod:`clickhouse_driver.streams.streaming`
+(``stream_write_column`` / ``stream_write_block`` with
+``StreamingRows`` and ``AppendOnlySink``). Each borrowed JSON value is spooled
+to a local temporary area the moment its pair is consumed; the append-only
+destination receives bytes only after the whole source finishes, so a source
+error or an unsupported value leaves the destination untouched.
+
 
 Geo
 ---

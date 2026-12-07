@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- Opt-in ordered pair mode for `Map` columns via the `ordered_maps` client setting. When enabled, `Map` columns read back as `OrderedMap`, which keeps every `(key, value)` pair in arrival order, including duplicate keys; writing accepts both `dict` and `OrderedMap`, and the default dict interface is unchanged.
+- Forward-only streaming native writer for `Map(String, JSON)` and `Array(Map(String, JSON))` (`clickhouse_driver.streams.streaming`). Pairs are serialised to a local temporary spool as consumed, so memory stays bounded by the current Map and write buffer; the append-only destination is touched only after the whole source succeeds, making source errors and unsupported values atomic.
+
 ## [0.2.11] - 2026-07-17
 ### Added
 - PyArrow support. Install with `pip install clickhouse-driver[arrow]`. Solves issue [#375](https://github.com/mymarilyn/clickhouse-driver/issues/375).

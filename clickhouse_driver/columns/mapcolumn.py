@@ -1,6 +1,7 @@
 import re
 from .base import Column
 from .intcolumn import UInt64Column
+from .orderedmap import OrderedMap
 from ..util.helpers import pairwise
 
 
@@ -8,7 +9,7 @@ comma_re = re.compile(r',(?![^()]*\))')
 
 
 class MapColumn(Column):
-    py_types = (dict, )
+    py_types = (dict, OrderedMap)
 
     null_value = {}
 
@@ -16,6 +17,13 @@ class MapColumn(Column):
         self.offset_column = UInt64Column(**kwargs)
         self.key_column = key_column
         self.value_column = value_column
+        context = kwargs['context']
+        # Opt-in ordered pair mode. Off by default: reading still returns
+        # dict and writing keeps its historical behaviour. When enabled,
+        # reading returns OrderedMap so duplicate keys keep every pair in
+        # arrival order; writing accepts OrderedMap (and dict) unchanged.
+        self.ordered_maps = bool(
+            (context.client_settings or {}).get('ordered_maps', False))
         super(MapColumn, self).__init__(**kwargs)
         # Map keys are restricted to scalar types, so only the value
         # column can carry a data-dependent prefix.
@@ -32,13 +40,15 @@ class MapColumn(Column):
 
         value_items = None
         if items is not None and self.value_column.prefix_needs_items:
+            # OrderedMap.values() keeps duplicate-key values, one entry
+            # per actual pair; dict keeps its single value per key.
             value_items = [v for x in items for v in x.values()]
         self.key_column.write_state_prefix(buf)
         self.value_column.write_state_prefix(buf, value_items)
 
     def read_items(self, n_items, buf):
         if not n_items:
-            return [{}]
+            return [self._empty_map()]
 
         offsets = list(self.offset_column.read_items(n_items, buf))
         last_offset = offsets[-1]
@@ -47,10 +57,20 @@ class MapColumn(Column):
 
         offsets.insert(0, 0)
 
+        if self.ordered_maps:
+            # Every on-wire pair survives, including duplicate keys.
+            return [
+                OrderedMap(zip(keys[begin:end], values[begin:end]))
+                for begin, end in pairwise(offsets)
+            ]
+
         return [
             dict(zip(keys[begin:end], values[begin:end]))
             for begin, end in pairwise(offsets)
         ]
+
+    def _empty_map(self):
+        return OrderedMap() if self.ordered_maps else {}
 
     def write_items(self, items, buf):
         offsets = []
@@ -59,6 +79,8 @@ class MapColumn(Column):
 
         total = 0
         for x in items:
+            # Both dict and OrderedMap expose len/keys/values; for
+            # OrderedMap these include every duplicate-key pair.
             total += len(x)
             offsets.append(total)
             keys.extend(x.keys())
