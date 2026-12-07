@@ -21,3 +21,16 @@ See https://adtk.readthedocs.io for complete documentation.
 """
 
 __version__ = "0.6.2"
+
+from .daily_report import (  # noqa: F401
+    BatchUpdate,
+    CorrectionDoubleRollingAggregate,
+    DailyDoubleRollingReport,
+    DoubleRollingCorrectionTracker,
+    DoubleRollingIncrementalReport,
+    IncrementalDoubleRollingAggregate,
+    IncrementalDoubleRollingDailyReport,
+    WindowSourceReport,
+    reference_double_rolling_diff,
+    reference_double_rolling_sides,
+)

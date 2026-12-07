@@ -20,6 +20,7 @@ from .._transformer_base import (
     _TrainableUnivariateTransformer,
 )
 from .._utils import PandasBugError
+from ..daily_report import IncrementalDoubleRollingDailyReport
 
 
 class CustomizedTransformer1D(_TrainableUnivariateTransformer):
@@ -626,6 +627,38 @@ class DoubleRollingAggregate(_NonTrainableUnivariateTransformer):
             return s_rolling
 
         raise ValueError("Invalid value of diff")
+
+
+class IncrementalDoubleRollingAggregate(IncrementalDoubleRollingDailyReport):
+    """Incremental correction entry point beside
+    :class:`DoubleRollingAggregate` for the pump-station daily report.
+
+    This is a stateful, repeatedly correctable companion to the center-mode
+    ``DoubleRollingAggregate`` shape used by the daily report: left window a
+    positive number of minutes (time based, ``closed="left"``), right window
+    a positive number of rows (anchor plus the next rows), ``sum`` on both
+    sides, configurable minimum valid counts, and result equal to right sum
+    minus left sum.  The defaults reproduce
+    ``DoubleRollingAggregate(window=("4min", 2), agg="sum",
+    min_periods=(1, 2), center=True, diff="diff")`` exactly.
+
+    The first :meth:`register` call stores the complete history and returns
+    the full report.  Each later :meth:`apply_corrections` call takes a
+    batch of changes to already registered sample original ids (values
+    and/or times), evaluates the batch on the final schedule, and returns
+    only the externally changed result rows together with retractions of
+    moved old positions.  :meth:`window_sources` returns the current two-side
+    reading members and valid counts for any sample id.  Results after every
+    batch equal calling ``DoubleRollingAggregate`` from scratch on the final
+    table; only the affected window neighbourhoods are inspected.
+
+    See :class:`adtk.daily_report.IncrementalDoubleRollingDailyReport` for
+    the full parameter and input-format documentation.  The constructor
+    accepts either the specialized keyword parameters
+    (``left_window_minutes``, ``right_window_rows``,
+    ``left_min_periods``, ``right_min_periods``) or the ADTK-style
+    ``window=("4min", 2)`` / ``min_periods=(1, 2)`` form.
+    """
 
 
 class ClassicSeasonalDecomposition(_TrainableUnivariateTransformer):

@@ -14,6 +14,7 @@ from ._transformer_1d import (
     ClassicSeasonalDecomposition,
     CustomizedTransformer1D,
     DoubleRollingAggregate,
+    IncrementalDoubleRollingAggregate,
     Retrospect,
     RollingAggregate,
     StandardScale,
@@ -55,6 +56,7 @@ def print_all_models() -> None:
 __all__ = [
     "RollingAggregate",
     "DoubleRollingAggregate",
+    "IncrementalDoubleRollingAggregate",
     "ClassicSeasonalDecomposition",
     "Retrospect",
     "StandardScale",

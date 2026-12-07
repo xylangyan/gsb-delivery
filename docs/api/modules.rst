@@ -6,6 +6,7 @@ Modules
 
    detectors
    transformers
+   daily_report
    aggregators
    pipe
    data
