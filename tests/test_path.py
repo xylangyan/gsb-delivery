@@ -517,6 +517,120 @@ class TestPath(unittest.TestCase):
         with self.assertRaises(ValueError):
             root.glob('')
 
+    @staticmethod
+    def build_csv_fixture():
+        """
+        Create a zip file with CSV entries written in a known
+        order, including a duplicate name and no explicit
+        directory entries.
+        """
+        data = io.BytesIO()
+        zf = zipfile.ZipFile(data, "w")
+        zf.writestr("p/a.csv", b"p-a-1")
+        zf.writestr("p/deep/a.csv", b"deep")
+        zf.writestr("p/a.csv", b"p-a-2")
+        zf.writestr("p/hold/a.csv", b"hold")
+        zf.writestr("q/a.csv", b"queue")
+        zf.filename = "csvrep.zip"
+        return zf
+
+    def test_inventory_insertion_order_and_duplicates(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        entries = list(root.inventory("**/a.csv"))
+        assert [entry.filename for entry in entries] == [
+            "p/a.csv",
+            "p/deep/a.csv",
+            "p/a.csv",
+            "p/hold/a.csv",
+        ]
+
+    def test_inventory_entries_open_their_own_bytes(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        entries = list(root.inventory("**/a.csv"))
+        assert [zf.open(entry).read() for entry in entries] == [
+            b"p-a-1",
+            b"deep",
+            b"p-a-2",
+            b"hold",
+        ]
+
+    def test_inventory_double_star_dedupes(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        entries = list(root.inventory("**/**/a.csv"))
+        assert [entry.filename for entry in entries] == [
+            "p/a.csv",
+            "p/deep/a.csv",
+            "p/a.csv",
+            "p/hold/a.csv",
+        ]
+
+    def test_inventory_excludes_siblings(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        entries = list(root.inventory("**/a.csv"))
+        assert all(entry.filename.startswith("p/") for entry in entries)
+
+    def test_inventory_dirs_only_and_files_only(self):
+        """
+        In a zip with a real file 'p/deep' and an implied dir
+        'p/deep/', a trailing-slash pattern yields only the
+        directory entry, while a plain pattern yields the file.
+        """
+        data = io.BytesIO()
+        zf = zipfile.ZipFile(data, "w")
+        zf.writestr("p/deep", b"file-bytes")
+        zf.writestr("p/deep/inner.txt", b"inner")
+        zf.filename = "mixed.zip"
+        root = zipfile.Path(zf)
+
+        (entry,) = root.inventory("p/deep/")
+        assert entry.filename == "p/deep/"
+
+        (entry,) = root.inventory("p/deep")
+        assert entry.filename == "p/deep"
+        assert zf.open(entry).read() == b"file-bytes"
+
+    def test_inventory_segment_rules(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        assert [entry.filename for entry in root.inventory("*/a.csv")] == [
+            "p/deep/a.csv",
+            "p/hold/a.csv",
+        ]
+        assert [entry.filename for entry in root.inventory("deep/?.csv")] == [
+            "p/deep/a.csv",
+        ]
+        assert [entry.filename for entry in root.inventory("deep/[a].csv")] == [
+            "p/deep/a.csv",
+        ]
+        assert list(root.inventory("deep/[?].csv")) == []
+
+    def test_inventory_no_match(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        assert list(root.inventory("**/missing.csv")) == []
+        assert list(root.inventory("missing/**/*.csv")) == []
+
+    def test_inventory_empty(self):
+        root = zipfile.Path(zipfile.ZipFile(io.BytesIO(), 'w'))
+        with self.assertRaises(ValueError):
+            root.inventory('')
+
+    def test_inventory_double_star_must_be_alone(self):
+        zf = self.build_csv_fixture()
+        root = zipfile.Path(zf, "p/")
+        with self.assertRaises(ValueError):
+            list(root.inventory("a**/*.csv"))
+
+    @pass_alpharep
+    def test_glob_unchanged_by_inventory(self, alpharep):
+        root = zipfile.Path(alpharep)
+        assert list(root.glob("**/*.txt")) == list(root.rglob("*.txt"))
+        assert list(root.glob('b')) == [zipfile.Path(alpharep, "b/")]
+
     @pass_alpharep
     def test_eq_hash(self, alpharep):
         root = zipfile.Path(alpharep)

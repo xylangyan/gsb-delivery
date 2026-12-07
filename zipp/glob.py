@@ -101,6 +101,72 @@ class Translator:
         return re.sub(not_seps_pattern, handle_segment, pattern)
 
 
+class RecursiveTranslator(Translator):
+    r"""
+    A Translator where a ``**`` segment matches zero or more
+    whole segments, so a single pattern matches names in the
+    current directory and in deeper ones.
+
+    A pattern ending in a separator matches only directory
+    names (those ending in a separator); any other pattern
+    matches only non-directory names.
+
+    >>> t = RecursiveTranslator(seps='/')
+    >>> t.translate('**/a.csv') == r'(?s:(?:[^/]+[/])*a\.csv)\Z'
+    True
+    >>> t.translate('a/**/b') == r'(?s:a[/](?:[^/]+[/])*b)\Z'
+    True
+    >>> t.translate('**/**/a.csv') == r'(?s:(?:[^/]+[/])*(?:[^/]+[/])*a\.csv)\Z'
+    True
+    >>> t.translate('**/') == r'(?s:.*[/])\Z'
+    True
+    >>> t.translate('deep/*.csv') == r'(?s:deep[/][^/]*\.csv)\Z'
+    True
+    >>> t.translate('*') == r'(?s:[^/][^/]*)\Z'
+    True
+    >>> t.translate('a**/b')
+    Traceback (most recent call last):
+    ...
+    ValueError: ** must appear alone in a path segment
+    """
+
+    def translate(self, pattern):
+        """
+        Given a recursive glob pattern, produce a regex that
+        matches it, honoring a trailing separator as a
+        directories-only restriction.
+        """
+        return self.extend(self.translate_recursive(pattern))
+
+    def translate_recursive(self, pattern):
+        """
+        Translate the pattern segment by segment, expanding
+        '**' to zero or more segments.
+        """
+        seps = rf'[{re.escape(self.seps)}]'
+        dirs_only = bool(pattern) and pattern[-1] in self.seps
+        segments = re.split(rf'{seps}+', pattern)
+        if dirs_only:
+            segments.pop()
+        last = len(segments) - 1
+        parts = (
+            self.translate_segment(segment, index == last, seps)
+            for index, segment in enumerate(segments)
+        )
+        suffix = seps if dirs_only else ''
+        return ''.join(parts) + suffix
+
+    def translate_segment(self, segment, last, seps):
+        """
+        Translate one pattern segment, expanding '**' and
+        joining non-terminal segments with a separator.
+        """
+        if segment == '**':
+            return '.*' if last else rf'(?:[^{re.escape(self.seps)}]+{seps})*'
+        translated = self.translate_core(segment)
+        return translated if last else translated + seps
+
+
 def separate(pattern):
     """
     Separate out character sets to avoid translating their contents.

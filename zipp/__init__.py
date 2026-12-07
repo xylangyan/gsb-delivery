@@ -18,7 +18,7 @@ import sys
 import zipfile
 
 from .compat.py310 import text_encoding
-from .glob import Translator
+from .glob import RecursiveTranslator, Translator
 
 from ._functools import save_method_args
 
@@ -429,6 +429,70 @@ class Path:
 
     def rglob(self, pattern):
         return self.glob(f'**/{pattern}')
+
+    def inventory(self, pattern):
+        r"""
+        Yield :class:`zipfile.ZipInfo` entries below this path
+        whose names match the glob pattern.
+
+        In this opt-in enumeration, a ``**`` segment matches zero
+        or more whole segments, so a single pattern finds names in
+        this directory and in deeper ones. Matching considers only
+        the components relative to this path within the archive.
+
+        >>> data = io.BytesIO()
+        >>> zf = zipfile.ZipFile(data, 'w')
+        >>> zf.writestr('p/a.csv', b'one')
+        >>> zf.writestr('p/deep/a.csv', b'deep')
+        >>> zf.writestr('p/a.csv', b'two')
+        >>> zf.writestr('p/hold/a.csv', b'hold')
+        >>> zf.writestr('q/a.csv', b'queue')
+        >>> zf.filename = 'mem/inventory.zip'
+        >>> path = Path(zf, 'p/')
+
+        Entries appear in the order they were written and each
+        physical entry appears at most once, even when names are
+        duplicated or the pattern repeats ``**`` segments.
+
+        >>> entries = list(path.inventory('**/a.csv'))
+        >>> [entry.filename for entry in entries]
+        ['p/a.csv', 'p/deep/a.csv', 'p/a.csv', 'p/hold/a.csv']
+        >>> len(list(path.inventory('**/**/a.csv')))
+        4
+
+        Each entry may be opened through the zipfile to read the
+        bytes of that specific entry, even for duplicate names.
+
+        >>> [zf.open(entry).read() for entry in entries]
+        [b'one', b'deep', b'two', b'hold']
+
+        A pattern ending in a slash matches only directories;
+        other patterns match only files. Implied directories are
+        synthesized from the files they contain, as usual.
+
+        >>> [entry.filename for entry in path.inventory('**/')]
+        ['p/deep/', 'p/hold/']
+        """
+        if not pattern:
+            raise ValueError(f"Unacceptable pattern: {pattern!r}")
+
+        prefix = re.escape(self.at)
+        dirs_only = pattern.endswith('/')
+        tr = RecursiveTranslator(seps='/')
+        matches = re.compile(prefix + tr.translate(pattern)).fullmatch
+
+        def wanted(name):
+            return name.endswith('/') == dirs_only and matches(name)
+
+        infos = self.root.infolist()
+        names = [info.filename for info in infos]
+        physical = (info for info in infos if wanted(info.filename))
+        implied = (
+            self.root.getinfo(name)
+            for name in self.root._implied_dirs(names)
+            if wanted(name)
+        )
+        return itertools.chain(physical, implied)
 
     def relative_to(self, other, *extra):
         return posixpath.relpath(str(self), str(other.joinpath(*extra)))
