@@ -1,3 +1,10 @@
+Unreleased
+----------
+
+* Fix an off-by-one in :meth:`.Table.from_xlsx` when ``row_limit`` is combined with ``skip_lines`` and ``header``: ``row_limit`` now selects exactly that many actual data rows after the skipped rows and optional header (``row_limit=0`` yields an empty data table), and rows without a cached value still occupy their row instead of reading later source rows.
+* Add an optional ``formula_credentials`` argument to :meth:`.Table.from_xlsx`. When enabled, each physical worksheet is scanned once for the formula literally written (including shared-formula indices, page-local definition cells, definition text and displaced effective formulas) and the cache actually written for each cell, preserving numeric ``0`` and boolean ``false`` as real cached values. The agate table values and type/date handling are unchanged; credentials are attached as ``table.formula_credentials``.
+* Add :mod:`agateexcel.audit_sheet` for building reopenable XLSX audit sheets from a source workbook and a source-to-product work order, with same-page A1 reference remapping (``$`` axes preserved), cache movement with formula cells, vertical shared-segment reconstruction and a traceability 回条 sheet.
+
 0.4.3 - November 8, 2026
 ------------------------
 
