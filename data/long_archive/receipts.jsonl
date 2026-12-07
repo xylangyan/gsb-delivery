@@ -1,0 +1,8 @@
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","rid":"R1","order":0,"bson_ms":0,"archived_at_iso":"1970-01-01T00:00:00+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","rid":"R2","order":1,"bson_ms":1,"archived_at_iso":"1970-01-01T00:00:00.001000+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","rid":"R3","order":2,"bson_ms":1,"archived_at_iso":"1970-01-01T00:00:00.001000+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","rid":"R4","order":3,"bson_ms":2,"archived_at_iso":"1970-01-01T00:00:00.002000+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"gamma-600-700","rid":"Q1","order":0,"bson_ms":1,"archived_at_iso":"1970-01-01T00:00:00.001000+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"gamma-600-700","rid":"Q2","order":1,"bson_ms":1,"archived_at_iso":"1970-01-01T00:00:00.001000+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-OTHER","shift_id":"beta-isolated-device","rid":"B1","order":0,"bson_ms":0,"archived_at_iso":"1970-01-01T00:00:00+00:00","source":"fixture:receipts.jsonl"}
+{"business_key":"GSB1109-OTHER","shift_id":"beta-isolated-device","rid":"B2","order":1,"bson_ms":1,"archived_at_iso":"1970-01-01T00:00:00.001000+00:00","source":"fixture:receipts.jsonl"}

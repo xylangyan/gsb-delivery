@@ -1,0 +1,10 @@
+[
+  {
+    "tid": "G2",
+    "kind": "point_interval",
+    "frm": "ding/p600",
+    "to": "ding/p700",
+    "delta_us": 200,
+    "note": "把 +0 校时下的 700 与 +100 校时下的 600 混算才会得到的伪差值"
+  }
+]

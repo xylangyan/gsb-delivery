@@ -1,0 +1,8 @@
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","device":"jia","device_label":"甲","pid":"p501","raw_us":501,"seq":0,"label":"501"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","device":"jia","device_label":"甲","pid":"p1501","raw_us":1501,"seq":1,"label":"1501"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","device":"yi","device_label":"乙","pid":"p499","raw_us":499,"seq":0,"label":"499"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"alpha-four-receipts","device":"yi","device_label":"乙","pid":"p1499","raw_us":1499,"seq":1,"label":"1499"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"gamma-600-700","device":"ding","device_label":"丁","pid":"p600","raw_us":600,"seq":0,"label":"600"}
+{"business_key":"GSB1109-PERSONAL-62277","shift_id":"gamma-600-700","device":"ding","device_label":"丁","pid":"p700","raw_us":700,"seq":1,"label":"700"}
+{"business_key":"GSB1109-OTHER","shift_id":"beta-isolated-device","device":"bing","device_label":"丙","pid":"p300","raw_us":300,"seq":0,"label":"300"}
+{"business_key":"GSB1109-OTHER","shift_id":"beta-isolated-device","device":"bing","device_label":"丙","pid":"p900","raw_us":900,"seq":1,"label":"900"}

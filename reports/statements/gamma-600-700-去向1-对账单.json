@@ -1,0 +1,53 @@
+{
+  "wid": "W1",
+  "calibration": {
+    "ding": 0
+  },
+  "assignment": {
+    "Q1": "ding/p600",
+    "Q2": "ding/p700"
+  },
+  "point_actual_us": {
+    "ding/p600": 600,
+    "ding/p700": 700
+  },
+  "receipt_actual_us": {
+    "Q1": 600,
+    "Q2": 700
+  },
+  "ticket_ids": [],
+  "rows": [
+    {
+      "receipt_id": "Q1",
+      "ordinal": 1,
+      "archived_bson_ms": 1,
+      "point_ref": "ding/p600",
+      "device_id": "ding",
+      "device_label": "丁",
+      "point_id": "p600",
+      "point_label": "600",
+      "raw_us": 600,
+      "calibration_offset_us": 0,
+      "actual_us": 600,
+      "actual_utc_iso": "1970-01-01T00:00:00.000600+00:00",
+      "rewritten_bson_ms": 1,
+      "ms_consistent": true
+    },
+    {
+      "receipt_id": "Q2",
+      "ordinal": 2,
+      "archived_bson_ms": 1,
+      "point_ref": "ding/p700",
+      "device_id": "ding",
+      "device_label": "丁",
+      "point_id": "p700",
+      "point_label": "700",
+      "raw_us": 700,
+      "calibration_offset_us": 0,
+      "actual_us": 700,
+      "actual_utc_iso": "1970-01-01T00:00:00.000700+00:00",
+      "rewritten_bson_ms": 1,
+      "ms_consistent": true
+    }
+  ]
+}

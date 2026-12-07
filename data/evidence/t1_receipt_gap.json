@@ -1,0 +1,10 @@
+[
+  {
+    "tid": "T1",
+    "kind": "receipt_interval",
+    "frm": "R2",
+    "to": "R3",
+    "delta_us": 998,
+    "note": "第三收件实际时刻减第二收件为 998µs"
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "format": "gsb-reconcile-case/1",
+  "business_key": "GSB1109-PERSONAL-62277",
+  "shift_id": "gamma-600-700",
+  "base_iso": "1970-01-01T00:00:00+00:00",
+  "source": "data/cases",
+  "receipts": [
+    {
+      "rid": "Q1",
+      "order": 0,
+      "bson_ms": 1,
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "gamma-600-700",
+      "archived_at_iso": null,
+      "source": ""
+    },
+    {
+      "rid": "Q2",
+      "order": 1,
+      "bson_ms": 1,
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "gamma-600-700",
+      "archived_at_iso": null,
+      "source": ""
+    }
+  ],
+  "devices": [
+    {
+      "did": "ding",
+      "label": "丁",
+      "permits": [
+        0,
+        100
+      ],
+      "points": [
+        {
+          "pid": "p600",
+          "raw_us": 600,
+          "seq": 0,
+          "label": "600"
+        },
+        {
+          "pid": "p700",
+          "raw_us": 700,
+          "seq": 1,
+          "label": "700"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "tid": "E1",
+    "kind": "attribution",
+    "receipt": "R2",
+    "point": "jia/p501",
+    "note": "补证：第二个收件确是甲设备原始 501µs 测点"
+  },
+  {
+    "tid": "X1",
+    "kind": "receipt_interval",
+    "frm": "R2",
+    "to": "R3",
+    "delta_us": 0
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "tid": "G1",
+    "kind": "point_interval",
+    "frm": "ding/p600",
+    "to": "ding/p700",
+    "delta_us": 100,
+    "note": "同设备后一点始终晚 100µs（校时抵消）"
+  }
+]

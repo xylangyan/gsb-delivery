@@ -1,0 +1,95 @@
+{
+  "wid": "W1",
+  "calibration": {
+    "jia": 0,
+    "yi": 0
+  },
+  "assignment": {
+    "R1": "yi/p499",
+    "R2": "jia/p501",
+    "R3": "yi/p1499",
+    "R4": "jia/p1501"
+  },
+  "point_actual_us": {
+    "jia/p501": 501,
+    "jia/p1501": 1501,
+    "yi/p499": 499,
+    "yi/p1499": 1499
+  },
+  "receipt_actual_us": {
+    "R1": 499,
+    "R2": 501,
+    "R3": 1499,
+    "R4": 1501
+  },
+  "ticket_ids": [
+    "T1",
+    "T2"
+  ],
+  "rows": [
+    {
+      "receipt_id": "R1",
+      "ordinal": 1,
+      "archived_bson_ms": 0,
+      "point_ref": "yi/p499",
+      "device_id": "yi",
+      "device_label": "乙",
+      "point_id": "p499",
+      "point_label": "499",
+      "raw_us": 499,
+      "calibration_offset_us": 0,
+      "actual_us": 499,
+      "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+      "rewritten_bson_ms": 0,
+      "ms_consistent": true
+    },
+    {
+      "receipt_id": "R2",
+      "ordinal": 2,
+      "archived_bson_ms": 1,
+      "point_ref": "jia/p501",
+      "device_id": "jia",
+      "device_label": "甲",
+      "point_id": "p501",
+      "point_label": "501",
+      "raw_us": 501,
+      "calibration_offset_us": 0,
+      "actual_us": 501,
+      "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+      "rewritten_bson_ms": 1,
+      "ms_consistent": true
+    },
+    {
+      "receipt_id": "R3",
+      "ordinal": 3,
+      "archived_bson_ms": 1,
+      "point_ref": "yi/p1499",
+      "device_id": "yi",
+      "device_label": "乙",
+      "point_id": "p1499",
+      "point_label": "1499",
+      "raw_us": 1499,
+      "calibration_offset_us": 0,
+      "actual_us": 1499,
+      "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+      "rewritten_bson_ms": 1,
+      "ms_consistent": true
+    },
+    {
+      "receipt_id": "R4",
+      "ordinal": 4,
+      "archived_bson_ms": 2,
+      "point_ref": "jia/p1501",
+      "device_id": "jia",
+      "device_label": "甲",
+      "point_id": "p1501",
+      "point_label": "1501",
+      "raw_us": 1501,
+      "calibration_offset_us": 0,
+      "actual_us": 1501,
+      "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+      "rewritten_bson_ms": 2,
+      "ms_consistent": true
+    }
+  ]
+}

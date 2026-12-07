@@ -1,0 +1,15 @@
+#!/bin/sh
+# Local reconciliation entry point wrapper for GSB1109-PERSONAL-62277.
+# Prefers the project virtualenv (which has the vendored bson + dateutil).
+set -e
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+
+if [ -x "$ROOT/.venv/bin/python" ]; then
+    exec "$ROOT/.venv/bin/python" -m reconcile "$@"
+fi
+
+exec python3 -m reconcile "$@"

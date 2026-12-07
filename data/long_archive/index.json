@@ -1,0 +1,225 @@
+{
+  "format": "gsb-reconcile-long-archive/1",
+  "description": "Range-registered legacy receipt and microsecond-sheet archive for GSB1109-PERSONAL-62277. Each scope is reconciled independently.",
+  "files": {
+    "receipts": "receipts.jsonl",
+    "points": "points.jsonl",
+    "bson": "old_receipts.bson"
+  },
+  "keys": {
+    "GSB1109-PERSONAL-62277": {
+      "shifts": {
+        "alpha-four-receipts": {
+          "base_iso": "1970-01-01T00:00:00+00:00",
+          "devices": [
+            {
+              "did": "jia",
+              "label": "甲",
+              "permits": [
+                0,
+                -2
+              ]
+            },
+            {
+              "did": "yi",
+              "label": "乙",
+              "permits": [
+                0,
+                2
+              ]
+            }
+          ],
+          "receipt_ranges": [
+            {
+              "file": "receipts",
+              "rid": "R1",
+              "order": 0,
+              "offset": 0,
+              "length": 188
+            },
+            {
+              "file": "receipts",
+              "rid": "R2",
+              "order": 1,
+              "offset": 188,
+              "length": 195
+            },
+            {
+              "file": "receipts",
+              "rid": "R3",
+              "order": 2,
+              "offset": 383,
+              "length": 195
+            },
+            {
+              "file": "receipts",
+              "rid": "R4",
+              "order": 3,
+              "offset": 578,
+              "length": 195
+            }
+          ],
+          "point_ranges": [
+            {
+              "file": "points",
+              "device": "jia",
+              "pid": "p501",
+              "seq": 0,
+              "offset": 0,
+              "length": 159
+            },
+            {
+              "file": "points",
+              "device": "jia",
+              "pid": "p1501",
+              "seq": 1,
+              "offset": 159,
+              "length": 162
+            },
+            {
+              "file": "points",
+              "device": "yi",
+              "pid": "p499",
+              "seq": 0,
+              "offset": 321,
+              "length": 158
+            },
+            {
+              "file": "points",
+              "device": "yi",
+              "pid": "p1499",
+              "seq": 1,
+              "offset": 479,
+              "length": 161
+            }
+          ],
+          "bson_file": "bson",
+          "bson_ranges": [
+            {
+              "file": "bson",
+              "rid": "R1",
+              "offset": 0,
+              "length": 129
+            },
+            {
+              "file": "bson",
+              "rid": "R2",
+              "offset": 129,
+              "length": 129
+            },
+            {
+              "file": "bson",
+              "rid": "R3",
+              "offset": 258,
+              "length": 129
+            },
+            {
+              "file": "bson",
+              "rid": "R4",
+              "offset": 387,
+              "length": 129
+            }
+          ]
+        },
+        "gamma-600-700": {
+          "base_iso": "1970-01-01T00:00:00+00:00",
+          "devices": [
+            {
+              "did": "ding",
+              "label": "丁",
+              "permits": [
+                0,
+                100
+              ]
+            }
+          ],
+          "receipt_ranges": [
+            {
+              "file": "receipts",
+              "rid": "Q1",
+              "order": 0,
+              "offset": 773,
+              "length": 189
+            },
+            {
+              "file": "receipts",
+              "rid": "Q2",
+              "order": 1,
+              "offset": 962,
+              "length": 189
+            }
+          ],
+          "point_ranges": [
+            {
+              "file": "points",
+              "device": "ding",
+              "pid": "p600",
+              "seq": 0,
+              "offset": 640,
+              "length": 154
+            },
+            {
+              "file": "points",
+              "device": "ding",
+              "pid": "p700",
+              "seq": 1,
+              "offset": 794,
+              "length": 154
+            }
+          ]
+        }
+      }
+    },
+    "GSB1109-OTHER": {
+      "shifts": {
+        "beta-isolated-device": {
+          "base_iso": "1970-01-01T00:00:00+00:00",
+          "devices": [
+            {
+              "did": "bing",
+              "label": "丙",
+              "permits": [
+                0,
+                5
+              ]
+            }
+          ],
+          "receipt_ranges": [
+            {
+              "file": "receipts",
+              "rid": "B1",
+              "order": 0,
+              "offset": 1151,
+              "length": 180
+            },
+            {
+              "file": "receipts",
+              "rid": "B2",
+              "order": 1,
+              "offset": 1331,
+              "length": 187
+            }
+          ],
+          "point_ranges": [
+            {
+              "file": "points",
+              "device": "bing",
+              "pid": "p300",
+              "seq": 0,
+              "offset": 948,
+              "length": 152
+            },
+            {
+              "file": "points",
+              "device": "bing",
+              "pid": "p900",
+              "seq": 1,
+              "offset": 1100,
+              "length": 152
+            }
+          ]
+        }
+      }
+    }
+  }
+}

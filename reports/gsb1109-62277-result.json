@@ -1,0 +1,1833 @@
+{
+  "checks": {
+    "task": "GSB1109-PERSONAL-62277",
+    "total_checks": 45,
+    "passed": 45,
+    "failed": [],
+    "checks": [
+      {
+        "name": "长档可按范围登记加载",
+        "passed": true,
+        "detail": "scopes=[('GSB1109-PERSONAL-62277', 'alpha-four-receipts'), ('GSB1109-PERSONAL-62277', 'gamma-600-700'), ('GSB1109-OTHER', 'beta-isolated-device')]"
+      },
+      {
+        "name": "BSON 旧收件毫秒列为 0,1,1,2",
+        "passed": true,
+        "detail": "[0, 1, 1, 2]"
+      },
+      {
+        "name": "BSON 读取来源已标记",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "无补证恰有 4 份可行解释",
+        "passed": true,
+        "detail": "count=4"
+      },
+      {
+        "name": "4 份解释与手算全集一致",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "只改一台的两种校时组合整单无解",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "两条 1ms 收件 R2/R3 始终是不同行",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "无补证 R3-R2 间距可能为 -998/+998",
+        "passed": true,
+        "detail": "[-998, 998]"
+      },
+      {
+        "name": "E1 后唯一解释",
+        "passed": true,
+        "detail": "count=1"
+      },
+      {
+        "name": "E1 定出 R1=乙499 R2=甲501 R3=乙1499 R4=甲1501",
+        "passed": true,
+        "detail": "{\"R1\": \"yi/p499\", \"R2\": \"jia/p501\", \"R3\": \"yi/p1499\", \"R4\": \"jia/p1501\"}"
+      },
+      {
+        "name": "E1 定出校时两台均 +0",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "E1 定出实际时刻 499/501/1499/1501",
+        "passed": true,
+        "detail": "{\"R1\": 499, \"R2\": 501, \"R3\": 1499, \"R4\": 1501}"
+      },
+      {
+        "name": "E1 下 R3-R2=998µs",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "E1 下甲1501-乙1499=2µs",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "E1 下写回 BSON 毫秒全部一致",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "证据书收录 E1",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "证据书重核与 E1 结果一致",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "撤回 E1 成功",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "撤回补证恢复 4 份未定状态",
+        "passed": true,
+        "detail": "count=4"
+      },
+      {
+        "name": "撤回后解释集合与基线完全相同",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "仅 T1 后剩 2 份解释",
+        "passed": true,
+        "detail": "count=2"
+      },
+      {
+        "name": "T1 保留不校时的 W1a",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "T1 保留甲-2乙+2 的 W2b",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "T1 淘汰 W1b/W2a（定向为 -998）",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "T1 两份解释的 R3-R2 均为 +998",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "仅 T2 后剩 2 份解释（均为两台不校时）",
+        "passed": true,
+        "detail": "count=2"
+      },
+      {
+        "name": "T2 后两个 1ms 收件 R2/R3 仍可互换",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "T2 后确定 R1=乙499、R4=甲1501，R2/R3 未定",
+        "passed": true,
+        "detail": "{\"R1\": \"yi/p499\", \"R4\": \"jia/p1501\"}"
+      },
+      {
+        "name": "T2 后校时选择已确定为两台 +0",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "T1+T2 后唯一解释",
+        "passed": true,
+        "detail": "count=1"
+      },
+      {
+        "name": "双票定出第二收件=甲501、第三收件=乙1499",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "双票下指定间距 R3-R2=998、甲1501-乙1499=2",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "矛盾证据下整批无解",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "无解诊断记录 X1 满足 0/1",
+        "passed": true,
+        "detail": "{\"E1\": {\"tid\": \"E1\", \"kind\": \"attribution\", \"satisfied\": 1, \"evaluated\": 1}, \"X1\": {\"tid\": \"X1\", \"kind\": \"receipt_interval\", \"satisfied\": 0, \"evaluated\": 1}}"
+      },
+      {
+        "name": "Gamma 有 2 份解释（两种校时）",
+        "passed": true,
+        "detail": "count=2"
+      },
+      {
+        "name": "Gamma 对应唯一：Q1=丁600 Q2=丁700",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "Gamma 校时两可：+0 与 +100",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "Gamma 对应已确定但单个时刻未知",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "Gamma 后一点始终晚 100µs（间距已确定）",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "Gamma 合法同校时间距票 +100 不消除任何校时可能",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "Gamma 跨校时混算的伪差值票 200 导致整批无解",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "长档登记至少 3 个互不关连范围",
+        "passed": true,
+        "detail": "[('GSB1109-PERSONAL-62277', 'alpha-four-receipts'), ('GSB1109-PERSONAL-62277', 'gamma-600-700'), ('GSB1109-OTHER', 'beta-isolated-device')]"
+      },
+      {
+        "name": "Alpha 解释不含未参与本班的丙设备",
+        "passed": true,
+        "detail": "{'yi', 'jia'}"
+      },
+      {
+        "name": "Beta 独立对账且含丙设备",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "各范围分别枚举、未铺成跨班校时大表",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "stages": [
+    {
+      "stage": "0",
+      "title": "无补证：恢复未定状态（原档照旧读取）",
+      "evidence": [],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "alpha-four-receipts",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [],
+        "summary": {
+          "feasible_world_count": 4,
+          "truncated": false,
+          "determined_assignment": {},
+          "determined_calibration": null,
+          "determined_receipt_actual_us": {
+            "R1": 499,
+            "R4": 1501
+          }
+        },
+        "worlds": [
+          {
+            "wid": "W1",
+            "calibration": {
+              "jia": -2,
+              "yi": 2
+            },
+            "assignment": {
+              "R1": "jia/p501",
+              "R2": "jia/p1501",
+              "R3": "yi/p499",
+              "R4": "yi/p1499"
+            },
+            "point_actual_us": {
+              "jia/p501": 499,
+              "jia/p1501": 1499,
+              "yi/p499": 501,
+              "yi/p1499": 1501
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 1499,
+              "R3": 501,
+              "R4": 1501
+            },
+            "ticket_ids": [],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": -2,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": -2,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 2,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 2,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          },
+          {
+            "wid": "W2",
+            "calibration": {
+              "jia": -2,
+              "yi": 2
+            },
+            "assignment": {
+              "R1": "jia/p501",
+              "R2": "yi/p499",
+              "R3": "jia/p1501",
+              "R4": "yi/p1499"
+            },
+            "point_actual_us": {
+              "jia/p501": 499,
+              "jia/p1501": 1499,
+              "yi/p499": 501,
+              "yi/p1499": 1501
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": -2,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 2,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": -2,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 2,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          },
+          {
+            "wid": "W3",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "jia/p501",
+              "R3": "yi/p1499",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          },
+          {
+            "wid": "W4",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "yi/p1499",
+              "R3": "jia/p501",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 1499,
+              "R3": 501,
+              "R4": 1501
+            },
+            "ticket_ids": [],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          }
+        ],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "alpha-four-receipts",
+          "receipt_count": 4,
+          "device_count": 2,
+          "point_count": 4,
+          "ticket_count": 0,
+          "problems": [],
+          "calibration_combos": 4,
+          "structural_worlds": 4,
+          "ticket_audit": [],
+          "feasible_worlds": 4
+        }
+      }
+    },
+    {
+      "stage": "1",
+      "title": "补证 E1：第二收件确是甲的 501",
+      "evidence": [
+        {
+          "tid": "E1",
+          "kind": "attribution",
+          "receipt": "R2",
+          "point": "jia/p501",
+          "note": "补证：第二个收件确是甲设备原始 501µs 测点"
+        }
+      ],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "alpha-four-receipts",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [
+          {
+            "tid": "E1",
+            "kind": "attribution",
+            "receipt": "R2",
+            "point": "jia/p501",
+            "frm": null,
+            "to": null,
+            "delta_us": null,
+            "note": "补证：第二个收件确是甲设备原始 501µs 测点"
+          }
+        ],
+        "summary": {
+          "feasible_world_count": 1,
+          "truncated": false,
+          "determined_assignment": {
+            "R1": "yi/p499",
+            "R2": "jia/p501",
+            "R3": "yi/p1499",
+            "R4": "jia/p1501"
+          },
+          "determined_calibration": {
+            "jia": 0,
+            "yi": 0
+          },
+          "determined_receipt_actual_us": {
+            "R1": 499,
+            "R2": 501,
+            "R3": 1499,
+            "R4": 1501
+          }
+        },
+        "worlds": [
+          {
+            "wid": "W1",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "jia/p501",
+              "R3": "yi/p1499",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [
+              "E1"
+            ],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          }
+        ],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "alpha-four-receipts",
+          "receipt_count": 4,
+          "device_count": 2,
+          "point_count": 4,
+          "ticket_count": 1,
+          "problems": [],
+          "calibration_combos": 4,
+          "structural_worlds": 1,
+          "ticket_audit": [
+            {
+              "tid": "E1",
+              "kind": "attribution",
+              "satisfied": 1,
+              "evaluated": 1
+            }
+          ],
+          "feasible_worlds": 1
+        }
+      }
+    },
+    {
+      "stage": "2",
+      "title": "间距票 T1：第三收件-第二收件=998µs（仅 T1）",
+      "evidence": [
+        {
+          "tid": "T1",
+          "kind": "receipt_interval",
+          "frm": "R2",
+          "to": "R3",
+          "delta_us": 998,
+          "note": "第三收件实际时刻减第二收件为 998µs"
+        }
+      ],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "alpha-four-receipts",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [
+          {
+            "tid": "T1",
+            "kind": "receipt_interval",
+            "receipt": null,
+            "point": null,
+            "frm": "R2",
+            "to": "R3",
+            "delta_us": 998,
+            "note": "第三收件实际时刻减第二收件为 998µs"
+          }
+        ],
+        "summary": {
+          "feasible_world_count": 2,
+          "truncated": false,
+          "determined_assignment": {},
+          "determined_calibration": null,
+          "determined_receipt_actual_us": {
+            "R1": 499,
+            "R2": 501,
+            "R3": 1499,
+            "R4": 1501
+          }
+        },
+        "worlds": [
+          {
+            "wid": "W1",
+            "calibration": {
+              "jia": -2,
+              "yi": 2
+            },
+            "assignment": {
+              "R1": "jia/p501",
+              "R2": "yi/p499",
+              "R3": "jia/p1501",
+              "R4": "yi/p1499"
+            },
+            "point_actual_us": {
+              "jia/p501": 499,
+              "jia/p1501": 1499,
+              "yi/p499": 501,
+              "yi/p1499": 1501
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [
+              "T1"
+            ],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": -2,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 2,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": -2,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 2,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          },
+          {
+            "wid": "W2",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "jia/p501",
+              "R3": "yi/p1499",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [
+              "T1"
+            ],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          }
+        ],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "alpha-four-receipts",
+          "receipt_count": 4,
+          "device_count": 2,
+          "point_count": 4,
+          "ticket_count": 1,
+          "problems": [],
+          "calibration_combos": 4,
+          "structural_worlds": 4,
+          "ticket_audit": [
+            {
+              "tid": "T1",
+              "kind": "receipt_interval",
+              "satisfied": 2,
+              "evaluated": 4
+            }
+          ],
+          "feasible_worlds": 2
+        }
+      }
+    },
+    {
+      "stage": "3",
+      "title": "间距票 T2：甲1501 比 乙1499 晚 2µs（仅 T2）",
+      "evidence": [
+        {
+          "tid": "T2",
+          "kind": "point_interval",
+          "frm": "yi/p1499",
+          "to": "jia/p1501",
+          "delta_us": 2,
+          "note": "甲的 1501 点实际时刻比乙的 1499 点晚 2µs"
+        }
+      ],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "alpha-four-receipts",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [
+          {
+            "tid": "T2",
+            "kind": "point_interval",
+            "receipt": null,
+            "point": null,
+            "frm": "yi/p1499",
+            "to": "jia/p1501",
+            "delta_us": 2,
+            "note": "甲的 1501 点实际时刻比乙的 1499 点晚 2µs"
+          }
+        ],
+        "summary": {
+          "feasible_world_count": 2,
+          "truncated": false,
+          "determined_assignment": {
+            "R1": "yi/p499",
+            "R4": "jia/p1501"
+          },
+          "determined_calibration": {
+            "jia": 0,
+            "yi": 0
+          },
+          "determined_receipt_actual_us": {
+            "R1": 499,
+            "R4": 1501
+          }
+        },
+        "worlds": [
+          {
+            "wid": "W1",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "jia/p501",
+              "R3": "yi/p1499",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [
+              "T2"
+            ],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          },
+          {
+            "wid": "W2",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "yi/p1499",
+              "R3": "jia/p501",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 1499,
+              "R3": 501,
+              "R4": 1501
+            },
+            "ticket_ids": [
+              "T2"
+            ],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          }
+        ],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "alpha-four-receipts",
+          "receipt_count": 4,
+          "device_count": 2,
+          "point_count": 4,
+          "ticket_count": 1,
+          "problems": [],
+          "calibration_combos": 4,
+          "structural_worlds": 4,
+          "ticket_audit": [
+            {
+              "tid": "T2",
+              "kind": "point_interval",
+              "satisfied": 2,
+              "evaluated": 4
+            }
+          ],
+          "feasible_worlds": 2
+        }
+      }
+    },
+    {
+      "stage": "4",
+      "title": "两张间距票同收：T1+T2 后唯一确定",
+      "evidence": [
+        {
+          "tid": "T1",
+          "kind": "receipt_interval",
+          "frm": "R2",
+          "to": "R3",
+          "delta_us": 998,
+          "note": "第三收件实际时刻减第二收件为 998µs"
+        },
+        {
+          "tid": "T2",
+          "kind": "point_interval",
+          "frm": "yi/p1499",
+          "to": "jia/p1501",
+          "delta_us": 2,
+          "note": "甲的 1501 点实际时刻比乙的 1499 点晚 2µs"
+        }
+      ],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "alpha-four-receipts",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [
+          {
+            "tid": "T1",
+            "kind": "receipt_interval",
+            "receipt": null,
+            "point": null,
+            "frm": "R2",
+            "to": "R3",
+            "delta_us": 998,
+            "note": "第三收件实际时刻减第二收件为 998µs"
+          },
+          {
+            "tid": "T2",
+            "kind": "point_interval",
+            "receipt": null,
+            "point": null,
+            "frm": "yi/p1499",
+            "to": "jia/p1501",
+            "delta_us": 2,
+            "note": "甲的 1501 点实际时刻比乙的 1499 点晚 2µs"
+          }
+        ],
+        "summary": {
+          "feasible_world_count": 1,
+          "truncated": false,
+          "determined_assignment": {
+            "R1": "yi/p499",
+            "R2": "jia/p501",
+            "R3": "yi/p1499",
+            "R4": "jia/p1501"
+          },
+          "determined_calibration": {
+            "jia": 0,
+            "yi": 0
+          },
+          "determined_receipt_actual_us": {
+            "R1": 499,
+            "R2": 501,
+            "R3": 1499,
+            "R4": 1501
+          }
+        },
+        "worlds": [
+          {
+            "wid": "W1",
+            "calibration": {
+              "jia": 0,
+              "yi": 0
+            },
+            "assignment": {
+              "R1": "yi/p499",
+              "R2": "jia/p501",
+              "R3": "yi/p1499",
+              "R4": "jia/p1501"
+            },
+            "point_actual_us": {
+              "jia/p501": 501,
+              "jia/p1501": 1501,
+              "yi/p499": 499,
+              "yi/p1499": 1499
+            },
+            "receipt_actual_us": {
+              "R1": 499,
+              "R2": 501,
+              "R3": 1499,
+              "R4": 1501
+            },
+            "ticket_ids": [
+              "T1",
+              "T2"
+            ],
+            "rows": [
+              {
+                "receipt_id": "R1",
+                "ordinal": 1,
+                "archived_bson_ms": 0,
+                "point_ref": "yi/p499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p499",
+                "point_label": "499",
+                "raw_us": 499,
+                "calibration_offset_us": 0,
+                "actual_us": 499,
+                "actual_utc_iso": "1970-01-01T00:00:00.000499+00:00",
+                "rewritten_bson_ms": 0,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "jia/p501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p501",
+                "point_label": "501",
+                "raw_us": 501,
+                "calibration_offset_us": 0,
+                "actual_us": 501,
+                "actual_utc_iso": "1970-01-01T00:00:00.000501+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R3",
+                "ordinal": 3,
+                "archived_bson_ms": 1,
+                "point_ref": "yi/p1499",
+                "device_id": "yi",
+                "device_label": "乙",
+                "point_id": "p1499",
+                "point_label": "1499",
+                "raw_us": 1499,
+                "calibration_offset_us": 0,
+                "actual_us": 1499,
+                "actual_utc_iso": "1970-01-01T00:00:00.001499+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "R4",
+                "ordinal": 4,
+                "archived_bson_ms": 2,
+                "point_ref": "jia/p1501",
+                "device_id": "jia",
+                "device_label": "甲",
+                "point_id": "p1501",
+                "point_label": "1501",
+                "raw_us": 1501,
+                "calibration_offset_us": 0,
+                "actual_us": 1501,
+                "actual_utc_iso": "1970-01-01T00:00:00.001501+00:00",
+                "rewritten_bson_ms": 2,
+                "ms_consistent": true
+              }
+            ]
+          }
+        ],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "alpha-four-receipts",
+          "receipt_count": 4,
+          "device_count": 2,
+          "point_count": 4,
+          "ticket_count": 2,
+          "problems": [],
+          "calibration_combos": 4,
+          "structural_worlds": 4,
+          "ticket_audit": [
+            {
+              "tid": "T1",
+              "kind": "receipt_interval",
+              "satisfied": 2,
+              "evaluated": 4
+            },
+            {
+              "tid": "T2",
+              "kind": "point_interval",
+              "satisfied": 2,
+              "evaluated": 4
+            }
+          ],
+          "feasible_worlds": 1
+        }
+      }
+    },
+    {
+      "stage": "5",
+      "title": "整批无解示例：E1 与矛盾间距票 X1 同收",
+      "evidence": [
+        {
+          "tid": "E1",
+          "kind": "attribution",
+          "receipt": "R2",
+          "point": "jia/p501",
+          "note": "补证：第二个收件确是甲设备原始 501µs 测点"
+        },
+        {
+          "tid": "X1",
+          "kind": "receipt_interval",
+          "frm": "R2",
+          "to": "R3",
+          "delta_us": 0,
+          "note": "与 E1 定出的 998µs 间距矛盾的示例票"
+        }
+      ],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "alpha-four-receipts",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [
+          {
+            "tid": "E1",
+            "kind": "attribution",
+            "receipt": "R2",
+            "point": "jia/p501",
+            "frm": null,
+            "to": null,
+            "delta_us": null,
+            "note": "补证：第二个收件确是甲设备原始 501µs 测点"
+          },
+          {
+            "tid": "X1",
+            "kind": "receipt_interval",
+            "receipt": null,
+            "point": null,
+            "frm": "R2",
+            "to": "R3",
+            "delta_us": 0,
+            "note": "与 E1 定出的 998µs 间距矛盾的示例票"
+          }
+        ],
+        "summary": {
+          "feasible_world_count": 0,
+          "truncated": false,
+          "determined_assignment": {},
+          "determined_calibration": null,
+          "determined_receipt_actual_us": {}
+        },
+        "worlds": [],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "alpha-four-receipts",
+          "receipt_count": 4,
+          "device_count": 2,
+          "point_count": 4,
+          "ticket_count": 2,
+          "problems": [],
+          "calibration_combos": 4,
+          "structural_worlds": 1,
+          "ticket_audit": [
+            {
+              "tid": "E1",
+              "kind": "attribution",
+              "satisfied": 1,
+              "evaluated": 1
+            },
+            {
+              "tid": "X1",
+              "kind": "receipt_interval",
+              "satisfied": 0,
+              "evaluated": 1
+            }
+          ],
+          "feasible_worlds": 0
+        }
+      }
+    },
+    {
+      "stage": "6",
+      "title": "单机 600/700、许可 +0/+100、两张依序 1ms 收件（无补证）",
+      "evidence": [],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "gamma-600-700",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [],
+        "summary": {
+          "feasible_world_count": 2,
+          "truncated": false,
+          "determined_assignment": {
+            "Q1": "ding/p600",
+            "Q2": "ding/p700"
+          },
+          "determined_calibration": null,
+          "determined_receipt_actual_us": {}
+        },
+        "worlds": [
+          {
+            "wid": "W1",
+            "calibration": {
+              "ding": 0
+            },
+            "assignment": {
+              "Q1": "ding/p600",
+              "Q2": "ding/p700"
+            },
+            "point_actual_us": {
+              "ding/p600": 600,
+              "ding/p700": 700
+            },
+            "receipt_actual_us": {
+              "Q1": 600,
+              "Q2": 700
+            },
+            "ticket_ids": [],
+            "rows": [
+              {
+                "receipt_id": "Q1",
+                "ordinal": 1,
+                "archived_bson_ms": 1,
+                "point_ref": "ding/p600",
+                "device_id": "ding",
+                "device_label": "丁",
+                "point_id": "p600",
+                "point_label": "600",
+                "raw_us": 600,
+                "calibration_offset_us": 0,
+                "actual_us": 600,
+                "actual_utc_iso": "1970-01-01T00:00:00.000600+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "Q2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "ding/p700",
+                "device_id": "ding",
+                "device_label": "丁",
+                "point_id": "p700",
+                "point_label": "700",
+                "raw_us": 700,
+                "calibration_offset_us": 0,
+                "actual_us": 700,
+                "actual_utc_iso": "1970-01-01T00:00:00.000700+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              }
+            ]
+          },
+          {
+            "wid": "W2",
+            "calibration": {
+              "ding": 100
+            },
+            "assignment": {
+              "Q1": "ding/p600",
+              "Q2": "ding/p700"
+            },
+            "point_actual_us": {
+              "ding/p600": 700,
+              "ding/p700": 800
+            },
+            "receipt_actual_us": {
+              "Q1": 700,
+              "Q2": 800
+            },
+            "ticket_ids": [],
+            "rows": [
+              {
+                "receipt_id": "Q1",
+                "ordinal": 1,
+                "archived_bson_ms": 1,
+                "point_ref": "ding/p600",
+                "device_id": "ding",
+                "device_label": "丁",
+                "point_id": "p600",
+                "point_label": "600",
+                "raw_us": 600,
+                "calibration_offset_us": 100,
+                "actual_us": 700,
+                "actual_utc_iso": "1970-01-01T00:00:00.000700+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              },
+              {
+                "receipt_id": "Q2",
+                "ordinal": 2,
+                "archived_bson_ms": 1,
+                "point_ref": "ding/p700",
+                "device_id": "ding",
+                "device_label": "丁",
+                "point_id": "p700",
+                "point_label": "700",
+                "raw_us": 700,
+                "calibration_offset_us": 100,
+                "actual_us": 800,
+                "actual_utc_iso": "1970-01-01T00:00:00.000800+00:00",
+                "rewritten_bson_ms": 1,
+                "ms_consistent": true
+              }
+            ]
+          }
+        ],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "gamma-600-700",
+          "receipt_count": 2,
+          "device_count": 1,
+          "point_count": 2,
+          "ticket_count": 0,
+          "problems": [],
+          "calibration_combos": 2,
+          "structural_worlds": 2,
+          "ticket_audit": [],
+          "feasible_worlds": 2
+        }
+      }
+    },
+    {
+      "stage": "7",
+      "title": "Gamma 混算伪票无解",
+      "evidence": [
+        {
+          "tid": "G2",
+          "kind": "point_interval",
+          "frm": "ding/p600",
+          "to": "ding/p700",
+          "delta_us": 200,
+          "note": "把 +0 校时下的 700 与 +100 校时下的 600 混算才会得到的伪差值"
+        }
+      ],
+      "result": {
+        "format": "gsb-reconcile-result/1",
+        "business_key": "GSB1109-PERSONAL-62277",
+        "shift_id": "gamma-600-700",
+        "base_iso": "1970-01-01T00:00:00+00:00",
+        "evidence": [
+          {
+            "tid": "G2",
+            "kind": "point_interval",
+            "receipt": null,
+            "point": null,
+            "frm": "ding/p600",
+            "to": "ding/p700",
+            "delta_us": 200,
+            "note": "把 +0 校时下的 700 与 +100 校时下的 600 混算才会得到的伪差值"
+          }
+        ],
+        "summary": {
+          "feasible_world_count": 0,
+          "truncated": false,
+          "determined_assignment": {},
+          "determined_calibration": null,
+          "determined_receipt_actual_us": {}
+        },
+        "worlds": [],
+        "diagnostics": {
+          "business_key": "GSB1109-PERSONAL-62277",
+          "shift_id": "gamma-600-700",
+          "receipt_count": 2,
+          "device_count": 1,
+          "point_count": 2,
+          "ticket_count": 1,
+          "problems": [],
+          "calibration_combos": 2,
+          "structural_worlds": 2,
+          "ticket_audit": [
+            {
+              "tid": "G2",
+              "kind": "point_interval",
+              "satisfied": 0,
+              "evaluated": 2
+            }
+          ],
+          "feasible_worlds": 0
+        }
+      }
+    }
+  ],
+  "archive_scopes": [
+    {
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "alpha-four-receipts",
+      "receipt_ranges": 4,
+      "point_ranges": 4,
+      "bson_ranges": 4,
+      "devices": [
+        "jia",
+        "yi"
+      ]
+    },
+    {
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "gamma-600-700",
+      "receipt_ranges": 2,
+      "point_ranges": 2,
+      "bson_ranges": 0,
+      "devices": [
+        "ding"
+      ]
+    },
+    {
+      "business_key": "GSB1109-OTHER",
+      "shift_id": "beta-isolated-device",
+      "receipt_ranges": 2,
+      "point_ranges": 2,
+      "bson_ranges": 0,
+      "devices": [
+        "bing"
+      ]
+    }
+  ]
+}

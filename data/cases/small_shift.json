@@ -1,0 +1,91 @@
+{
+  "format": "gsb-reconcile-case/1",
+  "business_key": "GSB1109-PERSONAL-62277",
+  "shift_id": "alpha-four-receipts",
+  "base_iso": "1970-01-01T00:00:00+00:00",
+  "source": "data/cases",
+  "receipts": [
+    {
+      "rid": "R1",
+      "order": 0,
+      "bson_ms": 0,
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "alpha-four-receipts",
+      "archived_at_iso": null,
+      "source": ""
+    },
+    {
+      "rid": "R2",
+      "order": 1,
+      "bson_ms": 1,
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "alpha-four-receipts",
+      "archived_at_iso": null,
+      "source": ""
+    },
+    {
+      "rid": "R3",
+      "order": 2,
+      "bson_ms": 1,
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "alpha-four-receipts",
+      "archived_at_iso": null,
+      "source": ""
+    },
+    {
+      "rid": "R4",
+      "order": 3,
+      "bson_ms": 2,
+      "business_key": "GSB1109-PERSONAL-62277",
+      "shift_id": "alpha-four-receipts",
+      "archived_at_iso": null,
+      "source": ""
+    }
+  ],
+  "devices": [
+    {
+      "did": "jia",
+      "label": "甲",
+      "permits": [
+        0,
+        -2
+      ],
+      "points": [
+        {
+          "pid": "p501",
+          "raw_us": 501,
+          "seq": 0,
+          "label": "501"
+        },
+        {
+          "pid": "p1501",
+          "raw_us": 1501,
+          "seq": 1,
+          "label": "1501"
+        }
+      ]
+    },
+    {
+      "did": "yi",
+      "label": "乙",
+      "permits": [
+        0,
+        2
+      ],
+      "points": [
+        {
+          "pid": "p499",
+          "raw_us": 499,
+          "seq": 0,
+          "label": "499"
+        },
+        {
+          "pid": "p1499",
+          "raw_us": 1499,
+          "seq": 1,
+          "label": "1499"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "tid": "T2",
+    "kind": "point_interval",
+    "frm": "yi/p1499",
+    "to": "jia/p1501",
+    "delta_us": 2,
+    "note": "甲的 1501 点实际时刻比乙的 1499 点晚 2µs"
+  }
+]

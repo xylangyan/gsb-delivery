@@ -24,7 +24,7 @@ class NewInstall(install):
 setup(
     name="bson",
     version="0.5.10",
-    packages=["bson"],
+    packages=["bson", "reconcile"],
     install_requires=["python-dateutil>=2.4.0", "six>=1.9.0"],
     author="Ayun Park",
     author_email="iamparkayun@gmail.com",
@@ -34,6 +34,11 @@ setup(
     license="BSD",
     keywords="BSON codec",
     url="http://github.com/py-bson/bson",
+    entry_points={
+        "console_scripts": [
+            "gsb-reconcile=reconcile.cli:main",
+        ],
+    },
     classifiers=[
         'Programming Language :: Python :: 3.9',
         'Programming Language :: Python :: 3.10',
