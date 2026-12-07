@@ -60,6 +60,7 @@ class CompoundFileStream(io.RawIOBase):
         self._sectors = array(native_str('L'))
         self._sector_index = None
         self._sector_offset = None
+        self._truncated = False
 
     def _load_sectors(self, start, fat):
         # To guard against cyclic FAT chains we use the tortoise'n'hare
@@ -161,17 +162,22 @@ class CompoundFileStream(io.RawIOBase):
             n = max(0, self._length - self.tell())
         else:
             n = max(0, min(n, self._length - self.tell()))
-        result = bytearray(n)
-        i = 0
-        while i < n:
-            buf = self.read1(n - i)
+        result = bytearray()
+        while len(result) < n:
+            buf = self.read1(n - len(result))
             if not buf:
-                warnings.warn(
-                    CompoundFileTruncatedWarning(
-                        'compound document appears to be truncated'))
+                # No new bytes at all while content is still declared: stop
+                # here rather than filling the remainder with zeros or
+                # skipping ahead to later sectors. Reaching the declared end
+                # (or a read(0) call) never enters this branch, so only real
+                # truncation is reported.
+                if not self._truncated:
+                    self._truncated = True
+                    warnings.warn(
+                        CompoundFileTruncatedWarning(
+                            'compound document appears to be truncated'))
                 break
-            result[i:i + len(buf)] = buf
-            i += len(buf)
+            result.extend(buf)
         return bytes(result)
 
 
@@ -216,7 +222,11 @@ class CompoundFileNormalStream(CompoundFileStream):
                 self._sectors[self._sector_index] * self._sector_size) +
                 self._sector_offset)
         result = self._mmap[offset:offset + n]
-        self._set_pos(self.tell() + n)
+        # The underlying read may legitimately return fewer than the requested
+        # number of bytes (a short read). Only advance the stream position by
+        # the number of bytes actually received so the next read continues from
+        # the same physical location instead of jumping to the next sector.
+        self._set_pos(self.tell() + len(result))
         return result
 
 
@@ -264,10 +274,17 @@ class CompoundFileMiniStream(CompoundFileStream):
         if n == 0:
             return b''
         result = self._file.read1(n)
-        # Only perform a seek to a different sector if we've crossed into one
-        if self._sector_offset + n < self._sector_size:
-            self._sector_offset += n
+        received = len(result)
+        if received == 0:
+            # A short (empty) read must not move the stream position at all;
+            # the next attempt retries the same physical location.
+            return result
+        # Only perform a seek to a different sector if the bytes actually
+        # received have crossed into one; otherwise advance within the current
+        # mini sector by the amount delivered by the backing stream.
+        if self._sector_offset + received < self._sector_size:
+            self._sector_offset += received
         else:
-            self._set_pos(self.tell() + n)
+            self._set_pos(self.tell() + received)
         return result
 

@@ -61,12 +61,31 @@ class FakeMemoryMap(object):
     """
 
     def __init__(self, f):
-        self._lock = threading.Lock()
+        # Every emulated mapping wrapping the same underlying object shares a
+        # single re-entrant lock. More than one CompoundFileReader (and the
+        # streams opened from them) can be built on one fileno-less object;
+        # sharing the lock serializes all their physical seek/read access so a
+        # read from one can never borrow another's file position.
+        shared_lock = getattr(f, '_compoundfiles_mmap_lock', None)
+        if shared_lock is None:
+            shared_lock = threading.RLock()
+            try:
+                f._compoundfiles_mmap_lock = shared_lock
+            except (AttributeError, TypeError):
+                # The underlying object refuses arbitrary attributes; this
+                # mapping falls back to a private lock.
+                pass
+        self._lock = shared_lock
         self._file = f
         with self._lock:
-            f.seek(0, io.SEEK_END)
-            self._size = f.tell()
-            f.seek(0)
+            save_pos = f.tell()
+            try:
+                f.seek(0, io.SEEK_END)
+                self._size = f.tell()
+            finally:
+                # Leave the caller's own position untouched, even if the size
+                # probe raised.
+                f.seek(save_pos)
 
     def _read_only(self):
         raise TypeError('fake mmap is read-only')
@@ -76,6 +95,10 @@ class FakeMemoryMap(object):
 
     def __getitem__(self, key):
         with self._lock:
+            # Snapshot the caller's position on entry. Because every mapping
+            # operation shares the lock and restores this position before
+            # releasing it, the file is always at the caller's external
+            # position here, never at another reader's transient seek target.
             save_pos = self._file.tell()
             try:
                 if not isinstance(key, slice):
@@ -121,6 +144,8 @@ class FakeMemoryMap(object):
                 else:
                     raise ValueError('slice step cannot be zero')
             finally:
+                # Always hand the underlying file back at the position the
+                # caller left it, including when the read was short or raised.
                 self._file.seek(save_pos)
 
     def __contains__(self, value):
@@ -217,4 +242,3 @@ class FakeMemoryMap(object):
 
     def write_byte(self, byte):
         self._read_only()
-

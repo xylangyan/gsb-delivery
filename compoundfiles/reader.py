@@ -181,7 +181,13 @@ class CompoundFileReader(object):
             # It's a file-like object without a valid file descriptor; use
             # our fake mmap class (if it supports seek and tell)
             try:
-                self._file.seek(0)
+                # A zero-length relative seek validates seek()/tell() but does
+                # not move the position the caller left on the object, so it is
+                # safe even when another reader is mid-read. All coordinated
+                # position handling (including restoring the caller's position)
+                # is the job of the FakeMemoryMap, which shares its lock with
+                # any other mapping of the same underlying object.
+                self._file.seek(0, io.SEEK_CUR)
                 self._file.tell()
             except (IOError, AttributeError):
                 raise TypeError(
