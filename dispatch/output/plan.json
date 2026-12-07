@@ -1,0 +1,1298 @@
+{
+  "ticket": "GSB1109-PERSONAL-60178",
+  "core": {
+    "work_order": "dispatch/work_orders/gsb1109-60178-core.json",
+    "result": {
+      "ticket": "GSB1109-PERSONAL-60178-CORE",
+      "cost_mode": "flat",
+      "total_cost": 6,
+      "sequence": [
+        "A",
+        "C",
+        "B"
+      ],
+      "assignments": {
+        "G-AC": "W2",
+        "B": "W2"
+      },
+      "tie_key": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "events": [
+        {
+          "item_id": "A",
+          "registration_order": 1,
+          "requested": "plan.tar.gz",
+          "wire_name": "plan.tar.gz",
+          "hit": "plan.tar.gz",
+          "role": "file",
+          "renamed": false,
+          "probes": [
+            {
+              "candidate": "plan.tar.gz",
+              "counter": null,
+              "occupied": false,
+              "renamed": false
+            }
+          ],
+          "blockers": [],
+          "status": "placed",
+          "error_class": null,
+          "error_message": null,
+          "clash_path": null,
+          "clash_occupant": null,
+          "clash_role": null
+        },
+        {
+          "item_id": "C",
+          "registration_order": 2,
+          "requested": "plan (1).tar.gz/receipt.txt",
+          "wire_name": "plan (1).tar.gz/receipt.txt",
+          "hit": "plan (1).tar.gz/receipt.txt",
+          "role": "file",
+          "renamed": false,
+          "probes": [
+            {
+              "candidate": "plan (1).tar.gz/receipt.txt",
+              "counter": null,
+              "occupied": false,
+              "renamed": false
+            }
+          ],
+          "blockers": [],
+          "status": "placed",
+          "error_class": null,
+          "error_message": null,
+          "clash_path": null,
+          "clash_occupant": null,
+          "clash_role": null
+        },
+        {
+          "item_id": "B",
+          "registration_order": 3,
+          "requested": "plan.tar.gz",
+          "wire_name": "plan.tar.gz",
+          "hit": "plan (2).tar.gz",
+          "role": "file",
+          "renamed": true,
+          "probes": [
+            {
+              "candidate": "plan (1).tar.gz",
+              "counter": 1,
+              "occupied": true,
+              "renamed": true
+            },
+            {
+              "candidate": "plan (2).tar.gz",
+              "counter": 2,
+              "occupied": false,
+              "renamed": true
+            }
+          ],
+          "blockers": [
+            {
+              "path": "plan.tar.gz",
+              "item_id": "A",
+              "role": "file"
+            },
+            {
+              "path": "plan (1).tar.gz",
+              "item_id": "C",
+              "role": "directory"
+            }
+          ],
+          "status": "placed",
+          "error_class": null,
+          "error_message": null,
+          "clash_path": null,
+          "clash_occupant": null,
+          "clash_role": null
+        }
+      ],
+      "sequences_evaluated": 1,
+      "feasible_sequence_count": 1
+    },
+    "seal": {
+      "path": "dispatch/output/delivery-core.zip",
+      "bytes": 859,
+      "receipt_checks": [
+        {
+          "item_id": "A",
+          "signed_path": "plan.tar.gz",
+          "port_hit": "plan.tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "B",
+          "signed_path": "plan (2).tar.gz",
+          "port_hit": "plan (2).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "C",
+          "signed_path": "plan (1).tar.gz/receipt.txt",
+          "port_hit": "plan (1).tar.gz/receipt.txt",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        }
+      ]
+    }
+  },
+  "full_ticket": {
+    "work_order": "dispatch/work_orders/gsb1109-60178.json",
+    "planner": {
+      "sequences_evaluated": 2,
+      "feasible_sequence_count": 0,
+      "feasible": false
+    },
+    "diagnosis": {
+      "ticket": "GSB1109-PERSONAL-60178",
+      "irreducible_collisions": [
+        {
+          "signed_path": "plan (2).tar.gz",
+          "file_item_id": "B",
+          "file_receipt": "plan (2).tar.gz",
+          "directory_item_id": "D",
+          "directory_path": "plan (2).tar.gz/preview.txt",
+          "relation": "implicit_parent",
+          "explanation": "签收位置 \"plan (2).tar.gz\" 被 B 要求作为文件可读，又被 D 的文件父目录要求作为目录；同一 ZIP 路径不能同时是文件和目录，任何发送顺序都只能满足一侧。"
+        }
+      ],
+      "headline_cause": {
+        "signed_path": "plan (2).tar.gz",
+        "blocked_item_id": "D",
+        "first_write_item_id": "B",
+        "first_write_hit": "plan (2).tar.gz",
+        "first_write_role": "file",
+        "trial_label": "叙事推荐序 A→C→B→D",
+        "cause": "在顺序“叙事推荐序 A→C→B→D”中，原件 B 的实际写口动作先把签收位置 \"plan (2).tar.gz\" 注册为文件（命中 \"plan (2).tar.gz\"）；随后 D 写入 \"plan (2).tar.gz/preview.txt\" 时，ZipKit::PathSet 以 ZipKit::PathSet::DirectoryClobbersFile 拒绝该动作（未写本地头、未占名）。"
+      },
+      "trials": [
+        {
+          "label": "审批单原序",
+          "sequence": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "all_receipts_readable": false,
+          "receipt_results": [
+            {
+              "item_id": "A",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan.tar.gz",
+              "actual_hit": "plan.tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "B",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan (2).tar.gz",
+              "actual_hit": "plan (1).tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": false,
+              "blocking_event": null
+            },
+            {
+              "item_id": "C",
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "signed_path": "plan (1).tar.gz/receipt.txt",
+              "actual_hit": null,
+              "role": null,
+              "status": null,
+              "readable": false,
+              "blocking_event": {
+                "clash_path": "plan (1).tar.gz",
+                "clash_occupant": "B",
+                "clash_role": "file",
+                "error_class": "ZipKit::PathSet::DirectoryClobbersFile"
+              }
+            },
+            {
+              "item_id": "D",
+              "requested": "plan (2).tar.gz/preview.txt",
+              "signed_path": "plan (2).tar.gz/preview.txt",
+              "actual_hit": "plan (2).tar.gz/preview.txt",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            }
+          ],
+          "events": [
+            {
+              "item_id": "A",
+              "registration_order": 1,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan.tar.gz",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan.tar.gz",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "B",
+              "registration_order": 2,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan (1).tar.gz",
+              "role": "file",
+              "renamed": true,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz",
+                  "counter": 1,
+                  "occupied": false,
+                  "renamed": true
+                }
+              ],
+              "blockers": [
+                {
+                  "path": "plan.tar.gz",
+                  "item_id": "A",
+                  "role": "file"
+                }
+              ],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "C",
+              "registration_order": null,
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "wire_name": "plan (1).tar.gz/receipt.txt",
+              "hit": "plan (1).tar.gz/receipt.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz/receipt.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "rejected",
+              "error_class": "ZipKit::PathSet::DirectoryClobbersFile",
+              "error_message": "The path \"plan (1).tar.gz\" which has to be added",
+              "clash_path": "plan (1).tar.gz",
+              "clash_occupant": "B",
+              "clash_role": "file"
+            },
+            {
+              "item_id": "D",
+              "registration_order": 3,
+              "requested": "plan (2).tar.gz/preview.txt",
+              "wire_name": "plan (2).tar.gz/preview.txt",
+              "hit": "plan (2).tar.gz/preview.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (2).tar.gz/preview.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            }
+          ]
+        },
+        {
+          "label": "叙事推荐序 A→C→B→D",
+          "sequence": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ],
+          "all_receipts_readable": false,
+          "receipt_results": [
+            {
+              "item_id": "A",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan.tar.gz",
+              "actual_hit": "plan.tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "B",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan (2).tar.gz",
+              "actual_hit": "plan (2).tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "C",
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "signed_path": "plan (1).tar.gz/receipt.txt",
+              "actual_hit": "plan (1).tar.gz/receipt.txt",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "D",
+              "requested": "plan (2).tar.gz/preview.txt",
+              "signed_path": "plan (2).tar.gz/preview.txt",
+              "actual_hit": null,
+              "role": null,
+              "status": null,
+              "readable": false,
+              "blocking_event": {
+                "clash_path": "plan (2).tar.gz",
+                "clash_occupant": "B",
+                "clash_role": "file",
+                "error_class": "ZipKit::PathSet::DirectoryClobbersFile"
+              }
+            }
+          ],
+          "events": [
+            {
+              "item_id": "A",
+              "registration_order": 1,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan.tar.gz",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan.tar.gz",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "C",
+              "registration_order": 2,
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "wire_name": "plan (1).tar.gz/receipt.txt",
+              "hit": "plan (1).tar.gz/receipt.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz/receipt.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "B",
+              "registration_order": 3,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan (2).tar.gz",
+              "role": "file",
+              "renamed": true,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz",
+                  "counter": 1,
+                  "occupied": true,
+                  "renamed": true
+                },
+                {
+                  "candidate": "plan (2).tar.gz",
+                  "counter": 2,
+                  "occupied": false,
+                  "renamed": true
+                }
+              ],
+              "blockers": [
+                {
+                  "path": "plan.tar.gz",
+                  "item_id": "A",
+                  "role": "file"
+                },
+                {
+                  "path": "plan (1).tar.gz",
+                  "item_id": "C",
+                  "role": "directory"
+                }
+              ],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "D",
+              "registration_order": null,
+              "requested": "plan (2).tar.gz/preview.txt",
+              "wire_name": "plan (2).tar.gz/preview.txt",
+              "hit": "plan (2).tar.gz/preview.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (2).tar.gz/preview.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "rejected",
+              "error_class": "ZipKit::PathSet::DirectoryClobbersFile",
+              "error_message": "The path \"plan (2).tar.gz\" which has to be added",
+              "clash_path": "plan (2).tar.gz",
+              "clash_occupant": "B",
+              "clash_role": "file"
+            }
+          ]
+        },
+        {
+          "label": "冲突对照 D 先于 B",
+          "sequence": [
+            "A",
+            "C",
+            "D",
+            "B"
+          ],
+          "all_receipts_readable": false,
+          "receipt_results": [
+            {
+              "item_id": "A",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan.tar.gz",
+              "actual_hit": "plan.tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "B",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan (2).tar.gz",
+              "actual_hit": "plan (3).tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": false,
+              "blocking_event": null
+            },
+            {
+              "item_id": "C",
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "signed_path": "plan (1).tar.gz/receipt.txt",
+              "actual_hit": "plan (1).tar.gz/receipt.txt",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "D",
+              "requested": "plan (2).tar.gz/preview.txt",
+              "signed_path": "plan (2).tar.gz/preview.txt",
+              "actual_hit": "plan (2).tar.gz/preview.txt",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            }
+          ],
+          "events": [
+            {
+              "item_id": "A",
+              "registration_order": 1,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan.tar.gz",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan.tar.gz",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "C",
+              "registration_order": 2,
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "wire_name": "plan (1).tar.gz/receipt.txt",
+              "hit": "plan (1).tar.gz/receipt.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz/receipt.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "D",
+              "registration_order": 3,
+              "requested": "plan (2).tar.gz/preview.txt",
+              "wire_name": "plan (2).tar.gz/preview.txt",
+              "hit": "plan (2).tar.gz/preview.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (2).tar.gz/preview.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "B",
+              "registration_order": 4,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan (3).tar.gz",
+              "role": "file",
+              "renamed": true,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz",
+                  "counter": 1,
+                  "occupied": true,
+                  "renamed": true
+                },
+                {
+                  "candidate": "plan (2).tar.gz",
+                  "counter": 2,
+                  "occupied": true,
+                  "renamed": true
+                },
+                {
+                  "candidate": "plan (3).tar.gz",
+                  "counter": 3,
+                  "occupied": false,
+                  "renamed": true
+                }
+              ],
+              "blockers": [
+                {
+                  "path": "plan.tar.gz",
+                  "item_id": "A",
+                  "role": "file"
+                },
+                {
+                  "path": "plan (1).tar.gz",
+                  "item_id": "C",
+                  "role": "directory"
+                },
+                {
+                  "path": "plan (2).tar.gz",
+                  "item_id": "D",
+                  "role": "directory"
+                }
+              ],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            }
+          ]
+        },
+        {
+          "label": "坏序 A→B 先到",
+          "sequence": [
+            "A",
+            "B",
+            "C"
+          ],
+          "all_receipts_readable": false,
+          "receipt_results": [
+            {
+              "item_id": "A",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan.tar.gz",
+              "actual_hit": "plan.tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": true,
+              "blocking_event": null
+            },
+            {
+              "item_id": "B",
+              "requested": "plan.tar.gz",
+              "signed_path": "plan (2).tar.gz",
+              "actual_hit": "plan (1).tar.gz",
+              "role": "file",
+              "status": "placed",
+              "readable": false,
+              "blocking_event": null
+            },
+            {
+              "item_id": "C",
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "signed_path": "plan (1).tar.gz/receipt.txt",
+              "actual_hit": null,
+              "role": null,
+              "status": null,
+              "readable": false,
+              "blocking_event": {
+                "clash_path": "plan (1).tar.gz",
+                "clash_occupant": "B",
+                "clash_role": "file",
+                "error_class": "ZipKit::PathSet::DirectoryClobbersFile"
+              }
+            },
+            {
+              "item_id": "D",
+              "requested": "plan (2).tar.gz/preview.txt",
+              "signed_path": "plan (2).tar.gz/preview.txt",
+              "actual_hit": null,
+              "role": null,
+              "status": null,
+              "readable": false,
+              "blocking_event": null
+            }
+          ],
+          "events": [
+            {
+              "item_id": "A",
+              "registration_order": 1,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan.tar.gz",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan.tar.gz",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "B",
+              "registration_order": 2,
+              "requested": "plan.tar.gz",
+              "wire_name": "plan.tar.gz",
+              "hit": "plan (1).tar.gz",
+              "role": "file",
+              "renamed": true,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz",
+                  "counter": 1,
+                  "occupied": false,
+                  "renamed": true
+                }
+              ],
+              "blockers": [
+                {
+                  "path": "plan.tar.gz",
+                  "item_id": "A",
+                  "role": "file"
+                }
+              ],
+              "status": "placed",
+              "error_class": null,
+              "error_message": null,
+              "clash_path": null,
+              "clash_occupant": null,
+              "clash_role": null
+            },
+            {
+              "item_id": "C",
+              "registration_order": null,
+              "requested": "plan (1).tar.gz/receipt.txt",
+              "wire_name": "plan (1).tar.gz/receipt.txt",
+              "hit": "plan (1).tar.gz/receipt.txt",
+              "role": "file",
+              "renamed": false,
+              "probes": [
+                {
+                  "candidate": "plan (1).tar.gz/receipt.txt",
+                  "counter": null,
+                  "occupied": false,
+                  "renamed": false
+                }
+              ],
+              "blockers": [],
+              "status": "rejected",
+              "error_class": "ZipKit::PathSet::DirectoryClobbersFile",
+              "error_message": "The path \"plan (1).tar.gz\" which has to be added",
+              "clash_path": "plan (1).tar.gz",
+              "clash_occupant": "B",
+              "clash_role": "file"
+            }
+          ]
+        }
+      ]
+    },
+    "seals": {
+      "conflict_acbd": "dispatch/output/conflict-ACBD.zip",
+      "conflict_acdb": "dispatch/output/conflict-ACDB.zip",
+      "order_abc_bad": "dispatch/output/order-ABC-bad.zip"
+    }
+  },
+  "literal_probe": {
+    "work_order": "dispatch/work_orders/literal_one_probe.json",
+    "plan": {
+      "ticket": "GSB1109-PERSONAL-60178-E-PROBE",
+      "cost_mode": "flat",
+      "total_cost": 6,
+      "sequence": [
+        "E1",
+        "E2"
+      ],
+      "assignments": {
+        "E1": "W2",
+        "E2": "W2"
+      },
+      "tie_key": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "events": [
+        {
+          "item_id": "E1",
+          "registration_order": 1,
+          "requested": "plan (1).tar.gz",
+          "wire_name": "plan (1).tar.gz",
+          "hit": "plan (1).tar.gz",
+          "role": "file",
+          "renamed": false,
+          "probes": [
+            {
+              "candidate": "plan (1).tar.gz",
+              "counter": null,
+              "occupied": false,
+              "renamed": false
+            }
+          ],
+          "blockers": [],
+          "status": "placed",
+          "error_class": null,
+          "error_message": null,
+          "clash_path": null,
+          "clash_occupant": null,
+          "clash_role": null
+        },
+        {
+          "item_id": "E2",
+          "registration_order": 2,
+          "requested": "plan (1).tar.gz",
+          "wire_name": "plan (1).tar.gz",
+          "hit": "plan (2).tar.gz",
+          "role": "file",
+          "renamed": true,
+          "probes": [
+            {
+              "candidate": "plan (1).tar.gz",
+              "counter": 1,
+              "occupied": true,
+              "renamed": true
+            },
+            {
+              "candidate": "plan (2).tar.gz",
+              "counter": 2,
+              "occupied": false,
+              "renamed": true
+            }
+          ],
+          "blockers": [
+            {
+              "path": "plan (1).tar.gz",
+              "item_id": "E1",
+              "role": "file"
+            },
+            {
+              "path": "plan (1).tar.gz",
+              "item_id": "E1",
+              "role": "file"
+            }
+          ],
+          "status": "placed",
+          "error_class": null,
+          "error_message": null,
+          "clash_path": null,
+          "clash_occupant": null,
+          "clash_role": null
+        }
+      ]
+    },
+    "seal": {
+      "path": "dispatch/output/probe-literal-one.zip",
+      "rows": [
+        {
+          "item_id": "E1",
+          "requested": "plan (1).tar.gz",
+          "wire_name": "plan (1).tar.gz",
+          "port_hit": "plan (1).tar.gz",
+          "role": "file",
+          "entry_order": 1,
+          "ok": true,
+          "error_class": null,
+          "error_message": null
+        },
+        {
+          "item_id": "E2",
+          "requested": "plan (1).tar.gz",
+          "wire_name": "plan (1).tar.gz",
+          "port_hit": "plan (2).tar.gz",
+          "role": "file",
+          "entry_order": 2,
+          "ok": true,
+          "error_class": null,
+          "error_message": null
+        }
+      ],
+      "reopened": [
+        {
+          "name": "plan (1).tar.gz",
+          "raw_name": "plan (1).tar.gz",
+          "directory": false,
+          "size": 27,
+          "crc": 887111226,
+          "body": "IDENTICAL-LITERAL-ONE-BODY\n"
+        },
+        {
+          "name": "plan (2).tar.gz",
+          "raw_name": "plan (2).tar.gz",
+          "directory": false,
+          "size": 27,
+          "crc": 887111226,
+          "body": "IDENTICAL-LITERAL-ONE-BODY\n"
+        }
+      ],
+      "receipt_checks": [
+        {
+          "item_id": "E1",
+          "signed_path": "plan (1).tar.gz",
+          "port_hit": "plan (1).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "E2",
+          "signed_path": "plan (2).tar.gz",
+          "port_hit": "plan (2).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        }
+      ]
+    }
+  },
+  "long_family": {
+    "work_order": "dispatch/work_orders/long_family.json",
+    "sequence": [
+      "U1",
+      "D0",
+      "L01",
+      "L02",
+      "P2",
+      "L03",
+      "P4",
+      "N5",
+      "P6",
+      "N7",
+      "P8",
+      "N9",
+      "L04",
+      "L05",
+      "L06",
+      "L07",
+      "L08",
+      "L09",
+      "L10",
+      "L11",
+      "L12"
+    ],
+    "total_cost": 6,
+    "search_nodes": 21,
+    "family_lines": [
+      "long (2).tar.gz/p2.txt base[P2:file]",
+      "long (4).tar.gz/p4.txt base[P4:file]",
+      "long (6).tar.gz/p6.txt base[P6:file]",
+      "long (8).tar.gz/p8.txt base[P8:file]",
+      "long.tar.gz base[L01:file] (1..18)[L02:file,P2:directory,L03:file,P4:directory,N5:file,P6:directory,N7:file,P8:directory,N9:file,L04:file,L05:file,L06:file,L07:file,L08:file,L09:file,L10:file,L11:file,L12:file]",
+      "客户回执 base[U1:directory]",
+      "客户回执/签收说明.txt base[U1:file]",
+      "空目录 base[D0:directory]",
+      "空目录/交付件 base[D0:directory]"
+    ],
+    "seal": {
+      "path": "dispatch/output/long-family.zip",
+      "bytes": 3757,
+      "receipt_checks": [
+        {
+          "item_id": "U1",
+          "signed_path": "客户回执/签收说明.txt",
+          "port_hit": "客户回执/签收说明.txt",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "D0",
+          "signed_path": "空目录/交付件",
+          "port_hit": "空目录/交付件/",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L01",
+          "signed_path": "long.tar.gz",
+          "port_hit": "long.tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L02",
+          "signed_path": "long (1).tar.gz",
+          "port_hit": "long (1).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "P2",
+          "signed_path": "long (2).tar.gz/p2.txt",
+          "port_hit": "long (2).tar.gz/p2.txt",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L03",
+          "signed_path": "long (3).tar.gz",
+          "port_hit": "long (3).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "P4",
+          "signed_path": "long (4).tar.gz/p4.txt",
+          "port_hit": "long (4).tar.gz/p4.txt",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "N5",
+          "signed_path": "long (5).tar.gz",
+          "port_hit": "long (5).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "P6",
+          "signed_path": "long (6).tar.gz/p6.txt",
+          "port_hit": "long (6).tar.gz/p6.txt",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "N7",
+          "signed_path": "long (7).tar.gz",
+          "port_hit": "long (7).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "P8",
+          "signed_path": "long (8).tar.gz/p8.txt",
+          "port_hit": "long (8).tar.gz/p8.txt",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "N9",
+          "signed_path": "long (9).tar.gz",
+          "port_hit": "long (9).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L04",
+          "signed_path": "long (10).tar.gz",
+          "port_hit": "long (10).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L05",
+          "signed_path": "long (11).tar.gz",
+          "port_hit": "long (11).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L06",
+          "signed_path": "long (12).tar.gz",
+          "port_hit": "long (12).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L07",
+          "signed_path": "long (13).tar.gz",
+          "port_hit": "long (13).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L08",
+          "signed_path": "long (14).tar.gz",
+          "port_hit": "long (14).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L09",
+          "signed_path": "long (15).tar.gz",
+          "port_hit": "long (15).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L10",
+          "signed_path": "long (16).tar.gz",
+          "port_hit": "long (16).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L11",
+          "signed_path": "long (17).tar.gz",
+          "port_hit": "long (17).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        },
+        {
+          "item_id": "L12",
+          "signed_path": "long (18).tar.gz",
+          "port_hit": "long (18).tar.gz",
+          "port_ok": true,
+          "entry_found": true,
+          "role_matches": true,
+          "bytes_match": true,
+          "readable_at_signed_path": true
+        }
+      ]
+    }
+  },
+  "duplicate_run_demo": {
+    "family_lines": [
+      "dup.tar.gz base[D00:file] (1..39)[D01:file,D02:file,D03:file,D04:file,D05:file,D06:file,D07:file,D08:file,D09:file,D10:file,D11:file,D12:file,D13:file,D14:file,D15:file,D16:file,D17:file,D18:file,D19:file,D20:file,D21:file,D22:file,D23:file,D24:file,D25:file,D26:file,D27:file,D28:file,D29:file,D30:file,D31:file,D32:file,D33:file,D34:file,D35:file,D36:file,D37:file,D38:file,D39:file]"
+    ],
+    "compressed_run": "(1..39)",
+    "seal": "dispatch/output/dup-40.zip",
+    "reopened_entries": 40
+  },
+  "artifacts": [
+    {
+      "path": "dispatch/output/delivery-core.zip",
+      "description": "最优核心批 A→C→B 的真实普通 ZIP（ZipKit 写口，auto_rename=true）"
+    },
+    {
+      "path": "dispatch/output/conflict-ACBD.zip",
+      "description": "叙事推荐序 A→C→B→D 实封：B 先占 plan (2).tar.gz 文件，D 的写口动作被拒绝（包内仅 A/B/C）"
+    },
+    {
+      "path": "dispatch/output/conflict-ACDB.zip",
+      "description": "对照序 A→C→D→B 实封：D 先建 plan (2).tar.gz 目录，B 被改号到 plan (3).tar.gz，B 签收不可读"
+    },
+    {
+      "path": "dispatch/output/order-ABC-bad.zip",
+      "description": "坏序 A→B→C 实封：B 取走 plan (1).tar.gz 文件，C 无法获得同名隐式目录，C 写口被拒绝"
+    },
+    {
+      "path": "dispatch/output/probe-literal-one.zip",
+      "description": "字面自带 (1) 的 plan (1).tar.gz 两件同正文附件探针；命中 (1) 与原位递增的 (2)"
+    },
+    {
+      "path": "dispatch/output/long-family.zip",
+      "description": "21 件长命名族胜出顺序的唯一真实整包（含 UTF-8 文件名与空目录）"
+    },
+    {
+      "path": "dispatch/output/dup-40.zip",
+      "description": "40 件同名 dup.tar.gz 连续编号段 (1..39) 压段演示的真实整包"
+    }
+  ]
+}

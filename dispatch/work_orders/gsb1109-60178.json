@@ -1,0 +1,55 @@
+{
+  "ticket": "GSB1109-PERSONAL-60178",
+  "title": "Plan 命名族发送台工单 · 整单（含必须发的 D）",
+  "cost_mode": "flat",
+  "windows": [
+    { "id": "W1", "label": "批准时段一 08:00-10:00（早班）", "cost": 12, "approval_index": 0 },
+    { "id": "W2", "label": "批准时段二 12:00-13:00（午间）", "cost": 6, "approval_index": 1 },
+    { "id": "W3", "label": "批准时段三 18:00-19:00（晚间）", "cost": 6, "approval_index": 2 }
+  ],
+  "groups": [
+    { "id": "G-AC", "label": "A 与 C 签在一起的送件组（先完成 A、C 再交 B）", "member_ids": ["A", "C"], "approval_index": 0 }
+  ],
+  "constraints": [
+    { "kind": "before", "before_id": "A", "after_id": "C", "note": "接收票：A 必须在 C 之前进入写口" },
+    { "kind": "first", "id": "A", "note": "接收票：A 首发" }
+  ],
+  "items": [
+    {
+      "id": "A",
+      "approval_index": 0,
+      "requested": "plan.tar.gz",
+      "kind": "file",
+      "body": "ORIGINAL-A\nrequested=plan.tar.gz\ncustomer-signed=plan.tar.gz (original name signed to A)\n",
+      "group_id": "G-AC",
+      "receipt": "plan.tar.gz",
+      "must_be_first": true
+    },
+    {
+      "id": "B",
+      "approval_index": 1,
+      "requested": "plan.tar.gz",
+      "kind": "file",
+      "body": "ORIGINAL-B\nrequested=plan.tar.gz\ncustomer-signed=plan (2).tar.gz\n",
+      "receipt": "plan (2).tar.gz"
+    },
+    {
+      "id": "C",
+      "approval_index": 2,
+      "requested": "plan (1).tar.gz/receipt.txt",
+      "kind": "file",
+      "body": "ORIGINAL-C\nrequested=plan (1).tar.gz/receipt.txt\n",
+      "group_id": "G-AC",
+      "receipt": "plan (1).tar.gz/receipt.txt"
+    },
+    {
+      "id": "D",
+      "approval_index": 3,
+      "requested": "plan (2).tar.gz/preview.txt",
+      "kind": "file",
+      "body": "ORIGINAL-D\nmandatory add-on: preview inside the plan (2).tar.gz directory\n",
+      "receipt": "plan (2).tar.gz/preview.txt",
+      "note": "必须发；其路径前缀 plan (2).tar.gz 要求该签收位置是目录，与 B 签的文件路径撞角色"
+    }
+  ]
+}

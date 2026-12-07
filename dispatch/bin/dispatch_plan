@@ -1,0 +1,71 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Dispatch desk planner CLI.
+#
+#   BUNDLE_GEMFILE=.gsb/Gemfile bundle exec ruby dispatch/bin/dispatch_plan \
+#       --work-order dispatch/work_orders/gsb1109-60178-core.json \
+#       --out-dir dispatch/output
+#
+# Modes:
+#   exhaustive  enumerate all constraint/group-valid sequences and optimise
+#               window cost with the approval-order tie-break (default,
+#               suitable for small/medium batches)
+#   family      goal-directed backtracking with compressed-state memoisation
+#               for long same-naming-family batches
+#
+# Writes plan.json (and diagnosis.json when no plan exists) into --out-dir
+# and prints a one-line summary. Exits 0 when a plan exists, 2 when the
+# ticket is infeasible (diagnosis written), 1 on usage/input error.
+
+require "optparse"
+require "json"
+require "fileutils"
+
+DISPATCH_ROOT = File.expand_path("..", __dir__)
+WORKSPACE_ROOT = File.expand_path("..", DISPATCH_ROOT)
+$LOAD_PATH.unshift(File.join(DISPATCH_ROOT, "lib"))
+$LOAD_PATH.unshift(File.join(WORKSPACE_ROOT, "lib"))
+
+require "dispatch"
+
+options = { mode: "exhaustive", out_dir: File.join(DISPATCH_ROOT, "output") }
+parser = OptionParser.new do |opts|
+  opts.banner = "Usage: dispatch_plan --work-order FILE [--out-dir DIR] [--mode exhaustive|family]"
+  opts.on("-w", "--work-order FILE", "Approval-sheet work order JSON") { |value| options[:work_order] = value }
+  opts.on("-o", "--out-dir DIR", "Directory for plan.json/diagnosis.json") { |value| options[:out_dir] = value }
+  opts.on("-m", "--mode MODE", "Planner mode: exhaustive (default) or family") { |value| options[:mode] = value }
+  opts.on("-h", "--help", "Show this help") { puts opts; exit 0 }
+end
+
+begin
+  parser.parse!(ARGV)
+  raise OptionParser::MissingArgument, "--work-order is required" if options[:work_order].nil?
+  raise ArgumentError, "unknown mode #{options[:mode].inspect}" unless %w[exhaustive family].include?(options[:mode])
+  work_order = Dispatch::WorkOrder.load_json(options[:work_order])
+  FileUtils.mkdir_p(options[:out_dir])
+
+  plan = if options[:mode] == "family"
+           Dispatch::FamilySearch.new(work_order).solve
+         else
+           result = Dispatch::Planner.new(work_order).exhaustive
+           result.plan
+         end
+
+  if plan
+    File.write(File.join(options[:out_dir], "plan.json"), JSON.pretty_generate(plan.to_h))
+    puts "PLAN #{work_order.ticket}: #{plan.sequence.join(' -> ')} | cost=#{plan.cost} | " \
+         "windows=#{plan.assignments.values.uniq.join(',')}"
+    exit 0
+  end
+
+  diagnosis = Dispatch::Diagnosis.new(work_order).run_standard_trials
+  File.write(File.join(options[:out_dir], "diagnosis.json"), JSON.pretty_generate(diagnosis.to_h))
+  puts "INFEASIBLE #{work_order.ticket}: #{diagnosis.collisions.size} irreducible collision(s); " \
+       "see #{File.join(options[:out_dir], 'diagnosis.json')}"
+  exit 2
+rescue OptionParser::ParseError, Dispatch::WorkOrderError, Errno::ENOENT => error
+  warn "dispatch_plan: #{error.message}"
+  warn parser.help
+  exit 1
+end

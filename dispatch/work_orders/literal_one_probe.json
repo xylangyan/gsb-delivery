@@ -1,0 +1,30 @@
+{
+  "ticket": "GSB1109-PERSONAL-60178-E-PROBE",
+  "title": "字面自带 (1) 的同后缀附件探针（两件正文完全相同也都要发）",
+  "cost_mode": "flat",
+  "windows": [
+    { "id": "W2", "label": "批准时段二 12:00-13:00（午间）", "cost": 6, "approval_index": 0 }
+  ],
+  "groups": [],
+  "constraints": [],
+  "items": [
+    {
+      "id": "E1",
+      "approval_index": 0,
+      "requested": "plan (1).tar.gz",
+      "kind": "file",
+      "body": "IDENTICAL-LITERAL-ONE-BODY\n",
+      "receipt": "plan (1).tar.gz",
+      "note": "字面本就带 (1) 的普通 .tar.gz 同后缀附件第一件"
+    },
+    {
+      "id": "E2",
+      "approval_index": 1,
+      "requested": "plan (1).tar.gz",
+      "kind": "file",
+      "body": "IDENTICAL-LITERAL-ONE-BODY\n",
+      "receipt": "plan (2).tar.gz",
+      "note": "同名同正文的第二件不同原件；冻结算法应把既有 (1) 原位递增为 (2)，不得追加第二段"
+    }
+  ]
+}
