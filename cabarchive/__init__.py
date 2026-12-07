@@ -8,3 +8,16 @@
 from cabarchive.file import CabFile
 from cabarchive.archive import CabArchive
 from cabarchive.errors import CorruptionError, NotSupportedError
+from cabarchive.selective import (
+    BlockKey,
+    BlockReader,
+    BlockContribution,
+    DirectoryParser,
+    FileReceipt,
+    FullBufferReader,
+    SelectiveReader,
+    SelectiveResult,
+    Shortage,
+    StampUse,
+    parse_directory,
+)

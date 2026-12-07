@@ -9,10 +9,16 @@
 
 import fnmatch
 
-from typing import Optional, List
+from typing import Optional, List, Sequence
 
 from cabarchive.file import CabFile
 from cabarchive.parser import CabArchiveParser
+from cabarchive.selective import (
+    BlockReader,
+    SelectiveReader,
+    SelectiveResult,
+    parse_directory,
+)
 from cabarchive.writer import CabArchiveWriter
 
 
@@ -125,6 +131,42 @@ class CabArchive(dict):
             The blob of memory that can be written to disk.
         """
         return CabArchiveWriter(self, compress=compress, sort=sort).write()
+
+    def read_selective(
+        self,
+        filenames: Sequence[str],
+        reader: BlockReader,
+        buf: bytes,
+        selector: Optional[SelectiveReader] = None,
+    ) -> SelectiveResult:
+        """Read only the requested files, fetching CFDATA blocks on demand.
+
+        The cabinet directory and CFDATA headers inside ``buf`` are parsed
+        first, but no block body is read unless ``reader`` hands it out.
+        Files whose blocks (or MSZIP dictionary bytes) are not currently
+        available are withheld and reported as exact missing ranges in
+        :attr:`SelectiveResult.pending`; every other requested file is still
+        delivered with a full provenance receipt.
+
+        Pass the same :class:`SelectiveReader` as ``selector`` across calls
+        to reuse already decoded blocks when quota is granted later; a fresh
+        selector is used when it is omitted.
+
+        Args:
+            self: A CabArchive instance.
+            filenames: CFFILE names to extract, in any order.
+            reader: proxy providing block bodies or stamped fragments.
+            buf: the raw cabinet bytes (header, directory, block headers).
+            selector: an optional reusable selective reader.
+
+        Raises:
+            CorruptionError: The cab file was invalid or corrupt.
+            NotSupportedError: The format was not supported.
+            KeyError: One of the filenames is not in the directory.
+        """
+        if selector is None:
+            selector = SelectiveReader(parse_directory(buf), reader)
+        return selector.read(filenames)
 
     @property
     def size(self) -> int:
