@@ -20,9 +20,23 @@ Mark Adler
 madler@alumni.caltech.edu
 """
 
+from .index import (
+    CodeOrigin,
+    MarkerHit,
+    MarkerIndex,
+    QueryResult,
+    build_marker_index,
+)
 from .unlzw import unlzw
 
 
-__all__ = ["unlzw"]
+__all__ = [
+    "CodeOrigin",
+    "MarkerHit",
+    "MarkerIndex",
+    "QueryResult",
+    "build_marker_index",
+    "unlzw",
+]
 
 __version__ = "0.2.3"

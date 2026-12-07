@@ -29,6 +29,37 @@ uncompressed_data = unlzw3.unlzw(Path('file.Z').read_bytes())
 uncompressed_data = unlzw3.unlzw(Path('file.Z'))
 ```
 
+## Marker index
+
+`build_marker_index` builds a reusable, read-only index of marker patterns
+inside an archive without ever retaining the decompressed byte stream. It
+reproduces the original whole-volume greedy cataloguing rule (longest match at
+each position, marker-table order breaking ties) in one streaming pass over the
+compressed codes. A CLEAR code or a code-width change never resets the scan.
+
+```python
+from unlzw3 import build_marker_index
+
+markers = [("ABAB", b"ABAB"), ("ABA", b"ABA"), ("BA", b"BA")]
+index = build_marker_index(Path('file.Z').read_bytes(), markers)
+
+result = index.query(1, 6)          # half-open decompressed range
+result.counts                       # {name: count} for starts in [1, 6)
+result.earliest                     # MarkerHit, or None when empty
+result.earliest.start               # decompressed start coordinate
+result.earliest.end                 # decompressed end coordinate
+result.earliest.origins             # CodeOrigin per contributing compressed code
+```
+
+Each `CodeOrigin` gives the code's bit position and width inside the
+compressed stream plus the half-open range of its emitted fragment that the
+match actually uses, so a match spanning several codes is attributed to each
+one. Queries only binary-search the retained arrays; the archive is not
+re-decompressed and the scan is not restarted, so a query window whose right
+edge cuts through a marker still counts that marker whenever it is complete in
+the volume as a whole.
+
+
 ## Contributions
 
 * reference C code: Mark Adler
