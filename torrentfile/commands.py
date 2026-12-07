@@ -37,6 +37,7 @@ Functions
 
 import os
 import sys
+import json
 import shutil
 import logging
 import configparser
@@ -51,6 +52,7 @@ from torrentfile.edit import edit_torrent
 from torrentfile.interactive import select_action
 from torrentfile.rebuild import Assembler
 from torrentfile.recheck import Checker
+from torrentfile.receipt import ReceiptChecker
 from torrentfile.torrent import TorrentAssembler, TorrentFile
 from torrentfile.utils import ArgumentError, check_path_writable
 
@@ -315,6 +317,58 @@ def recheck(args: Namespace) -> str:
     message = f"{content} <- {result}% -> {metafile}"
     padding = int(halfterm - (len(message) / 2)) * " "
     sys.stdout.write(padding + message + "\n")
+    sys.stdout.flush()
+    return result
+
+
+def receipt(args: Namespace) -> dict:
+    """
+    Execute receipt CLI sub-command.
+
+    Produces a per-chunk integrity receipt for a v1 torrent offline
+    copy.  Local files are only read, never modified.  Missing portions
+    of regular files are reported as missing and are never zero-filled;
+    only manifest entries declared with attr=p are verified as padding.
+
+    Parameters
+    ----------
+    args : Namespace
+        positional and optional arguments.
+
+    Returns
+    -------
+    dict
+        the per-chunk integrity receipt
+    """
+    metafile = args.metafile
+    content = args.content
+
+    if os.path.isdir(metafile):
+        raise ArgumentError(f"Error: Unable to parse directory {metafile}. "
+                            "Check the order of the parameters.")
+
+    candidates = None
+    if args.candidates:
+        with open(args.candidates, "r", encoding="utf-8") as candfile:
+            raw = json.load(candfile)
+        base = os.path.dirname(os.path.abspath(args.candidates))
+        candidates = {
+            key: [
+                item if os.path.isabs(item) else os.path.normpath(
+                    os.path.join(base, item)) for item in value
+            ]
+            for key, value in raw.items()
+        }
+
+    logger.debug("Receipt audit %s <---------------> %s", metafile, content)
+    checker = ReceiptChecker(metafile, content, candidates=candidates)
+    result = checker.results()
+
+    text = json.dumps(result, indent=2)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as outfile:
+            outfile.write(text + "\n")
+    sys.stdout.write(text + "\n")
     sys.stdout.flush()
     return result
 

@@ -260,7 +260,7 @@ def execute(args: List[str] = None) -> List[str]:
     subparsers = parser.add_subparsers(
         title="Commands",
         dest="command",
-        metavar="create, edit, info, magnet, recheck, rebuild, rename\n",
+        metavar="create, edit, info, magnet, recheck, receipt, rebuild, rename\n",
     )
 
     create_parser = subparsers.add_parser(
@@ -563,6 +563,54 @@ def execute(args: List[str] = None) -> List[str]:
 
     check_parser.set_defaults(func=commands.recheck)
 
+    receipt_parser = subparsers.add_parser(
+        "receipt",
+        help="""
+        audit a v1 torrent offline copy and emit a per-chunk integrity
+        receipt distinguishing real bytes, declared padding (attr=p),
+        missing segments, and digest mismatches. Local files are only
+        read, never modified.
+        """,
+        prefix_chars="-",
+        formatter_class=TorrentFileHelpFormatter,
+    )
+
+    receipt_parser.add_argument(
+        "metafile",
+        action="store",
+        metavar="<*.torrent>",
+        help="path to v1 .torrent file (the signed manifest).",
+    )
+
+    receipt_parser.add_argument(
+        "content",
+        action="store",
+        metavar="<content>",
+        help="path to content file or directory",
+    )
+
+    receipt_parser.add_argument(
+        "--candidates",
+        action="store",
+        metavar="<json>",
+        help="""
+        optional JSON file mapping manifest file paths to lists of
+        alternate local candidate copies. Each candidate must stand in
+        for the full declared length of its file; relative paths resolve
+        against the JSON file's directory.
+        """,
+    )
+
+    receipt_parser.add_argument(
+        "-o",
+        "--out",
+        action="store",
+        metavar="<path>",
+        help="also write the JSON receipt to this path",
+    )
+
+    receipt_parser.set_defaults(func=commands.receipt)
+
     rebuild_parser = subparsers.add_parser(
         "rebuild",
         help="""
@@ -636,6 +684,7 @@ def execute(args: List[str] = None) -> List[str]:
         "rename",
         "rebuild",
         "recheck",
+        "receipt",
     ]
     if not any(i for i in all_commands if i in args):
         start = 0
