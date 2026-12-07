@@ -1,13 +1,19 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from io import StringIO, TextIOBase
 from typing import Any
 
+from xsdata.formats.dataclass.serializers.config import SerializerConfig
 from xsdata.formats.dataclass.serializers.mixins import (
     EventGenerator,
     XmlWriter,
 )
 from xsdata.formats.dataclass.serializers.writers import DEFAULT_XML_WRITER
 from xsdata.utils import namespaces
+
+
+def occurrence_serializer_config() -> SerializerConfig:
+    """Return a serializer config with occurrence preservation enabled."""
+    return SerializerConfig(preserve_occurrences=True)
 
 
 @dataclass
@@ -51,3 +57,25 @@ class XmlSerializer(EventGenerator):
             ns_map=namespaces.clean_prefixes(ns_map) if ns_map else {},
         )
         handler.write(events)
+
+
+@dataclass
+class OccurrenceXmlSerializer(XmlSerializer):
+    """Xml serializer that replays sequence occurrence ordinals and states.
+
+    Use this serializer (or ``SerializerConfig(preserve_occurrences=True)``)
+    together with :class:`OccurrenceXmlParser` to roundtrip documents whose
+    repeated groups keep both explicit nil and absent occurrences.
+
+    Args:
+        config: The serializer config instance, defaults to occurrence mode
+        context: The models context instance
+        writer: The xml writer class
+    """
+
+    config: SerializerConfig = field(default_factory=occurrence_serializer_config)
+
+    def __post_init__(self) -> None:
+        """Copy the config and force occurrence preservation."""
+        if not self.config.preserve_occurrences:
+            self.config = replace(self.config, preserve_occurrences=True)

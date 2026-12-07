@@ -7,6 +7,16 @@ from xsdata.exceptions import ParserError
 from xsdata.formats.converter import converter
 from xsdata.formats.dataclass.context import XmlContext
 from xsdata.formats.dataclass.models.elements import XmlMeta, XmlVar
+from xsdata.formats.dataclass.occurrences import (
+    AnchorGroup,
+    OccurrenceList,
+    OccurrenceRecord,
+    OccurrenceTable,
+    UnattributedOccurrence,
+    attach_occurrence_table,
+    find_group_for_qname,
+    resolve_anchor_groups,
+)
 from xsdata.formats.dataclass.parsers import nodes
 from xsdata.formats.dataclass.parsers.config import ParserConfig
 from xsdata.formats.dataclass.parsers.mixins import XmlNode
@@ -37,6 +47,9 @@ class ElementNode(XmlNode):
         tail_processed: Whether the tail process is consumed
         wrappers: A mapping of child item qname to the queue of wrapper
             qnames the items were parsed under, in document order
+        occurrence_groups: The resolved anchor groups for the model
+        occurrence_records: The parsed occurrences in document order
+        occurrence_orphans: Group columns that appeared without an anchor
     """
 
     __slots__ = (
@@ -48,6 +61,13 @@ class ElementNode(XmlNode):
         "meta",
         "mixed",
         "ns_map",
+        "occurrence_counters",
+        "occurrence_groups",
+        "occurrence_latest",
+        "occurrence_orphans",
+        "occurrence_records",
+        "occurrence_sequences",
+        "occurrence_table",
         "position",
         "tail_processed",
         "wrappers",
@@ -86,6 +106,13 @@ class ElementNode(XmlNode):
         # wrappers that reuse the same item element name (e.g. two wrappers
         # whose items are both named ``Property``).
         self.wrappers: dict[str, list[str]] = {}
+        self.occurrence_records: list[OccurrenceRecord] = []
+        self.occurrence_counters: dict[int, int] = {}
+        self.occurrence_latest: dict[int, OccurrenceRecord] = {}
+        self.occurrence_sequences: list[int] = []
+        self.occurrence_orphans: list[UnattributedOccurrence] = []
+        self.occurrence_table: OccurrenceTable | None = None
+        self.occurrence_groups = resolve_anchor_groups(meta, config)
 
     def bind(
         self,
@@ -118,6 +145,15 @@ class ElementNode(XmlNode):
 
         if self.derived_factory:
             obj = self.derived_factory(qname=qname, value=obj, type=self.xsi_type)
+
+        if self.occurrence_groups:
+            self.occurrence_table = OccurrenceTable(
+                clazz=self.meta.clazz,
+                groups=self.occurrence_records,
+                unattributed=self.occurrence_orphans,
+                specs=self.occurrence_groups,
+            )
+            attach_occurrence_table(obj, self.occurrence_table)
 
         objects.append((qname, obj))
 
@@ -240,11 +276,106 @@ class ElementNode(XmlNode):
             objects: The list of intermediate parsed objects
         """
         position = self.position
-        for qname, obj in objects[position:]:
+        for index, (qname, obj) in enumerate(objects[position:], start=position):
+            if self.bind_group_object(params, index, qname, obj):
+                continue
+
             if not self.bind_object(params, qname, obj):
                 logger.warning("Unassigned parsed object %s", qname)
 
         del objects[position:]
+
+    def bind_group_object(
+        self,
+        params: dict,
+        position: int,
+        qname: str,
+        value: Any,
+    ) -> bool:
+        """Bind a parsed child to the configured occurrence groups.
+
+        The anchor column starts a new occurrence.  Later group columns are
+        attached to the most recent anchor.  Any group column that appears
+        without an anchor, or repeats under the same anchor, is collected as
+        an unattributed value.
+
+        Args:
+            params: The class parameters.
+            position: The document-order position of the parsed child.
+            qname: The qualified name of the child element.
+            value: The parsed value.
+
+        Returns:
+            Whether the child belongs to one of the occurrence groups.
+        """
+        if not self.occurrence_groups:
+            return False
+
+        match = find_group_for_qname(self.meta, self.occurrence_groups, qname)
+        if match is None:
+            return False
+
+        group, var = match
+        record = self.occurrence_latest.get(group.sequence)
+
+        if var.name == group.anchor_name:
+            index = self.occurrence_counters.get(group.sequence, 0)
+            self.occurrence_counters[group.sequence] = index + 1
+            record = OccurrenceRecord(
+                index=index,
+                sequence=group.sequence,
+                group=group,
+                anchor_name=group.anchor_name,
+                anchor_value=value,
+            )
+            record.record(var.name, value)
+            self.occurrence_records.append(record)
+            self.occurrence_latest[group.sequence] = record
+            self.bind_group_value(params, var, value, record.index)
+            if group.sequence not in self.occurrence_sequences:
+                self.occurrence_sequences.append(group.sequence)
+            return True
+
+        if record is None or var.name in record.order:
+            orphan = UnattributedOccurrence(
+                position=position,
+                qname=qname,
+                name=var.name,
+                value=value,
+                state="nil" if value is None else "value",
+            )
+            self.occurrence_orphans.append(orphan)
+            return True
+
+        record.record(var.name, value)
+        self.bind_group_value(params, var, value, record.index)
+        return True
+
+    def bind_group_value(
+        self,
+        params: dict,
+        var: XmlVar,
+        value: Any,
+        index: int,
+    ) -> None:
+        """Store a group column in the parent object parameters.
+
+        Args:
+            params: The class parameters.
+            var: The group column metadata.
+            value: The parsed value.
+            index: The real occurrence ordinal.
+        """
+        previous = params.get(var.name)
+        if var.list_element:
+            items = previous
+            if items is None:
+                items = OccurrenceList()
+                params[var.name] = items
+
+            items.set_at(index, value)
+        elif index == 0:
+            params[var.name] = value
 
     def bind_object(self, params: dict, qname: str, value: Any) -> bool:
         """Bind a child object.
@@ -511,7 +642,12 @@ class ElementNode(XmlNode):
             if wrapper and var.wrapper_qname != wrapper:
                 continue
 
-            unique = 0 if not var.is_element or var.list_element else var.index
+            group = self.occurrence_groups.get(var.sequence) if var.sequence else None
+            if group and var.name in group.by_name:
+                unique = 0
+            else:
+                unique = 0 if not var.is_element or var.list_element else var.index
+
             if not unique or unique not in self.assigned:
                 node = self.build_node(qname, var, attrs, ns_map, position)
 

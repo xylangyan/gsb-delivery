@@ -149,6 +149,25 @@ Fields will the same sequence number are rendered sequentially.
 
 **Default:** `None`
 
+### `anchor`
+
+Marks the mandatory column that starts a repeated sequence group.
+
+```python
+>>> @dataclass
+... class Row:
+...     code: str = field(metadata={"sequence": 1, "anchor": True})
+...     measure: int = field(metadata={"sequence": 1, "nillable": True})
+```
+
+This option only takes effect in the opt-in occurrence mode, see
+[Sequence Occurrences](../data_binding/occurrences.md). Without that selection
+the regular parser and serializer ignore it.
+
+**Type:** `bool`
+
+**Default:** `False`
+
 ### `tokens`
 
 Specify if the field value is a whitespace concatenated sequence.

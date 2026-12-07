@@ -17,6 +17,15 @@ from xsdata.exceptions import SerializerError, XmlWriterError
 from xsdata.formats.converter import converter
 from xsdata.formats.dataclass.context import XmlContext
 from xsdata.formats.dataclass.models.elements import XmlMeta, XmlVar
+from xsdata.formats.dataclass.occurrences import (
+    MISSING,
+    AnchorGroup,
+    OccurrenceRecord,
+    OccurrenceTable,
+    get_occurrence_table,
+    is_missing,
+    resolve_anchor_groups,
+)
 from xsdata.formats.dataclass.serializers.config import SerializerConfig
 from xsdata.models.enums import DataType, Namespace, QNames
 from xsdata.utils import collections, namespaces
@@ -494,6 +503,18 @@ class EventGenerator:
     context: XmlContext = field(default_factory=XmlContext)
     config: SerializerConfig = field(default_factory=SerializerConfig)
 
+    def occurrence_groups(self, meta: XmlMeta) -> dict[int, AnchorGroup]:
+        """Return the configured anchor groups for the serializer.
+
+        Args:
+            meta: The model metadata.
+
+        Returns:
+            An empty mapping unless occurrence preservation is enabled or
+            the model declares an explicit anchor.
+        """
+        return resolve_anchor_groups(meta, self.config)
+
     def generate(self, obj: Any) -> EventIterator:
         """Convert a user model, or derived element instance to sax events.
 
@@ -555,16 +576,336 @@ class EventGenerator:
         ):
             yield XmlWriterEvent.ATTR, key, value
 
-        for var, value in self.next_value(obj, meta):
-            if var.wrapper_qname:
-                yield XmlWriterEvent.START, var.wrapper_qname
-
-            yield from self.convert_value(value, var, namespace)
-
-            if var.wrapper_qname:
-                yield XmlWriterEvent.END, var.wrapper_qname
+        groups = self.occurrence_groups(meta)
+        if groups:
+            yield from self.convert_occurrences(obj, meta, groups, namespace)
+        else:
+            yield from self.convert_values(obj, meta, namespace)
 
         yield XmlWriterEvent.END, qname
+
+    def convert_values(
+        self,
+        obj: Any,
+        meta: XmlMeta,
+        namespace: str | None,
+    ) -> EventIterator:
+        """Render all non-attribute values with the default semantics.
+
+        Args:
+            obj: The model instance.
+            meta: The model metadata.
+            namespace: The class namespace.
+
+        Yields:
+            An iterator of sax events.
+        """
+        for var, value in self.next_value(obj, meta):
+            yield from self.convert_field(obj, var, value, namespace)
+
+    def convert_occurrences(
+        self,
+        obj: Any,
+        meta: XmlMeta,
+        groups: dict[int, AnchorGroup],
+        namespace: str | None,
+    ) -> EventIterator:
+        """Convert a model instance while replaying occurrence ordinals.
+
+        Occurrence groups are rendered one occurrence at a time, in their
+        original order. All other fields keep the default rendering order.
+
+        Args:
+            obj: The model instance.
+            meta: The model metadata.
+            groups: The configured anchor groups.
+            namespace: The class namespace.
+
+        Yields:
+            An iterator of sax events.
+        """
+        table = get_occurrence_table(obj)
+        emitted: set[int] = set()
+        index = 0
+        attrs = meta.get_element_vars()
+        stop = len(attrs)
+        while index < stop:
+            var = attrs[index]
+            group = groups.get(var.sequence) if var.sequence is not None else None
+            if group is not None:
+                if group.sequence not in emitted:
+                    emitted.add(group.sequence)
+                    yield from self.convert_group(obj, table, group, namespace)
+
+                index += 1
+                continue
+
+            if var.sequence is None:
+                value = getattr(obj, var.name)
+                if value is not None or var.nillable:
+                    yield from self.convert_field(obj, var, value, namespace)
+
+                index += 1
+                continue
+
+            indices = range(index, stop)
+            end = next(
+                i for i in indices[::-1] if attrs[i].sequence == var.sequence
+            )
+            sequence = attrs[index : end + 1]
+            index = end + 1
+            if sequence:
+                for var, value in self.convert_sequence(obj, sequence, namespace):
+                    yield from self.convert_field(obj, var, value, namespace)
+
+    def convert_field(
+        self,
+        obj: Any,
+        var: XmlVar,
+        value: Any,
+        namespace: str | None,
+    ) -> EventIterator:
+        """Convert a single field value to sax events.
+
+        Args:
+            obj: The model instance.
+            var: The field metadata.
+            value: The field value.
+            namespace: The class namespace.
+
+        Yields:
+            An iterator of sax events.
+        """
+        if is_missing(value):
+            return
+
+        if var.wrapper_qname:
+            yield XmlWriterEvent.START, var.wrapper_qname
+
+        yield from self.convert_value(value, var, namespace)
+
+        if var.wrapper_qname:
+            yield XmlWriterEvent.END, var.wrapper_qname
+
+    def convert_group(
+        self,
+        obj: Any,
+        table: OccurrenceTable | None,
+        group: AnchorGroup,
+        namespace: str | None,
+    ) -> EventIterator:
+        """Render one occurrence group in original occurrence order.
+
+        Args:
+            obj: The model instance.
+            table: The occurrence table attached while parsing.
+            group: The configured anchor group.
+            namespace: The class namespace.
+
+        Yields:
+            An iterator of sax events.
+        """
+        records = self.group_records(table, obj, group)
+        if not records:
+            records = self.built_group_records(obj, group)
+
+        for record in records:
+            names = (
+                table.output_names(record, obj)
+                if table
+                else self.built_output_names(obj, record)
+            )
+            for name in names:
+                var = group.by_name[name]
+                if table:
+                    value = table.output_value(obj, record, name)
+                elif name == group.anchor_name:
+                    value = record.anchor_value
+                else:
+                    value = self.group_model_value(obj, record, name)
+                if is_missing(value):
+                    continue
+
+                yield from self.convert_field(obj, var, value, namespace)
+
+    @classmethod
+    def built_output_names(cls, obj: Any, record: Any) -> list[str]:
+        """Return the emission order for an object without a parsed table.
+
+        Args:
+            obj: The model instance.
+            record: The occurrence record.
+
+        Returns:
+            The ordered column names to emit for the occurrence.
+        """
+        names = [record.anchor_name]
+        for name in record.group.names:
+            if name == record.anchor_name:
+                continue
+
+            if not is_missing(cls.group_model_value(obj, record, name)):
+                names.append(name)
+
+        return names
+
+    @classmethod
+    def group_model_value(
+        cls,
+        obj: Any,
+        record: Any,
+        name: str,
+    ) -> Any:
+        """Return a group column value from the model instance.
+
+        Args:
+            obj: The model instance.
+            record: The occurrence record.
+            name: The model field name.
+
+        Returns:
+            The value or :data:`MISSING` when the occurrence has no value.
+        """
+        var = record.group.by_name[name]
+        values = getattr(obj, var.name)
+        if var.list_element and isinstance(values, (list, tuple)):
+            return values[record.index] if record.index < len(values) else MISSING
+
+        if record.index != 0:
+            return MISSING
+
+        if name == record.anchor_name:
+            return record.anchor_value
+
+        if record.parsed_states.get(name) == "missing":
+            return MISSING
+
+        return values if values is not None else MISSING
+
+    @classmethod
+    def built_group_records(cls, obj: Any, group: AnchorGroup) -> list:
+        """Build occurrence records for an object without a parsed table.
+
+        The anchor column defines the occurrence count. Each record keeps
+        the anchor first and appends the metadata columns; the emission
+        order is resolved later from the live values.
+
+        Args:
+            obj: The model instance.
+            group: The configured anchor group.
+
+        Returns:
+            A list of occurrence records.
+        """
+        anchor_values = getattr(obj, group.anchor_name)
+        if group.anchor.list_element:
+            values = list(anchor_values)
+        else:
+            values = [anchor_values]
+
+        records = []
+        for index, anchor in enumerate(values):
+            if anchor is None:
+                break
+
+            record = OccurrenceRecord(
+                index=index,
+                sequence=group.sequence,
+                group=group,
+                anchor_name=group.anchor_name,
+                anchor_value=anchor,
+                order=[group.anchor_name],
+            )
+            records.append(record)
+
+        return records
+
+    @classmethod
+    def group_records(
+        cls,
+        table: OccurrenceTable | None,
+        obj: Any,
+        group: AnchorGroup,
+    ) -> list:
+        """Return the occurrence records for the given group.
+
+        Parsed occurrences are replayed first. Anchor values appended after
+        parsing get extra records so they are still emitted, keeping the
+        remaining rounds untouched.
+
+        Args:
+            table: The parsed occurrence table.
+            obj: The model instance.
+            group: The configured anchor group.
+
+        Returns:
+            The occurrence records in real occurrence order.
+        """
+        records = table.records(group.sequence) if table else []
+        anchor_values = getattr(obj, group.anchor_name)
+        if not group.anchor.list_element:
+            anchor_values = [anchor_values]
+        else:
+            anchor_values = list(anchor_values)
+
+        if len(anchor_values) <= len(records):
+            return records
+
+        for index in range(len(records), len(anchor_values)):
+            anchor_value = anchor_values[index]
+            if is_missing(anchor_value):
+                continue
+
+            records.append(
+                OccurrenceRecord(
+                    index=index,
+                    sequence=group.sequence,
+                    group=group,
+                    anchor_name=group.anchor_name,
+                    anchor_value=anchor_value,
+                    order=[group.anchor_name],
+                    parsed_values={group.anchor_name: anchor_value},
+                    parsed_states={group.anchor_name: "value"},
+                )
+            )
+
+        return records
+
+    @classmethod
+    def convert_sequence(
+        cls,
+        obj: Any,
+        sequence: list[XmlVar],
+        namespace: str | None,
+    ) -> EventIterator:
+        """Render a plain sequence group with the default semantics.
+
+        Args:
+            obj: The model instance.
+            sequence: The fields sharing the same sequence ordinal.
+            namespace: The class namespace.
+
+        Yields:
+            The field metadata and value tuples.
+        """
+        j = 0
+        rolling = True
+        while rolling:
+            rolling = False
+            for var in sequence:
+                values = getattr(obj, var.name)
+                if collections.is_array(values):
+                    if j < len(values):
+                        rolling = True
+                        value = values[j]
+                        if value is not None or var.nillable:
+                            yield var, value
+                elif j == 0:
+                    rolling = True
+                    if values is not None or var.nillable:
+                        yield var, values
+
+            j += 1
 
     def convert_xsi_type(
         self,

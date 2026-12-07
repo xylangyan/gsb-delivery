@@ -20,6 +20,8 @@ class SerializerConfig:
         no_namespace_schema_location: xsi:noNamespaceSchemaLocation attribute value
         globalns: Dictionary containing global variables to extend or
             overwrite for typing
+        preserve_occurrences: Replay the original occurrence ordinals and
+            missing/nil/value states for anchor sequence groups
     """
 
     encoding: str = "UTF-8"
@@ -30,6 +32,7 @@ class SerializerConfig:
     schema_location: str | None = None
     no_namespace_schema_location: str | None = None
     globalns: dict[str, Callable] | None = None
+    preserve_occurrences: bool = False
 
     # Deprecated
     pretty_print: InitVar[bool] = False

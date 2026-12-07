@@ -1,12 +1,18 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from xsdata.formats.dataclass.parsers.bases import NodeParser, Parsed
+from xsdata.formats.dataclass.parsers.config import ParserConfig
 from xsdata.formats.dataclass.parsers.handlers import default_handler
 from xsdata.formats.dataclass.parsers.mixins import XmlHandler, XmlNode
 from xsdata.models.enums import EventType
 from xsdata.utils.namespaces import local_name
 from xsdata.utils.text import snake_case
+
+
+def occurrence_parser_config() -> ParserConfig:
+    """Return a parser config with occurrence preservation enabled."""
+    return ParserConfig(preserve_occurrences=True)
 
 
 @dataclass
@@ -23,6 +29,32 @@ class XmlParser(NodeParser):
     """
 
     handler: type[XmlHandler] = field(default=default_handler())
+
+
+@dataclass
+class OccurrenceXmlParser(XmlParser):
+    """Xml parser that preserves sequence occurrence ordinals and states.
+
+    Use this parser (or ``XmlParser(config=ParserConfig(preserve_occurrences=True))``)
+    when the document contains repeated groups whose columns share one
+    ``sequence`` ordinal and whose absent/nil/value states must survive a
+    roundtrip.
+
+    Args:
+        config: The parser config instance, defaults to occurrence mode
+        context: The xml context instance
+        handler: The xml handler class
+
+    Attributes:
+        ns_map: The parsed namespace prefix-URI map
+    """
+
+    config: ParserConfig = field(default_factory=occurrence_parser_config)
+
+    def __post_init__(self) -> None:
+        """Copy the config and force occurrence preservation."""
+        if not self.config.preserve_occurrences:
+            self.config = replace(self.config, preserve_occurrences=True)
 
 
 @dataclass

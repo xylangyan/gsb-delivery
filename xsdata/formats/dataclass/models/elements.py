@@ -85,6 +85,7 @@ class XmlVar(MetaMixin):
         required: Indicates if the field is mandatory
         nillable: Indicates if the field supports nillable content
         sequence: Specifies rendering values in sequential mode
+        anchor: Indicates if the field starts a sequential occurrence group
         default: Default value or factory for the field
         empty_value: The text value of an element with empty content
         xml_type: Type of the XML field (element, attribute, etc.)
@@ -108,6 +109,7 @@ class XmlVar(MetaMixin):
     """
 
     __slots__ = (
+        "anchor",
         "any_type",
         "clazz",
         "default",
@@ -168,6 +170,7 @@ class XmlVar(MetaMixin):
         namespaces: Sequence[str],
         elements: Mapping[str, XmlVar],
         wildcards: Sequence[XmlVar],
+        anchor: bool = False,
         **kwargs: Any,
     ):
         """Initialize the xml var."""
@@ -186,6 +189,7 @@ class XmlVar(MetaMixin):
         self.required = required
         self.nillable = nillable
         self.sequence = sequence
+        self.anchor = anchor
         self.list_element = factory in (list, tuple)
         self.default = default
         self.empty_value = empty_value

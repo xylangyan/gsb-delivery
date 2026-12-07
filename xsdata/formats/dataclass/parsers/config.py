@@ -36,6 +36,8 @@ class ParserConfig:
         fail_on_unknown_properties: Skip unknown properties or fail with exception
         fail_on_unknown_attributes: Skip unknown XML attributes or fail with exception
         fail_on_converter_warnings: Turn converter warnings to exceptions
+        preserve_occurrences: Keep occurrence ordinals and the original
+            missing/nil/value state for anchor sequence groups
     """
 
     base_url: str | None = None
@@ -48,3 +50,4 @@ class ParserConfig:
     fail_on_unknown_properties: bool = True
     fail_on_unknown_attributes: bool = False
     fail_on_converter_warnings: bool = False
+    preserve_occurrences: bool = False

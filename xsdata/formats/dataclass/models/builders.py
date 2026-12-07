@@ -393,6 +393,7 @@ class XmlVarBuilder:
         nillable = metadata.get("nillable", False)
         format_str = metadata.get("format", None)
         sequence = metadata.get("sequence", None)
+        anchor = metadata.get("anchor", False)
         wrapper = metadata.get("wrapper", None)
         empty_value = metadata.get("empty_value", None)
 
@@ -450,6 +451,7 @@ class XmlVarBuilder:
             required=required,
             nillable=nillable,
             sequence=sequence,
+            anchor=anchor,
             factory=factory,
             tokens_factory=tokens_factory,
             default=default_value,

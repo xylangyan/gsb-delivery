@@ -169,6 +169,15 @@ Fail if a document value can't be correctly converted to python.
 
 **Default:** `False`
 
+### `preserve_occurrences`
+
+Keep the real occurrence ordinal and the original missing/nil/value state of
+repeated sequence groups. See [Sequence Occurrences](occurrences.md).
+
+**Type:** `bool`
+
+**Default:** `False`
+
 ## Serializer Config
 
 API: [SerializerConfig][xsdata.formats.dataclass.serializers.config.SerializerConfig]
@@ -307,3 +316,12 @@ types.
 ```
 
 **Type**: `Optional[Dict[str, Callable]]` None
+
+### `preserve_occurrences`
+
+Replay the real occurrence ordinal and the original missing/nil/value state of
+repeated sequence groups. See [Sequence Occurrences](occurrences.md).
+
+**Type**: `bool`
+
+**Default:** `False`

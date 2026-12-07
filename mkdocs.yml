@@ -110,6 +110,7 @@ nav:
   - Basics: data_binding/basics.md
   - XML Parsing: data_binding/xml_parsing.md
   - XML Serializing: data_binding/xml_serializing.md
+  - Sequence Occurrences: data_binding/occurrences.md
   - JSON Parsing: data_binding/json_parsing.md
   - JSON Serializing: data_binding/json_serializing.md
   - Pycode Serializing: data_binding/pycode_serializing.md

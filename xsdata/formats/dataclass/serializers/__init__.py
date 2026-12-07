@@ -3,12 +3,16 @@ from contextlib import suppress
 from xsdata.formats.dataclass.serializers.code import PycodeSerializer
 from xsdata.formats.dataclass.serializers.dict import DictEncoder, DictFactory
 from xsdata.formats.dataclass.serializers.json import JsonSerializer
-from xsdata.formats.dataclass.serializers.xml import XmlSerializer
+from xsdata.formats.dataclass.serializers.xml import (
+    OccurrenceXmlSerializer,
+    XmlSerializer,
+)
 
 __all__ = [
     "DictEncoder",
     "DictFactory",
     "JsonSerializer",
+    "OccurrenceXmlSerializer",
     "PycodeSerializer",
     "XmlSerializer",
 ]

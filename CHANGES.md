@@ -1075,3 +1075,14 @@ they deserved.
 ## 20.1 (2020-01-07)
 
 - Initial release
+
+## Unreleased
+
+**Features**
+
+- Add opt-in occurrence-aware XML parsing and serializing for repeated
+  sequence groups. `ParserConfig(preserve_occurrences=True)`,
+  `SerializerConfig(preserve_occurrences=True)`, `OccurrenceXmlParser` and
+  `OccurrenceXmlSerializer` keep real occurrence ordinals and the original
+  missing/nil/value state, allowing an occurrence to be edited and re-emitted
+  without changing its sibling occurrences.
