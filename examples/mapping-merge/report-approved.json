@@ -1,0 +1,66 @@
+{
+  "accepted": [
+    "registered-A-B",
+    "supplement-C-B",
+    "permit-B-C"
+  ],
+  "approvals": [
+    {
+      "edges": [
+        [
+          "B",
+          "C"
+        ]
+      ],
+      "groups": [],
+      "id": "sign-C-parent"
+    }
+  ],
+  "blocked": [],
+  "blocked_groups": [],
+  "constraints": [
+    {
+      "entry": "A",
+      "forbidden": [
+        "C"
+      ],
+      "id": "legacy-entry-A",
+      "required": [
+        "B"
+      ]
+    }
+  ],
+  "deferred": [],
+  "differences": [],
+  "duplicates": [],
+  "groups": [
+    {
+      "authorised_by": [],
+      "cause": null,
+      "id": "registered-A-B",
+      "legacy": "applied",
+      "mapping": "selected",
+      "registered": true
+    },
+    {
+      "authorised_by": [
+        "sign-C-parent"
+      ],
+      "cause": null,
+      "id": "supplement-C-B",
+      "legacy": "applied",
+      "mapping": "selected",
+      "registered": false
+    },
+    {
+      "authorised_by": [],
+      "cause": null,
+      "id": "permit-B-C",
+      "legacy": "applied",
+      "mapping": "selected",
+      "registered": false
+    }
+  ],
+  "mapping_only": [],
+  "unmet_required": []
+}

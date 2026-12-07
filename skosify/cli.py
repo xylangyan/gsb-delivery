@@ -64,6 +64,14 @@ def get_option_parser(defaults):
                      'or "@filename". '
                      'Use at your own risk - output may not be '
                      'SKOS at all.')
+    group.add_option('--mapping-merge', type='string',
+                     help='JSON specification of mapping groups to merge '
+                          'with their constraints, approvals and selection. '
+                          'See examples/mapping-merge/merge-spec.json.')
+    group.add_option('--mapping-merge-report', type='string',
+                     dest='mapping_merge_report_path',
+                     help='Write the mapping merge report to the given '
+                          'JSON file.')
     group.add_option('-I', '--infer', action="store_true",
                      help='Perform RDFS subclass/subproperty inference '
                           'before transforming input.')

@@ -70,6 +70,9 @@ class Config(object):
         self.update_query = None
         self.construct_query = None
         self.post_update_query = None
+        self.mapping_merge = None
+        self.mapping_merge_report_path = None
+        self.mapping_merge_report = None
 
         # mappings
         self.types = {}

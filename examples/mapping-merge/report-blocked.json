@@ -1,0 +1,88 @@
+{
+  "accepted": [
+    "registered-A-B",
+    "permit-B-C"
+  ],
+  "approvals": [],
+  "blocked": [
+    {
+      "chain": [
+        "A",
+        "B",
+        "C"
+      ],
+      "constraint": "legacy-entry-A",
+      "edge": [
+        "B",
+        "C"
+      ],
+      "entry": "A",
+      "existing_chain": [
+        "A",
+        "B"
+      ],
+      "group": "supplement-C-B",
+      "layer": "legacy",
+      "parent": "C",
+      "reason": "forbidden parent becomes reachable",
+      "status": "mapping-only",
+      "type": "forbidden"
+    }
+  ],
+  "blocked_groups": [
+    "supplement-C-B"
+  ],
+  "constraints": [
+    {
+      "entry": "A",
+      "forbidden": [
+        "C"
+      ],
+      "id": "legacy-entry-A",
+      "required": [
+        "B"
+      ]
+    }
+  ],
+  "deferred": [],
+  "differences": [
+    {
+      "authorised_by": [],
+      "cause": "legacy-entry-A:forbidden",
+      "group": "supplement-C-B",
+      "legacy": "withheld",
+      "mapping": "selected"
+    }
+  ],
+  "duplicates": [],
+  "groups": [
+    {
+      "authorised_by": [],
+      "cause": null,
+      "id": "registered-A-B",
+      "legacy": "applied",
+      "mapping": "selected",
+      "registered": true
+    },
+    {
+      "authorised_by": [],
+      "cause": "legacy-entry-A:forbidden",
+      "id": "supplement-C-B",
+      "legacy": "withheld",
+      "mapping": "selected",
+      "registered": false
+    },
+    {
+      "authorised_by": [],
+      "cause": null,
+      "id": "permit-B-C",
+      "legacy": "applied",
+      "mapping": "selected",
+      "registered": false
+    }
+  ],
+  "mapping_only": [
+    "supplement-C-B"
+  ],
+  "unmet_required": []
+}

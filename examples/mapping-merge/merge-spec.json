@@ -1,0 +1,59 @@
+{
+  "namespaces": {
+    "doc": "http://example.org/doc/"
+  },
+  "groups": [
+    {
+      "id": "registered-A-B",
+      "registered": true,
+      "source": "legacy vocabulary",
+      "relations": [
+        [
+          "doc:A",
+          "broadMatch",
+          "doc:B"
+        ]
+      ]
+    },
+    {
+      "id": "supplement-C-B",
+      "source": "supplier supplement",
+      "relations": [
+        [
+          "doc:C",
+          "narrowMatch",
+          "doc:B"
+        ]
+      ]
+    },
+    {
+      "id": "permit-B-C",
+      "source": "relatedness permit",
+      "relations": [
+        [
+          "doc:B",
+          "related",
+          "doc:C"
+        ]
+      ]
+    }
+  ],
+  "selected": [
+    "registered-A-B",
+    "supplement-C-B",
+    "permit-B-C"
+  ],
+  "constraints": [
+    {
+      "id": "legacy-entry-A",
+      "entry": "doc:A",
+      "required": [
+        "doc:B"
+      ],
+      "forbidden": [
+        "doc:C"
+      ]
+    }
+  ],
+  "approvals": []
+}

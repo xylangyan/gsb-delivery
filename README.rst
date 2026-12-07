@@ -61,6 +61,39 @@ As Python library:
 
 See `the API Reference <http://skosify.readthedocs.io/en/latest/api.html>`_ for documentation of the public API of this module. Everything not listed there might change in a future version.
 
+Controlled mapping merges
+=========================
+
+When registered mappings from several vocabularies are merged into one file,
+`skosify.merge` keeps the legacy ``skos:broader`` graph and the new
+cross-vocabulary mapping view consistent without letting a mapping group
+silently expand an existing entry point.  Groups are selected as a whole,
+``broadMatch`` and ``narrowMatch`` are normalised to the same upward edge,
+and path constraints are checked on real ``skos:broader`` traversal (labels
+are never used to match concepts)::
+
+    import skosify
+
+    groups, constraints, approvals, selected = skosify.merge.load_merge_spec(
+        'merge-spec.json')
+    rdf, report = skosify.merge.merge_mapping_batches(
+        rdf, groups, constraints=constraints, approvals=approvals,
+        selected=selected, narrower=True)
+
+The same specification can be passed to the command line client::
+
+    skosify legacy.ttl -o merged.ttl \
+        --mapping-merge merge-spec.json \
+        --mapping-merge-report report.json
+
+A blocked group stays visible to the new browser through its
+``broadMatch``/``narrowMatch`` statements but contributes no legacy
+``skos:broader`` edge; the report lists the group, the offending edge and
+the pre-existing chain that would have made it traversable.  ``--no-narrower``
+drops ``skos:narrower``/``skos:narrowMatch`` statements without changing
+which groups are selected.  A complete runnable example is in
+`examples/mapping-merge <examples/mapping-merge>`_.
+
 Additional documentation can be found `in the GitHub project wiki <https://github.com/NatLibFi/Skosify/wiki>`_
 
 

@@ -8,6 +8,9 @@ Skosify API Reference
 .. automodule:: skosify.check
     :members:
 
+.. automodule:: skosify.merge
+    :members:
+
 .. automodule:: skosify.infer
     :members:
     :undoc-members:

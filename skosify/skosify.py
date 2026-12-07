@@ -19,7 +19,7 @@ from .rdftools import (
 )
 
 from .config import Config
-from . import infer, check
+from . import infer, check, merge
 
 
 def mapping_get(uri, mapping):
@@ -797,6 +797,27 @@ def skosify(*sources, **config):
     # enrichments: broader <-> narrower, related <-> related
     enrich_relations(voc, config.enrich_mappings,
                      config.narrower, config.transitive)
+
+    # Controlled mapping-batch merge runs after the regular enrichments.  The
+    # merge writes its own legacy edges, so a mapping-only group is kept out
+    # of the broader graph even though its mapping statements are visible to
+    # the new browser.
+    if config.mapping_merge is not None:
+        groups, constraints, approvals, selected = merge.load_merge_spec(
+            config.mapping_merge)
+        voc, merge_report = merge.merge_mapping_batches(
+            voc, groups, constraints=constraints, approvals=approvals,
+            selected=selected, narrower=config.narrower)
+        config.mapping_merge_report = merge_report
+        logging.info(
+            "Mapping merge: %d accepted, %d mapping-only, %d deferred",
+            len(merge_report['accepted']),
+            len(merge_report['mapping_only']),
+            len(merge_report['deferred']))
+        if config.mapping_merge_report_path:
+            with open(config.mapping_merge_report_path, 'w',
+                      encoding='utf-8') as report_file:
+                report_file.write(merge.report_to_json(merge_report))
 
     logging.debug("Phase 6: Cleaning up")
     # clean up unused/unnecessary class/property definitions and unreachable

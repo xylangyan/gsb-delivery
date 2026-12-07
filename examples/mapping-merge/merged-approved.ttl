@@ -1,0 +1,39 @@
+@prefix doc: <http://example.org/doc/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+doc:D a skos:Concept ;
+    skos:inScheme doc: ;
+    skos:prefLabel "Delta"@en ;
+    skos:topConceptOf doc: .
+
+doc:E a skos:Concept ;
+    skos:inScheme doc: ;
+    skos:prefLabel "Epsilon"@en ;
+    skos:topConceptOf doc: .
+
+doc:A a skos:Concept ;
+    skos:broadMatch doc:B ;
+    skos:broader doc:B ;
+    skos:inScheme doc: ;
+    skos:prefLabel "Alpha"@en .
+
+doc:C a skos:Concept ;
+    skos:inScheme doc: ;
+    skos:narrowMatch doc:B ;
+    skos:narrower doc:B ;
+    skos:prefLabel "Gamma"@en ;
+    skos:topConceptOf doc: .
+
+doc:B a skos:Concept ;
+    skos:broadMatch doc:C ;
+    skos:broader doc:C ;
+    skos:inScheme doc: ;
+    skos:narrowMatch doc:A ;
+    skos:narrower doc:A ;
+    skos:prefLabel "Beta"@en .
+
+doc: a skos:ConceptScheme ;
+    skos:hasTopConcept doc:C,
+        doc:D,
+        doc:E .
+
