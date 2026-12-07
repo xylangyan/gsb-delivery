@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="urn:station"
+                  targetNamespace="urn:station">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:station" version="1">
+      <xsd:include schemaLocation="station_v1.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetReadingIn"><wsdl:part name="parameters" element="tns:Reading"/></wsdl:message>
+  <wsdl:message name="GetReadingOut"><wsdl:part name="parameters" element="tns:Reading"/></wsdl:message>
+  <wsdl:message name="PutReadingIn"><wsdl:part name="parameters" element="tns:MeterReading"/></wsdl:message>
+  <wsdl:message name="PutReadingOut"><wsdl:part name="parameters" element="tns:Reading"/></wsdl:message>
+  <wsdl:portType name="StationPort">
+    <wsdl:operation name="GetReading">
+      <wsdl:input message="tns:GetReadingIn"/>
+      <wsdl:output message="tns:GetReadingOut"/>
+    </wsdl:operation>
+    <wsdl:operation name="PutReading">
+      <wsdl:input message="tns:PutReadingIn"/>
+      <wsdl:output message="tns:PutReadingOut"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="StationBinding" type="tns:StationPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetReading">
+      <soap:operation soapAction="GetReading"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="PutReading">
+      <soap:operation soapAction="PutReading"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="StationService">
+    <wsdl:port name="StationPort" binding="tns:StationBinding">
+      <soap:address location="http://localhost/station"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

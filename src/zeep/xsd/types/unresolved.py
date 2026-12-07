@@ -12,10 +12,14 @@ if typing.TYPE_CHECKING:
 
 
 class UnresolvedType(Type):
-    def __init__(self, qname, schema):
+    def __init__(self, qname, schema, document=None):
         self.qname = qname
         assert self.qname.text != "None"
         self.schema = schema
+        # The document which declared the element carrying this reference.
+        # Resolving with it keeps an old generation from picking up a newer
+        # definition of the same QName.
+        self.document = document
 
     def __repr__(self):
         return "<%s(qname=%r)>" % (self.__class__.__name__, self.qname.text)
@@ -33,7 +37,7 @@ class UnresolvedType(Type):
         )
 
     def resolve(self):
-        retval = self.schema.get_type(self.qname)
+        retval = self.schema.get_type(self.qname, prefer_document=self.document)
         return retval.resolve()
 
 

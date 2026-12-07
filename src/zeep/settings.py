@@ -44,6 +44,16 @@ class Settings:
      order when parsing complex types. This is a workaround for servers that
      don't respect sequence order.
     :type xsd_ignore_sequence_order: boolean
+
+    :param type_evidence: attach optional type evidence to parsed values and
+      use it when rendering them back.  The evidence records the real
+      namespace of the element, the schema generation (``version`` and
+      location) which provided the definition, and the complete selected
+      type.  This makes it possible to queue a reply, reload a newer WSDL
+      generation and still send the queued reply back with the definition it
+      was parsed with.  When False, an explicit unknown ``xsi:type`` falls
+      back to the declared type like older Zeep versions did.
+    :type type_evidence: boolean
     """
 
     strict = attr.ib(default=True)
@@ -61,6 +71,7 @@ class Settings:
 
     # xsd workarounds
     xsd_ignore_sequence_order = attr.ib(default=False)
+    type_evidence = attr.ib(default=True)
 
     _tls = attr.ib(default=attr.Factory(threading.local))
 

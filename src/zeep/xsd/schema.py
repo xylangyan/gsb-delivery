@@ -1,5 +1,6 @@
 import logging
 import typing
+import weakref
 from collections import OrderedDict
 
 from lxml import etree
@@ -123,26 +124,66 @@ class Schema:
         document = self.create_new_document(schema_node, url=url)
         document.resolve()
 
-    def get_element(self, qname) -> xsd_elements.Element:
+    def get_element(self, qname, version=None, location=None, prefer_document=None):
         """Return a global xsd.Element object with the given qname"""
         qname = self._create_qname(qname)
-        return self._get_instance(qname, "get_element", "element")
+        return self._get_instance(
+            qname,
+            "get_element",
+            "element",
+            version=version,
+            location=location,
+            prefer_document=prefer_document,
+        )
 
-    def get_type(self, qname, fail_silently=False):
+    def get_type(
+        self,
+        qname,
+        fail_silently=False,
+        version=None,
+        location=None,
+        prefer_document=None,
+    ):
         """Return a global xsd.Type object with the given qname
 
+        The lookup can be scoped to a specific schema generation via
+        ``version`` and/or ``location``.  This is required when two
+        generations of a WSDL define the same QName with different fields:
+        evidence recorded during parsing uses these filters so a response is
+        always interpreted (and rendered back) with the schema that was
+        actually used for it.
+
+        :param qname: QName of the type
+        :param fail_silently: Return None instead of raising when the type
+            can't be resolved
+        :param version: Optional value of the xsd:schema ``version`` attribute
+        :param location: Optional location of the schema document
+        :param prefer_document: Optional SchemaDocument which should be
+            searched first (used while resolving a document's own types)
         :rtype: zeep.xsd.ComplexType or zeep.xsd.AnySimpleType
 
 
         """
         qname = self._create_qname(qname)
         try:
-            return self._get_instance(qname, "get_type", "type")
+            return self._get_instance(
+                qname,
+                "get_type",
+                "type",
+                version=version,
+                location=location,
+                prefer_document=prefer_document,
+            )
         except exceptions.NamespaceError as exc:
             if fail_silently:
                 logger.debug(str(exc))
-            else:
-                raise
+                return None
+            raise
+        except exceptions.LookupError as exc:
+            if fail_silently:
+                logger.debug(str(exc))
+                return None
+            raise
 
     def get_group(self, qname) -> xsd_elements.Group:
         """Return a global xsd.Group object with the given qname."""
@@ -204,8 +245,12 @@ class Schema:
         self._prefix_map_auto = self._create_prefix_map()
 
     def deserialize(self, node):
+        from zeep.xsd.context import XmlParserContext
+
         elm = self.get_element(node.tag)
-        return elm.parse(node, schema=self)
+        return elm.parse(
+            node, schema=self, context=XmlParserContext(settings=self.settings)
+        )
 
     def _load_default_documents(self):
         schema = SchemaDocument(ns.XSD, None, None)
@@ -222,12 +267,57 @@ class Schema:
         self.documents.add(schema)
         return schema
 
-    def _get_instance(self, qname, method_name, name):
+    def _get_instance(
+        self,
+        qname,
+        method_name,
+        name,
+        version=None,
+        location=None,
+        prefer_document=None,
+    ):
         """Return an object from one of the SchemaDocument's"""
         qname = self._create_qname(qname)
         try:
             last_exception = None  # type: typing.Optional[BaseException]
-            for schema in self._get_schema_documents(qname.namespace):
+            documents = self._get_schema_documents(qname.namespace)
+            filtered = self._filter_documents(documents, version, location)
+
+            if prefer_document is not None:
+                # While resolving a document's own components, prefer the
+                # document which declared the element.  This keeps an old
+                # element from resolving against a newer definition of the
+                # same QName.
+                filtered = self._filter_documents(
+                    documents,
+                    version=version,
+                    location=location,
+                    prefer=prefer_document,
+                )
+
+            if filtered is None:
+                # No explicit generation filter: the most recently loaded
+                # generation wins, which is what "reload the new WSDL" means
+                # for a station which keeps both generations around.  Each
+                # parsed value still carries evidence naming the generation it
+                # actually used, so queued old replies are not re-typed.
+                filtered = list(reversed(documents))
+            elif not filtered and (version is not None or location is not None):
+                # A specific generation was requested but isn't present.
+                raise exceptions.LookupError(
+                    "No %(item_name)s %(qname)s in schema generation "
+                    "(version=%(version)r, location=%(location)r)"
+                    % {
+                        "item_name": name,
+                        "qname": qname.text,
+                        "version": version,
+                        "location": location,
+                    },
+                    qname=qname,
+                    item_name=name,
+                )
+
+            for schema in filtered:
                 method = getattr(schema, method_name)
                 try:
                     return method(qname)
@@ -245,6 +335,32 @@ class Schema:
                 )
                 % (name, qname.text, qname.namespace)
             )
+
+    @staticmethod
+    def _filter_documents(documents, version=None, location=None, prefer=None):
+        """Return the documents matching a schema generation filter.
+
+        Returns None when no filter was requested.  Returns an empty list when
+        the filter excludes every document, so callers can distinguish "this
+        generation isn't loaded" from "no filter".
+
+        """
+        if prefer is not None:
+            documents = [prefer] + [doc for doc in documents if doc is not prefer]
+
+        if version is None and location is None:
+            if prefer is None:
+                return None
+            return list(documents)
+
+        result = []
+        for document in documents:
+            if version is not None and document._schema_version != version:
+                continue
+            if location is not None and document._location != location:
+                continue
+            result.append(document)
+        return result
 
     def _create_qname(self, name):
         """Create an `lxml.etree.QName()` object for the given qname string.
@@ -380,6 +496,9 @@ class SchemaDocument:
         self._imports = OrderedDict()
         self._element_form = "unqualified"
         self._attribute_form = "unqualified"
+        self._schema_version = None
+        self._schema_id = None
+        self._schema = None
         self._resolved = False
         # self._xml_schema = None
 
@@ -393,6 +512,10 @@ class SchemaDocument:
     @property
     def namespace(self):
         return self._target_namespace
+
+    def get_version(self):
+        """Return the ``version`` attribute of this schema document."""
+        return self._schema_version
 
     @property
     def is_empty(self):
@@ -413,6 +536,10 @@ class SchemaDocument:
                 "The document needs to be registered in the schema before "
                 + "it can be loaded"
             )
+
+        self._schema_version = node.get("version")
+        self._schema_id = node.get("id")
+        self._schema = schema
 
         # Disable XML schema validation for now
         # if len(node) > 0:
@@ -436,6 +563,7 @@ class SchemaDocument:
                 for key, obj in val.items():
                     new = obj.resolve()
                     assert new is not None, "resolve() should return an object"
+                    self._tag_document(new)
                     val[key] = new
             except exceptions.LookupError as exc:
                 raise exceptions.LookupError(
@@ -473,10 +601,24 @@ class SchemaDocument:
     def register_type(self, qname: etree.QName, value: xsd_types.Type):
         """Register a xsd.Type in this schema"""
         self._add_component(qname, value, self._types, "type")
+        self._tag_document(value)
 
     def register_element(self, qname: etree.QName, value: xsd_elements.Element):
         """Register a xsd.Element in this schema"""
         self._add_component(qname, value, self._elements, "element")
+        self._tag_document(value)
+
+    def _tag_document(self, value):
+        """Record which schema document provided this component.
+
+        This lets evidence from parsed documents name the exact schema
+        generation that was used.
+
+        """
+        try:
+            value._schema_document = weakref.proxy(self)
+        except AttributeError:
+            pass
 
     def register_group(self, qname: etree.QName, value: xsd_elements.Group):
         """Register a xsd:Group in this schema"""
@@ -524,7 +666,7 @@ class SchemaDocument:
 
     def _get_component(self, qname, items, item_name):
         try:
-            return items[qname]
+            value = items[qname]
         except KeyError:
             known_items = ", ".join(items.keys())
             raise exceptions.LookupError(
@@ -543,3 +685,5 @@ class SchemaDocument:
                 item_name=item_name,
                 location=self._location,
             )
+        self._tag_document(value)
+        return value

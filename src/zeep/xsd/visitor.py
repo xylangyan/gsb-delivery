@@ -470,7 +470,7 @@ class SchemaVisitor:
             if match:
                 array_type = match.groups()[0]
                 qname = as_qname(array_type, node.nsmap)
-                array_type = UnresolvedType(qname, self.schema)
+                array_type = UnresolvedType(qname, self.schema, self.document)
 
         # If the elment has a ref attribute then all other attributes cannot
         # be present. Short circuit that here.
@@ -1202,7 +1202,7 @@ class SchemaVisitor:
     def _get_type(self, name):
         assert name is not None
         name = self._create_qname(name)
-        return UnresolvedType(name, self.schema)
+        return UnresolvedType(name, self.schema, self.document)
 
     def _create_qname(self, name):
         if not isinstance(name, etree.QName):

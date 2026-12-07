@@ -59,8 +59,15 @@ class AnySimpleType(AnyType):
         return (
             other is not None
             and self.__class__ == other.__class__
-            and self.__dict__ == other.__dict__
+            and self._comparison_dict() == other._comparison_dict()
         )
+
+    def _comparison_dict(self):
+        return {
+            key: value
+            for key, value in self.__dict__.items()
+            if key != "_schema_document"
+        }
 
     def __str__(self):
         return "%s(value)" % (self.__class__.__name__)

@@ -40,6 +40,42 @@ __all__ = ["ComplexType"]
 _ObjectList = typing.List[typing.Union[CompoundValue, None, "_ObjectList"]]
 
 
+class _NilPreservingValue(dict):
+    """Mapping view which exposes parsed xsi:nil fields as :data:`Nil`."""
+
+    def __init__(self, value, nil_fields):
+        self._value = value
+        self._nil_fields = nil_fields
+
+    def __contains__(self, key):
+        return key in self._value
+
+    def __getitem__(self, key):
+        if key in self._nil_fields:
+            return Nil
+        return self._value[key]
+
+    def __iter__(self):
+        return iter(self._value)
+
+    def __len__(self):
+        return len(self._value)
+
+    def keys(self):
+        return self._value.keys()
+
+    def values(self):
+        return self._value.values()
+
+    def items(self):
+        return self._value.items()
+
+    def get(self, key, default=None):
+        if key in self._nil_fields:
+            return Nil
+        return self._value.get(key, default)
+
+
 class ComplexType(AnyType):
     _xsd_name: str | None = None
 
@@ -216,7 +252,6 @@ class ComplexType(AnyType):
                         init_kwargs.update(result)
                 except UnexpectedElementError as exc:
                     raise XMLParseError(exc.message)
-
             # Check if all children are consumed (parsed)
             if elements:
                 if schema and schema.settings.strict:
@@ -236,6 +271,16 @@ class ComplexType(AnyType):
                     init_kwargs[name] = attribute.parse(attributes)
 
         value: CompoundValue = self._value_class(**init_kwargs)
+        # Remember which optional/nillable children were actually present as
+        # an explicit xsi:nil.  Without this they would be dropped entirely on
+        # re-render because their value is None.
+        nil_fields = [
+            etree.QName(child.tag).localname
+            for child in xmlelement.iterchildren()
+            if child.get(xsi_ns("nil")) == "true"
+        ]
+        if nil_fields:
+            value.__nil_fields__ = nil_fields
         schema_type = schema_type or self
         if schema_type and getattr(schema_type, "_array_type", None):
             return schema_type._array_class.from_value_object(value)
@@ -283,6 +328,7 @@ class ComplexType(AnyType):
             return
 
         # Render sub elements
+        nil_fields = getattr(value, "__nil_fields__", ())
         for name, element in self.elements_nested:
             if isinstance(element, Element) or element.accepts_multiple:
                 element_value = value[name] if name in value else NotSet
@@ -296,15 +342,39 @@ class ComplexType(AnyType):
                 continue
 
             if isinstance(element, Element):
+                if (
+                    element_value is None
+                    and element.nillable
+                    and element.name in nil_fields
+                ):
+                    # This child was an explicit xsi:nil in the parsed reply;
+                    # preserve it instead of silently dropping it.
+                    nil_node = etree.SubElement(node, element.qname)
+                    nil_node.set(xsi_ns("nil"), "true")
+                    continue
                 element.type.render(node, element_value, None, child_path)
             else:
-                element.render(node, element_value, child_path)
+                self._render_indicator(
+                    element, node, element_value, nil_fields, child_path
+                )
 
         if xsd_type:
             if xsd_type._xsd_name:
                 node.set(xsi_ns("type"), xsd_type._xsd_name)
             if xsd_type.qname:
                 node.set(xsi_ns("type"), xsd_type.qname)
+
+    def _render_indicator(self, element, node, value, nil_fields, render_path):
+        """Render an indicator while preserving explicit parsed xsi:nil fields.
+
+        Indicator rendering reads child values from the compound value.  For
+        a child which was explicitly nil in the parsed reply we substitute the
+        :data:`Nil` marker so it renders as ``xsi:nil="true"`` instead of
+        being silently dropped.
+        """
+        if nil_fields:
+            value = _NilPreservingValue(value, nil_fields)
+        element.render(node, value, render_path)
 
     def parse_kwargs(
         self,
@@ -458,6 +528,7 @@ class ComplexType(AnyType):
         )
 
         new._extension_types = base.accepted_types
+        new._schema_document = getattr(self, "_schema_document", None)
         return new
 
     def restrict(self, base):
@@ -492,6 +563,7 @@ class ComplexType(AnyType):
             qname=self.qname,
             is_global=self.is_global,
         )
+        new._schema_document = getattr(self, "_schema_document", None)
         return new.resolve()
 
     def signature(self, schema=None, standalone=True):

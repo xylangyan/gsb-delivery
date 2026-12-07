@@ -9,6 +9,13 @@ from zeep.utils import qname_attr
 from zeep.xsd.const import Nil, NotSet, xsi_ns
 from zeep.xsd.context import XmlParserContext
 from zeep.xsd.elements.base import Base
+from zeep.xsd.evidence import (
+    PendingType,
+    attach_evidence,
+    evidence_for_type,
+    get_evidence,
+    resolve_evidence_type,
+)
 from zeep.xsd.utils import create_prefixed_name, max_occurs_iter
 from zeep.xsd.valueobjects import CompoundValue
 
@@ -44,6 +51,8 @@ class Element(Base):
         self.is_global = is_global
         self.default = default
         self.attr_name = attr_name or self.name
+        # Do not decide nil rendering in __init__: the schema is not resolved
+        # yet and an element may be retyped during reference resolution.
         # assert type_
 
     def __str__(self):
@@ -71,8 +80,15 @@ class Element(Base):
         return (
             other is not None
             and self.__class__ == other.__class__
-            and self.__dict__ == other.__dict__
+            and self._comparison_dict() == other._comparison_dict()
         )
+
+    def _comparison_dict(self):
+        return {
+            key: value
+            for key, value in self.__dict__.items()
+            if key != "_schema_document"
+        }
 
     def get_prefixed_name(self, schema):
         return create_prefixed_name(self.qname, schema)
@@ -104,6 +120,11 @@ class Element(Base):
         use that for further processing. This should only be done for subtypes
         of the defined type but for now we just accept everything.
 
+        The type which was actually used is recorded as evidence on the
+        resulting value.  An explicit ``xsi:type`` which isn't registered in
+        the active schema is flagged as pending instead of being silently
+        parsed as the declared base type.
+
         This is the entrypoint for parsing an xml document.
 
         :param xmlelement: The XML element to parse
@@ -117,19 +138,92 @@ class Element(Base):
         :return: dict or None
 
         """
-        context = context or XmlParserContext()
+        context = context or XmlParserContext(
+            settings=getattr(schema, "settings", None)
+        )
+        settings = context.settings
+        use_evidence = getattr(settings, "type_evidence", True)
         instance_type = qname_attr(xmlelement, xsi_ns("type"))
+        namespace = etree.QName(xmlelement.tag).namespace
         xsd_type = None
+        explicit = instance_type is not None
+
+        declared_schema = getattr(self.type, "_schema_document", None)
         if instance_type:
-            xsd_type = schema.get_type(instance_type, fail_silently=True)
-        xsd_type = xsd_type or self.type
-        return xsd_type.parse_xmlelement(
+            xsd_type = schema.get_type(
+                instance_type,
+                fail_silently=True,
+                prefer_document=declared_schema,
+            )
+
+        if instance_type and xsd_type is None and use_evidence:
+            # Only an explicit type which differs from the declared one needs
+            # an xsi:type.  A response may simply echo the declared type; in
+            # that case use the declared definition (never another
+            # generation's definition of the same QName).
+            declared_qname = getattr(self.type, "qname", None)
+            if self._qnames_equal(instance_type, declared_qname):
+                xsd_type = self.type
+            else:
+                # The response explicitly selects a type which is not
+                # registered in the active schema.  Keep the data which the
+                # declared base type can decode (e.g. ``meter``) but mark the
+                # result as pending verification.
+                return self._parse_pending(
+                    xmlelement, schema, instance_type, context, allow_none
+                )
+
+        resolved_type = xsd_type or self.type
+        result = resolved_type.parse_xmlelement(
             xmlelement,
             schema,
             allow_none=allow_none,
             context=context,
             schema_type=self.type,
         )
+
+        if not use_evidence:
+            return result
+
+        evidence = evidence_for_type(
+            resolved_type,
+            schema,
+            namespace=namespace,
+            declared_type=self.type,
+            explicit=explicit,
+            pending=False,
+        )
+        return attach_evidence(result, evidence, allow_none=allow_none)
+
+    def _parse_pending(self, xmlelement, schema, instance_type, context, allow_none):
+        """Parse an element whose explicit ``xsi:type`` isn't registered."""
+        result = self.type.parse_xmlelement(
+            xmlelement,
+            schema,
+            allow_none=allow_none,
+            context=context,
+            schema_type=self.type,
+        )
+
+        declared_doc = getattr(self.type, "_schema_document", None)
+        namespace = etree.QName(xmlelement.tag).namespace
+        evidence = evidence_for_type(
+            self.type,
+            schema,
+            namespace=namespace,
+            declared_type=self.type,
+            explicit=True,
+            pending=True,
+            type_qname=instance_type,
+        )
+        if declared_doc is not None and evidence.schema_location is None:
+            evidence.schema_location = declared_doc._location
+            evidence.schema_version = declared_doc._schema_version
+
+        if isinstance(result, CompoundValue):
+            attach_evidence(result, evidence)
+            return result
+        return PendingType(result, evidence, instance_type)
 
     def parse_kwargs(self, kwargs, name, available_kwargs):
         return self.type.parse_kwargs(kwargs, name or self.attr_name, available_kwargs)
@@ -251,11 +345,60 @@ class Element(Base):
             return
 
         node = etree.SubElement(parent, self.qname)
-        xsd_type = getattr(value, "_xsd_type", self.type)
+        evidence = get_evidence(value)
+        parsed_type = getattr(value, "_xsd_type", None)
+        xsd_type = parsed_type or self.type
+
+        if evidence is not None and evidence.pending:
+            # A parsed value with an unregistered explicit xsi:type stays
+            # pending until verified; send back only the data the declared
+            # base type can represent and don't claim the unknown type.
+            xsd_type = self.type
+        elif evidence is not None:
+            evidence_type = resolve_evidence_type(evidence, self._schema())
+            if evidence_type is not None and evidence_type is not self.type:
+                if self._same_type_generation(evidence_type, self.type):
+                    xsd_type = self.type
+                else:
+                    xsd_type = evidence_type
+            elif parsed_type is None:
+                xsd_type = self.type
 
         if xsd_type != self.type:
-            return value._xsd_type.render(node, value, xsd_type, render_path)
+            return xsd_type.render(node, value, xsd_type, render_path)
         return self.type.render(node, value, None, render_path)
+
+    @staticmethod
+    def _qnames_equal(left, right):
+        if left is None or right is None:
+            return False
+        if isinstance(left, etree.QName):
+            left = (left.namespace, left.localname)
+        else:
+            left = (None, str(left))
+        if isinstance(right, etree.QName):
+            right = (right.namespace, right.localname)
+        else:
+            right = (None, str(right))
+        return left == right
+
+    @staticmethod
+    def _same_type_generation(left, right):
+        """Return True when both types come from the same schema generation."""
+        left_doc = getattr(left, "_schema_document", None)
+        right_doc = getattr(right, "_schema_document", None)
+        if left_doc is None or right_doc is None:
+            return left.qname == right.qname
+        return (
+            left.qname == right.qname
+            and left_doc._location == right_doc._location
+            and left_doc._schema_version == right_doc._schema_version
+        )
+
+    def _schema(self):
+        document = getattr(self.type, "_schema_document", None)
+        schema = getattr(document, "_schema", None) if document is not None else None
+        return schema or getattr(self, "_schema", None)
 
     def validate(self, value, render_path=None):
         """Validate that the value is valid"""

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:tns="urn:station"
+            targetNamespace="urn:station"
+            elementFormDefault="qualified"
+            version="2">
+  <xsd:complexType name="ReadingBase">
+    <xsd:sequence>
+      <xsd:element name="meter" type="xsd:int"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="Detail">
+    <xsd:sequence>
+      <xsd:element name="unit" type="xsd:string"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="Reading">
+    <xsd:complexContent>
+      <xsd:extension base="tns:ReadingBase">
+        <xsd:sequence>
+          <xsd:element name="detail" type="tns:Detail"/>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:element name="Reading" type="tns:Reading"/>
+  <xsd:element name="MeterReading" type="tns:ReadingBase"/>
+</xsd:schema>

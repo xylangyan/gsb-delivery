@@ -42,7 +42,7 @@ class AnyObject:
         return self.xsd_obj
 
 
-def _unpickle_compound_value(name, values):
+def _unpickle_compound_value(name, values, evidence=None, nil_fields=None):
     """Helper function to recreate pickled CompoundValue.
 
     See CompoundValue.__reduce__
@@ -53,6 +53,10 @@ def _unpickle_compound_value(name, values):
     )
     obj = cls()
     obj.__values__ = values
+    if evidence is not None:
+        obj.__evidence__ = evidence
+    if nil_fields is not None:
+        obj.__nil_fields__ = nil_fields
     return obj
 
 
@@ -109,7 +113,15 @@ class CompoundValue:
         self.__values__ = values
 
     def __reduce__(self):
-        return (_unpickle_compound_value, (self.__class__.__name__, self.__values__))
+        return (
+            _unpickle_compound_value,
+            (
+                self.__class__.__name__,
+                self.__values__,
+                getattr(self, "__evidence__", None),
+                getattr(self, "__nil_fields__", None),
+            ),
+        )
 
     def __contains__(self, key):
         return self.__values__.__contains__(key)
