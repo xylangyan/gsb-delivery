@@ -136,6 +136,49 @@ def _not_null(value, field):
     return value is not None or (field is not None and field.mode != "NULLABLE")
 
 
+class JsonText(str):
+    """The exact JSON text received from the API for a JSON column value.
+
+    When reading rows with :data:`FIDELITY_CELL_DATA_PARSER`, values of JSON
+    columns are returned as ``JsonText`` holding the exact REST text instead
+    of being parsed into Python objects. This makes it possible to
+    distinguish a JSON value -- including a JSON ``null``, which is
+    ``JsonText("null")`` -- from a SQL ``NULL``, which is represented by
+    :data:`None`. Any ``null`` occurring inside the JSON text is part of
+    the value itself.
+
+    ``JsonText`` values are passed through verbatim by the row-to-JSON
+    conversion used when inserting rows, so unmodified values round-trip
+    with their original text, even if two equal JSON values were received
+    with different whitespace.
+
+    Use :func:`to_json_text` to encode a Python value as ``JsonText`` when
+    building or editing rows to insert.
+    """
+
+
+def to_json_text(value):
+    """Encode a Python value as JSON text for a JSON column.
+
+    Args:
+        value (Any):
+            The Python value to encode. Note that :data:`None` encodes a
+            JSON ``null``; to write a SQL ``NULL`` instead, use a plain
+            :data:`None` for the column value so that the key is omitted
+            from the generated row.
+
+    Returns:
+        JsonText:
+            The JSON-encoded text, e.g. ``JsonText("null")`` for
+            :data:`None` or ``JsonText('"null"')`` for the string
+            ``"null"``. If ``value`` is already a :class:`JsonText`, it is
+            returned unchanged.
+    """
+    if isinstance(value, JsonText):
+        return value
+    return JsonText(json.dumps(value))
+
+
 class CellDataParser:
     """Converter from BigQuery REST resource to Python value for RowIterator and similar classes.
 
@@ -393,6 +436,28 @@ class CellDataParser:
 CELL_DATA_PARSER = CellDataParser()
 
 
+class FidelityCellDataParser(CellDataParser):
+    """Override of CellDataParser that preserves the exact text of JSON values.
+
+    Values of JSON columns are returned as :class:`JsonText` holding the
+    exact REST text instead of being parsed into Python objects, so that a
+    SQL ``NULL`` (:data:`None`) can be told apart from a JSON value, and so
+    that unmodified JSON values can be round-tripped verbatim. The schema is
+    still followed into RECORD fields, including repeated ones, and all
+    other values are converted to native Python values as usual.
+    """
+
+    def json_to_py(self, value, field):
+        """Coerce 'value' to JsonText, if set or not nullable."""
+        if _not_null(value, field):
+            return JsonText(value)
+        else:
+            return None
+
+
+FIDELITY_CELL_DATA_PARSER = FidelityCellDataParser()
+
+
 class DataFrameCellDataParser(CellDataParser):
     """Override of CellDataParser to handle differences in expression of values in DataFrame-like outputs.
 
@@ -461,7 +526,7 @@ def _field_to_index_mapping(schema):
     return {f.name: i for i, f in enumerate(schema)}
 
 
-def _row_tuple_from_json(row, schema):
+def _row_tuple_from_json(row, schema, cell_data_parser=CELL_DATA_PARSER):
     """Convert JSON row data to row with appropriate types.
 
     Note:  ``row['f']`` and ``schema`` are presumed to be of the same length.
@@ -472,6 +537,11 @@ def _row_tuple_from_json(row, schema):
                 :class:`~google.cloud.bigquery.schema.SchemaField`, \
                 Mapping[str, Any] \
         ]]):  Specification of the field types in ``row``.
+        cell_data_parser (Optional[CellDataParser]):
+            The parser used to convert cell values. Defaults to
+            :data:`CELL_DATA_PARSER`; pass
+            :data:`FIDELITY_CELL_DATA_PARSER` to preserve the exact text of
+            JSON column values.
 
     Returns:
         Tuple: A tuple of data converted to native types.
@@ -482,11 +552,11 @@ def _row_tuple_from_json(row, schema):
 
     row_data = []
     for field, cell in zip(schema, row["f"]):
-        row_data.append(CELL_DATA_PARSER.to_py(cell["v"], field))
+        row_data.append(cell_data_parser.to_py(cell["v"], field))
     return tuple(row_data)
 
 
-def _rows_from_json(values, schema):
+def _rows_from_json(values, schema, cell_data_parser=CELL_DATA_PARSER):
     """Convert JSON row data to rows with appropriate types.
 
     Args:
@@ -498,6 +568,11 @@ def _rows_from_json(values, schema):
             The table's schema. If any item is a mapping, its content must be
             compatible with
             :meth:`~google.cloud.bigquery.schema.SchemaField.from_api_repr`.
+        cell_data_parser (Optional[CellDataParser]):
+            The parser used to convert cell values. Defaults to
+            :data:`CELL_DATA_PARSER`; pass
+            :data:`FIDELITY_CELL_DATA_PARSER` to preserve the exact text of
+            JSON column values.
 
     Returns:
         List[:class:`~google.cloud.bigquery.Row`]
@@ -507,7 +582,10 @@ def _rows_from_json(values, schema):
 
     schema = _to_schema_fields(schema)
     field_to_index = _field_to_index_mapping(schema)
-    return [Row(_row_tuple_from_json(r, schema), field_to_index) for r in values]
+    return [
+        Row(_row_tuple_from_json(r, schema, cell_data_parser), field_to_index)
+        for r in values
+    ]
 
 
 def _int_to_json(value):
@@ -553,6 +631,10 @@ def _json_to_json(value):
     """Coerce 'value' to a BigQuery REST API representation."""
     if value is None:
         return None
+    if isinstance(value, JsonText):
+        # Preserve the exact JSON text, e.g. for values read back with
+        # FIDELITY_CELL_DATA_PARSER or built with to_json_text().
+        return str(value)
     return json.dumps(value)
 
 

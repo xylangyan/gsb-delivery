@@ -151,17 +151,49 @@ class Test_field_to_index_mapping(unittest.TestCase):
 
 
 class Test_row_tuple_from_json(unittest.TestCase):
-    def _call_fut(self, row, schema):
+    def _call_fut(self, row, schema, cell_data_parser=None):
         from google.cloud.bigquery._helpers import _row_tuple_from_json
 
         with _field_isinstance_patcher():
-            return _row_tuple_from_json(row, schema)
+            if cell_data_parser is None:
+                return _row_tuple_from_json(row, schema)
+            return _row_tuple_from_json(row, schema, cell_data_parser)
 
     def test_w_single_scalar_column(self):
         # SELECT 1 AS col
         col = _Field("REQUIRED", "col", "INTEGER")
         row = {"f": [{"v": "1"}]}
         self.assertEqual(self._call_fut(row, schema=[col]), (1,))
+
+    def test_w_fidelity_parser_preserves_json_text(self):
+        from google.cloud.bigquery._helpers import FIDELITY_CELL_DATA_PARSER
+        from google.cloud.bigquery._helpers import JsonText
+
+        col = _Field("NULLABLE", "col", "JSON")
+        row = {"f": [{"v": ' { "n" : null } '}]}
+        (coerced,) = self._call_fut(
+            row, schema=[col], cell_data_parser=FIDELITY_CELL_DATA_PARSER
+        )
+        self.assertIsInstance(coerced, JsonText)
+        self.assertEqual(coerced, ' { "n" : null } ')
+
+    def test_w_fidelity_parser_json_null_is_not_sql_null(self):
+        from google.cloud.bigquery._helpers import FIDELITY_CELL_DATA_PARSER
+        from google.cloud.bigquery._helpers import JsonText
+
+        col = _Field("NULLABLE", "col", "JSON")
+        row = {"f": [{"v": "null"}]}
+        (coerced,) = self._call_fut(
+            row, schema=[col], cell_data_parser=FIDELITY_CELL_DATA_PARSER
+        )
+        self.assertIsInstance(coerced, JsonText)
+        self.assertEqual(coerced, "null")
+
+        row = {"f": [{"v": None}]}
+        (coerced,) = self._call_fut(
+            row, schema=[col], cell_data_parser=FIDELITY_CELL_DATA_PARSER
+        )
+        self.assertIsNone(coerced)
 
     def test_w_unknown_type(self):
         # SELECT 1 AS col
@@ -317,11 +349,13 @@ class Test_row_tuple_from_json(unittest.TestCase):
 
 
 class Test_rows_from_json(unittest.TestCase):
-    def _call_fut(self, rows, schema):
+    def _call_fut(self, rows, schema, cell_data_parser=None):
         from google.cloud.bigquery._helpers import _rows_from_json
 
         with _field_isinstance_patcher():
-            return _rows_from_json(rows, schema)
+            if cell_data_parser is None:
+                return _rows_from_json(rows, schema)
+            return _rows_from_json(rows, schema, cell_data_parser)
 
     def test_w_record_subfield(self):
         from google.cloud.bigquery.table import Row
@@ -392,6 +426,74 @@ class Test_rows_from_json(unittest.TestCase):
         ]
         coerced = self._call_fut(rows, schema)
         self.assertEqual(coerced, expected)
+
+    def test_w_fidelity_parser_into_repeated_record(self):
+        from google.cloud.bigquery._helpers import FIDELITY_CELL_DATA_PARSER
+        from google.cloud.bigquery._helpers import JsonText
+
+        item_no = _Field("REQUIRED", "item_no", "INTEGER")
+        evidence = _Field("NULLABLE", "evidence", "JSON")
+        items = _Field("REPEATED", "items", "RECORD", fields=[item_no, evidence])
+        schema = [items]
+        rows = [
+            {
+                "f": [
+                    {
+                        "v": [
+                            {"v": {"f": [{"v": "1"}, {"v": "null"}]}},
+                            {"v": {"f": [{"v": "2"}, {"v": None}]}},
+                            {"v": {"f": [{"v": "3"}, {"v": ' { "n" : null } '}]}},
+                        ]
+                    }
+                ]
+            }
+        ]
+
+        (row,) = self._call_fut(
+            rows, schema, cell_data_parser=FIDELITY_CELL_DATA_PARSER
+        )
+
+        (items_value,) = row.values()
+        by_no = {item["item_no"]: item for item in items_value}
+        self.assertEqual(set(by_no), {1, 2, 3})
+        # Ordinary values are still native Python values.
+        self.assertIs(type(by_no[1]["item_no"]), int)
+        # A JSON value keeps its exact text, even a JSON null.
+        self.assertIsInstance(by_no[1]["evidence"], JsonText)
+        self.assertEqual(by_no[1]["evidence"], "null")
+        # A SQL NULL stays None.
+        self.assertIsNone(by_no[2]["evidence"])
+        # Whitespace inside the JSON text is preserved verbatim.
+        self.assertIsInstance(by_no[3]["evidence"], JsonText)
+        self.assertEqual(by_no[3]["evidence"], ' { "n" : null } ')
+
+
+class Test_to_json_text(unittest.TestCase):
+    def _call_fut(self, value):
+        from google.cloud.bigquery._helpers import to_json_text
+
+        return to_json_text(value)
+
+    def test_w_none_is_json_null(self):
+        from google.cloud.bigquery._helpers import JsonText
+
+        coerced = self._call_fut(None)
+        self.assertIsInstance(coerced, JsonText)
+        self.assertEqual(coerced, "null")
+
+    def test_w_string_null(self):
+        coerced = self._call_fut("null")
+        self.assertEqual(coerced, '"null"')
+
+    def test_w_object(self):
+        coerced = self._call_fut({"n": None})
+        self.assertEqual(coerced, '{"n": null}')
+
+    def test_w_json_text_passthrough(self):
+        from google.cloud.bigquery._helpers import JsonText
+
+        original = JsonText(' { "n" : null } ')
+        self.assertIs(self._call_fut(original), original)
 
 
 class Test_int_to_json(unittest.TestCase):
@@ -718,6 +820,22 @@ class Test_single_field_to_json(unittest.TestCase):
         converted = self._call_fut(field, original)
         self.assertEqual(converted, json.dumps(original))
 
+    def test_w_scalar_json_text_is_verbatim(self):
+        from google.cloud.bigquery._helpers import JsonText
+
+        field = _make_field("JSON")
+        original = JsonText(' { "n" : null } ')
+        converted = self._call_fut(field, original)
+        self.assertEqual(converted, ' { "n" : null } ')
+        self.assertIs(type(converted), str)
+
+    def test_w_scalar_json_text_null(self):
+        from google.cloud.bigquery._helpers import JsonText
+
+        field = _make_field("JSON")
+        converted = self._call_fut(field, JsonText("null"))
+        self.assertEqual(converted, "null")
+
 
 class Test_repeated_field_to_json(unittest.TestCase):
     def _call_fut(self, field, value):
@@ -823,6 +941,51 @@ class Test_record_field_to_json(unittest.TestCase):
 
         # None values should be dropped regardless of the field type
         self.assertEqual(converted, {"one": "42"})
+
+    def test_w_json_text_values(self):
+        from google.cloud.bigquery._helpers import JsonText
+        from google.cloud.bigquery._helpers import to_json_text
+
+        fields = [
+            _make_field("JSON", name="kept", mode="NULLABLE"),
+            _make_field("JSON", name="json_null", mode="NULLABLE"),
+            _make_field("JSON", name="json_string", mode="NULLABLE"),
+            _make_field("JSON", name="sql_null", mode="NULLABLE"),
+        ]
+        original = {
+            "kept": JsonText(' { "n" : null } '),
+            "json_null": to_json_text(None),
+            "json_string": to_json_text("null"),
+            "sql_null": None,
+        }
+        converted = self._call_fut(fields, original)
+
+        # JsonText is passed through verbatim, while a SQL NULL (None)
+        # omits the key from the generated row.
+        self.assertEqual(
+            converted,
+            {
+                "kept": ' { "n" : null } ',
+                "json_null": "null",
+                "json_string": '"null"',
+            },
+        )
+
+    def test_w_nullable_record_none_is_absent(self):
+        fields = [
+            _make_field(
+                "RECORD",
+                name="sub",
+                mode="NULLABLE",
+                fields=[_make_field("JSON", name="evidence", mode="NULLABLE")],
+            ),
+        ]
+        original = {"sub": None}
+        converted = self._call_fut(fields, original)
+
+        # A null nullable sub-record stays absent; no all-null sub-record
+        # is constructed for it.
+        self.assertEqual(converted, {})
 
     def test_w_dict_unknown_fields(self):
         fields = [

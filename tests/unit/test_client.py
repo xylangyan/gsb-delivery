@@ -6109,6 +6109,162 @@ class TestClient(unittest.TestCase):
             method="POST", path="/%s" % PATH, data=SENT, timeout=DEFAULT_TIMEOUT
         )
 
+    def test_insert_rows_w_json_fidelity_round_trip(self):
+        import json
+
+        from google.cloud.bigquery.schema import SchemaField
+        from google.cloud.bigquery._helpers import _rows_from_json
+        from google.cloud.bigquery._helpers import FIDELITY_CELL_DATA_PARSER
+        from google.cloud.bigquery._helpers import JsonText
+        from google.cloud.bigquery._helpers import to_json_text
+
+        PATH = "projects/%s/datasets/%s/tables/%s/insertAll" % (
+            self.PROJECT,
+            self.DS_ID,
+            self.TABLE_ID,
+        )
+        creds = _make_credentials()
+        http = object()
+        client = self._make_one(project=self.PROJECT, credentials=creds, _http=http)
+        conn = client._connection = make_connection({}, {})
+        schema = [
+            SchemaField("form_id", "STRING", mode="REQUIRED"),
+            SchemaField(
+                "items",
+                "RECORD",
+                mode="REPEATED",
+                fields=[
+                    SchemaField("item_no", "INTEGER", mode="REQUIRED"),
+                    SchemaField("evidence", "JSON", mode="NULLABLE"),
+                ],
+            ),
+        ]
+
+        def page_row(form_id):
+            # Item A: JSON null. Item B: SQL NULL. Item C: a JSON object
+            # whose whitespace is part of the received JSON text.
+            return {
+                "f": [
+                    {"v": form_id},
+                    {
+                        "v": [
+                            {"v": {"f": [{"v": "1"}, {"v": "null"}]}},
+                            {"v": {"f": [{"v": "2"}, {"v": None}]}},
+                            {"v": {"f": [{"v": "3"}, {"v": ' { "n" : null } '}]}},
+                        ]
+                    },
+                ]
+            }
+
+        # Different forms may reuse the same item numbers.
+        page_rows = [page_row("form-1"), page_row("form-2")]
+        rows = _rows_from_json(
+            page_rows, schema, cell_data_parser=FIDELITY_CELL_DATA_PARSER
+        )
+
+        # The fidelity read follows the schema into the repeated record:
+        # ordinary values stay native, while JSON values keep their exact
+        # text and stay distinguishable from SQL NULLs.
+        for row in rows:
+            by_no = {item["item_no"]: item for item in row["items"]}
+            self.assertIs(type(by_no[1]["item_no"]), int)
+            self.assertIsInstance(by_no[1]["evidence"], JsonText)
+            self.assertEqual(by_no[1]["evidence"], "null")
+            self.assertIsNone(by_no[2]["evidence"])
+            self.assertIsInstance(by_no[3]["evidence"], JsonText)
+            self.assertEqual(by_no[3]["evidence"], ' { "n" : null } ')
+
+        def proofread(source_rows, fill_b=None, clear_a=False):
+            edited = []
+            for row in source_rows:
+                by_no = {item["item_no"]: item for item in row["items"]}
+                # Reorder the items to C, B, A, tracked by item number.
+                ordered = [by_no[3], by_no[2], by_no[1]]
+                if fill_b is not None:
+                    ordered[1]["evidence"] = fill_b
+                if clear_a:
+                    ordered[2]["evidence"] = None
+                edited.append({"form_id": row["form_id"], "items": ordered})
+            return edited
+
+        # First pass: reorder to C, B, A and fill B's evidence with the
+        # JSON string "null".
+        edited = proofread(rows, fill_b=to_json_text("null"))
+
+        with mock.patch("uuid.uuid4", side_effect=map(str, range(len(edited)))):
+            errors = client.insert_rows(
+                self.TABLE_REF, edited, selected_fields=schema
+            )
+
+        self.assertEqual(len(errors), 0)
+        expected_items = [
+            # C's evidence text is carried back verbatim.
+            {"item_no": "3", "evidence": ' { "n" : null } '},
+            # B's evidence is the JSON string "null", quotes included.
+            {"item_no": "2", "evidence": '"null"'},
+            # A's evidence is still the JSON null text.
+            {"item_no": "1", "evidence": "null"},
+        ]
+        SENT = {
+            "rows": [
+                {
+                    "json": {"form_id": "form-1", "items": expected_items},
+                    "insertId": "0",
+                },
+                {
+                    "json": {"form_id": "form-2", "items": expected_items},
+                    "insertId": "1",
+                },
+            ]
+        }
+        conn.api_request.assert_called_once_with(
+            method="POST", path="/%s" % PATH, data=SENT, timeout=DEFAULT_TIMEOUT
+        )
+
+        # Reading the first pass's result back identifies a JSON object,
+        # a JSON string, and a JSON null, respectively.
+        sent_items = SENT["rows"][0]["json"]["items"]
+        self.assertEqual(json.loads(sent_items[0]["evidence"]), {"n": None})
+        self.assertIsInstance(json.loads(sent_items[0]["evidence"]), dict)
+        self.assertEqual(json.loads(sent_items[1]["evidence"]), "null")
+        self.assertIsInstance(json.loads(sent_items[1]["evidence"]), str)
+        self.assertIsNone(json.loads(sent_items[2]["evidence"]))
+
+        # Second pass: re-read the page, clear A to a SQL NULL, and leave
+        # B as-is, so that only C yields evidence text.
+        rows = _rows_from_json(
+            page_rows, schema, cell_data_parser=FIDELITY_CELL_DATA_PARSER
+        )
+        edited = proofread(rows, clear_a=True)
+
+        with mock.patch("uuid.uuid4", side_effect=map(str, range(len(edited)))):
+            errors = client.insert_rows(
+                self.TABLE_REF, edited, selected_fields=schema
+            )
+
+        self.assertEqual(len(errors), 0)
+        expected_items = [
+            {"item_no": "3", "evidence": ' { "n" : null } '},
+            # B's SQL NULL and A's cleared value both omit the key.
+            {"item_no": "2"},
+            {"item_no": "1"},
+        ]
+        SENT = {
+            "rows": [
+                {
+                    "json": {"form_id": "form-1", "items": expected_items},
+                    "insertId": "0",
+                },
+                {
+                    "json": {"form_id": "form-2", "items": expected_items},
+                    "insertId": "1",
+                },
+            ]
+        }
+        conn.api_request.assert_called_with(
+            method="POST", path="/%s" % PATH, data=SENT, timeout=DEFAULT_TIMEOUT
+        )
+
     def test_insert_rows_w_explicit_none_insert_ids(self):
         from google.cloud.bigquery.schema import SchemaField
         from google.cloud.bigquery.table import Table
