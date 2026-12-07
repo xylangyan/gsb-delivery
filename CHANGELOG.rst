@@ -5,6 +5,24 @@ Changelog
 Version 4.2 (unreleased)
 ========================
 
+- Add an offline organizing entry point (the ``configupdater.organize`` module,
+  also importable as ``configupdater.organizer`` and runnable via
+  ``python -m configupdater.organize``) for legacy INI papers with duplicate
+  sections and case-different keys. Given the original INI text/path, fixed
+  ``ConfigUpdater`` reader settings (including ``strict=False``, default case
+  folding and the two ``empty_lines_in_values`` readings), the exact original
+  block location of each movable backup option and the approved insertion
+  sockets with signed tickets, it produces one shared finished scroll plus a
+  manifest of original-block destinations. The planner moves the minimum
+  number of whole original blocks (bytes preserved, each block moved at most
+  once), breaks ties by the work-order socket order, and verifies every ticket
+  by re-opening a fresh copy of the same scroll and replaying the signed
+  delete-first sequence through the normal ConfigUpdater entries, recording
+  values, missing items and the exact original block at each step. Arrangements
+  that would swallow a moved block as a continuation or claim one original
+  block for two sections are rejected with diagnostics naming the mutually
+  occupying blocks or the blocking segment. The ticket deletions are never
+  applied to the delivered scroll
 - Keep existing options and sections intact when assigning a replacement that
   is already attached to another container and raises ``AlreadyAttachedError``,
   PR #189
