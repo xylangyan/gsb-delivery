@@ -111,7 +111,9 @@ class Tokens:
         return str(self.tokens)
 
 
-def parse_length(tokens: Tokens, next_token: str, flexible_array: bool) -> Tuple[str, Union[int, Callable[[], int]], bool]:
+def parse_length(
+    tokens: Tokens, next_token: str, flexible_array: bool
+) -> Tuple[str, Union[int, Callable[[], int]], bool, Optional[str]]:
     # Extract t_vlen
     t = next_token.split("[")
     if len(t) != 2:
@@ -138,7 +140,7 @@ def parse_length(tokens: Tokens, next_token: str, flexible_array: bool) -> Tuple
             vlen = int(c_eval(t_vlen))
         except EvalError:
             vlen = lambda: int(c_eval(t_vlen))
-    return next_token, vlen, flexible_array
+    return next_token, vlen, flexible_array, t_vlen or None
 
 
 def parse_type(tokens: Tokens, __cls__: Type["AbstractCStruct"], byte_order: Optional[str], offset: int) -> "FieldType":
@@ -151,6 +153,7 @@ def parse_type(tokens: Tokens, __cls__: Type["AbstractCStruct"], byte_order: Opt
 
     vlen: Union[int, Callable[[], int]] = 1
     flexible_array = False
+    vlen_expr: Optional[str] = None
 
     if not c_type.endswith("{"):
         next_token = tokens.pop()
@@ -164,7 +167,7 @@ def parse_type(tokens: Tokens, __cls__: Type["AbstractCStruct"], byte_order: Opt
             c_type = "void *"
         # parse length
         if "[" in next_token:
-            next_token, vlen, flexible_array = parse_length(tokens, next_token, flexible_array)
+            next_token, vlen, flexible_array, vlen_expr = parse_length(tokens, next_token, flexible_array)
         tokens.push(next_token)
         # resolve typedefs
         while c_type in TYPEDEFS:
@@ -209,7 +212,7 @@ def parse_type(tokens: Tokens, __cls__: Type["AbstractCStruct"], byte_order: Opt
     else:  # other types
         kind = Kind.NATIVE
         ref = None
-    return FieldType(kind, c_type, ref, vlen, flexible_array, byte_order, offset)
+    return FieldType(kind, c_type, ref, vlen, flexible_array, byte_order, offset, vlen_expr)
 
 
 def parse_typedef(tokens: Tokens, __cls__: Type["AbstractCStruct"], byte_order: Optional[str]) -> None:
@@ -445,7 +448,7 @@ def parse_struct(
             raise ParserError(f"Invalid reserved member name `{vname}`")
         # parse length
         if "[" in vname:
-            vname, field_type.vlen_ex, field_type.flexible_array = parse_length(tokens, vname, flexible_array)
+            vname, field_type.vlen_ex, field_type.flexible_array, field_type.vlen_expr = parse_length(tokens, vname, flexible_array)
             flexible_array = flexible_array or field_type.flexible_array
         # anonymous nested union
         if vname == ";" and field_type.ref is not None and (__is_union__ or field_type.ref.__is_union__):

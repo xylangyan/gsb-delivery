@@ -88,6 +88,7 @@ class FieldType:
         c_type (str): field type
         ref (AbstractCStruct): struct/union class ref
         vlen_ex (int|callable int): number of elements
+        vlen_expr (str): length expression
         flexible_array (bool): True for flexible arrays
         offset (int): relative memory position of the field (relative to the struct)
         padding (int): padding
@@ -97,6 +98,7 @@ class FieldType:
     c_type: str
     ref: Optional[Type["AbstractCStruct"]]
     vlen_ex: Union[int, Callable[[], int]]
+    vlen_expr: Optional[str]
     flexible_array: bool
     byte_order: Optional[str]
     offset: int
@@ -111,6 +113,7 @@ class FieldType:
         flexible_array: bool,
         byte_order: Optional[str],
         offset: int,
+        vlen_expr: Optional[str] = None,
     ) -> None:
         """
         Initialize a Struct/Union field
@@ -122,11 +125,13 @@ class FieldType:
             vlen_ex: number of elements
             flexible_array: True for flexible arrays
             offset: relative memory position of the field (relative to the struct)
+            vlen_expr: length expression
         """
         self.kind = kind
         self.c_type = c_type
         self.ref = ref
         self.vlen_ex = vlen_ex
+        self.vlen_expr = vlen_expr
         self.flexible_array = flexible_array
         self.byte_order = byte_order
         self.offset = self.base_offset = offset
