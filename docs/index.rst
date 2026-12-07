@@ -30,6 +30,7 @@ Generator-based operators for asynchronous iteration
    installation
    presentation
    operators
+   replay
    core
    examples
    utilities

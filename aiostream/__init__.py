@@ -13,9 +13,10 @@ Some utility modules are also provided:
 - aiter_utils: utilties for asynchronous iteration
 - context_utils: utilites for asynchronous context
 - test_utils: utilities for testing stream operators (require pytest)
+- replay: a one-shot, deterministic entry point for recorded streams
 """
 
-from . import pipe, stream
+from . import pipe, replay, stream
 from .aiter_utils import async_, await_
 from .core import (
     Stream,
@@ -31,6 +32,7 @@ __version__ = "0.8.2"
 __all__ = [
     "stream",
     "pipe",
+    "replay",
     "async_",
     "await_",
     "operator",
