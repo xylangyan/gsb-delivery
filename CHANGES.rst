@@ -2,6 +2,23 @@
 Changes
 =======
 
+Unreleased
+----------
+
+- ``compile_replaces`` also accepts explicit UTF-8 half-open byte ranges,
+  several candidate spellings per range, per-candidate costs and shared
+  physical-glyph names.  Plain single-character mappings keep returning the
+  historical ``{bytes: (bytes, text)}`` dictionary.
+- ``BytesDAWG.match_replaces`` / ``first_replaces`` / ``match_word`` return
+  complete keys with the cheapest edit cost, the real payloads of each key,
+  and the cheapest witness ranges (including equal-cost alternatives).
+- ``BytesDAWG.match_jobs`` runs approval rows with shared-glyph decisions:
+  rows that declare the same old glyph must agree, a glyph charged once is
+  free for later rows, and each row still reports its own edited ranges.
+- ``similar_keys`` / ``similar_items`` / ``similar_item_values`` route
+  extended approval objects through the cost-aware matcher; existing calls
+  with plain dictionaries are unchanged.
+
 0.7.2 (2015-04-18)
 ------------------
 

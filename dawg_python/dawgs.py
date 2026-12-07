@@ -6,6 +6,7 @@ from binascii import a2b_base64
 
 from . import wrapper
 from .compat import int_from_byte
+from . import replaces as _replaces
 
 class DAWG(object):
     """
@@ -73,23 +74,37 @@ class DAWG(object):
         unicode strings.
 
         This may be useful e.g. for handling single-character umlauts.
+
+        Extended approvals (byte ranges, costs, several candidates, glyphs or
+        retained characters) are routed through the cost-aware matcher and
+        the keys of the resulting matches are returned.
         """
+        if isinstance(replaces, _replaces.CompiledReplaces) \
+                and replaces.has_extended \
+                and hasattr(self, 'match_replaces'):
+            return [match.word for match in self.match_replaces(key, replaces)]
         return self._similar_keys("", key, self.dct.ROOT, replaces)
 
     @classmethod
-    def compile_replaces(cls, replaces):
+    def compile_replaces(cls, replaces, retains=None, glyphs=None):
 
-        for k,v in replaces.items():
-            if len(k) != 1 or len(v) != 1:
-                raise ValueError("Keys and values must be single-char unicode strings.")
+        basic = True
+        for k, v in replaces.items():
+            if not isinstance(v, str) or len(k) != 1 or len(v) != 1:
+                basic = False
+                break
 
-        return dict(
-            (
-                k.encode('utf8'),
-                (v.encode('utf8'), v)
+        if basic:
+            return dict(
+                (
+                    k.encode('utf8'),
+                    (v.encode('utf8'), v)
+                )
+                for k, v in replaces.items()
             )
-            for k, v in replaces.items()
-        )
+
+        return _replaces.compile_replaces(replaces, retains=retains,
+                                          glyphs=glyphs)
 
     def prefixes(self, key):
         '''
@@ -238,6 +253,62 @@ class BytesDAWG(CompletionDAWG):
             return []
         return self._value_for_index(index)
 
+    def _payloads_for_index(self, index):
+        if index is None:
+            return []
+        payload_index = self.dct.follow_bytes(self._payload_separator, index)
+        if not payload_index:
+            return []
+        return self._value_for_index(payload_index)
+
+    def match_replaces(self, word, replaces, decisions=(), approved=None,
+                       predicate=None, first=False, match_word=None,
+                       ledger=None, max_witnesses=_replaces.DEFAULT_MAX_WITNESSES):
+        """
+        Return every complete DAWG key reachable from ``word`` through the
+        approved ``replaces`` (an object from ``DAWG.compile_replaces``).
+
+        Each result is a :class:`dawg_python.replaces.Match` carrying the
+        real payloads stored under that key and the cheapest edited byte
+        ranges.  ``approved`` filters payloads; ``predicate`` can apply any
+        custom payload test in its place.
+        """
+        compiled = _replaces.normalize_replaces(replaces)
+        return _replaces.Matcher(self, compiled, max_witnesses).search(
+            word, decisions=decisions, approved=approved,
+            predicate=predicate, first=first, match_word=match_word,
+            ledger=ledger)
+
+    def first_replaces(self, word, replaces, decisions=(), approved=None,
+                       predicate=None, ledger=None):
+        "Cheapest single result; stops as soon as it is found."
+        return self.match_replaces(word, replaces, decisions=decisions,
+                                   approved=approved, predicate=predicate,
+                                   first=True, ledger=ledger)
+
+    def match_word(self, word, replaces, target, decisions=(), approved=None,
+                   predicate=None, ledger=None):
+        "Cheapest path that reaches the named ``target`` word."
+        matches = self.match_replaces(word, replaces, decisions=decisions,
+                                      approved=approved, predicate=predicate,
+                                      match_word=target, ledger=ledger)
+        return matches[0] if matches else None
+
+    def match_jobs(self, jobs, replaces, ledger=None,
+                   max_witnesses=_replaces.DEFAULT_MAX_WITNESSES):
+        """
+        Apply several approval rows as one batch.
+
+        ``jobs`` are :class:`dawg_python.replaces.BatchJob` objects.  Rows
+        that declare the same old physical glyph share one decision; rows
+        without a shared-glyph declaration are independent.  Payloads are
+        kept per real key, and a glyph charged once is free for later rows
+        while each row still reports its own edited byte ranges.
+        """
+        compiled = _replaces.normalize_replaces(replaces)
+        return _replaces.Batcher(self, compiled, max_witnesses).match(
+            jobs, ledger=ledger)
+
     def keys(self, prefix=""):
         if not isinstance(prefix, bytes):
             prefix = prefix.encode('utf8')
@@ -365,7 +436,15 @@ class BytesDAWG(CompletionDAWG):
         ``DAWG.compile_replaces(mapping)`` where mapping is a dict
         that maps single-char unicode sitrings to another single-char
         unicode strings.
+
+        Extended approvals are routed through the cost-aware matcher; every
+        real payload under each reached key is returned, even when two keys
+        have the same word.
         """
+        if isinstance(replaces, _replaces.CompiledReplaces) \
+                and replaces.has_extended:
+            return [(match.word, list(match.payloads))
+                    for match in self.match_replaces(key, replaces)]
         return self._similar_items("", key, self.dct.ROOT, replaces)
 
 
@@ -408,7 +487,13 @@ class BytesDAWG(CompletionDAWG):
         ``DAWG.compile_replaces(mapping)`` where mapping is a dict
         that maps single-char unicode sitrings to another single-char
         unicode strings.
+
+        Extended approvals are routed through the cost-aware matcher.
         """
+        if isinstance(replaces, _replaces.CompiledReplaces) \
+                and replaces.has_extended:
+            return [list(match.payloads)
+                    for match in self.match_replaces(key, replaces)]
         return self._similar_item_values(0, key, self.dct.ROOT, replaces)
 
 

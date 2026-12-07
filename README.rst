@@ -44,6 +44,27 @@ Please consult `DAWG`_ docs for detailed usage. Some features
 (like constructor parameters or ``save`` method) are intentionally
 unsupported.
 
+Cost-aware replacements
+-----------------------
+
+``BytesDAWG`` can search a real library with approval rules that edit an
+original UTF-8 byte range, offer several candidate spellings with their own
+costs, charge an edit once, or retain an original character for free::
+
+    repl = dawg_python.DAWG.compile_replaces({
+        (0, 3): ('M', 1),
+        (3, 6): ('N', 1),
+        (0, 6): ('MN', 2),
+    })
+    matches = d.match_replaces('甲乙', repl)
+
+Each ``Match`` has the complete word, its cheapest cost, every payload stored
+under that real key, and the cheapest witness ranges.  ``first_replaces``
+stops at the cheapest word and ``match_word`` pins one named hit.
+``compile_replaces(..., retains=[(3, 6)])`` forbids edits that touch a
+character that must be kept.  ``d.match_jobs`` runs several approval rows with
+shared physical-glyph decisions.
+
 Benchmarks
 ==========
 
