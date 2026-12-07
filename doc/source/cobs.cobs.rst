@@ -78,11 +78,11 @@ Examples
 Basic usage example, in Python 2.x using byte string inputs::
 
     >>> from cobs import cobs
-    
+
     >>> encoded = cobs.encode(b'Hello world\x00This is a test')
     >>> encoded
     '\x0cHello world\x0fThis is a test'
-    
+
     >>> cobs.decode(encoded)
     'Hello world\x00This is a test'
 
@@ -98,3 +98,57 @@ block of bytes, is also acceptable as input::
     >>> cobs.decode(encoded)
     b'Hello world\x00This is a test'
 
+
+Streaming encode
+----------------
+
+:class:`StreamEncoder` encodes one frame incrementally. Source data may be
+supplied in arbitrarily sized chunks, and the caller signals the end of the
+frame explicitly. The encoder only returns bytes whose value is already fixed,
+and never repeats bytes it has already returned. No framing ``0x00`` delimiter
+is produced; the caller writes it after the frame is complete.
+
+..  class:: StreamEncoder()
+
+    Create a streaming COBS encoder.
+
+    ..  method:: feed(data=b'')
+
+        :param data:    Next chunk of source data.
+        :type data:     byte string
+        :return:        Newly confirmed encoded bytes.
+        :rtype:         byte string
+
+        An empty chunk is a no-op and does not end the frame. The returned
+        bytes are the longest prefix of the final encoding that is the same
+        for every possible continuation of the frame, including a frame that
+        ends immediately after this chunk.
+
+    ..  method:: finish()
+
+        :return:        Remaining encoded bytes.
+        :rtype:         byte string
+
+        Signal the end of the frame. The concatenation of every ``feed``
+        result and the ``finish`` result is exactly what :func:`encode`
+        returns for the same source data.
+
+    ..  attribute:: checkpoint
+
+        A fixed-size ``bytes`` object describing the encoder's current state.
+        It can be saved after any chunk and used to resume the frame later::
+
+            encoder = cobs.StreamEncoder()
+            head = encoder.feed(b'...')
+            saved = bytes(encoder.checkpoint)
+            encoder = cobs.StreamEncoder.from_checkpoint(saved)
+            tail = encoder.feed(b'...') + encoder.finish()
+
+        ``checkpoint`` is also callable and can be retrieved with
+        ``getstate()``. ``from_state()`` and ``resume()`` are aliases for
+        ``from_checkpoint()``. The checkpoint carries the source and output
+        byte counts and at most one pending block of 254 source bytes, so the
+        original input is not needed to resume.
+
+    The encoder accepts any bytes-like buffer, rejects Unicode strings, and
+    refuses further non-empty input after :meth:`finish`.

@@ -96,3 +96,17 @@ block of bytes, is also acceptable as input::
     >>> cobsr.decode(encoded)
     b'Hello world\x00This is a test'
 
+
+Streaming encode
+----------------
+
+:class:`StreamEncoder` provides the same append-only interface as
+:class:`cobs.cobs.StreamEncoder`, using COBS/R for the completed frame. After
+each chunk it returns the longest prefix common to every possible continuation,
+including an immediate end of frame. The concatenation of all ``feed`` results
+and ``finish`` equals :func:`encode` for the same source data. Unlike plain
+COBS, a complete block of 254 non-zero bytes ending in ``0xFF`` is not yet fixed
+while the frame is open; a following zero byte selects the COBS/R alternative
+that keeps the final ``0xFF`` and adds a zero-length block. A fixed-size
+``checkpoint`` may be saved after any chunk and resumed with
+``StreamEncoder.from_checkpoint()``.

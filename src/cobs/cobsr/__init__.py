@@ -18,6 +18,17 @@ except ImportError:
 
 DecodeError.__module__ = 'cobs.cobsr'
 
+from .._stream import CobsrStreamEncoder
+
+StreamEncoder = CobsrStreamEncoder
+IncrementalEncoder = CobsrStreamEncoder
+CobsrEncoder = CobsrStreamEncoder
+
+
+def stream_encoder():
+    """Create a new streaming COBS/R encoder."""
+    return CobsrStreamEncoder()
+
 from .._version import *
 
 
