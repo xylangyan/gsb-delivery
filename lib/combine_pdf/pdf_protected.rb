@@ -387,7 +387,15 @@ module CombinePDF
       elsif obj1.is_a? Array
         return false unless obj2.is_a? Array
         return false unless obj1.length == obj2.length
-        (obj1-obj2).any? || (obj2-obj1).any?
+        # equal_layers is used as an equality test (callers do
+        # `return false unless equal_layers(...)`), so the array branch must
+        # report whether the two arrays contain the same values rather than
+        # whether they differ. The previous `(a - b).any? || (b - a).any?`
+        # expression returned true for *different* arrays, which made the
+        # reference resolver merge distinct objects that shared a stream
+        # string (e.g. a copied annotation appearance with a rewritten
+        # Matrix) into the original shared object.
+        (obj1 - obj2).empty? && (obj2 - obj1).empty?
       else
         obj1 == obj2
       end

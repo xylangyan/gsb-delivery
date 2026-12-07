@@ -400,35 +400,33 @@ module CombinePDF
     # and the user assums that the PDF page's data is the same as the PDF's pages
     # on screen display (Rotate rotates a page but leaves the data in the original orientation).
     #
-    # The method returns the page object, thus allowing method chaining (i.e. `page[:Rotate] = 90; page.textbox('hello!').fix_rotation.textbox('hello!')`)
-    def fix_rotation
-      return self if self[:Rotate].to_f == 0.0 || mediabox.nil?
-      # calculate the rotation
-      r = (360.0 - self[:Rotate].to_f) * Math::PI / 180
-      s = Math.sin(r).round 6
-      c = Math.cos(r).round 6
-      ctm = [c, s, -s, c]
-      # calculate the translation (move the origin of x,y to the new origin).
-      x = mediabox[2] - mediabox[0]
-      y = mediabox[3] - mediabox[1]
-      ctm.push(((x * c).abs - x * c + (y * s).abs + y * s) / 2, ((x * s).abs - x * s + (y * c).abs - y * c) / 2)
-
-      # insert the rotation stream into the current content stream
-      insert_content "q\n#{ctm.join ' '} cm\n", 0
-      # close the rotation stream
-      insert_content CONTENT_CONTAINER_END
-      # reset the mediabox and cropbox values - THIS IS ONLY FOR ORIENTATION CHANGE...
-      if (self[:Rotate].to_f / 90).to_i.odd?
-        self[:MediaBox] = self[:MediaBox].values_at(1, 0, 3, 2)
-        self[:CropBox] = self[:CropBox].values_at(1, 0, 3, 2) if self[:CropBox]
-      end
-      # reset the Rotate property
-      delete :Rotate
-      # disconnect the content stream, so that future inserts aren't rotated
-      @contents = false # init_contents
-
-      # always return self, for chaining.
-      self
+    # The cleaning is origin-correct: the effective MediaBox (which may be inherited
+    # from a parent /Pages node) is moved to a coordinate system whose lower-left
+    # corner is [0, 0], the CropBox is mapped by the same paper transform, and the
+    # output page Rotate is removed. Page annotations (Rect, optional QuadPoints
+    # and a single normal AP/N appearance stream) are transformed by the same paper
+    # transform; shared appearance streams are copied before rewriting so pages
+    # that are not processed keep their original geometry.
+    #
+    # The method is idempotent: a page whose Rotate is already 0 is returned
+    # unchanged, so running it again on an already straightened product never
+    # moves the content a second time.
+    #
+    # options::
+    #   :crop_box / :crop / :extra_crop:: an optional CropBox in the straightened
+    #       coordinate system to set after straightening (a visibility boundary;
+    #       annotation full Rects and appearance geometry are not re-fitted).
+    #   :ticket / :ticket_crop / :extract_crop / :crop_out:: a crop region
+    #       [x0, y0, x1, y1] in straightened coordinates; emits the small ticket
+    #       page whose MediaBox and CropBox are both [0, 0, width, height] with
+    #       the region's lower-left as the new origin. See {#rotation_ticket!}.
+    #
+    # The method returns the page object, thus allowing method chaining (i.e. `page[:Rotate] = 90; page.fix_rotation.textbox('hello!')`).
+    def fix_rotation(options = {})
+      # Allow `fix_rotation([x0, y0, x1, y1])` as a shorthand for the
+      # small-ticket crop-out export.
+      options = { ticket: options } if options.is_a?(Array)
+      rotation_fix!(options || {})
     end
 
     # resizes the page relative to it's current viewport (either the cropbox or the mediabox), setting the new viewport to the requested size.

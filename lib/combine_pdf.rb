@@ -21,6 +21,7 @@ require 'combine_pdf/filter'
 require 'combine_pdf/parser'
 require 'combine_pdf/pdf_public'
 require 'combine_pdf/pdf_protected'
+require 'combine_pdf/rotation'
 require 'combine_pdf/exceptions'
 
 # require 'combine_pdf/operations'

@@ -7,10 +7,10 @@
 /pkg/
 /spec/reports/
 /tmp/
+/scratch/
 *.bundle
 *.so
 *.o
 *.a
 mkmf.log
-
 .DS_Store
