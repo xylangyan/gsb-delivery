@@ -6,6 +6,15 @@ list](https://github.com/trinodb/trino-python-client/tags), the
 [README](https://github.com/trinodb/trino-python-client/blob/master/README.md)
 and the [PyPI page](https://pypi.org/project/trino/).
 
+## Release 0.341.0
+
+* Add an optional segmented receipt for spooled results. Segments are
+  identified by the stable query id and their actual ordinal in that query,
+  written and `fsync`ed locally, registered with their original acknowledgment
+  endpoint, and acknowledged only after registration. Interrupted writes stay
+  unregistered and unacknowledged, and acknowledgments with no definite result
+  can be retried from the local registration.
+
 ## Release 0.340.0
 
 * Fix `AttributeError` when binding `bytes` values for `VARBINARY` columns,

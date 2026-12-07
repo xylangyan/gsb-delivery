@@ -202,6 +202,54 @@ def test_fetch_passes_request_and_interval_to_segment_iterator(heartbeat_interva
     assert MockSI.call_args.kwargs["heartbeat_interval"] == heartbeat_interval
 
 
+def _spooled_page(query_id, bodies):
+    resp = mock.Mock()
+    resp.status_code = 200
+    resp.ok = True
+    resp.headers = {}
+    resp.text = json.dumps({
+        "id": query_id,
+        "infoUri": f"http://coordinator/query.html?{query_id}",
+        "stats": {"state": "RUNNING"},
+        "data": {
+            "encoding": "json",
+            "segments": [
+                {
+                    "type": "spooled",
+                    "uri": f"http://storage/{body}",
+                    "ackUri": f"http://storage/{body}/ack",
+                    "metadata": {"uncompressedSize": "10", "segmentSize": "10"},
+                }
+                for body in bodies
+            ],
+        },
+    })
+    return resp
+
+
+def test_segment_ordinals_stay_continuous_across_response_pages_of_one_query():
+    session = ClientSession(user="test", encoding="json")
+    req = TrinoRequest(host="coordinator", port=8080, client_session=session, http_scheme="http")
+    req._next_uri = "http://coordinator/v1/statement/q1/1"
+    query = TrinoQuery(req, query="SELECT 1", fetch_mode="segments")
+    query._row_mapper = mock.Mock()
+
+    first_page = _spooled_page("q1", ("first", "second"))
+    second_page = _spooled_page("q1", ("third", "fourth"))
+    with mock.patch.object(req, "get", side_effect=[first_page, second_page]):
+        first = query.fetch()
+        second = query.fetch()
+
+    assert [(segment.query_id, segment.ordinal) for segment in first] == [
+        ("q1", 0),
+        ("q1", 1),
+    ]
+    assert [(segment.query_id, segment.ordinal) for segment in second] == [
+        ("q1", 2),
+        ("q1", 3),
+    ]
+
+
 class _FakeSpooledSegment(SpooledSegment):
     """SpooledSegment that records acknowledgments instead of sending requests."""
     def __init__(self, name):

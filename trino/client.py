@@ -101,6 +101,8 @@ from trino.exceptions import TrinoQueryError
 from trino.exceptions import TrinoUserError
 from trino.mapper import RowMapper
 from trino.mapper import RowMapperFactory
+from trino.segment_receiver import SegmentIdentity
+from trino.segment_receiver import SegmentReceiver
 
 
 __all__ = [
@@ -111,7 +113,9 @@ __all__ = [
     "DecodableSegment",
     "SpooledSegment",
     "InlineSegment",
-    "Segment"
+    "Segment",
+    "SegmentIdentity",
+    "SegmentReceiver",
 ]
 
 logger = trino.logging.get_logger(__name__)
@@ -912,7 +916,9 @@ class TrinoQuery:
             query: str,
             legacy_primitive_types: bool = False,
             fetch_mode: Literal["mapped", "segments"] = "mapped",
-            stats_callback: Optional[Callable[[Dict[str, Any]], None]] = None
+            stats_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+            segment_receiver: Optional[SegmentReceiver] = None,
+            segment_acknowledgment: bool = True,
     ) -> None:
         self._query_id: Optional[str] = None
         self._stats: Dict[Any, Any] = {}
@@ -931,6 +937,12 @@ class TrinoQuery:
         self._row_mapper: Optional[RowMapper] = None
         self._fetch_mode = fetch_mode
         self._stats_callback = stats_callback
+        self._segment_receiver = segment_receiver
+        self._segment_acknowledgment = segment_acknowledgment
+        # Running ordinal of the next spooled segment within this query. The
+        # query id and this ordinal together identify a segment independently
+        # of its content or download URL.
+        self._segment_ordinal = 0
 
     @property
     def query_id(self) -> Optional[str]:
@@ -1071,8 +1083,23 @@ class TrinoQuery:
             # Pass a deep copy so the callback cannot mutate internal query state.
             self._stats_callback(copy.deepcopy(self._stats))
 
-    def fetch(self) -> Union[List[Union[List[Any], Any]], Iterator[List[Any]]]:
-        """Continue fetching data for the current query_id"""
+    def fetch(
+        self,
+        receiver: Optional[SegmentReceiver] = None,
+        receiver_acknowledgment: Optional[bool] = None,
+    ) -> Union[List[Union[List[Any], Any]], Iterator[List[Any]]]:
+        """Continue fetching data for the current query_id
+
+        An optional :class:`SegmentReceiver` enables segmented receipt for the
+        spooled segments returned by this page. Acknowledgment of the original
+        segment endpoint follows the durable registration; passing
+        ``receiver_acknowledgment=False`` leaves it to a separate archive
+        confirmation point.
+        """
+        if receiver is None:
+            receiver = self._segment_receiver
+        if receiver_acknowledgment is None:
+            receiver_acknowledgment = self._segment_acknowledgment
         try:
             response = self._request.get(self._request.next_uri)
         except requests.exceptions.RequestException as e:
@@ -1089,7 +1116,14 @@ class TrinoQuery:
         if isinstance(status.rows, dict):
             # spooling protocol
             rows = cast(_SpooledProtocolResponseTO, rows)
-            spooled = self._to_segments(rows)
+            spooled = self._to_segments(
+                rows,
+                query_id=self.query_id or status.id,
+                ordinal_offset=self._segment_ordinal,
+            )
+            # Segments are numbered continuously across response pages for the
+            # same stable query id, matching the actual segment order in the query.
+            self._segment_ordinal += len(spooled)
             if self._fetch_mode == "segments":
                 return spooled
             # Return iterator directly, do NOT materialize with list()
@@ -1098,13 +1132,23 @@ class TrinoQuery:
                 self._row_mapper,
                 request=self._request,
                 heartbeat_interval=self._request._client_session.heartbeat_interval,
+                receiver=receiver,
+                receiver_acknowledgment=receiver_acknowledgment,
             )
         elif isinstance(status.rows, list):
             return self._row_mapper.map(rows)
         else:
             raise ValueError(f"Unexpected type: {type(status.rows)}")
 
-    def _to_segments(self, rows: _SpooledProtocolResponseTO) -> List[DecodableSegment]:
+    def _to_segments(
+        self,
+        rows: _SpooledProtocolResponseTO,
+        query_id: Optional[str] = None,
+        ordinal_offset: int = 0,
+    ) -> List[DecodableSegment]:
+        # The ordinal is the actual position of the segment within the query,
+        # not an identity derived from the segment content. Two segments with
+        # identical content therefore remain distinct when their ordinals differ.
         encoding = rows["encoding"]
         metadata = rows["metadata"] if "metadata" in rows else None
         segments = []
@@ -1124,7 +1168,16 @@ class TrinoQuery:
             else:
                 raise ValueError(f"Unsupported segment type: {segment_type}")
 
-        return list(map(lambda segment: DecodableSegment(encoding, metadata, segment), segments))
+        return [
+            DecodableSegment(
+                encoding,
+                metadata,
+                segment,
+                query_id=query_id,
+                ordinal=ordinal_offset + index,
+            )
+            for index, segment in enumerate(segments)
+        ]
 
     def cancel(self) -> None:
         """Cancel the current query"""
@@ -1334,6 +1387,17 @@ class SpooledSegment(Segment):
         # Start the acknowledgment in the executor thread
         executor.submit(acknowledge_request)
 
+    def send_acknowledgment(self) -> Response:
+        """Send the acknowledgment for this segment's original ``ack_uri``.
+
+        Unlike :meth:`acknowledge` this is synchronous and returns the raw
+        response without raising on a non-2xx status, so callers that need a
+        definite outcome can classify it. It is used by
+        :class:`~trino.segment_receiver.SegmentReceiver` after the segment
+        content has been durably registered.
+        """
+        return self._send_spooling_request(self.ack_uri, timeout=2)
+
     def _send_spooling_request(self, uri: str, **kwargs) -> requests.Response:
         headers: Dict[str, str] = {}
         # Forward user-supplied custom headers (e.g. auth gateway headers) only when the
@@ -1362,11 +1426,22 @@ class DecodableSegment:
         encoding (str): The encoding format of the spooled data.
         metadata (_SegmentMetadataTO): Metadata for all segments in the query
         segment (Segment): The spooled segment data
+        query_id (str): Stable id of the query this segment belongs to.
+        ordinal (int): Actual position of this segment within the query.
     """
-    def __init__(self, encoding: str, metadata: _SegmentMetadataTO, segment: Segment) -> None:
+    def __init__(
+        self,
+        encoding: str,
+        metadata: _SegmentMetadataTO,
+        segment: Segment,
+        query_id: Optional[str] = None,
+        ordinal: Optional[int] = None,
+    ) -> None:
         self._encoding = encoding
         self._metadata = metadata
         self._segment = segment
+        self._query_id = query_id
+        self._ordinal = ordinal
 
     @property
     def encoding(self):
@@ -1380,8 +1455,19 @@ class DecodableSegment:
     def metadata(self):
         return self._metadata
 
+    @property
+    def query_id(self) -> Optional[str]:
+        return self._query_id
+
+    @property
+    def ordinal(self) -> Optional[int]:
+        return self._ordinal
+
     def __repr__(self):
-        return (f"DecodableSegment(encoding={self._encoding}, metadata={self._metadata}, segment={self._segment})")
+        return (
+            f"DecodableSegment(encoding={self._encoding}, metadata={self._metadata}, "
+            f"query_id={self._query_id}, ordinal={self._ordinal}, segment={self._segment})"
+        )
 
 
 class _RequestHeartbeat:
@@ -1444,6 +1530,8 @@ class SegmentIterator:
         *,
         request: Optional[TrinoRequest] = None,
         heartbeat_interval: Optional[float] = None,
+        receiver: Optional["SegmentReceiver"] = None,
+        receiver_acknowledgment: bool = True,
     ) -> None:
         self._segments = iter(segments if isinstance(segments, List) else [segments])
         self._mapper = mapper
@@ -1457,6 +1545,8 @@ class SegmentIterator:
             raise ValueError("request and heartbeat_interval must be both provided or both omitted")
         self._request = request
         self._heartbeat_interval = heartbeat_interval
+        self._receiver = receiver
+        self._receiver_acknowledgment = receiver_acknowledgment
 
     def __iter__(self) -> Iterator[List[Any]]:
         return self
@@ -1476,9 +1566,7 @@ class SegmentIterator:
         # mid-decode (e.g. the spooled segment download failed) the same segment is retried instead of being skipped.
         if self._pending_segment is None:
             if self._current_segment:
-                segment = self._current_segment.segment
-                if isinstance(segment, SpooledSegment):
-                    segment.acknowledge()
+                self._acknowledge_segment(self._current_segment)
                 self._current_segment = None
 
             try:
@@ -1495,13 +1583,69 @@ class SegmentIterator:
             # Downloading a spooled segment may take some time. In the meantime, send heartbeat
             # requests so the coordinator doesn't think we lost interest and close the query.
             with _RequestHeartbeat(self._request, self._heartbeat_interval):
-                rows = self._decoder.decode(self._pending_segment.segment)
+                rows = self._decode_pending_segment()
         else:
-            rows = self._decoder.decode(self._pending_segment.segment)
+            rows = self._decode_pending_segment()
 
         self._rows = iter(rows)
         self._current_segment = self._pending_segment
         self._pending_segment = None
+
+    def _decode_pending_segment(self) -> List[List[Any]]:
+        segment = self._pending_segment.segment
+        if self._receiver is None or not isinstance(segment, SpooledSegment):
+            # Plain non-spooled rows never reach this iterator; inline segments
+            # keep the legacy path and are neither persisted nor acknowledged.
+            return self._decoder.decode(segment)
+
+        # Optional segmented receipt: read and decode the bytes exactly once,
+        # persist and register them, and acknowledge the original endpoint only
+        # after registration. A failure leaves the segment pending, so the retry
+        # resumes it instead of skipping or acknowledging it.
+        identity = self._segment_identity(self._pending_segment)
+        self._receiver.note_read(identity)
+        data = segment.data
+        rows = self._decoder.decode_data(data, segment.metadata)
+        self._receiver.note_decode(identity)
+        # A failure here leaves the segment pending (the caller did not get its
+        # rows) and unregistered, so a retried next() resumes the same segment
+        # and it can never be acknowledged before the content is registered.
+        self._receiver.receive(
+            identity,
+            data,
+            ack_uri=segment.ack_uri,
+            ack_headers=segment.headers,
+            encoding=self._pending_segment.encoding,
+            acknowledge=False,
+        )
+        if self._receiver_acknowledgment:
+            # Registration is durable now, so the original endpoint can be
+            # confirmed for this exact segment.
+            self._receiver.confirm(identity, segment.send_acknowledgment)
+        return rows
+
+    def _acknowledge_segment(self, decodable_segment: DecodableSegment) -> None:
+        segment = decodable_segment.segment
+        if not isinstance(segment, SpooledSegment):
+            # Inline segments keep the legacy path and are never acknowledged.
+            return
+        if self._receiver is None:
+            segment.acknowledge()
+            return
+        # Segments registered by the receiver were already confirmed at the
+        # registration point (or are left to the caller's archive confirmation
+        # point). Confirmation is idempotent if it happens here too.
+        if self._receiver_acknowledgment:
+            identity = self._segment_identity(decodable_segment)
+            self._receiver.confirm(identity, segment.send_acknowledgment)
+
+    @staticmethod
+    def _segment_identity(decodable_segment: DecodableSegment) -> SegmentIdentity:
+        if decodable_segment.query_id is None or decodable_segment.ordinal is None:
+            raise ValueError(
+                "Segmented receipt requires both the stable query id and the segment ordinal"
+            )
+        return SegmentIdentity(decodable_segment.query_id, decodable_segment.ordinal)
 
 
 class SegmentDecoder():
@@ -1517,6 +1661,10 @@ class SegmentDecoder():
             return self._decoder.decode(spooled_data.data, spooled_data.metadata)
         else:
             raise ValueError(f"Unsupported segment type: {type(segment)}")
+
+    def decode_data(self, data: bytes, metadata: _SegmentMetadataTO) -> List[List[Any]]:
+        """Decode bytes that were already downloaded exactly once."""
+        return self._decoder.decode(data, metadata)
 
 
 class CompressedQueryDataDecoderFactory():

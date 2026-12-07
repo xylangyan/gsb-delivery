@@ -52,6 +52,7 @@ from trino.exceptions import NotSupportedError
 from trino.exceptions import OperationalError
 from trino.exceptions import ProgrammingError
 from trino.exceptions import Warning
+from trino.segment_receiver import SegmentReceiver
 from trino.transaction import IsolationLevel
 from trino.transaction import NO_TRANSACTION
 from trino.transaction import Transaction
@@ -167,6 +168,8 @@ class Connection:
         encoding: Union[str, List[str]] = _USE_DEFAULT_ENCODING,
         heartbeat_interval: Optional[float] = constants.DEFAULT_HEARTBEAT_INTERVAL,
         allow_insecure_auth: bool = False,
+        segment_receiver: Optional[SegmentReceiver] = None,
+        segment_acknowledgment: bool = True,
     ):
         # Automatically assign http_schema, port based on hostname
         parsed_host = urlparse(host, allow_fragments=False)
@@ -199,6 +202,8 @@ class Connection:
             encoding=encoding,
             heartbeat_interval=heartbeat_interval,
         )
+        self._segment_receiver = segment_receiver
+        self._segment_acknowledgment = segment_acknowledgment
         # mypy cannot follow module import
         if http_session is None:
             self._http_session = trino.client.TrinoRequest.http.Session()
@@ -527,7 +532,10 @@ class Cursor:
             self._request,
             query=sql,
             legacy_primitive_types=self._legacy_primitive_types,
-            stats_callback=self._stats_callback)
+            stats_callback=self._stats_callback,
+            segment_receiver=self.connection._segment_receiver,
+            segment_acknowledgment=self.connection._segment_acknowledgment,
+        )
 
     def _execute_immediate_statement(self, statement: str, params):
         """
@@ -542,7 +550,10 @@ class Cursor:
             self.connection._create_request(),
             query=sql,
             legacy_primitive_types=self._legacy_primitive_types,
-            stats_callback=self._stats_callback)
+            stats_callback=self._stats_callback,
+            segment_receiver=self.connection._segment_receiver,
+            segment_acknowledgment=self.connection._segment_acknowledgment,
+        )
 
     def _format_prepared_param(self, param):
         """
@@ -666,7 +677,9 @@ class Cursor:
         else:
             self._query = trino.client.TrinoQuery(self._request, query=operation,
                                                   legacy_primitive_types=self._legacy_primitive_types,
-                                                  stats_callback=self._stats_callback)
+                                                  stats_callback=self._stats_callback,
+                                                  segment_receiver=self.connection._segment_receiver,
+                                                  segment_acknowledgment=self.connection._segment_acknowledgment)
             self._iterator = iter(self._query.execute())
         return self
 
@@ -797,10 +810,16 @@ class SegmentCursor(Cursor):
             # TODO: refactor code to allow for params to be supported
             raise ValueError("params not supported")
 
-        self._query = trino.client.TrinoQuery(self._request, query=operation,
-                                              legacy_primitive_types=self._legacy_primitive_types,
-                                              fetch_mode="segments",
-                                              stats_callback=self._stats_callback)
+        receiver = getattr(self.connection, "_segment_receiver", None)
+        self._query = trino.client.TrinoQuery(
+            self._request,
+            query=operation,
+            legacy_primitive_types=self._legacy_primitive_types,
+            fetch_mode="segments",
+            stats_callback=self._stats_callback,
+            segment_receiver=receiver,
+            segment_acknowledgment=self.connection._segment_acknowledgment,
+        )
         self._iterator = iter(self._query.execute())
         return self
 

@@ -543,6 +543,57 @@ conn = connect(
 )
 ```
 
+### Optional segmented receipt
+
+Spooled segments can optionally be written to a local directory and registered
+before they are acknowledged. This is useful when a segment download must be
+recoverable across process restarts. Enable it by passing a `SegmentReceiver`
+to `SegmentIterator`:
+
+```python
+from trino.client import SegmentIterator
+from trino.client import SegmentReceiver
+
+receiver = SegmentReceiver("/var/tmp/trino-segments")
+iterator = SegmentIterator(
+    segments,
+    row_mapper,
+    receiver=receiver,
+)
+```
+
+Each segment is identified by the stable query id and its actual ordinal within
+that query, not by its content or URL. Two segments with identical content but
+different ordinals remain distinct. The receiver can also be configured once on
+the connection:
+
+```python
+conn = connect(encoding="json", segment_receiver=receiver)
+```
+
+Both cursors then use it: the segment cursor exposes the registered segments,
+and a normal row cursor applies segmented receipt while it iterates spooled
+segments. The durable order is:
+
+1. read the segment bytes,
+2. decode them,
+3. write the bytes and `fsync`,
+4. register the query id, ordinal, size, digest, and the segment's original
+   acknowledgment endpoint, and
+5. acknowledge that original endpoint.
+
+If the local write is interrupted, no registration exists and no
+acknowledgment is sent. If the acknowledgment gets no definite result, the
+registration stays in `ACK_UNKNOWN`. Recover it with
+`receiver.reconcile(SegmentIdentity(query_id, ordinal))`, which verifies the
+local content first and then retries only that acknowledgment. Pass
+`receiver_acknowledgment=False` to `SegmentIterator` when a separate archive
+confirmation point must acknowledge after the content is persisted.
+
+The receiver is optional: `SegmentIterator` without a receiver keeps the
+previous automatic acknowledgment behavior, inline segments are never persisted
+or acknowledged, and non-spooled results are unaffected.
+
 ## Transactions
 
 The client runs by default in *autocommit* mode. To enable transactions, set
