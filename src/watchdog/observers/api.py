@@ -34,7 +34,20 @@ class EventQueue(SkipRepeatsQueue):
         Maximum number of items allowed in the queue. If <= 0, the queue size is infinite.
     :type maxsize:
         ``int``
+    :param receipts:
+        When ``True``, record an optional reception receipt for every queue
+        operation. Each ``put``/``get`` call owns a distinct attempt number,
+        and receipts identify the entry that was enqueued, merged into, or
+        dequeued. Receipts are opt-in and never change queue ordering,
+        de-duplication or ``task_done`` accounting. See
+        :class:`watchdog.utils.bricks.ReceiptSubscription` for resumable
+        receipt consumers.
+    :type receipts:
+        ``bool``
     """
+
+    def __init__(self, maxsize: int = 0, *, receipts: bool = False) -> None:
+        super().__init__(maxsize, receipts=receipts)
 
 
 class ObservedWatch:

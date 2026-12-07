@@ -17,6 +17,20 @@
        :members:
        :show-inheritance:
 
+    Reception Receipts
+    ------------------
+    .. autoclass:: watchdog.utils.bricks.ReceiptKind
+       :members:
+
+    .. autoclass:: watchdog.utils.bricks.QueueReceipt
+       :members:
+
+    .. autoclass:: watchdog.utils.bricks.QueueAttempt
+       :members:
+
+    .. autoclass:: watchdog.utils.bricks.ReceiptSubscription
+       :members:
+
     Classes
     -------
     .. autoclass:: EventEmitter
