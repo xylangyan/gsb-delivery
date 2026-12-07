@@ -82,6 +82,29 @@ Some reusable functions used across the project. We do not guarantee the BC in t
 
 .. autofunction:: charset_normalizer.utils.is_cp_similar
 
+Receipt Audit
+-------------
+
+Helpers that replay already-registered ``CharsetMatch`` candidates through the
+frozen comparison rules. Nothing here re-scores text or asks the detector to
+guess a short sample. This is a local regression surface, not a BC guarantee.
+
+.. autoclass:: charset_normalizer.receipt_audit.CandidateRecord
+
+.. autofunction:: charset_normalizer.receipt_audit.audit
+
+.. autofunction:: charset_normalizer.receipt_audit.audit_sources
+
+.. autofunction:: charset_normalizer.receipt_audit.replay_appends
+
+.. autofunction:: charset_normalizer.receipt_audit.lookup
+
+.. autofunction:: charset_normalizer.receipt_audit.select_release
+
+.. autoclass:: charset_normalizer.receipt_audit.ReleasePlan
+
+.. autoclass:: charset_normalizer.receipt_audit.ReleasePlanNotFound
+
 
 .. class:: os.PathLike
 .. class:: typing.BinaryIO
