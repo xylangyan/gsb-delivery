@@ -15,6 +15,7 @@
 - [Usage](#usage)
   - [Write to string](#write-to-string)
   - [Write to file](#write-to-file)
+  - [Write selected strings as multi-line](#write-selected-strings-as-multi-line)
 - [FAQ](#faq)
   - [Does Tomli-W sort the document?](#does-tomli-w-sort-the-document)
   - [Does Tomli-W support writing documents with comments?](#does-tomli-w-support-writing-documents-with-comments)
@@ -67,6 +68,43 @@ with open("path_to_file/conf.toml", "wb") as f:
     tomli_w.dump(doc, f)
 ```
 
+### Write selected strings as multi-line<a name="write-selected-strings-as-multi-line"></a>
+
+Pass an iterable of `tomli_w.Path` objects as `multiline_strings` to render only
+the strings at those locations as multi-line basic strings. A path is a sequence
+of mapping keys (matched verbatim — a dot in a key name is part of the name) and
+zero-based array indices.
+
+```python
+import tomli_w
+from tomli_w import Path
+
+doc = {"handover": [{"note": "line1\nline2"}], "summary": ["line1\nline2"]}
+expected_toml = '''\
+summary = [
+    "line1\\nline2",
+]
+
+[[handover]]
+note = """
+line1
+line2"""
+'''
+assert (
+    tomli_w.dumps(doc, multiline_strings=[Path("handover", 0, "note")])
+    == expected_toml
+)
+```
+
+Only strings that actually contain a line feed are written multi-line, so a
+location pointing at a string without one keeps the ordinary single-line form.
+Carriage returns are always preserved — a line feed starts a real new line while
+a carriage return is written as the `\r` escape, meaning CRLF, lone LF and lone
+CR all survive a parse/write round-trip unchanged. Locations that do not resolve
+to a string raise `ValueError` and the error message repeats the offending path.
+The same mapping rendered at two locations follows the rules of each location
+independently.
+
 ## FAQ<a name="faq"></a>
 
 ### Does Tomli-W sort the document?<a name="does-tomli-w-sort-the-document"></a>
@@ -117,7 +155,10 @@ s = """here's a newline
 A parse/write round-trip that converts the former example to the latter does not preserve the original newline byte sequence.
 This is why Tomli-W avoids writing multi-line strings.
 
-A keyword argument is provided for users who do not need newline bytes to be preserved:
+A keyword argument is provided for users who do not need every newline to be a
+real line break in the output. A line feed still starts a new line, while a
+carriage return is written as the `\r` escape, so the original newline byte
+sequence survives the round-trip:
 
 ```python
 import tomli_w
@@ -125,11 +166,15 @@ import tomli_w
 doc = {"s": "here's a newline\r\n"}
 expected_toml = '''\
 s = """
-here's a newline
+here's a newline\\r
 """
 '''
 assert tomli_w.dumps(doc, multiline_strings=True) == expected_toml
 ```
+
+To keep every string on a single line, leave `multiline_strings` at its default.
+To expand only specific strings regardless of the global setting, pass their
+[`Path` locations](#write-selected-strings-as-multi-line) instead of `True`.
 
 ### Is Tomli-W output guaranteed to be valid TOML?<a name="is-tomli-w-output-guaranteed-to-be-valid-toml"></a>
 

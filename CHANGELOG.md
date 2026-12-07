@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Added
+  - `Path` type and accepting an iterable of paths via `multiline_strings`,
+    for rendering only the strings at the given document locations as
+    multi-line basic strings
+- Changed
+  - Multi-line basic strings now preserve carriage returns as the `\r` escape
+    instead of dropping them when converting CRLF to a line break
+
 ## 1.2.0
 
 - Added

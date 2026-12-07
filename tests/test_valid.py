@@ -53,7 +53,7 @@ def replace_nans(cont: dict | list) -> dict | list:
     "obj,expected_str,multiline_strings",
     [
         ({"cr-newline": "foo\rbar"}, 'cr-newline = "foo\\rbar"\n', True),
-        ({"crlf-newline": "foo\r\nbar"}, 'crlf-newline = """\nfoo\nbar"""\n', True),
+        ({"crlf-newline": "foo\r\nbar"}, 'crlf-newline = """\nfoo\\r\nbar"""\n', True),
     ],
 )
 def test_obj_to_str_mapping(obj, expected_str, multiline_strings):
