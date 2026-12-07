@@ -1,0 +1,528 @@
+{
+  "task": "GSB1109-PERSONAL-60168",
+  "description": "合成扫描贴标工单：UTF-8 原字节 + 允许删除的原字节区间 + 费用 + 经人确认字段字样及其必须来自的原区间；候选名单有限。",
+  "encoding": "utf-8",
+  "offset_unit": "byte",
+  "note": "所有区间均为 UTF-8 字节半开区间 [start, end)，偏移从 0 开始。",
+  "fee_swap_experiment": {
+    "pair": [
+      "G01-SCAN-N",
+      "G03-MERGE"
+    ],
+    "description": "交换两笔获准删除（WO-60168-01 扫描号 N 删除与 WO-60168-03 连字符删除）的费用，验证裁定只依赖来源证据而非费用。"
+  },
+  "fee_swap_experiments": [
+    {
+      "id": "SWAP-TWINS",
+      "pair": [
+        "G01-SCAN-N",
+        "G02-SCAN-N"
+      ],
+      "label": "同显示双场景的两笔扫描号删除互换（原费均为 200 分）",
+      "nbsp_outputs": [
+        "C01-KEEP-DIR",
+        "C02-KEEP-DIR"
+      ]
+    },
+    {
+      "id": "SWAP-CROSS",
+      "pair": [
+        "G01-SCAN-N",
+        "G03-MERGE"
+      ],
+      "label": "确认候选的扫描号删除与拼词删除互换费用（200↔150 分）",
+      "nbsp_outputs": [
+        "C01-KEEP-DIR",
+        "C03-MERGE"
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "WO-60168-01",
+      "title": "双 N 合成贴标 · 交叉口字段在纸条下半（待确认场景 A）",
+      "scenario": "twin_lower_half_confirmed",
+      "fee": 200,
+      "fee_unit": "fen",
+      "raw_text": "GSB1109 SCAN SHEET 60168\nBATCH 116 DATE 2026-12-08\nOPERATOR GUO CHECKED FORM\nSCAN-N7-4412\nN MAIN ST & MAIN N ST UNIT 5B\n",
+      "raw_bytes_file": "raw/WO-60168-01.bin",
+      "raw_sha256": "0d952a5860cedcf3ff2046b4feb26c2af60deaa03d851845ee1baf5f7db4b052",
+      "layout": {
+        "kind": "lower",
+        "physical_line_count": 5,
+        "scan_line_index": 3,
+        "address_line_index": 4,
+        "address_line": "N MAIN ST & MAIN N ST UNIT 5B"
+      },
+      "grants": [
+        {
+          "grant_id": "G01-SCAN-N",
+          "span": [
+            82,
+            83
+          ],
+          "fee": 200,
+          "purpose": "删除扫描号 SCAN-N7-4412 中连字符后的独立 N（扫描号自带的 N）",
+          "primary": true
+        },
+        {
+          "grant_id": "G01-DIRN",
+          "span": [
+            90,
+            91
+          ],
+          "fee": 40,
+          "purpose": "候选分歧区间：地址行首的 N，既可能是第一条街的方向词，也可能按普通校对单删除",
+          "primary": false
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "D01-PRE-N",
+          "role": "direction",
+          "expected_label": "StreetNamePreDirectional",
+          "semantic_label": "StreetNamePreDirectional",
+          "value": "N",
+          "source_spans": [
+            [
+              90,
+              91
+            ]
+          ],
+          "note": "经人确认：第一条街的方向词 N 必须来自地址行首原区间"
+        },
+        {
+          "claim_id": "D01-FIRST-MAIN",
+          "role": "first_street",
+          "expected_label": "StreetName",
+          "semantic_label": "StreetName",
+          "value": "MAIN",
+          "source_spans": [
+            [
+              92,
+              96
+            ]
+          ],
+          "note": "交叉口之前的第一条同形街名 MAIN"
+        },
+        {
+          "claim_id": "D01-FIRST-ST",
+          "role": "first_street_type",
+          "expected_label": "StreetNamePostType",
+          "semantic_label": "StreetNamePostType",
+          "value": "ST",
+          "source_spans": [
+            [
+              97,
+              99
+            ]
+          ]
+        },
+        {
+          "claim_id": "D01-SEP",
+          "role": "intersection_separator",
+          "expected_label": "IntersectionSeparator",
+          "semantic_label": "IntersectionSeparator",
+          "value": "&",
+          "source_spans": [
+            [
+              100,
+              101
+            ]
+          ]
+        },
+        {
+          "claim_id": "D01-SECOND-MAIN",
+          "role": "post_intersection_field",
+          "expected_label": "StreetName",
+          "semantic_label": "SecondStreetName",
+          "value": "MAIN",
+          "source_spans": [
+            [
+              102,
+              106
+            ]
+          ],
+          "note": "交叉口之后的同形街名 MAIN；其原区间必须位于纸条下半"
+        },
+        {
+          "claim_id": "D01-SECOND-TRAIL-N",
+          "role": "second_street_trailing_n",
+          "expected_label": "StreetName",
+          "semantic_label": "SecondStreetName",
+          "value": "N",
+          "source_spans": [
+            [
+              107,
+              108
+            ]
+          ],
+          "note": "第二条街上的尾部 N，parse 中与第二个 MAIN 同属 SecondStreetName"
+        },
+        {
+          "claim_id": "D01-SECOND-ST",
+          "role": "second_street_type",
+          "expected_label": "StreetNamePostType",
+          "semantic_label": "SecondStreetNamePostType",
+          "value": "ST",
+          "source_spans": [
+            [
+              109,
+              111
+            ]
+          ]
+        },
+        {
+          "claim_id": "D01-UNIT",
+          "role": "occupancy_type",
+          "expected_label": "OccupancyType",
+          "semantic_label": "OccupancyType",
+          "value": "UNIT",
+          "source_spans": [
+            [
+              112,
+              116
+            ]
+          ]
+        },
+        {
+          "claim_id": "D01-5B",
+          "role": "occupancy_id",
+          "expected_label": "OccupancyIdentifier",
+          "semantic_label": "OccupancyIdentifier",
+          "value": "5B",
+          "source_spans": [
+            [
+              117,
+              119
+            ]
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "C01-KEEP-DIR",
+          "label": "保留行首 N 作为第一条街方向词；只删除扫描号里的 N",
+          "decision": "keep_direction_n",
+          "applies_grants": [
+            "G01-SCAN-N"
+          ]
+        },
+        {
+          "candidate_id": "C01-DEL-STRAY",
+          "label": "按普通校对单删除行首 N（扫描号 N 与地址 N 同删）",
+          "decision": "delete_direction_n",
+          "applies_grants": [
+            "G01-SCAN-N",
+            "G01-DIRN"
+          ]
+        }
+      ],
+      "confirmation_rules": [
+        "direction_from_first_street",
+        "post_intersection_field_lower_half"
+      ]
+    },
+    {
+      "order_id": "WO-60168-02",
+      "title": "双 N 合成贴标 · 同显示异来源 · 交叉口字段在纸条上半（场景 B）",
+      "scenario": "twin_upper_half_not_confirmed",
+      "fee": 200,
+      "fee_unit": "fen",
+      "raw_text": "SCAN-N7-4412\nN MAIN ST & MAIN N ST UNIT 5B\nGSB1109 SCAN SHEET 60168\nBATCH 116 DATE 2026-12-08\nOPERATOR GUO CHECKED FORM\nRECEIVED 2026-12-08 STAMP 60168\nKEEP THIS SLIP FOR RECORDS\n",
+      "raw_bytes_file": "raw/WO-60168-02.bin",
+      "raw_sha256": "83a96c04010ed117cbecc9a429b868e1097c702babbcee6a1d1c1b14368f98c1",
+      "layout": {
+        "kind": "upper",
+        "physical_line_count": 7,
+        "scan_line_index": 0,
+        "address_line_index": 1,
+        "address_line": "N MAIN ST & MAIN N ST UNIT 5B"
+      },
+      "grants": [
+        {
+          "grant_id": "G02-SCAN-N",
+          "span": [
+            5,
+            6
+          ],
+          "fee": 200,
+          "purpose": "删除扫描号 SCAN-N7-4412 中连字符后的独立 N（扫描号自带的 N）",
+          "primary": true
+        },
+        {
+          "grant_id": "G02-DIRN",
+          "span": [
+            13,
+            14
+          ],
+          "fee": 40,
+          "purpose": "候选分歧区间：地址行首的 N，既可能是第一条街的方向词，也可能按普通校对单删除",
+          "primary": false
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "D02-PRE-N",
+          "role": "direction",
+          "expected_label": "StreetNamePreDirectional",
+          "semantic_label": "StreetNamePreDirectional",
+          "value": "N",
+          "source_spans": [
+            [
+              13,
+              14
+            ]
+          ],
+          "note": "经人确认：第一条街的方向词 N 必须来自地址行首原区间"
+        },
+        {
+          "claim_id": "D02-FIRST-MAIN",
+          "role": "first_street",
+          "expected_label": "StreetName",
+          "semantic_label": "StreetName",
+          "value": "MAIN",
+          "source_spans": [
+            [
+              15,
+              19
+            ]
+          ],
+          "note": "交叉口之前的第一条同形街名 MAIN"
+        },
+        {
+          "claim_id": "D02-FIRST-ST",
+          "role": "first_street_type",
+          "expected_label": "StreetNamePostType",
+          "semantic_label": "StreetNamePostType",
+          "value": "ST",
+          "source_spans": [
+            [
+              20,
+              22
+            ]
+          ]
+        },
+        {
+          "claim_id": "D02-SEP",
+          "role": "intersection_separator",
+          "expected_label": "IntersectionSeparator",
+          "semantic_label": "IntersectionSeparator",
+          "value": "&",
+          "source_spans": [
+            [
+              23,
+              24
+            ]
+          ]
+        },
+        {
+          "claim_id": "D02-SECOND-MAIN",
+          "role": "post_intersection_field",
+          "expected_label": "StreetName",
+          "semantic_label": "SecondStreetName",
+          "value": "MAIN",
+          "source_spans": [
+            [
+              25,
+              29
+            ]
+          ],
+          "note": "交叉口之后的同形街名 MAIN；其原区间必须位于纸条下半"
+        },
+        {
+          "claim_id": "D02-SECOND-TRAIL-N",
+          "role": "second_street_trailing_n",
+          "expected_label": "StreetName",
+          "semantic_label": "SecondStreetName",
+          "value": "N",
+          "source_spans": [
+            [
+              30,
+              31
+            ]
+          ],
+          "note": "第二条街上的尾部 N，parse 中与第二个 MAIN 同属 SecondStreetName"
+        },
+        {
+          "claim_id": "D02-SECOND-ST",
+          "role": "second_street_type",
+          "expected_label": "StreetNamePostType",
+          "semantic_label": "SecondStreetNamePostType",
+          "value": "ST",
+          "source_spans": [
+            [
+              32,
+              34
+            ]
+          ]
+        },
+        {
+          "claim_id": "D02-UNIT",
+          "role": "occupancy_type",
+          "expected_label": "OccupancyType",
+          "semantic_label": "OccupancyType",
+          "value": "UNIT",
+          "source_spans": [
+            [
+              35,
+              39
+            ]
+          ]
+        },
+        {
+          "claim_id": "D02-5B",
+          "role": "occupancy_id",
+          "expected_label": "OccupancyIdentifier",
+          "semantic_label": "OccupancyIdentifier",
+          "value": "5B",
+          "source_spans": [
+            [
+              40,
+              42
+            ]
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "C02-KEEP-DIR",
+          "label": "保留行首 N 作为第一条街方向词；只删除扫描号里的 N",
+          "decision": "keep_direction_n",
+          "applies_grants": [
+            "G02-SCAN-N"
+          ]
+        },
+        {
+          "candidate_id": "C02-DEL-STRAY",
+          "label": "按普通校对单删除行首 N（扫描号 N 与地址 N 同删）",
+          "decision": "delete_direction_n",
+          "applies_grants": [
+            "G02-SCAN-N",
+            "G02-DIRN"
+          ]
+        }
+      ],
+      "confirmation_rules": [
+        "direction_from_first_street",
+        "post_intersection_field_lower_half"
+      ]
+    },
+    {
+      "order_id": "WO-60168-03",
+      "title": "删除分隔符后两段拼成新词 OAKLAND",
+      "scenario": "merge_into_new_word",
+      "fee": 150,
+      "fee_unit": "fen",
+      "raw_text": "OAK-LAND AVE\n",
+      "raw_bytes_file": "raw/WO-60168-03.bin",
+      "raw_sha256": "e3c137796e1d5fbb375fb46f806a1466df8f966368b302e0ea7c696a64c703f4",
+      "layout": {
+        "kind": "single_line",
+        "physical_line_count": 1,
+        "address_line_index": 0,
+        "address_line": "OAK-LAND AVE"
+      },
+      "grants": [
+        {
+          "grant_id": "G03-MERGE",
+          "span": [
+            3,
+            4
+          ],
+          "fee": 150,
+          "purpose": "删除 OAK 与 LAND 之间的连字符原区间，使两边拼成新词 OAKLAND",
+          "primary": true
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "D03-OAKLAND",
+          "role": "merged_word",
+          "expected_label": "StreetName",
+          "semantic_label": "StreetName",
+          "value": "OAKLAND",
+          "source_spans": [
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          "note": "确认真实字段 OAKLAND 必须由 OAK 与 LAND 两段原字节拼成，两段来源分别保留"
+        },
+        {
+          "claim_id": "D03-AVE",
+          "role": "street_type",
+          "expected_label": "StreetNamePostType",
+          "semantic_label": "StreetNamePostType",
+          "value": "AVE",
+          "source_spans": [
+            [
+              9,
+              12
+            ]
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "C03-MERGE",
+          "label": "删除连字符，分段保留 OAK/LAND 原字节并入账 OAKLAND",
+          "decision": "merge_segments",
+          "applies_grants": [
+            "G03-MERGE"
+          ]
+        }
+      ],
+      "confirmation_rules": []
+    },
+    {
+      "order_id": "WO-60168-04",
+      "title": "授权区间切进 UTF-8 半字符的边界告警",
+      "scenario": "half_utf8_character_boundary",
+      "fee": 80,
+      "fee_unit": "fen",
+      "raw_text": "GSB1109-60168-04 授权区间边界测试 加急件\n",
+      "raw_bytes_file": "raw/WO-60168-04.bin",
+      "raw_sha256": "a450c51a46cc391480499c5556be6676451dccfe5a5fbb209c4558f2a346ec25",
+      "layout": {
+        "kind": "single_line",
+        "physical_line_count": 1
+      },
+      "grants": [
+        {
+          "grant_id": "G04-CUT",
+          "span": [
+            42,
+            43
+          ],
+          "fee": 80,
+          "purpose": "授权删除区间 [加 的首字节, 加 的第二字节)，端点落在 UTF-8 三字节字符内部，必须指出原偏移并拒绝执行",
+          "primary": true,
+          "target_character": "加",
+          "target_character_byte_span": [
+            42,
+            45
+          ],
+          "target_character_hex": "E5 8A A0"
+        }
+      ],
+      "claims": [],
+      "candidates": [
+        {
+          "candidate_id": "C04-CUT",
+          "label": "按 G04-CUT 删除（预期被半字符边界守卫拦截）",
+          "decision": "apply_cut",
+          "applies_grants": [
+            "G04-CUT"
+          ]
+        }
+      ],
+      "confirmation_rules": []
+    }
+  ]
+}
