@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Versions suffixed with `b*` are in `beta` and can be installed with `pip install --pre betterproto`.
 
+## [Unreleased]
+
+- Fix `timedelta` to `google.protobuf.Duration` conversion so negative durations keep
+  their sign (e.g. -1 microsecond is now `(0, -1000)`) and large values are computed with
+  integer arithmetic instead of floating point.
+- Duration JSON strings are now produced/parsed without floating point, using 0, 3, 6 or 9
+  fractional digits and no exponent notation, so large values (e.g.
+  `100000000000.000001s`) round-trip losslessly.
+- Durations read from the wire retain full nanosecond precision. Use
+  `betterproto._Duration.from_json_value` / `to_json_value` for the nanosecond-precise JSON
+  path; plain `timedelta` fields remain supported at microsecond resolution.
+- Validate Duration sign and range constraints, raising `betterproto.DurationError` with the
+  offending field name or repeated-field index.
+
 ## [2.0.0b7] - 2024-08-11
 
 - **Breaking**: Support `Pydantic` v2 and dropping support for v1 [#588](https://github.com/danielgtaylor/python-betterproto/pull/588)

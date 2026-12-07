@@ -482,10 +482,10 @@ def test_to_dict_datetime_values():
         baz: timedelta = betterproto.message_field(2)
 
     test = TestDatetimeMessage().from_dict(
-        {"bar": "2020-01-01T00:00:00Z", "baz": "86400.000s"}
+        {"bar": "2020-01-01T00:00:00Z", "baz": "86400s"}
     )
 
-    assert test.to_dict() == {"bar": "2020-01-01T00:00:00Z", "baz": "86400.000s"}
+    assert test.to_dict() == {"bar": "2020-01-01T00:00:00Z", "baz": "86400s"}
 
     test = TestDatetimeMessage().from_pydict(
         {"bar": datetime(year=2020, month=1, day=1), "baz": timedelta(days=1)}

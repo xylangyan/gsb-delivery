@@ -1243,7 +1243,17 @@ class Message(ABC):
                 if cls == datetime:
                     value = _Timestamp().parse(value).to_datetime()
                 elif cls == timedelta:
-                    value = _Duration().parse(value).to_timedelta()
+                    # Keep the raw Duration so nanosecond precision survives a
+                    # JSON round trip. timedelta only supports microseconds.
+                    current_value = self.__raw_get(field_name)
+                    if isinstance(current_value, list):
+                        where = f"{field_name}[{len(current_value)}]"
+                    elif self._betterproto.default_gen[field_name] is list:
+                        where = f"{field_name}[0]"
+                    else:
+                        where = field_name
+                    value = _Duration().parse(value)
+                    _check_duration(value.seconds, value.nanos, where=where)
                 elif meta.wraps:
                     # This is a Google wrapper value message around a single
                     # scalar type.
@@ -1436,6 +1446,7 @@ class Message(ABC):
                 value = self._get_field_default(field_name)
             cased_name = casing(field_name).rstrip("_")  # type: ignore
             if meta.proto_type == TYPE_MESSAGE:
+                field_cls = self._betterproto.cls_by_field[field_name]
                 if isinstance(value, datetime):
                     if (
                         value != DATETIME_ZERO
@@ -1445,15 +1456,38 @@ class Message(ABC):
                         )
                     ):
                         output[cased_name] = _Timestamp.timestamp_to_json(value)
-                elif isinstance(value, timedelta):
-                    if (
-                        value != timedelta(0)
-                        or include_default_values
-                        or self._include_default_value_for_oneof(
-                            field_name=field_name, meta=meta
-                        )
-                    ):
-                        output[cased_name] = _Duration.delta_to_json(value)
+                elif field_cls == timedelta:
+                    if field_is_repeated:
+                        # Preserve nanosecond precision for Durations read from
+                        # the wire while still accepting plain timedelta values.
+                        value = [
+                            item.to_json_value()
+                            if isinstance(item, _Duration)
+                            else _Duration.delta_to_json(item)
+                            for item in value
+                        ]
+                        if value or include_default_values:
+                            output[cased_name] = value
+                    else:
+                        raw_value = self.__raw_get(field_name)
+                        if isinstance(raw_value, _Duration):
+                            # An explicitly present Duration is emitted even when
+                            # it is zero, so "absent" and "present but 0" differ.
+                            output[cased_name] = raw_value.to_json_value()
+                        elif isinstance(raw_value, timedelta):
+                            if (
+                                raw_value != timedelta(0)
+                                or include_default_values
+                                or self._include_default_value_for_oneof(
+                                    field_name=field_name, meta=meta
+                                )
+                            ):
+                                output[cased_name] = _Duration.delta_to_json(raw_value)
+                        elif value is None:
+                            if include_default_values:
+                                output[cased_name] = None
+                        elif include_default_values:
+                            output[cased_name] = "0s"
                 elif meta.wraps:
                     if value is not None or include_default_values:
                         output[cased_name] = value
@@ -1462,8 +1496,6 @@ class Message(ABC):
                     cls = self._betterproto.cls_by_field[field_name]
                     if cls == datetime:
                         value = [_Timestamp.timestamp_to_json(i) for i in value]
-                    elif cls == timedelta:
-                        value = [_Duration.delta_to_json(i) for i in value]
                     else:
                         value = [
                             i.to_dict(casing, include_default_values) for i in value
@@ -1544,6 +1576,10 @@ class Message(ABC):
     @classmethod
     def _from_dict_init(cls, mapping: Mapping[str, Any]) -> Mapping[str, Any]:
         init_kwargs: Dict[str, Any] = {}
+        # Pydantic dataclasses validate constructor inputs against the annotated
+        # Python types, so Duration fields (annotated as timedelta) must receive
+        # plain timedelta values there instead of the nanosecond-precise message.
+        pydantic_dataclass = hasattr(cls, "__pydantic_validator__")
         for key, value in mapping.items():
             field_name = safe_snake_case(key)
             try:
@@ -1562,11 +1598,34 @@ class Message(ABC):
                         else isoparse(value)
                     )
                 elif sub_cls == timedelta:
-                    value = (
-                        [timedelta(seconds=float(item[:-1])) for item in value]
-                        if isinstance(value, list)
-                        else timedelta(seconds=float(value[:-1]))
-                    )
+                    if pydantic_dataclass:
+                        # Pydantic validation requires the annotated timedelta type.
+                        value = (
+                            [
+                                _timedelta_from_json_value(
+                                    item, where=f"{field_name}[{index}]"
+                                )
+                                for index, item in enumerate(value)
+                            ]
+                            if isinstance(value, list)
+                            else _timedelta_from_json_value(value, where=field_name)
+                        )
+                    else:
+                        # Parse without float() so large seconds and nanosecond
+                        # fractions survive a JSON round trip losslessly.
+                        if isinstance(value, list):
+                            value = [
+                                _Duration(
+                                    *_duration_from_json(
+                                        item, where=f"{field_name}[{index}]"
+                                    )
+                                )
+                                for index, item in enumerate(value)
+                            ]
+                        else:
+                            value = _Duration(
+                                *_duration_from_json(value, where=field_name)
+                            )
                 elif not meta.wraps:
                     value = (
                         [sub_cls.from_dict(item) for item in value]
@@ -1731,6 +1790,7 @@ class Message(ABC):
             value = getattr(self, field_name)
             cased_name = casing(field_name).rstrip("_")  # type: ignore
             if meta.proto_type == TYPE_MESSAGE:
+                field_cls = self._betterproto.cls_by_field[field_name]
                 if isinstance(value, datetime):
                     if (
                         value != DATETIME_ZERO
@@ -1740,15 +1800,30 @@ class Message(ABC):
                         )
                     ):
                         output[cased_name] = value
-                elif isinstance(value, timedelta):
-                    if (
-                        value != timedelta(0)
-                        or include_default_values
-                        or self._include_default_value_for_oneof(
-                            field_name=field_name, meta=meta
-                        )
-                    ):
-                        output[cased_name] = value
+                elif field_cls == timedelta:
+                    if field_is_repeated:
+                        # The python dict API works in plain timedelta values at
+                        # microsecond resolution; nanoseconds are truncated.
+                        value = [
+                            item.to_timedelta() if isinstance(item, _Duration) else item
+                            for item in value
+                        ]
+                        if value or include_default_values:
+                            output[cased_name] = value
+                    elif value is None:
+                        if include_default_values:
+                            output[cased_name] = None
+                    else:
+                        if isinstance(value, _Duration):
+                            value = value.to_timedelta()
+                        if (
+                            value != timedelta(0)
+                            or include_default_values
+                            or self._include_default_value_for_oneof(
+                                field_name=field_name, meta=meta
+                            )
+                        ):
+                            output[cased_name] = value
                 elif meta.wraps:
                     if value is not None or include_default_values:
                         output[cased_name] = value
@@ -1812,11 +1887,18 @@ class Message(ABC):
                     v = getattr(self, field_name)
                     if isinstance(v, list):
                         cls = self._betterproto.cls_by_field[field_name]
-                        for item in value[key]:
-                            v.append(cls().from_pydict(item))
+                        if cls == timedelta:
+                            for item in value[key]:
+                                if isinstance(item, _Duration):
+                                    v.append(item)
+                                else:
+                                    v.append(_Duration.from_timedelta(item))
+                        else:
+                            for item in value[key]:
+                                v.append(cls().from_pydict(item))
                     elif isinstance(v, datetime):
                         v = value[key]
-                    elif isinstance(v, timedelta):
+                    elif isinstance(v, (timedelta, _Duration)):
                         v = value[key]
                     elif meta.wraps:
                         v = value[key]
@@ -1953,26 +2035,182 @@ from .lib.google.protobuf import (  # noqa
 )
 
 
+#: Maximum magnitude of a Duration's ``seconds`` component, as per the
+#: protobuf well-known type specification (approximately +/- 10,000 years).
+_DURATION_MAX_SECONDS = 315_576_000_000
+
+#: Maximum magnitude of a Duration's ``nanos`` component, exclusive.
+_DURATION_MAX_NANOS = 1_000_000_000
+
+
+class DurationError(ValueError):
+    """Raised when a value cannot be represented as a valid protobuf Duration."""
+
+
+def _normalize_duration(seconds: int, nanos: int) -> Tuple[int, int]:
+    """
+    Normalize a (seconds, nanos) pair into the canonical protobuf Duration
+    representation: ``nanos`` is kept within +/-999,999,999 and, unless
+    ``seconds`` is zero, both components carry the same sign.
+    """
+    q, nanos = divmod(nanos, _DURATION_MAX_NANOS)
+    seconds = seconds + q
+    if seconds and nanos and (seconds < 0) != (nanos < 0):
+        if nanos < 0:
+            nanos += _DURATION_MAX_NANOS
+            seconds -= 1
+        else:
+            nanos -= _DURATION_MAX_NANOS
+            seconds += 1
+    return seconds, nanos
+
+
+def _check_duration(seconds: int, nanos: int, *, where: str = "Duration") -> None:
+    """Validate the protobuf Duration sign and range constraints."""
+    if not -_DURATION_MAX_SECONDS <= seconds <= _DURATION_MAX_SECONDS:
+        raise DurationError(
+            f"{where}: seconds out of range "
+            f"[-{_DURATION_MAX_SECONDS}, {_DURATION_MAX_SECONDS}]: {seconds}"
+        )
+    if not -_DURATION_MAX_NANOS < nanos < _DURATION_MAX_NANOS:
+        raise DurationError(
+            f"{where}: nanos out of range "
+            f"(-{_DURATION_MAX_NANOS}, {_DURATION_MAX_NANOS}): {nanos}"
+        )
+    if seconds and nanos and (seconds < 0) != (nanos < 0):
+        raise DurationError(
+            f"{where}: seconds ({seconds}) and nanos ({nanos}) must have the same sign"
+        )
+
+
+def _duration_to_json(seconds: int, nanos: int) -> str:
+    """
+    Render a normalized (seconds, nanos) pair as a protobuf JSON Duration
+    string. Only integer arithmetic is used, so values beyond float precision
+    are rendered losslessly. The fraction uses 0, 3, 6 or 9 digits and no
+    exponential notation is ever produced.
+    """
+    negative = seconds < 0 or nanos < 0
+    seconds_abs = abs(seconds)
+    nanos_abs = abs(nanos)
+    if nanos_abs == 0:
+        fraction = ""
+    elif nanos_abs % 1_000_000 == 0:
+        fraction = f".{nanos_abs // 1_000_000:03d}"
+    elif nanos_abs % 1_000 == 0:
+        fraction = f".{nanos_abs // 1_000:06d}"
+    else:
+        fraction = f".{nanos_abs:09d}"
+    return f"{'-' if negative else ''}{seconds_abs}{fraction}s"
+
+
+def _duration_from_json(value: str, *, where: str = "Duration") -> Tuple[int, int]:
+    """
+    Parse a protobuf JSON Duration string (e.g. ``"-1.250s"``) into a
+    normalized, validated (seconds, nanos) pair without floating point math.
+    """
+    text = value
+    if not text or not text.endswith("s"):
+        raise DurationError(f"{where}: invalid duration string {value!r}")
+    text = text[:-1]
+    negative = text.startswith("-")
+    if negative or text.startswith("+"):
+        text = text[1:]
+    if not text or text in (".", "-", "+"):
+        raise DurationError(f"{where}: invalid duration string {value!r}")
+    whole, dot, fraction = text.partition(".")
+    if dot:
+        if not fraction or not fraction.isdigit() or (whole and not whole.isdigit()):
+            raise DurationError(f"{where}: invalid duration string {value!r}")
+        if len(fraction) > 9:
+            raise DurationError(
+                f"{where}: duration fraction exceeds nanosecond precision: {value!r}"
+            )
+        nanos = int(fraction.ljust(9, "0"))
+    else:
+        if not text.isdigit():
+            raise DurationError(f"{where}: invalid duration string {value!r}")
+        nanos = 0
+    seconds = int(whole or "0")
+    if negative:
+        seconds = -seconds
+        nanos = -nanos
+    seconds, nanos = _normalize_duration(seconds, nanos)
+    _check_duration(seconds, nanos, where=where)
+    return seconds, nanos
+
+
+def _truncate_nanos_to_micros(nanos: int) -> int:
+    """Convert nanoseconds to whole microseconds, truncating towards zero."""
+    sign = -1 if nanos < 0 else 1
+    return sign * (abs(nanos) // 1_000)
+
+
+def _timedelta_from_json_value(value: str, *, where: str) -> timedelta:
+    """Parse a JSON Duration string into a plain timedelta (microsecond granularity)."""
+    seconds, nanos = _duration_from_json(value, where=where)
+    return timedelta(seconds=seconds, microseconds=_truncate_nanos_to_micros(nanos))
+
+
 class _Duration(Duration):
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _check_duration(self.seconds, self.nanos)
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, _Duration):
+            return self.seconds == other.seconds and self.nanos == other.nanos
+        if isinstance(other, timedelta):
+            # A timedelta has no nanosecond resolution, so only whole-microsecond
+            # durations can compare equal to one.
+            return self.nanos % 1_000 == 0 and self.to_timedelta() == other
+        return NotImplemented
+
+    def __hash__(self) -> int:
+        return hash(self.to_timedelta())
+
     @classmethod
     def from_timedelta(
         cls, delta: timedelta, *, _1_microsecond: timedelta = timedelta(microseconds=1)
     ) -> "_Duration":
-        total_ms = delta // _1_microsecond
-        seconds = int(total_ms / 1e6)
-        nanos = int((total_ms % 1e6) * 1e3)
+        # ``timedelta`` only has microsecond resolution, so the floor division
+        # keeps the conversion exact and works correctly for negative deltas
+        # (e.g. -1 microsecond becomes (0, -1000), not a positive duration).
+        total_microseconds = delta // _1_microsecond
+        seconds, remainder = divmod(total_microseconds, 10**6)
+        seconds, nanos = _normalize_duration(seconds, remainder * 10**3)
         return cls(seconds, nanos)
 
     def to_timedelta(self) -> timedelta:
-        return timedelta(seconds=self.seconds, microseconds=self.nanos / 1e3)
+        # Integer microseconds only: sub-microsecond nanoseconds of a Duration
+        # cannot be represented by a timedelta and are truncated towards zero.
+        return timedelta(
+            seconds=self.seconds, microseconds=_truncate_nanos_to_micros(self.nanos)
+        )
 
     @staticmethod
     def delta_to_json(delta: timedelta) -> str:
-        parts = str(delta.total_seconds()).split(".")
-        if len(parts) > 1:
-            while len(parts[1]) not in (3, 6, 9):
-                parts[1] = f"{parts[1]}0"
-        return f"{'.'.join(parts)}s"
+        duration = _Duration.from_timedelta(delta)
+        return _duration_to_json(duration.seconds, duration.nanos)
+
+    @classmethod
+    def from_json_value(cls, value: str) -> "_Duration":
+        """
+        Parse a protobuf JSON Duration string (e.g. ``"-0.000000001s"``) into
+        a Duration without going through :class:`timedelta` or floating point
+        math, preserving full nanosecond precision.
+        """
+        seconds, nanos = _duration_from_json(value)
+        return cls(seconds=seconds, nanos=nanos)
+
+    def to_json_value(self) -> str:
+        """
+        Render this Duration as a protobuf JSON string (e.g.
+        ``"1.000000001s"``), preserving full nanosecond precision without
+        floating point math.
+        """
+        _check_duration(self.seconds, self.nanos)
+        return _duration_to_json(self.seconds, self.nanos)
 
 
 class _Timestamp(Timestamp):
