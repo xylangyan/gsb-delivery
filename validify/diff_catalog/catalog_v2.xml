@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogBatch xmlns="https://catalog.example.gov/schema/catalog/1.0" batch-id="BATCH-20261208">
+  <library>
+    <branch reg-no="BR-JIA" branch-code="JIA" catalog-status="under-review" name="甲馆">
+      <catalogItem reg-no="CAT-B-2026-0002" item-kind="serial" shelf-mark="A-002">
+        <title lang="zh">本轮新到同型 B</title>
+      </catalogItem>
+      <catalogItem reg-no="CAT-A-2026-0001" item-kind="monograph" shelf-mark="A-001">
+        <title lang="zh">甲馆藏本 A</title>
+      </catalogItem>
+    </branch>
+    <branch reg-no="BR-YI" branch-code="YI" catalog-status="open" name="乙馆"/>
+  </library>
+</catalogBatch>

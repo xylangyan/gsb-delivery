@@ -13,3 +13,14 @@ from .helpers.messages import (
 from .tests.prepare_testdata import (
   compile_test_rules,
 )
+
+from .differential import (
+  validate_diff,
+  diff_validate,
+  build_node_index,
+  detect_changes,
+  finding_key,
+  positional_xpath,
+  render_diff_report,
+  load_rules_from_path,
+)

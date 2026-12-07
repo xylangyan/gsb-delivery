@@ -25,6 +25,37 @@ def log_message(message: str, level: str, log_to_console: bool, log_debug: bool 
         elif level == "error":
             logger.error(message)
 
+
+def build_validation_result(message_id: str, message_text: str, element: etree.Element, element_sourceline: int,
+                            element_path: str, rule_id: str = None, attribute_name: str = None,
+                            subelement_name: str = None, registration_attribute: str = None) -> dict:
+    """Build a validation result dict with stable identity fields.
+
+    Besides the classic fields (message id/text, fully qualified element name,
+    local name, source line and local-name path), the result can carry the stable
+    ``rule_id`` of the ruleset that produced it, the structured attribute or
+    subelement constraint name and the original document registration number of
+    the anchored node. These identifiers are independent of the current source
+    line, the positional ordinal in an XPath and the localized message text, so
+    differential validation can match the same hint across batch versions.
+    """
+
+    result = {"message_id": message_id, "message_text": message_text, "element_name": element.tag,
+              "element_local_name": etree.QName(element).localname, "element_sourceline": element_sourceline,
+              "element_path": element_path}
+    if rule_id is not None:
+        result["rule_id"] = rule_id
+    if attribute_name is not None:
+        result["attribute_name"] = attribute_name
+    if subelement_name is not None:
+        result["subelement_name"] = subelement_name
+    if registration_attribute:
+        registration_value = element.get(registration_attribute)
+        if registration_value is not None:
+            result["node_registration"] = registration_value
+    return result
+
+
 def assess_root_element(root_element: etree.Element, validation_rules: dict, validation_messages: list, validation_results: list, message_lang: str):
     """Evaluate the document's root element and check if it is the correct element in the expected namespace."""
 
@@ -77,13 +108,18 @@ def get_element_path(element: etree.Element, local_name=True) -> str:
 
     return element_path_string
 
-def assess_element_structure(element: etree.Element, element_sourceline: int, xmlns_def: dict, validation_rules: dict, validation_messages: list, validation_results: list, message_lang: str, log_to_console: bool, log_debug: bool) -> list:
+def assess_element_structure(element: etree.Element, element_sourceline: int, xmlns_def: dict, validation_rules: dict, validation_messages: list, validation_results: list, message_lang: str, log_to_console: bool, log_debug: bool, registration_attribute: str = None) -> list:
     """Asssess the structure of an xml element, according to the provided validation rules.
 
     Takes an etree.Element, namespace definition and validation rules.
     If a rule's condition is not satisfied, a validation message is created as a dict, logged and added to a validation results list.
 
     Example output: [{'message_id': '0001', 'message_text ': 'Element example_element does not contain any subelements, although one or more subelements are expected.', 'element_name': '{namespace}example_element', 'local_name': 'example_element' 'element_sourceline': '23'}]
+
+    When ``registration_attribute`` is given (e.g. ``'reg-no'``), every result for the
+    assessed element is annotated with the element's original registration number as
+    ``node_registration``. Rulesets may define a stable ``rule_id`` which is copied
+    onto their results. Both fields support offline differential validation.
     """
 
     element_name = element.tag
@@ -91,11 +127,14 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
     element_path = get_element_path(element)
     element_attributes = element.attrib
     element_subelements = [subelement.tag for subelement in element]
+    call_result_start = len(validation_results)
 
 
     if element_name in validation_rules:
 
         for validation_rules_set in validation_rules[element_name]:
+            ruleset_result_start = len(validation_results)
+            ruleset_rule_id = validation_rules_set.get("rule_id")
             # Check if conditions for applying the validiation rule set are satisfied (validation_rules_set["rule_conditions"])
             condition_satisfied = {"text_values": True, "attribute_values": True, "reference_elements": True}
 
@@ -157,7 +196,7 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
                     message_text = messages.get_message_by_id(message_id, message_lang).format(element_name, element_attribute)
                     validation_messages.append(message_text)
                     validation_results.append(
-                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path})
+                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path, "attribute_name": element_attribute})
 
             # obligatory attributes
             for obligatory_attribute in validation_rules_set["obligatory_attributes"]:
@@ -166,7 +205,7 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
                     message_text = messages.get_message_by_id(message_id, message_lang).format(element_name, obligatory_attribute)
                     validation_messages.append(message_text)
                     validation_results.append(
-                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path})
+                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path, "attribute_name": obligatory_attribute})
 
             # optional subelements
             for element_subelement in element_subelements:
@@ -178,7 +217,7 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
                     message_text = messages.get_message_by_id(message_id, message_lang).format(element_name, element_subelement)
                     validation_messages.append(message_text)
                     validation_results.append(
-                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path})
+                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path, "subelement_name": element_subelement})
 
             # obligatory subelements
             for obligatory_subelement in validation_rules_set["obligatory_subelements"]:
@@ -187,7 +226,7 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
                     message_text = messages.get_message_by_id(message_id, message_lang).format(element_name, obligatory_subelement)
                     validation_messages.append(message_text)
                     validation_results.append(
-                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path})
+                        {"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path, "subelement_name": obligatory_subelement})
 
             # max occurence
             if validation_rules_set["max_occurence"] is not None:  # max occurence nur prüfen, wenn das Element nicht unbegrenzt auftreten kann
@@ -252,7 +291,7 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
                             message_id = "0012"
                             message_text = messages.get_message_by_id(message_id, message_lang).format(element_name, attribute_definition["attribute_name"], element.attrib[attribute_definition["attribute_name"]], ", ".join(attribute_definition["allowed_values"]))
                             validation_messages.append(message_text)
-                            validation_results.append({"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path})
+                            validation_results.append({"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path, "attribute_name": attribute_definition["attribute_name"]})
 
                     # allowed patterns (xs:pattern)
                     if len(attribute_definition["allowed_patterns"]) > 0:
@@ -267,21 +306,35 @@ def assess_element_structure(element: etree.Element, element_sourceline: int, xm
                             message_id = "0013"
                             message_text = messages.get_message_by_id(message_id, message_lang).format(element_name, attribute_definition["attribute_name"], element.attrib[attribute_definition["attribute_name"]], ", ".join(attribute_definition["allowed_patterns"]))
                             validation_messages.append(message_text)
-                            validation_results.append({"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path})
+                            validation_results.append({"message_id": message_id, "message_text": message_text, "element_name": element_name, "element_local_name": element_local_name, "element_sourceline": element_sourceline, "element_path": element_path, "attribute_name": attribute_definition["attribute_name"]})
+
+            # Stamp the stable rule id of this ruleset onto every finding it produced.
+            if ruleset_rule_id:
+                for produced_result in validation_results[ruleset_result_start:]:
+                    produced_result["rule_id"] = ruleset_rule_id
 
 
-
+    if registration_attribute:
+        registration_value = element.get(registration_attribute)
+        if registration_value is not None:
+            for produced_result in validation_results[call_result_start:]:
+                produced_result.setdefault("node_registration", registration_value)
 
     return validation_results
 
 
 
-def validate(input_file=None, input_elementtree=None, xmlns_def=None, validation_rules=None, message_lang=None, log_to_console=True, log_debug=False):
+def validate(input_file=None, input_elementtree=None, xmlns_def=None, validation_rules=None, message_lang=None, log_to_console=True, log_debug=False, registration_attribute=None):
     """Validate a given xml file according to the supplied validation rules and return validation messages as a dictionary.
 
     All elements in the xml file will be processed.
     Since version 0.0.11, an etree.ElementTree object (parameter 'input_elementtree') can also be passed, instead of an input file string.
     For a documentation of parameters, see https://github.com/olivergoetze/validify.
+
+    The optional ``registration_attribute`` (e.g. ``'reg-no'``) annotates each result
+    with the anchored node's stable original registration number as
+    ``node_registration``; this does not change validation behaviour and is used by
+    the offline differential entry point in :mod:`validify.differential`.
     """
 
     if xmlns_def is None:
@@ -314,7 +367,7 @@ def validate(input_file=None, input_elementtree=None, xmlns_def=None, validation
             for xml_element in xml_elements:
                 xml_element_sourceline = xml_element.sourceline  # get original source line before applying normalize-space
                 normalize_space.parse_xml_content(xml_element)  # apply normalize-space so only actual character content is found
-                validation_results = assess_element_structure(xml_element, xml_element_sourceline, xmlns_def, validation_rules, validation_messages, validation_results, message_lang, log_to_console, log_debug)
+                validation_results = assess_element_structure(xml_element, xml_element_sourceline, xmlns_def, validation_rules, validation_messages, validation_results, message_lang, log_to_console, log_debug, registration_attribute=registration_attribute)
         except etree.XMLSyntaxError as e:
             message_id = "e0001"
             message_text = messages.get_message_by_id(message_id, message_lang).format(input_file, e)

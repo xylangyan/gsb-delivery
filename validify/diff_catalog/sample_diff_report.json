@@ -1,0 +1,2259 @@
+[
+  {
+    "transition": "第一步 v0→v1：甲馆原有 A 仅一件；新增同型 B 后，超量提示按真实规则覆盖旧 A 与新 B",
+    "expectation_met": true,
+    "full_and_incremental_agree": true,
+    "full_report": {
+      "entry": "validify.differential.validate_diff",
+      "mode": "full",
+      "old_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v0.xml",
+      "new_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+      "message_lang": {
+        "old": "de",
+        "new": "de"
+      },
+      "registration_attribute": "reg-no",
+      "summary": {
+        "previous_count": 1,
+        "current_count": 3,
+        "added_count": 2,
+        "revoked_count": 0,
+        "persisted_count": 1,
+        "added_keys": [
+          [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ],
+          [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-B-2026-0002",
+            ""
+          ]
+        ],
+        "revoked_keys": []
+      },
+      "current_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, Attribut catalog-status: Tatsächlicher Attributwert entspricht nicht den zulässigen Werten: 'under-review' != 'open, closed'.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 5,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-A-2026-0001",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 8,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-B-2026-0002",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+        }
+      ],
+      "previous_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, Attribut catalog-status: Tatsächlicher Attributwert entspricht nicht den zulässigen Werten: 'under-review' != 'open, closed'.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v0.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        }
+      ],
+      "added": [
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-A-2026-0001",
+          "constraint_name": null,
+          "finding": {
+            "message_id": "0007",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "element_sourceline": 5,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "node_registration": "CAT-A-2026-0001",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+          },
+          "location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "sourceline": 5,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml"
+          }
+        },
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-B-2026-0002",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-B-2026-0002",
+          "constraint_name": null,
+          "finding": {
+            "message_id": "0007",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "element_sourceline": 8,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "node_registration": "CAT-B-2026-0002",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+          },
+          "location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "sourceline": 8,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml"
+          }
+        }
+      ],
+      "revoked": [],
+      "persisted": [
+        {
+          "identity_key": [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0012",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "catalog-status"
+          ],
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "message_id": "0012",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "registration": "BR-JIA",
+          "constraint_name": "catalog-status",
+          "old": {
+            "finding": {
+              "message_id": "0012",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, Attribut catalog-status: Tatsächlicher Attributwert entspricht nicht den zulässigen Werten: 'under-review' != 'open, closed'.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "element_sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "attribute_name": "catalog-status",
+              "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+              "node_registration": "BR-JIA",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v0.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+            },
+            "location": {
+              "registration": "BR-JIA",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v0.xml"
+            }
+          },
+          "new": {
+            "finding": {
+              "message_id": "0012",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, Attribut catalog-status: Tatsächlicher Attributwert entspricht nicht den zulässigen Werten: 'under-review' != 'open, closed'.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "element_sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "attribute_name": "catalog-status",
+              "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+              "node_registration": "BR-JIA",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+            },
+            "location": {
+              "registration": "BR-JIA",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml"
+            }
+          },
+          "position_changed": false,
+          "message_text_changed": false
+        }
+      ],
+      "changes": [
+        {
+          "change": "content_changed",
+          "aspects": [
+            "content_changed"
+          ],
+          "registration": "BR-JIA",
+          "old_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "new_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "affected_domain_keys": [
+            "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch"
+        },
+        {
+          "change": "added",
+          "aspects": [
+            "added"
+          ],
+          "registration": "CAT-B-2026-0002",
+          "old_location": null,
+          "new_location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 8,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ]
+        },
+        {
+          "change": "domain_child_order_or_membership_changed",
+          "aspects": [
+            "membership_changed"
+          ],
+          "domain_key": "reg:BR-JIA",
+          "old_sequence": [
+            "CAT-A-2026-0001"
+          ],
+          "new_sequence": [
+            "CAT-A-2026-0001",
+            "CAT-B-2026-0002"
+          ],
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ]
+        }
+      ],
+      "scope": null,
+      "rules": {
+        "R-CAT-BATCH-ROOT": {
+          "rule_id": "R-CAT-BATCH-ROOT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "batch-id",
+            "reg-no"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-BRANCH-CATALOG-STATUS-ENUM": {
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "branch-code",
+            "catalog-status",
+            "name"
+          ],
+          "obligatory_attributes": [
+            "catalog-status"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [
+            {
+              "attribute_name": "catalog-status",
+              "allowed_values": [
+                "open",
+                "closed"
+              ],
+              "allowed_patterns": []
+            }
+          ],
+          "rule_conditions": []
+        },
+        "R-CAT-ITEM-MAX-ONE-PER-BRANCH": {
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "item-kind",
+            "shelf-mark"
+          ],
+          "obligatory_attributes": [
+            "reg-no"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}title"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": 1,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-CAT-TITLE-CONTENT": {
+          "rule_id": "R-CAT-TITLE-CONTENT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "lang"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        }
+      }
+    },
+    "incremental_scope": {
+      "mode": "incremental",
+      "affected_domain_keys": [
+        "reg:BR-JIA",
+        "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+      ],
+      "domains": [
+        {
+          "domain_key": "reg:BR-JIA",
+          "parent_registration": "BR-JIA",
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "child_registrations": [
+            "CAT-A-2026-0001",
+            "CAT-B-2026-0002"
+          ],
+          "child_element_count": 2
+        },
+        {
+          "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library",
+          "parent_registration": null,
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}library",
+          "child_registrations": [
+            "BR-JIA",
+            "BR-YI"
+          ],
+          "child_element_count": 2
+        }
+      ],
+      "reassessed_element_count": 5,
+      "total_element_count": 8,
+      "reassessed_registrations": [
+        "BR-JIA",
+        "BR-YI",
+        "CAT-A-2026-0001",
+        "CAT-B-2026-0002"
+      ],
+      "scoped_finding_count": 3,
+      "retained_baseline_finding_count": 0
+    }
+  },
+  {
+    "transition": "第二步 v1→v2：调换 A/B 先后并切换英文提示；错误身份只换显示与位置，不算新增",
+    "expectation_met": true,
+    "full_and_incremental_agree": true,
+    "full_report": {
+      "entry": "validify.differential.validate_diff",
+      "mode": "full",
+      "old_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+      "new_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+      "message_lang": {
+        "old": "de",
+        "new": "en"
+      },
+      "registration_attribute": "reg-no",
+      "summary": {
+        "previous_count": 3,
+        "current_count": 3,
+        "added_count": 0,
+        "revoked_count": 0,
+        "persisted_count": 3,
+        "added_keys": [],
+        "revoked_keys": []
+      },
+      "current_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 5,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-B-2026-0002",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 8,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-A-2026-0001",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+        }
+      ],
+      "previous_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, Attribut catalog-status: Tatsächlicher Attributwert entspricht nicht den zulässigen Werten: 'under-review' != 'open, closed'.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 5,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-A-2026-0001",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 8,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-B-2026-0002",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+        }
+      ],
+      "added": [],
+      "revoked": [],
+      "persisted": [
+        {
+          "identity_key": [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0012",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "catalog-status"
+          ],
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "message_id": "0012",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "registration": "BR-JIA",
+          "constraint_name": "catalog-status",
+          "old": {
+            "finding": {
+              "message_id": "0012",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, Attribut catalog-status: Tatsächlicher Attributwert entspricht nicht den zulässigen Werten: 'under-review' != 'open, closed'.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "element_sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "attribute_name": "catalog-status",
+              "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+              "node_registration": "BR-JIA",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+            },
+            "location": {
+              "registration": "BR-JIA",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml"
+            }
+          },
+          "new": {
+            "finding": {
+              "message_id": "0012",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "element_sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "attribute_name": "catalog-status",
+              "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+              "node_registration": "BR-JIA",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+            },
+            "location": {
+              "registration": "BR-JIA",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml"
+            }
+          },
+          "position_changed": false,
+          "message_text_changed": true
+        },
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-B-2026-0002",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-B-2026-0002",
+          "constraint_name": null,
+          "old": {
+            "finding": {
+              "message_id": "0007",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "element_sourceline": 8,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+              "node_registration": "CAT-B-2026-0002",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+            },
+            "location": {
+              "registration": "CAT-B-2026-0002",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "sourceline": 8,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml"
+            }
+          },
+          "new": {
+            "finding": {
+              "message_id": "0007",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "element_sourceline": 5,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+              "node_registration": "CAT-B-2026-0002",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+            },
+            "location": {
+              "registration": "CAT-B-2026-0002",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "sourceline": 5,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml"
+            }
+          },
+          "position_changed": true,
+          "message_text_changed": true
+        },
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-A-2026-0001",
+          "constraint_name": null,
+          "old": {
+            "finding": {
+              "message_id": "0007",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "element_sourceline": 5,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+              "node_registration": "CAT-A-2026-0001",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+            },
+            "location": {
+              "registration": "CAT-A-2026-0001",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "sourceline": 5,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v1.xml"
+            }
+          },
+          "new": {
+            "finding": {
+              "message_id": "0007",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "element_sourceline": 8,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+              "node_registration": "CAT-A-2026-0001",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+            },
+            "location": {
+              "registration": "CAT-A-2026-0001",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+              "element_local_name": "catalogItem",
+              "sourceline": 8,
+              "element_path": "/catalogBatch/library/branch/catalogItem",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml"
+            }
+          },
+          "position_changed": true,
+          "message_text_changed": true
+        }
+      ],
+      "changes": [
+        {
+          "change": "content_changed",
+          "aspects": [
+            "content_changed"
+          ],
+          "registration": "BR-JIA",
+          "old_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "new_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "affected_domain_keys": [
+            "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch"
+        },
+        {
+          "change": "reordered",
+          "aspects": [
+            "reordered"
+          ],
+          "registration": "CAT-B-2026-0002",
+          "old_location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 8,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "new_location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 5,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ],
+          "reordered": true,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+        },
+        {
+          "change": "reordered",
+          "aspects": [
+            "reordered"
+          ],
+          "registration": "CAT-A-2026-0001",
+          "old_location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 5,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "new_location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 8,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ],
+          "reordered": true,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+        },
+        {
+          "change": "domain_child_order_or_membership_changed",
+          "aspects": [
+            "reordered"
+          ],
+          "domain_key": "reg:BR-JIA",
+          "old_sequence": [
+            "CAT-A-2026-0001",
+            "CAT-B-2026-0002"
+          ],
+          "new_sequence": [
+            "CAT-B-2026-0002",
+            "CAT-A-2026-0001"
+          ],
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ]
+        }
+      ],
+      "scope": null,
+      "rules": {
+        "R-CAT-BATCH-ROOT": {
+          "rule_id": "R-CAT-BATCH-ROOT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "batch-id",
+            "reg-no"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-BRANCH-CATALOG-STATUS-ENUM": {
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "branch-code",
+            "catalog-status",
+            "name"
+          ],
+          "obligatory_attributes": [
+            "catalog-status"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [
+            {
+              "attribute_name": "catalog-status",
+              "allowed_values": [
+                "open",
+                "closed"
+              ],
+              "allowed_patterns": []
+            }
+          ],
+          "rule_conditions": []
+        },
+        "R-CAT-ITEM-MAX-ONE-PER-BRANCH": {
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "item-kind",
+            "shelf-mark"
+          ],
+          "obligatory_attributes": [
+            "reg-no"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}title"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": 1,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-CAT-TITLE-CONTENT": {
+          "rule_id": "R-CAT-TITLE-CONTENT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "lang"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        }
+      }
+    },
+    "incremental_scope": {
+      "mode": "incremental",
+      "affected_domain_keys": [
+        "reg:BR-JIA",
+        "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+      ],
+      "domains": [
+        {
+          "domain_key": "reg:BR-JIA",
+          "parent_registration": "BR-JIA",
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "child_registrations": [
+            "CAT-B-2026-0002",
+            "CAT-A-2026-0001"
+          ],
+          "child_element_count": 2
+        },
+        {
+          "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library",
+          "parent_registration": null,
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}library",
+          "child_registrations": [
+            "BR-JIA",
+            "BR-YI"
+          ],
+          "child_element_count": 2
+        }
+      ],
+      "reassessed_element_count": 5,
+      "total_element_count": 8,
+      "reassessed_registrations": [
+        "BR-JIA",
+        "BR-YI",
+        "CAT-A-2026-0001",
+        "CAT-B-2026-0002"
+      ],
+      "scoped_finding_count": 3,
+      "retained_baseline_finding_count": 0
+    }
+  },
+  {
+    "transition": "第三步 v2→v3：把 B 移至空的乙馆；两条超量错误撤销，甲馆属性错仍在",
+    "expectation_met": true,
+    "full_and_incremental_agree": true,
+    "full_report": {
+      "entry": "validify.differential.validate_diff",
+      "mode": "full",
+      "old_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+      "new_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml",
+      "message_lang": {
+        "old": "en",
+        "new": "en"
+      },
+      "registration_attribute": "reg-no",
+      "summary": {
+        "previous_count": 3,
+        "current_count": 1,
+        "added_count": 0,
+        "revoked_count": 2,
+        "persisted_count": 1,
+        "added_keys": [],
+        "revoked_keys": [
+          [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-B-2026-0002",
+            ""
+          ],
+          [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ]
+        ]
+      },
+      "current_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        }
+      ],
+      "previous_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 5,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-B-2026-0002",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 8,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-A-2026-0001",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+        }
+      ],
+      "added": [],
+      "revoked": [
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-B-2026-0002",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-B-2026-0002",
+          "constraint_name": null,
+          "finding": {
+            "message_id": "0007",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "element_sourceline": 5,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "node_registration": "CAT-B-2026-0002",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+          },
+          "location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "sourceline": 5,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml"
+          }
+        },
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-A-2026-0001",
+          "constraint_name": null,
+          "finding": {
+            "message_id": "0007",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem occurs 2 times, though it is expected to occur only 1 times.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "element_sourceline": 8,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "node_registration": "CAT-A-2026-0001",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+          },
+          "location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "sourceline": 8,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml"
+          }
+        }
+      ],
+      "persisted": [
+        {
+          "identity_key": [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0012",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "catalog-status"
+          ],
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "message_id": "0012",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "registration": "BR-JIA",
+          "constraint_name": "catalog-status",
+          "old": {
+            "finding": {
+              "message_id": "0012",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "element_sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "attribute_name": "catalog-status",
+              "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+              "node_registration": "BR-JIA",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+            },
+            "location": {
+              "registration": "BR-JIA",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v2.xml"
+            }
+          },
+          "new": {
+            "finding": {
+              "message_id": "0012",
+              "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "element_sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "attribute_name": "catalog-status",
+              "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+              "node_registration": "BR-JIA",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+            },
+            "location": {
+              "registration": "BR-JIA",
+              "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+              "element_local_name": "branch",
+              "sourceline": 4,
+              "element_path": "/catalogBatch/library/branch",
+              "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+              "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml"
+            }
+          },
+          "position_changed": false,
+          "message_text_changed": false
+        }
+      ],
+      "changes": [
+        {
+          "change": "content_changed",
+          "aspects": [
+            "content_changed"
+          ],
+          "registration": "BR-JIA",
+          "old_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "new_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "affected_domain_keys": [
+            "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch"
+        },
+        {
+          "change": "reordered",
+          "aspects": [
+            "reordered"
+          ],
+          "registration": "CAT-A-2026-0001",
+          "old_location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 8,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "new_location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 5,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ],
+          "reordered": true,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+        },
+        {
+          "change": "content_changed",
+          "aspects": [
+            "content_changed"
+          ],
+          "registration": "BR-YI",
+          "old_location": {
+            "registration": "BR-YI",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 12,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[2]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "new_location": {
+            "registration": "BR-YI",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 9,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[2]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "affected_domain_keys": [
+            "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch"
+        },
+        {
+          "change": "moved_parent",
+          "aspects": [
+            "moved_parent",
+            "content_changed"
+          ],
+          "registration": "CAT-B-2026-0002",
+          "old_location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 5,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "new_location": {
+            "registration": "CAT-B-2026-0002",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 10,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[2]/catalogItem[1]",
+            "domain_key": "reg:BR-YI"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA",
+            "reg:BR-YI"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+        },
+        {
+          "change": "domain_child_order_or_membership_changed",
+          "aspects": [
+            "membership_changed"
+          ],
+          "domain_key": "reg:BR-JIA",
+          "old_sequence": [
+            "CAT-B-2026-0002",
+            "CAT-A-2026-0001"
+          ],
+          "new_sequence": [
+            "CAT-A-2026-0001"
+          ],
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ]
+        },
+        {
+          "change": "domain_child_order_or_membership_changed",
+          "aspects": [
+            "membership_changed"
+          ],
+          "domain_key": "reg:BR-YI",
+          "old_sequence": [],
+          "new_sequence": [
+            "CAT-B-2026-0002"
+          ],
+          "affected_domain_keys": [
+            "reg:BR-YI"
+          ]
+        }
+      ],
+      "scope": null,
+      "rules": {
+        "R-CAT-BATCH-ROOT": {
+          "rule_id": "R-CAT-BATCH-ROOT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "batch-id",
+            "reg-no"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-BRANCH-CATALOG-STATUS-ENUM": {
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "branch-code",
+            "catalog-status",
+            "name"
+          ],
+          "obligatory_attributes": [
+            "catalog-status"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [
+            {
+              "attribute_name": "catalog-status",
+              "allowed_values": [
+                "open",
+                "closed"
+              ],
+              "allowed_patterns": []
+            }
+          ],
+          "rule_conditions": []
+        },
+        "R-CAT-ITEM-MAX-ONE-PER-BRANCH": {
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "item-kind",
+            "shelf-mark"
+          ],
+          "obligatory_attributes": [
+            "reg-no"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}title"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": 1,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-CAT-TITLE-CONTENT": {
+          "rule_id": "R-CAT-TITLE-CONTENT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "lang"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        }
+      }
+    },
+    "incremental_scope": {
+      "mode": "incremental",
+      "affected_domain_keys": [
+        "reg:BR-JIA",
+        "reg:BR-YI",
+        "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+      ],
+      "domains": [
+        {
+          "domain_key": "reg:BR-JIA",
+          "parent_registration": "BR-JIA",
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "child_registrations": [
+            "CAT-A-2026-0001"
+          ],
+          "child_element_count": 1
+        },
+        {
+          "domain_key": "reg:BR-YI",
+          "parent_registration": "BR-YI",
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "child_registrations": [
+            "CAT-B-2026-0002"
+          ],
+          "child_element_count": 1
+        },
+        {
+          "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library",
+          "parent_registration": null,
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}library",
+          "child_registrations": [
+            "BR-JIA",
+            "BR-YI"
+          ],
+          "child_element_count": 2
+        }
+      ],
+      "reassessed_element_count": 5,
+      "total_element_count": 8,
+      "reassessed_registrations": [
+        "BR-JIA",
+        "BR-YI",
+        "CAT-A-2026-0001",
+        "CAT-B-2026-0002"
+      ],
+      "scoped_finding_count": 1,
+      "retained_baseline_finding_count": 0
+    }
+  },
+  {
+    "transition": "第四步 v3→v4：原内容改动（甲馆状态更正、A 题名校订）；属性错随内容更正撤销",
+    "expectation_met": true,
+    "full_and_incremental_agree": true,
+    "full_report": {
+      "entry": "validify.differential.validate_diff",
+      "mode": "full",
+      "old_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml",
+      "new_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v4_content.xml",
+      "message_lang": {
+        "old": "en",
+        "new": "de"
+      },
+      "registration_attribute": "reg-no",
+      "summary": {
+        "previous_count": 1,
+        "current_count": 0,
+        "added_count": 0,
+        "revoked_count": 1,
+        "persisted_count": 0,
+        "added_keys": [],
+        "revoked_keys": [
+          [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0012",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "catalog-status"
+          ]
+        ]
+      },
+      "current_findings": [],
+      "previous_findings": [
+        {
+          "message_id": "0012",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 4,
+          "element_path": "/catalogBatch/library/branch",
+          "attribute_name": "catalog-status",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        }
+      ],
+      "added": [],
+      "revoked": [
+        {
+          "identity_key": [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0012",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "catalog-status"
+          ],
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "message_id": "0012",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "registration": "BR-JIA",
+          "constraint_name": "catalog-status",
+          "finding": {
+            "message_id": "0012",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch, attribute catalog-status: attribute value not eqal to required value: 'under-review' != 'open, closed'",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "element_sourceline": 4,
+            "element_path": "/catalogBatch/library/branch",
+            "attribute_name": "catalog-status",
+            "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+            "node_registration": "BR-JIA",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+          },
+          "location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "sourceline": 4,
+            "element_path": "/catalogBatch/library/branch",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_v3.xml"
+          }
+        }
+      ],
+      "persisted": [],
+      "changes": [
+        {
+          "change": "attributes_changed",
+          "aspects": [
+            "attributes_changed",
+            "content_changed"
+          ],
+          "registration": "BR-JIA",
+          "old_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "new_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 4,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "affected_domain_keys": [
+            "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch"
+        },
+        {
+          "change": "content_changed",
+          "aspects": [
+            "content_changed"
+          ],
+          "registration": "CAT-A-2026-0001",
+          "old_location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 5,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "new_location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 5,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+        }
+      ],
+      "scope": null,
+      "rules": {
+        "R-CAT-BATCH-ROOT": {
+          "rule_id": "R-CAT-BATCH-ROOT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "batch-id",
+            "reg-no"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-BRANCH-CATALOG-STATUS-ENUM": {
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "branch-code",
+            "catalog-status",
+            "name"
+          ],
+          "obligatory_attributes": [
+            "catalog-status"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [
+            {
+              "attribute_name": "catalog-status",
+              "allowed_values": [
+                "open",
+                "closed"
+              ],
+              "allowed_patterns": []
+            }
+          ],
+          "rule_conditions": []
+        },
+        "R-CAT-ITEM-MAX-ONE-PER-BRANCH": {
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "item-kind",
+            "shelf-mark"
+          ],
+          "obligatory_attributes": [
+            "reg-no"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}title"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": 1,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-CAT-TITLE-CONTENT": {
+          "rule_id": "R-CAT-TITLE-CONTENT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "lang"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        }
+      }
+    },
+    "incremental_scope": {
+      "mode": "incremental",
+      "affected_domain_keys": [
+        "reg:BR-JIA",
+        "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+      ],
+      "domains": [
+        {
+          "domain_key": "reg:BR-JIA",
+          "parent_registration": "BR-JIA",
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "child_registrations": [
+            "CAT-A-2026-0001"
+          ],
+          "child_element_count": 1
+        },
+        {
+          "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library",
+          "parent_registration": null,
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}library",
+          "child_registrations": [
+            "BR-JIA",
+            "BR-YI"
+          ],
+          "child_element_count": 2
+        }
+      ],
+      "reassessed_element_count": 4,
+      "total_element_count": 8,
+      "reassessed_registrations": [
+        "BR-JIA",
+        "BR-YI",
+        "CAT-A-2026-0001"
+      ],
+      "scoped_finding_count": 0,
+      "retained_baseline_finding_count": 0
+    }
+  },
+  {
+    "transition": "第五步 命名空间移件：另一命名空间的同名 catalogItem 按真实完整元素名核对",
+    "expectation_met": true,
+    "full_and_incremental_agree": true,
+    "full_report": {
+      "entry": "validify.differential.validate_diff",
+      "mode": "full",
+      "old_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_before.xml",
+      "new_source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml",
+      "message_lang": {
+        "old": "de",
+        "new": "de"
+      },
+      "registration_attribute": "reg-no",
+      "summary": {
+        "previous_count": 1,
+        "current_count": 2,
+        "added_count": 2,
+        "revoked_count": 1,
+        "persisted_count": 0,
+        "added_keys": [
+          [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ],
+          [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-NS-777",
+            ""
+          ]
+        ],
+        "revoked_keys": [
+          [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0005",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "{https://import.example.org/ns/catalog-legacy}catalogItem"
+          ]
+        ]
+      },
+      "current_findings": [
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 7,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-A-2026-0001",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+        },
+        {
+          "message_id": "0007",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "element_local_name": "catalogItem",
+          "element_sourceline": 10,
+          "element_path": "/catalogBatch/library/branch/catalogItem",
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "node_registration": "CAT-NS-777",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+        }
+      ],
+      "previous_findings": [
+        {
+          "message_id": "0005",
+          "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch enthält ein nicht erwartetes Subelement: {https://import.example.org/ns/catalog-legacy}catalogItem.",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "element_local_name": "branch",
+          "element_sourceline": 6,
+          "element_path": "/catalogBatch/library/branch",
+          "subelement_name": "{https://import.example.org/ns/catalog-legacy}catalogItem",
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "node_registration": "BR-JIA",
+          "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_before.xml",
+          "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+        }
+      ],
+      "added": [
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-A-2026-0001",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-A-2026-0001",
+          "constraint_name": null,
+          "finding": {
+            "message_id": "0007",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "element_sourceline": 7,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "node_registration": "CAT-A-2026-0001",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]"
+          },
+          "location": {
+            "registration": "CAT-A-2026-0001",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "sourceline": 7,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml"
+          }
+        },
+        {
+          "identity_key": [
+            "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "0007",
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "CAT-NS-777",
+            ""
+          ],
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "message_id": "0007",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+          "registration": "CAT-NS-777",
+          "constraint_name": null,
+          "finding": {
+            "message_id": "0007",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}catalogItem ist 2 mal vorhanden, erwartet wird jedoch nur 1 Vorkommen.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "element_sourceline": 10,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+            "node_registration": "CAT-NS-777",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]"
+          },
+          "location": {
+            "registration": "CAT-NS-777",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "sourceline": 10,
+            "element_path": "/catalogBatch/library/branch/catalogItem",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_after.xml"
+          }
+        }
+      ],
+      "revoked": [
+        {
+          "identity_key": [
+            "R-BRANCH-CATALOG-STATUS-ENUM",
+            "0005",
+            "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "BR-JIA",
+            "{https://import.example.org/ns/catalog-legacy}catalogItem"
+          ],
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "message_id": "0005",
+          "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "registration": "BR-JIA",
+          "constraint_name": "{https://import.example.org/ns/catalog-legacy}catalogItem",
+          "finding": {
+            "message_id": "0005",
+            "message_text": "Element {https://catalog.example.gov/schema/catalog/1.0}branch enthält ein nicht erwartetes Subelement: {https://import.example.org/ns/catalog-legacy}catalogItem.",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "element_sourceline": 6,
+            "element_path": "/catalogBatch/library/branch",
+            "subelement_name": "{https://import.example.org/ns/catalog-legacy}catalogItem",
+            "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+            "node_registration": "BR-JIA",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_before.xml",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]"
+          },
+          "location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "sourceline": 6,
+            "element_path": "/catalogBatch/library/branch",
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "source": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60171/workspace/validify/diff_catalog/catalog_ns_before.xml"
+          }
+        }
+      ],
+      "persisted": [],
+      "changes": [
+        {
+          "change": "content_changed",
+          "aspects": [
+            "content_changed"
+          ],
+          "registration": "BR-JIA",
+          "old_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 6,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "new_location": {
+            "registration": "BR-JIA",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+            "element_local_name": "branch",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 6,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]",
+            "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          },
+          "affected_domain_keys": [
+            "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "reordered": false,
+          "namespace_move": false,
+          "old_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch"
+        },
+        {
+          "change": "full_element_name_changed",
+          "aspects": [
+            "full_element_name_changed",
+            "attributes_changed",
+            "content_changed"
+          ],
+          "registration": "CAT-NS-777",
+          "old_location": {
+            "registration": "CAT-NS-777",
+            "element_name": "{https://import.example.org/ns/catalog-legacy}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://import.example.org/ns/catalog-legacy",
+            "sourceline": 10,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[1]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "new_location": {
+            "registration": "CAT-NS-777",
+            "element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem",
+            "element_local_name": "catalogItem",
+            "namespace": "https://catalog.example.gov/schema/catalog/1.0",
+            "sourceline": 10,
+            "xpath_positional": "/catalogBatch[1]/library[1]/branch[1]/catalogItem[2]",
+            "domain_key": "reg:BR-JIA"
+          },
+          "affected_domain_keys": [
+            "reg:BR-JIA"
+          ],
+          "reordered": false,
+          "namespace_move": true,
+          "old_element_name": "{https://import.example.org/ns/catalog-legacy}catalogItem",
+          "new_element_name": "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+        }
+      ],
+      "scope": null,
+      "rules": {
+        "R-CAT-BATCH-ROOT": {
+          "rule_id": "R-CAT-BATCH-ROOT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "batch-id",
+            "reg-no"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}library"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-BRANCH-CATALOG-STATUS-ENUM": {
+          "rule_id": "R-BRANCH-CATALOG-STATUS-ENUM",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "branch-code",
+            "catalog-status",
+            "name"
+          ],
+          "obligatory_attributes": [
+            "catalog-status"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}catalogItem"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [
+            {
+              "attribute_name": "catalog-status",
+              "allowed_values": [
+                "open",
+                "closed"
+              ],
+              "allowed_patterns": []
+            }
+          ],
+          "rule_conditions": []
+        },
+        "R-CAT-ITEM-MAX-ONE-PER-BRANCH": {
+          "rule_id": "R-CAT-ITEM-MAX-ONE-PER-BRANCH",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "reg-no",
+            "item-kind",
+            "shelf-mark"
+          ],
+          "obligatory_attributes": [
+            "reg-no"
+          ],
+          "optional_subelements": [
+            "{https://catalog.example.gov/schema/catalog/1.0}title"
+          ],
+          "obligatory_subelements": [],
+          "max_occurence": 1,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        },
+        "R-CAT-TITLE-CONTENT": {
+          "rule_id": "R-CAT-TITLE-CONTENT",
+          "element_content_optional": true,
+          "element_children_optional": true,
+          "optional_attributes": [
+            "lang"
+          ],
+          "obligatory_attributes": [],
+          "optional_subelements": [],
+          "obligatory_subelements": [],
+          "max_occurence": null,
+          "text_character_content_allowed": true,
+          "tail_character_content_allowed": true,
+          "allowed_values": [],
+          "allowed_patterns": [],
+          "allowed_datatypes": [],
+          "attribute_def": [],
+          "rule_conditions": []
+        }
+      }
+    },
+    "incremental_scope": {
+      "mode": "incremental",
+      "affected_domain_keys": [
+        "reg:BR-JIA",
+        "tag:{https://catalog.example.gov/schema/catalog/1.0}library"
+      ],
+      "domains": [
+        {
+          "domain_key": "reg:BR-JIA",
+          "parent_registration": "BR-JIA",
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}branch",
+          "child_registrations": [
+            "CAT-A-2026-0001",
+            "CAT-NS-777"
+          ],
+          "child_element_count": 2
+        },
+        {
+          "domain_key": "tag:{https://catalog.example.gov/schema/catalog/1.0}library",
+          "parent_registration": null,
+          "parent_element_name": "{https://catalog.example.gov/schema/catalog/1.0}library",
+          "child_registrations": [
+            "BR-JIA",
+            "BR-YI"
+          ],
+          "child_element_count": 2
+        }
+      ],
+      "reassessed_element_count": 5,
+      "total_element_count": 8,
+      "reassessed_registrations": [
+        "BR-JIA",
+        "BR-YI",
+        "CAT-A-2026-0001",
+        "CAT-NS-777"
+      ],
+      "scoped_finding_count": 2,
+      "retained_baseline_finding_count": 0
+    }
+  }
+]

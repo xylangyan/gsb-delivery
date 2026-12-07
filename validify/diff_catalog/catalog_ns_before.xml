@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogBatch xmlns="https://catalog.example.gov/schema/catalog/1.0"
+              xmlns:legacy="https://import.example.org/ns/catalog-legacy"
+              batch-id="BATCH-NS-20261208">
+  <library>
+    <branch reg-no="BR-JIA" branch-code="JIA" catalog-status="open" name="甲馆">
+      <catalogItem reg-no="CAT-A-2026-0001" item-kind="monograph" shelf-mark="A-001">
+        <title lang="zh">甲馆藏本 A</title>
+      </catalogItem>
+      <legacy:catalogItem reg-no="CAT-NS-777" item-kind="legacy" shelf-mark="L-077">
+        <legacy:title lang="zh">另一命名空间的同名件</legacy:title>
+      </legacy:catalogItem>
+    </branch>
+    <branch reg-no="BR-YI" branch-code="YI" catalog-status="open" name="乙馆"/>
+  </library>
+</catalogBatch>
