@@ -1,0 +1,167 @@
+{
+  "task_id": "GSB1109-PERSONAL-62294",
+  "title": "DataFlows 入仓包复核行交付：外键闭包、清空授权、行额度与双口一致性的最小费用交法",
+  "source_of_truth": "用户工单正文（2026-12-08 题面）。工作区为 datahq/dataflows 0.5.12 快照，题面未附带独立工单文件，故将工单事实按其描述的资源 schema 编码为本文件；solve.py 只读取本文件与本地 DataFlows。",
+  "fee_rules": {
+    "null_clearance_fee_per_cell": 3,
+    "null_clearance_note": "工单特别授权的外键单元格改成真实 null 的改动费，按原包中的源单元格计一次；同一原行因发往多个口而产生的同一字段正式空值决定只签一次、只费一次。",
+    "root_row_fee": 0,
+    "root_row_note": "必须交的根行是工单强制交付对象；题面给出的闭合费用（基础场景共费 5=D7 行费 4+单位行费 1）不含根行费用，故根行交付费按 0 计入优化目标。",
+    "shared_row_fee_once": true,
+    "shared_row_note": "同一条原行被多个口/多条获批原行参考时，原资料交付费只计一次；但在每个接收口的卷内各占一个真实行名额。",
+    "tie_break": "费用并列时沿原包内原行次序（资源次序 -> 行次序 -> 字段次序）取最前者。"
+  },
+  "resource_order": ["qc_order", "D", "unit", "legacy_D"],
+  "resources": [
+    {
+      "name": "qc_order",
+      "title": "质检单（必须交的根行资源）",
+      "primaryKey": ["order_id"],
+      "row_fee_by_key": {},
+      "row_fee_default": 0,
+      "fields": [
+        {"name": "order_id", "type": "string", "constraints": {"required": true}, "description": "质检单业务键，取值 A/B/C/M。"},
+        {"name": "dict_ref", "type": "integer", "nullable": true, "description": "依据本资源 schema 指向真实字典 D.id（整数键）。工单对 A、B 两行的此列有特别清空授权（每处改动费 3）；C、M 无清空授权，不可清空。"}
+      ],
+      "foreignKeys": [
+        {"fields": ["dict_ref"], "reference": {"resource": "D", "fields": ["id"]}}
+      ],
+      "rows": [
+        {"order_id": "A", "dict_ref": 7},
+        {"order_id": "B", "dict_ref": 7},
+        {"order_id": "C", "dict_ref": 8},
+        {"order_id": "M", "dict_ref": 9}
+      ]
+    },
+    {
+      "name": "D",
+      "title": "字典 D（真实字典表，整数主键；接收台每张字典表最多存一行的额度对象）",
+      "primaryKey": ["id"],
+      "row_fee_by_key": {"7": 4, "8": 4},
+      "row_fee_default": 4,
+      "fields": [
+        {"name": "id", "type": "integer", "constraints": {"required": true}, "description": "字典项整数键：第 7 项 D7、本批新增唯一另一条 D8。"},
+        {"name": "item_name", "type": "string"},
+        {"name": "unit_id", "type": "integer", "constraints": {"required": true}, "description": "不能清空的单位外键 -> unit.id；D7 与 D8 都指向同一个单位 U(1)。"}
+      ],
+      "foreignKeys": [
+        {"fields": ["unit_id"], "reference": {"resource": "unit", "fields": ["id"]}}
+      ],
+      "rows": [
+        {"id": 7, "item_name": "D7 字典第 7 项", "unit_id": 1},
+        {"id": 8, "item_name": "D8 本批新增的唯一另一条字典项", "unit_id": 1}
+      ]
+    },
+    {
+      "name": "unit",
+      "title": "单位（D7/D8 下游共用的真实原行）",
+      "primaryKey": ["id"],
+      "row_fee_by_key": {"1": 1},
+      "row_fee_default": 1,
+      "fields": [
+        {"name": "id", "type": "integer", "constraints": {"required": true}},
+        {"name": "unit_name", "type": "string"}
+      ],
+      "foreignKeys": [],
+      "rows": [
+        {"id": 1, "unit_name": "单位 U（真实原行，交付费用 1）"}
+      ]
+    },
+    {
+      "name": "legacy_D",
+      "title": "旧资源（名字同为 D，但键列为字符串）",
+      "primaryKey": ["code"],
+      "row_fee_by_key": {},
+      "row_fee_default": 0,
+      "query_permission": "denied",
+      "name_collision_alias": "D",
+      "fields": [
+        {"name": "code", "type": "string", "constraints": {"required": true}, "description": "旧资源键列；该行只写字符串 \"7\"，与 D.id 的整数 7 仅字面相同、类型不同。"},
+        {"name": "legacy_note", "type": "string"}
+      ],
+      "foreignKeys": [],
+      "rows": [
+        {"code": "7", "legacy_note": "旧 D 资源的字符串 7；不是 qc_order.dict_ref 经 schema 声明的 D.id 目标，不能顶替 D7。"}
+      ]
+    }
+  ],
+  "null_grants": [
+    {
+      "authorization_id": "WO-NULL-A",
+      "cell": ["qc_order", "A", "dict_ref"],
+      "action": "set_real_null",
+      "fee": 3,
+      "description": "工单特别授权：质检单 A 的字典外键可改为真实 null，单独改动费 3；其它列不变。"
+    },
+    {
+      "authorization_id": "WO-NULL-B",
+      "cell": ["qc_order", "B", "dict_ref"],
+      "action": "set_real_null",
+      "fee": 3,
+      "description": "工单特别授权：质检单 B 的字典外键可改为真实 null，单独改动费 3；其它列不变。"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S1_base",
+      "title": "基础两张必交质检单 A、B 同引 D7",
+      "ports": [
+        {"id": "single", "label": "复核验收台（单包）", "roots": [["qc_order", "A"], ["qc_order", "B"]], "quotas": {}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ]
+    },
+    {
+      "id": "S2_unit_revoked",
+      "title": "若单位行 U 被撤去交付授权",
+      "ports": [
+        {"id": "single", "label": "复核验收台（单包）", "roots": [["qc_order", "A"], ["qc_order", "B"]], "quotas": {}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ],
+      "revoke_row_delivery": [["unit", 1]]
+    },
+    {
+      "id": "S3_missing_target",
+      "title": "加入不可清空且实际找不到目标的必交单 M（dict_ref=9 -> D 无第 9 项）",
+      "ports": [
+        {"id": "single", "label": "复核验收台（单包）", "roots": [["qc_order", "M"]], "quotas": {}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ]
+    },
+    {
+      "id": "S4_quota_D1",
+      "title": "正式核验包：D 表每台最多 1 行；新增 D8 与不可清空 C->D8；与 A、B 共发",
+      "ports": [
+        {"id": "single", "label": "正式核验台", "roots": [["qc_order", "A"], ["qc_order", "B"], ["qc_order", "C"]], "quotas": {"D": 1}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ]
+    },
+    {
+      "id": "S5_quota_A_grant_revoked",
+      "title": "S4 基础上 A 的空值许可被撤（A 必须保 D7）",
+      "ports": [
+        {"id": "single", "label": "正式核验台", "roots": [["qc_order", "A"], ["qc_order", "B"], ["qc_order", "C"]], "quotas": {"D": 1}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ],
+      "revoke_null_grants": [["qc_order", "A", "dict_ref"]]
+    },
+    {
+      "id": "S6_two_ports",
+      "title": "主交付：旧口卷（A、不可清空 C）与改版口卷（A、B）联合，D 每口额度 1，同一源字段空值决定跨口一致",
+      "shared_source_decisions": true,
+      "emit_packages": true,
+      "ports": [
+        {"id": "old_port", "label": "旧口卷", "roots": [["qc_order", "A"], ["qc_order", "C"]], "quotas": {"D": 1}, "permitted_resources": ["qc_order", "D", "unit"]},
+        {"id": "new_port", "label": "改版口卷", "roots": [["qc_order", "A"], ["qc_order", "B"]], "quotas": {"D": 1}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ]
+    },
+    {
+      "id": "S7_two_ports_newA_locked",
+      "title": "假设：改版口的 A 一并锁成不可清空（与旧口必须清空 A 冲突）",
+      "shared_source_decisions": true,
+      "ports": [
+        {"id": "old_port", "label": "旧口卷", "roots": [["qc_order", "A"], ["qc_order", "C"]], "quotas": {"D": 1}, "permitted_resources": ["qc_order", "D", "unit"]},
+        {"id": "new_port", "label": "改版口卷", "roots": [["qc_order", "A"], ["qc_order", "B"]], "quotas": {"D": 1}, "permitted_resources": ["qc_order", "D", "unit"]}
+      ],
+      "port_locks": {
+        "new_port": [
+          {"authorization_id": "WO-LOCK-NEW-A", "cell": ["qc_order", "A", "dict_ref"], "required_value": 7, "description": "改版口追加锁定：同一源字段 qc_order.A.dict_ref 在改版口卷中必须保留真实引用 D#7，不得置空。"}
+        ]
+      }
+    }
+  ]
+}

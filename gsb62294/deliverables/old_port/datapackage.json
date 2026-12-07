@@ -1,0 +1,143 @@
+{
+  "profile": "data-package",
+  "name": "gsb62294-old_port",
+  "title": "旧口验收卷（GSB1109-PERSONAL-62294）",
+  "created": "2026-12-08",
+  "sources": [
+    {
+      "title": "GSB1109-PERSONAL-62294 workorder.json",
+      "path": "../workorder.json"
+    }
+  ],
+  "resources": [
+    {
+      "name": "qc_order",
+      "path": "qc_order.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "encoding": "utf-8",
+      "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          {
+            "name": "order_id",
+            "type": "string",
+            "format": "default",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "dict_ref",
+            "type": "integer",
+            "format": "default",
+            "nullable": true
+          }
+        ],
+        "primaryKey": [
+          "order_id"
+        ],
+        "foreignKeys": [
+          {
+            "fields": [
+              "dict_ref"
+            ],
+            "reference": {
+              "resource": "D",
+              "fields": [
+                "id"
+              ]
+            }
+          }
+        ],
+        "missingValues": [
+          ""
+        ]
+      }
+    },
+    {
+      "name": "D",
+      "path": "D.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "encoding": "utf-8",
+      "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "format": "default",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "item_name",
+            "type": "string",
+            "format": "default"
+          },
+          {
+            "name": "unit_id",
+            "type": "integer",
+            "format": "default",
+            "constraints": {
+              "required": true
+            }
+          }
+        ],
+        "primaryKey": [
+          "id"
+        ],
+        "foreignKeys": [
+          {
+            "fields": [
+              "unit_id"
+            ],
+            "reference": {
+              "resource": "unit",
+              "fields": [
+                "id"
+              ]
+            }
+          }
+        ],
+        "missingValues": [
+          ""
+        ]
+      }
+    },
+    {
+      "name": "unit",
+      "path": "unit.csv",
+      "profile": "tabular-data-resource",
+      "format": "csv",
+      "encoding": "utf-8",
+      "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "format": "default",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "unit_name",
+            "type": "string",
+            "format": "default"
+          }
+        ],
+        "primaryKey": [
+          "id"
+        ],
+        "foreignKeys": [],
+        "missingValues": [
+          ""
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "bytes": 323,
+  "count_of_rows": 8,
+  "hash": "ac4411f4d01378d156b68d69f5f2a3b4",
+  "profile": "data-package",
+  "resources": [
+    {
+      "bytes": 39,
+      "dialect": {
+        "caseSensitiveHeader": false,
+        "delimiter": ",",
+        "doubleQuote": true,
+        "header": true,
+        "lineTerminator": "\r\n",
+        "quoteChar": "\"",
+        "skipInitialSpace": false
+      },
+      "encoding": "utf-8",
+      "format": "csv",
+      "hash": "281b5f85f47da9bd3d258478d176449f",
+      "mediatype": "text/csv",
+      "name": "qc_order",
+      "path": "qc_order.csv",
+      "profile": "tabular-data-resource",
+      "schema": {
+        "fields": [
+          {
+            "constraints": {
+              "required": true
+            },
+            "format": "default",
+            "name": "order_id",
+            "type": "string"
+          },
+          {
+            "format": "default",
+            "name": "dict_ref",
+            "nullable": true,
+            "type": "integer"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "fields": [
+              "dict_ref"
+            ],
+            "reference": {
+              "fields": [
+                "id"
+              ],
+              "resource": "D"
+            }
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "order_id"
+        ]
+      }
+    },
+    {
+      "bytes": 94,
+      "dialect": {
+        "caseSensitiveHeader": false,
+        "delimiter": ",",
+        "doubleQuote": true,
+        "header": true,
+        "lineTerminator": "\r\n",
+        "quoteChar": "\"",
+        "skipInitialSpace": false
+      },
+      "encoding": "utf-8",
+      "format": "csv",
+      "hash": "ddfd1bc96c89922ea54a2f99e082ef08",
+      "mediatype": "text/csv",
+      "name": "D",
+      "path": "D.csv",
+      "profile": "tabular-data-resource",
+      "schema": {
+        "fields": [
+          {
+            "constraints": {
+              "required": true
+            },
+            "format": "default",
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "format": "default",
+            "name": "item_name",
+            "type": "string"
+          },
+          {
+            "constraints": {
+              "required": true
+            },
+            "format": "default",
+            "name": "unit_id",
+            "type": "integer"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "fields": [
+              "unit_id"
+            ],
+            "reference": {
+              "fields": [
+                "id"
+              ],
+              "resource": "unit"
+            }
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "id"
+        ]
+      }
+    },
+    {
+      "bytes": 61,
+      "dialect": {
+        "caseSensitiveHeader": false,
+        "delimiter": ",",
+        "doubleQuote": true,
+        "header": true,
+        "lineTerminator": "\r\n",
+        "quoteChar": "\"",
+        "skipInitialSpace": false
+      },
+      "encoding": "utf-8",
+      "format": "csv",
+      "hash": "2331aa70468c0f26273503e5f34ccb9c",
+      "mediatype": "text/csv",
+      "name": "unit",
+      "path": "unit.csv",
+      "profile": "tabular-data-resource",
+      "schema": {
+        "fields": [
+          {
+            "constraints": {
+              "required": true
+            },
+            "format": "default",
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "format": "default",
+            "name": "unit_name",
+            "type": "string"
+          }
+        ],
+        "foreignKeys": [],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "id"
+        ]
+      }
+    },
+    {
+      "bytes": 129,
+      "dialect": {
+        "caseSensitiveHeader": false,
+        "delimiter": ",",
+        "doubleQuote": true,
+        "header": true,
+        "lineTerminator": "\r\n",
+        "quoteChar": "\"",
+        "skipInitialSpace": false
+      },
+      "encoding": "utf-8",
+      "format": "csv",
+      "hash": "7f4d93cf15a2feff75e9e9cf89514031",
+      "mediatype": "text/csv",
+      "name": "legacy_D",
+      "path": "legacy_D.csv",
+      "profile": "tabular-data-resource",
+      "schema": {
+        "fields": [
+          {
+            "constraints": {
+              "required": true
+            },
+            "format": "default",
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "format": "default",
+            "name": "legacy_note",
+            "type": "string"
+          }
+        ],
+        "foreignKeys": [],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "code"
+        ]
+      }
+    }
+  ]
+}

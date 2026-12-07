@@ -1,0 +1,64 @@
+{
+  "bytes": 27,
+  "count_of_rows": 2,
+  "hash": "5f2e8213232269edb3b6f617f5933745",
+  "profile": "data-package",
+  "resources": [
+    {
+      "bytes": 27,
+      "dialect": {
+        "caseSensitiveHeader": false,
+        "delimiter": ",",
+        "doubleQuote": true,
+        "header": true,
+        "lineTerminator": "\r\n",
+        "quoteChar": "\"",
+        "skipInitialSpace": false
+      },
+      "encoding": "utf-8",
+      "format": "csv",
+      "hash": "4432e3f793493214e37a69b2a12b4f0b",
+      "mediatype": "text/csv",
+      "name": "qc_order",
+      "path": "qc_order.csv",
+      "profile": "tabular-data-resource",
+      "schema": {
+        "fields": [
+          {
+            "constraints": {
+              "required": true
+            },
+            "format": "default",
+            "name": "order_id",
+            "type": "string"
+          },
+          {
+            "format": "default",
+            "name": "dict_ref",
+            "nullable": true,
+            "type": "integer"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "fields": [
+              "dict_ref"
+            ],
+            "reference": {
+              "fields": [
+                "id"
+              ],
+              "resource": "D"
+            }
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "order_id"
+        ]
+      }
+    }
+  ]
+}

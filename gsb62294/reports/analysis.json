@@ -1,0 +1,1990 @@
+{
+  "workorder": "GSB1109-PERSONAL-62294",
+  "results": [
+    {
+      "scenario_id": "S1_base",
+      "title": "基础两张必交质检单 A、B 同引 D7",
+      "variables": [
+        [
+          "qc_order",
+          "A",
+          "dict_ref"
+        ],
+        [
+          "qc_order",
+          "B",
+          "dict_ref"
+        ]
+      ],
+      "all_plans": [
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 5,
+          "feasible": true,
+          "change_fee": 0,
+          "row_fee": 5
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 8,
+          "feasible": true,
+          "change_fee": 3,
+          "row_fee": 5
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 8,
+          "feasible": true,
+          "change_fee": 3,
+          "row_fee": 5
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 6,
+          "feasible": true,
+          "change_fee": 6,
+          "row_fee": 0
+        }
+      ],
+      "best": {
+        "decision": {
+          "qc_order|A|dict_ref": false,
+          "qc_order|B|dict_ref": false
+        },
+        "nulled_cells": [],
+        "change_fee": 0,
+        "row_fee": 5,
+        "cost": 5,
+        "global_rows": [
+          {
+            "resource": "qc_order",
+            "key": "A",
+            "row": {
+              "order_id": "A",
+              "dict_ref": 7
+            }
+          },
+          {
+            "resource": "qc_order",
+            "key": "B",
+            "row": {
+              "order_id": "B",
+              "dict_ref": 7
+            }
+          },
+          {
+            "resource": "D",
+            "key": 7,
+            "row": {
+              "id": 7,
+              "item_name": "D7 字典第 7 项",
+              "unit_id": 1
+            }
+          },
+          {
+            "resource": "unit",
+            "key": 1,
+            "row": {
+              "id": 1,
+              "unit_name": "单位 U（真实原行，交付费用 1）"
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port_id": "single",
+            "label": "复核验收台（单包）",
+            "roots": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ]
+            ],
+            "root_order": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ]
+            ],
+            "counts": {
+              "qc_order": 2,
+              "D": 1,
+              "unit": 1
+            },
+            "quotas": {},
+            "edges": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": 7
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "D",
+                  "key": 7,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              },
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "B",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": 7
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "D",
+                  "key": 7,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 7,
+                  "field": "unit_id",
+                  "type": "integer",
+                  "value": 1
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "unit",
+                  "key": 1,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              }
+            ],
+            "violations": [],
+            "feasible": true,
+            "included": [
+              {
+                "resource": "qc_order",
+                "key": "A",
+                "row": {
+                  "order_id": "A",
+                  "dict_ref": 7
+                }
+              },
+              {
+                "resource": "qc_order",
+                "key": "B",
+                "row": {
+                  "order_id": "B",
+                  "dict_ref": 7
+                }
+              },
+              {
+                "resource": "D",
+                "key": 7,
+                "row": {
+                  "id": 7,
+                  "item_name": "D7 字典第 7 项",
+                  "unit_id": 1
+                }
+              },
+              {
+                "resource": "unit",
+                "key": 1,
+                "row": {
+                  "id": 1,
+                  "unit_name": "单位 U（真实原行，交付费用 1）"
+                }
+              }
+            ]
+          }
+        ],
+        "tie_key": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "feasible": true,
+      "diagnostics": {
+        "paths": [],
+        "chains": [],
+        "conflicts": [],
+        "notes": []
+      }
+    },
+    {
+      "scenario_id": "S2_unit_revoked",
+      "title": "若单位行 U 被撤去交付授权",
+      "variables": [
+        [
+          "qc_order",
+          "A",
+          "dict_ref"
+        ],
+        [
+          "qc_order",
+          "B",
+          "dict_ref"
+        ]
+      ],
+      "all_plans": [
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 4,
+          "feasible": false,
+          "change_fee": 0,
+          "row_fee": 4
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 7,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 4
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 7,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 4
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 6,
+          "feasible": true,
+          "change_fee": 6,
+          "row_fee": 0
+        }
+      ],
+      "best": {
+        "decision": {
+          "qc_order|A|dict_ref": true,
+          "qc_order|B|dict_ref": true
+        },
+        "nulled_cells": [
+          [
+            "qc_order",
+            "A",
+            "dict_ref"
+          ],
+          [
+            "qc_order",
+            "B",
+            "dict_ref"
+          ]
+        ],
+        "change_fee": 6,
+        "row_fee": 0,
+        "cost": 6,
+        "global_rows": [
+          {
+            "resource": "qc_order",
+            "key": "A",
+            "row": {
+              "order_id": "A",
+              "dict_ref": null
+            }
+          },
+          {
+            "resource": "qc_order",
+            "key": "B",
+            "row": {
+              "order_id": "B",
+              "dict_ref": null
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port_id": "single",
+            "label": "复核验收台（单包）",
+            "roots": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ]
+            ],
+            "root_order": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ]
+            ],
+            "counts": {
+              "qc_order": 2
+            },
+            "quotas": {},
+            "edges": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              },
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "B",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              }
+            ],
+            "violations": [],
+            "feasible": true,
+            "included": [
+              {
+                "resource": "qc_order",
+                "key": "A",
+                "row": {
+                  "order_id": "A",
+                  "dict_ref": null
+                }
+              },
+              {
+                "resource": "qc_order",
+                "key": "B",
+                "row": {
+                  "order_id": "B",
+                  "dict_ref": null
+                }
+              }
+            ]
+          }
+        ],
+        "tie_key": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "feasible": true,
+      "diagnostics": {
+        "paths": [],
+        "chains": [],
+        "conflicts": [],
+        "notes": [
+          "单位 U(uid=1) 的交付授权被撤后，D7/D8 的不可清空 unit_id 外键无法合法闭包；交付 D 行会造成断引用或越权传行，故 A、B 只能各自使用清空授权置空（3+3=6）。"
+        ]
+      }
+    },
+    {
+      "scenario_id": "S3_missing_target",
+      "title": "加入不可清空且实际找不到目标的必交单 M（dict_ref=9 -> D 无第 9 项）",
+      "variables": [],
+      "all_plans": [
+        {
+          "decision": {},
+          "cost": 0,
+          "feasible": false,
+          "change_fee": 0,
+          "row_fee": 0
+        }
+      ],
+      "best": null,
+      "feasible": false,
+      "diagnostics": {
+        "paths": [
+          {
+            "start": [
+              "qc_order",
+              "M",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "M",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 9,
+                  "literal_repr": "9"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 9,
+                  "target_key_type": "integer",
+                  "found": false,
+                  "type_matches": true
+                },
+                "status": "missing_row"
+              }
+            ],
+            "path_text": "qc_order[M].dict_ref(integer=9) → D.id=9(integer)【缺行，实际不存在】"
+          }
+        ],
+        "chains": [],
+        "conflicts": [],
+        "notes": [
+          "M.dict_ref=9 为整数且 schema 声明引用 D.id；D 表只有 7、8，目标行真实不存在；M 无清空授权，故该场景不存在合法交法，不得产出断引用副本。"
+        ]
+      }
+    },
+    {
+      "scenario_id": "S4_quota_D1",
+      "title": "正式核验包：D 表每台最多 1 行；新增 D8 与不可清空 C->D8；与 A、B 共发",
+      "variables": [
+        [
+          "qc_order",
+          "A",
+          "dict_ref"
+        ],
+        [
+          "qc_order",
+          "B",
+          "dict_ref"
+        ]
+      ],
+      "all_plans": [
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 9,
+          "feasible": false,
+          "change_fee": 0,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 12,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 12,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 11,
+          "feasible": true,
+          "change_fee": 6,
+          "row_fee": 5
+        }
+      ],
+      "best": {
+        "decision": {
+          "qc_order|A|dict_ref": true,
+          "qc_order|B|dict_ref": true
+        },
+        "nulled_cells": [
+          [
+            "qc_order",
+            "A",
+            "dict_ref"
+          ],
+          [
+            "qc_order",
+            "B",
+            "dict_ref"
+          ]
+        ],
+        "change_fee": 6,
+        "row_fee": 5,
+        "cost": 11,
+        "global_rows": [
+          {
+            "resource": "qc_order",
+            "key": "A",
+            "row": {
+              "order_id": "A",
+              "dict_ref": null
+            }
+          },
+          {
+            "resource": "qc_order",
+            "key": "B",
+            "row": {
+              "order_id": "B",
+              "dict_ref": null
+            }
+          },
+          {
+            "resource": "qc_order",
+            "key": "C",
+            "row": {
+              "order_id": "C",
+              "dict_ref": 8
+            }
+          },
+          {
+            "resource": "D",
+            "key": 8,
+            "row": {
+              "id": 8,
+              "item_name": "D8 本批新增的唯一另一条字典项",
+              "unit_id": 1
+            }
+          },
+          {
+            "resource": "unit",
+            "key": 1,
+            "row": {
+              "id": 1,
+              "unit_name": "单位 U（真实原行，交付费用 1）"
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port_id": "single",
+            "label": "正式核验台",
+            "roots": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ],
+              [
+                "qc_order",
+                "C"
+              ]
+            ],
+            "root_order": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ],
+              [
+                "qc_order",
+                "C"
+              ]
+            ],
+            "counts": {
+              "qc_order": 3,
+              "D": 1,
+              "unit": 1
+            },
+            "quotas": {
+              "D": 1
+            },
+            "edges": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              },
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "B",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              },
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "C",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": 8
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "D",
+                  "key": 8,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 8,
+                  "field": "unit_id",
+                  "type": "integer",
+                  "value": 1
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "unit",
+                  "key": 1,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              }
+            ],
+            "violations": [],
+            "feasible": true,
+            "included": [
+              {
+                "resource": "qc_order",
+                "key": "A",
+                "row": {
+                  "order_id": "A",
+                  "dict_ref": null
+                }
+              },
+              {
+                "resource": "qc_order",
+                "key": "B",
+                "row": {
+                  "order_id": "B",
+                  "dict_ref": null
+                }
+              },
+              {
+                "resource": "qc_order",
+                "key": "C",
+                "row": {
+                  "order_id": "C",
+                  "dict_ref": 8
+                }
+              },
+              {
+                "resource": "D",
+                "key": 8,
+                "row": {
+                  "id": 8,
+                  "item_name": "D8 本批新增的唯一另一条字典项",
+                  "unit_id": 1
+                }
+              },
+              {
+                "resource": "unit",
+                "key": 1,
+                "row": {
+                  "id": 1,
+                  "unit_name": "单位 U（真实原行，交付费用 1）"
+                }
+              }
+            ]
+          }
+        ],
+        "tie_key": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "feasible": true,
+      "diagnostics": {
+        "paths": [],
+        "chains": [
+          {
+            "name": "CHAIN-A",
+            "purpose": "A 保留原引用时占用 D 第 7 项",
+            "start": [
+              "qc_order",
+              "A",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 7,
+                  "literal_repr": "7"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 7,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 7,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[A].dict_ref(integer=7) → D[7] → D[7].unit_id(integer=1) → unit[1]"
+          },
+          {
+            "name": "CHAIN-C",
+            "purpose": "C 不可清空，锁定 D 第 8 项并闭包到同一单位 U",
+            "start": [
+              "qc_order",
+              "C",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "C",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 8,
+                  "literal_repr": "8"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 8,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 8,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[C].dict_ref(integer=8) → D[8] → D[8].unit_id(integer=1) → unit[1]"
+          }
+        ],
+        "conflicts": [],
+        "notes": [
+          "若先按无额度最小费用选闭包，会得到 A/B 保 D7 + C 锁 D8（D 共 2 行，费用 9）；再裁掉一条 D 凑 1 行额度必然留下断引用（裁 D7 则 A/B 悬空，裁 D8 则 C 悬空）。正确做法是把额度约束与空值决定联合求解：保留 D8 闭包 U，A、B 依法各置空。"
+        ]
+      }
+    },
+    {
+      "scenario_id": "S5_quota_A_grant_revoked",
+      "title": "S4 基础上 A 的空值许可被撤（A 必须保 D7）",
+      "variables": [
+        [
+          "qc_order",
+          "B",
+          "dict_ref"
+        ]
+      ],
+      "all_plans": [
+        {
+          "decision": {
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 9,
+          "feasible": false,
+          "change_fee": 0,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 12,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 9
+        }
+      ],
+      "best": null,
+      "feasible": false,
+      "diagnostics": {
+        "paths": [],
+        "chains": [
+          {
+            "name": "CHAIN-A",
+            "purpose": "A 保留原引用时占用 D 第 7 项",
+            "start": [
+              "qc_order",
+              "A",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 7,
+                  "literal_repr": "7"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 7,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 7,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[A].dict_ref(integer=7) → D[7] → D[7].unit_id(integer=1) → unit[1]"
+          },
+          {
+            "name": "CHAIN-C",
+            "purpose": "C 不可清空，锁定 D 第 8 项并闭包到同一单位 U",
+            "start": [
+              "qc_order",
+              "C",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "C",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 8,
+                  "literal_repr": "8"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 8,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 8,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[C].dict_ref(integer=8) → D[8] → D[8].unit_id(integer=1) → unit[1]"
+          }
+        ],
+        "conflicts": [
+          {
+            "kind": "resource_quota_contention",
+            "resource": "D",
+            "quota_per_package": 1,
+            "blocking_chains": [
+              "CHAIN-A",
+              "CHAIN-C"
+            ],
+            "explanation": "A 的空值许可已撤 -> A 必须保留 A.dict_ref=7，闭包要求 D7 入包；C 不可清空 -> C.dict_ref=8 要求 D8 入包；D 表额度仅 1 行，两条真实引用链争夺同一个 D 名额，且 D7/D8 下游同为 unit#1（单位去重不能释放 D 名额）。整包不可交。"
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "scenario_id": "S6_two_ports",
+      "title": "主交付：旧口卷（A、不可清空 C）与改版口卷（A、B）联合，D 每口额度 1，同一源字段空值决定跨口一致",
+      "variables": [
+        [
+          "qc_order",
+          "A",
+          "dict_ref"
+        ],
+        [
+          "qc_order",
+          "B",
+          "dict_ref"
+        ]
+      ],
+      "all_plans": [
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 9,
+          "feasible": false,
+          "change_fee": 0,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 12,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 12,
+          "feasible": true,
+          "change_fee": 3,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 11,
+          "feasible": true,
+          "change_fee": 6,
+          "row_fee": 5
+        }
+      ],
+      "best": {
+        "decision": {
+          "qc_order|A|dict_ref": true,
+          "qc_order|B|dict_ref": true
+        },
+        "nulled_cells": [
+          [
+            "qc_order",
+            "A",
+            "dict_ref"
+          ],
+          [
+            "qc_order",
+            "B",
+            "dict_ref"
+          ]
+        ],
+        "change_fee": 6,
+        "row_fee": 5,
+        "cost": 11,
+        "global_rows": [
+          {
+            "resource": "qc_order",
+            "key": "A",
+            "row": {
+              "order_id": "A",
+              "dict_ref": null
+            }
+          },
+          {
+            "resource": "qc_order",
+            "key": "B",
+            "row": {
+              "order_id": "B",
+              "dict_ref": null
+            }
+          },
+          {
+            "resource": "qc_order",
+            "key": "C",
+            "row": {
+              "order_id": "C",
+              "dict_ref": 8
+            }
+          },
+          {
+            "resource": "D",
+            "key": 8,
+            "row": {
+              "id": 8,
+              "item_name": "D8 本批新增的唯一另一条字典项",
+              "unit_id": 1
+            }
+          },
+          {
+            "resource": "unit",
+            "key": 1,
+            "row": {
+              "id": 1,
+              "unit_name": "单位 U（真实原行，交付费用 1）"
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port_id": "old_port",
+            "label": "旧口卷",
+            "roots": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "C"
+              ]
+            ],
+            "root_order": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "C"
+              ]
+            ],
+            "counts": {
+              "qc_order": 2,
+              "D": 1,
+              "unit": 1
+            },
+            "quotas": {
+              "D": 1
+            },
+            "edges": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              },
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "C",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": 8
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "D",
+                  "key": 8,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 8,
+                  "field": "unit_id",
+                  "type": "integer",
+                  "value": 1
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "ok",
+                "to": {
+                  "resource": "unit",
+                  "key": 1,
+                  "type": "integer",
+                  "found": true,
+                  "type_matches": true
+                }
+              }
+            ],
+            "violations": [],
+            "feasible": true,
+            "included": [
+              {
+                "resource": "qc_order",
+                "key": "A",
+                "row": {
+                  "order_id": "A",
+                  "dict_ref": null
+                }
+              },
+              {
+                "resource": "qc_order",
+                "key": "C",
+                "row": {
+                  "order_id": "C",
+                  "dict_ref": 8
+                }
+              },
+              {
+                "resource": "D",
+                "key": 8,
+                "row": {
+                  "id": 8,
+                  "item_name": "D8 本批新增的唯一另一条字典项",
+                  "unit_id": 1
+                }
+              },
+              {
+                "resource": "unit",
+                "key": 1,
+                "row": {
+                  "id": 1,
+                  "unit_name": "单位 U（真实原行，交付费用 1）"
+                }
+              }
+            ]
+          },
+          {
+            "port_id": "new_port",
+            "label": "改版口卷",
+            "roots": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ]
+            ],
+            "root_order": [
+              [
+                "qc_order",
+                "A"
+              ],
+              [
+                "qc_order",
+                "B"
+              ]
+            ],
+            "counts": {
+              "qc_order": 2
+            },
+            "quotas": {
+              "D": 1
+            },
+            "edges": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              },
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "B",
+                  "field": "dict_ref",
+                  "type": "integer",
+                  "value": null
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "status": "real_null"
+              }
+            ],
+            "violations": [],
+            "feasible": true,
+            "included": [
+              {
+                "resource": "qc_order",
+                "key": "A",
+                "row": {
+                  "order_id": "A",
+                  "dict_ref": null
+                }
+              },
+              {
+                "resource": "qc_order",
+                "key": "B",
+                "row": {
+                  "order_id": "B",
+                  "dict_ref": null
+                }
+              }
+            ]
+          }
+        ],
+        "tie_key": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "feasible": true,
+      "diagnostics": {
+        "paths": [],
+        "chains": [
+          {
+            "name": "CHAIN-A",
+            "purpose": "A 保留原引用时占用 D 第 7 项",
+            "start": [
+              "qc_order",
+              "A",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 7,
+                  "literal_repr": "7"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 7,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 7,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[A].dict_ref(integer=7) → D[7] → D[7].unit_id(integer=1) → unit[1]"
+          },
+          {
+            "name": "CHAIN-C",
+            "purpose": "C 不可清空，锁定 D 第 8 项并闭包到同一单位 U",
+            "start": [
+              "qc_order",
+              "C",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "C",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 8,
+                  "literal_repr": "8"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 8,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 8,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[C].dict_ref(integer=8) → D[8] → D[8].unit_id(integer=1) → unit[1]"
+          }
+        ],
+        "conflicts": [],
+        "notes": []
+      }
+    },
+    {
+      "scenario_id": "S7_two_ports_newA_locked",
+      "title": "假设：改版口的 A 一并锁成不可清空（与旧口必须清空 A 冲突）",
+      "variables": [
+        [
+          "qc_order",
+          "A",
+          "dict_ref"
+        ],
+        [
+          "qc_order",
+          "B",
+          "dict_ref"
+        ]
+      ],
+      "all_plans": [
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 9,
+          "feasible": false,
+          "change_fee": 0,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": false,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 12,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": false
+          },
+          "cost": 12,
+          "feasible": false,
+          "change_fee": 3,
+          "row_fee": 9
+        },
+        {
+          "decision": {
+            "qc_order|A|dict_ref": true,
+            "qc_order|B|dict_ref": true
+          },
+          "cost": 11,
+          "feasible": false,
+          "change_fee": 6,
+          "row_fee": 5
+        }
+      ],
+      "best": null,
+      "feasible": false,
+      "diagnostics": {
+        "paths": [],
+        "chains": [
+          {
+            "name": "CHAIN-A",
+            "purpose": "A 保留原引用时占用 D 第 7 项",
+            "start": [
+              "qc_order",
+              "A",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "A",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 7,
+                  "literal_repr": "7"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 7,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 7,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[A].dict_ref(integer=7) → D[7] → D[7].unit_id(integer=1) → unit[1]"
+          },
+          {
+            "name": "CHAIN-C",
+            "purpose": "C 不可清空，锁定 D 第 8 项并闭包到同一单位 U",
+            "start": [
+              "qc_order",
+              "C",
+              "dict_ref"
+            ],
+            "chain": [
+              {
+                "from": {
+                  "resource": "qc_order",
+                  "key": "C",
+                  "key_field": "order_id",
+                  "field": "dict_ref",
+                  "source_type": "integer",
+                  "value": 8,
+                  "literal_repr": "8"
+                },
+                "reference": {
+                  "resource": "D",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "D",
+                  "key_field": "id",
+                  "key": 8,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              },
+              {
+                "from": {
+                  "resource": "D",
+                  "key": 8,
+                  "key_field": "id",
+                  "field": "unit_id",
+                  "source_type": "integer",
+                  "value": 1,
+                  "literal_repr": "1"
+                },
+                "reference": {
+                  "resource": "unit",
+                  "fields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "resource": "unit",
+                  "key_field": "id",
+                  "key": 1,
+                  "target_key_type": "integer",
+                  "found": true,
+                  "type_matches": true
+                },
+                "status": "ok"
+              }
+            ],
+            "path_text": "qc_order[C].dict_ref(integer=8) → D[8] → D[8].unit_id(integer=1) → unit[1]"
+          }
+        ],
+        "conflicts": [
+          {
+            "kind": "same_source_field_dual_authorization",
+            "source_cell": [
+              "qc_order",
+              "A",
+              "dict_ref"
+            ],
+            "authorization_1": {
+              "authorization_id": "WO-NULL-A",
+              "action": "set_real_null",
+              "fee": 3,
+              "meaning": "工单特别授权该源外键改为真实 null；旧口在 D 额度被 C->D8 占满后必须使用本授权把 A 置空。"
+            },
+            "authorization_2": {
+              "authorization_id": "WO-LOCK-NEW-A",
+              "action": "keep_real_reference",
+              "required_value": 7,
+              "meaning": "改版口追加锁定：同一源字段 qc_order.A.dict_ref 在改版口卷中必须保留真实引用 D#7，不得置空。"
+            },
+            "forcing_path_old_port": {
+              "start": [
+                "qc_order",
+                "C",
+                "dict_ref"
+              ],
+              "chain": [
+                {
+                  "from": {
+                    "resource": "qc_order",
+                    "key": "C",
+                    "key_field": "order_id",
+                    "field": "dict_ref",
+                    "source_type": "integer",
+                    "value": 8,
+                    "literal_repr": "8"
+                  },
+                  "reference": {
+                    "resource": "D",
+                    "fields": [
+                      "id"
+                    ]
+                  },
+                  "to": {
+                    "resource": "D",
+                    "key_field": "id",
+                    "key": 8,
+                    "target_key_type": "integer",
+                    "found": true,
+                    "type_matches": true
+                  },
+                  "status": "ok"
+                },
+                {
+                  "from": {
+                    "resource": "D",
+                    "key": 8,
+                    "key_field": "id",
+                    "field": "unit_id",
+                    "source_type": "integer",
+                    "value": 1,
+                    "literal_repr": "1"
+                  },
+                  "reference": {
+                    "resource": "unit",
+                    "fields": [
+                      "id"
+                    ]
+                  },
+                  "to": {
+                    "resource": "unit",
+                    "key_field": "id",
+                    "key": 1,
+                    "target_key_type": "integer",
+                    "found": true,
+                    "type_matches": true
+                  },
+                  "status": "ok"
+                }
+              ],
+              "path_text": "qc_order[C].dict_ref(integer=8) → D[8] → D[8].unit_id(integer=1) → unit[1]"
+            },
+            "quota_fact": "旧口 D 额度=1；C 链强制 D8 占用唯一 D 行；A 若保 D7 需第二个 D 行，超限。",
+            "consistency_rule": "原清洗单对同一实际字段只签一次正式空值决定；同一原行 A 同时发旧口与改版口，两个成品中的 A 行必须逐列一致，禁止旧口置空、新口保留 D7 的两份不同记录。",
+            "resolution": "两张授权对同一源单元格给出互斥决定，跨口一致性又禁止分叉，故 S7 整批不能交，不产出任何成品包。"
+          }
+        ],
+        "notes": [],
+        "per_port_feasible_alone": {
+          "old_port_with_A_null": {
+            "feasible": true,
+            "violations": [],
+            "counts": {
+              "qc_order": 2,
+              "D": 1,
+              "unit": 1
+            }
+          },
+          "new_port_locked_A_keep_B_null": {
+            "feasible": true,
+            "violations": [],
+            "counts": {
+              "qc_order": 2,
+              "D": 1,
+              "unit": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

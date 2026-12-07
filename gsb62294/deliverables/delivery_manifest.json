@@ -1,0 +1,360 @@
+{
+  "task_id": "GSB1109-PERSONAL-62294",
+  "deliverable": "两个接收口各一卷 DataFlows Data Package；由 gsb62294/solve.py 按最小费用合法交法生成",
+  "optimization": {
+    "objective": "所有口合法交付的全批总费用（原行费跨口去重 + 授权空值改动费按源单元格计一次）",
+    "minimum_cost": 11,
+    "change_fee_total": 6,
+    "row_fee_total": 5,
+    "tie_break": "费用并列时沿原包内原行次序（资源次序 -> 行次序 -> 字段次序）取最前者。",
+    "chosen_decisions": {
+      "qc_order|A|dict_ref": true,
+      "qc_order|B|dict_ref": true
+    }
+  },
+  "cross_port_consistency": [
+    {
+      "source_cell": "qc_order.A.dict_ref",
+      "formal_decision": "set_real_null",
+      "authorization_id": "WO-NULL-A",
+      "identical_row_in_ports": [
+        "old_port",
+        "new_port"
+      ],
+      "note": "A 是两个口共同发送的同一原行；旧口因 D 额度被 C->D8 占满而必须清空，按一致性规则改版口的 A 执行同一决定，两份成品中 A 行逐列相同。"
+    },
+    {
+      "source_cell": "qc_order.B.dict_ref",
+      "formal_decision": "set_real_null",
+      "authorization_id": "WO-NULL-B",
+      "identical_row_in_ports": [
+        "new_port"
+      ],
+      "note": "B 仅发改版口；全批费用比较：置空改动费 3 < 保 D7 的边际原行费 4（D7 闭包所需单位 U 已由旧口 D8 链闭包且原行费只计一次），故取置空。"
+    }
+  ],
+  "ports": {
+    "old_port": {
+      "label": "旧口卷",
+      "package_dir": "gsb62294/deliverables/old_port",
+      "roots": [
+        [
+          "qc_order",
+          "A"
+        ],
+        [
+          "qc_order",
+          "C"
+        ]
+      ],
+      "resource_row_counts_final": {
+        "qc_order": 2,
+        "D": 1,
+        "unit": 1
+      },
+      "quotas": {
+        "D": 1
+      },
+      "quota_usage": {
+        "D": {
+          "limit": 1,
+          "used": 1
+        }
+      },
+      "delivered_rows": [
+        {
+          "resource": "qc_order",
+          "origin_resource": "qc_order",
+          "origin_key": "A",
+          "key_field": "order_id",
+          "role": "mandatory_root",
+          "delivery_fee_once": 0,
+          "package_path": "old_port/qc_order.csv"
+        },
+        {
+          "resource": "qc_order",
+          "origin_resource": "qc_order",
+          "origin_key": "C",
+          "key_field": "order_id",
+          "role": "mandatory_root",
+          "delivery_fee_once": 0,
+          "package_path": "old_port/qc_order.csv"
+        },
+        {
+          "resource": "D",
+          "origin_resource": "D",
+          "origin_key": 8,
+          "key_field": "id",
+          "role": "closed_reference_row",
+          "delivery_fee_once": 4,
+          "package_path": "old_port/D.csv"
+        },
+        {
+          "resource": "unit",
+          "origin_resource": "unit",
+          "origin_key": 1,
+          "key_field": "id",
+          "role": "closed_reference_row",
+          "delivery_fee_once": 1,
+          "package_path": "old_port/unit.csv"
+        }
+      ],
+      "actually_nulled_columns": [
+        {
+          "resource": "qc_order",
+          "key": "A",
+          "column": "dict_ref",
+          "original_value": 7,
+          "delivered_value": null,
+          "authorization_id": "WO-NULL-A",
+          "change_fee": 3,
+          "applies_in_this_port": true
+        }
+      ],
+      "reference_edges": [
+        {
+          "from": {
+            "resource": "qc_order",
+            "key": "A",
+            "field": "dict_ref",
+            "type": "integer",
+            "value": null
+          },
+          "reference": {
+            "resource": "D",
+            "fields": [
+              "id"
+            ]
+          },
+          "status": "real_null"
+        },
+        {
+          "from": {
+            "resource": "qc_order",
+            "key": "C",
+            "field": "dict_ref",
+            "type": "integer",
+            "value": 8
+          },
+          "reference": {
+            "resource": "D",
+            "fields": [
+              "id"
+            ]
+          },
+          "status": "ok",
+          "to": {
+            "resource": "D",
+            "key": 8,
+            "type": "integer",
+            "found": true,
+            "type_matches": true
+          }
+        },
+        {
+          "from": {
+            "resource": "D",
+            "key": 8,
+            "field": "unit_id",
+            "type": "integer",
+            "value": 1
+          },
+          "reference": {
+            "resource": "unit",
+            "fields": [
+              "id"
+            ]
+          },
+          "status": "ok",
+          "to": {
+            "resource": "unit",
+            "key": 1,
+            "type": "integer",
+            "found": true,
+            "type_matches": true
+          }
+        }
+      ]
+    },
+    "new_port": {
+      "label": "改版口卷",
+      "package_dir": "gsb62294/deliverables/new_port",
+      "roots": [
+        [
+          "qc_order",
+          "A"
+        ],
+        [
+          "qc_order",
+          "B"
+        ]
+      ],
+      "resource_row_counts_final": {
+        "qc_order": 2
+      },
+      "quotas": {
+        "D": 1
+      },
+      "quota_usage": {
+        "D": {
+          "limit": 1,
+          "used": 0
+        }
+      },
+      "delivered_rows": [
+        {
+          "resource": "qc_order",
+          "origin_resource": "qc_order",
+          "origin_key": "A",
+          "key_field": "order_id",
+          "role": "mandatory_root",
+          "delivery_fee_once": 0,
+          "package_path": "new_port/qc_order.csv"
+        },
+        {
+          "resource": "qc_order",
+          "origin_resource": "qc_order",
+          "origin_key": "B",
+          "key_field": "order_id",
+          "role": "mandatory_root",
+          "delivery_fee_once": 0,
+          "package_path": "new_port/qc_order.csv"
+        }
+      ],
+      "actually_nulled_columns": [
+        {
+          "resource": "qc_order",
+          "key": "A",
+          "column": "dict_ref",
+          "original_value": 7,
+          "delivered_value": null,
+          "authorization_id": "WO-NULL-A",
+          "change_fee": 3,
+          "applies_in_this_port": true
+        },
+        {
+          "resource": "qc_order",
+          "key": "B",
+          "column": "dict_ref",
+          "original_value": 7,
+          "delivered_value": null,
+          "authorization_id": "WO-NULL-B",
+          "change_fee": 3,
+          "applies_in_this_port": true
+        }
+      ],
+      "reference_edges": [
+        {
+          "from": {
+            "resource": "qc_order",
+            "key": "A",
+            "field": "dict_ref",
+            "type": "integer",
+            "value": null
+          },
+          "reference": {
+            "resource": "D",
+            "fields": [
+              "id"
+            ]
+          },
+          "status": "real_null"
+        },
+        {
+          "from": {
+            "resource": "qc_order",
+            "key": "B",
+            "field": "dict_ref",
+            "type": "integer",
+            "value": null
+          },
+          "reference": {
+            "resource": "D",
+            "fields": [
+              "id"
+            ]
+          },
+          "status": "real_null"
+        }
+      ]
+    }
+  },
+  "fee_ledger": [
+    {
+      "kind": "null_change",
+      "authorization_id": "WO-NULL-A",
+      "resource": "qc_order",
+      "key": "A",
+      "column": "dict_ref",
+      "fee": 3,
+      "billed_times": 1,
+      "note": "同一源字段的一次正式空值决定，跨口一致"
+    },
+    {
+      "kind": "null_change",
+      "authorization_id": "WO-NULL-B",
+      "resource": "qc_order",
+      "key": "B",
+      "column": "dict_ref",
+      "fee": 3,
+      "billed_times": 1,
+      "note": "同一源字段的一次正式空值决定，跨口一致"
+    },
+    {
+      "kind": "original_row_delivery",
+      "resource": "qc_order",
+      "key": "A",
+      "fee": 0,
+      "billed_times": 1,
+      "shipped_to_ports": [
+        "old_port",
+        "new_port"
+      ]
+    },
+    {
+      "kind": "original_row_delivery",
+      "resource": "qc_order",
+      "key": "B",
+      "fee": 0,
+      "billed_times": 1,
+      "shipped_to_ports": [
+        "new_port"
+      ]
+    },
+    {
+      "kind": "original_row_delivery",
+      "resource": "qc_order",
+      "key": "C",
+      "fee": 0,
+      "billed_times": 1,
+      "shipped_to_ports": [
+        "old_port"
+      ]
+    },
+    {
+      "kind": "original_row_delivery",
+      "resource": "D",
+      "key": 8,
+      "fee": 4,
+      "billed_times": 1,
+      "shipped_to_ports": [
+        "old_port"
+      ]
+    },
+    {
+      "kind": "original_row_delivery",
+      "resource": "unit",
+      "key": 1,
+      "fee": 1,
+      "billed_times": 1,
+      "shipped_to_ports": [
+        "old_port"
+      ]
+    }
+  ],
+  "not_transmitted": {
+    "legacy_D": "同名旧资源（字符串键 \"7\"）类型/schema 均不匹配，且不在任何口的查询许可内，不传入对方。",
+    "D7": "最优交法中 A、B 均置空，D7 不被任何保留边引用，故不入任何卷。",
+    "M": "诊断场景 S3 的缺行单，不属于 S6 任一口根行，保持原包原样、不外发。"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "source_package": {
+    "label": "原入仓包",
+    "package": "gsb62294/source_package",
+    "resources_present": [
+      "qc_order",
+      "D",
+      "unit",
+      "legacy_D"
+    ],
+    "row_counts": {
+      "qc_order": 4,
+      "D": 2,
+      "unit": 1,
+      "legacy_D": 1
+    },
+    "resources_actually_referenced": [
+      "D",
+      "unit"
+    ],
+    "null_foreign_key_cells": [],
+    "edges": [
+      {
+        "from_resource": "qc_order",
+        "from_key": "A",
+        "field": "dict_ref",
+        "value": 7,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "resolved"
+      },
+      {
+        "from_resource": "qc_order",
+        "from_key": "B",
+        "field": "dict_ref",
+        "value": 7,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "resolved"
+      },
+      {
+        "from_resource": "qc_order",
+        "from_key": "C",
+        "field": "dict_ref",
+        "value": 8,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "resolved"
+      },
+      {
+        "from_resource": "qc_order",
+        "from_key": "M",
+        "field": "dict_ref",
+        "value": 9,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "BROKEN"
+      },
+      {
+        "from_resource": "D",
+        "from_key": 7,
+        "field": "unit_id",
+        "value": 1,
+        "to_resource": "unit",
+        "to_field": "id",
+        "status": "resolved"
+      },
+      {
+        "from_resource": "D",
+        "from_key": 8,
+        "field": "unit_id",
+        "value": 1,
+        "to_resource": "unit",
+        "to_field": "id",
+        "status": "resolved"
+      }
+    ],
+    "flow_reopen_dump_dir": "gsb62294/reports/reopen/source_package"
+  },
+  "old_port": {
+    "label": "旧口成品卷",
+    "package": "gsb62294/deliverables/old_port",
+    "resources_present": [
+      "qc_order",
+      "D",
+      "unit"
+    ],
+    "row_counts": {
+      "qc_order": 2,
+      "D": 1,
+      "unit": 1
+    },
+    "resources_actually_referenced": [
+      "D",
+      "unit"
+    ],
+    "null_foreign_key_cells": [
+      {
+        "resource": "qc_order",
+        "key": "A",
+        "column": "dict_ref"
+      }
+    ],
+    "edges": [
+      {
+        "from_resource": "qc_order",
+        "from_key": "A",
+        "field": "dict_ref",
+        "value": null,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "real_null"
+      },
+      {
+        "from_resource": "qc_order",
+        "from_key": "C",
+        "field": "dict_ref",
+        "value": 8,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "resolved"
+      },
+      {
+        "from_resource": "D",
+        "from_key": 8,
+        "field": "unit_id",
+        "value": 1,
+        "to_resource": "unit",
+        "to_field": "id",
+        "status": "resolved"
+      }
+    ],
+    "flow_reopen_dump_dir": "gsb62294/reports/reopen/old_port"
+  },
+  "new_port": {
+    "label": "改版口成品卷",
+    "package": "gsb62294/deliverables/new_port",
+    "resources_present": [
+      "qc_order"
+    ],
+    "row_counts": {
+      "qc_order": 2
+    },
+    "resources_actually_referenced": [],
+    "null_foreign_key_cells": [
+      {
+        "resource": "qc_order",
+        "key": "A",
+        "column": "dict_ref"
+      },
+      {
+        "resource": "qc_order",
+        "key": "B",
+        "column": "dict_ref"
+      }
+    ],
+    "edges": [
+      {
+        "from_resource": "qc_order",
+        "from_key": "A",
+        "field": "dict_ref",
+        "value": null,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "real_null"
+      },
+      {
+        "from_resource": "qc_order",
+        "from_key": "B",
+        "field": "dict_ref",
+        "value": null,
+        "to_resource": "D",
+        "to_field": "id",
+        "status": "real_null"
+      }
+    ],
+    "flow_reopen_dump_dir": "gsb62294/reports/reopen/new_port"
+  }
+}
