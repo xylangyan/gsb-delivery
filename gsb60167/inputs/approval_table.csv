@@ -1,0 +1,5 @@
+approval_id,decision,source_directory,source_file,object_path,cycle,content_marker,hist_class,note
+APP-001,approved,source1,inputs/source1.root,station/h,1,11,TH1D,source1 的 station/h 真实第1版，直方图正文标记值 11；票 T-60167-01 以完整串 station/h;1 锁定
+APP-002,approved,source1,inputs/source1.root,station/h,3,33,TH1D,source1 的 station/h 真实第3版（当时最高版），正文标记值 33；票 T-60167-02 未写周期，签明打开的是该版
+APP-003,approved,source2,inputs/source2.root,station/h,1,44,TH1D,source2 同路径 station/h 的真实第1版，正文标记值 44；票 T-60167-03 原串 station/h;1，已签明改派到合库内批准替代路径
+APP-DENY-02,denied,source1,inputs/source1.root,station/h,2,22,TH1D,source1 的 station/h 第2版，正文标记值 22；未获批，禁止进入成品，合库后坐标 station/h;2 必须查不到

@@ -1,0 +1,85 @@
+{
+  "question_id": "GSB1109-PERSONAL-60167",
+  "batch": "仪表仓普通一维直方图获批交付批",
+  "schema_version": "1.0",
+  "old_lookup_tool": "Uproot（按对象路径 + 实际周期号查询；不带周期的串按最高周期解析）",
+  "tickets": [
+    {
+      "ticket_id": "T-60167-01",
+      "approval_id": "APP-001",
+      "source_directory": "source1",
+      "source_file": "inputs/source1.root",
+      "original_query": "station/h;1",
+      "object_path": "station/h",
+      "cycle_on_ticket": 1,
+      "attested_source_cycle": null,
+      "content_marker": 11,
+      "policy": "locked_exact_string",
+      "lock_note": "票面完整字符串为 station/h;1，只能继续用原完整字符串重开，不得改派路径或周期。",
+      "reassignment": null
+    },
+    {
+      "ticket_id": "T-60167-02",
+      "approval_id": "APP-002",
+      "source_directory": "source1",
+      "source_file": "inputs/source1.root",
+      "original_query": "station/h",
+      "object_path": "station/h",
+      "cycle_on_ticket": null,
+      "attested_source_cycle": 3,
+      "content_marker": 33,
+      "policy": "bare_highest_attested",
+      "lock_note": "旧票没写周期号；签明开票当时 station/h 不带周期，旧工具按最高版打开，当时最高为第3版（内容33）。成品中 station/h 不带周期仍必须解析到该 33 正文，并与实际周期坐标 station/h;3 一起核对。",
+      "attestation": {
+        "signed_by": "仪表仓旧查阅值班员",
+        "signed_at": "2026-11-02",
+        "signature_ref": "GSB60167-ATT-H-TOP-3",
+        "statement": "本票打开 station/h（无周期后缀），当时库内最高周期为 ;3，读到的直方图正文标记为 33。"
+      },
+      "reassignment": null
+    },
+    {
+      "ticket_id": "T-60167-03",
+      "approval_id": "APP-003",
+      "source_directory": "source2",
+      "source_file": "inputs/source2.root",
+      "original_query": "station/h;1",
+      "object_path": "station/h",
+      "cycle_on_ticket": 1,
+      "attested_source_cycle": null,
+      "content_marker": 44,
+      "policy": "reassignable_signed",
+      "lock_note": "原串 station/h;1 与 source1 锁定票 T-60167-01 的成品坐标冲突（同一 path;cycle 不能承载两个不同获批正文）。本票已签明同意移到合库内另一个批准路径；若拒绝改派，工具必须报路径与周期冲突。",
+      "reassignment": {
+        "consent": "signed",
+        "signed_by": "source2 目录保管人",
+        "signed_at": "2026-12-08",
+        "signature_ref": "GSB60167-REASSIGN-S2-1",
+        "statement": "同意 T-60167-03 不再占用 station/h;1，改派到合库内批准的替代对象路径；以下候选路径均在批准路由表内，按优先级选择改派票数最少的方案。",
+        "allowed_destinations": [
+          {
+            "target_path": "station_s2/h",
+            "target_cycle": 1,
+            "approval_ref": "RTE-60167-A",
+            "priority": 1,
+            "note": "与 source1 的 station/ 同级的 station_s2/ 目录，保留基名 h 与周期 1"
+          },
+          {
+            "target_path": "station2/h",
+            "target_cycle": 1,
+            "approval_ref": "RTE-60167-B",
+            "priority": 2,
+            "note": "旧式目录名 station2，保留基名 h 与周期 1"
+          },
+          {
+            "target_path": "provenance/source2/station/h",
+            "target_cycle": 1,
+            "approval_ref": "RTE-60167-C",
+            "priority": 3,
+            "note": "全来源溯源路径，完整保留 source2/station/h 层级"
+          }
+        ]
+      }
+    }
+  ]
+}

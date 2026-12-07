@@ -1,0 +1,12 @@
+GSB60167 源库夹具盘点（由 make_fixtures.py 用 Uproot 生成）
+uproot 0.1.dev1+g4d0efad6f /Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60167/workspace/src/uproot/__init__.py
+
+[source1] /Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60167/workspace/gsb60167/inputs/source1.root (13293 bytes)
+  station;1          class=TDirectory cycle=1
+  station/h;1        class=TH1D cycle=1 fObjlen=652 payload=251 values=[11.0, 0.0, 0.0, 0.0]
+  station/h;2        class=TH1D cycle=2 fObjlen=652 payload=251 values=[22.0, 0.0, 0.0, 0.0]
+  station/h;3        class=TH1D cycle=3 fObjlen=652 payload=253 values=[33.0, 0.0, 0.0, 0.0]
+
+[source2] /Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-60167/workspace/gsb60167/inputs/source2.root (13294 bytes)
+  station;1          class=TDirectory cycle=1
+  station/h;1        class=TH1D cycle=1 fObjlen=652 payload=252 values=[44.0, 0.0, 0.0, 0.0]
