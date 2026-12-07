@@ -4,6 +4,18 @@ from bottleneck.tests.util import get_functions
 
 from . import slow
 from ._pytesttester import PytestTester
+from .batch import (
+    BatchReplaceConflict,
+    ReplaceConflict,
+    batch_replace,
+    bulk_replace,
+    replace_batch,
+    replace_bulk,
+    replace_byte_batch,
+    replace_bytes,
+    replace_many,
+    replace_tickets,
+)
 from .move import (
     move_argmax,
     move_argmin,

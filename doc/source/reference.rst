@@ -13,7 +13,7 @@ reduce                             :meth:`nansum <bottleneck.nansum>`, :meth:`na
                                    :meth:`nanargmax <bottleneck.nanargmax>`, :meth:`anynan <bottleneck.anynan>`,
                                    :meth:`allnan <bottleneck.allnan>`
 
-non-reduce                         :meth:`replace <bottleneck.replace>`
+non-reduce                         :meth:`replace <bottleneck.replace>`, :meth:`replace_batch <bottleneck.replace_batch>`
 
 non-reduce with axis               :meth:`rankdata <bottleneck.rankdata>`, :meth:`nanrankdata <bottleneck.nanrankdata>`,
                                    :meth:`partition <bottleneck.partition>`, :meth:`argpartition <bottleneck.argpartition>`,
@@ -95,6 +95,10 @@ Functions that do not reduce the input array and do not take `axis` as input.
 ------------
 
 .. autofunction:: bottleneck.replace
+
+------------
+
+.. autofunction:: bottleneck.replace_batch
 
 
 Non-reduce with axis

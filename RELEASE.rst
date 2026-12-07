@@ -30,6 +30,17 @@ Maintenance
 
 Bug Fixes
 ~~~~~~~~~
+- Fix `replace` on integer arrays so values are compared and written by
+  their exact integer value. Previously values were converted to double,
+  which made distinct int64 values above 2**53 compare equal and could
+  round the written value. Byte-swapped and non-contiguous integer arrays
+  now follow the same semantics, and out-of-range or non-integral arguments
+  are rejected before the array is modified.
+- Add `replace_batch` for applying several `replace` corrections
+  transactionally. Matches are taken from the state at the start of the
+  batch, conflicting writes are rejected before any cell changes, and
+  overlapping raw byte fields with different dtypes or byte order are
+  checked at the physical byte level.
 - Fix `replace` on non-contiguous array views
 - Fix `move_mean` returning inexact results with `window=1`
 - Fix out-of-bounds reads in reduce-all functions on transposed views whose

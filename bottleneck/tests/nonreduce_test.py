@@ -166,3 +166,92 @@ def test_replace_nan_view(dtype):
     bn.replace(view, np.nan, 0)
     assert_array_equal(view, expected_view)
     assert_array_equal(array, expected_array)
+
+
+# ---------------------------------------------------------------------------
+# Exact integer semantics
+
+
+L = 2**53
+
+
+@pytest.mark.parametrize("entry", [bn.replace, bn.slow.replace], ids=["fast", "slow"])
+@pytest.mark.parametrize(
+    "dtype, slice_",
+    [
+        (np.int64, slice(None, None, 2)),
+        (np.int64, slice(None, None, -1)),
+        (">i8", slice(None, None, 2)),
+        (">i8", slice(None, None, -1)),
+        ("<i8", slice(None, None, 2)),
+    ],
+)
+def test_replace_int64_exact_above_2_53(entry, dtype, slice_):
+    """Adjacent int64 values above 2**53 must not collapse to a double."""
+    a = np.array([L, L + 1, L + 1, L + 2], dtype=dtype)
+    view = a[slice_]
+    entry(view, L + 1, L + 3)
+    expected = np.array([L, L + 1, L + 1, L + 2], dtype=dtype)
+    expected_view = expected[slice_]
+    expected_view[expected_view == L + 1] = L + 3
+    assert_array_equal(a, expected)
+    # Only the selected cells may have changed.
+    untouched = np.array([L, L + 1, L + 1, L + 2], dtype=dtype)
+    mask = np.ones(a.size, dtype=bool)
+    mask[slice_] = False
+    assert_array_equal(a[mask], untouched[mask])
+
+
+@pytest.mark.parametrize("entry", [bn.replace, bn.slow.replace], ids=["fast", "slow"])
+@pytest.mark.parametrize(
+    "old,new",
+    [
+        (L + 1, L + 3),
+        (np.int64(L + 1), np.int64(L + 3)),
+        (np.uint64(L + 1), np.uint64(L + 3)),
+    ],
+)
+def test_replace_python_and_numpy_int_args(entry, old, new):
+    a = np.array([L, L + 1, L + 1, L + 2], dtype=np.int64)
+    entry(a[::2], old, new)
+    assert_array_equal(a, np.array([L, L + 1, L + 3, L + 2]))
+
+
+@pytest.mark.parametrize("dtype", INT_DTYPES)
+def test_replace_int_bounds_inclusive(dtype):
+    info = np.iinfo(dtype)
+    a = np.array([info.min, info.max], dtype=dtype)
+    bn.replace(a, int(info.min), 0)
+    bn.replace(a, int(info.max), 0)
+    assert_array_equal(a, np.array([0, 0], dtype=dtype))
+    for entry in (bn.replace, bn.slow.replace):
+        for bad in (
+            int(info.min) - 1,
+            int(info.max) + 1,
+            float(info.max) + 1.0,
+        ):
+            for old, new in ((bad, 0), (0, bad)):
+                actual = np.array([1, 2, 3], dtype=dtype)
+                with assert_raises(ValueError):
+                    entry(actual, old, new)
+                assert_array_equal(actual, np.array([1, 2, 3], dtype=dtype))
+
+
+@pytest.mark.parametrize("entry", [bn.replace, bn.slow.replace], ids=["fast", "slow"])
+@pytest.mark.parametrize("dtype", INT_DTYPES)
+def test_replace_int_non_integer_args(entry, dtype):
+    a = np.array([1, 2, 3], dtype=dtype)
+    for bad in (0.1, 1.5, -2.25):
+        for old, new in ((bad, 0), (0, bad)):
+            with assert_raises(ValueError):
+                entry(a, old, new)
+    assert_array_equal(a, np.array([1, 2, 3], dtype=dtype))
+
+
+@pytest.mark.parametrize("entry", [bn.replace, bn.slow.replace], ids=["fast", "slow"])
+def test_replace_integral_float_args(entry):
+    # float(L + 1) rounds to L; float arguments are taken at the integer
+    # value they actually represent, not at an imagined neighbour.
+    a = np.array([L, L + 1], dtype=np.int64)
+    entry(a, float(L + 1), 0)
+    assert_array_equal(a, np.array([0, L + 1], dtype=np.int64))
