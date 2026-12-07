@@ -51,6 +51,37 @@ Usage example::
     crcint = crcinst.final()
 
 
+Reconstructing partially unknown data
+=====================================
+
+If only a few bits of a reel are still provisional, the
+``crccheck.reconstruct`` module can solve them jointly from CRC receipts
+instead of re-reading every candidate.  A receipt ("seal") names a byte
+range of the original reel, a CRC class, the output bits which were actually
+observed, and their value.  Known bits stay fixed; unknown bits may take 0 or
+1 and are shared between overlapping seals.
+
+Example::
+
+    from crccheck.reconstruct import Seal, reconstruct
+
+    report = reconstruct(
+        "000000",
+        [(0, 0), (1, 0), (2, 0)],
+        [Seal(0, 2, "Crc4G704", 0x0B),
+         Seal(1, 3, "Crc8Smbus", 0x15)])
+    print(report["confirmed_bits"])
+    print(report["direction_evidence"])
+
+The report distinguishes a CRC output which was fully observed from a
+partial output mask, and keeps full unverified alternatives out of the
+confirmed bits.  A batch may additionally route listed ranges through a
+two-byte fixture; one fixture direction applies to the whole batch.  The
+command line entry point is::
+
+    python -m crccheck reconstruct batch.json --text
+
+
 License:
     MIT License
 

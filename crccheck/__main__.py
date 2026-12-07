@@ -31,6 +31,9 @@ def usage():
 
     Usage: python -m crccheck CrcOrChecksumClassName [-H|-h|-B|-b|-D|-d] [inputfile|-] [outputfile|-].
 
+      python -m crccheck reconstruct batch.json [-t] [-o report.json]
+      python -m crccheck reconstruct batch.json --verify REEL [--direction forward|reverse]
+
       CrcOrChecksumClassName:  A class name of crccheck.crc or crccheck.checksum, e.g. Crc32.
       inputfile:   Name of file to calculate CRC/checksum over. If '-' then data is read from standard input.
       outputfile:  Name of file to write result to. If '-' or missing then result is written to standard output.
@@ -39,6 +42,8 @@ def usage():
       -h: Result in hexadecimal.
       -H: Result in hexadecimal with leading 0x. (default)
       -d|-D: Result in decimal.
+
+      reconstruct reads a batch of seals and solves for the provisional bits.
     """
     print(usage.__doc__)
 
@@ -90,6 +95,9 @@ def calcfh(crcinst, fh, blocksize=16 * 1024 * 1024):
 
 def main(args):
     args = list(args)
+    if args and args[0] == 'reconstruct':
+        from crccheck.reconstruct import main as reconstruct_main
+        sys.exit(reconstruct_main(args[1:]))
     try:
         clsname = args.pop(0)
         resultformat = args.pop(0) if args else '-'

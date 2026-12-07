@@ -28,6 +28,14 @@ crccheck.crc module
    :undoc-members:
    :show-inheritance:
 
+crccheck.reconstruct module
+----------------------------
+
+.. automodule:: crccheck.reconstruct
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Module contents
 ---------------
 
