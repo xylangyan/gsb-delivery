@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import collections.abc as c
+import contextvars
 import sys
+import threading
 import typing as t
 import weakref
 from collections import defaultdict
@@ -19,6 +21,232 @@ ANY = Symbol("ANY")
 """Symbol for "any sender"."""
 
 ANY_ID = 0
+
+#: Per-context, per-signal stack of open mute zones. Keyed by the signal's id so
+#: that muting one signal never silences a different signal in the same context.
+#: A send is muted only while one of the zones in its own signal's stack is
+#: still open globally, which keeps the silence local to the receiver (and the
+#: tasks or threads it spawns) instead of muting the whole signal globally.
+_mute_stacks: contextvars.ContextVar[dict[int, list[int]] | None] = (
+    contextvars.ContextVar("blinker_mute_stacks", default=None)
+)
+#: The ids of mute blocks that have been entered but not yet exited. A zone id
+#: copied into another task's context stops muting as soon as its owning block
+#: exits, even if the id lingers in the copied stack.
+_live_mute_ids: set[int] = set()
+_mute_counter = 0
+_mute_counter_lock = threading.Lock()
+
+
+def _new_mute_id() -> int:
+    global _mute_counter
+
+    with _mute_counter_lock:
+        _mute_counter += 1
+        return _mute_counter
+
+
+def _signal_is_muted(signal_id: int) -> bool:
+    """Whether a send to one signal is silenced in the current context."""
+    stacks = _mute_stacks.get()
+
+    if not stacks:
+        return False
+
+    stack = stacks.get(signal_id)
+
+    if not stack:
+        return False
+
+    return any(mute_id in _live_mute_ids for mute_id in stack)
+
+
+class ReceiptError(Exception):
+    """Raised when a :class:`Receipt` cannot be resumed because a receiver
+    registration it previously relied on has been replaced or removed.
+    """
+
+
+class Receipt:
+    """A deferred, resumable send captured on a work order.
+
+    A receipt records everything needed to replay one :meth:`Signal.send` or
+    :meth:`Signal.send_async` call later, possibly from another task or thread.
+    It has one of three modes, fixed when the order is opened:
+
+    ``"drill"``
+        The order was opened as a drill (``muted=True``, or inside an active
+        :meth:`Signal.muted` block without an explicit mode). Executing it
+        never dispatches to receivers and never writes, even after the drill
+        has ended; it simply returns the results collected so far.
+
+    ``"real"``
+        The order was opened with ``muted=False``. Executing it always
+        dispatches to the receivers and returns their actual values, even when
+        it is run from inside another drill block. A normal send made from
+        within one of its receivers still follows the live drill state of that
+        execution context rather than borrowing the real order's mode.
+
+    ``"live"``
+        The order was opened with ``muted=None`` outside any drill block. Each
+        execution follows the live mute state of its own context, exactly like
+        an ordinary send.
+
+    Each execution is bound to the receiver registrations (connections and
+    their generation) present when the order first runs. If a receiver fails,
+    the order keeps only the return values already produced and can be resumed
+    with the same ticket: receivers that already succeeded are never called
+    again, receivers connected after the order opened never join it, and a
+    pending registration that was disconnected (or disconnected and
+    reconnected) fails with :class:`ReceiptError` instead of being silently
+    substituted by the new connection.
+    """
+
+    def __init__(
+        self,
+        signal: Signal,
+        sender: t.Any | None,
+        kwargs: dict[str, t.Any],
+        *,
+        async_send: bool,
+        mode: str,
+    ) -> None:
+        self.signal = signal
+        self.sender = sender
+        self.kwargs = kwargs
+        self.async_send = async_send
+        self.mode = mode
+        self.drill = mode == "drill"
+        self.results: list[tuple[c.Callable[..., t.Any], t.Any]] = []
+        self._done: set[c.Hashable] = set()
+        self._registry: dict[c.Hashable, dict[c.Hashable, int]] = {}
+
+    def _is_muted_now(self) -> bool:
+        if self.mode == "drill":
+            return True
+
+        if self.mode == "real":
+            return False
+
+        return _signal_is_muted(id(self.signal))
+
+    def _validate_registrations(self) -> None:
+        """Check that every registration still owed a return is unchanged.
+
+        Done receivers are left untouched. A pending registration that was
+        disconnected (or disconnected and reconnected) fails rather than being
+        silently substituted by a replacement connection.
+        """
+        for receiver_id, recorded in self._registry.items():
+            if receiver_id in self._done:
+                continue
+
+            if receiver_id not in self.signal.receivers:
+                raise ReceiptError(
+                    "A receiver registration recorded on this work order is no "
+                    "longer connected; reconnect it before resuming the order."
+                )
+
+            for sender_id, generation in recorded.items():
+                current = self.signal._connection_generation.get(
+                    (receiver_id, sender_id)
+                )
+
+                if current != generation:
+                    raise ReceiptError(
+                        "The receiver registration recorded on this work order "
+                        "has been replaced; the new connection cannot take over "
+                        "the original order."
+                    )
+
+    def _registered_pending_receivers(self) -> list[c.Callable[..., t.Any]]:
+        """Resolve live receivers that belong to this order and have not run."""
+        registered = set(self._registry)
+        return [
+            receiver
+            for receiver in self.signal.receivers_for(self.sender)
+            if make_id(receiver) in registered and make_id(receiver) not in self._done
+        ]
+
+    def send(
+        self,
+        *,
+        _async_wrapper: c.Callable[
+            [c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]], c.Callable[..., t.Any]
+        ]
+        | None = None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        """Execute (or resume) the work order synchronously.
+
+        ``_async_wrapper`` is applied to coroutine receivers, matching
+        :meth:`Signal.send`.
+        """
+        if self._is_muted_now():
+            return list(self.results)
+
+        if self._registry:
+            self._validate_registrations()
+            receivers = self._registered_pending_receivers()
+
+            if not receivers:
+                # A completed order is sealed against later connections.
+                return list(self.results)
+        else:
+            receivers = list(self.signal.receivers_for(self.sender))
+            self._registry = self.signal._snapshot_generations(receivers, self.sender)
+
+        return self.signal._run_receipt_sync(self, receivers, _async_wrapper)
+
+    async def send_async(
+        self,
+        *,
+        _sync_wrapper: c.Callable[
+            [c.Callable[..., t.Any]], c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]
+        ]
+        | None = None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        """Execute (or resume) the work order asynchronously.
+
+        ``_sync_wrapper`` is applied to non-coroutine receivers, matching
+        :meth:`Signal.send_async`.
+        """
+        if self._is_muted_now():
+            return list(self.results)
+
+        if self._registry:
+            self._validate_registrations()
+            receivers = self._registered_pending_receivers()
+
+            if not receivers:
+                # A completed order is sealed against later connections.
+                return list(self.results)
+        else:
+            receivers = list(self.signal.receivers_for(self.sender))
+            self._registry = self.signal._snapshot_generations(receivers, self.sender)
+
+        return await self.signal._run_receipt_async(self, receivers, _sync_wrapper)
+
+    def resume(
+        self,
+        *,
+        _async_wrapper: c.Callable[
+            [c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]], c.Callable[..., t.Any]
+        ]
+        | None = None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        """Replay only receivers that have not succeeded yet, synchronously."""
+        return self.send(_async_wrapper=_async_wrapper)
+
+    async def resume_async(
+        self,
+        *,
+        _sync_wrapper: c.Callable[
+            [c.Callable[..., t.Any]], c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]
+        ]
+        | None = None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        """Replay only receivers that have not succeeded yet, asynchronously."""
+        return await self.send_async(_sync_wrapper=_sync_wrapper)
 
 
 class Signal:
@@ -83,10 +311,13 @@ class Signal:
         boolean value is.
         """
 
-        self.is_muted: bool = False
         self._by_receiver: dict[t.Any, set[t.Any]] = defaultdict(self.set_class)
         self._by_sender: dict[t.Any, set[t.Any]] = defaultdict(self.set_class)
         self._weak_senders: dict[t.Any, weakref.ref[t.Any]] = {}
+        #: Bumped whenever a receiver/sender connection is made or removed, so a
+        #: deferred work order can tell that a registration it is still waiting
+        #: on has been replaced rather than merely invoked again.
+        self._connection_generation: dict[tuple[t.Any, t.Any], int] = {}
 
     def connect(self, receiver: F, sender: t.Any = ANY, weak: bool = True) -> F:
         """Connect ``receiver`` to be called when the signal is sent by
@@ -116,6 +347,7 @@ class Signal:
 
         self._by_sender[sender_id].add(receiver_id)
         self._by_receiver[receiver_id].add(sender_id)
+        self._bump_generation(receiver_id, sender_id)
 
         if sender is not ANY and sender_id not in self._weak_senders:
             # store a cleanup for weakref-able senders
@@ -190,16 +422,32 @@ class Signal:
 
     @contextmanager
     def muted(self) -> c.Generator[None, None, None]:
-        """A context manager that temporarily disables the signal. No receivers
-        will be called if the signal is sent, until the ``with`` block exits.
-        Useful for tests.
+        """A context manager that temporarily silences the signal for the
+        current receiver only. Sends started inside the block skip their
+        receivers until the block exits, while sends started elsewhere (for
+        example by another task that did not enter the block) still run their
+        receivers normally.
+
+        The silence is carried by the execution context. A task or thread
+        spawned inside the block inherits the open block, but once the block
+        exits it no longer applies, even to work the spawned task still has in
+        flight. A nested ``muted`` block opened by that task has its own
+        independent lifetime. Both ordinary :meth:`send` and
+        :meth:`send_async` follow the same rule.
         """
-        self.is_muted = True
+        mute_id = _new_mute_id()
+        stacks = dict(_mute_stacks.get() or {})
+        stack = list(stacks.get(id(self), ()))
+        stack.append(mute_id)
+        stacks[id(self)] = stack
+        token = _mute_stacks.set(stacks)
+        _live_mute_ids.add(mute_id)
 
         try:
             yield None
         finally:
-            self.is_muted = False
+            _live_mute_ids.discard(mute_id)
+            _mute_stacks.reset(token)
 
     def send(
         self,
@@ -224,6 +472,10 @@ class Signal:
         This makes debugging straightforward, with an assumption that correctly
         implemented receivers will not raise.
 
+        Sends started inside a :meth:`muted` block return an empty list without
+        calling any receivers; the block only silences sends in its own
+        execution context.
+
         :param sender: Call receivers connected to this sender, in addition to
             those connected to :data:`ANY`.
         :param _async_wrapper: Will be called on any receivers that are async
@@ -233,24 +485,17 @@ class Signal:
 
         .. versionchanged:: 1.7
             Added the ``_async_wrapper`` argument.
+
+        .. versionchanged:: 1.10
+            Muting is scoped to the execution context instead of disabling the
+            whole signal globally.
         """
-        if self.is_muted:
+        if _signal_is_muted(id(self)):
             return []
 
-        results = []
-
-        for receiver in self.receivers_for(sender):
-            if iscoroutinefunction(receiver):
-                if _async_wrapper is None:
-                    raise RuntimeError("Cannot send to a coroutine function.")
-
-                result = _async_wrapper(receiver)(sender, **kwargs)
-            else:
-                result = receiver(sender, **kwargs)
-
-            results.append((receiver, result))
-
-        return results
+        return self._dispatch_sync(
+            list(self.receivers_for(sender)), sender, kwargs, _async_wrapper
+        )
 
     async def send_async(
         self,
@@ -275,6 +520,10 @@ class Signal:
         This makes debugging straightforward, with an assumption that correctly
         implemented receivers will not raise.
 
+        As with :meth:`send`, a send started inside a :meth:`muted` block in the
+        current execution context returns an empty list without calling any
+        receivers.
+
         :param sender: Call receivers connected to this sender, in addition to
             those connected to :data:`ANY`.
         :param _sync_wrapper: Will be called on any receivers that are sync
@@ -283,18 +532,192 @@ class Signal:
         :param kwargs: Extra keyword arguments to pass to each receiver.
 
         .. versionadded:: 1.7
+
+        .. versionchanged:: 1.10
+            Muting is scoped to the execution context instead of disabling the
+            whole signal globally.
         """
-        if self.is_muted:
+        if _signal_is_muted(id(self)):
             return []
 
-        results = []
+        return await self._dispatch_async(
+            list(self.receivers_for(sender)), sender, kwargs, _sync_wrapper
+        )
 
-        for receiver in self.receivers_for(sender):
+    def receipt(
+        self,
+        sender: t.Any | None = None,
+        /,
+        *,
+        muted: bool | None = None,
+        **kwargs: t.Any,
+    ) -> Receipt:
+        """Open a deferred work order for one synchronous :meth:`send`.
+
+        The returned :class:`Receipt` captures the sender and keyword arguments
+        so the send can be executed later, for example by an on-call process
+        that is not running a drill. Call :meth:`~Receipt.send` to perform it
+        and :meth:`~Receipt.resume` to continue it after a receiver failure.
+
+        :param sender: The sender recorded on the work order.
+        :param muted: Fix how many real writes the order is allowed to make.
+            ``True`` marks an explicit drill order that never dispatches, even
+            once the current drill has ended. ``False`` marks a real order that
+            always dispatches and returns the receivers' actual values, even if
+            it is run from inside another drill block. When ``None`` (the
+            default) an order opened inside a live drill is a drill order and an
+            order opened elsewhere is a live order whose each execution follows
+            the mute state active at execution time, like an ordinary send.
+        :param kwargs: Extra keyword arguments recorded on the work order.
+        """
+        return self._make_receipt(sender, kwargs, muted, async_send=False)
+
+    def prepare(
+        self,
+        sender: t.Any | None = None,
+        /,
+        *,
+        muted: bool | None = None,
+        **kwargs: t.Any,
+    ) -> Receipt:
+        """Open a deferred work order for one asynchronous :meth:`send_async`.
+
+        Behaves like :meth:`receipt`, but the recorded order is executed with
+        :meth:`~Receipt.send_async` and continued with
+        :meth:`~Receipt.resume_async`.
+        """
+        return self._make_receipt(sender, kwargs, muted, async_send=True)
+
+    def _make_receipt(
+        self,
+        sender: t.Any | None,
+        kwargs: dict[str, t.Any],
+        muted: bool | None,
+        async_send: bool,
+    ) -> Receipt:
+        if muted is None:
+            mode = "drill" if _signal_is_muted(id(self)) else "live"
+        elif muted:
+            mode = "drill"
+        else:
+            mode = "real"
+
+        return Receipt(self, sender, kwargs, async_send=async_send, mode=mode)
+
+    def _run_receipt_sync(
+        self,
+        receipt: Receipt,
+        receivers: list[c.Callable[..., t.Any]],
+        async_wrapper: c.Callable[
+            [c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]], c.Callable[..., t.Any]
+        ]
+        | None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        for receiver in receivers:
+            if iscoroutinefunction(receiver):
+                if async_wrapper is None:
+                    raise RuntimeError("Cannot send to a coroutine function.")
+
+                result = async_wrapper(receiver)(receipt.sender, **receipt.kwargs)
+            else:
+                result = receiver(receipt.sender, **receipt.kwargs)
+
+            receipt._done.add(make_id(receiver))
+            receipt.results.append((receiver, result))
+
+        return list(receipt.results)
+
+    async def _run_receipt_async(
+        self,
+        receipt: Receipt,
+        receivers: list[c.Callable[..., t.Any]],
+        sync_wrapper: c.Callable[
+            [c.Callable[..., t.Any]], c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]
+        ]
+        | None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        for receiver in receivers:
             if not iscoroutinefunction(receiver):
-                if _sync_wrapper is None:
+                if sync_wrapper is None:
                     raise RuntimeError("Cannot send to a non-coroutine function.")
 
-                result = await _sync_wrapper(receiver)(sender, **kwargs)
+                result = await sync_wrapper(receiver)(receipt.sender, **receipt.kwargs)
+            else:
+                result = await receiver(receipt.sender, **receipt.kwargs)
+
+            receipt._done.add(make_id(receiver))
+            receipt.results.append((receiver, result))
+
+        return list(receipt.results)
+
+    def _snapshot_generations(
+        self,
+        receivers: list[c.Callable[..., t.Any]],
+        sender: t.Any | None,
+    ) -> dict[c.Hashable, dict[c.Hashable, int]]:
+        """Record the current connection generation of each receiver/sender pair
+        that a work order is about to dispatch to.
+        """
+        sender_id = make_id(sender)
+        snapshot: dict[c.Hashable, dict[c.Hashable, int]] = {}
+
+        for receiver in receivers:
+            receiver_id = make_id(receiver)
+            recorded: dict[c.Hashable, int] = {}
+
+            for connected_sender_id in self._by_receiver.get(receiver_id, ()):
+                if connected_sender_id == ANY_ID or connected_sender_id == sender_id:
+                    recorded[connected_sender_id] = self._connection_generation[
+                        (receiver_id, connected_sender_id)
+                    ]
+
+            snapshot[receiver_id] = recorded
+
+        return snapshot
+
+    def _dispatch_sync(
+        self,
+        receivers: list[c.Callable[..., t.Any]],
+        sender: t.Any | None,
+        kwargs: dict[str, t.Any],
+        async_wrapper: c.Callable[
+            [c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]], c.Callable[..., t.Any]
+        ]
+        | None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        results = []
+
+        for receiver in receivers:
+            if iscoroutinefunction(receiver):
+                if async_wrapper is None:
+                    raise RuntimeError("Cannot send to a coroutine function.")
+
+                result = async_wrapper(receiver)(sender, **kwargs)
+            else:
+                result = receiver(sender, **kwargs)
+
+            results.append((receiver, result))
+
+        return results
+
+    async def _dispatch_async(
+        self,
+        receivers: list[c.Callable[..., t.Any]],
+        sender: t.Any | None,
+        kwargs: dict[str, t.Any],
+        sync_wrapper: c.Callable[
+            [c.Callable[..., t.Any]], c.Callable[..., c.Coroutine[t.Any, t.Any, t.Any]]
+        ]
+        | None,
+    ) -> list[tuple[c.Callable[..., t.Any], t.Any]]:
+        results = []
+
+        for receiver in receivers:
+            if not iscoroutinefunction(receiver):
+                if sync_wrapper is None:
+                    raise RuntimeError("Cannot send to a non-coroutine function.")
+
+                result = await sync_wrapper(receiver)(sender, **kwargs)
             else:
                 result = await receiver(sender, **kwargs)
 
@@ -385,16 +808,24 @@ class Signal:
         ):
             self.receiver_disconnected.send(self, receiver=receiver, sender=sender)
 
+    def _bump_generation(self, receiver_id: t.Any, sender_id: t.Any) -> None:
+        key = (receiver_id, sender_id)
+        self._connection_generation[key] = self._connection_generation.get(key, 0) + 1
+
     def _disconnect(self, receiver_id: c.Hashable, sender_id: c.Hashable) -> None:
         if sender_id == ANY_ID:
-            if self._by_receiver.pop(receiver_id, None) is not None:
-                for bucket in self._by_sender.values():
-                    bucket.discard(receiver_id)
+            connected_senders = self._by_receiver.pop(receiver_id, None)
+
+            if connected_senders is not None:
+                for connected_sender_id in connected_senders:
+                    self._by_sender[connected_sender_id].discard(receiver_id)
+                    self._bump_generation(receiver_id, connected_sender_id)
 
             self.receivers.pop(receiver_id, None)
         else:
             self._by_sender[sender_id].discard(receiver_id)
             self._by_receiver[receiver_id].discard(sender_id)
+            self._bump_generation(receiver_id, sender_id)
 
     def _make_cleanup_receiver(
         self, receiver_id: c.Hashable
@@ -453,12 +884,17 @@ class Signal:
                 if not bucket:
                     mapping.pop(ident, None)
 
+        for receiver_id, sender_id in list(self._connection_generation):
+            if sender_id not in self._by_receiver.get(receiver_id, ()):
+                self._connection_generation.pop((receiver_id, sender_id), None)
+
     def _clear_state(self) -> None:
         """Disconnect all receivers and senders. Useful for tests."""
         self._weak_senders.clear()
         self.receivers.clear()
         self._by_sender.clear()
         self._by_receiver.clear()
+        self._connection_generation.clear()
 
 
 class NamedSignal(Signal):

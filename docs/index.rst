@@ -162,14 +162,68 @@ value``) pairs:
 Muting signals
 --------------
 
-To mute a signal, as may be required when testing, the
-:meth:`~Signal.muted` can be used as a context decorator:
+To silence a signal, as may be required when running a drill or a test, the
+:meth:`~Signal.muted` can be used as a context manager:
 
 .. code-block:: python
 
   sig = signal('send-data')
   with sig.muted():
        ...
+
+The silence is local to the execution context that enters the block. A
+:meth:`~Signal.send` or :meth:`~Signal.send_async` started inside the block
+returns an empty list without calling any receivers, while a send started in
+another task or thread that did not enter the block still reaches its
+receivers. A task spawned inside the block inherits the open block, but once
+the block exits it no longer applies, even to work the spawned task still has
+in flight. A nested ``muted`` block has its own independent lifetime.
+
+Muting one signal never silences a different signal in the same context.
+
+
+Deferred work orders
+--------------------
+
+Sometimes a batch of publishes must be prepared during a drill but executed
+later by an on-call process that is not running one. :meth:`Signal.receipt`
+opens a deferred work order, a :class:`Receipt`, that captures a synchronous
+send; :meth:`Signal.prepare` does the same for an asynchronous
+:meth:`~Signal.send_async`.
+
+.. code-block:: python
+
+  # Inside a drill: an order opened without an explicit mode is marked as a
+  # drill order and never writes, even when executed after the drill ends.
+  with sig.muted():
+      drill_order = sig.receipt('article', item='sku')
+
+  drill_order.send()  # returns [], nothing is delivered
+
+  # A real order, fixed at creation time, always delivers its actual values,
+  # even if it happens to be run from inside another drill block.
+  real_order = sig.receipt('article', item='sku', muted=False)
+  results = real_order.send()
+
+A normal ``send`` made from within one of the real order's receivers still
+follows the live drill of that context; it does not borrow the real order's
+mode. Two orders opened for the same article and source are always distinct.
+
+If a receiver fails partway through an order, the receipt keeps only the
+return values already produced and can be resumed with the same ticket.
+Receivers that already succeeded are not called again. A pending receiver
+whose connection was disconnected and reconnected in the meantime raises
+:class:`ReceiptError` instead of letting the new connection silently take over
+the original order. Ordinary :meth:`~Signal.send` calls are unchanged and do
+not provide this resume behavior.
+
+.. code-block:: python
+
+  order = sig.receipt('article', muted=False)
+  try:
+      order.send()
+  except WriteError:
+      order.resume()  # retries only the receivers that did not succeed
 
 
 Anonymous Signals
@@ -368,6 +422,12 @@ Basic Signals
 
 .. autoclass:: Signal
    :members:
+
+.. autoclass:: Receipt
+   :members:
+
+.. autoclass:: ReceiptError
+   :show-inheritance:
 
 Named Signals
 +++++++++++++

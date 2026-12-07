@@ -3,6 +3,22 @@ Version 1.10.0
 
 Unreleased
 
+-   Rework :meth:`Signal.muted` so the silence is scoped to the execution
+    context instead of disabling the whole signal globally. A send started in
+    another task or thread that did not enter the block still reaches its
+    receivers, and a block no longer applies to work still running after it has
+    exited. Nested blocks and both :meth:`Signal.send` and
+    :meth:`Signal.send_async` follow the same rule.
+-   Add :meth:`Signal.receipt` and :meth:`Signal.prepare` to open deferred,
+    resumable work orders (:class:`Receipt`) for a synchronous or asynchronous
+    send. Drill orders never write, real orders always write with the
+    receivers' actual return values even inside a live drill, and ordinary
+    sends made from a receiver still follow the live drill.
+-   A failed work order keeps only the return values already produced and can
+    be resumed with the same receipt; receivers that succeeded are not called
+    again, and a pending registration that was disconnected and reconnected
+    raises :class:`ReceiptError` instead of being silently replaced.
+
 
 Version 1.9.0
 -------------
