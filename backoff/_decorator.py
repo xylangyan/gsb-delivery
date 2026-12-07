@@ -10,6 +10,7 @@ from backoff._common import (
     _log_backoff,
     _log_giveup
 )
+from backoff._audit import AuditLog
 from backoff._jitter import full_jitter
 from backoff import _async, _sync
 from backoff._typing import (
@@ -24,6 +25,21 @@ from backoff._typing import (
 )
 
 
+def _make_audit(audit):
+    if audit is None or audit is False:
+        return None
+    if isinstance(audit, AuditLog):
+        return audit
+    if callable(audit):
+        return AuditLog(on_record=audit)
+    append = getattr(audit, "append", None)
+    if append is not None:
+        return AuditLog(on_record=append)
+    if audit is True:
+        return AuditLog()
+    raise TypeError("audit must be an AuditLog, callable, list, or True")
+
+
 def on_predicate(wait_gen: _WaitGenerator,
                  predicate: _Predicate[Any] = operator.not_,
                  *,
@@ -33,6 +49,7 @@ def on_predicate(wait_gen: _WaitGenerator,
                  on_success: Union[_Handler, Iterable[_Handler], None] = None,
                  on_backoff: Union[_Handler, Iterable[_Handler], None] = None,
                  on_giveup: Union[_Handler, Iterable[_Handler], None] = None,
+                 audit: Union[AuditLog, _Handler, Iterable, bool, None] = None,
                  logger: _MaybeLogger = 'backoff',
                  backoff_log_level: int = logging.INFO,
                  giveup_log_level: int = logging.ERROR,
@@ -71,6 +88,12 @@ def on_predicate(wait_gen: _WaitGenerator,
             signature to be called in the event that max_tries
             is exceeded.  The parameter is a dict containing details
             about the invocation.
+        audit: Optional audit trail.  An :class:`backoff.AuditLog` (or any
+            object with a compatible ``begin_call`` method) collects one
+            receipt per native call.  A callable or list receives each
+            finished receipt; ``True`` enables a private audit trail that is
+            available as the decorated function's ``audit`` attribute.
+            When ``None`` (the default), behavior is unchanged.
         logger: Name of logger or Logger object to log to. Defaults to
             'backoff'.
         backoff_log_level: log level for the backoff event. Defaults to "INFO"
@@ -98,12 +121,14 @@ def on_predicate(wait_gen: _WaitGenerator,
             log_level=giveup_log_level
         )
 
+        audit_log = _make_audit(audit)
+
         if asyncio.iscoroutinefunction(target):
             retry = _async.retry_predicate
         else:
             retry = _sync.retry_predicate
 
-        return retry(
+        retry_func = retry(
             target,
             wait_gen,
             predicate,
@@ -113,8 +138,12 @@ def on_predicate(wait_gen: _WaitGenerator,
             on_success=on_success,
             on_backoff=on_backoff,
             on_giveup=on_giveup,
-            wait_gen_kwargs=wait_gen_kwargs
+            wait_gen_kwargs=wait_gen_kwargs,
+            audit=audit_log,
         )
+        if audit_log is not None:
+            retry_func.audit = audit_log
+        return retry_func
 
     # Return a function which decorates a target with a retry loop.
     return decorate

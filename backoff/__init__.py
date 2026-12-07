@@ -12,6 +12,27 @@ polling resources for externally generated content.
 For examples and full documentation see the README at
 https://github.com/litl/backoff
 """
+from backoff._audit import (
+    Audit,
+    AuditLog,
+    AuditRecorder,
+    AuditRecord,
+    Auditor,
+    CallRecord,
+    Grant,
+    Handoff,
+    Handover,
+    Observation,
+    PathRef,
+    Permission,
+    Permit,
+    Projection,
+    Receipt,
+    Recorder,
+    handoff,
+    permit,
+    ref,
+)
 from backoff._decorator import on_exception, on_predicate
 from backoff._jitter import full_jitter, random_jitter
 from backoff._wait_gen import constant, expo, fibo, runtime, decay
@@ -26,6 +47,25 @@ __all__ = [
     'runtime',
     'full_jitter',
     'random_jitter',
+    'Audit',
+    'AuditLog',
+    'AuditRecorder',
+    'AuditRecord',
+    'Auditor',
+    'CallRecord',
+    'Grant',
+    'Handoff',
+    'Handover',
+    'Observation',
+    'PathRef',
+    'Permission',
+    'Permit',
+    'Projection',
+    'Receipt',
+    'Recorder',
+    'handoff',
+    'permit',
+    'ref',
 ]
 
 __version__ = "2.2.1"

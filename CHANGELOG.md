@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Optional ``audit`` argument for ``on_predicate``. An ``AuditLog`` records one
+  receipt per native call: target-return snapshots, actual handler entries and
+  exits (including missing detail fields and cancellation), the terminal
+  outcome and the value handed back to the caller.
+- ``Observation`` snapshots support isolated replay (``reopen``), structural
+  sharing queries by original list/mapping identity, and permissioned
+  ``handoff`` copies that preserve only approved fields while retaining the
+  sharing relationships that remain visible.
+
 ## [v2.2.1] - 2022-10-05
 
 - Fix type hint for wait generators https://github.com/litl/backoff/issues/177

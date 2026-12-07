@@ -25,6 +25,8 @@ async def _call_handlers(handlers,
                          *,
                          target, args, kwargs, tries, elapsed,
                          **extra):
+    record = extra.pop('audit_record', None)
+    event_kind = extra.pop('audit_event', None)
     details = {
         'target': target,
         'args': args,
@@ -33,15 +35,37 @@ async def _call_handlers(handlers,
         'elapsed': elapsed,
     }
     details.update(extra)
-    for handler in handlers:
-        await handler(details)
+    for index, handler in enumerate(handlers):
+        event = None
+        if record is not None:
+            event = record.begin_handler(event_kind, handler, index, details)
+        try:
+            await handler(details)
+        except BaseException as error:
+            if record is not None:
+                cancelled = isinstance(error, asyncio.CancelledError)
+                record.end_handler(
+                    event, 'cancelled' if cancelled else 'raised',
+                    details, error,
+                )
+                record.finish(
+                    'cancelled' if cancelled else 'raised',
+                    error=error, stopped_at=event.entry.label,
+                    reason=('handler-cancelled' if cancelled
+                            else 'handler-raised'),
+                    boundary=details,
+                )
+            raise
+        else:
+            if record is not None:
+                record.end_handler(event, 'returned', details)
 
 
 def retry_predicate(target, wait_gen, predicate,
                     *,
                     max_tries, max_time, jitter,
                     on_success, on_backoff, on_giveup,
-                    wait_gen_kwargs):
+                    wait_gen_kwargs, audit=None):
     on_success = _ensure_coroutines(on_success)
     on_backoff = _ensure_coroutines(on_backoff)
     on_giveup = _ensure_coroutines(on_giveup)
@@ -59,6 +83,8 @@ def retry_predicate(target, wait_gen, predicate,
         max_tries_value = _maybe_call(max_tries)
         max_time_value = _maybe_call(max_time)
 
+        record = audit.begin_call(target, args, kwargs) if audit is not None else None
+        final_reason = None
         tries = 0
         start = datetime.datetime.now()
         wait = _init_wait_gen(wait_gen, wait_gen_kwargs)
@@ -73,25 +99,63 @@ def retry_predicate(target, wait_gen, predicate,
                 "elapsed": elapsed,
             }
 
-            ret = await target(*args, **kwargs)
-            if predicate(ret):
+            try:
+                ret = await target(*args, **kwargs)
+            except BaseException as error:
+                if record is not None:
+                    cancelled = isinstance(error, asyncio.CancelledError)
+                    record.finish(
+                        'cancelled' if cancelled else 'raised',
+                        error=error, stopped_at='target',
+                        reason=('target-cancelled' if cancelled
+                                else 'target-raised'),
+                    )
+                raise
+            if record is not None:
+                record.observe_return(ret)
+
+            try:
+                should_retry = predicate(ret)
+            except BaseException as error:
+                if record is not None:
+                    cancelled = isinstance(error, asyncio.CancelledError)
+                    record.finish(
+                        'cancelled' if cancelled else 'raised',
+                        error=error, stopped_at='predicate',
+                        reason=('predicate-cancelled' if cancelled
+                                else 'predicate-raised'),
+                    )
+                raise
+
+            if should_retry:
                 max_tries_exceeded = (tries == max_tries_value)
                 max_time_exceeded = (max_time_value is not None and
                                      elapsed >= max_time_value)
 
                 if max_tries_exceeded or max_time_exceeded:
-                    await _call_handlers(on_giveup, **details, value=ret)
+                    await _call_handlers(
+                        on_giveup, **details, value=ret,
+                        audit_record=record, audit_event='on_giveup',
+                    )
+                    reason = 'max-tries' if max_tries_exceeded else 'max-time'
+                    final_reason = reason
                     break
 
                 try:
                     seconds = _next_wait(wait, ret, jitter, elapsed,
                                          max_time_value)
                 except StopIteration:
-                    await _call_handlers(on_giveup, **details, value=ret)
+                    await _call_handlers(
+                        on_giveup, **details, value=ret,
+                        audit_record=record, audit_event='on_giveup',
+                    )
+                    final_reason = 'wait-exhausted'
                     break
 
-                await _call_handlers(on_backoff, **details, value=ret,
-                                     wait=seconds)
+                await _call_handlers(
+                    on_backoff, **details, value=ret, wait=seconds,
+                    audit_record=record, audit_event='on_backoff',
+                )
 
                 # Note: there is no convenient way to pass explicit event
                 # loop to decorator, so here we assume that either default
@@ -102,12 +166,32 @@ def retry_predicate(target, wait_gen, predicate,
                 # See for details:
                 #   <https://groups.google.com/forum/#!topic/python-tulip/yF9C-rFpiKk>
                 #   <https://bugs.python.org/issue28613>
-                await asyncio.sleep(seconds)
+                try:
+                    await asyncio.sleep(seconds)
+                except BaseException as error:
+                    if record is not None:
+                        cancelled = isinstance(error, asyncio.CancelledError)
+                        record.finish(
+                            'cancelled' if cancelled else 'raised',
+                            error=error, stopped_at='wait',
+                            reason=('wait-cancelled' if cancelled
+                                    else 'wait-raised'),
+                        )
+                    raise
                 continue
             else:
-                await _call_handlers(on_success, **details, value=ret)
+                await _call_handlers(
+                    on_success, **details, value=ret,
+                    audit_record=record, audit_event='on_success',
+                )
+                final_reason = 'succeeded'
                 break
 
+        if record is not None:
+            record.finish(
+                'returned', result=ret, stopped_at='return',
+                reason=final_reason,
+            )
         return ret
 
     return retry

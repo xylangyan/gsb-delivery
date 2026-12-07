@@ -170,7 +170,97 @@ gets a non-falsey result could be defined like like this:
     def poll_for_message(queue):
         return queue.get()
 
-The jitter is disabled in order to keep the polling frequency fixed.  
+The jitter is disabled in order to keep the polling frequency fixed.
+
+Auditing predicate calls
+------------------------
+
+``on_predicate`` accepts an optional ``audit`` keyword argument.  It does not
+change the arguments passed to the regular event handlers; those still receive
+the same mutable mapping, in the same order, and may still share and mutate the
+earlier values they produce.  The audit trail instead records snapshots taken at
+the boundaries the retry loop actually observes.
+
+.. code-block:: python
+
+    audit = backoff.AuditLog()
+
+    @backoff.on_predicate(backoff.constant, jitter=None, interval=[0],
+                          on_backoff=handlers, audit=audit)
+    def poll():
+        return queue.get()
+
+Each native call appends one ``CallRecord`` to ``audit.records`` with:
+
+* *attempts*: one ``Observation`` per target return, in call order
+* *handlers*: one ``HandlerEvent`` for every handler actually entered, with
+  ``entry`` and ``exit`` snapshots plus ``status`` (``returned``, ``raised`` or
+  ``cancelled``)
+* *outcome*: ``returned``, ``raised`` or ``cancelled``
+* *result*: the snapshot of the value actually handed back to the caller
+
+A handler's details mapping is recorded exactly as that handler saw it.  In
+particular, a ``value`` key is present only when the retry loop actually passed
+it: the synchronous ``on_giveup`` triggered by an exhausted wait generator
+receives no ``value``, whereas the asynchronous counterpart does.  Missing
+fields are not synthesised.
+
+The audit trail holds plain-JSON values (``dict``, ``list``, strings, numbers,
+booleans and ``None``; tuples are accepted as arrays).  Original list and mapping
+identities are tracked so that equal-but-separate values stay distinguishable.
+It observes only values visible at target returns and handler boundaries, so
+later mutation of a handler's list cannot alter an earlier snapshot.  Cyclic
+values and arbitrary non-JSON objects are rejected with ``TypeError``.
+
+``audit`` may also be a callable or list which receives each finished receipt,
+or ``True``; in the latter case the audit log is available as the decorated
+function's ``audit`` attribute.  Calls decorated without ``audit`` behave exactly
+as before.
+
+Replaying and sharing observations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``Observation.reopen()`` returns a fresh plain-JSON copy, so temporary edits to
+it do not affect the original record or another replay.  When two fields in one
+observation really came from the same original list or mapping, that sharing is
+preserved in a reopen.
+
+``AuditLog.shares`` answers provenance questions about originals, independent of
+reopened copies and value equality::
+
+    record = audit.records[0]
+    fetch = record.attempts[0]
+    audit.shares((fetch, ("current",)), (fetch, ("again",)))  # True if one list
+    audit.shares((fetch, ("current",)), (fetch, ("copy",)))   # False if separate
+
+The same-origin relationship is also queryable across observations::
+
+    audit.shares((record.attempts[0], ("one",)),
+                 (record.attempts[1], ("two",)))
+
+Handoff copies
+~~~~~~~~~~~~~~
+
+``Observation.handoff`` (also spelled ``handover``/``copy``/``projection``) builds
+a permissioned copy.  ``allow`` lists the field paths to expose and ``deny``
+lists paths to omit; a mapping may therefore omit unapproved keys.  If two
+approved paths originally referred to the same object and both paths receive the
+same permission, the copy retains their sharing::
+
+    view = record.attempts[0].handoff(allow=[
+        ("current", "detail"), ("again", "detail"),
+    ])
+    view.reopen()["current"]["detail"].append(8)   # also visible via "again"
+    view.original_shares(("current", "detail"),
+                         ("again", "detail"))       # True
+
+``reopen`` shares the live approved copy within *one* handoff, so the two
+approved paths stay joined through later reads.  Use ``fresh`` when an isolated
+deep copy is wanted; it never affects the handoff, the archive, or another
+handoff.  Independent originals with equal values stay independent in the copy,
+modifying a copy never changes the archived record or other handoffs.  The
+``record.handoff()`` form exposes the termination view, including ``outcome``,
+``reason``, ``stopped_at`` and the boundary value visible when the call ended.
 
 @backoff.runtime
 ----------------
