@@ -1,0 +1,100 @@
+{
+  "task_id": "GSB1109-PERSONAL-60176",
+  "generated_at": "2026-12-07T17:12:53Z",
+  "tool_version": "1.0.0",
+  "yarl_version": "1.25.2.dev0",
+  "rule": "同一读键下多个原登记证实为不同实际文件编号时列为冲突，不自动先占任一文件；冲突原号完整刊列，另一读法可独立交付已确定的键。",
+  "primary_conflict_original_reg_ids": [
+    "A",
+    "B",
+    "C"
+  ],
+  "primary_conflict": {
+    "key_signature": "0205542f61500f4ebe16f1caaf85a791f2fb4fe3577adad1b04535bc9e41dc6c",
+    "key_text": "file:///daily/a",
+    "distinct_file_nos": [
+      "DOC-0001",
+      "DOC-0002"
+    ],
+    "sides": [
+      {
+        "file_no": "DOC-0001",
+        "reg_ids": [
+          "A"
+        ]
+      },
+      {
+        "file_no": "DOC-0002",
+        "reg_ids": [
+          "B",
+          "C"
+        ]
+      }
+    ],
+    "conflict_reg_ids": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "versions": [
+    {
+      "version_id": "v1",
+      "label": "原始登记档案",
+      "mode": "whatwg",
+      "conflict_count": 1,
+      "conflicts": [
+        {
+          "key_text": "file:///daily/a",
+          "key_signature": "0205542f61500f4ebe16f1caaf85a791f2fb4fe3577adad1b04535bc9e41dc6c",
+          "distinct_file_nos": [
+            "DOC-0001",
+            "DOC-0002"
+          ],
+          "sides": [
+            {
+              "file_no": "DOC-0001",
+              "reg_ids": [
+                "A"
+              ]
+            },
+            {
+              "file_no": "DOC-0002",
+              "reg_ids": [
+                "B",
+                "C"
+              ]
+            }
+          ],
+          "conflict_original_reg_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "conflict_reg_range": "A、B、C"
+        }
+      ]
+    },
+    {
+      "version_id": "v1",
+      "label": "原始登记档案",
+      "mode": "rfc",
+      "conflict_count": 0,
+      "conflicts": []
+    },
+    {
+      "version_id": "v2",
+      "label": "撤掉 A 的签认",
+      "mode": "whatwg",
+      "conflict_count": 0,
+      "conflicts": []
+    },
+    {
+      "version_id": "v2",
+      "label": "撤掉 A 的签认",
+      "mode": "rfc",
+      "conflict_count": 0,
+      "conflicts": []
+    }
+  ]
+}

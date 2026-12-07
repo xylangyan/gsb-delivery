@@ -1,0 +1,118 @@
+{
+  "task_id": "GSB1109-PERSONAL-60176",
+  "generated_at": "2026-12-07T17:12:53Z",
+  "note": "两份索引分别按 WHATWG 与 RFC 的 URL 对象实际相等分组；correspondence_edges 列出两组之间由哪些真正原登记共用相连。",
+  "versions": [
+    {
+      "version_id": "v1",
+      "label": "原始登记档案",
+      "correspondence_edges": [
+        {
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:///daily/a",
+          "shared_reg_ids": [
+            "B",
+            "C"
+          ]
+        },
+        {
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:/daily/a",
+          "shared_reg_ids": [
+            "A"
+          ]
+        }
+      ],
+      "reg_mapping": [
+        {
+          "reg_id": "A",
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:/daily/a",
+          "whatwg_group_members": [
+            "A",
+            "B",
+            "C"
+          ],
+          "rfc_group_members": [
+            "A"
+          ],
+          "grouping_changed": true
+        },
+        {
+          "reg_id": "B",
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:///daily/a",
+          "whatwg_group_members": [
+            "A",
+            "B",
+            "C"
+          ],
+          "rfc_group_members": [
+            "B",
+            "C"
+          ],
+          "grouping_changed": true
+        },
+        {
+          "reg_id": "C",
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:///daily/a",
+          "whatwg_group_members": [
+            "A",
+            "B",
+            "C"
+          ],
+          "rfc_group_members": [
+            "B",
+            "C"
+          ],
+          "grouping_changed": true
+        }
+      ]
+    },
+    {
+      "version_id": "v2",
+      "label": "撤掉 A 的签认",
+      "correspondence_edges": [
+        {
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:///daily/a",
+          "shared_reg_ids": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "reg_mapping": [
+        {
+          "reg_id": "B",
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:///daily/a",
+          "whatwg_group_members": [
+            "B",
+            "C"
+          ],
+          "rfc_group_members": [
+            "B",
+            "C"
+          ],
+          "grouping_changed": false
+        },
+        {
+          "reg_id": "C",
+          "whatwg_key_text": "file:///daily/a",
+          "rfc_key_text": "file:///daily/a",
+          "whatwg_group_members": [
+            "B",
+            "C"
+          ],
+          "rfc_group_members": [
+            "B",
+            "C"
+          ],
+          "grouping_changed": false
+        }
+      ]
+    }
+  ]
+}

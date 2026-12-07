@@ -1,0 +1,7 @@
+{
+  "version_id": "v2",
+  "label": "撤掉 A 的签认",
+  "note": "版次修订只点名删除原登记 A 的签认；B、C 及其余登记一律不动。撤单后 WHATWG 冲突键仅剩 B/C 同指 DOC-0002，只交 B/C 一份刊项。",
+  "delete": ["A"],
+  "replace": []
+}

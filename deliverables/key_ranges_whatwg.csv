@@ -1,0 +1,3 @@
+﻿version_id,version_label,mode,key_text,key_signature,status,confirmed_file_no,member_count,reg_id_range,reg_ids
+v1,原始登记档案,whatwg,file:///daily/a,0205542f61500f4ebe16f1caaf85a791f2fb4fe3577adad1b04535bc9e41dc6c,conflict,,3,A、B、C,A|B|C
+v2,撤掉 A 的签认,whatwg,file:///daily/a,0205542f61500f4ebe16f1caaf85a791f2fb4fe3577adad1b04535bc9e41dc6c,clean,DOC-0002,2,B、C,B|C

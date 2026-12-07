@@ -1,0 +1,3 @@
+{"reg_id": "A", "uri_text": "file:/daily/a", "file_no": "DOC-0001", "segment_id": "small-sheet", "note": "小单 A：字样 file:/daily/a，实物核为文件 DOC-0001"}
+{"reg_id": "B", "uri_text": "file:///daily/a", "file_no": "DOC-0002", "segment_id": "small-sheet", "note": "小单 B：字样 file:///daily/a，实物核为文件 DOC-0002，与 A 确认为两个文件"}
+{"reg_id": "C", "uri_text": "file:///daily/a", "file_no": "DOC-0002", "segment_id": "small-sheet", "note": "小单 C：沿用 B 的字样，实物核与 B 同一文件 DOC-0002"}

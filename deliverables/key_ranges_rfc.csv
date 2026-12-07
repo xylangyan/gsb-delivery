@@ -1,0 +1,4 @@
+﻿version_id,version_label,mode,key_text,key_signature,status,confirmed_file_no,member_count,reg_id_range,reg_ids
+v1,原始登记档案,rfc,file:///daily/a,0205542f61500f4ebe16f1caaf85a791f2fb4fe3577adad1b04535bc9e41dc6c,clean,DOC-0002,2,B、C,B|C
+v1,原始登记档案,rfc,file:/daily/a,b950d2f24e44ec83d57ad36fc0cb1ec822ff122ce5c4d963becd1029efc7f36e,clean,DOC-0001,1,A,A
+v2,撤掉 A 的签认,rfc,file:///daily/a,0205542f61500f4ebe16f1caaf85a791f2fb4fe3577adad1b04535bc9e41dc6c,clean,DOC-0002,2,B、C,B|C
