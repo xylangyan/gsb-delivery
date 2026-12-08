@@ -30,8 +30,11 @@ as categorical *if* the data was written by fastparquet/pyarrow.
 
 To efficiently load a column as a categorical type for data from other
 parquet frameworks, include it in the optional
-keyword parameter ``categories``; however it must be encoded as dictionary
-throughout the dataset, *with the same labels in every part*.
+keyword parameter ``categories``; it must be encoded as dictionary
+throughout the dataset.  Row groups may each use their own dictionary, in
+their own label order: on read, the labels of all row groups are united and
+each group's integer codes are remapped onto that shared label set, so the
+values are correct regardless of the order of the parts.
 
 .. code-block:: python
 
@@ -44,6 +47,24 @@ labels are assumed.
 For data not written by fastparquet/pyarrow, columns that are encoded as dictionary
 but not included in ``categories`` will
 be de-referenced on load, which is potentially expensive.
+
+Some readers, and some consumers that inspect dictionaries directly, require
+every row group to carry the *same* dictionary for a column.  A data-set
+written by separately appending parts will normally not satisfy this.  Use
+:func:`fastparquet.rework.compact` to write a single-dictionary copy.  Row
+groups that must not be rewritten (for example, pages already signed off
+externally) can be named as ``signed``; they are copied byte-for-byte and
+their physical page ranges are recorded in a JSON manifest.  The function
+picks the admissible plan whose total rewritten row count is smallest, and
+raises ``ReworkImpossible``, with the source row groups and page evidence, if
+the signed dictionaries cannot share a single label set:
+
+.. code-block:: python
+
+    from fastparquet.rework import compact
+    result = compact('input.parq', signed=[0], compression='SNAPPY')
+    result['output']        # path of the delivered file
+    result['rework_cost']   # rows rewritten
 
 Byte Arrays
 -----------

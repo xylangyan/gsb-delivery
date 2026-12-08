@@ -24,6 +24,12 @@ API
 
 .. autofunction:: update_file_custom_metadata
 
+.. autofunction:: fastparquet.rework.compact
+
+.. autofunction:: fastparquet.rework.plan
+
+.. autofunction:: fastparquet.rework.verify
+
 
 .. raw:: html
 

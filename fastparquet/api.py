@@ -10,6 +10,7 @@ import pandas as pd
 
 from fastparquet import core, schema, converted_types, encoding, dataframe, writer
 from fastparquet import parquet_thrift
+from fastparquet.schema import _is_list_like, _is_map_like
 from fastparquet.cencoding import ThriftObject, from_buffer
 from fastparquet.json import json_decoder
 from fastparquet.util import (default_open, default_remove, ParquetException, val_to_num,
@@ -355,7 +356,8 @@ class ParquetFile(object):
 
     def read_row_group_file(self, rg, columns, categories, index=None,
                             assign=None, partition_meta=None, row_filter=False,
-                            infile=None, arrow_string_columns=None):
+                            infile=None, arrow_string_columns=None,
+                            cat_labels=None):
         """ Open file for reading, and process it as a row-group
 
         assign is None if this method is called directly (not from to_pandas),
@@ -399,9 +401,71 @@ class ParquetFile(object):
             selfmade=self.selfmade, index=index,
             assign=assign, scheme=self.file_scheme, partition_meta=partition_meta,
             row_filter=row_filter, arrow_string_columns=arrow_string_columns,
+            cat_labels=cat_labels,
         )
         if ret:
             return df
+
+    def _categorical_labels(self, names):
+        """Collect the union of dictionary labels for the given columns.
+
+        Only dictionary pages are read; data pages are not touched.  The label
+        order is the order first seen while walking row groups, so the single
+        row-group/single-dictionary case is unchanged.  When row groups use
+        different dictionaries, the union gives every row group a common set
+        of labels to decode against.
+        """
+        names = set(names)
+        out = {}
+        if not names:
+            return out
+        for rg in self.row_groups:
+            fn = self.row_group_filename(rg)
+            with self.open(fn, 'rb') as f:
+                for column in rg.columns:
+                    path = column.meta_data.path_in_schema
+                    name = '.'.join(path)
+                    if name not in names:
+                        continue
+                    if _is_list_like(self.schema, column) or \
+                            _is_map_like(self.schema, column):
+                        # Nested values are not decoded as a flat categorical.
+                        continue
+                    labels = core.read_dictionary_labels(f, self.schema, column)
+                    if labels is None or len(labels) == 0:
+                        continue
+                    # The writer records the original label dtype (e.g. a
+                    # timezone-aware datetime).  Without it, categorical
+                    # index levels would lose the timezone.
+                    ddt = [kv.value.decode() for kv in
+                           (column.meta_data.key_value_metadata or [])
+                           if kv.key == b"label_dtype"]
+                    ddt = ddt[0] if ddt else None
+                    labels = pd.Index(labels, dtype=ddt) if ddt else pd.Index(labels)
+                    if name not in out:
+                        out[name] = labels
+                    elif not out[name].equals(labels):
+                        out[name] = out[name].append(labels).drop_duplicates()
+        return out
+
+    def _shared_categorical_labels(self, columns, categories, index):
+        """Shared label sets for plain DataFrame categorical columns.
+
+        Only top-level categorical columns are included.  MultiIndex levels
+        deliberately keep the per-row-group ``catdef`` mechanism, which is
+        consistent with how their values are assembled.
+
+        When the user asked for categoricals but gave an explicit ``dict`` of
+        category counts, we honour that request: the label union is used only
+        for automatic/metadata-driven categoricals or for a list request.
+        """
+        resolved = self.check_categories(categories)
+        if not resolved:
+            return {}
+        index = [index] if isinstance(index, str) else (index or [])
+        wanted = (set(resolved) & set(columns)) | \
+                 (set(resolved) & set(index))
+        return self._categorical_labels(wanted)
 
     def iter_row_groups(self, filters=None, **kwargs):
         """
@@ -775,7 +839,14 @@ selection does not match number of rows in DataFrame.')
         else:
             size = sum(rg.num_rows for rg in rgs)
             selected = [None] * len(rgs)  # just to fill zip, below
-        df, views = self.pre_allocate(size, columns, categories, index, dtypes=dtypes)
+        # Dictionary labels are row-group-local.  For plain categorical
+        # columns, decode every group against one shared label union so that
+        # a later group's dictionary cannot relabel earlier groups.
+        cat_labels = self._shared_categorical_labels(columns, categories, index)
+        explicit_counts = set(categories) if isinstance(categories, dict) else set()
+        df, views = self.pre_allocate(size, columns, categories, index,
+                                      dtypes=dtypes, cat_labels=cat_labels,
+                                      explicit_counts=explicit_counts)
         if "PANDAS_ATTRS" in self.key_value_metadata:
             import json
             df.attrs = json.loads(self.key_value_metadata["PANDAS_ATTRS"])
@@ -837,7 +908,8 @@ selection does not match number of rows in DataFrame.')
             self.read_row_group_file(rg, columns, categories, index,
                                      assign=parts, partition_meta=self.partition_meta,
                                      row_filter=sel, infile=infile,
-                                     arrow_string_columns=arrow_string_columns)
+                                     arrow_string_columns=arrow_string_columns,
+                                     cat_labels=cat_labels)
             start += thislen
 
         # Finalize arrow string columns: concatenate per-page arrays and assign.
@@ -861,13 +933,31 @@ selection does not match number of rows in DataFrame.')
 
         return df
 
-    def pre_allocate(self, size, columns, categories, index, dtypes=None):
+    def pre_allocate(self, size, columns, categories, index, dtypes=None,
+                     cat_labels=None, explicit_counts=None):
         if dtypes is not None:
             columns = list(dtypes)
         else:
             dtypes = self._dtypes(categories)
         categories = self.check_categories(categories)
         cats = {k: v for k, v in self.cats.items() if k in columns}
+        if cat_labels:
+            # Replace the declared category counts with the real label sets so
+            # that the pre-allocated code array is wide enough and the final
+            # categorical carries the unified labels.
+            declared = dict(categories)
+            explicit_counts = explicit_counts or set()
+            categories = dict(categories)
+            for name, labels in cat_labels.items():
+                if name in categories:
+                    if name in explicit_counts and \
+                            isinstance(declared.get(name), int) and \
+                            declared[name] < len(labels):
+                        raise RuntimeError(
+                            'Assigned array dtype cannot accommodate number '
+                            'of category labels (%i); %s declares only %i' %
+                            (len(labels), name, declared[name]))
+                    categories[name] = pd.Index(labels)
         df, arrs = _pre_allocate(size, columns, categories, index, cats,
                                  dtypes, self.tz, columns_dtype=self._columns_dtype)
         i_no_name = re.compile(r"__index_level_\d+__")

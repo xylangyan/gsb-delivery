@@ -35,6 +35,73 @@ def _read_page(file_obj, page_header, column_metadata):
     return raw_bytes
 
 
+def read_dictionary_labels(infile, schema_helper, column):
+    """Read only the dictionary labels for one column chunk.
+
+    The file position is restored before returning.  Only the dictionary page
+    (which is normally tiny compared with the data pages) is decoded, so callers
+    can build a data-set-wide label set without touching data pages.
+
+    Returns ``None`` if this column chunk has no dictionary page.
+    """
+    cmd = column.meta_data
+    if cmd.dictionary_page_offset is None:
+        return None
+    se = schema_helper.schema_element(cmd.path_in_schema)
+    start = infile.tell()
+    try:
+        infile.seek(cmd.dictionary_page_offset)
+        # A PageHeader is a small thrift struct.  Read a window large enough to
+        # contain it without pulling any of the potentially large page body.
+        window = infile.read(4096)
+        if not window:
+            return None
+        io_obj = encoding.NumpyIO(np.frombuffer(window, dtype=np.uint8))
+        ph = ThriftObject.from_buffer(io_obj, "PageHeader")
+        if ph.type != parquet_thrift.PageType.DICTIONARY_PAGE:
+            return None
+        header_len = io_obj.tell()
+        infile.seek(cmd.dictionary_page_offset + header_len)
+        labels = read_dictionary_page(
+            infile, schema_helper, ph, cmd, utf=se.converted_type == 0)
+        return convert(labels, se)
+    finally:
+        infile.seek(start)
+
+
+def dictionary_code_remap(local_labels, target_labels):
+    """Map codes of one row-group dictionary onto a shared label set.
+
+    Returns ``None`` when the local order already matches the target (the
+    common, no-rework case), otherwise an integer indexer such that
+    ``remap[local_code]`` is the code in ``target_labels``.
+    """
+    if target_labels is None:
+        return None
+    local = pd.Index(local_labels)
+    target = pd.Index(target_labels)
+    if local.equals(target):
+        return None
+    if local.dtype != target.dtype:
+        try:
+            local = local.astype(target.dtype)
+        except (TypeError, ValueError):
+            if getattr(target.dtype, 'tz', None) is not None and \
+                    getattr(local.dtype, 'tz', None) is None:
+                # The writer remembers the label dtype in chunk metadata; the
+                # decoded labels come back timezone-naive.
+                local = local.tz_localize(target.dtype.tz)
+    positions = target.get_indexer(local)
+    if (positions < 0).any():
+        missing = local[positions < 0]
+        raise RuntimeError(
+            "Row-group dictionary contains labels absent from the shared "
+            "categorical label set: %r" % (list(missing),))
+    if np.array_equal(positions, np.arange(len(local))):
+        return None
+    return positions
+
+
 def read_data(fobj, coding, count, bit_width, out=None):
     """For definition and repetition levels
 
@@ -440,7 +507,7 @@ def read_data_page_v2(infile, schema_helper, se, data_header2, cmd,
 
 def read_col(column, schema_helper, infile, use_cat=False,
              selfmade=False, assign=None, catdef=None,
-             row_filter=None, arrow_parts=None):
+             row_filter=None, arrow_parts=None, cat_labels=None):
     """Using the given metadata, read one column in one row-group.
 
     Parameters
@@ -464,6 +531,12 @@ def read_col(column, schema_helper, infile, use_cat=False,
         into the (object-dtype) ``assign`` array.  The caller is responsible
         for concatenating and assigning the final ArrowStringArray to the
         DataFrame column after all row groups are consumed.
+    cat_labels: array-like or None
+        Shared categorical label set for the whole data-set.  When given, this
+        row-group's dictionary labels may differ in order (or only cover a
+        subset); value codes are remapped onto ``cat_labels`` so that every
+        row-group is decoded with one consistent label set.  When None, a
+        single row-group's own labels are used (the previous behaviour).
     """
     cmd = column.meta_data
     try:
@@ -507,6 +580,7 @@ def read_col(column, schema_helper, infile, use_cat=False,
     num = 0  # how far through the output we are
     row_idx = [0]  # map/list objects
     dic = None
+    cat_remap = None
     index_off = 0  # how far through row_filter we are
 
     while num < rows:
@@ -515,29 +589,55 @@ def read_col(column, schema_helper, infile, use_cat=False,
         if ph.type == parquet_thrift.PageType.DICTIONARY_PAGE:
             dic2 = read_dictionary_page(infile, schema_helper, ph, cmd, utf=se.converted_type == 0)
             dic2 = convert(dic2, se)
-            if use_cat and dic is not None and (dic2 != dic).any():
+            if use_cat and cat_labels is None and dic is not None and (dic2 != dic).any():
                 raise RuntimeError("Attempt to read as categorical a column"
                                    "with multiple dictionary pages.")
             dic = dic2
             if use_cat and dic is not None:
-                # fastpath skips the check the number of categories hasn't changed.
-                # In this case, they may change, if the default RangeIndex was used.
-                ddt = [kv.value.decode() for kv in (cmd.key_value_metadata or [])
-                       if kv.key == b"label_dtype"]
-                ddt = ddt[0] if ddt else None
-                catdef._set_categories(pd.Index(dic, dtype=ddt), fastpath=True)
-                if np.iinfo(assign.dtype).max < len(dic):
+                if cat_labels is not None:
+                    cat_remap = dictionary_code_remap(dic, cat_labels)
+                    nlabels = len(cat_labels)
+                    if getattr(catdef, "_multiindex", False):
+                        # MultiIndex levels are not pre-populated from the
+                        # pandas metadata; the hook owns the level values.
+                        # Setting the same unified set for every row group is
+                        # idempotent.
+                        catdef._set_categories(pd.Index(cat_labels), fastpath=True)
+                else:
+                    # fastpath skips the check the number of categories hasn't changed.
+                    # In this case, they may change, if the default RangeIndex was used.
+                    ddt = [kv.value.decode() for kv in (cmd.key_value_metadata or [])
+                           if kv.key == b"label_dtype"]
+                    ddt = ddt[0] if ddt else None
+                    catdef._set_categories(pd.Index(dic, dtype=ddt), fastpath=True)
+                    nlabels = len(dic)
+                if np.iinfo(assign.dtype).max < nlabels:
                     raise RuntimeError('Assigned array dtype (%s) cannot accommodate '
                                        'number of category labels (%i)' %
-                                       (assign.dtype, len(dic)))
+                                       (assign.dtype, nlabels))
             continue
         elif use_cat and dic is None and getattr(catdef, "_multiindex", False) is False:
             raise TypeError("Attempt to load as categorical a column with no dictionary")
 
         if ph.type == parquet_thrift.PageType.DATA_PAGE_V2:
-            num += read_data_page_v2(infile, schema_helper, se, ph.data_page_header_v2, cmd,
-                                     dic, assign, num, use_cat, off, ph, row_idx, selfmade=selfmade,
-                                     row_filter=row_filter, arrow_parts=arrow_parts)
+            consumed = read_data_page_v2(
+                infile, schema_helper, se, ph.data_page_header_v2, cmd,
+                dic, assign, num, use_cat, off, ph, row_idx, selfmade=selfmade,
+                row_filter=row_filter, arrow_parts=arrow_parts)
+            if (use_cat and cat_remap is not None and
+                    ph.data_page_header_v2.encoding in [
+                        parquet_thrift.Encoding.PLAIN_DICTIONARY,
+                        parquet_thrift.Encoding.RLE_DICTIONARY]):
+                # v2's dictionary fast paths write local dictionary codes
+                # directly.  Remap them in place; -1 marks NULL.
+                segment = assign[num:num + consumed]
+                if isinstance(row_filter, np.ndarray):
+                    positions = row_filter[:len(segment)]
+                else:
+                    positions = np.ones(len(segment), dtype=bool)
+                valid = positions & (segment != -1)
+                segment[valid] = cat_remap[segment[valid]]
+            num += consumed
             continue
         if (selfmade and hasattr(cmd, 'statistics') and
                 getattr(cmd.statistics, 'null_count', 1) == 0):
@@ -618,7 +718,8 @@ def read_col(column, schema_helper, infile, use_cat=False,
             elif not use_cat:
                 part[defi == max_defi] = convert(val, se, dtype=assign.dtype)
             else:
-                part[defi == max_defi] = val
+                part[defi == max_defi] = (
+                    cat_remap[val] if cat_remap is not None else val)
         else:
             piece = assign[num:num+len(val)]
             if isinstance(piece.dtype, pd.core.arrays.masked.BaseMaskedDtype):
@@ -630,21 +731,26 @@ def read_col(column, schema_helper, infile, use_cat=False,
                     i = pd.Categorical(val)
                 except:
                     i = pd.Categorical(val.tolist())
-                catdef._set_categories(pd.Index(i.categories), fastpath=True)
-                piece[:] = i.codes
+                if cat_labels is not None:
+                    remap = dictionary_code_remap(i.categories, cat_labels)
+                    codes = i.codes if remap is None else remap[i.codes]
+                    piece[:] = codes
+                else:
+                    catdef._set_categories(pd.Index(i.categories), fastpath=True)
+                    piece[:] = i.codes
             elif d and not use_cat:
                 piece[:] = dic[val]
             elif not use_cat:
                 piece[:] = convert(val, se, dtype=assign.dtype)
             else:
-                piece[:] = val
+                piece[:] = cat_remap[val] if cat_remap is not None else val
 
         num += len(defi) if defi is not None else len(val)
 
 
 def read_row_group_arrays(file, rg, columns, categories, schema_helper, cats,
                           selfmade=False, assign=None, row_filter=False,
-                          arrow_string_columns=None):
+                          arrow_string_columns=None, cat_labels=None):
     """
     Read a row group and return as a dict of arrays
 
@@ -660,11 +766,16 @@ def read_row_group_arrays(file, rg, columns, categories, schema_helper, cats,
         pages are appended here instead of being stored in the pre-allocated
         object array.  The caller concatenates and assigns the final
         ``ArrowStringArray`` after all row groups are processed.
+    cat_labels : dict or None
+        Maps column name to the shared label set to decode categorical codes
+        against.  Required whenever the data-set's row groups do not all share
+        an identical dictionary order.
     """
     out = assign
     remains = set(_ for _ in out if not _.endswith("-catdef") and not _ + "-catdef" in out)
     maps = {}
     arrow_string_columns = arrow_string_columns or {}
+    cat_labels = cat_labels or {}
 
     for column in rg.columns:
 
@@ -681,7 +792,8 @@ def read_row_group_arrays(file, rg, columns, categories, schema_helper, cats,
                  selfmade=selfmade, assign=out[name],
                  catdef=out.get(name+'-catdef', None),
                  row_filter=row_filter,
-                 arrow_parts=arrow_string_columns.get(name))
+                 arrow_parts=arrow_string_columns.get(name),
+                 cat_labels=cat_labels.get(name))
 
         if _is_map_like(schema_helper, column):
             # TODO: could be done in fast loop in _assemble_objects?
@@ -701,7 +813,7 @@ def read_row_group_arrays(file, rg, columns, categories, schema_helper, cats,
 def read_row_group(file, rg, columns, categories, schema_helper, cats,
                    selfmade=False, index=None, assign=None,
                    scheme='hive', partition_meta=None, row_filter=False,
-                   arrow_string_columns=None):
+                   arrow_string_columns=None, cat_labels=None):
     """
     Access row-group in a file and read some columns into a data-frame.
     """
@@ -710,7 +822,8 @@ def read_row_group(file, rg, columns, categories, schema_helper, cats,
         raise RuntimeError('Going with pre-allocation!')
     read_row_group_arrays(file, rg, columns, categories, schema_helper,
                           cats, selfmade, assign=assign, row_filter=row_filter,
-                          arrow_string_columns=arrow_string_columns)
+                          arrow_string_columns=arrow_string_columns,
+                          cat_labels=cat_labels)
 
     for cat in cats:
         if cat not in assign:

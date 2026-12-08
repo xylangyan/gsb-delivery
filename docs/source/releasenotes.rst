@@ -4,6 +4,15 @@ Release Notes
 Releases since 2023 are essentially bugfixes only and updating
 supported python versions.
 
+Unreleased
+----------
+
+#. Decode categorical columns against a union of all row-group dictionaries,
+   so independently-written parts with different label orders are not
+   relabelled on read.
+#. ``fastparquet.rework.compact`` writes a single-dictionary copy, preserving
+   signed row groups byte-for-byte and recording page evidence in a manifest.
+
 2023.10.0
 ---------
 
