@@ -1381,6 +1381,19 @@ class Schema(object):
         """
         return self.load(BytesIO(data), name=name)
 
+    def loadFragments(self, fragments, **kwargs):
+        """ Load an EBML document received as several read-only fragments.
+
+            :param fragments: Fragment objects, or an iterable of them. See
+                `ebmlite.fragments.Fragment` for fragments that carry an
+                original offset, priority, final-end flag, or anchors.
+            :return: A `ebmlite.fragments.FragmentedDocument`.
+        """
+        from .fragments import Fragment, FragmentedDocument
+        if not isinstance(fragments, (list, tuple)):
+            fragments = list(fragments)
+        return FragmentedDocument(self, fragments, **kwargs)
+
     def __call__(self, fp: BinaryIO, name: Optional[str] = None):
         """ Load an EBML file using this Schema. Same as `Schema.load()`.
 

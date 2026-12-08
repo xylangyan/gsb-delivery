@@ -152,6 +152,38 @@ The ``Schema`` class is a factory used to encode and decode EBML files.  When it
 ### Documents
 ``Documents`` are subclasses of MasterElements, which act as an interface to EBML files and act as the root node of the EBML tree.  Each ``Schema`` also creates a ``Document`` subclass to use, and the base ``Document`` class will not function without class variables defined by the ``Schema``.  
 
+### Fragmented Input
+Incomplete EBML often arrives as several read-only pieces, each copied verbatim from its original offset in the logical document.  Pieces may be adjacent, may leave holes, and may overlap ranges that were already received.  ``ebmlite.fragments`` reads such input as one sparse, read-only byte space without concatenating the pieces or loading payloads into memory.
+
+```python
+from ebmlite import loadSchema, fragments
+
+schema = loadSchema('mide_ide.xml')
+doc = schema.loadFragments([
+    fragments.Fragment('part-a.bin', 0),          # bytes 0.. of the whole document
+    fragments.Fragment('part-b.bin', 0x800000),   # bytes 0x800000.. of the whole document
+])
+
+for record in doc.scan():
+    if record.delivered:
+        print(record.name, record.offset, record.end)
+
+print('contiguous progress:', doc.progress)
+```
+
+A ``Fragment`` carries its original ``offset``, an optional ``priority`` (higher wins in an overlap), ``final=True`` when it is known to reach the true end of the document, and optional ``anchors``: offsets at which a structural unit is independently proved to start.  Anchors allow scanning to resume after a hole without trusting arbitrary bytes; the contiguous progress watermark will still not cross the hole.
+
+The important rules for fragmented input are:
+
+* A fragment's end is not an element's end.  An unknown-length master element stays unresolved unless its end is proved by a following element that is not a valid child, or by a finite enclosing end.  Running out of currently received bytes leaves it pending.
+* A global element is a valid child everywhere, including the document root, so a global after the last child does not close an unknown-length group.  A different root element (e.g. the next ``Segment``) does.
+* ``record.delivered`` is true only when the element's header and complete extent are covered, and its declaration does not exceed a known final end.  Complete top-level elements may be delivered independently while ``doc.progress`` remains stuck at an earlier hole.
+* A declaration that runs past a fragment marked ``final`` is a truncation (``record.truncated``, or an exception in ``strict=True`` scans).  An element that merely spans two adjacent fragments is legal and complete.
+* Overlapping fragments are catalogued as ``doc.fragments.conflicts`` with a bounded byte comparison; the chosen provenance is deterministic.
+* ``doc.deliveries()`` yields each complete top-level extent once.  ``doc.stateObject()`` / ``doc.saveState(path)`` records confirmed ranges, pending boundaries, and deliveries — not payload bytes — so a later run can skip confirmed extents and deliver only what is newly proved.
+
+Reads use a byte-capped chunk cache, and the scanner keeps a small sequential window plus a bounded header cache.  Memory therefore does not grow with document size; after a restart, only the still-unverified range and its boundary headers are re-read.
+
 ### Utilities
 The functions provided by util.py will expose the majority of functionality needed to users, without the need to interface too deeply with this library.  The following functions are provided:
 * util.**toXml**(el, [parent=``None``,] [offsets=``True``,] [sizes=``True``,] [types=``True``,] [ids=``True``]):   
