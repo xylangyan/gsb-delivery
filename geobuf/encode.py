@@ -8,6 +8,15 @@ import six
 
 from . import geobuf_pb2
 
+# Bounds of the native coordinate field (Data.Geometry.coords is sint64).
+SINT64_MIN = -(2 ** 63)
+SINT64_MAX = 2 ** 63 - 1
+
+
+class CoordinateOverflowError(ValueError):
+    """A quantized coordinate or delta does not fit the native sint64
+    coordinate field of the geobuf format. Lower the precision."""
+
 
 class Encoder:
     geometry_types = {
@@ -27,6 +36,7 @@ class Encoder:
         self.dim: int = 2
         self.e: int = pow(10, self.precision)
         self.keys = collections.OrderedDict()
+        self._context = []
 
     def encode(self, data_json: Mapping, precision: int = 6, dim: int = 2):
         obj = self.json = data_json
@@ -73,18 +83,23 @@ class Encoder:
         if gt == 'GeometryCollection':
             for geom in geometry_json.get('geometries'):
                 self.encode_geometry(geometry.geometries.add(), geom)
-        elif gt == 'Point':
-            self.add_point(geometry.coords, coords)
-        elif gt == 'MultiPoint':
-            self.add_line(geometry.coords, coords)
-        elif gt == 'LineString':
-            self.add_line(geometry.coords, coords)
-        elif gt == 'MultiLineString':
-            self.add_multi_line(geometry, coords)
-        elif gt == 'Polygon':
-            self.add_multi_line(geometry, coords, is_closed=True)
-        elif gt == 'MultiPolygon':
-            self.add_multi_polygon(geometry, coords)
+        else:
+            self._context.append(gt)
+            try:
+                if gt == 'Point':
+                    self.add_point(geometry.coords, coords)
+                elif gt == 'MultiPoint':
+                    self.add_line(geometry.coords, coords)
+                elif gt == 'LineString':
+                    self.add_line(geometry.coords, coords)
+                elif gt == 'MultiLineString':
+                    self.add_multi_line(geometry, coords)
+                elif gt == 'Polygon':
+                    self.add_multi_line(geometry, coords, is_closed=True)
+                elif gt == 'MultiPolygon':
+                    self.add_multi_polygon(geometry, coords)
+            finally:
+                self._context.pop()
 
     def encode_properties(self, obj, props_json):
         if props_json:
@@ -143,8 +158,18 @@ class Encoder:
             else:
                 obj.id = str(id)
 
+    def _check_fits(self, n, point_index, dim_index):
+        if n < SINT64_MIN or n > SINT64_MAX:
+            raise CoordinateOverflowError(
+                'quantized coordinate %d does not fit the native sint64 '
+                'coordinate field (geometry %s, point %d, dimension %d); '
+                'lower the precision'
+                % (n, '/'.join(self._context) or '?', point_index, dim_index))
+
     def add_coord(self, coords, coord):
-        coords.append(int(round(coord * self.e)))
+        n = int(round(coord * self.e))
+        self._check_fits(n, 0, len(coords))
+        coords.append(n)
 
     def add_point(self, coords, point):
         for x in point:
@@ -156,6 +181,7 @@ class Encoder:
         for i in r:
             for j in range(0, self.dim):
                 n = int(round(points[i][j] * self.e) - sum[j])
+                self._check_fits(n, i, j)
                 coords.append(n)
                 sum[j] += n
 

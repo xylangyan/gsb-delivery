@@ -69,6 +69,39 @@ Both `encode.py` and `geobuf.encode` accept two optional arguments:
 - **precision** &mdash; max number of digits after the decimal point in coordinates, `6` by default.
 - **dimensions** &mdash; number of dimensions in coordinates, `2` by default.
 
+### Choosing a precision for a map set
+
+A geobuf file carries a single `precision`, so one GeometryCollection can
+only use one tier. Two failure modes fight each other: too coarse and
+distinct surveyed points merge when the map is reopened (a thin fence
+collapses into a line); too fine and quantized coordinates of legitimate
+ring-starting points no longer fit the native `sint64` coordinate field.
+The `geobuf.atlas` module picks the minimal (most byte-efficient) clean
+tier and verifies it with a real protobuf round-trip through the stock
+decoder:
+
+```python
+import geobuf
+
+precision = geobuf.select_precision(my_json)   # minimal clean precision
+pbf = geobuf.encode(my_json, precision, 2)     # re-openable artifact
+```
+
+When no single precision fits, `geobuf.PrecisionConflictError` carries a
+report per candidate tier that distinguishes the locations that overflow
+the coordinate field from the locations where points merge after
+reopening. `geobuf.analyze(my_json, precision)` reports both kinds of
+locations for any given tier, and `geobuf.AtlasVerifier` verifies a whole
+atlas incrementally: after adding a survey map that touches a single
+shared-boundary group, only that group is re-checked while every untouched
+map is served from content-hash caches. Shared boundary markers are
+required to decode to their registered points in every version and every
+adjacent ring.
+
+Encoding coordinates that do not fit the native coordinate field raises
+`geobuf.CoordinateOverflowError` (a `ValueError`) naming the geometry,
+point and dimension involved.
+
 ### Tests
 
 ```bash

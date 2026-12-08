@@ -1,6 +1,16 @@
 Changes
 =======
 
+Unreleased
+----------
+- Add `geobuf.atlas` toolkit: `analyze`/`select_precision` locate native
+  coordinate field overflows and reopened point merges per precision tier
+  and pick the minimal clean precision for a map; `AtlasVerifier` verifies
+  an atlas incrementally so adding a survey map only re-checks the touched
+  shared-boundary group
+- Raise `CoordinateOverflowError` with geometry/point/dimension context
+  when a quantized coordinate does not fit the native sint64 coord field
+
 2.0.1 (2026-01-20)
 ------------------
 - Fix decoding of geobuf data encoded by the JS library where dimensions field is unset (#59)
