@@ -142,3 +142,8 @@ unfixable = []
 "docs/conf.py" = [
     "D"  # docstrings
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: long-running tests with large data volumes",
+]

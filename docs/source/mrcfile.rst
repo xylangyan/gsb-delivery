@@ -126,6 +126,16 @@ mrcfile.mrcobject module
     :private-members:
     :show-inheritance:
 
+mrcfile.shared_views module
+---------------------------
+
+.. automodule:: mrcfile.shared_views
+    :special-members: __init__
+    :members:
+    :undoc-members:
+    :private-members:
+    :show-inheritance:
+
 mrcfile.utils module
 --------------------
 
