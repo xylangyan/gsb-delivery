@@ -79,5 +79,20 @@ def test_audit_filters_invalid_entities(doc):
     assert len(group) == 0
 
 
+def test_group_member_order_preserved_by_reopen(tmp_path):
+    path = tmp_path / "group_order.dxf"
+    drawing = ezdxf.new()
+    msp = drawing.modelspace()
+    entities = [msp.add_line((i, 0), (i + 1, 0)) for i in range(6)]
+    group = drawing.groups.new("OrderedGroup")
+    group.set_data(entities)
+    expected = [entity.dxf.handle for entity in entities]
+    drawing.saveas(path)
+
+    reopened = ezdxf.readfile(path)
+    reopened_group = reopened.groups.get("OrderedGroup")
+    assert [entity.dxf.handle for entity in reopened_group] == expected
+
+
 if __name__ == "__main__":
     pytest.main([__file__])

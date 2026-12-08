@@ -78,6 +78,9 @@ class DXFGroup(DXFObject):
     def __init__(self) -> None:
         super().__init__()
         self._handles: set[str] = set()  # only needed at the loading stage
+        # Ordered 340 handles in DXF file order. The set deduplicates while
+        # tags load; this list carries member order through save/reopen.
+        self._handle_order: list[str] = []
         self._data: list[DXFEntity] = []
 
     def copy(self, copy_strategy=default_copy):
@@ -99,7 +102,9 @@ class DXFGroup(DXFObject):
             if code == GROUP_ITEM_CODE:
                 # First store handles, because at this point, objects
                 # are not stored in the EntityDB:
-                self._handles.add(value)
+                if value not in self._handles:
+                    self._handles.add(value)
+                    self._handle_order.append(value)
 
     def preprocess_export(self, tagwriter: AbstractTagWriter) -> bool:
         # remove invalid entities
@@ -165,7 +170,7 @@ class DXFGroup(DXFObject):
                 self._data = entities
 
         def entities():
-            for handle in self._handles:
+            for handle in self._handle_order:
                 entity = db_get(handle)
                 if entity and entity.is_alive:
                     yield entity
@@ -174,6 +179,7 @@ class DXFGroup(DXFObject):
         # store entities as they are:
         self._data = list(entities())
         del self._handles  # all referenced entities are stored in data
+        del self._handle_order  # order is now carried by self._data
         return set_group_entities
 
     @contextmanager  # type: ignore
