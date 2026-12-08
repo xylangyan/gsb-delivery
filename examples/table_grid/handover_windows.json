@@ -1,0 +1,497 @@
+[
+  {
+    "label": "group-department rows 1-2 cols 0-2",
+    "table": 0,
+    "window": {
+      "table_index": 0,
+      "window": {
+        "row_start": 1,
+        "col_start": 0,
+        "row_end": 2,
+        "col_end": 2
+      },
+      "nrows": 2,
+      "ncols": 3,
+      "slots": [
+        [
+          {
+            "row": 1,
+            "col": 0,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 4,
+            "owner_row": 1,
+            "owner_col": 0
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 5,
+            "owner_row": 1,
+            "owner_col": 1
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 6,
+            "owner_row": 1,
+            "owner_col": 2
+          }
+        ],
+        [
+          {
+            "row": 2,
+            "col": 0,
+            "kind": "covered",
+            "state": "covered",
+            "empty": false,
+            "cell_id": 4,
+            "owner_row": 1,
+            "owner_col": 0
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 8,
+            "owner_row": 2,
+            "owner_col": 1
+          },
+          {
+            "row": 2,
+            "col": 2,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 9,
+            "owner_row": 2,
+            "owner_col": 2
+          }
+        ]
+      ],
+      "sources": [
+        {
+          "id": 4,
+          "row": 1,
+          "col": 0,
+          "rowspan": 2,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "运维一组  \n（含 `on-call | 24h`）\n",
+          "source": {
+            "table_index": 0,
+            "row": 1,
+            "column": 0,
+            "tr_index": 1,
+            "cell_index": 0,
+            "tag": "td",
+            "line": 21,
+            "column_offset": 6,
+            "offset": 382
+          }
+        },
+        {
+          "id": 5,
+          "row": 1,
+          "col": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "早班\n",
+          "source": {
+            "table_index": 0,
+            "row": 1,
+            "column": 1,
+            "tr_index": 1,
+            "cell_index": 1,
+            "tag": "td",
+            "line": 22,
+            "column_offset": 6,
+            "offset": 448
+          }
+        },
+        {
+          "id": 6,
+          "row": 1,
+          "col": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "甲\n",
+          "source": {
+            "table_index": 0,
+            "row": 1,
+            "column": 2,
+            "tr_index": 1,
+            "cell_index": 2,
+            "tag": "td",
+            "line": 22,
+            "column_offset": 17,
+            "offset": 459
+          }
+        },
+        {
+          "id": 8,
+          "row": 2,
+          "col": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "晚班\n",
+          "source": {
+            "table_index": 0,
+            "row": 2,
+            "column": 1,
+            "tr_index": 2,
+            "cell_index": 0,
+            "tag": "td",
+            "line": 25,
+            "column_offset": 6,
+            "offset": 515
+          }
+        },
+        {
+          "id": 9,
+          "row": 2,
+          "col": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "乙\n",
+          "source": {
+            "table_index": 0,
+            "row": 2,
+            "column": 2,
+            "tr_index": 2,
+            "cell_index": 1,
+            "tag": "td",
+            "line": 25,
+            "column_offset": 17,
+            "offset": 526
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "group-assets tail colspan row only",
+    "table": 1,
+    "window": {
+      "table_index": 1,
+      "window": {
+        "row_start": 6,
+        "col_start": 0,
+        "row_end": 6,
+        "col_end": 2
+      },
+      "nrows": 1,
+      "ncols": 3,
+      "slots": [
+        [
+          {
+            "row": 6,
+            "col": 0,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 15,
+            "owner_row": 6,
+            "owner_col": 0
+          },
+          {
+            "row": 6,
+            "col": 1,
+            "kind": "covered",
+            "state": "covered",
+            "empty": false,
+            "cell_id": 15,
+            "owner_row": 6,
+            "owner_col": 0
+          },
+          {
+            "row": 6,
+            "col": 2,
+            "kind": "covered",
+            "state": "covered",
+            "empty": false,
+            "cell_id": 15,
+            "owner_row": 6,
+            "owner_col": 0
+          }
+        ]
+      ],
+      "sources": [
+        {
+          "id": 15,
+          "row": 6,
+          "col": 0,
+          "rowspan": 1,
+          "colspan": 3,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "第二组末尾跨格：清点结论\n",
+          "source": {
+            "table_index": 1,
+            "row": 6,
+            "column": 0,
+            "tr_index": 6,
+            "cell_index": 0,
+            "tag": "td",
+            "line": 46,
+            "column_offset": 8,
+            "offset": 1061
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "group-assets rowspan cut from below",
+    "table": 1,
+    "window": {
+      "table_index": 1,
+      "window": {
+        "row_start": 3,
+        "col_start": 0,
+        "row_end": 4,
+        "col_end": 2
+      },
+      "nrows": 2,
+      "ncols": 3,
+      "slots": [
+        [
+          {
+            "row": 3,
+            "col": 0,
+            "kind": "covered",
+            "state": "covered",
+            "empty": false,
+            "cell_id": 6,
+            "owner_row": 2,
+            "owner_col": 0
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 9,
+            "owner_row": 3,
+            "owner_col": 1
+          },
+          {
+            "row": 3,
+            "col": 2,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 10,
+            "owner_row": 3,
+            "owner_col": 2
+          }
+        ],
+        [
+          {
+            "row": 4,
+            "col": 0,
+            "kind": "origin",
+            "state": "empty",
+            "empty": true,
+            "cell_id": 11,
+            "owner_row": 4,
+            "owner_col": 0
+          },
+          {
+            "row": 4,
+            "col": 1,
+            "kind": "origin",
+            "state": "origin",
+            "empty": false,
+            "cell_id": 12,
+            "owner_row": 4,
+            "owner_col": 1
+          },
+          {
+            "row": 4,
+            "col": 2,
+            "kind": "origin",
+            "state": "empty",
+            "empty": true,
+            "cell_id": 13,
+            "owner_row": 4,
+            "owner_col": 2
+          }
+        ]
+      ],
+      "sources": [
+        {
+          "id": 6,
+          "row": 2,
+          "col": 0,
+          "rowspan": 2,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "A-002 主设备\n",
+          "source": {
+            "table_index": 1,
+            "row": 2,
+            "column": 0,
+            "tr_index": 2,
+            "cell_index": 0,
+            "tag": "td",
+            "line": 42,
+            "column_offset": 8,
+            "offset": 880
+          }
+        },
+        {
+          "id": 9,
+          "row": 3,
+          "col": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "备用通道\n",
+          "source": {
+            "table_index": 1,
+            "row": 3,
+            "column": 1,
+            "tr_index": 3,
+            "cell_index": 0,
+            "tag": "td",
+            "line": 43,
+            "column_offset": 8,
+            "offset": 948
+          }
+        },
+        {
+          "id": 10,
+          "row": 3,
+          "col": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "机房 B 侧柜\n",
+          "source": {
+            "table_index": 1,
+            "row": 3,
+            "column": 2,
+            "tr_index": 3,
+            "cell_index": 1,
+            "tag": "td",
+            "line": 43,
+            "column_offset": 21,
+            "offset": 961
+          }
+        },
+        {
+          "id": 11,
+          "row": 4,
+          "col": 0,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": true,
+          "text": "\n",
+          "source": {
+            "table_index": 1,
+            "row": 4,
+            "column": 0,
+            "tr_index": 4,
+            "cell_index": 0,
+            "tag": "td",
+            "line": 44,
+            "column_offset": 8,
+            "offset": 991
+          }
+        },
+        {
+          "id": 12,
+          "row": 4,
+          "col": 1,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": false,
+          "text": "待盘点\n",
+          "source": {
+            "table_index": 1,
+            "row": 4,
+            "column": 1,
+            "tr_index": 4,
+            "cell_index": 1,
+            "tag": "td",
+            "line": 44,
+            "column_offset": 17,
+            "offset": 1000
+          }
+        },
+        {
+          "id": 13,
+          "row": 4,
+          "col": 2,
+          "rowspan": 1,
+          "colspan": 1,
+          "tag": "td",
+          "header": false,
+          "empty": true,
+          "text": "\n",
+          "source": {
+            "table_index": 1,
+            "row": 4,
+            "column": 2,
+            "tr_index": 4,
+            "cell_index": 2,
+            "tag": "td",
+            "line": 44,
+            "column_offset": 29,
+            "offset": 1012
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "point query group-department origin",
+    "table": 0,
+    "point": {
+      "row": 1,
+      "col": 0,
+      "kind": "origin",
+      "state": "origin",
+      "empty": false,
+      "cell_id": 4,
+      "owner_row": 1,
+      "owner_col": 0
+    }
+  }
+]

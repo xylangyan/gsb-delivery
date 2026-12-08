@@ -100,6 +100,8 @@ simple indications of their function.
     - DEFAULT_IMAGE_ALT takes a string as value and is used whenever an image tag is missing an `alt` value. The default for this is an empty string '' to avoid backward breakage
     - OPEN_QUOTE is the character used to open a quote when replacing the `<q>` tag. It defaults to `"`.
     - CLOSE_QUOTE is the character used to close a quote when replacing the `<q>` tag. It defaults to `"`.
+    - PAD_TABLES pads table cells to equal column width (the `--pad-tables` switch).
+    - TABLE_GRID places tables on a logical grid that preserves `colspan`/`rowspan` positions, emits column-stable Markdown with escaped pipes inside cells, and marks covered slots with source coordinates. It defaults to `True`; set `parser.table_grid = False` (or pass `--no-grid-tables`) for the legacy streaming table output.
 
 Options that are not in the config.py file:
 
@@ -147,7 +149,65 @@ Command line options
 | `--wrap-list-items`                                    | Wrap list items during text wrapping.
 | `--wrap-tables`                                        | Wrap tables during text wrapping.
 | `--decode-errors`=`HANDLER`                            | What to do in case an error is encountered. `ignore`, `strict`, `replace` etc.
-| `--pad-tables`                                         | Use padding to make tables look good.
+| `--pad-tables`                                         | Use padding to make tables look good. With grid mode the padding is computed from the logical columns and never re-splits cell text on pipes. |
+| `--no-grid-tables`                                     | Use the legacy streaming table format instead of grid-faithful column-stable Markdown. |
+| `--grid-json`                                          | Output the parsed table grid as JSON: coordinates, cell states, merged spans and original HTML source positions. |
+| `--grid-table`=`N`                                     | Table group index used by `--grid-window`/`--grid-point` (default `0`). |
+| `--grid-window`=`R0,C0,R1,C1`                           | Output one small inclusive zero-based window of a grid as JSON; merged bodies appear once and covered slots reference their source. |
+| `--grid-point`=`R,C`                                   | Output one grid coordinate as JSON, resolving a covered slot to its source cell. |
 | `--default-image-alt`=`Image_Here`                     | Inserts the given `alt` text whenever images are missing `alt` values.
 | `--open-quote`=`"`                                     | Inserts the given text when opening a quote. Defaults to `"`.
 | `--close-quote`=`"`                                    | Inserts the given text when closing a quote. Defaults to `"`.
+
+
+Grid-faithful merged tables
+----------------------------
+
+By default (`TABLE_GRID = True`) every `<table>` is placed on a logical
+grid that honors `colspan` and `rowspan`.  Every output row has exactly one
+slot per logical column, literal `|` characters inside cell bodies are
+escaped, and a slot covered by a merge carries a source coordinate such as
+`↩R2C1` (origin row 2, column 1, one-based).  Real but blank cells
+(`<td></td>`) stay `origin` with `empty: true`; a coordinate with no cell
+and no spanning cell is `missing`; a covered coordinate is `covered` with an
+`owner`.
+
+```python
+import html2text
+
+md = html2text.html2text(html, bodywidth=0)          # grid Markdown by default
+padded = html2text.HTML2Text(bodywidth=0)
+padded.pad_tables = True                              # width-padding switch
+md_padded = padded.handle(html)
+```
+
+The `html2text.table_grid` module provides the position data and the
+small-window API used by handover rounds that query scattered rectangles in
+different orders:
+
+```python
+from html2text.table_grid import TablePage, parse_markdown_tables
+
+page = TablePage.from_html(html)        # parse all table groups once
+page.tables                             # one TableGrid per <table> group
+
+grid = page.tables[0]
+grid.nrows, grid.ncols                  # logical grid size
+grid.point(row, col)                    # one Slot: origin/covered/missing
+grid.to_dict()                          # cells + dense grid + HTML source locators
+grid.to_json()                          # the data deliverable
+
+window = grid.window(row_start, col_start, row_end, col_end)
+window.markdown()                       # column-stable Markdown for the window
+window.to_dict()                        # dense slots + sources (body once each)
+window.handover_markdown()             # table plus external-source notes
+
+# Re-read any produced Markdown by column:
+rows = parse_markdown_tables(md)[0]    # list of rows of unescaped cells
+```
+
+A runnable end-to-end example with generated artifacts lives in
+`examples/table_grid/` (`handover.html`, `build_handover.py`,
+`handover.md`, `handover_padded.md`, `handover_grid.json`,
+`handover_windows.json`).  The scale, memory and speed gates are exercised
+by `test/test_table_grid.py`.

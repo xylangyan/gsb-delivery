@@ -1,7 +1,8 @@
 import argparse
+import json
 import sys
 
-from . import HTML2Text, config
+from . import HTML2Text, config, table_grid
 from ._version import __version_tuple__ as __version__
 
 
@@ -31,6 +32,44 @@ def main() -> None:
         action="store_true",
         default=config.PAD_TABLES,
         help="pad the cells to equal column width in tables",
+    )
+    p.add_argument(
+        "--no-grid-tables",
+        dest="table_grid",
+        action="store_false",
+        default=config.TABLE_GRID,
+        help="use the legacy streaming table format instead of grid-faithful "
+        "column-stable Markdown with colspan/rowspan positions",
+    )
+    p.add_argument(
+        "--grid-json",
+        dest="grid_json",
+        action="store_true",
+        help="output the parsed table grid data (coordinates, cell sources and "
+        "states) as JSON instead of Markdown",
+    )
+    p.add_argument(
+        "--grid-table",
+        dest="grid_table",
+        type=int,
+        default=0,
+        help="table group index used by --grid-window/--grid-point (default: 0)",
+    )
+    p.add_argument(
+        "--grid-window",
+        dest="grid_window",
+        default=None,
+        metavar="ROW0,COL0,ROW1,COL1",
+        help="output one small window of the grid as JSON; coordinates are "
+        "0-based and the end is inclusive",
+    )
+    p.add_argument(
+        "--grid-point",
+        dest="grid_point",
+        default=None,
+        metavar="ROW,COL",
+        help="output the single grid coordinate as JSON (follows covered slots "
+        "to their source cell)",
     )
     p.add_argument(
         "--no-wrap-links",
@@ -296,6 +335,54 @@ def main() -> None:
         print(warning)
         raise err
 
+    if args.grid_json or args.grid_window or args.grid_point:
+        page = table_grid.TablePage.from_html(html)
+        if (args.grid_window or args.grid_point) and (
+            args.grid_table < 0 or args.grid_table >= len(page.tables)
+        ):
+            raise SystemExit(
+                "--grid-table {} is out of range; document has {} "
+                "table group(s)".format(args.grid_table, len(page.tables))
+            )
+        if args.grid_window:
+            try:
+                bounds = [int(part) for part in args.grid_window.split(",")]
+            except ValueError as exc:
+                raise SystemExit(
+                    "--grid-window expects ROW0,COL0,ROW1,COL1 integers"
+                ) from exc
+            if len(bounds) != 4:
+                raise SystemExit(
+                    "--grid-window expects ROW0,COL0,ROW1,COL1 (4 values)"
+                )
+            try:
+                window = page.window(args.grid_table, *bounds)
+            except IndexError as exc:
+                raise SystemExit(str(exc)) from exc
+            sys.stdout.write(window.to_json())
+            sys.stdout.write("\n")
+            return
+        if args.grid_point:
+            try:
+                row_text, col_text = args.grid_point.split(",")
+                row, col = int(row_text), int(col_text)
+            except ValueError as exc:
+                raise SystemExit("--grid-point expects ROW,COL integers") from exc
+            try:
+                slot = page.point(args.grid_table, row, col)
+            except IndexError as exc:
+                raise SystemExit(str(exc)) from exc
+            payload = {"slot": slot.to_dict()}
+            owner = slot.owner_cell()
+            if owner is not None:
+                payload["source_cell"] = owner.to_dict()
+            sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2))
+            sys.stdout.write("\n")
+            return
+        sys.stdout.write(page.to_json())
+        sys.stdout.write("\n")
+        return
+
     h = HTML2Text(baseurl=baseurl)
     # handle options
     if args.ul_style_dash:
@@ -331,6 +418,7 @@ def main() -> None:
     h.wrap_list_items = args.wrap_list_items
     h.wrap_tables = args.wrap_tables
     h.pad_tables = args.pad_tables
+    h.table_grid = args.table_grid
     h.default_image_alt = args.default_image_alt
     h.open_quote = args.open_quote
     h.close_quote = args.close_quote

@@ -53,6 +53,11 @@ DECODE_ERRORS = "strict"
 DEFAULT_IMAGE_ALT = ""
 PAD_TABLES = False
 
+# Place tables on a logical grid that preserves colspan/rowspan positions,
+# emits column-stable Markdown and escapes literal pipes inside cells.
+# Set to False to keep the legacy streaming pipe-table output.
+TABLE_GRID = True
+
 # Convert links with same href and text to <href> format
 # if they are absolute links
 USE_AUTOMATIC_LINKS = True

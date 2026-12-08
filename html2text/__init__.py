@@ -8,7 +8,7 @@ import urllib.parse as urlparse
 from textwrap import wrap
 from typing import Dict, List, Optional, Tuple, Union
 
-from . import config
+from . import config, table_grid
 from ._typing import OutCallback
 from ._version import __version_tuple__
 from .elements import AnchorElement, ListElement
@@ -30,6 +30,39 @@ from .utils import (
 )
 
 __version__ = __version_tuple__
+
+# Formatting options copied onto the converter used for individual table
+# cells so cell bodies inherit the parent conversion style.
+_TABLE_CELL_OPTION_ATTRS = (
+    "unicode_snob",
+    "escape_snob",
+    "links_each_paragraph",
+    "inline_links",
+    "protect_links",
+    "skip_internal_links",
+    "ignore_links",
+    "ignore_mailto_links",
+    "ignore_images",
+    "images_as_html",
+    "images_to_alt",
+    "images_with_size",
+    "default_image_alt",
+    "ignore_emphasis",
+    "google_doc",
+    "ul_item_mark",
+    "emphasis_mark",
+    "strong_mark",
+    "hide_strikethrough",
+    "single_line_break",
+    "use_automatic_links",
+    "mark_code",
+    "backquote_code_style",
+    "wrap_list_items",
+    "open_quote",
+    "close_quote",
+    "include_sup_sub",
+    "google_list_indent",
+)
 
 # TODO:
 # Support decoded entities with UNIFIABLE.
@@ -84,6 +117,8 @@ class HTML2Text(html.parser.HTMLParser):
         self.wrap_links = config.WRAP_LINKS  # covered in cli
         self.wrap_tables = config.WRAP_TABLES
         self.pad_tables = config.PAD_TABLES  # covered in cli
+        self.table_grid = config.TABLE_GRID  # covered in cli
+        self.table_grid_covered = table_grid.REFERENCE
         self.default_image_alt = config.DEFAULT_IMAGE_ALT  # covered in cli
         self.tag_callback = None
         self.open_quote = config.OPEN_QUOTE  # covered in cli
@@ -146,13 +181,85 @@ class HTML2Text(html.parser.HTMLParser):
 
     def handle(self, data: str) -> str:
         self.start = True
-        self.feed(data)
+        grid_plan = self._prepare_table_grid(data)
+        feed_data = grid_plan[0] if grid_plan is not None else data
+        self.feed(feed_data)
         self.feed("")
         markdown = self.optwrap(self.finish())
+        if grid_plan is not None:
+            return self._substitute_table_grid(markdown, grid_plan[1])
         if self.pad_tables:
             return pad_tables_in_text(markdown)
         else:
             return markdown
+
+    def _prepare_table_grid(
+        self, data: str
+    ) -> Optional[Tuple[str, List[Tuple[str, "table_grid.TableGrid"]]]]:
+        """Replace top-level tables with sentinels and build their grids.
+
+        The main parser then converts all non-table content exactly as before;
+        each table is rendered from the grid model after wrapping.  Returns
+        ``None`` when the legacy streaming table path must be used.
+        """
+        if (
+            not self.table_grid
+            or self.ignore_tables
+            or self.bypass_tables
+            or self.wrap_tables
+            or not re.search(r"<table\b", data, re.IGNORECASE)
+        ):
+            return None
+
+        cell_converter = self._build_table_cell_converter().handle
+        page = table_grid.TablePage.from_html(data, cell_converter=cell_converter)
+        replacements: List[Tuple[str, table_grid.TableGrid]] = []
+        pieces: List[str] = []
+        last_end = 0
+        for index, grid in enumerate(page.top_level_tables):
+            token = "GSBTableGridSentinel{}_{}".format(id(self), index)
+            while token in data:
+                token += "x"
+            pieces.append(data[last_end : grid.source_start])
+            # The placeholder carries block semantics so the converter keeps
+            # the table slot on its own paragraph line instead of flowing
+            # the sentinel into neighbouring text.
+            pieces.append("<p>" + token + "</p>")
+            replacements.append((token, grid))
+            last_end = grid.source_end
+        pieces.append(data[last_end:])
+        return "".join(pieces), replacements
+
+    def _build_table_cell_converter(self) -> "HTML2Text":
+        cell_converter = HTML2Text(baseurl=self.baseurl, bodywidth=0)
+        for attr in _TABLE_CELL_OPTION_ATTRS:
+            if hasattr(self, attr):
+                setattr(cell_converter, attr, getattr(self, attr))
+        cell_converter.body_width = 0
+        cell_converter.table_grid = False
+        cell_converter.pad_tables = False
+        cell_converter.wrap_tables = False
+        return cell_converter
+
+    def _substitute_table_grid(
+        self,
+        markdown: str,
+        replacements: List[Tuple[str, "table_grid.TableGrid"]],
+    ) -> str:
+        for token, grid in replacements:
+            table_markdown = grid.render_markdown(
+                pad=self.pad_tables,
+                covered_style=self.table_grid_covered,
+            )
+            pattern = re.compile(
+                r"^[ \t]*" + re.escape(token) + r"[ \t]*(?:  )?$", re.M
+            )
+            markdown, count = pattern.subn(
+                lambda _match: table_markdown, markdown, count=1
+            )
+            if count == 0 and token in markdown:
+                markdown = markdown.replace(token, table_markdown)
+        return markdown
 
     def outtextf(self, s: str) -> None:
         self.outtextlist.append(s)
@@ -1020,9 +1127,16 @@ class HTML2Text(html.parser.HTMLParser):
         return result
 
 
-def html2text(html: str, baseurl: str = "", bodywidth: Optional[int] = None) -> str:
+def html2text(
+    html: str,
+    baseurl: str = "",
+    bodywidth: Optional[int] = None,
+    table_grid: Optional[bool] = None,
+) -> str:
     if bodywidth is None:
         bodywidth = config.BODY_WIDTH
     h = HTML2Text(baseurl=baseurl, bodywidth=bodywidth)
+    if table_grid is not None:
+        h.table_grid = table_grid
 
     return h.handle(html)
