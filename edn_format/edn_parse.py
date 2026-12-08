@@ -2,6 +2,7 @@
 from __future__ import absolute_import, division, print_function, unicode_literals
 
 import datetime
+import threading
 import uuid
 from collections import deque
 
@@ -230,10 +231,29 @@ def parse_all(text, input_encoding='utf-8', debug=False,
     if not isinstance(text, unicode):
         text = text.decode(input_encoding)
 
-    # See http://www.dabeaz.com/ply/ply.html#ply_nn36
-    p = ply.yacc.yacc(debug=debug, write_tables=write_ply_tables)
-    expressions = p.parse(text, lexer=lex())
+    parser, parser_lexer = _reader(debug, write_ply_tables)
+    expressions = parser.parse(text, lexer=parser_lexer)
     return list(expressions)
+
+
+# Parser/lexer construction runs PLY's rule reflection and validation, which
+# costs more than parsing a short document.  Reuse one pair per thread; the
+# PLY parser keeps its stacks on the parser object, so sharing across threads
+# would race.  ``debug`` and non-default table handling bypass the cache.
+_reader_state = threading.local()
+
+
+def _reader(debug, write_ply_tables):
+    if debug:
+        return (ply.yacc.yacc(debug=debug, write_tables=write_ply_tables),
+                lex())
+    cached = getattr(_reader_state, 'reader', None)
+    if cached is not None:
+        return cached
+    parser = ply.yacc.yacc(debug=False, write_tables=write_ply_tables)
+    parser_lexer = lex()
+    _reader_state.reader = (parser, parser_lexer)
+    return parser, parser_lexer
 
 
 def parse(text, **kwargs):

@@ -9,6 +9,17 @@ from .exceptions import EDNDecodeError
 from .immutable_dict import ImmutableDict
 from .immutable_list import ImmutableList
 from .char import Char
+from .intake import (
+    ConflictError,
+    DecimalSlot,
+    Dispatch,
+    DispatchError,
+    ExactDecimalMap,
+    Ledger,
+    RecordError,
+    decimal_flags,
+    decimal_key,
+)
 
 __all__ = (
     'ImmutableList',
@@ -19,7 +30,16 @@ __all__ = (
     'Char',
     'TaggedElement',
     'EDNDecodeError',
+    'ConflictError',
+    'DecimalSlot',
+    'Dispatch',
+    'DispatchError',
+    'ExactDecimalMap',
+    'Ledger',
+    'RecordError',
     'add_tag',
+    'decimal_flags',
+    'decimal_key',
     'dumps',
     'loads',
     'loads_all',

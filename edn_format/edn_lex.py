@@ -260,17 +260,18 @@ def t_STRING(t):
 
 def t_FLOAT(t):
     r"""[+-]?\d+(?:(?:\.\d+([eE][+-]?\d+)?|[eE][+-]?\d+)M?|M)"""
-    e_value = 0
-    if 'e' in t.value or 'E' in t.value:
-        matches = re.search(r'[eE]([+-]?\d+)M?$', t.value)
-        if matches is None:
-            raise EDNDecodeError('Invalid float : {}'.format(t.value))
-        e_value = int(matches.group(1))
     if t.value.endswith('M'):
-        ctx = decimal.getcontext()
-        t.value = decimal.Decimal(t.value[:-1]) * ctx.power(1, e_value)
+        # Build the exact value directly from the literal.  Decimal
+        # construction is context-free, unlike the old
+        # ``Decimal(...) * ctx.power(1, exponent)`` which applied the
+        # caller's precision and rounding (and set Rounded/Inexact for
+        # otherwise exact literals).
+        try:
+            t.value = decimal.Decimal(t.value[:-1])
+        except decimal.InvalidOperation:
+            raise EDNDecodeError('Invalid float : {}'.format(t.value))
     else:
-        t.value = float(t.value) * pow(1, e_value)
+        t.value = float(t.value)
     return t
 
 
