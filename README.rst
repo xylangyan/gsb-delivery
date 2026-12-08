@@ -449,6 +449,42 @@ And for decoding:
 
 
       
+Paged, Resumable Replay of Rotated Logs
+---------------------------------------
+
+:mod:`hdrh.replay` adds paged, resumable playback of several rotated histogram
+log volumes on top of the single-file, forward-only :class:`HistogramLogReader`.
+
+- ``PagedReplayReader`` streams physical volumes in order and returns one
+  half-open ``[start, end)`` window (a page) at a time, using absolute,
+  relative or native (raw) time bases. A line read physically but not handed
+  to the caller because it lands on a window end is rewound, so the next page
+  or a resumed reader presents the boundary sample exactly once.
+- Checkpoints are byte-exact JSON cursors. Resuming from a checkpoint never
+  reopens an earlier volume and never duplicates a delivered interval.
+- Identity is the physical origin ``(volume id, line number)`` by default, so
+  two stations emitting the same tag and identical bytes stay distinct. A line
+  relocated onto another physical volume during rotation may carry an
+  ``Origin=<n>,`` marker; lines sharing that sequence number are treated as one
+  logical occurrence and de-duplicated.
+- ``scan_truth`` is an independent, deliberately simpler oracle parser, and
+  ``reconcile`` cross-checks every paged read against it (window range, time
+  basis, tag, origin and raw encoding). It also accepts a faulty reader
+  factory so tests can show the exact page on which a wrong page position, a
+  wrong time basis or a wrong de-duplication identity surfaces.
+- Histoblobs are only decoded on demand (e.g. by ``monthly_totals``); paging
+  and reconciliation work on timestamps, tag, origin and raw encoding, so the
+  per-page footprint stays bounded on hundreds-of-MiB volumes.
+
+The regression suite lives in ``test/test_paged_replay.py``. The
+hundreds-of-MiB resume/IO/memory test is marked ``large`` and is skipped by
+``-k 'not large'``::
+
+    pytest test                                 # everything, including the large volume test
+    pytest test -k 'not large'                  # fast suite only
+    pytest test -k large                        # the rotated-volume budget test only
+
+
 Limitations, Caveats and Known Issues
 -------------------------------------
 
