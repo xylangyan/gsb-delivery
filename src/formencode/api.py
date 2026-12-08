@@ -140,14 +140,23 @@ class Invalid(Exception):
         return self.msg
 
     def unpack_errors(self, encode_variables=False, dict_char='.',
-                      list_char='-'):
+                      list_char='-', cell_trace=None):
         """
         Returns the error as a simple data structure -- lists,
         dictionaries, and strings.
 
         If ``encode_variables`` is true, then this will return a flat
         dictionary, encoded with variable_encode
+
+        If ``cell_trace`` is a :class:`formencode.cellgrid.CellTrace`, the
+        compact error paths are translated back to the real physical cell
+        names (preserving original spellings such as leading zeros) and a
+        flat original-name dictionary is returned.  The tracer must have
+        been configured with the same separators as the decode.  This is
+        opt-in and does not change the default behavior.
         """
+        if cell_trace is not None:
+            return cell_trace.translate_errors(self)
         if self.error_list:
             assert not encode_variables, (
                 "You can only encode dictionary errors")

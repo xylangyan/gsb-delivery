@@ -19,6 +19,7 @@ def render(form, defaults=None, errors=None, use_all_keys=False,
            error_class='error', prefix_error=True,
            force_defaults=True, skip_passwords=False,
            data_formencode_form=None, data_formencode_ignore=None,
+           cell_trace=None,
            ):
     """
     Render the ``form`` (which should be a string) given the ``defaults``
@@ -118,6 +119,7 @@ def render(form, defaults=None, errors=None, use_all_keys=False,
         skip_passwords=skip_passwords,
         data_formencode_form=data_formencode_form,
         data_formencode_ignore=data_formencode_ignore,
+        cell_trace=cell_trace,
         )
     p.feed(form)
     p.close()
@@ -233,12 +235,14 @@ class FillingParser(RewritingParser):
                  encoding=None, prefix_error=True,
                  force_defaults=True, skip_passwords=False,
                  data_formencode_form=None, data_formencode_ignore=None,
+                 cell_trace=None,
                  ):
         RewritingParser.__init__(self)
         self.source = None
         self.lines = None
         self.source_pos = None
         self.defaults = defaults
+        self.cell_trace = cell_trace
         self.in_textarea = None
         self.skip_textarea = False
         self.last_textarea_name = None
@@ -295,8 +299,16 @@ class FillingParser(RewritingParser):
             for key, value in unused_errors.items():
                 error_message = self.auto_error_formatter(value)
                 error_message = '<!-- for: %s -->\n%s' % (key, error_message)
+                marker_aliases = []
+                if self.cell_trace is not None:
+                    matcher = getattr(self.cell_trace,
+                                      'normalized_matches', None)
+                    if callable(matcher):
+                        marker_aliases = [
+                            used_name for used_name in self.used_keys
+                            if used_name and matcher(key, used_name)]
                 self.insert_at_marker(
-                    key, error_message)
+                    key, error_message, aliases=marker_aliases)
             unused_errors = {}
         if self.use_all_keys:
             unused = self.defaults.copy()
@@ -324,6 +336,36 @@ class FillingParser(RewritingParser):
 
     def add_key(self, key):
         self.used_keys.add(key)
+
+    def get_error(self, name):
+        """Return the error message for a control name, via trace aliases."""
+        if name in self.errors:
+            return self.errors[name]
+        if name is not None and self.cell_trace is not None:
+            resolver = getattr(self.cell_trace, 'error_for_control', None)
+            if callable(resolver):
+                try:
+                    message = resolver(name, self.errors)
+                except Exception:
+                    message = None
+                if message:
+                    return message
+        return None
+
+    def get_default(self, name, default=None):
+        """Return the default value for a control name, via trace aliases."""
+        if name in self.defaults:
+            return self.defaults[name]
+        if name is not None and self.cell_trace is not None:
+            resolver = getattr(self.cell_trace, 'default_for_control', None)
+            if callable(resolver):
+                try:
+                    value = resolver(name, self.defaults)
+                except Exception:
+                    value = None
+                if value is not None:
+                    return value
+        return default
 
     def handle_starttag(self, tag, attrs, startend=False):
         self.write_pos()
@@ -378,7 +420,7 @@ class FillingParser(RewritingParser):
         if notted:
             name = name.split(None, 1)[1]
         self.in_error = name
-        ok = self.errors.get(name)
+        ok = self.get_error(name)
         if notted:
             ok = not ok
         if not ok:
@@ -398,7 +440,7 @@ class FillingParser(RewritingParser):
             "Name attribute in <form:error> required"
             " if not contained in <form:iferror> at %i:%i" % self.getpos())
         formatter = self.get_attr(attrs, 'format') or 'default'
-        error = self.errors.get(name, '')
+        error = self.get_error(name) or ''
         if error:
             error = self.error_formatters[formatter](error)
             self.write_text(error)
@@ -413,7 +455,7 @@ class FillingParser(RewritingParser):
         name = self.get_attr(attrs, 'name')
         if self.prefix_error:
             self.write_marker(name)
-        value = self.defaults.get(name)
+        value = self.get_default(name)
         if name in self.add_attributes:
             for attr_name, attr_value in self.add_attributes[name].items():
                 if attr_name.startswith('+'):
@@ -422,8 +464,7 @@ class FillingParser(RewritingParser):
                         self.get_attr(attrs, attr_name, '') + attr_value)
                 else:
                     self.set_attr(attrs, attr_name, attr_value)
-        if (self.error_class
-                and self.errors.get(self.get_attr(attrs, 'name'))):
+        if self.error_class and self.get_error(name):
             self.add_class(attrs, self.error_class)
         if t in self.text_input_types:
             if value is None and not self.force_defaults:
@@ -496,10 +537,9 @@ class FillingParser(RewritingParser):
         name = self.get_attr(attrs, 'name')
         if self.prefix_error:
             self.write_marker(name)
-        if (self.error_class
-                and self.errors.get(name)):
+        if self.error_class and self.get_error(name):
             self.add_class(attrs, self.error_class)
-        value = self.defaults.get(name, '')
+        value = self.get_default(name, '')
         if value or self.force_defaults:
             self.write_tag('textarea', attrs)
             self.write_text(html_quote(value))
@@ -524,8 +564,7 @@ class FillingParser(RewritingParser):
         name = self.get_attr(attrs, 'name', False)
         if name and self.prefix_error:
             self.write_marker(name)
-        if (self.error_class
-                and self.errors.get(name)):
+        if self.error_class and self.get_error(name):
             self.add_class(attrs, self.error_class)
         self.in_select = self.get_attr(attrs, 'name', False)
         self.write_tag('select', attrs)
@@ -543,8 +582,11 @@ class FillingParser(RewritingParser):
         assert self.in_select is not None, (
             "<option> outside of <select> at %i:%i" % self.getpos())
         if self.in_select is not False:
-            if self.force_defaults or self.in_select in self.defaults:
-                if self.selected_multiple(self.defaults.get(self.in_select),
+            option_default = self.get_default(self.in_select)
+            if (self.force_defaults
+                    or self.in_select in self.defaults
+                    or option_default is not None):
+                if self.selected_multiple(option_default,
                                           self.get_attr(attrs, 'value', '')):
                     self.set_attr(attrs, 'selected', 'selected')
                     self.add_key(self.in_select)
@@ -575,11 +617,20 @@ class FillingParser(RewritingParser):
     def write_marker(self, marker):
         self._content.append((marker,))
 
-    def insert_at_marker(self, marker, text):
+    def insert_at_marker(self, marker, text, aliases=()):
+        candidate_markers = [marker] + [
+            alias for alias in aliases if alias != marker]
         for i, item in enumerate(self._content):
             if item == (marker,):
                 self._content.insert(i, text)
                 break
+            for candidate in candidate_markers[1:]:
+                if item == (candidate,):
+                    self._content.insert(i, text)
+                    break
+            else:
+                continue
+            break
         else:
             self._content.insert(0, text)
 

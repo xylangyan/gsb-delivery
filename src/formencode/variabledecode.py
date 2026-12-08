@@ -25,6 +25,21 @@ from .api import FancyValidator
 __all__ = ['variable_decode', 'variable_encode', 'NestedVariables']
 
 
+def _trace_event(trace, method_name, **kwargs):
+    """Deliver an optional position-tracing event to a duck-typed trace.
+
+    The default ``trace=None`` path performs no work and keeps the historical
+    decoding behavior exactly.  Tracers (such as
+    :class:`formencode.cellgrid.CellTrace`) implement the observer methods.
+    """
+    if trace is None:
+        return None
+    method = getattr(trace, method_name, None)
+    if callable(method):
+        return method(**kwargs)
+    return None
+
+
 def _sort_key(item):
     """Robust sort key that sorts items with invalid keys last.
 
@@ -34,12 +49,20 @@ def _sort_key(item):
     return not isinstance(key, int), key
 
 
-def variable_decode(d, dict_char='.', list_char='-'):
-    """Decode the flat dictionary d into a nested structure."""
+def variable_decode(d, dict_char='.', list_char='-', trace=None):
+    """Decode the flat dictionary d into a nested structure.
+
+    ``trace`` is an optional duck-typed position tracer.  When given it
+    receives ``record_index`` events for every numeric list segment and
+    ``record_compaction`` events whenever sparse physical indexes are
+    compacted into a dense list.  Ordinary calls without a tracer are
+    unaffected.
+    """
     result = {}
     dicts_to_sort = set()
     known_lengths = {}
     for key, value in d.items():
+        raw_name = key
         keys = key.split(dict_char)
         new_keys = []
         was_repetition_count = False
@@ -55,9 +78,16 @@ def variable_decode(d, dict_char='.', list_char='-'):
                 if not index.isdigit():
                     new_keys.append(key)
                 else:
+                    part_name = key
                     key = maybe_key
                     new_keys.append(key)
                     dicts_to_sort.add(tuple(new_keys))
+                    _trace_event(
+                        trace, 'record_index',
+                        raw_name=raw_name, part_name=part_name,
+                        list_name=maybe_key, index_text=index,
+                        position=int(index), sort_path=tuple(new_keys),
+                        dict_char=dict_char, list_char=list_char)
                     new_keys.append(int(index))
             else:
                 new_keys.append(key)
@@ -105,7 +135,12 @@ def variable_decode(d, dict_char='.', list_char='-'):
             to_sort = none_values
         else:
             to_sort = to_sort.items()
-        to_sort = [x[1] for x in sorted(to_sort, key=_sort_key)]
+        ordered_items = sorted(to_sort, key=_sort_key)
+        _trace_event(
+            trace, 'record_compaction', sort_path=key,
+            ordered_keys=[item[0] for item in ordered_items],
+            padded_length=known_lengths.get(key))
+        to_sort = [x[1] for x in ordered_items]
         if key in known_lengths:
             if len(to_sort) < known_lengths[key]:
                 to_sort.extend([''] * (known_lengths[key] - len(to_sort)))
