@@ -1042,9 +1042,11 @@ def test_timed_rotating_file_handler_deletes_only_own_backups(
     assert sorted(os.listdir(tmp_path)) == sorted(kept)
 
 
-def test_timed_rotating_file_handler_deletes_least_recently_modified(
+def test_timed_rotating_file_handler_deletes_oldest_period_not_least_modified(
     tmp_path, started_in_2010
 ):
+    # The day-2 volume is made to look older than day 1. Retention follows the
+    # real period in each filename, so day 1 is still the one retired.
     for day, mtime in ((1, 2), (2, 1)):
         path = tmp_path / f"app-2010-01-0{day}.log"
         path.touch()
@@ -1053,7 +1055,370 @@ def test_timed_rotating_file_handler_deletes_least_recently_modified(
     with handler, logbook.Flags(errors="raise"):
         _log_on_day(handler, 3, "record")
 
-    assert sorted(os.listdir(tmp_path)) == ["app-2010-01-01.log", "app-2010-01-03.log"]
+    assert sorted(os.listdir(tmp_path)) == ["app-2010-01-02.log", "app-2010-01-03.log"]
+
+
+def test_timed_rotating_file_handler_keeps_periods_updated_by_backfill(
+    tmp_path, started_in_2010
+):
+    # A late backfill appended to a retired volume refreshes its mtime, but the
+    # real period order in the names decides which volumes survive.
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", backup_count=2, format_string="{record.message}"
+    )
+    with handler, logbook.Flags(errors="raise"):
+        _log_on_day(handler, 1, "first")
+        _log_on_day(handler, 2, "second")
+        with open(tmp_path / "app-2010-01-01.log", "a") as backfilled:
+            backfilled.write("backfill\n")
+        _log_on_day(handler, 3, "third")
+
+    assert sorted(os.listdir(tmp_path)) == ["app-2010-01-02.log", "app-2010-01-03.log"]
+    assert (tmp_path / "app-2010-01-02.log").read_text() == "second\n"
+    assert (tmp_path / "app-2010-01-03.log").read_text() == "third\n"
+
+
+def test_timed_rollover_retention_by_period_with_custom_format(
+    tmp_path, started_in_2010
+):
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log",
+        backup_count=2,
+        rollover_format="{basename}{ext}.{timestamp}",
+        format_string="{record.message}",
+    )
+    with handler, logbook.Flags(errors="raise"):
+        _log_on_day(handler, 1, "first")
+        _log_on_day(handler, 2, "second")
+        with open(tmp_path / "app.log.2010-01-01", "a") as backfilled:
+            backfilled.write("backfill\n")
+        _log_on_day(handler, 3, "third")
+
+    assert sorted(os.listdir(tmp_path)) == [
+        "app.log.2010-01-02",
+        "app.log.2010-01-03",
+    ]
+    assert (tmp_path / "app.log.2010-01-03").read_text() == "third\n"
+
+
+def test_timed_rollover_expired_backfill_is_retired_by_period(
+    tmp_path, started_in_2010
+):
+    for day in range(1, 5):
+        (tmp_path / f"app-2010-01-0{day}.log").write_text(f"day{day}\n")
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", backup_count=2, format_string="{record.message}"
+    )
+    with handler, logbook.Flags(errors="raise"):
+        # Expired window: backfilling the oldest period refreshes its mtime,
+        # but periods outside backup_count are still retired by name.
+        with open(tmp_path / "app-2010-01-01.log", "a") as backfilled:
+            backfilled.write("late\n")
+        _log_on_day(handler, 5, "fifth")
+
+    assert sorted(os.listdir(tmp_path)) == [
+        "app-2010-01-04.log",
+        "app-2010-01-05.log",
+    ]
+    assert (tmp_path / "app-2010-01-04.log").read_text() == "day4\n"
+    assert (tmp_path / "app-2010-01-05.log").read_text() == "fifth\n"
+
+
+def test_timed_rollover_retention_by_text_when_strptime_cannot_round_trip(
+    tmp_path, started_in_2010
+):
+    # Naive datetimes render %z as an empty string, so strptime cannot parse
+    # the timestamp back. Retention still orders by the fixed-width text and
+    # retires the oldest period rather than reading modification times.
+    for year in (2008, 2009, 2010):
+        (tmp_path / f"app-{year}.log").write_text(f"{year}\n")
+    with open(tmp_path / "app-2008.log", "a") as backfilled:
+        backfilled.write("late\n")
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log",
+        date_format="%Y%z",
+        backup_count=2,
+        format_string="{record.message}",
+    )
+    with handler, logbook.Flags(errors="raise"):
+        record = logbook.LogRecord("test", logbook.INFO, "current")
+        record.time = datetime(2011, 1, 1)
+        handler.handle(record)
+
+    assert sorted(os.listdir(tmp_path)) == ["app-2010.log", "app-2011.log"]
+
+
+def test_timed_rollover_resubmit_keeps_identical_body_in_real_period(
+    tmp_path, set_clock
+):
+    # Two handoff tickets submit the same body (one only kept the original
+    # event number). Neither is dropped nor written to another period's file.
+    set_clock(datetime(2010, 1, 2, tzinfo=timezone.utc))
+    (tmp_path / "app-2010-01-01.log").write_text("day1\n")
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", format_string="{record.message}"
+    )
+    with handler, logbook.Flags(errors="raise"):
+        _log_on_day(handler, 2, "same-body")
+        _log_on_day(handler, 2, "same-body")  # resubmitted original event
+
+    assert sorted(os.listdir(tmp_path)) == [
+        "app-2010-01-01.log",
+        "app-2010-01-02.log",
+    ]
+    assert (tmp_path / "app-2010-01-01.log").read_text() == "day1\n"
+    assert (tmp_path / "app-2010-01-02.log").read_text() == "same-body\nsame-body\n"
+
+
+def test_timed_rollover_reopens_empty_volume_left_by_crash(tmp_path, set_clock):
+    # Power loss after a rollover reserved the new period's filename but before
+    # it opened the file. Both handoff tickets continue that one real volume.
+    set_clock(datetime(2010, 1, 1, tzinfo=timezone.utc))
+    first = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", format_string="{record.message}"
+    )
+    with first, logbook.Flags(errors="raise"):
+        _log_on_day(first, 1, "day1")
+
+    (tmp_path / "app-2010-01-02.log").touch()  # reserved but never delivered
+    set_clock(datetime(2010, 1, 2, tzinfo=timezone.utc))
+    restarted = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", format_string="{record.message}"
+    )
+    with restarted, logbook.Flags(errors="raise"):
+        _log_on_day(restarted, 2, "ticket-a")  # reads the pending suffix
+        _log_on_day(restarted, 2, "ticket-b-resubmit")  # original event number
+
+    assert sorted(os.listdir(tmp_path)) == [
+        "app-2010-01-01.log",
+        "app-2010-01-02.log",
+    ]
+    assert (tmp_path / "app-2010-01-01.log").read_text() == "day1\n"
+    assert (
+        tmp_path / "app-2010-01-02.log"
+    ).read_text() == "ticket-a\nticket-b-resubmit\n"
+
+
+def test_timed_rollover_crash_keeps_each_volume_a_complete_period(tmp_path, set_clock):
+    set_clock(datetime(2010, 1, 1, tzinfo=timezone.utc))
+    first = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", format_string="{record.message}"
+    )
+    with first, logbook.Flags(errors="raise"):
+        for day in (1, 2, 3):
+            _log_on_day(first, day, f"day{day}")
+
+    # Crash while reserving the day-4 volume: an empty suffix on disk.
+    (tmp_path / "app-2010-01-04.log").touch()
+    set_clock(datetime(2010, 1, 4, tzinfo=timezone.utc))
+    restarted = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", format_string="{record.message}"
+    )
+    with restarted, logbook.Flags(errors="raise"):
+        _log_on_day(restarted, 4, "recovered")
+
+    expected = {1: "day1\n", 2: "day2\n", 3: "day3\n", 4: "recovered\n"}
+    assert sorted(os.listdir(tmp_path)) == [
+        f"app-2010-01-0{day}.log" for day in range(1, 5)
+    ]
+    for day, body in expected.items():
+        assert (tmp_path / f"app-2010-01-0{day}.log").read_text() == body
+
+
+def test_timed_rollover_fixed_name_recovers_renamed_current(tmp_path, set_clock):
+    set_clock(datetime(2010, 1, 1, tzinfo=timezone.utc))
+    kwargs = dict(
+        timed_filename_for_current=False,
+        rollover_format="{basename}{ext}.{timestamp}",
+        format_string="{record.message}",
+    )
+    first = logbook.TimedRotatingFileHandler(tmp_path / "app.log", **kwargs)
+    with first, logbook.Flags(errors="raise"):
+        _log_on_day(first, 1, "day1")
+    first.close()
+
+    # Crash window for fixed names: the current file was renamed to its period
+    # but the replacement current file was never created.
+    os.rename(tmp_path / "app.log", tmp_path / "app.log.2010-01-01")
+    set_clock(datetime(2010, 1, 2, tzinfo=timezone.utc))
+    restarted = logbook.TimedRotatingFileHandler(tmp_path / "app.log", **kwargs)
+    with restarted, logbook.Flags(errors="raise"):
+        _log_on_day(restarted, 2, "day2")
+
+    assert sorted(os.listdir(tmp_path)) == ["app.log", "app.log.2010-01-01"]
+    assert (tmp_path / "app.log.2010-01-01").read_text() == "day1\n"
+    assert (tmp_path / "app.log").read_text() == "day2\n"
+
+
+def test_timed_rollover_retention_never_opens_other_volumes(tmp_path, started_in_2010):
+    class RecordingHandler(logbook.TimedRotatingFileHandler):
+        opened = []
+
+        def _open(self, mode=None):
+            self.opened.append(self._filename)
+            return super()._open(mode)
+
+    for day in (1, 2, 3):
+        (tmp_path / f"app-2010-01-0{day}.log").write_text(f"body{day}\n")
+    handler = RecordingHandler(
+        tmp_path / "app.log", backup_count=2, format_string="{record.message}"
+    )
+    with handler, logbook.Flags(errors="raise"):
+        _log_on_day(handler, 4, "day4")
+
+    # Looking up an old ticket / enforcing retention reads names only: the
+    # surviving backup volume's contents are never opened, and days 1-2 are
+    # retired by their real period rather than touched.
+    assert handler.opened == [str(tmp_path / "app-2010-01-04.log")]
+    assert sorted(os.listdir(tmp_path)) == [
+        "app-2010-01-03.log",
+        "app-2010-01-04.log",
+    ]
+    assert (tmp_path / "app-2010-01-03.log").read_text() == "body3\n"
+
+
+def _seed_archived_volumes(directory, count):
+    start = datetime(2009, 1, 1)
+    for index in range(count):
+        day = start + timedelta(days=index)
+        (directory / f"app-{day:%Y-%m-%d}.log").touch()
+
+
+def test_timed_rollover_concurrent_writers_keep_periods_complete(tmp_path, set_clock):
+    _seed_archived_volumes(tmp_path, 300)
+    set_clock(datetime(2010, 1, 1, tzinfo=timezone.utc))
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", backup_count=10_000, format_string="{record.message}"
+    )
+    expected = {day: set() for day in range(1, 6)}
+    # Both writers finish one whole shift (day) before either starts the next,
+    # so every volume holds exactly one real period's records.
+    barrier = threading.Barrier(2)
+
+    def write_series(thread_id):
+        for day in range(1, 6):
+            barrier.wait()
+            for seq in range(40):
+                message = f"t{thread_id}-d{day}-{seq}"
+                expected[day].add(message)
+                _log_on_day(handler, day, message)
+            barrier.wait()
+
+    def backfill_old_volume():
+        path = tmp_path / "app-2009-01-01.log"
+        for _ in range(50):
+            with open(path, "a") as old:
+                old.write("backfill\n")
+
+    with handler, logbook.Flags(errors="raise"):
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            futures = [executor.submit(write_series, tid) for tid in (0, 1)]
+            futures.append(executor.submit(backfill_old_volume))
+            for future in futures:
+                future.result(timeout=30)
+
+    for day in range(1, 6):
+        lines = set((tmp_path / f"app-2010-01-0{day}.log").read_text().splitlines())
+        assert lines == expected[day]
+
+
+def _p95(values):
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, int(len(ordered) * 0.95))
+    return ordered[index]
+
+
+def _time_current_shift_writes(handler, iterations, backfill_path=None):
+    timings = []
+    stop = threading.Event()
+
+    def backfill():
+        while not stop.wait(0.0005):
+            with open(backfill_path, "a") as old:
+                old.write("backfill\n")
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(backfill) if backfill_path is not None else None
+        for _ in range(iterations):
+            record = logbook.LogRecord("test", logbook.INFO, "current")
+            record.time = datetime(2010, 1, 1)
+            begin = time.perf_counter()
+            handler.handle(record)
+            timings.append(time.perf_counter() - begin)
+        stop.set()
+        if future is not None:
+            future.result(timeout=30)
+    return timings
+
+
+def _measure_shift_p95(directory, archived, set_clock):
+    directory.mkdir(parents=True, exist_ok=True)
+    set_clock(datetime(2010, 1, 1, tzinfo=timezone.utc))
+    if archived:
+        _seed_archived_volumes(directory, archived)
+    backfill = directory / "app-2009-01-01.log"
+    backfill.touch()
+    handler = logbook.TimedRotatingFileHandler(
+        directory / "app.log", backup_count=10_000, format_string="{record.message}"
+    )
+    with handler, logbook.Flags(errors="raise"):
+        return _p95(_time_current_shift_writes(handler, 800, backfill_path=backfill))
+
+
+def _median(values):
+    ordered = sorted(values)
+    return ordered[len(ordered) // 2]
+
+
+def test_timed_rollover_current_shift_p95_with_archive_and_backfill(
+    tmp_path, set_clock
+):
+    # Measure each empty-directory baseline back to back with a 300-volume run,
+    # alternating which goes first, so the pair shares the same machine load.
+    # The median per-round ratio ignores an isolated scheduling blip instead of
+    # comparing medians taken in different load windows.
+    ratios = []
+    for round_index in range(5):
+        base_dir = tmp_path / f"baseline-{round_index}"
+        loaded_dir = tmp_path / f"loaded-{round_index}"
+        if round_index % 2:
+            loaded = _measure_shift_p95(loaded_dir, 300, set_clock)
+            baseline = _measure_shift_p95(base_dir, 0, set_clock)
+        else:
+            baseline = _measure_shift_p95(base_dir, 0, set_clock)
+            loaded = _measure_shift_p95(loaded_dir, 300, set_clock)
+        ratios.append(loaded / baseline)
+
+    # Same-period emits never scan the archive, so hundreds of archived volumes
+    # must not double the normal current-shift write latency.
+    assert _median(ratios) < 2.0
+
+
+def test_timed_rollover_same_period_emits_never_scan_archive(
+    tmp_path, set_clock, monkeypatch
+):
+    _seed_archived_volumes(tmp_path, 300)
+    set_clock(datetime(2010, 1, 1, tzinfo=timezone.utc))
+    handler = logbook.TimedRotatingFileHandler(
+        tmp_path / "app.log", backup_count=10_000, format_string="{record.message}"
+    )
+    scans = []
+    real_scandir = os.scandir
+
+    def counting_scandir(path):
+        scans.append(path)
+        return real_scandir(path)
+
+    monkeypatch.setattr(logbook.handlers.os, "scandir", counting_scandir)
+    with handler, logbook.Flags(errors="raise"):
+        for _ in range(20):
+            _log_on_day(handler, 1, "current-shift")
+
+    # Looking up old tickets / writing the current shift never reads across
+    # archived volumes; a scan happens only on an actual rollover.
+    assert scans == []
+    _log_on_day(handler, 2, "rolls")
+    assert len(scans) == 1
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Requires POSIX symlinks")

@@ -1098,12 +1098,19 @@ def _timed_rollover_regex(rollover_format, date_format, basename, ext):
         "ext": re.escape(ext),
     }
     pattern = ""
+    timestamp_named = False
     for literal, field, spec, conversion in StrFormatter().parse(rollover_format):
         pattern += re.escape(literal)
         if field is not None:
             if spec or conversion or field not in fields:
                 return None
-            pattern += fields[field]
+            replacement = fields[field]
+            if field == "timestamp":
+                if not timestamp_named:
+                    # Named once so callers can recover the real period.
+                    replacement = f"(?P<timestamp>{replacement})"
+                    timestamp_named = True
+            pattern += replacement
     return re.compile(pattern, re.ASCII)
 
 
@@ -1218,24 +1225,46 @@ class TimedRotatingFileHandler(FileHandler):
         """Returns a list with the files that have to be deleted when
         a rollover occours.
         """
-        directory = os.path.dirname(self._filename)
-        files = []
-        rollover_regex = self._rollover_regex()
-        if rollover_regex is None:
-            return files
-        with os.scandir(directory) as entries:
-            for entry in entries:
-                if rollover_regex.fullmatch(entry.path):
-                    try:
-                        if entry.is_file():
-                            files.append((entry.stat().st_mtime, entry.path))
-                    except OSError:
-                        pass
-        files.sort()
+        # Retention follows the real period in each volume's name, never the
+        # modification time: a backfill appended to an old period must not make
+        # that retired volume look newer than the volumes that replaced it.
+        files = self._volume_periods()
+        files.sort(key=lambda item: item[0])
         if self.backup_count > 1:
             return files[: -self.backup_count + 1]
-        else:
-            return files[:]
+        return files
+
+    def _volume_periods(self):
+        """Returns ``(order, path)`` pairs for every own rolled-over volume.
+
+        ``order`` is the parsed period. Formats ``strptime`` cannot round-trip
+        (for example an optional ``%z`` left out, or ``%G`` without ``%V``)
+        fall back to the fixed-width timestamp text, which orders identically
+        for a single `date_format`. Only files whose names match
+        `rollover_format` and `date_format` are considered, so other handlers'
+        logs and unreadable entries are ignored.
+        """
+        directory = os.path.dirname(self._filename)
+        rollover_regex = self._rollover_regex()
+        if rollover_regex is None or not os.path.isdir(directory):
+            return []
+        volumes = []
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                match = rollover_regex.fullmatch(entry.path)
+                if match is None or "timestamp" not in match.groupdict():
+                    continue
+                timestamp = match.group("timestamp")
+                try:
+                    if not entry.is_file():
+                        continue
+                    order = (True, datetime.strptime(timestamp, self.date_format))
+                except ValueError:
+                    order = (False, timestamp)
+                except OSError:
+                    continue
+                volumes.append((order, entry.path))
+        return volumes
 
     def _rollover_regex(self):
         return _timed_rollover_regex(
@@ -1258,6 +1287,8 @@ class TimedRotatingFileHandler(FileHandler):
                 os.remove(filename)
 
         if self.timed_filename_for_current:
+            # Append mode: a volume another process already opened for this
+            # period is continued rather than overwritten.
             self._filename = self.generate_timed_filename(new_timestamp)
         self._timestamp = new_timestamp
 
