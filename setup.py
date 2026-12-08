@@ -16,6 +16,7 @@ setup(
     python_requires=">=3.10",
     install_requires=[],
     author="Andy Everitt",
+    entry_points={"console_scripts": ["gcode-audit=gcodeparser.motion:main"]},
     author_email="andreweveritt@e3d-online.com",
     description="Python gcode parser",
     long_description=README,

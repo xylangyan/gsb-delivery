@@ -1,5 +1,17 @@
 __version__ = "0.3.0"
-__all__ = ["parse_gcode_lines", "GcodeParser", "GcodeLine", "Commands", "infer_element_type", "parse_parameters"]
+__all__ = [
+    "parse_gcode_lines",
+    "GcodeParser",
+    "GcodeLine",
+    "Commands",
+    "infer_element_type",
+    "parse_parameters",
+    "Zone",
+    "ZoneAudit",
+    "AuditCheckpoint",
+    "audit_gcode",
+    "audit_volumes",
+]
 
 import io
 import re
@@ -227,3 +239,6 @@ def parse_parameters(line: str) -> dict[str, float | str | bool]:
         params[element[0].upper()] = element_type(element[1])
 
     return params
+
+
+from .motion import AuditCheckpoint, Zone, ZoneAudit, audit_gcode, audit_volumes
