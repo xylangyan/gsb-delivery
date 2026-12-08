@@ -523,10 +523,12 @@ def test_file_with_id_resume_two_namespaces(repo, tmpdir):
         "commits",
         "one",
         "one_version",
+        "one_version_field",
         "columns",
         "one_changed",
         "two",
         "two_version",
+        "two_version_field",
         "two_changed",
     }
     # Should be five versions: Gin, Tonic -> Tonic 2, Rum -> Rum Pony

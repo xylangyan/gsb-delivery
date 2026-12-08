@@ -261,6 +261,25 @@ The `columns` table stores column names. It is referenced by `item_changed`.
 - `name` - the name of the column.
 - `namespace` - a foreign key to `namespaces`, for if multiple file histories are sharing the same database.
 
+#### item_version_field (typed field-level audit trail)
+
+The `item_version_field` table stores, for every field of every recorded version, the value as it really was in that commit together with its original JSON type and whether the field changed along the selected Git parent edge. It is the table to query when the sparse `item_version` columns (which use `null` both for "unchanged" and for an explicit null) are ambiguous.
+
+- `item_version` - a foreign key to a row in `item_version`.
+- `column` - a foreign key to a row in `columns`.
+- `kind` - the original type marker: `null`, `absent`, `boolean`, `integer`, `float`, `text` or `json`.
+- `value` - the JSON-encoded absolute value in this version, or `null` for the `null` and `absent` kinds. A text `"1"`, an integer `1`, a boolean `true` and an array-looking text string `"[1]"` are all stored differently, so same-looking report values can be told apart.
+- `changed` - `1` if this field changed along the chosen parent edge, otherwise `0`.
+
+`kind = 'absent'` means the key was missing from the record (a deleted key), which is distinct from `kind = 'null'`, where the key was present but explicitly set to `null`. Because each row carries the absolute value, any version can be reconstructed from SQLite alone without re-opening Git.
+
+The selected parent edge of every ingested commit is also available through the `{namespace}_edge` view (`commit_hash`, `parent_hash`, `commit_at`). Two helper commands are provided:
+
+- `git-history edges database.db` prints each ingested commit with the parent hash it was diffed against.
+- `git-history reconstruct database.db ITEM_ID` prints every stored version of one item as JSON, rebuilt purely from `item_version_field` with original types restored.
+
+Commits are walked in Git topological order (parents before children) rather than by commit date, so out-of-order commits and merge branches are handled without using publish timestamps to infer edges.
+
 #### Reserved column names
 
 <!-- [[[cog
@@ -280,6 +299,7 @@ If you have a column with a name such as `_commit_` it will be renamed too, addi
 
 - `--repo DIRECTORY_OR_URL` - the path to the Git repository, or a URL to clone. If not specified, uses the current working directory. URLs can be HTTPS (e.g. `https://github.com/user/repo`) or SSH (e.g. `git@github.com:user/repo`).
 - `--branch TEXT` - the Git branch to analyze - defaults to `main`.
+- `--parent INTEGER` - which Git parent edge to diff against at merge commits, 0-indexed in Git order (`0` = first parent, `1` = second parent). Defaults to the first parent. Single-parent commits always use their only parent. The edge actually used is stored in the `commits.parent` column so it can be audited from SQLite.
 - `--id TEXT` - as described above: pass one or more columns that uniquely identify a record, so that changes to that record can be calculated over time.
 - `--full-versions` - instead of recording just the columns that have changed in the `item_version` table record a full copy of each version of theh item.
 - `--ignore TEXT` - one or more columns to ignore - they will not be included in the resulting database.
