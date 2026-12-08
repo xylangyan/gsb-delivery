@@ -208,6 +208,17 @@ To group by a specific number of minutes or seconds, use:
 User.group_by_minute(:created_at, n: 10).count # 10 minutes
 ```
 
+### Query Cache
+
+Repeated groupdate queries can reuse a bounded in-process cache:
+
+```ruby
+Groupdate::Cache.enabled = true
+Groupdate::Cache.max_bytes = 64 * 1024 * 1024 # default
+```
+
+The cache invalidates automatically after writes. Use `Groupdate::Cache.clear` to clear it manually.
+
 ### Date Columns
 
 If grouping on date columns which don’t need time zone conversion, use:

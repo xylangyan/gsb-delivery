@@ -231,4 +231,37 @@ class DayStartTest < Minitest::Test
     time = pt.parse("2013-11-03 01:00:00") + 1.hour # second 1 am of the day
     assert_result :hour_of_day, 0, time, true, day_start: 1
   end
+
+  # repeated and nonexistent wall-clock times
+
+  def test_dst_day_of_week_repeated_hour
+    first = pt.parse("2013-11-03 01:00:00")
+    second = first + 1.hour
+    create_user first.utc.to_s
+    create_user second.utc.to_s
+    assert_equal(
+      {Date.parse("2013-11-03") => 2},
+      call_method(:day, :created_at, time_zone: "Pacific Time (US & Canada)", day_start: 1, series: false)
+    )
+  end
+
+  def test_dst_day_nonexistent_hour
+    time = pt.parse("2013-03-10 03:00:00")
+    create_user time.utc.to_s
+    assert_equal(
+      {Date.parse("2013-03-10") => 1},
+      call_method(:day, :created_at, time_zone: "Pacific Time (US & Canada)", day_start: 2, series: false)
+    )
+  end
+
+  def test_dst_hour_of_day_repeated_hour
+    first = pt.parse("2013-11-03 01:00:00")
+    second = first + 1.hour
+    create_user first.utc.to_s
+    create_user second.utc.to_s
+    assert_equal(
+      {0 => 2},
+      call_method(:hour_of_day, :created_at, time_zone: "Pacific Time (US & Canada)", day_start: 1, series: false)
+    )
+  end
 end
