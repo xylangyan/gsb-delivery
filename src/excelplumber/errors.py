@@ -27,3 +27,16 @@ class LimitExceededError(ExcelPlumberError):
 
 class ConfigError(ExcelPlumberError):
     """The supplied options are contradictory or out of range."""
+
+
+class PendingReviewError(ExcelPlumberError):
+    """A correspondence is split, overlapping, or lost and needs a human.
+
+    The exception carries the :class:`~excelplumber.reconcile.CorrectionPlan`
+    with the reliable old/new positions and candidate targets; no write is
+    attempted when this is raised.
+    """
+
+    def __init__(self, message: str, plan: object | None = None) -> None:
+        super().__init__(message)
+        self.plan = plan

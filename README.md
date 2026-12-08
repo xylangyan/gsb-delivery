@@ -17,6 +17,7 @@ Messy file in, structurally sound and context-preserving chunks out.
 - [Quick start](#quick-start)
 - [Core concepts](#core-concepts)
 - [Public API](#public-api)
+- [Merged-anchor windows and correction mapping](#merged-anchor-windows-and-correction-mapping)
 - [Configuration](#configuration)
 - [Input formats](#input-formats)
 - [Structural cases handled](#structural-cases-handled)
@@ -451,6 +452,142 @@ chunks = excelplumber.chunk(blocks, max_tokens=512,
                             token_counter=lambda s: len(enc.encode(s)))
 ```
 
+## Merged-anchor windows and correction mapping
+
+The table pipeline above reads whole sheets. A second, narrower entry point
+serves handover workbooks whose header is stored in the top-left anchor of a
+merge that can span hundreds of thousands of rows and over a hundred columns.
+Only the anchor cell stores a value in OOXML; every covered coordinate is absent
+from `sheetData`. A small query window tens of thousands of rows from the
+anchor therefore looks empty to a reader that only inspects physical cells in
+the window, and a correction addressed to the visible coordinate can be written
+to the wrong source cell after a new version inserts rows and rescopes merges.
+
+`excelplumber.window` resolves the display rule directly from the worksheet
+XML with a compact merge index (one rectangle per merge, never an entry per
+covered coordinate) and a streaming `iterparse` pass that retains only the
+window cells and the few anchor values it needs. A window over a
+200000 x 100 merge adds well under 48 MiB of traced peak memory.
+
+```python
+from excelplumber import WindowReader, read_window
+
+with WindowReader("old_handover.xlsx") as reader:
+    query = reader.window("交接台账", "K100000:L100002")  # dense, row-major
+    for cell in query.cells:
+        print(cell.address,          # physical coordinate of the queried cell
+              cell.value,            # value Excel displays (anchor propagated)
+              cell.anchor_address)   # the source cell a correction must target
+# K100000 '德保交接台账表头' A1
+# L100000 '德保交接台账表头' A1
+# ...
+```
+
+Each `WindowCell` keeps the three facts the handover contract requires aligned:
+
+- `address` / `row` / `col`: the exact physical coordinate queried (1-based
+  `row`/`col` in `to_dict()`; the dataclass fields are 0-based);
+- `value` / `raw` / `source_raw`: the displayed value with merge propagation
+  and the stored textual forms;
+- `anchor_address` / `correction_target`: the merge master that owns the value
+  and is the only correct correction destination (`address` itself for ordinary
+  cells).
+
+The window contains exactly the requested rectangle -- a far-away or hidden
+anchor is resolved for propagation but is never emitted as an extra record
+unless it lies inside the window. `hidden_row`/`hidden_col` report hidden
+dimensions; hiddenness is metadata for an explicit coordinate query rather than
+a reason to blank the readback. Overlapping merges produce
+`status="merge_overlap"`, `pending_review=True`, and the deterministic
+canonical winner plus all `candidates`; missing anchor values and stray values
+in covered members get their own stable status codes. Results and errors are
+identical across cold calls (fresh reader per query) and warm repeated
+adjacent-window switches; `WindowReader` caches only immutable tiny queries and
+never mutates the source file.
+
+Convenience functions `read_cell`, `read_window`, `read_grid`, and
+`query_window` open and close a reader per call. The prompt-aligned alias
+facade is `excelplumber.handover` (`read_merged_window`, `query_range`,
+`compare_workbooks`, `map_old_to_new`, ...).
+
+### Old/new correspondence
+
+`excelplumber.reconcile` matches the value-bearing source cells of two
+workbooks by displayed content plus shifted merge geometry (never raw address
+alone) and classifies each correspondence:
+
+| Relation      | Meaning                                                                 | Review          |
+| ------------- | ----------------------------------------------------------------------- | --------------- |
+| `same`        | One source at the same coordinate and shape                            | verified        |
+| `shifted`     | One source moved by inserted rows/columns or rescoped merge            | verified        |
+| `split`       | One old source corresponds to several new sources (cell taken apart)  | pending review  |
+| `overlap`     | Merges overlap or several candidates claim the same correspondence     | pending review  |
+| `unmapped`    | No valid counterpart survives in the new workbook (correspondence lost)| pending review  |
+| `new_only`    | A source exists only in the new workbook                              | verified/informational |
+
+Every `Mapping`/`CorrectionPlan` carries reliable old and new `Position`
+records (physical address plus correction anchor) and a JSON-serializable
+`to_dict()`.
+
+```python
+from excelplumber import reconcile_workbooks, resolve_correction
+
+report = reconcile_workbooks("old_handover.xlsx", "new_handover.xlsx")
+print(report.to_dict()["summary"])
+# {'total': 10, 'verified': 7, 'pending_review': 3,
+#  'by_relation': {'shifted': 3, 'same': 3, 'split': 1, 'overlap': 1,
+#                   'unmapped': 1, 'new_only': 1}}
+
+plan = resolve_correction("old_handover.xlsx", "new_handover.xlsx",
+                          "交接台账", "K100000")  # a deep covered member
+plan.old_source.anchor_address   # 'A1'  (resolved from the queried coordinate)
+plan.target.anchor_address       # 'A6'  (the verified new anchor after +5 rows)
+plan.actionable                  # True
+```
+
+Split/overlap/lost resolutions return `actionable=False` with all candidate
+positions instead of guessing; `apply_mapped_correction` raises
+`PendingReviewError` (carrying the plan) in that case and writes nothing.
+
+### Correction write-back
+
+`write_correction` writes a value to the resolved anchor of a **copy** of the
+workbook by patching the worksheet XML (text as inline strings, all other zip
+parts copied unchanged). The source is never opened for writing and refusing to
+overwrite the source is the default. `apply_mapped_correction` chains
+`resolve_correction` -> anchor-targeted write into a copy of the new workbook;
+the corrected copy reopens natively and the new anchor value propagates through
+the merge exactly as before.
+
+```python
+from excelplumber import write_correction, apply_mapped_correction
+
+write_correction("old.xlsx", "交接台账", "K100000", "更正表头", "old.corrected.xlsx")
+# result.target_address == 'A1'  (the covered coordinate is redirected)
+
+apply_mapped_correction("old.xlsx", "new.xlsx", "交接台账",
+                        "K100000", "更正表头", "new.corrected.xlsx")
+# writes the verified new anchor A6, not the stale old coordinate
+```
+
+### Acceptance script and tests
+
+`scripts/acceptance_check.py` runs the full contract: it builds the canonical
+old/new pair (200000 x 100 hidden-anchor merge plus shift/split/overlap/lost
+cases), cross-checks windows against an independent openpyxl + raw-XML
+readback, probes the 48 MiB peak in a fresh interpreter, checks cold/warm
+determinism and stable errors, reconciles both versions, and exercises
+correction write-back and source integrity. With real workbooks it performs the
+same generic checks against the largest merge and prints the pending mapping
+report:
+
+```bash
+python scripts/acceptance_check.py                         # synthetic self-check
+python scripts/acceptance_check.py --old old.xlsx --new new.xlsx \
+        --report-out reconcile.json                       # real handover pair
+PYTHONPATH=src python -m pytest tests -q                 # 35 contract tests
+```
+
 ## Configuration
 
 Both option classes are frozen dataclasses that validate on construction and raise
@@ -664,8 +801,13 @@ the deadline is checked once per 1000 rows.
 
 ## Command line interface
 
-Two subcommands. Both exit 0 on success and 2 on any `ExcelPlumberError`, printing
-`error: <ExceptionName>: <message>` to stderr. Argument parsing errors also exit 2.
+The `parse` and `inspect` subcommands cover table extraction. The handover
+workflow adds `window`, `reconcile`, `resolve`, `correct`, and `remap-correct`.
+Data commands exit 0 on success and 2 on any `ExcelPlumberError`, printing
+`error: <ExceptionName>: <message>` to stderr. `resolve` and
+`remap-correct` exit 3 when the old/new correspondence is split, overlapping,
+or lost and the plan needs human review (the JSON plan is printed to stderr).
+Argument parsing errors also exit 2.
 
 ### excelplumber inspect
 
@@ -720,6 +862,49 @@ being routed through `float`. Dates and datetimes are written as ISO strings.
 
 The CLI covers the chunking path only. Parse-side options beyond `--sheet`, such as `locale`
 or `include_hidden`, are available through the Python API.
+
+### excelplumber window
+
+```
+excelplumber window FILE --sheet SHEET --range A1[:B2] [--full]
+```
+
+Prints the dense row-major `WindowCell` records as JSON with physical address,
+display value, and correction anchor. `--full` emits the whole `WindowQuery`
+envelope (range, grid metadata, statuses).
+
+```console
+$ excelplumber window old_handover.xlsx --sheet 交接台账 --range K100000:L100001
+[{"address": "K100000", "value": "德保交接台账表头", "anchor_address": "A1",
+  "correction_target": "A1", "merged": true, "status": "ok", ...}, ...]
+```
+
+### excelplumber reconcile / resolve
+
+```
+excelplumber reconcile OLD NEW [--sheets SHEET1,SHEET2]
+excelplumber resolve OLD NEW --sheet SHEET --cell A1 [--new-sheet SHEET]
+```
+
+`reconcile` prints the full old/new mapping report (summary plus every mapping
+with reliable positions and `pending_review` flags). `resolve` prints one
+correction plan for an old address, resolving a covered member to its old
+anchor and then to the verified new anchor; exit 3 for non-actionable
+split/overlap/lost cases.
+
+### excelplumber correct / remap-correct
+
+```
+excelplumber correct FILE --sheet SHEET --cell A1 --value TEXT --out COPY.xlsx
+                         [--value-type auto|str|number|bool] [--exact-cell]
+excelplumber remap-correct OLD NEW --sheet SHEET --old-cell A1 --value TEXT --out COPY.xlsx
+```
+
+`correct` writes the value to the resolved merge anchor of a new copy (covered
+coordinates are redirected unless `--exact-cell`). `remap-correct` routes an
+old-address correction through the reconciliation and writes the verified new
+anchor; ambiguous correspondences raise `PendingReviewError` and write
+nothing.
 
 ## Common workflows
 

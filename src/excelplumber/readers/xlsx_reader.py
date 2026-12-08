@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 from ..config import ParseOptions
 from ..errors import CorruptFileError, SourceError
 from ..models import ParseWarning, WarningCode
+from ..window import MergeIndex
 from . import register_reader
 from .base import Cell, LimitGuard, RowStream, SheetInfo
 
@@ -248,16 +249,12 @@ class XlsxReader:
             raise SourceError(f"sheet {sheet.name!r} not found") from exc
         guard = LimitGuard(self._opts)
         include_hidden = self._opts.include_hidden
-        # Merge origin lookup: every covered coordinate -> origin coordinate.
-        merge_map: dict[tuple[int, int], tuple[int, int]] = {}
-        merge_origins: set[tuple[int, int]] = set()
+        # Compact merge lookup: one rectangle per declared merge instead of an
+        # entry per covered coordinate, so a 200000 x 100 merge stays O(merges)
+        # rather than materializing ~20 million map entries.
+        merge_index = MergeIndex(sheet.merged_ranges)
+        merge_origins = {m.anchor for m in merge_index.regions}
         origin_values: dict[tuple[int, int], object] = {}
-        for r1, c1, r2, c2 in sheet.merged_ranges:
-            merge_origins.add((r1, c1))
-            for r in range(r1, r2 + 1):
-                for c in range(c1, c2 + 1):
-                    if (r, c) != (r1, c1):
-                        merge_map[(r, c)] = (r1, c1)
         try:
             for r, row in enumerate(ws.iter_rows(values_only=True)):
                 if not include_hidden and r in sheet.hidden_rows:
@@ -267,11 +264,13 @@ class XlsxReader:
                     if not include_hidden and c in sheet.hidden_cols:
                         continue
                     if value is None:
-                        origin = merge_map.get((r, c))
-                        if origin is not None and origin in origin_values:
-                            cells.append(
-                                Cell(row=r, col=c, value=origin_values[origin], merged_from=origin)
-                            )
+                        covering = merge_index.covering(r, c)
+                        if covering:
+                            origin = covering[0].anchor
+                            if origin in origin_values:
+                                cells.append(
+                                    Cell(row=r, col=c, value=origin_values[origin], merged_from=origin)
+                                )
                         continue
                     if (r, c) in merge_origins:
                         origin_values[(r, c)] = value
