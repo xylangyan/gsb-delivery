@@ -7,3 +7,9 @@
 *.pyc
 /dist
 /htmlcov
+.demo/
+.sqtest/
+sample-query-out/
+sample-query-sweep/
+*.sqi
+__pycache__/

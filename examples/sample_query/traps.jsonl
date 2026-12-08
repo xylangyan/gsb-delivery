@@ -1,0 +1,14 @@
+{"id":"t1-true-path","ts":1001.0,"thread":"T1","comm":"worker1","tid":101,"weight":1,"stack":["app::main","app::entry_a","svc::mid","work::step1","leaf::hot"]}
+{"id":"t1-cold","ts":1002.0,"thread":"T1","comm":"worker1","tid":101,"weight":1,"stack":["app::main","app::entry_a","svc::mid","work::step2","leaf::cold"]}
+{"id":"t2-b-entryb","ts":1003.0,"thread":"T2","comm":"worker2","tid":202,"weight":1,"stack":["app::main","app::entry_b","svc::mid","work::step1","leaf::hot"]}
+{"id":"t2-mid-only","ts":1004.0,"thread":"T2","comm":"worker2","tid":202,"weight":1,"stack":["app::main","svc::mid","work::step2","leaf::cold"]}
+{"id":"t1-stitch-prefix","ts":1010.0,"thread":"T1","comm":"worker1","tid":101,"weight":1,"stack":["app::main","app::entry_a","svc::mid","work::step1"]}
+{"id":"t2-stitch-suffix","ts":1020.0,"thread":"T2","comm":"worker2","tid":202,"weight":1,"stack":["app::other_root","svc::mid","work::step1","leaf::hot"]}
+{"id":"t3-recurse3","ts":1030.0,"thread":"T3","comm":"worker3","tid":303,"weight":1,"stack":["app::main","recur::loop","recur::loop","recur::loop","leaf::rec"]}
+{"id":"t3-recurse2","ts":1031.0,"thread":"T3","comm":"worker3","tid":303,"weight":1,"stack":["app::main","recur::loop","recur::loop","leaf::rec2"]}
+{"id":"t1-heavy-5","ts":1040.0,"thread":"T1","comm":"worker1","tid":101,"weight":5,"stack":["app::main","app::entry_a","leaf::heavy"]}
+{"id":"t1-heavy-2","ts":1041.0,"thread":"T1","comm":"worker1","tid":101,"weight":2,"stack":["app::main","app::entry_a","leaf::heavy"]}
+{"id":"t2-boundary-low","ts":1000.0,"thread":"T2","comm":"worker2","tid":202,"weight":1,"stack":["app::main","app::entry_b","leaf::edge"]}
+{"id":"t3-boundary-high","ts":1035.0,"thread":"T3","comm":"worker3","tid":303,"weight":1,"stack":["app::main","recur::loop","leaf::boundary"]}
+{"id":"t1-outside-1100","ts":1100.0,"thread":"T1","comm":"worker1","tid":101,"weight":1,"stack":["app::main","app::entry_a","leaf::outside"]}
+{"id":"t1-mid-late","ts":1025.0,"thread":"T1","comm":"worker1","tid":101,"weight":1,"stack":["app::main","app::entry_a","svc::mid","leaf::midonly"]}

@@ -394,6 +394,36 @@ Note however that with these last options the timings of functions called many t
 
 See the [full list of gcc optimization options](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html) for more information.
 
+## Forensic entry→leaf tracing (`sample_query.py`)
+
+The merged call graph can show a path that was never inside one real sample:
+frames may be stitched together from different threads or time windows, and a
+recursive symbol can appear several times in one stack.  The companion tool
+[`sample_query.py`](docs/sample-query.md) keeps every raw sample as the unit
+of truth and filters simultaneously by sampling time window, thread and the
+concrete entry frame, returning only the contiguous entry→leaf fragment of the
+same stack.  It exports the filtered real samples in stackcollapse format
+(one line per original sample, original weights) and runs this unmodified
+`gprof2dot.py` on the export to produce the derived graph.
+
+```
+python3 sample_query.py build samples.jsonl -o samples.sqi
+python3 sample_query.py query --index samples.sqi \
+    --time-min 1733700000 --time-max 1733700100 \
+    --thread T1 --entry 'app::handle_request' \
+    -o out/entry-leaf
+python3 tests/test_sample_query.py           # 19 tests
+python3 examples/sample_query/verify_demo.py # 29 acceptance checks + 1M-stack bench
+```
+
+The canonical input is JSONL with `ts`, `thread`, `weight` and a root→leaf
+`stack`; `perf script` and stackcollapse inputs are also accepted.  The
+`sweep` subcommand compares results across successive window/thread changes
+with per-sample set differences and dedup.  See
+[`docs/sample-query.md`](docs/sample-query.md) for the full contract,
+semantics, provenance artifacts and the million-stack latency/memory
+benchmark.
+
 # Links
 
 See the [wiki](https://github.com/jrfonseca/gprof2dot/wiki) for external resources, including complementary/alternative tools.
