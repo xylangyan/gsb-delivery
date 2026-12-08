@@ -1,5 +1,13 @@
 from struct import unpack
 
+from .._read_common import (
+    SKIP_CHUNK_SIZE,
+    SkipBoundaryError,
+    _BoundedReader,
+    check_bounded_declaration,
+    stream_position,
+)
+
 
 class BinaryDecoder:
     """Decoder for the avro binary format.
@@ -83,10 +91,34 @@ class BinaryDecoder:
     def read_bytes(self):
         """Bytes are encoded as a long followed by that many bytes of data."""
         size = self.read_long()
+        check_bounded_declaration(self.fo, size, context="bytes value")
         out = self.fo.read(size)
         if len(out) != size:
             raise EOFError(f"Expected {size} bytes, read {len(out)}")
         return out
+
+    def skip_bytes(self):
+        """Advance past a bytes value without materializing it.
+
+        The value's length prefix is consumed and the payload is read in
+        bounded chunks, so peak resident memory stays independent of the
+        declared size.  A truncated stream still raises ``EOFError``.
+        """
+        size = self.read_long()
+        check_bounded_declaration(self.fo, size, context="bytes value")
+        remaining = size
+        while remaining:
+            chunk = self.fo.read(min(remaining, SKIP_CHUNK_SIZE))
+            if not chunk:
+                raise EOFError(
+                    f"Expected {size} bytes, read {size - remaining}"
+                )
+            remaining -= len(chunk)
+
+    def check_eof(self):
+        """Ensure there is no unread data left in this decoder's stream."""
+        if hasattr(self.fo, "check_consumed"):
+            self.fo.check_consumed()
 
     def read_utf8(self, handle_unicode_errors="strict"):
         """A string is encoded as a long followed by that many bytes of UTF-8
@@ -108,8 +140,17 @@ class BinaryDecoder:
         """
         return self.read_long()
 
+    def read_index(self):
+        """A union is encoded by first writing a long value indicating the
+        zero-based position within the union of the schema of its value.
+
+        The value is then encoded per the indicated schema within the union.
+        """
+        return self.read_long()
+
     def read_array_start(self):
         """Arrays are encoded as a series of blocks."""
+        self._block_context = "array block"
         self._block_count = self.read_long()
 
     def read_array_end(self):
@@ -125,14 +166,41 @@ class BinaryDecoder:
         The actual count in this case is the absolute value of the count
         written.
         """
+        context = getattr(self, "_block_context", "array block")
         while self._block_count != 0:
             if self._block_count < 0:
-                self._block_count = -self._block_count
-                # Read block size, unused
-                self.read_long()
+                # A negative count is followed by a byte length.  That length
+                # is authoritative: reading an item is confined to it, and a
+                # mismatch is reported before anything past the block is
+                # consumed.
+                item_count = -self._block_count
+                block_size = self.read_long()
+                block_start = stream_position(self.fo)
+                bounded = _BoundedReader(
+                    self.fo, block_size, context=context, block_start=block_start
+                )
+                outer = self.fo
+                self.fo = bounded
+                try:
+                    for _ in range(item_count):
+                        yield
+                    if bounded.remaining:
+                        raise SkipBoundaryError(
+                            f"{context} at byte {block_start} declares "
+                            f"{block_size} bytes but its {item_count} items "
+                            f"left {bounded.remaining} bytes unread",
+                            offset=block_start + bounded.consumed,
+                            block_start=block_start,
+                            block_size=block_size,
+                            remaining=bounded.remaining,
+                            requested=0,
+                        )
+                finally:
+                    self.fo = outer
+            else:
+                for _ in range(self._block_count):
+                    yield
 
-            for i in range(self._block_count):
-                yield
             self._block_count = self.read_long()
 
     iter_array = _iter_array_or_map
@@ -140,15 +208,8 @@ class BinaryDecoder:
 
     def read_map_start(self):
         """Maps are encoded as a series of blocks."""
+        self._block_context = "map block"
         self._block_count = self.read_long()
 
     def read_map_end(self):
         pass
-
-    def read_index(self):
-        """A union is encoded by first writing a long value indicating the
-        zero-based position within the union of the schema of its value.
-
-        The value is then encoded per the indicated schema within the union.
-        """
-        return self.read_long()

@@ -21,6 +21,7 @@ json_reader = json_read.json_reader
 is_avro = _read.is_avro
 LOGICAL_READERS = logical_readers.LOGICAL_READERS
 SchemaResolutionError = _read_common.SchemaResolutionError
+SkipBoundaryError = _read_common.SkipBoundaryError
 
 __all__ = [
     "reader",
@@ -28,5 +29,6 @@ __all__ = [
     "is_avro",
     "block_reader",
     "SchemaResolutionError",
+    "SkipBoundaryError",
     "LOGICAL_READERS",
 ]

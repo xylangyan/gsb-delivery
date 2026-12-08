@@ -29,6 +29,11 @@ from .schema import (
 from .types import Schema, AvroMessage, NamedSchemas
 from ._read_common import (
     SchemaResolutionError,
+    SkipBoundaryError,
+    _BoundedReader,
+    invalid_index_error,
+    read_null_block_view,
+    stream_position,
     MAGIC,
     SYNC_SIZE,
     HEADER_SCHEMA,
@@ -243,7 +248,7 @@ def read_bytes(
 
 
 def skip_bytes(decoder, writer_schema=None, named_schemas=None):
-    decoder.read_bytes()
+    decoder.skip_bytes()
 
 
 def read_utf8(
@@ -259,7 +264,7 @@ def read_utf8(
 
 
 def skip_utf8(decoder, writer_schema=None, named_schemas=None):
-    decoder.read_utf8()
+    decoder.skip_bytes()
 
 
 def read_fixed(
@@ -418,7 +423,18 @@ def read_union(
     options={},
 ):
     # schema resolution
+    stream = getattr(decoder, "fo", None)
+    index_start = stream_position(stream) if stream is not None else None
     index = decoder.read_index()
+    # JSON readers resolve unions from labels, not binary indices.  For the
+    # binary decoder an index outside the writer union is a hard boundary
+    # violation rather than a Python IndexError.
+    if not isinstance(decoder, AvroJSONDecoder) and not 0 <= index < len(
+        writer_schema
+    ):
+        raise invalid_index_error(
+            "union", index, stream, len(writer_schema), offset=index_start
+        )
     idx_schema = writer_schema[index]
     idx_reader_schema = None
 
@@ -496,7 +512,15 @@ def read_union(
 
 def skip_union(decoder, writer_schema, named_schemas):
     # schema resolution
+    stream = getattr(decoder, "fo", None)
+    index_start = stream_position(stream) if stream is not None else None
     index = decoder.read_index()
+    if not isinstance(decoder, AvroJSONDecoder) and not 0 <= index < len(
+        writer_schema
+    ):
+        raise invalid_index_error(
+            "union", index, stream, len(writer_schema), offset=index_start
+        )
     skip_data(decoder, writer_schema[index], named_schemas)
 
 
@@ -858,24 +882,34 @@ def _iter_avro_records(
     if not read_block:
         raise ValueError(f"Unrecognized codec: {codec}")
 
-    block_count = 0
     while True:
         try:
             block_count = decoder.read_long()
         except EOFError:
             return
 
-        block_fo = read_block(decoder)
+        if codec == "null":
+            # Stream the raw block instead of copying it into a BytesIO.  A
+            # projection that skips most of the block then never materializes
+            # it.
+            block_size = decoder.read_long()
+            block_view = read_null_block_view(decoder.fo, block_size)
+            block_decoder = BinaryDecoder(block_view)
+        else:
+            block_view = None
+            block_decoder = BinaryDecoder(read_block(decoder))
 
         for i in range(block_count):
             yield read_data(
-                BinaryDecoder(block_fo),
+                block_decoder,
                 writer_schema,
                 named_schemas,
                 reader_schema,
                 options,
             )
 
+        if block_view is not None:
+            block_view.skip_remaining()
         skip_sync(decoder.fo, sync_marker)
 
 

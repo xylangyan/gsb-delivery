@@ -28,6 +28,13 @@ from ._schema import (
 )
 from ._read_common import (
     SchemaResolutionError,
+    SkipBoundaryError,
+    _BoundedReader,
+    check_bounded_declaration,
+    invalid_index_error,
+    read_null_block_view,
+    stream_position,
+    SKIP_CHUNK_SIZE,
     MAGIC,
     SYNC_SIZE,
     HEADER_SCHEMA,
@@ -312,6 +319,7 @@ cpdef skip_double(fo):
 cpdef read_bytes(fo):
     """Bytes are encoded as a long followed by that many bytes of data."""
     cdef long64 size = read_long(fo)
+    check_bounded_declaration(fo, size, context="bytes value")
     out =  fo.read(<long>size)
     if len(out) != size:
         raise EOFError(f"Expected {size} bytes, read {len(out)}")
@@ -319,11 +327,23 @@ cpdef read_bytes(fo):
 
 
 cpdef skip_bytes(fo):
-    """Bytes are encoded as a long followed by that many bytes of data."""
+    """Bytes are encoded as a long followed by that many bytes of data.
+
+    The payload is consumed in bounded chunks so that skipping a large value
+    does not allocate it.
+    """
     cdef long64 size = read_long(fo)
-    out = fo.read(<long>size)
-    if len(out) != size:
-        raise EOFError(f"Expected {size} bytes, read {len(out)}")
+    cdef long64 remaining
+    cdef long64 request
+    cdef object chunk
+    check_bounded_declaration(fo, size, context="bytes value")
+    remaining = size
+    while remaining:
+        request = remaining if remaining < SKIP_CHUNK_SIZE else SKIP_CHUNK_SIZE
+        chunk = fo.read(request)
+        if not chunk:
+            raise EOFError(f"Expected {size} bytes, read {size - remaining}")
+        remaining -= len(chunk)
 
 
 cpdef unicode read_utf8(fo, handle_unicode_errors="strict"):
@@ -402,6 +422,8 @@ cpdef read_array(
     cdef list read_items
     cdef long64 block_count
     cdef long64 i
+    cdef object bounded
+    cdef object outer
 
     read_items = []
 
@@ -409,28 +431,65 @@ cpdef read_array(
 
     while block_count != 0:
         if block_count < 0:
-            block_count = -block_count
-            # Read block size, unused
-            read_long(fo)
-
-        if reader_schema:
-            for i in range(block_count):
-                read_items.append(_read_data(
-                    fo,
-                    writer_schema["items"],
-                    named_schemas,
-                    reader_schema["items"],
-                    options,
-                ))
+            count = -block_count
+            block_size = read_long(fo)
+            block_start = stream_position(fo)
+            bounded = _BoundedReader(
+                fo, block_size, context="array block", block_start=block_start
+            )
+            outer = fo
+            fo = bounded
+            try:
+                if reader_schema:
+                    for i in range(count):
+                        read_items.append(_read_data(
+                            fo,
+                            writer_schema["items"],
+                            named_schemas,
+                            reader_schema["items"],
+                            options,
+                        ))
+                else:
+                    for i in range(count):
+                        read_items.append(_read_data(
+                            fo,
+                            writer_schema["items"],
+                            named_schemas,
+                            None,
+                            options,
+                        ))
+                if bounded.remaining:
+                    raise SkipBoundaryError(
+                        f"array block at byte {block_start} declares "
+                        f"{block_size} bytes but its {count} items left "
+                        f"{bounded.remaining} bytes unread",
+                        offset=block_start + bounded.consumed,
+                        block_start=block_start,
+                        block_size=block_size,
+                        remaining=bounded.remaining,
+                        requested=0,
+                    )
+            finally:
+                fo = outer
         else:
-            for i in range(block_count):
-                read_items.append(_read_data(
-                    fo,
-                    writer_schema["items"],
-                    named_schemas,
-                    None,
-                    options,
-                ))
+            if reader_schema:
+                for i in range(block_count):
+                    read_items.append(_read_data(
+                        fo,
+                        writer_schema["items"],
+                        named_schemas,
+                        reader_schema["items"],
+                        options,
+                    ))
+            else:
+                for i in range(block_count):
+                    read_items.append(_read_data(
+                        fo,
+                        writer_schema["items"],
+                        named_schemas,
+                        None,
+                        options,
+                    ))
         block_count = read_long(fo)
 
     return read_items
@@ -449,13 +508,37 @@ cpdef skip_array(fo, writer_schema, named_schemas):
     """
     cdef long64 block_count
     cdef long64 i
+    cdef object bounded
+    cdef object outer
 
     block_count = read_long(fo)
 
     while block_count != 0:
         if block_count < 0:
+            count = -block_count
             block_size = read_long(fo)
-            fo.read(block_size)
+            block_start = stream_position(fo)
+            bounded = _BoundedReader(
+                fo, block_size, context="array block", block_start=block_start
+            )
+            outer = fo
+            fo = bounded
+            try:
+                for i in range(count):
+                    _skip_data(fo, writer_schema["items"], named_schemas)
+                if bounded.remaining:
+                    raise SkipBoundaryError(
+                        f"array block at byte {block_start} declares "
+                        f"{block_size} bytes but its {count} items left "
+                        f"{bounded.remaining} bytes unread",
+                        offset=block_start + bounded.consumed,
+                        block_start=block_start,
+                        block_size=block_size,
+                        remaining=bounded.remaining,
+                        requested=0,
+                    )
+            finally:
+                fo = outer
         else:
             for i in range(block_count):
                 _skip_data(fo, writer_schema["items"], named_schemas)
@@ -484,35 +567,80 @@ cpdef read_map(
     cdef long64 block_count
     cdef long64 i
     cdef unicode key
+    cdef object bounded
+    cdef object outer
 
     read_items = {}
     block_count = read_long(fo)
     while block_count != 0:
         if block_count < 0:
-            block_count = -block_count
-            # Read block size, unused
-            read_long(fo)
-
-        if reader_schema:
-            for i in range(block_count):
-                key = read_utf8(fo, options.get("handle_unicode_errors", "strict"))
-                read_items[key] = _read_data(
-                    fo,
-                    writer_schema["values"],
-                    named_schemas,
-                    reader_schema["values"],
-                    options,
-                )
+            count = -block_count
+            block_size = read_long(fo)
+            block_start = stream_position(fo)
+            bounded = _BoundedReader(
+                fo, block_size, context="map block", block_start=block_start
+            )
+            outer = fo
+            fo = bounded
+            try:
+                if reader_schema:
+                    for i in range(count):
+                        key = read_utf8(
+                            fo, options.get("handle_unicode_errors", "strict")
+                        )
+                        read_items[key] = _read_data(
+                            fo,
+                            writer_schema["values"],
+                            named_schemas,
+                            reader_schema["values"],
+                            options,
+                        )
+                else:
+                    for i in range(count):
+                        key = read_utf8(
+                            fo, options.get("handle_unicode_errors", "strict")
+                        )
+                        read_items[key] = _read_data(
+                            fo,
+                            writer_schema["values"],
+                            named_schemas,
+                            None,
+                            options,
+                        )
+                if bounded.remaining:
+                    raise SkipBoundaryError(
+                        f"map block at byte {block_start} declares "
+                        f"{block_size} bytes but its {count} items left "
+                        f"{bounded.remaining} bytes unread",
+                        offset=block_start + bounded.consumed,
+                        block_start=block_start,
+                        block_size=block_size,
+                        remaining=bounded.remaining,
+                        requested=0,
+                    )
+            finally:
+                fo = outer
         else:
-            for i in range(block_count):
-                key = read_utf8(fo, options.get("handle_unicode_errors", "strict"))
-                read_items[key] = _read_data(
-                    fo,
-                    writer_schema["values"],
-                    named_schemas,
-                    None,
-                    options,
-                )
+            if reader_schema:
+                for i in range(block_count):
+                    key = read_utf8(fo, options.get("handle_unicode_errors", "strict"))
+                    read_items[key] = _read_data(
+                        fo,
+                        writer_schema["values"],
+                        named_schemas,
+                        reader_schema["values"],
+                        options,
+                    )
+            else:
+                for i in range(block_count):
+                    key = read_utf8(fo, options.get("handle_unicode_errors", "strict"))
+                    read_items[key] = _read_data(
+                        fo,
+                        writer_schema["values"],
+                        named_schemas,
+                        None,
+                        options,
+                    )
         block_count = read_long(fo)
 
     return read_items
@@ -531,12 +659,37 @@ cpdef skip_map(fo, writer_schema, named_schemas):
     """
     cdef long64 block_count
     cdef long64 i
+    cdef object bounded
+    cdef object outer
 
     block_count = read_long(fo)
     while block_count != 0:
         if block_count < 0:
+            count = -block_count
             block_size = read_long(fo)
-            fo.read(block_size)
+            block_start = stream_position(fo)
+            bounded = _BoundedReader(
+                fo, block_size, context="map block", block_start=block_start
+            )
+            outer = fo
+            fo = bounded
+            try:
+                for i in range(count):
+                    skip_utf8(fo)
+                    _skip_data(fo, writer_schema["values"], named_schemas)
+                if bounded.remaining:
+                    raise SkipBoundaryError(
+                        f"map block at byte {block_start} declares "
+                        f"{block_size} bytes but its {count} items left "
+                        f"{bounded.remaining} bytes unread",
+                        offset=block_start + bounded.consumed,
+                        block_start=block_start,
+                        block_size=block_size,
+                        remaining=bounded.remaining,
+                        requested=0,
+                    )
+            finally:
+                fo = outer
         else:
             for i in range(block_count):
                 skip_utf8(fo)
@@ -558,7 +711,12 @@ cpdef read_union(
     The value is then encoded per the indicated schema within the union.
     """
     # schema resolution
+    index_start = stream_position(fo)
     index = read_long(fo)
+    if index < 0 or index >= len(writer_schema):
+        raise invalid_index_error(
+            "union", index, fo, len(writer_schema), offset=index_start
+        )
     idx_schema = writer_schema[index]
     idx_reader_schema = None
 
@@ -641,7 +799,12 @@ cpdef skip_union(fo, writer_schema, named_schemas):
     The value is then encoded per the indicated schema within the union.
     """
     # schema resolution
+    index_start = stream_position(fo)
     index = read_long(fo)
+    if index < 0 or index >= len(writer_schema):
+        raise invalid_index_error(
+            "union", index, fo, len(writer_schema), offset=index_start
+        )
     _skip_data(fo, writer_schema[index], named_schemas)
 
 
@@ -1040,7 +1203,13 @@ def _iter_avro_records(
         except EOFError:
             return
 
-        block_fo = read_block(fo)
+        if codec == "null":
+            block_size = read_long(fo)
+            block_view = read_null_block_view(fo, block_size)
+            block_fo = block_view
+        else:
+            block_view = None
+            block_fo = read_block(fo)
 
         for i in range(block_count):
             yield _read_data(
@@ -1051,6 +1220,8 @@ def _iter_avro_records(
                 options,
             )
 
+        if block_view is not None:
+            block_view.skip_remaining()
         skip_sync(fo, sync_marker)
 
 
