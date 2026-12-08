@@ -134,3 +134,18 @@ Possible author name placeholders:
 - #l - author last name. Для русского языка - фамилия автора.
 - #fi - first name initial. Для русского языка - инициал имени.
 - #mi - middle name initial. Для русского языка - инициал отчества.
+
+## Catalog planning tool
+The `catalogplan` package (see [CATALOGING.md](CATALOGING.md)) builds
+collision-free, minimal-cost, reviewable catalog naming plans for several
+book series submitted into one shared catalog directory. Receiving names
+come from the real `get_filename_by_pattern` engine; collisions are checked
+on receiver-side normalized names; issued volumes and signed reserved slots
+are never taken over; a cold run reads every volume's body at most once
+(+10% margin) and permitted small changes replan incrementally.
+
+Library additions supporting it (backward compatible):
+* `ebookmeta.get_metadata_from_bytes(data, filename)` - metadata from
+  in-memory file content (single-pass reads).
+* `Metadata.get_filename_by_pattern(..., md5=None)` - optional precomputed
+  md5; the source file is only read when the template actually uses `#Md5`.

@@ -5,12 +5,14 @@ from .epub2 import Epub2
 from .epub3 import Epub3
 from .utils import get_file_creation_time, get_file_modified_time
 
-__all__ = ['get_metadata', 'set_metadata', 'Metadata', 'get_filename_from_pattern']
+import io
+
+__all__ = ['get_metadata', 'get_metadata_from_bytes', 'set_metadata', 'Metadata', 'get_filename_from_pattern']
 
 
 def _get_ebook(file):
     ebook = None
-    
+
     if file.lower().endswith(('.fb2', '.zip')):
         ebook = Fb2(file)
 
@@ -19,13 +21,45 @@ def _get_ebook(file):
         if ebook.version[:1] == '3':
             ebook = Epub3(file)
     else:
-       raise UnknownFormatException 
+       raise UnknownFormatException
+
+    return ebook
+
+
+def _get_ebook_from_bytes(data, filename):
+    ebook = None
+
+    if filename.lower().endswith(('.fb2', '.zip')):
+        ebook = Fb2(io.BytesIO(data))
+
+    elif filename.lower().endswith('.epub'):
+        ebook = Epub2(io.BytesIO(data))
+        if ebook.version[:1] == '3':
+            ebook = Epub3(io.BytesIO(data))
+    else:
+       raise UnknownFormatException
 
     return ebook
 
 
 def get_metadata(file):
     ebook = _get_ebook(file)
+    return _extract_metadata(ebook, file)
+
+
+def get_metadata_from_bytes(data, filename):
+    """Build Metadata from in-memory file content.
+
+    `data` is the full content of the ebook file, `filename` is used only
+    for format detection, file timestamps and the Metadata.file attribute.
+    Allows reading a volume's body exactly once while still obtaining both
+    metadata and (separately) a content checksum.
+    """
+    ebook = _get_ebook_from_bytes(data, filename)
+    return _extract_metadata(ebook, filename)
+
+
+def _extract_metadata(ebook, file):
     meta = Metadata()
 
     meta.identifier = ebook.get_identifier()
@@ -53,7 +87,7 @@ def get_metadata(file):
         meta.publish_info.series = ebook.get_publish_series()
         meta.publish_info.series_index = ebook.get_publish_series_index()
         meta.publish_info.isbn = ebook.get_publish_isbn()
-   
+
     return meta
 
 def set_metadata(file, meta):

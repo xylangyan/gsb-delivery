@@ -76,7 +76,7 @@ class Metadata:
     def set_tag_list_from_string(self, s):
         self.tag_list = str_to_list(s)
 
-    def get_filename_by_pattern(self, filename_pattern, author_pattern, padnum=2):
+    def get_filename_by_pattern(self, filename_pattern, author_pattern, padnum=2, md5=None):
         d = { '#Title': '', '#Series': '', '#Abbrseries': '',
               '#Number': '', '#Padnumber': '',
               '#Author': '', '#Authors': '', '#Translator': '', '#Atranslator': '', '#Atranslators':'',
@@ -105,9 +105,14 @@ class Metadata:
         d['#Atranslator'] = self._get_translators_by_pattern(author_pattern, short=True)
         d['#Atranslators'] = self._get_translators_by_pattern(author_pattern, short=False)
 
-        with open(self.file, 'rb') as f:
-            data = f.read()
-            d['#Md5'] = hashlib.md5(data).hexdigest()
+        if '#md5' in filename_pattern.lower():
+            if md5 is None:
+                with open(self.file, 'rb') as f:
+                    data = f.read()
+                md5 = hashlib.md5(data).hexdigest()
+        else:
+            md5 = ''
+        d['#Md5'] = md5
 
         cases_d = {}
         for key, value in d.items():

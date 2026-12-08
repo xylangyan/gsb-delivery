@@ -20,6 +20,9 @@ class Fb2():
 
         self.ns_map = {}
 
+        if hasattr(self.file, 'seek'):
+            self.file.seek(0)
+
         if is_zipfile(self.file):
             zipfile = ZipFile(self.file)
             for info in zipfile.infolist():
@@ -33,6 +36,8 @@ class Fb2():
                 self.encoding = self.tree.docinfo.encoding
                 zipfile.close()
         else:
+            if hasattr(self.file, 'seek'):
+                self.file.seek(0)
             self.tree = etree.parse(self.file, parser=etree.XMLParser(recover=True, remove_blank_text=True))
             self.encoding = self.tree.docinfo.encoding
 
