@@ -33,3 +33,28 @@ class InvalidMerge(DeepMergeException):
         self.base = base
         self.nxt = nxt
         return
+
+
+class MergeStateError(DeepMergeException):
+    "Exception raised when a prepared merge is used in an invalid state."
+
+
+class MergeConflict(DeepMergeException):
+    "Exception raised when the signed scope changed after it was prepared."
+
+    def __init__(
+        self,
+        path: list,
+        expected: Any = None,
+        actual: Any = None,
+        reason: str = "value changed",
+    ) -> None:
+        super().__init__(f"Merge conflict at {path!r}: {reason}")
+        self.path = path
+        self.expected = expected
+        self.actual = actual
+        self.reason = reason
+
+
+class MergeRejected(DeepMergeException):
+    "Exception raised when trying to sign a merge that was already rejected."

@@ -2,11 +2,27 @@ from __future__ import annotations
 
 from .merger import Merger
 from .strategy.core import STRATEGY_END
+from .transaction import MergePreview
+from .exception import (
+    DeepMergeException,
+    InvalidMerge,
+    MergeConflict,
+    MergeRejected,
+    MergeStateError,
+    StrategyNotFound,
+)
 
 __all__ = [
     "DEFAULT_TYPE_SPECIFIC_MERGE_STRATEGIES",
     "STRATEGY_END",
     "Merger",
+    "MergePreview",
+    "DeepMergeException",
+    "InvalidMerge",
+    "MergeConflict",
+    "MergeRejected",
+    "MergeStateError",
+    "StrategyNotFound",
     "always_merger",
     "conservative_merger",
     "merge_or_raise",

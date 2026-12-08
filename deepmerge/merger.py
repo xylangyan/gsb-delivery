@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Sequence, TypeVar
+from typing import TYPE_CHECKING, Any, Sequence, TypeVar
 
 from . import strategy as s
+
+if TYPE_CHECKING:
+    from .transaction import MergePreview
 
 _T = TypeVar("_T")
 
@@ -43,6 +46,45 @@ class Merger:
 
     def merge(self, base: _T, nxt: _T) -> _T:
         return self.value_strategy([], base, nxt)
+
+    def preview(self, base: _T, nxt: _T) -> "MergePreview":
+        """
+        Prepare a merge without modifying ``base``.
+
+        The returned :class:`~deepmerge.transaction.MergePreview` behaves like
+        the merged value (reads and equality reflect the result that would be
+        produced) while every original container remains untouched.  Call
+        :meth:`~deepmerge.transaction.MergePreview.commit` to apply the
+        prepared change to the original objects, or
+        :meth:`~deepmerge.transaction.MergePreview.reject` to discard it.
+
+        Strategies run against copy-on-write overlays of the original
+        containers, so only the slots actually touched are copied.  A
+        strategy that mutates the base and then declines with
+        ``STRATEGY_END`` is rolled back before the next strategy runs.
+        """
+        from .transaction import MergePreview, _Transaction, _current_tx, _is_container
+
+        tx = _Transaction(self, base)
+        token = _current_tx.set(tx)
+        try:
+            if _is_container(base):
+                root = tx.wrap_root(base)
+                result = self.value_strategy([], root, nxt)
+                tx.attach_root(root, result is root)
+            else:
+                result = self.value_strategy([], base, nxt)
+        except BaseException:
+            _current_tx.reset(token)
+            tx.seal()
+            raise
+        _current_tx.reset(token)
+        tx.seal()
+        return MergePreview(self, tx, base, nxt, result)
+
+    def prepare(self, base: _T, nxt: _T) -> "MergePreview":
+        """Alias for :meth:`preview`."""
+        return self.preview(base, nxt)
 
     def type_conflict_strategy(self, path: list, base: Any, nxt: Any) -> Any:
         return self._type_conflict_strategy(self, path, base, nxt)

@@ -29,6 +29,12 @@ Strategies
 .. automodule:: deepmerge.strategy.type_conflict
     :members:
 
+Transaction
+===========
+
+.. automodule:: deepmerge.transaction
+    :members: MergePreview
+
 Exceptions
 ==========
 

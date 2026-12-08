@@ -130,6 +130,43 @@ to merge the structures.
 If none of the strategies were able to merge the structures (or if non
 exists), a :py:exc:`deepmerge.exception.InvalidMerge` exception is raised.
 
+Preparing a merge before applying it
+====================================
+
+``Merger.merge`` changes the first argument in place.  When the value that
+would be produced has to be inspected first -- for example to show it for
+approval -- use :meth:`deepmerge.merger.Merger.preview` instead.  It returns
+a :class:`deepmerge.transaction.MergePreview` that reads like the merged
+value, while every original container is left untouched::
+
+    base = {"stock": [1], "detail": {"note": "old"}}
+    incoming = {"stock": [2], "detail": {"count": 3}}
+
+    prepared = always_merger.preview(base, incoming)
+    assert prepared["stock"] == [1, 2]
+    assert base == {"stock": [1], "detail": {"note": "old"}}
+
+The preview can then be signed or discarded.  Signing applies the prepared
+change and is one-shot; calling ``commit`` again (including concurrently, or
+from inside a strategy) raises :class:`deepmerge.exception.MergeStateError`::
+
+    prepared.commit()      # base["stock"] is now [1, 2]
+    prepared.reject()      # or discard it; nothing is written
+
+Only the slots that the merge actually wrote are checked when signing.  If an
+unrelated slot changed between ``preview`` and ``commit`` the sign succeeds and
+the other change is kept.  If a slot that the merge wrote changed, or the
+original container was replaced by a different object -- even one with equal
+contents -- signing raises :class:`deepmerge.exception.MergeConflict` and no
+part of the merge is applied.
+
+Previews use copy-on-write overlays, so preparing a merge that touches a few
+slots of a very large structure does not copy the whole structure.
+
+Strategies are also isolated while a merge is prepared: a strategy that
+mutates the base and then returns ``deepmerge.STRATEGY_END`` has its changes
+rolled back before the next strategy in the list runs.
+
 ----------
 Strategies
 ----------

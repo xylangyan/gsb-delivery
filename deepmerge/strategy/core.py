@@ -10,6 +10,7 @@ else:
 
 import deepmerge.merger
 from ..exception import StrategyNotFound, InvalidMerge
+from ..transaction import current_transaction as _current_tx
 
 STRATEGY_END = object()
 
@@ -44,8 +45,12 @@ class StrategyList:
         return strategy
 
     def __call__(self, config: deepmerge.merger.Merger, path: list, base: Any, nxt: Any) -> Any:
+        tx = _current_tx()
         for s in self._strategies:
+            checkpoint = tx.checkpoint() if tx is not None else None
             ret_val = s(config, path, base, nxt)
             if ret_val is not STRATEGY_END:
                 return ret_val
+            if checkpoint is not None:
+                tx.rollback(checkpoint)
         raise InvalidMerge(self.NAME, config, path, base, nxt)
