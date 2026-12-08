@@ -106,6 +106,46 @@ The connected IMAPClient instance is available as the variable
     Out[3]: b'Logging out'
 
 
+Offline Recordings and Sparse Fetches
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+When IMAP responses have been captured as recordings (for example from a
+transcript file or from ``imaplib``'s response records) they can be reconciled
+offline.  A recording is parsed into :class:`~imapclient.offline.Recording`
+events that retain the original literal bytes, sequence number, UID and
+UIDVALIDITY generation.  :func:`~imapclient.offline.reconcile` confirms only
+bytes that agree for the same UID, body part and offset across every complete
+recording; disagreements, holes and positions with several valid sources are
+reported separately.
+
+::
+
+  from imapclient.offline import parse_recording, reconcile
+
+  first = parse_recording(recorded_responses, replay_id="first")
+  second = parse_recording(other_responses, replay_id="second")
+  result = reconcile([first, second])
+
+Sequence numbers are never used as message identity when a signed UID anchor
+is available.  Responses from an old UIDVALIDITY generation can be excluded
+with ``target_uidvalidities``.
+
+:class:`~imapclient.offline.Archive` persists recordings and reconciliation
+versions on disk.  Every commit writes a new immutable version, so a version
+confirmed before a restart (or before a late recording arrived) can still be
+queried.
+
+For large attachments, ``IMAPClient.fetch_sparse()`` requests only the
+requested ranges in bounded chunks (``BODY[part]<offset.count>``).  It rejects
+responses that contain more bytes than requested and bounds the additional
+peak memory used while assembling the result (64 MiB by default).
+
+::
+
+  fetched = client.fetch_sparse(
+      uid, "BODY[TEXT]", [(0, 4096)], verify=original_message_bytes
+  )
+
+
 .. _conf-files:
 
 Configuration File Format

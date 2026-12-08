@@ -66,3 +66,11 @@ Thread Safety
 ~~~~~~~~~~~~~
 Instances of IMAPClient are NOT thread safe. They should not be shared and
 accessed concurrently from multiple threads.
+
+Offline Reconciliation
+~~~~~~~~~~~~~~~~~~~~~~
+The :mod:`imapclient.offline` module builds an offline product from recorded
+IMAP responses, with append-only versions and sparse partial fetches.
+
+.. automodule:: imapclient.offline
+   :members:

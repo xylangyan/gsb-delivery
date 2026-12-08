@@ -1843,6 +1843,42 @@ class IMAPClient:
     def _filter_fetch_dict(self, fetch_dict, key):
         return dict((msgid, data[key]) for msgid, data in fetch_dict.items())
 
+    def fetch_sparse(
+        self,
+        uid: int,
+        part,
+        ranges,
+        *,
+        chunk_size: int = 1 << 20,
+        max_peak: int = 64 << 20,
+        verify=None,
+        mailbox: str = "",
+        uidvalidity: Optional[int] = None,
+    ):
+        """Fetch only *ranges* of one message part.
+
+        This is a convenience wrapper around
+        :func:`imapclient.offline.sparse_fetch`.  Each chunk is requested as
+        ``BODY[part]<offset.count>`` and the response is checked for read
+        amplification, so fetching a sparse range never pulls down an entire
+        large attachment.  ``max_peak`` bounds the additional memory used while
+        assembling the result (64 MiB by default).
+        """
+
+        from .offline import sparse_fetch
+
+        return sparse_fetch(
+            self,
+            uid,
+            part,
+            ranges,
+            chunk_size=chunk_size,
+            max_peak=max_peak,
+            verify=verify,
+            mailbox=mailbox,
+            uidvalidity=uidvalidity,
+        )
+
     def _normalise_folder(self, folder_name):
         if isinstance(folder_name, bytes):
             folder_name = folder_name.decode("ascii")
