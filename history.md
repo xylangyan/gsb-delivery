@@ -1,5 +1,10 @@
 # History
 
+- Unreleased
+  - add optional `strict_hooks` mode: `object_hook`/`object_pairs_hook`
+    are only called for input that is actually accepted, so a trailing
+    syntax error, extra data or a discarded parse attempt never produces
+    a callback
 - v3.1.0
   - New maintainer @groodt
   - Use entrypoints instead of scripts

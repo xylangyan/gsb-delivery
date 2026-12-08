@@ -292,6 +292,11 @@ def scanKeyName(s, end, encoding=None, strict=True):
             raise HjsonDecodeError("Found '" + ch + "' where a key name was expected (check your syntax or use quotes if the key name includes {}[],: or whitespace)", s, begin)
         end += 1
 
+def _discard_pairs(pairs):
+    # Validation pass only: drop decoded objects so that pre-validating
+    # large documents does not retain an extra copy of the data.
+    return None
+
 def make_scanner(context):
     parse_object = context.parse_object
     parse_array = context.parse_array
@@ -455,7 +460,7 @@ class HjsonDecoder(object):
 
     def __init__(self, encoding=None, object_hook=None, parse_float=None,
             parse_int=None, strict=True,
-            object_pairs_hook=None):
+            object_pairs_hook=None, strict_hooks=False):
         """
         *encoding* determines the encoding used to interpret any
         :class:`str` objects decoded by this instance (``'utf-8'`` by
@@ -493,6 +498,16 @@ class HjsonDecoder(object):
         ``True`` means that unescaped control characters are parse errors, if
         ``False`` then control characters will be allowed in strings.
 
+        *strict_hooks*, if ``True`` (default: ``False``), guarantees that
+        *object_hook* and *object_pairs_hook* are only called for input that
+        is actually accepted. The document (or, for :meth:`raw_decode`, the
+        first value) is validated without firing any hook before the real
+        parse runs, so a trailing syntax error or a discarded parse attempt
+        will never produce a callback. Hooks still receive the same pairs,
+        in the same order, as without this option, and exceptions raised by
+        the hooks themselves propagate unchanged. Hooked parses cost roughly
+        two passes over the input; parsing without hooks is unaffected.
+
         """
         if encoding is None:
             encoding = DEFAULT_ENCODING
@@ -502,6 +517,7 @@ class HjsonDecoder(object):
         self.parse_float = parse_float or float
         self.parse_int = parse_int or int
         self.strict = strict
+        self.strict_hooks = strict_hooks
         self.parse_object = JSONObject
         self.parse_array = JSONArray
         self.parse_string = scanstring
@@ -517,6 +533,12 @@ class HjsonDecoder(object):
         """
         if _PY3 and isinstance(s, binary_type):
             s = s.decode(self.encoding)
+        if self.strict_hooks and self._has_hooks():
+            # Validate the whole document without firing any hook, so that
+            # business callbacks only observe input that is accepted.
+            self._hook_validator().decode(s)
+            obj, end = self._raw_decode(s, 0, _validated=True)
+            return obj
         obj, end = self.raw_decode(s)
         ch, end = getNext(s, end)
         if end != len(s):
@@ -540,6 +562,24 @@ class HjsonDecoder(object):
             raise HjsonDecodeError('Expecting value', s, idx)
         if _PY3 and not isinstance(s, text_type):
             raise TypeError("Input string must be text")
+        return self._raw_decode(s, idx)
+
+    def _has_hooks(self):
+        return (self.object_hook is not None or
+                self.object_pairs_hook is not None)
+
+    def _hook_validator(self):
+        # A hook-less clone used by the strict_hooks mode to validate input
+        # before any business callback is fired. Decoded objects are
+        # discarded so the validation pass retains no extra copy of the data.
+        try:
+            return self._validator
+        except AttributeError:
+            self._validator = HjsonDecoder(encoding=self.encoding,
+                strict=self.strict, object_pairs_hook=_discard_pairs)
+            return self._validator
+
+    def _raw_decode(self, s, idx=0, _validated=False):
         # strip UTF-8 bom
         if len(s) > idx:
             ord0 = ord(s[idx])
@@ -555,15 +595,33 @@ class HjsonDecoder(object):
         if start_index == 0 and ch == '':
             return {}, 0
 
+        strict_hooks = self.strict_hooks and self._has_hooks()
+
         if ch == '{' or ch == '[':
+            if strict_hooks and not _validated:
+                # Validate the value without firing any hook first.
+                self._hook_validator().scan_once(s, idx)
             return self.scan_once(s, idx)
-        else:
-            # assume we have a root object without braces
+
+        # assume we have a root object without braces
+        if strict_hooks:
+            # Let the hook-less validator decide which parse is accepted;
+            # a discarded attempt must never fire business callbacks.
             try:
-                return self.scan_object_once(s, idx)
+                self._hook_validator().scan_object_once(s, idx)
             except HjsonDecodeError as e:
-                # test if we are dealing with a single JSON value instead (true/false/null/num/"")
+                # test if we are dealing with a single JSON value instead
+                # (true/false/null/num/"")
                 try:
                     return self.scan_once(s, idx)
                 except:
                     raise e
+            return self.scan_object_once(s, idx)
+        try:
+            return self.scan_object_once(s, idx)
+        except HjsonDecodeError as e:
+            # test if we are dealing with a single JSON value instead (true/false/null/num/"")
+            try:
+                return self.scan_once(s, idx)
+            except:
+                raise e

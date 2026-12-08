@@ -109,6 +109,10 @@ def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
     If *use_decimal* is true (default: ``False``) then it implies
     parse_float=decimal.Decimal for parity with ``dump``.
 
+    If *strict_hooks* is true (default: ``False``) then *object_hook* and
+    *object_pairs_hook* are only called for input that is actually
+    accepted. See :func:`loads` for details.
+
     To use a custom ``HjsonDecoder`` subclass, specify it with the ``cls``
     kwarg. NOTE: You should use *object_hook* or *object_pairs_hook* instead
     of subclassing whenever possible.
@@ -123,7 +127,7 @@ def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
 
 def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
         parse_int=None, object_pairs_hook=None,
-        use_decimal=False, **kw):
+        use_decimal=False, strict_hooks=False, **kw):
     """Deserialize ``s`` (a ``str`` or ``unicode`` instance containing a JSON
     document) to a Python object.
 
@@ -161,6 +165,14 @@ def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
     If *use_decimal* is true (default: ``False``) then it implies
     parse_float=decimal.Decimal for parity with ``dump``.
 
+    If *strict_hooks* is true (default: ``False``) then *object_hook* and
+    *object_pairs_hook* are only called for input that is actually
+    accepted: the document is validated without firing any hook before the
+    real parse runs, so a trailing syntax error or extra data will never
+    produce a callback. Hooks still receive the same pairs, in the same
+    order, as without this option, and exceptions raised by the hooks
+    themselves propagate unchanged.
+
     To use a custom ``HjsonDecoder`` subclass, specify it with the ``cls``
     kwarg. NOTE: You should use *object_hook* or *object_pairs_hook* instead
     of subclassing whenever possible.
@@ -169,7 +181,7 @@ def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
     if (cls is None and encoding is None and object_hook is None and
             parse_int is None and parse_float is None and
             object_pairs_hook is None
-            and not use_decimal and not kw):
+            and not use_decimal and not strict_hooks and not kw):
         return _default_decoder.decode(s)
     if cls is None:
         cls = HjsonDecoder
@@ -185,6 +197,8 @@ def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
         if parse_float is not None:
             raise TypeError("use_decimal=True implies parse_float=Decimal")
         kw['parse_float'] = Decimal
+    if strict_hooks:
+        kw['strict_hooks'] = strict_hooks
     return cls(encoding=encoding, **kw).decode(s)
 
 
