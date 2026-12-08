@@ -484,6 +484,70 @@ has followed redirects. URL normalization and replay options are independent
 of that policy.
 
 
+Structured image previews
+==========================
+
+The generic metadata stores collapse repeated OpenGraph image tags into a
+string or a list, which loses HTML order and the tag each dimension was
+attached to. The parser additionally builds a structured image product in
+which every ``og:image*`` tag stays in document order, grouped by image root:
+
+* a root column (``og:image``, ``og:image:url`` or ``og:image:secure_url``)
+  opens a new image source
+* each source owns its own ``og:image:width`` and ``og:image:height`` columns;
+  the first declared value per dimension is used, but every value and its
+  origin tag are retained
+* a dimension appearing after a root whose column is switched off stays
+  attached to that closed section as an orphan, never to the preceding image
+* two images with identical URLs and dimensions remain distinct sources, each
+  with its own origins
+
+The legacy behavior is available unchanged::
+
+    >>> page.get_legacy_first_og_image()
+    'https://example.com/first.jpg'
+
+Approval boundaries select which sources may publish::
+
+    >>> page = MetadataParser(
+    ...     html=HTML,
+    ...     image_fields=("image", "image:width", "image:height"),
+    ...     image_min_width=200,
+    ...     image_min_height=200,
+    ... )
+    >>> preview = page.get_preview_image()
+    >>> preview.url
+    'https://example.com/big.jpg'
+    >>> preview.dimension_origin("image:width").position
+    4
+    >>> page.get_preview_link()
+    'https://example.com/big.jpg'
+
+``get_preview_link()`` reconstructs relative and schemeless values against the
+actual response URL. The structured product itself is parsed once and is not
+filtered by the boundary, so changing one page's boundary is an in-memory
+re-selection without reparsing the HTML::
+
+    >>> page.reselect_preview(image_min_width=700)
+    >>> page.get_minimum_image_fields()
+    ('image', 'image:width', 'image:height')
+
+For large batches, ``ImageProductRegistry`` persists each product as versioned
+JSON keyed by the document HTML plus the requested and response URLs. Reusing
+a saved product re-runs selection only; ``recheck()`` raises
+``ImageProductConflict`` (or returns the conflict flag) when the selected
+preview changes, and ``shared_approval()`` reports the pages that cannot be
+published under one shared switch set. A previous build's JSON artifacts remain
+readable with the current library::
+
+    python tools/verify_image_products.py
+
+The local harness renders tens of thousands of pages from two batches with
+different approval boundaries and asserts that the incremental re-check takes
+less than a quarter of a full regeneration while retaining every structured
+product within 96 MiB of resident memory.
+
+
 Handling Bad Data
 =================
 

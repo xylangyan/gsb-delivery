@@ -33,6 +33,7 @@ RE_IPV4_ADDRESS = re.compile(
 )
 RE_PORT = re.compile(r"^" r"(?P<main>.+)" r":" r"(?P<port>\d+)" r"$", re.IGNORECASE)
 RE_prefix_opengraph = re.compile(r"^og")
+RE_prefix_og_image = re.compile(r"^og:image(?::|$)")
 RE_prefix_rel_img_src = re.compile("^image_src$", re.I)
 RE_prefix_twitter = re.compile(r"^twitter")
 

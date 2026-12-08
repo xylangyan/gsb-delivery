@@ -46,6 +46,17 @@ from .exceptions import NotParsableRedirect
 from .exceptions import RedirectDetected
 from .exceptions import SecurityPolicyViolation_URL_Initial
 from .exceptions import SecurityPolicyViolation_URL_Redirect
+from .images import DEFAULT_MIN_HEIGHT
+from .images import DEFAULT_MIN_WIDTH
+from .images import IMAGE_FIELDS
+from .images import ImageApproval
+from .images import ImagePreviewSet
+from .images import ImagePreviewSetBuilder
+from .images import ImageProductConflict  # noqa: F401
+from .images import ImageProductRegistry
+from .images import normalize_image_fields
+from .images import PreviewImage
+from .images import TagOrigin
 from .regex import RE_ALL_NUMERIC
 from .regex import RE_canonical
 from .regex import RE_doctype
@@ -53,6 +64,7 @@ from .regex import RE_DOMAIN_NAME
 from .regex import RE_IPV4_ADDRESS
 from .regex import RE_ipv6_zeroes
 from .regex import RE_ipv6_zeroes2
+from .regex import RE_prefix_og_image
 from .regex import RE_prefix_opengraph
 from .regex import RE_prefix_rel_img_src
 from .regex import RE_prefix_twitter
@@ -89,7 +101,7 @@ if __debug__:
 # ==============================================================================
 
 
-__VERSION__ = "2.1.0"
+__VERSION__ = "2.2.0"
 
 
 # ------------------------------------------------------------------------------
@@ -642,6 +654,7 @@ class ParsedResult(object):
         None  # only stashing `ResponseHistory` if we have it
     )
     soup: Optional[BeautifulSoup] = None
+    image_preview_set: Optional[ImagePreviewSet] = None
     strategy: Union[List[str], str] = STRATEGY_ALL
 
     def __init__(self):
@@ -912,6 +925,9 @@ class MetadataParser(object):
     default_encoder: Optional["TYPE_ENCODER"] = None
     support_malformed: Optional[bool] = None
 
+    image_approval: ImageApproval
+    image_fields: Optional[Tuple[str, ...]] = None
+
     urlparse: "TYPE_URLPARSE"
     _cached_urlparser: Optional[_UrlParserCacheable]
     func_hook_security_policy_url: Optional[_Hook_SecurityPolicyUrl]
@@ -956,6 +972,10 @@ class MetadataParser(object):
         cached_urlparser: Union[bool, "TYPE_URLPARSE"] = True,
         cached_urlparser_maxitems: Optional[int] = None,
         func_hook_security_policy_url: Optional[_Hook_SecurityPolicyUrl] = None,
+        image_fields: Optional[Union[str, List[str], Tuple[str, ...]]] = None,
+        image_min_width: int = DEFAULT_MIN_WIDTH,
+        image_min_height: int = DEFAULT_MIN_HEIGHT,
+        image_require_dimensions: bool = True,
         *,
         url_actual: Optional[str] = None,
     ):
@@ -1065,6 +1085,18 @@ class MetadataParser(object):
             `func_hook_security_policy_url`
                 default: None
                 options: callable function. See `MetadataParser.fetch_url` for more info.
+            `image_fields`
+                default: None, which approves every known image column
+                The image columns (``image``, ``image:url``, ``image:width`` ...)
+                approved for structured preview selection. A root column not in
+                this list closes that image section; its later width/height tags
+                stay orphaned in place rather than attaching to another image.
+            `image_min_width` / `image_min_height`
+                default: 200 / 200
+                Inclusive minimums a preview must meet when dimensions exist.
+            `image_require_dimensions`
+                default: True
+                Require both width and height before a source can preview.
         """
         if __debug__:
             log.debug("MetadataParser.__init__(%s)", url)
@@ -1126,6 +1158,15 @@ class MetadataParser(object):
         self.default_encoding = default_encoding
         self.support_malformed = support_malformed
         self.func_hook_security_policy_url = func_hook_security_policy_url
+        self.image_fields = (
+            normalize_image_fields(image_fields) if image_fields is not None else None
+        )
+        self.image_approval = ImageApproval.from_options(
+            enabled_fields=image_fields,
+            min_width=image_min_width,
+            min_height=image_min_height,
+            require_dimensions=image_require_dimensions,
+        )
         if only_parse_file_extensions is not None:
             self.only_parse_file_extensions = only_parse_file_extensions
         if default_encoder is not None:
@@ -1680,19 +1721,39 @@ class MetadataParser(object):
             doc_searchpath = doc.html.head  # bs4.element.Tag
 
         ogs = doc_searchpath.find_all("meta", attrs={"property": RE_prefix_opengraph})
-        for og in ogs:
+        # the structured image product always retains every og:image* column
+        # and its origin; the page's approval boundary is applied at selection
+        image_builder = ImagePreviewSetBuilder()
+        for og_position, og in enumerate(ogs):
             try:
+                og_field = og["property"][3:]
                 parsed_result._add_discovered(
                     _target_container_key="og",
-                    _target_key=og["property"][3:],
+                    _target_key=og_field,
                     _raw_value=og["content"],
                 )
+                if RE_prefix_og_image.match(og["property"]) and (
+                    og_field in IMAGE_FIELDS
+                ):
+                    image_builder.add(
+                        field=og_field,
+                        value=og["content"],
+                        origin=TagOrigin(
+                            tag=og.name,
+                            attribute="property",
+                            field=og["property"],
+                            value_attribute="content",
+                            position=og_position,
+                            line=getattr(og, "sourceline", None),
+                        ),
+                    )
             except (AttributeError, KeyError):
                 pass
             except Exception as exc:
                 if __debug__:
                     log.error("Ran into a serious error parsing `og`: %s", exc)
                 pass
+        parsed_result.image_preview_set = image_builder.build()
 
         twitters = doc_searchpath.find_all("meta", attrs={"name": RE_prefix_twitter})
         for twitter in twitters:
@@ -2252,3 +2313,207 @@ class MetadataParser(object):
                 return value_fixed
 
         return None
+
+    # --------------------------------------------------------------------------
+    # structured image previews
+    # --------------------------------------------------------------------------
+
+    def get_image_preview_set(self) -> Optional[ImagePreviewSet]:
+        """
+        Return the structured image product parsed from the document, or
+        ``None`` when no document has been parsed yet.
+
+        The product retains HTML order, per-source dimensions, and the origin
+        tag of every value. It is built without applying the approval boundary,
+        so a changed boundary can be re-evaluated with :meth:`reselect_preview`
+        without re-parsing the HTML.
+        """
+        return self.parsed_result.image_preview_set
+
+    def get_legacy_first_og_image(
+        self,
+        require_public_global: bool = True,
+    ) -> Optional[str]:
+        """
+        Reproduce the legacy reader: the first ``og:image`` root actually read,
+        run through the same link reconstruction as :meth:`get_metadata_link`.
+        """
+        preview_set = self.parsed_result.image_preview_set
+        if preview_set is None or not preview_set.sources:
+            return None
+        field = preview_set.sources[0].root_field
+        return self.get_metadata_link(
+            field,
+            strategy=["og"],
+            require_public_global=require_public_global,
+        )
+
+    def reselect_preview(
+        self,
+        image_fields: Optional[Union[str, List[str], Tuple[str, ...]]] = None,
+        image_min_width: Optional[int] = None,
+        image_min_height: Optional[int] = None,
+        image_require_dimensions: Optional[bool] = None,
+    ) -> Optional[PreviewImage]:
+        """
+        Apply a new approval boundary to the already-parsed image product.
+
+        Only the lightweight in-memory structure is consulted; the HTML and the
+        network are not touched. ``None`` arguments keep the parser's current
+        value, so changing one page's boundary is an O(sources) re-check.
+        """
+        preview_set = self.parsed_result.image_preview_set
+        if preview_set is None:
+            return None
+        approval = ImageApproval.from_options(
+            enabled_fields=(
+                image_fields if image_fields is not None else self.image_fields
+            ),
+            min_width=(
+                image_min_width
+                if image_min_width is not None
+                else self.image_approval.min_width
+            ),
+            min_height=(
+                image_min_height
+                if image_min_height is not None
+                else self.image_approval.min_height
+            ),
+            require_dimensions=(
+                image_require_dimensions
+                if image_require_dimensions is not None
+                else self.image_approval.require_dimensions
+            ),
+        )
+        return preview_set.select_preview(approval)
+
+    def get_preview_image(
+        self,
+        approval: Optional[ImageApproval] = None,
+    ) -> Optional[PreviewImage]:
+        """
+        Select the first source, in HTML order, that passes this page's
+        approval boundary. Pass an explicit :class:`ImageApproval` to override
+        the boundary given to the constructor.
+        """
+        preview_set = self.parsed_result.image_preview_set
+        if preview_set is None:
+            return None
+        return preview_set.select_preview(approval or self.image_approval)
+
+    def get_preview_link(
+        self,
+        approval: Optional[ImageApproval] = None,
+        allow_encoded_uri: bool = False,
+        require_public_global: bool = True,
+    ) -> Optional[str]:
+        """
+        The selected preview's URL, reconstructed against the actual response
+        URL. Relative and schemeless values follow the same rules as
+        :meth:`get_metadata_link`; the origin of the selected tag is available
+        from :meth:`get_preview_image`.
+        """
+        selected = self.get_preview_image(approval)
+        if selected is None:
+            return None
+        return self._reconstruct_image_link(
+            selected.url,
+            selected.root_field,
+            allow_encoded_uri=allow_encoded_uri,
+            require_public_global=require_public_global,
+        )
+
+    def get_minimum_image_fields(
+        self,
+        approval: Optional[ImageApproval] = None,
+    ) -> Tuple[str, ...]:
+        """
+        The smallest approved-column set under which this page still publishes
+        its currently selected preview. An unpublishable page returns an empty
+        tuple.
+        """
+        preview_set = self.parsed_result.image_preview_set
+        if preview_set is None:
+            return tuple()
+        return preview_set.minimum_approved_fields(approval or self.image_approval)
+
+    def _reconstruct_image_link(
+        self,
+        raw_url: str,
+        root_field: str,
+        allow_encoded_uri: bool = False,
+        require_public_global: bool = True,
+    ) -> Optional[str]:
+        """Reconstruct an image URL using the field's own upgrade rules."""
+        value = RE_whitespace.sub("", raw_url)
+        if value[:11].lower().startswith("data:image/"):
+            return value if allow_encoded_uri else None
+        if not RE_rfc3986_valid_characters.match(value):
+            return None
+        if value[0:2] == "//":
+            field = root_field
+            if field in self.schemeless_fields_upgradeable:
+                value = self.upgrade_schemeless_url(value, field=field)
+            if field in self.schemeless_fields_disallow:
+                return None
+        if require_public_global:
+            _require_valid_netloc = True
+            _allow_localhosts = False
+        else:
+            _require_valid_netloc = False
+            _allow_localhosts = True
+        if is_url_valid(
+            value,
+            require_valid_netloc=_require_valid_netloc,
+            allow_localhosts=_allow_localhosts,
+            urlparser=self.urlparse,
+        ):
+            return value
+        url_fallback = self.get_fallback_url(
+            require_valid_netloc=_require_valid_netloc,
+            allow_localhosts=_allow_localhosts,
+        )
+        value_fixed = url_to_absolute_url(
+            value,
+            url_fallback=url_fallback,
+            require_valid_netloc=_require_valid_netloc,
+            allow_localhosts=_allow_localhosts,
+            urlparser=self.urlparse,
+        )
+        if value_fixed and is_url_valid(
+            value_fixed,
+            require_valid_netloc=_require_valid_netloc,
+            allow_localhosts=_allow_localhosts,
+            urlparser=self.urlparse,
+        ):
+            return value_fixed
+        return None
+
+    def save_image_product(
+        self,
+        registry: "ImageProductRegistry",
+        document_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Persist this page's structured image product for later re-checks.
+
+        The document key defaults to a hash of the parsed HTML plus the
+        requested and response URLs, the same identity used when replaying.
+        """
+        preview_set = self.parsed_result.image_preview_set
+        if preview_set is None:
+            raise ValueError("no parsed image product to save")
+        if document_key is None:
+            html = self.response.text if self.response is not None else ""
+            document_key = ImageProductRegistry.document_key(
+                html,
+                url=self.url,
+                url_actual=self.url_actual,
+            )
+        return registry.save(
+            document_key,
+            preview_set,
+            self.image_approval,
+            url=self.url,
+            url_actual=self.url_actual,
+        )

@@ -1,5 +1,6 @@
 graft src
 graft tests
+graft tools
 prune tests/private
 
 include setup.cfg pyproject.toml

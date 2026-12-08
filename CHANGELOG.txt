@@ -1,3 +1,48 @@
+2.2.0
+
+* Added structured OpenGraph image-preview extraction. The parser now retains
+  every ``og:image*`` tag in HTML order, grouped by image root, instead of
+  collapsing repeated image tags into a string or list. Each image keeps its
+  own width and height columns and the exact origin tag of every value, so a
+  dimension can never be attributed to the wrong image.
+
+    Two historical failures are now covered by regression tests:
+
+        - when an image root's column is switched off, width/height tags inside
+          that closed section stay locked in place as orphans rather than being
+          reassigned to the preceding image
+        - two images with identical URLs and dimensions remain distinct
+          sources, each with its own dimension origins
+
+* Added approval-boundary switches: ``image_fields`` selects the approved
+  image columns, with ``image_min_width``, ``image_min_height`` and
+  ``image_require_dimensions`` controlling preview eligibility. The full
+  structured product is parsed once; changing the boundary re-runs selection
+  in memory via ``MetadataParser.reselect_preview()`` without reparsing HTML.
+
+* ``MetadataParser.get_legacy_first_og_image()`` reproduces the previous
+  first-tag behavior. ``get_preview_image()`` and ``get_preview_link()``
+  return the first source, in HTML order, that passes the page's boundary.
+  ``get_minimum_image_fields()`` returns the smallest column set under which
+  the selected preview still publishes. Preview links are reconstructed
+  against the actual response URL, including relative and schemeless values.
+
+* Added ``ImageProductRegistry`` for persisting structured image products as
+  versioned JSON and re-checking them locally. Re-checking one changed
+  approval boundary reuses every other document's saved product and reports
+  conflict pages that cannot be published under one shared switch set. A
+  previous build's artifacts remain readable by the current library.
+
+* Test coverage:
+
+    Added ``tests/test_image_previews.py`` for provenance, the two historical
+    regressions, selection rules, link reconstruction, minimum switch sets and
+    the on-disk registry. Added ``tools/verify_image_products.py`` for local
+    verification over tens of thousands of pages from two batches with
+    different approval boundaries, asserting the incremental re-check is
+    faster than a quarter of a full regeneration and the retained products fit
+    within 96 MiB of resident memory.
+
 2.1.0
 
 * Added Py3.15 support
