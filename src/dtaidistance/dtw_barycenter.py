@@ -48,19 +48,25 @@ def get_good_c(s, mask, nb_initial_samples, use_c=False, **kwargs):
         nb_initial_samples = len(s)
     mask_size = np.sum(mask)
     cs = []
+    cs_idx = []
     randthr = nb_initial_samples / mask_size
+    nb_masked_seen = 0
     for i in range(len(s)):
         if mask[i]:
+            nb_masked_seen += 1
             if random.random() <= randthr:
                 cs.append(s[i])
+                cs_idx.append(i)
         if len(cs) == nb_initial_samples:
             break
         else:
-            randthr = (nb_initial_samples - len(cs)) / (mask_size - i - 1)
+            remaining = mask_size - nb_masked_seen
+            if remaining > 0:
+                randthr = (nb_initial_samples - len(cs)) / remaining
     d = distance_matrix(cs, use_c=use_c,  **kwargs)
     d = d.sum(axis=1)
     best_i = np.argmin(d)
-    return s[best_i]
+    return s[cs_idx[best_i]]
 
 
 def dba_loop(s, c=None, max_it=10, thr=0.001, mask=None,
@@ -99,7 +105,7 @@ def dba_loop(s, c=None, max_it=10, thr=0.001, mask=None,
     if c is None:
         if nb_initial_samples is None:
             curi = 0
-            while mask[curi] is False:
+            while not mask[curi]:
                 curi += 1
             c = s[curi]
         else:
@@ -200,7 +206,7 @@ def dba(s, c, mask=None, samples=None, use_c=False, nb_initial_samples=None, **k
     if c is None:
         if nb_initial_samples is None:
             curi = 0
-            while mask[curi] is False:
+            while not mask[curi]:
                 curi += 1
             c = s[curi]
         else:
