@@ -25,7 +25,7 @@ For PostgreSQL, use this:
 
 ## Usage
 ```
-Usage: db-to-sqlite [OPTIONS] CONNECTION PATH
+Usage: db-to-sqlite [OPTIONS] COMMAND [ARGS]...
 
   Load data from any database into SQLite.
 
@@ -42,24 +42,70 @@ Usage: db-to-sqlite [OPTIONS] CONNECTION PATH
   More: https://docs.sqlalchemy.org/en/13/core/engines.html#database-urls
 
 Options:
-  --version                     Show the version and exit.
-  --all                         Detect and copy all tables
-  --table TEXT                  Specific tables to copy
-  --skip TEXT                   When using --all skip these tables
-  --redact TEXT...              (table, column) pairs to redact with ***
-  --sql TEXT                    Optional SQL query to run
-  --output TEXT                 Table in which to save --sql query results
-  --pk TEXT                     Optional column to use as a primary key
-  --index-fks / --no-index-fks  Should foreign keys have indexes? Default on
-  -p, --progress                Show progress bar
-  --postgres-schema TEXT        PostgreSQL schema to use
-  --help                        Show this message and exit.
+  --version  Show the version and exit.
+  --help     Show this message and exit.
+
+Commands:
+  export*
+  merge    Merge aligned SQLite inventories into one editable table.
 ```
 
-For example, to save the content of the `blog_entry` table from a PostgreSQL database to a local file called `blog.db` you could do this:
+`export` keeps the original `CONNECTION PATH` interface and is also the
+default command, so existing invocations such as
+`db-to-sqlite "postgresql://localhost/myblog" blog.db --table=blog_entry`
+continue to work.
 
-    db-to-sqlite "postgresql://localhost/myblog" blog.db \
-        --table=blog_entry
+### Selective generated-column export
+
+When exporting from a local SQLite database, `--select` and `--allow` can
+export only the named columns while preserving generated columns as real
+VIRTUAL or STORED columns. Generated columns remain editable through their
+ordinary input columns in the copy; their values are recalculated by SQLite.
+
+    db-to-sqlite sqlite:///inventory.db copy.db \
+        --table=inv \
+        --select=id,high \
+        --allow=inv total \
+        --allow=inv qty \
+        --allow="inv" "unit price"
+
+`--select` accepts `column,column` for a single `--table`, or
+`table:column,column` when exporting more than one table. `--allow` takes a
+table name and one or more columns (repeat it as needed).
+
+SQLite-generated expressions referencing other columns, ordinary integer
+arithmetic and comparisons are supported. The exporter follows the real
+dependency graph. If a selected generated column needs a dependency which has
+not been approved, the whole table is not published and the command reports
+the actual dependency path, for example:
+
+    Unapproved dependency: high -> total -> "unit price"
+
+Only columns selected by the work order, approved dependency columns, and
+the transitive generated/base dependencies actually needed are copied.
+
+### Merging aligned inventories
+
+`merge` combines two or more SQLite inventories sharing the same shape into a
+single SQLite table. A fixed source code column (default `source`) is part of
+the primary key together with `id` by default. Each row keeps the formulas of
+the inventory it came from.
+
+    db-to-sqlite merge merged.db \
+        --source "A=a.db:inventory::id,qty,gross,net" \
+        --source "B=b.db:inventory::id,qty,gross,net" \
+        --allow "A" id,qty,gross,net \
+        --allow "B" id,qty,gross,net
+
+Source specifications are `CODE=PATH:TABLE`, optionally followed by
+`::column,column` to name the requested columns. `--allow` supplies the
+approved dependency columns for each source. The resulting table is a single
+ordinary SQLite table with generated columns; it does not use views,
+triggers or one table per source. Aligned generated columns must agree on
+declared type and VIRTUAL/STORED storage class. SQLite's
+`PRAGMA table_xinfo` on the reopened target shows the resulting schema.
+
+## Using db-to-sqlite with PostgreSQL schemas
 
 You can specify `--table` more than once.
 
