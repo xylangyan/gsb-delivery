@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added `kneed.receipts`: sensitivity receipt reconciliation that re-derives the exact, open/closed sensitivity ranges which reproduce each recorded knee, groups receipts that share one native result, and explains conflicts from the real difference-curve peaks.
+- Sensitivity boundaries are located with the source threshold expression (float64 bit-pattern binary search), so adjacent usable floating-point sensitivities are distinguished rather than rounded away.
+- Added `CurveSensitivityProfile` and `ReceiptReviewer` for one-time `O(N log N)` preprocessing and incremental receipt re-checks on multi-round, large curves.
+- Refactored `KneeLocator` preprocessing into `_preprocess()` and made `find_knee()` set-membership linear; detected knees are unchanged.
+
 ## 0.9.0 (2026-10-18)
 
 - Fixed knee detection on unevenly spaced x for concave decreasing and convex increasing curves (#98, #176). Thanks to @vhu43 for the approach in #142.

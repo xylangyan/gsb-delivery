@@ -155,6 +155,7 @@ class KneeLocator(object):
         self.all_knees_y = []
         self.all_norm_knees_y = []
         self.online = online
+        self.interp_method = interp_method
         self.polynomial_degree = polynomial_degree
 
         # I'm implementing Look Before You Leap (LBYL) validation for direction
@@ -170,17 +171,38 @@ class KneeLocator(object):
                 "Please check that the curve and direction arguments are valid."
             )
 
+        # Steps 1-5: smoothing, normalization, difference curve, extrema,
+        # thresholds. Factored out so callers that only need the preprocessed
+        # arrays (e.g. sensitivity-map analysis) can skip the O(N) knee walk.
+        self._preprocess()
+
+        # Step 6: find knee
+        self.knee, self.norm_knee = self.find_knee()
+
+        # Step 7: If we have a knee, extract data about it
+        self.knee_y = self.norm_knee_y = None
+        if self.knee is not None:
+            self.knee_y = self.y[self.x == self.knee][0]
+            self.norm_knee_y = self.y_normalized[self.x_normalized == self.norm_knee][0]
+
+    def _preprocess(self) -> None:
+        """Run smoothing, normalization and difference-curve feature steps.
+
+        This populates every array attribute needed by :meth:`find_knee`
+        without traversing the curve, so large-curve analysis can reuse the
+        exact Kneedle preprocessing while skipping the knee walk.
+        """
         # Step 1: smooth the data. "interp1d" means no smoothing: a linear
         # interpolant evaluated at its own x values returns y unchanged.
-        if interp_method == "interp1d":
+        if self.interp_method == "interp1d":
             self.Ds_y = self.y.astype(float)
-        elif interp_method == "polynomial":
-            p = np.poly1d(np.polyfit(x, y, self.polynomial_degree))
-            self.Ds_y = p(x)
+        elif self.interp_method == "polynomial":
+            p = np.poly1d(np.polyfit(self.x, self.y, self.polynomial_degree))
+            self.Ds_y = p(self.x)
         else:
             raise ValueError(
                 "{} is an invalid interp_method parameter, use either 'interp1d' or 'polynomial'".format(
-                    interp_method
+                    self.interp_method
                 )
             )
 
@@ -215,15 +237,6 @@ class KneeLocator(object):
         self.Tmx = self.y_difference_maxima - (
             self.S * np.abs(np.diff(self.x_normalized).mean())
         )
-
-        # Step 6: find knee
-        self.knee, self.norm_knee = self.find_knee()
-
-        # Step 7: If we have a knee, extract data about it
-        self.knee_y = self.norm_knee_y = None
-        if self.knee is not None:
-            self.knee_y = self.y[self.x == self.knee][0]
-            self.norm_knee_y = self.y_normalized[self.x_normalized == self.norm_knee][0]
 
     @staticmethod
     def __normalize(a: Iterable[float]) -> Iterable[float]:
@@ -290,6 +303,10 @@ class KneeLocator(object):
             # the difference curve with plt.plot(knee.x_difference, knee.y_difference)
             # Also check that you aren't mistakenly setting the curve argument
             return None, None
+        # Set membership keeps the traversal linear; array ``== i`` scans
+        # would make the loop quadratic on curves with many local extrema.
+        maxima_set = set(self.maxima_indices.tolist())
+        minima_set = set(self.minima_indices.tolist())
         # placeholder for which threshold region i is located in.
         maxima_threshold_index = 0
         minima_threshold_index = 0
@@ -309,14 +326,14 @@ class KneeLocator(object):
                 break
 
             # if we're at a local max, increment the maxima threshold index and continue
-            if (self.maxima_indices == i).any():
+            if i in maxima_set:
                 threshold = self.Tmx[maxima_threshold_index]
                 threshold_index = i
                 maxima_threshold_index += 1
                 # Reactivate detection when we reach a local maximum
                 detection_active = True
             # values in difference curve are at or after a local minimum
-            if (self.minima_indices == i).any():
+            if i in minima_set:
                 threshold = 0.0
                 minima_threshold_index += 1
                 # Deactivate detection after a local minimum until next local maximum

@@ -56,6 +56,7 @@ nav:
     - Parameters: user-guide/parameters.md
     - Curve Types: user-guide/curve-types.md
     - Multi-Knee Detection: user-guide/multi-knee.md
+    - Sensitivity Receipt Reconciliation: user-guide/receipts.md
     - Auto-Detection with find_shape: user-guide/find-shape.md
     - Troubleshooting: user-guide/troubleshooting.md
   - Examples:
