@@ -114,6 +114,34 @@ and the optional third argument is the compression format (called “filter” i
 libarchive). The acceptable values are listed in ``libarchive.ffi.WRITE_FORMATS``
 and ``libarchive.ffi.WRITE_FILTERS``.
 
+Spooling members from one-shot streams
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The writers above need the full member up front. When the data only arrives
+through a read-once, unidirectional byte stream whose real length is unknown
+until it ends, use :class:`libarchive.SpoolingArchiveWriter` (or the
+``spooling_writer`` context manager) from :mod:`libarchive.spool`::
+
+    from libarchive import FileSink, InputStream, SpoolingArchiveWriter
+
+    sink = FileSink('volume.tar')
+    with SpoolingArchiveWriter(sink) as writer:
+        stream = InputStream()
+        stream.push(b'first chunk')   # b"" reads mean "no data yet"
+        stream.end()                 # raising EOFError marks the real end
+        receipt = writer.add_stream('member.bin', stream, size=11)
+
+Each member is spooled to a temporary file and only written to the real USTAR
+volume once the source stream has genuinely ended, so nothing is promised
+before the true length is known. ``add_stream`` returns a ``Receipt`` only
+after every output record has been acknowledged. Short input, over-long
+input, legal empty members, temporary no-data and the source's own errors are
+reported through distinct exceptions (``ShortStream``, ``LongStream``,
+``StreamNoData``, ``InputStreamError``); a lost output acknowledgement raises
+``OutputAckError`` and, on a seekable sink, truncates the volume back to the
+last confirmed member. Admission control keeps the live spool at one member
+larger than 24 MiB plus at most 24 MiB of other members.
+
 Symbolic links
 ~~~~~~~~~~~~~~
 

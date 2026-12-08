@@ -5,6 +5,19 @@ from .read import (
     custom_reader, fd_reader, file_reader, memory_reader, stream_reader,
     seekable_stream_reader
 )
+from .spool import (
+    FileSink,
+    InputStream,
+    InputStreamError,
+    LongStream,
+    MemorySink,
+    OutputAckError,
+    Receipt,
+    ShortStream,
+    SpoolingArchiveWriter,
+    StreamNoData,
+    spooling_writer,
+)
 from .write import custom_writer, fd_writer, file_writer, memory_writer
 
 __all__ = [x.__name__ for x in (
@@ -13,5 +26,8 @@ __all__ = [x.__name__ for x in (
     extract_fd, extract_file, extract_memory,
     custom_reader, fd_reader, file_reader, memory_reader, stream_reader,
     seekable_stream_reader,
-    custom_writer, fd_writer, file_writer, memory_writer
+    custom_writer, fd_writer, file_writer, memory_writer,
+    spooling_writer, SpoolingArchiveWriter, FileSink, MemorySink,
+    InputStream, Receipt, ShortStream, LongStream, InputStreamError,
+    StreamNoData, OutputAckError,
 )]
