@@ -38,6 +38,14 @@ __all__ = [
     "WS",
     "UNICODE_CATEGORIES",
     "DEFAULT_ENCODING",
+    "KeyStore",
+    "KeyStoreView",
+    "Revision",
+    "RevisionResult",
+    "KeyChange",
+    "KeyStoreError",
+    "StoreCorruptedError",
+    "RevisionConflictError",
 ]
 
 
@@ -97,3 +105,15 @@ def normalize(
     if len(text) == 0:
         return None
     return text
+
+
+from normality.keystore import (  # noqa: E402
+    KeyStore,
+    KeyStoreView,
+    Revision,
+    RevisionResult,
+    KeyChange,
+    KeyStoreError,
+    StoreCorruptedError,
+    RevisionConflictError,
+)
