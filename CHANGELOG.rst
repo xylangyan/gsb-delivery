@@ -1,6 +1,22 @@
 Change Log
 ----------
 
+Unreleased:
+
+- Add ``h5netcdf.crop`` for sparse, reference-safe cropping of netCDF4/HDF5
+  files.  Cropped editions reopen directly with ``h5netcdf.File``, rebuild
+  dimension scale references against destination objects, keep same-named
+  scales distinct, and record full provenance (source path and indices) for
+  every retained variable and coordinate.
+- Support region annotation handoff across crop/authorization boundaries:
+  only the evidenced intersection is reopened, denied remainders keep
+  queryable reasons, and empty or aliased references are never written.
+- Add resumable publishes with explicit ``published``/``interrupted`` status,
+  a stable ``publish_id``, attempt counting and conflict detection.
+- Stream only the compressed chunks hit by a selection, keeping source reads
+  within twice the hit chunk size plus a metadata allowance and capping each
+  read buffer at 48 MiB by default.
+
 Version 1.8.3 (November 11th, 2026):
 
 - Fix HDF 1.10 compatibility CI run, which broke with ubuntu-26.04, use GCC 13 in CI (:pull:`336`) by `Kai Mühlbauer <https://github.com/kmuehlbauer>`_
