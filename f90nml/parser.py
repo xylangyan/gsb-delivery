@@ -10,8 +10,18 @@ from __future__ import print_function
 
 import warnings
 import copy
+import math
+import numbers
 from string import whitespace
 import itertools
+try:
+    from StringIO import StringIO   # Python 2.x
+except ImportError:
+    from io import StringIO         # Python 3.x
+try:
+    basestring          # Python 2.x
+except NameError:
+    basestring = str    # Python 3.x
 
 from f90nml.findex import FIndex
 from f90nml.fpy import pyfloat, pycomplex, pybool, pystr
@@ -270,27 +280,55 @@ class Parser(object):
             elif nml_fname == patch_fname:
                 raise ValueError('f90nml: error: Patch filepath cannot be the '
                                  'same as the original filepath.')
+
+            # Buffer patch output so that it can be validated before it is
+            # committed to the requested destination.  The destination is
+            # created up front so that a failed patch does not leave a stale
+            # file behind.
+            self.pfile = StringIO()
             if patch_is_path:
-                self.pfile = open(patch_fname, 'w')
+                self.patch_file = open(patch_fname, 'w')
             else:
-                self.pfile = patch_fname
+                self.patch_file = patch_fname
         else:
             nml_patch = Namelist()
+            self.patch_file = None
 
         try:
             nml_file = open(nml_fname, 'r') if nml_is_path else nml_fname
             try:
-                return self._readstream(nml_file, nml_patch)
+                nmls = self._readstream(nml_file, nml_patch)
             except StopIteration:
                 raise ValueError('End-of-file reached before end of namelist.')
-
-            # Close the files we opened on any exceptions within readstream
             finally:
                 if nml_is_path:
                     nml_file.close()
+
+            if nml_patch_in is not None:
+                patch_text = self.pfile.getvalue()
+                if not _patch_output_matches(patch_text, nmls):
+                    patch_text = _canonical_output(nmls)
+                    if not _patch_output_matches(patch_text, nmls):
+                        raise ValueError(
+                            'f90nml: error: Patched namelist cannot be '
+                            'represented without changing its values, types '
+                            'or indices.'
+                        )
+
+                if self.patch_file is not None:
+                    self.patch_file.write(patch_text)
+                    if patch_is_path:
+                        self.patch_file.close()
+
+            return nmls
         finally:
             if self.pfile and patch_is_path:
                 self.pfile.close()
+            self.pfile = None
+            if (self.patch_file is not None and patch_is_path
+                    and not self.patch_file.closed):
+                self.patch_file.close()
+            self.patch_file = None
 
     def reads(self, nml_string):
         """Parse a namelist string and return an equivalent Namelist object.
@@ -416,10 +454,14 @@ class Parser(object):
 
                     # Append any remaining patched variables
                     for v_name, v_val in grp_patch.items():
-                        g_vars[v_name] = v_val
-                        v_strs = nmls._var_strings(v_name, v_val)
-                        for v_str in v_strs:
-                            self.pfile.write(v_str + '\n')
+                        if v_name in g_vars:
+                            g_vars[v_name] = merge_values(g_vars[v_name], v_val)
+                        else:
+                            g_vars[v_name] = v_val
+                        if not isinstance(v_val, Namelist):
+                            v_strs = nmls._var_strings(v_name, v_val)
+                            for v_str in v_strs:
+                                self.pfile.write(v_str + '\n')
 
                     # Append the grouplist to the namelist
                     if g_name in nmls:
@@ -1135,3 +1177,101 @@ def check_for_value(tokens):
             break
 
     return ntoks > 0
+
+
+def _f90value_key(value):
+    """Return a key distinguishing equivalent Fortran values by type and sign."""
+    if value is None:
+        return ('null',)
+    if isinstance(value, bool):
+        return ('bool', value)
+    if isinstance(value, numbers.Integral):
+        return ('int', value)
+    if isinstance(value, numbers.Real):
+        return (
+            'real',
+            math.copysign(1.0, value),
+            'nan' if value != value else value,
+        )
+    if isinstance(value, numbers.Complex):
+        return (
+            'complex',
+            math.copysign(1.0, value.real),
+            'nan' if value.real != value.real else value.real,
+            math.copysign(1.0, value.imag),
+            'nan' if value.imag != value.imag else value.imag,
+        )
+    if isinstance(value, basestring):
+        return ('str', value)
+    return ('other', repr(value))
+
+
+def _patch_output_matches(patch_text, expected):
+    """Return True if patch text reads back as the expected namelist."""
+    try:
+        reread = Parser().reads(patch_text)
+    except Exception:
+        return False
+    return _nml_equal(reread, expected)
+
+
+def _nml_equal(left, right):
+    """Compare namelists by values, types, signs, indices, and ordering."""
+    try:
+        left_items = list(left.items())
+        right_items = list(right.items())
+    except AttributeError:
+        return False
+
+    if len(left_items) != len(right_items):
+        return False
+
+    if _start_index(left) != _start_index(right):
+        return False
+
+    for (l_key, l_val), (r_key, r_val) in zip(left_items, right_items):
+        if str(l_key) != str(r_key):
+            return False
+        if not _value_equal(l_val, r_val):
+            return False
+
+    return True
+
+
+def _start_index(nml):
+    """Return a comparable start-index map for a namelist or group."""
+    try:
+        return {str(k): list(v) for k, v in nml.start_index.items()}
+    except AttributeError:
+        return {}
+
+
+def _value_equal(left, right):
+    """Compare namelist values while preserving Fortran type and sign."""
+    if isinstance(left, Namelist) or isinstance(right, Namelist):
+        if not (isinstance(left, Namelist) and isinstance(right, Namelist)):
+            return False
+        return _nml_equal(left, right)
+
+    if isinstance(left, list) or isinstance(right, list):
+        if not (isinstance(left, list) and isinstance(right, list)):
+            return False
+        return (
+            len(left) == len(right)
+            and all(_value_equal(a, b) for a, b in zip(left, right))
+        )
+
+    if type(left) is not type(right):
+        return False
+
+    if left is None or right is None:
+        return left is right
+    return _f90value_key(left) == _f90value_key(right)
+
+
+def _canonical_output(nml):
+    """Return the canonical namelist text for `nml`."""
+    out = StringIO()
+    print(nml, file=out)
+    return out.getvalue()
+

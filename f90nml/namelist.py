@@ -10,6 +10,7 @@ from __future__ import print_function
 
 import copy
 import itertools
+import math
 import numbers
 import os
 import platform
@@ -947,12 +948,13 @@ class Namelist(OrderedDict):
                 v_header += '='
             val_strs = []
             val_line = v_header
+            line_has_values = False
 
             if self._repeat_counter:
-                v_values = list(
-                    self.RepeatValue(len(list(x)), val)
-                    for val, x in itertools.groupby(v_values)
-                )
+                v_values = [
+                    self.RepeatValue(n, val)
+                    for val, n in _repeat_runs(v_values)
+                ]
 
             for i_val, v_val in enumerate(v_values):
                 # Increase column width if the header exceeds this value
@@ -961,63 +963,72 @@ class Namelist(OrderedDict):
                 else:
                     column_width = self.column_width
 
-                if len(val_line) < column_width:
-                    # NOTE: We allow non-strings to extend past the column
-                    #   limit, but strings will be split as needed.
-                    v_str = self._f90repr(v_val)
+                # Reserve two bytes for the comma which terminates a trailing
+                # null value, so that the final line also respects the width.
+                reserve = 0
+                if (i_val == len(v_values) - 1 and
+                        _is_trailing_null(v_val) and not self.end_comma):
+                    reserve = 2
 
-                    # Set a comma placeholder if needed
-                    if i_val < len(v_values) - 1 or self.end_comma:
-                        v_comma = ', '
-                    else:
-                        v_comma = ''
+                v_str = self._f90repr(v_val)
 
-                    if self.split_strings and isinstance(v_val, str):
-                        idx = column_width - len(val_line + v_comma.rstrip())
+                if i_val < len(v_values) - 1 or self.end_comma:
+                    v_comma = ', '
+                else:
+                    v_comma = ''
 
-                        # Split the line along idx until we either exceed the
-                        #   column width, or read the end of the string.
-                        v_l, v_r = v_str[:idx], v_str[idx:]
+                if self.split_strings and isinstance(v_val, str):
+                    idx = column_width - len(val_line + v_comma.rstrip())
 
-                        if v_r:
-                            # Check if string can fit on the next line
-                            new_val_line = (
-                                ' ' * len(v_header) + v_str + v_comma
-                            )
-                            if len(new_val_line.rstrip()) <= column_width:
+                    # Split the line along idx until we either exceed the
+                    #   column width, or read the end of the string.
+                    v_l, v_r = v_str[:idx], v_str[idx:]
+
+                    if v_r:
+                        # Check if string can fit on the next line
+                        new_val_line = (
+                            ' ' * len(v_header) + v_str + v_comma
+                        )
+                        if len(new_val_line.rstrip()) <= column_width:
+                            val_strs.append(val_line)
+                            val_line = ' ' * len(v_header)
+                            line_has_values = False
+                        else:
+                            # Split string across multiple lines
+                            while v_r:
+                                val_line += v_l
                                 val_strs.append(val_line)
-                                val_line = ' ' * len(v_header)
-                            else:
-                                # Split string across multiple lines
-                                while v_r:
-                                    val_line += v_l
-                                    val_strs.append(val_line)
-                                    val_line = ''
+                                val_line = ''
+                                line_has_values = False
 
-                                    idx = column_width - len(v_comma.rstrip())
-                                    v_l, v_r = v_r[:idx], v_r[idx:]
+                                idx = column_width - len(v_comma.rstrip())
+                                v_l, v_r = v_r[:idx], v_r[idx:]
 
-                                v_str = v_l
+                            v_str = v_l
 
-                    val_line += v_str + v_comma
-
-                # Line break
-                if len(val_line) >= column_width:
-                    # Append current line to list of lines
+                full = val_line + v_str + v_comma
+                if (line_has_values and
+                        len(full.rstrip()) + reserve > column_width):
                     val_strs.append(val_line.rstrip())
-
-                    # Start new line with space corresponding to header
                     val_line = ' ' * len(v_header)
+                    line_has_values = False
+                    full = val_line + v_str + v_comma
+
+                val_line = full
+                line_has_values = True
 
             # Append any remaining values
             if val_line and not val_line.isspace():
                 val_strs.append(val_line.rstrip())
 
             # Final null values must always precede a comma
-            if (val_strs and (len(v_values) == 0 or v_values[-1] is None)
+            if (val_strs and (len(v_values) == 0 or _is_trailing_null(v_values[-1]))
                     and not self.end_comma):
-                # NOTE: val_strs has been rstrip-ed so lead with a space
-                val_strs[-1] += ' ,'
+                if len(val_strs[-1]) + 2 <= column_width:
+                    # NOTE: val_strs has been rstrip-ed so lead with a space
+                    val_strs[-1] += ' ,'
+                else:
+                    val_strs.append(' ' * len(v_header) + ',')
 
             # Complete the set of values
             if val_strs:
@@ -1264,6 +1275,57 @@ def _get_array_stride(offsets):
         if offsets[k + 1] - offsets[k] != stride:
             return None
     return stride
+
+
+def _f90value_key(value):
+    """Return a key distinguishing equivalent Fortran values by type and sign."""
+    if value is None:
+        return ('null',)
+    if isinstance(value, bool):
+        return ('bool', value)
+    if isinstance(value, numbers.Integral):
+        return ('int', value)
+    if isinstance(value, numbers.Real):
+        return (
+            'real',
+            math.copysign(1.0, value),
+            'nan' if value != value else value,
+        )
+    if isinstance(value, numbers.Complex):
+        return (
+            'complex',
+            math.copysign(1.0, value.real),
+            'nan' if value.real != value.real else value.real,
+            math.copysign(1.0, value.imag),
+            'nan' if value.imag != value.imag else value.imag,
+        )
+    if isinstance(value, basestring):
+        return ('str', value)
+    return ('other', repr(value))
+
+
+def _repeat_runs(values):
+    """Yield `(value, count)` for each run of identical Fortran values."""
+    run_value = None
+    run_key = None
+    run_count = 0
+    for value in values:
+        key = _f90value_key(value)
+        if run_count and key == run_key:
+            run_count += 1
+        else:
+            if run_count:
+                yield run_value, run_count
+            run_value, run_key, run_count = value, key, 1
+    if run_count:
+        yield run_value, run_count
+
+
+def _is_trailing_null(value):
+    """Return True if the final token is an unencoded trailing null."""
+    if isinstance(value, Namelist.RepeatValue):
+        return value.value is None and value.repeats == 1
+    return value is None
 
 
 def _cogroup_basename(grp):
