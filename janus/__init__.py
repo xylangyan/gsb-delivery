@@ -6,7 +6,7 @@ from asyncio import QueueEmpty as AsyncQueueEmpty
 from asyncio import QueueFull as AsyncQueueFull
 from collections import deque
 from collections.abc import Callable
-from heapq import heappop, heappush
+from heapq import heappop
 from queue import Empty as SyncQueueEmpty
 from queue import Full as SyncQueueFull
 from time import monotonic
@@ -89,6 +89,8 @@ class SyncQueue(BaseQueue[T], Protocol[T]):
 
     def join(self) -> None: ...
 
+    def replace(self, old: T, new: T) -> None: ...
+
 
 class AsyncQueue(BaseQueue[T], Protocol[T]):
     async def put(self, item: T) -> None: ...
@@ -96,6 +98,8 @@ class AsyncQueue(BaseQueue[T], Protocol[T]):
     async def get(self) -> T: ...
 
     async def join(self) -> None: ...
+
+    async def replace(self, old: T, new: T) -> None: ...
 
 
 class Queue(Generic[T]):
@@ -242,6 +246,57 @@ class Queue(Generic[T]):
     def _put_internal(self, item: T) -> None:
         self._put(item)
         self._unfinished_tasks += 1
+
+    def _replace_item(self, old: T, new: T) -> None:
+        """Replace ``old`` with ``new`` inside the underlying storage.
+
+        Called with ``self._sync_mutex`` held.  The default deque-backed
+        queue replaces the first entry equal to ``old`` in place; priority
+        and LIFO variants override this to repair their organization.
+        """
+        queue = self._queue
+        try:
+            index = queue.index(old)
+        except ValueError:
+            raise ValueError(f"{old!r} is not present in the queue") from None
+        queue[index] = new
+
+    def replace(self, old: T, new: T) -> None:
+        """Atomically replace the queued item ``old`` with ``new``.
+
+        The exchange is a single critical section: queue occupancy and the
+        number of unfinished tasks stay unchanged, so producers waiting for
+        a free slot and callers of :meth:`join` are never woken in the
+        middle of the swap.  The unfinished-task obligation of ``old`` is
+        transferred to ``new``; only ``new`` has to be acknowledged with
+        :meth:`task_done`.
+
+        Raises ``ValueError`` if ``old`` is not currently queued and
+        ``SyncQueueShutDown`` if the queue has been shut down.
+        """
+        with self._sync_mutex:
+            if self._is_shutdown:
+                raise SyncQueueShutDown
+            self._replace_item(old, new)
+
+    def replace_item(self, old: T, new: T) -> None:
+        """Alias for :meth:`replace`."""
+        self.replace(old, new)
+
+    def swap(self, old: T, new: T) -> None:
+        """Alias for :meth:`replace`."""
+        self.replace(old, new)
+
+    def replace_at(self, index: int, new: T) -> None:
+        """Atomically replace the item stored at positional ``index``."""
+        with self._sync_mutex:
+            if self._is_shutdown:
+                raise SyncQueueShutDown
+            self._replace_at(index, new)
+
+    def _replace_at(self, index: int, new: T) -> None:
+        """Replace the entry at ``index``; called with the sync mutex held."""
+        self._queue[index] = new
 
     async def _do_async_notifier(self, method: Callable[[], None]) -> None:
         async with self._async_mutex:
@@ -473,6 +528,27 @@ class _SyncQueueProxy(SyncQueue[T]):
         """
         return self.get(block=False)
 
+    def replace(self, old: T, new: T) -> None:
+        """Atomically replace the queued item ``old`` with ``new``.
+
+        Occupancy and the unfinished-task count are preserved; waiting
+        producers and joiners are not notified.  Raises ValueError if
+        ``old`` is not queued.
+        """
+        self._parent.replace(old, new)
+
+    def replace_item(self, old: T, new: T) -> None:
+        """Alias for :meth:`replace`."""
+        self.replace(old, new)
+
+    def swap(self, old: T, new: T) -> None:
+        """Alias for :meth:`replace`."""
+        self.replace(old, new)
+
+    def replace_at(self, index: int, new: T) -> None:
+        """Atomically replace the item at positional ``index``."""
+        self._parent.replace_at(index, new)
+
     def shutdown(self, immediate: bool = False) -> None:
         """Shut-down the queue, making queue gets and puts raise an exception.
 
@@ -638,6 +714,49 @@ class _AsyncQueueProxy(AsyncQueue[T]):
                 parent._sync_not_full.notify()
             return item
 
+    async def replace(self, old: T, new: T) -> None:
+        """Atomically replace the queued item ``old`` with ``new``.
+
+        The exchange keeps queue occupancy and the unfinished-task count
+        unchanged, so producers waiting for a free slot and joiners are
+        not awakened mid-exchange.  Raises ValueError if ``old`` is not
+        queued and AsyncQueueShutDown if the queue is shut down.
+        """
+        parent = self._parent
+        async with parent._async_not_full:
+            with parent._sync_mutex:
+                if parent._is_shutdown:
+                    raise AsyncQueueShutDown
+                parent._get_loop()
+                parent._replace_item(old, new)
+
+    def replace_nowait(self, old: T, new: T) -> None:
+        """Synchronous, non-blocking variant of :meth:`replace`."""
+        parent = self._parent
+        with parent._sync_mutex:
+            if parent._is_shutdown:
+                raise AsyncQueueShutDown
+            parent._get_loop()
+            parent._replace_item(old, new)
+
+    def replace_item(self, old: T, new: T) -> None:
+        """Alias for :meth:`replace_nowait` on the asynchronous face."""
+        self.replace_nowait(old, new)
+
+    def swap(self, old: T, new: T) -> None:
+        """Alias for :meth:`replace_nowait` on the asynchronous face."""
+        self.replace_nowait(old, new)
+
+    async def replace_at(self, index: int, new: T) -> None:
+        """Atomically replace the item at positional ``index``."""
+        parent = self._parent
+        async with parent._async_not_full:
+            with parent._sync_mutex:
+                if parent._is_shutdown:
+                    raise AsyncQueueShutDown
+                parent._get_loop()
+                parent._replace_at(index, new)
+
     def task_done(self) -> None:
         """Indicate that a formerly enqueued task is complete.
 
@@ -700,12 +819,88 @@ class _AsyncQueueProxy(AsyncQueue[T]):
         self._parent.shutdown(immediate)
 
 
+def _heap_push_transactional(heap: list[Any], item: Any) -> None:
+    """Push ``item`` onto a min-heap, restoring the heap if comparison fails.
+
+    ``heapq.heappush`` appends the new entry before sifting it up; when a
+    rich comparison raises midway through the sift, the appended entry and
+    the partially moved parents stay in the list and the heap invariant is
+    broken.  The swap-based sift used here leaves a chain of self-inverse
+    exchanges along the ancestor path; if a comparison raises, that chain is
+    walked backwards and the append is removed, restoring the heap exactly.
+    The success path keeps the overhead of an ordinary Python sift and the
+    rollback allocates only an O(log n) path on the exceptional path.
+    """
+    heap.append(item)
+    append_position = len(heap) - 1
+    position = append_position
+    try:
+        while position > 0:
+            parent_position = (position - 1) >> 1
+            if heap[position] < heap[parent_position]:
+                heap[position], heap[parent_position] = (
+                    heap[parent_position],
+                    heap[position],
+                )
+                position = parent_position
+            else:
+                break
+    except BaseException:
+        path = [append_position]
+        cursor = append_position
+        while cursor != position:
+            cursor = (cursor - 1) >> 1
+            path.append(cursor)
+        for child_position, parent_position in zip(
+            reversed(path[:-1]), reversed(path[1:]), strict=True
+        ):
+            heap[child_position], heap[parent_position] = (
+                heap[parent_position],
+                heap[child_position],
+            )
+        heap.pop()
+        raise
+
+
+def _heap_bubble_up(heap: list[Any], position: int) -> None:
+    while position > 0:
+        parent_position = (position - 1) >> 1
+        if heap[position] < heap[parent_position]:
+            heap[position], heap[parent_position] = (
+                heap[parent_position],
+                heap[position],
+            )
+            position = parent_position
+        else:
+            break
+
+
+def _heap_bubble_down(heap: list[Any], position: int) -> None:
+    length = len(heap)
+    while True:
+        left_position = position * 2 + 1
+        right_position = left_position + 1
+        smallest = position
+        if left_position < length and heap[left_position] < heap[smallest]:
+            smallest = left_position
+        if right_position < length and heap[right_position] < heap[smallest]:
+            smallest = right_position
+        if smallest == position:
+            break
+        heap[position], heap[smallest] = heap[smallest], heap[position]
+        position = smallest
+
+
 class PriorityQueue(Queue[RichComparableT]):
     """Variant of Queue that retrieves open entries in priority order
     (lowest first).
 
     Entries are typically tuples of the form:  (priority number, data).
 
+    Insertion is transactional: if comparing the new entry against existing
+    entries raises, the heap is rolled back to its previous contents and the
+    exception propagates without changing queue size or unfinished-task
+    accounting.
     """
 
     def _init(self, maxsize: int) -> None:
@@ -715,10 +910,37 @@ class PriorityQueue(Queue[RichComparableT]):
         return len(self._heap_queue)
 
     def _put(self, item: RichComparableT) -> None:
-        heappush(self._heap_queue, item)
+        _heap_push_transactional(self._heap_queue, item)
 
     def _get(self) -> RichComparableT:
         return heappop(self._heap_queue)
+
+    def _replace_item(self, old: RichComparableT, new: RichComparableT) -> None:
+        heap = self._heap_queue
+        try:
+            index = heap.index(old)
+        except ValueError:
+            raise ValueError(f"{old!r} is not present in the queue") from None
+        last = heap.pop()
+        if index < len(heap):
+            heap[index] = last
+            _heap_bubble_down(heap, index)
+            _heap_bubble_up(heap, index)
+        _heap_push_transactional(heap, new)
+
+    def _replace_at(self, index: int, new: RichComparableT) -> None:
+        heap = self._heap_queue
+        length = len(heap)
+        if index < 0:
+            index += length
+        if not 0 <= index < length:
+            raise IndexError("queue replacement index out of range")
+        last = heap.pop()
+        if index < len(heap):
+            heap[index] = last
+            _heap_bubble_down(heap, index)
+            _heap_bubble_up(heap, index)
+        _heap_push_transactional(heap, new)
 
 
 class LifoQueue(Queue[T]):
