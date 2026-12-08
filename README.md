@@ -449,6 +449,65 @@ False
 
 Two EDTF dates are considered equal if their `str()` representations are the same. An EDTF date is considered greater than another if its `lower_strict` value is later.
 
+## EDTF catalog deliveries
+
+`edtf.catalog` plans minimal-row products for recipients that can each approve
+only a subset of an image archive's original labels. Every row is one original
+label (and therefore one signature); a signed date is claimed at most once.
+A label whose year contains `X` expands only to literal Gregorian dates, so
+century years such as 1900 never produce February 29.
+
+```python
+from edtf.catalog import Catalog, CatalogStore, plan_catalog, expand_edtf
+
+catalog = Catalog.from_json({
+    "archive": {"start": "1500-01-01", "end": "1503-12-31"},
+    "signatures": [{"id": "S1", "edtf": "1500"}, {"id": "S2", "edtf": "1501"}],
+    "labels": [
+        {"id": "L1", "signature": "S1", "edtf": "1500",
+         "approvals": {"A": 1, "B": 2}},
+        {"id": "L2", "signature": "S2", "edtf": "1501",
+         "approvals": {"A": 2, "B": 1}},
+    ],
+    "recipients": [{"id": "A", "scope": "1500-01-01/1503-12-31"}],
+})
+print(plan_catalog(catalog)["recipients"]["A"]["row_count"])
+```
+
+`expand_edtf("19XX-02-29")` returns the 24 literal leap days from 1904 to
+1996; `expand_edtf("1900-02-29")` is empty because 1900 is not a leap year.
+
+`CatalogStore` keeps every accepted correction as an immutable snapshot and
+delivery. Retained rows are preserved verbatim, and a correction that would
+drop or rewrite an issued row is rejected. Verification caches both plans and
+individual parsed rows, so processing twenty small corrections in one process
+re-checks only the rows that actually changed.
+
+```python
+store = CatalogStore("catalog-store")
+store.init(catalog)
+store.plan()
+store.apply({"id": 1, "operations": [
+    {"op": "revoke_label", "label": "L2", "recipients": ["A"]},
+]})
+store.read_output(version=0)  # re-read the first delivery through parse_edtf
+store.history()
+```
+
+The `edtf-catalog` command exposes the same operations:
+
+```bash
+edtf-catalog init ./store --catalog catalog.json
+edtf-catalog plan ./store
+edtf-catalog apply ./store --correction correction.json
+edtf-catalog issue ./store --recipient A
+edtf-catalog verify ./store
+edtf-catalog read-output ./store --version 0
+```
+
+Plans report verifiable `gaps` and `conflicts` rather than silently substituting
+another label or reusing a signature that a retained row already claims.
+
 ## Django ORM field
 
 The `edtf.fields.EDTFField` implements a simple Django field that stores an EDTF object in the database.

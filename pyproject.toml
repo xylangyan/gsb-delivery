@@ -56,6 +56,9 @@ test = [
     "pip>=25.1.1",
 ]
 
+[project.scripts]
+edtf-catalog = "edtf.catalog.cli:main"
+
 [project.urls]
 homepage = "https://github.com/ixc/python-edtf"
 issues = "https://github.com/ixc/python-edtf/issues"
