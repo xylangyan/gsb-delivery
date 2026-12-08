@@ -84,6 +84,7 @@ exclude_also = [
 where = ["src"]
 [project.scripts]
 json_repair = "json_repair.__main__:cli"
+json-repair-audit = "json_repair.audit:main"
 [tool.ruff]
 line-length = 120
 # Keep documentation code examples outside Ruff's formatter scope.
@@ -162,7 +163,10 @@ ignore = [
 # Explicit re-exports is fine in __init__.py, still a code smell elsewhere.
 "__init__.py" = ["PLC0414"]
 "src/json_repair/json_repair.py" = ["T201"]
+"src/json_repair/audit.py" = ["T201"]
 "tests/profiler.py" = ["T201"]
+"tests/test_audit.py" = ["S404", "S603"]
+"examples/audit_perf_gate.py" = ["T201", "S404", "S603"]
 "!{src,tests}/**.py" = ["ANN"]
 [tool.mypy]
 strict = true

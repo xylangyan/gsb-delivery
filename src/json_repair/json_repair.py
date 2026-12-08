@@ -377,7 +377,17 @@ def cli(inline_args: list[str] | None = None) -> int:
     Example:
         >>> cli(['example.json', '--indent', '4'])
         >>> cat json.txt | json_repair
+
+    The ``audit`` (alias ``reconcile``) subcommand dispatches to the
+    position-preserving exact-decimal ledger audit:
+        >>> cli(['audit', 'ledger.jsonl', '--check', 'amount'])
     """
+    inline_args_list = list(inline_args) if inline_args is not None else sys.argv[1:]
+    if inline_args_list and inline_args_list[0] in {"audit", "reconcile"}:
+        from .audit import main as audit_main
+
+        return audit_main(inline_args_list[1:])
+
     parser = argparse.ArgumentParser(description="Repair and parse JSON files.")
     # Make the filename argument optional; if omitted, we will read from stdin.
     parser.add_argument(

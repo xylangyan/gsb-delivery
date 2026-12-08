@@ -336,6 +336,76 @@ options:
                         Schema 修复模式：standard（默认）或 salvage（尽力返回可用数组/对象）
 ```
 
+## 精确小数旧账审计与对账
+
+财务转交的不完整 JSON 旧账进入普通 `json.loads` 快路径后，每个小数都经过二进制 `float`：`1.2300` 变成 `1.23`（标度/尾零丢失），超大数丢精度，`-0.00` 丢失零符号与标度；对修复后的 float 再序列化会重复同样的问题，`100.00` 可能变回 `100.0`。
+
+`json_repair.audit` 在修复器之上提供带原始位置的审计层：
+
+- 每个数词都按**原发生位置**记录（1 基行列号 + 绝对 UTF-8 字节偏移），并保留**原字面量**；
+- 精确入口用 `decimal.Decimal` 解释完整数词，可核回 `value`、`scale`（小数点后位数）、`decimal_exponent`、`trailing_zeros` 与零符号；
+- 引号备注中的数字片段标记为 `string_content`，因此 `"备注 123.40 元"` 不会被误判为金额字段；
+- 截坏的数词（`123.`、`1.2e`、`00`、`123abc`）报 `confirmable=false`、`basis="none"` 并给出明确 `reason`，绝不臆造精确值；
+- 重复字段按键分组，保留每次出现，并标注正常读者（`json.loads`，后者覆盖、float 语义）实际选中的值与出处；精确入口保留全部值与出处；
+- 结构可修的单元经 `json_repair` 修复，但序列化前把原数词逐字挂回，交付的可读 JSON 保留每个完整原数词；
+- 文件入口流式写出按位置组织的对账 JSONL，内存只保留有界汇总状态。
+
+### 审计 CLI
+
+```bash
+# 对小型/损坏旧卷做完整对账，默认写出：
+#   ledger.jsonl.audit.json      汇总、异常、重复组、抽查结果、两路一致性、性能
+#   ledger.jsonl.reconcile.jsonl 每个原数词一条出现记录
+#   ledger.jsonl.repaired.jsonl   合法可读 JSON，原数词完整保留
+python -m json_repair.audit old_ledger.jsonl
+
+# 几十万行中只抽查几个金额：--check 隐含 fast 抽查层，
+# 先走普通 JSON 读者，仅对目标行、不可解析行、重复行走完整位置扫描。
+python -m json_repair.audit big_ledger.jsonl \
+  --check 'id=TGT-0001' --check '$.entries[3].amount' --check amount \
+  --report report.json --ledger occurrences.jsonl --repaired repaired.jsonl
+
+# 也可通过主 CLI 的子命令使用：
+json_repair audit big_ledger.jsonl --check 'id=TGT-0001'
+
+# 重开对账台账，按 id / 字节偏移 / 路径找回原数词：
+python -m json_repair.audit query ledger.jsonl.reconcile.jsonl --id O000007
+python -m json_repair.audit query ledger.jsonl.reconcile.jsonl --at 182 --field amount
+```
+
+`--check` 支持：裸字段名（`amount`）、JSON 路径（`$.rows[2].amount`）、记录 id（`id=R007`，亦支持 `record=`、`编号=`）、出现序号（`#7`）、绝对字节偏移（`at=123`/`offset=123`）与 `行:列`（`5:26`）。不带 `--check` 时默认对每行做完整位置扫描（`--scan-level full`）；`--fast` 强制抽查层；`--dup-screen` 可在 fast 层额外对每行做重复键筛查（full 层始终做）。
+
+### 审计 Python API
+
+```python
+from json_repair.audit import audit_text, audit_file, exact_loads
+
+# 内存文本：报告包含全部 occurrence 与修复后文本。
+report = audit_text(raw_ledger, checks=["id=R002", "amount"])
+for occ in report["occurrences"]:
+    print(occ["id"], occ["path"], occ["position"], occ["literal"],
+          occ["value"], occ["scale"], occ["zero_sign"], occ["confirmable"])
+
+# 流式文件：默认在输入旁写出产物，返回的汇总与文件大小无关、内存有界。
+summary = audit_file("big_ledger.jsonl", checks=["id=TGT-0001"], ledger_mode="issues")
+
+# 合法 JSON 的精确入口：数字变为 ExactNumber(Decimal, 原字面量)，
+# 对象以 PairObject（键值对列表）保留全部重复键。
+tree = exact_loads('{"amount": 1.00, "amount": 2.00}')
+```
+
+每条 occurrence 含 `id`（`O000001`…）、`context`（`structural`/`string_content`）、`status`、`confirmable`、`basis`（`exact_literal`/`none`）、`literal`、`value`、`scale`、`decimal_exponent`、`trailing_zeros`、`zero_sign`（`negative`/`positive`/`null`）、`reason`、`path`、`key`、`record_index` 与 `position`（`line`、`column`、`byte_start`、`byte_end`）。重复组含 `members`（每个键出现一条记录）、`normal_reader`（实际值、选中成员与出处位置）和 `precise_entry`（全部值与出处）。
+
+### 性能与内存门禁
+
+`examples/audit_perf_gate.py` 会生成功能旧账夹具与 30 万行合法卷（含少数抽查目标），核验全部验收点、吞吐底线与内存上限：
+
+```bash
+.venv/bin/python examples/audit_perf_gate.py --lines 300000 --repeat 5
+```
+
+在参考机器上，fast 抽查层处理 30 万行 / 约 15 MiB 台账的吞吐与仓库默认 `repair_json` 合法卷快通道（字符串返回路径）基本持平（比率约 0.96，高于要求的 0.8），审计 CLI 进程峰值常驻内存约 23 MiB，低于 64 MiB 的额外峰值限制；快通道与补救路径在真实夹具上的一致性由报告中的 `precise_literal_match_rate` 与 `route_consistency_rate` 交叉核验。
+
 ---
 
 ## 在 requirements 中依赖

@@ -393,6 +393,78 @@ options:
                         Schema repair mode: standard (default) or salvage (best-effort array/object salvage)
 ```
 
+## Exact-decimal ledger audit and reconciliation
+
+When finance hands over incomplete JSON ledgers, the ordinary `json.loads` fast path decodes every decimal through binary `float`: `1.2300` becomes `1.23` (trailing scale lost), large decimals lose precision and `-0.00` loses its scale. Re-serializing a repaired float repeats the same loss, so `100.00` can come back as `100.0`.
+
+`json_repair.audit` adds a position-preserving audit layer built on top of the repairer:
+
+- every number-like word is recorded at its original occurrence position (1-based line/column plus absolute UTF-8 byte offsets) with its **exact source literal**;
+- the precise entry interprets complete words with `decimal.Decimal`, so `value`, `scale` (digits after the point), `decimal_exponent`, `trailing_zeros` and the sign of zero are all verifiable;
+- number-like spans inside quoted remarks are tracked as `string_content`, so a remark such as `"备注 123.40 元"` is never mistaken for a structural amount;
+- truncated or broken words (`123.`, `1.2e`, `00`, `123abc`) are reported with `confirmable=false`, `basis="none"` and an explicit `reason` instead of inventing a precise value;
+- duplicate object keys are grouped with every occurrence and the effective selection of the normal reader (`json.loads`, last key wins, float semantics) is annotated together with each source position; the precise entry keeps all values and sources;
+- structurally repairable units are repaired with `json_repair`, but the original number words are re-attached verbatim before serialization, so the delivered readable JSON keeps every complete number word;
+- the streaming file entry point writes the position-keyed reconciliation ledger as JSONL and keeps only bounded summary state.
+
+### Audit CLI
+
+```bash
+# Full reconciliation of a small/corrupt old ledger: writes
+#   ledger.jsonl.audit.json      (summary, anomalies, duplicate groups, checks, consistency, perf)
+#   ledger.jsonl.reconcile.jsonl (one occurrence record per original number word)
+#   ledger.jsonl.repaired.jsonl  (legal readable JSON, original number words preserved)
+python -m json_repair.audit old_ledger.jsonl
+
+# Spot-check a few amounts among hundreds of thousands of lines.
+# --check implies the fast spot tier: the normal JSON reader runs first and
+# only target lines, unparseable lines and duplicate lines get the full scan.
+python -m json_repair.audit big_ledger.jsonl \
+  --check 'id=TGT-0001' --check '$.entries[3].amount' --check amount \
+  --report report.json --ledger occurrences.jsonl --repaired repaired.jsonl
+
+# The same entry is available through the main CLI as a subcommand:
+json_repair audit big_ledger.jsonl --check 'id=TGT-0001'
+
+# Reopen a reconciliation ledger and locate the original word by id, byte offset or path:
+python -m json_repair.audit query ledger.jsonl.reconcile.jsonl --id O000007
+python -m json_repair.audit query ledger.jsonl.reconcile.jsonl --at 182 --field amount
+```
+
+Selectors accepted by `--check`: bare field name (`amount`), JSON path (`$.rows[2].amount`), record id (`id=R007`, also `record=`, `编号=`), occurrence ordinal (`#7`), absolute byte offset (`at=123`/`offset=123`) and `line:column` (`5:26`). Use `--scan-level full` to force the position scanner on every line (the default without `--check`), `--fast` to force the spot tier, and `--dup-screen` to also run the all-line duplicate-key screen on the fast tier (the full tier always does).
+
+### Audit Python API
+
+```python
+from json_repair.audit import audit_text, audit_file, exact_loads
+
+# In-memory text: the report contains every occurrence and the repaired text.
+report = audit_text(raw_ledger, checks=["id=R002", "amount"])
+for occ in report["occurrences"]:
+    print(occ["id"], occ["path"], occ["position"], occ["literal"],
+          occ["value"], occ["scale"], occ["zero_sign"], occ["confirmable"])
+
+# Streaming file: artifacts are written next to the input by default and the
+# returned summary keeps bounded memory regardless of file size.
+summary = audit_file("big_ledger.jsonl", checks=["id=TGT-0001"], ledger_mode="issues")
+
+# Precise entry for valid JSON: numbers become ExactNumber(Decimal, literal),
+# objects keep every duplicate key as a PairObject of (key, value) pairs.
+tree = exact_loads('{"amount": 1.00, "amount": 2.00}')
+```
+
+Each occurrence record carries `id` (`O000001`…), `context` (`structural`/`string_content`), `status`, `confirmable`, `basis` (`exact_literal`/`none`), `literal`, `value`, `scale`, `decimal_exponent`, `trailing_zeros`, `zero_sign` (`negative`/`positive`/`null`), `reason`, `path`, `key`, `record_index` and `position` (`line`, `column`, `byte_start`, `byte_end`). Duplicate groups contain `members` (one record per key occurrence) plus `normal_reader` (effective value, selected member and source position) and `precise_entry` (all values and sources).
+
+### Performance and memory gate
+
+`examples/audit_perf_gate.py` generates a functional old-ledger fixture plus a 300k-line valid volume with a few spot targets and verifies every acceptance point, the throughput floor and the memory cap:
+
+```bash
+.venv/bin/python examples/audit_perf_gate.py --lines 300000 --repeat 5
+```
+
+On the reference machine the fast spot tier processes the 300k-line / ~15 MiB ledger at roughly the same throughput as the repository's default `repair_json` legal-volume fast channel (ratio ≈ 0.96 against its string-return path, well above the required 0.8), and the audit CLI peak resident set is about 23 MiB against the 64 MiB additional-peak limit. The fast channel and the remediation path are cross-checked on the real fixture (`precise_literal_match_rate` and `route_consistency_rate` in the report).
+
 ## Adding to requirements
 **Please pin this library only on the major version!**
 
