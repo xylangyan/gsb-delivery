@@ -1,0 +1,18 @@
+{
+  "packages": [
+    {
+      "bytes": 573,
+      "claims": 2,
+      "component_separator": "^",
+      "element_separator": "*",
+      "empty_components": 0,
+      "empty_fields": 0,
+      "icns": [
+        "ICN-A1",
+        "ICN-A2"
+      ],
+      "path": "volume-a-0001.835",
+      "sha256": "7fb8ef9c3169e8c858c97de82f5085b1d2c46250d8ee2bec3008565b8f03d4b1"
+    }
+  ]
+}

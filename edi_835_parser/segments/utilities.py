@@ -1,18 +1,14 @@
 from typing import List, Optional
 
+from edi_835_parser import delimiters
+
 
 def split_segment(segment: str) -> List[str]:
 	"""different payers use different characters to delineate elements"""
-	asterisk = '*'
-	pipe = '|'
+	if delimiters.strict_mode.get():
+		return delimiters.strict_tokens(segment, delimiters.element_separator.get())
 
-	asterisk_segment_count = len(segment.split(asterisk))
-	pipe_segment_count = len(segment.split(pipe))
-
-	if asterisk_segment_count > pipe_segment_count:
-		return segment.split(asterisk)
-	else:
-		return segment.split(pipe)
+	return delimiters.legacy_tokens(segment)
 
 
 def find_identifier(segment) -> str:

@@ -3,6 +3,7 @@ from collections import namedtuple
 
 import pandas as pd
 
+from edi_835_parser import delimiters
 from edi_835_parser.loops.claim import Claim as ClaimLoop
 from edi_835_parser.loops.service import Service as ServiceLoop
 from edi_835_parser.loops.organization import Organization as OrganizationLoop
@@ -120,15 +121,23 @@ class TransactionSet:
 
 	@classmethod
 	def build(cls, file_path: str) -> 'TransactionSet':
+		with open(file_path) as f:
+			file = f.read()
+
+		return cls.build_text(file, file_path)
+
+	@classmethod
+	def build_text(cls, file: str, file_path: str = None) -> 'TransactionSet':
 		interchange = None
 		financial_information = None
 		claims = []
 		organizations = []
 
-		with open(file_path) as f:
-			file = f.read()
+		terminator = '~'
+		if delimiters.strict_mode.get():
+			terminator = delimiters.segment_terminator.get()
 
-		segments = file.split('~')
+		segments = file.split(terminator)
 		segments = [segment.strip() for segment in segments]
 
 		segments = iter(segments)

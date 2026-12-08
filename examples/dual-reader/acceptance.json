@@ -1,0 +1,27 @@
+{
+  "files": [
+    "volume-a-0001.835",
+    "volume-a-manifest.json",
+    "volume-b-0001.835",
+    "volume-b-manifest.json"
+  ],
+  "volume-a": {
+    "claims": 2,
+    "empty_components": 0,
+    "empty_fields": 0,
+    "packages": 1
+  },
+  "volume-b": {
+    "already_signed": [
+      {
+        "icn": "ICN-A1",
+        "signature": "7fb8ef9c3169e8c858c97de82f5085b1d2c46250d8ee2bec3008565b8f03d4b1",
+        "source": "volume-b"
+      }
+    ],
+    "blockers": [],
+    "complete": true,
+    "duplicates": [],
+    "packages": 1
+  }
+}
