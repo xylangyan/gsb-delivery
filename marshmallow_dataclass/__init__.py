@@ -455,26 +455,212 @@ def class_schema(
     """
     if not dataclasses.is_dataclass(clazz):
         clazz = dataclasses.dataclass(clazz)
+    explicit_namespaces = globalns is not None or localns is not None
     if localns is None:
         if clazz_frame is None:
             clazz_frame = _maybe_get_callers_frame(clazz)
         if clazz_frame is not None:
             localns = clazz_frame.f_locals
-    with _SchemaContext(globalns, localns):
-        return _internal_class_schema(clazz, base_schema)
+    # Explicit registrations (e.g. route-specific local type aliases) make
+    # the resolved schema depend on the namespace contents.  Frame-derived
+    # resolution keeps the legacy cache identity so the usual hot path and
+    # the frame-captured lazy ``Schema`` attribute behave exactly as before.
+    resolution_key: Any = (
+        _get_resolution_key(globalns, localns)
+        if explicit_namespaces
+        else _DEFAULT_RESOLUTION_KEY
+    )
+    with _SchemaContext(globalns, localns, resolution_key):
+        return _internal_class_schema(clazz, base_schema, resolution_key)
+
+
+class _LazySchemaRef:
+    """Callable indirection used for recursive dataclass references.
+
+    A cycle such as ``class Node: children: List["Node"]`` cannot point at
+    the schema class while that schema is still being constructed.  A ref is
+    passed as the ``nested`` target of a :class:`marshmallow.fields.Nested`
+    field; marshmallow only calls it when the schema is instantiated, by
+    which time :attr:`schema_class` has been filled in by the build that owns
+    this reference.
+    """
+
+    __slots__ = ("schema_class",)
+
+    def __init__(self) -> None:
+        self.schema_class: Optional[Type[marshmallow.Schema]] = None
+
+    def __call__(self) -> Type[marshmallow.Schema]:
+        schema_class = self.schema_class
+        if schema_class is None:
+            raise RuntimeError(
+                "A recursive schema reference was resolved before its schema was built."
+            )
+        return schema_class
+
+
+# Sentinel cache key for builds whose type resolution relies only on the
+# dataclass module globals and, possibly, the caller frame locals.  This is
+# the historical hot path: its cache key must stay exactly ``(clazz,
+# base_schema)``-equivalent so repeated calls keep returning the same schema.
+_DEFAULT_RESOLUTION_KEY: Any = object()
+
+
+def _freeze_namespace(
+    namespace: Optional[Mapping[str, Any]],
+) -> Optional[Tuple[Tuple[str, Any], ...]]:
+    """Snapshot a type-resolution namespace as sorted ``(name, value)`` pairs.
+
+    The registered values are held by reference so that local type aliases
+    stay alive for as long as the cache key (and thus the cached schema)
+    exists.  This prevents an ``id()`` reuse collision after a short-lived
+    alias is garbage collected.
+    """
+    if namespace is None:
+        return None
+    return tuple(sorted(namespace.items(), key=lambda item: item[0]))
+
+
+def _same_frozen_namespace(
+    left: Optional[Tuple[Tuple[str, Any], ...]],
+    right: Optional[Tuple[Tuple[str, Any], ...]],
+) -> bool:
+    if left is None or right is None:
+        return left is right
+    if len(left) != len(right):
+        return False
+    return all(
+        left_name == right_name and left_value is right_value
+        for (left_name, left_value), (right_name, right_value) in zip(left, right)
+    )
+
+
+class _ResolutionKey:
+    """Cache identity for a schema build and its registered type names.
+
+    Two builds may share a cached schema only when they register the very
+    same type objects under the same names.  Identity comparison is used on
+    the registered values: two distinct local aliases that share a name and a
+    supertype (for example two ``NewType("Code", int)`` aliases handed over
+    by different routes) are different types and must resolve to different
+    schemas.
+    """
+
+    __slots__ = ("globalns_items", "localns_items", "namespaces", "_hash")
+
+    def __init__(
+        self,
+        globalns: Optional[Mapping[str, Any]],
+        localns: Optional[Mapping[str, Any]],
+    ) -> None:
+        # Keep the source mappings alive as well: the memo below keys by
+        # object identity (``id``), which must not be recycled while a key is
+        # cached.
+        self.namespaces: Tuple[
+            Optional[Mapping[str, Any]], Optional[Mapping[str, Any]]
+        ] = (globalns, localns)
+        self.globalns_items = _freeze_namespace(globalns)
+        self.localns_items = _freeze_namespace(localns)
+        self._hash = hash(
+            (
+                None
+                if self.globalns_items is None
+                else tuple((name, id(value)) for name, value in self.globalns_items),
+                None
+                if self.localns_items is None
+                else tuple((name, id(value)) for name, value in self.localns_items),
+            )
+        )
+
+    def __hash__(self) -> int:
+        return self._hash
+
+    def __eq__(self, other: Any) -> bool:
+        if not isinstance(other, _ResolutionKey):
+            return NotImplemented
+        return _same_frozen_namespace(
+            self.globalns_items, other.globalns_items
+        ) and _same_frozen_namespace(self.localns_items, other.localns_items)
+
+
+# Bounded memo of resolution keys for namespace mapping objects that are
+# reused across calls (the common "same declaration, same registrations"
+# hot path).  Entries strongly reference their mappings, so their ``id``
+# cannot be recycled; the identity check on lookup guards against collisions.
+_RESOLUTION_KEY_CACHE_MAX = 256
+_resolution_key_cache: Dict[Tuple[int, int], _ResolutionKey] = {}
+
+
+def _get_resolution_key(
+    globalns: Optional[Mapping[str, Any]],
+    localns: Optional[Mapping[str, Any]],
+) -> _ResolutionKey:
+    cache_id = (
+        id(globalns) if globalns is not None else 0,
+        id(localns) if localns is not None else 0,
+    )
+    cached_key = _resolution_key_cache.get(cache_id)
+    if cached_key is not None:
+        held_globalns, held_localns = cached_key.namespaces
+        if held_globalns is globalns and held_localns is localns:
+            # Re-insert at the end to mark it recently used.
+            _resolution_key_cache.pop(cache_id, None)
+            _resolution_key_cache[cache_id] = cached_key
+            return cached_key
+
+    key = _ResolutionKey(globalns, localns)
+    _resolution_key_cache[cache_id] = key
+    if len(_resolution_key_cache) > _RESOLUTION_KEY_CACHE_MAX:
+        oldest_id = next(iter(_resolution_key_cache))
+        del _resolution_key_cache[oldest_id]
+    return key
+
+
+def _unregister_generated_schema(schema_class: Type[marshmallow.Schema]) -> None:
+    """Remove a generated schema from marshmallow's process-global registry.
+
+    marshmallow registers every schema class by name by default.  Schemas
+    generated here are wired directly into their fields (or reached through
+    per-build cycle references), so leaving them in
+    :data:`marshmallow.class_registry._registry` would retain every generated
+    schema -- and, through the ``load`` closure of the generated base schema,
+    every dataclass -- for the whole process.  Only the exact class produced
+    by this build is removed.
+    """
+    try:
+        import marshmallow.class_registry as class_registry
+    except ImportError:  # pragma: no cover - marshmallow is a hard dependency
+        return
+    registry = getattr(class_registry, "_registry", None)
+    if not registry:
+        return
+    for registered_classes in list(registry.values()):
+        if schema_class in registered_classes:
+            registered_classes.remove(schema_class)
+    for registered_name in list(registry.keys()):
+        if not registry[registered_name]:
+            del registry[registered_name]
 
 
 class _SchemaContext:
-    """Global context for an invocation of class_schema."""
+    """Context for a single invocation of class_schema.
+
+    The context carries the type-resolution namespaces of that invocation and
+    the cycle references owned by its build graph.  It is discarded when the
+    invocation ends (including when resolution raises), so a failed build can
+    never leave partial references for another pending schema.
+    """
 
     def __init__(
         self,
         globalns: Optional[Dict[str, Any]] = None,
         localns: Optional[Dict[str, Any]] = None,
+        resolution_key: Any = _DEFAULT_RESOLUTION_KEY,
     ):
-        self.seen_classes: Dict[type, str] = {}
         self.globalns = globalns
         self.localns = localns
+        self.resolution_key = resolution_key
+        self.schema_refs: Dict[type, _LazySchemaRef] = {}
 
     def __enter__(self) -> "_SchemaContext":
         _schema_ctx_stack.push(self)
@@ -507,20 +693,40 @@ class _LocalStack(threading.local, Generic[_U]):
 _schema_ctx_stack = _LocalStack[_SchemaContext]()
 
 
+def _find_in_progress_cycle_ref(typ: type) -> Optional[_LazySchemaRef]:
+    """Return the cycle reference for ``typ`` if it is currently being built.
+
+    A nested ``Schema`` attribute (the lazy ``dataclass.Schema`` descriptor)
+    can open a fresh :class:`_SchemaContext` while an outer build for the
+    same call graph is still in progress, so the search walks every active
+    context on the thread-local stack rather than only the top one.  Only
+    references whose schema is not finished yet are returned: a completed
+    shared dataclass is resolved through its cached schema class instead,
+    preserving identity semantics.
+    """
+    for context in reversed(_schema_ctx_stack.stack):
+        cycle_ref = context.schema_refs.get(typ)
+        if cycle_ref is not None and cycle_ref.schema_class is None:
+            return cycle_ref
+    return None
+
+
 @lru_cache(maxsize=MAX_CLASS_SCHEMA_CACHE_SIZE)
 def _internal_class_schema(
     clazz: type,
     base_schema: Optional[Type[marshmallow.Schema]] = None,
+    resolution_key: Any = _DEFAULT_RESOLUTION_KEY,
 ) -> Type[marshmallow.Schema]:
     schema_ctx = _schema_ctx_stack.top
 
-    if typing_extensions.get_origin(clazz) is Annotated and sys.version_info < (3, 10):
-        # https://github.com/python/cpython/blob/3.10/Lib/typing.py#L977
-        class_name = clazz._name or clazz.__origin__.__name__  # type: ignore[attr-defined]
-    else:
-        class_name = clazz.__name__
-
-    schema_ctx.seen_classes[clazz] = class_name
+    # Cycle indirection owned by this invocation.  It is registered before
+    # the fields are built so that a recursive reference to ``clazz`` resolves
+    # to the schema produced by this exact build (and this call's type
+    # registrations), instead of to a name looked up in the global registry.
+    schema_ref = schema_ctx.schema_refs.get(clazz)
+    if schema_ref is None:
+        schema_ref = _LazySchemaRef()
+        schema_ctx.schema_refs[clazz] = schema_ref
 
     try:
         # noinspection PyDataclass
@@ -539,7 +745,9 @@ def _internal_class_schema(
                 "****** WARNING ******"
             )
             created_dataclass: type = dataclasses.dataclass(clazz)
-            return _internal_class_schema(created_dataclass, base_schema)
+            return _internal_class_schema(
+                created_dataclass, base_schema, resolution_key
+            )
         except Exception as exc:
             raise TypeError(
                 f"{getattr(clazz, '__name__', repr(clazz))} is not a dataclass and cannot be turned into one."
@@ -583,6 +791,12 @@ def _internal_class_schema(
     )
 
     schema_class = type(clazz.__name__, (_base_schema(clazz, base_schema),), attributes)
+    # Generated schemas are reached directly through their fields or through
+    # the cycle refs above, so they do not need to live in marshmallow's
+    # global name registry; drop the registration the metaclass just added to
+    # keep process memory bounded across many generated configurations.
+    _unregister_generated_schema(schema_class)
+    schema_ref.schema_class = schema_class
     return cast(Type[marshmallow.Schema], schema_class)
 
 
@@ -951,11 +1165,20 @@ def _field_for_schema(
     # Nested dataclasses
     forward_reference = getattr(typ, "__forward_arg__", None)
 
+    schema_ctx = _schema_ctx_stack.top
+    # A type currently under construction in this call graph is a recursive
+    # or cyclic reference.  This takes precedence over ``nested_schema``
+    # because the lazy ``Schema`` descriptor reports the class name (a string
+    # resolved through the process-global registry) while it is re-entered.
+    cycle_ref = _find_in_progress_cycle_ref(typ)
+
     nested = (
-        nested_schema
+        cycle_ref
+        or nested_schema
         or forward_reference
-        or _schema_ctx_stack.top.seen_classes.get(typ)
-        or _internal_class_schema(typ, base_schema)  # type: ignore[arg-type] # FIXME
+        or _internal_class_schema(
+            typ, base_schema, schema_ctx.resolution_key
+        )  # type: ignore[arg-type] # FIXME
     )
 
     return marshmallow.fields.Nested(nested, **metadata)
@@ -972,6 +1195,13 @@ def _base_schema(
     # Remove `type: ignore` when mypy handles dynamic base classes
     # https://github.com/python/mypy/issues/2813
     class BaseSchema(base_schema or marshmallow.Schema):  # type: ignore
+        class Meta:
+            # Generated schemas are wired directly into their fields (and
+            # cycle references), so they must not accumulate in marshmallow's
+            # process-global class registry.  A user-defined dataclass Meta
+            # copied into the schema takes precedence over this fallback.
+            register = False
+
         def load(self, data: Mapping, *, many: Optional[bool] = None, **kwargs):
             all_loaded = super().load(data, many=many, **kwargs)
             many = self.many if many is None else bool(many)
