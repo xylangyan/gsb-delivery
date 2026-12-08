@@ -478,6 +478,41 @@ individual leaf payloads, or an explicit later `message_as_string` request.
 Applications processing untrusted mail should still bound input size and
 isolate workers according to their own resource constraints.
 
+### Export column diagnosis
+
+Old archive exports were produced by different readers: some stored the
+plain value of an `X-*` header, others read repeated headers as an array
+and stored JSON. Two such routes agree on every simple message and only
+diverge on folded or repeated headers, so a column's route cannot be
+settled by inspection. `mailparser.diagnosis` replays every candidate
+reading (`value`, `value_json`, `raw_json`, `first_raw`) with the real
+mail-parser accessors against the surviving original messages and keeps
+only the readings that reproduce every stored cell. The same column in
+several export versions is held to a single reading. Columns come out
+`resolved`, `ambiguous`, `conflicted` or `unevidenced`; a table is
+correctable only when every column is resolved, and no
+plausible-looking interpretation is ever picked without evidence.
+Eliminated readings are reported with the actual stored and computed
+values as counterexamples.
+
+For columns still blocking a revision, the diagnostic scans candidate
+archive messages and selects a minimal set worth retrieving first. A
+candidate covers a column when a stored cell exists for its message id
+and the surviving readings disagree on its headers, so retrieving it is
+guaranteed to eliminate at least one reading whatever the stored cell
+says; the selection never depends on post-hoc retrieval results. Only
+the RFC 5322 header block of each message is read — bodies and
+attachments are never opened — one message at a time under a
+per-message cap, so peak extra memory stays far below 64 MiB even over
+thousands of candidates with large attachments.
+
+```shell
+python -m mailparser.diagnosis \
+    --table export_v1.csv --table export_v2.csv \
+    --original originals/ \
+    --candidate archive_candidates/
+```
+
 ## Defects and Their Critical Role in Email Security
 
 ### Inspecting defects and recovered evidence

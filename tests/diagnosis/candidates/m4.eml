@@ -1,0 +1,9 @@
+Message-ID: <m4@archive>
+From: erin@example.com
+To: bob@example.com
+Subject: candidate four
+X-Route: r4
+X-Single: one
+X-Single: two
+
+body four

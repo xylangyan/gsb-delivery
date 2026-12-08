@@ -1,0 +1,10 @@
+Message-ID: <m1@archive>
+From: alice@example.com
+To: bob@example.com
+Subject: sample one
+X-Route: gamma
+X-Single: solo
+X-Note: plain note
+X-Checksum: abc123EXTRA
+
+body one

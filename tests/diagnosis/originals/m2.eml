@@ -1,0 +1,13 @@
+Message-ID: <m2@archive>
+From: carol@example.com
+To: bob@example.com
+Subject: sample two
+X-Route: alpha
+X-Route: beta
+X-Single: uno
+X-Note: hello
+X-Pair: p1
+X-Pair: p2
+X-Checksum: c2sum
+
+body two

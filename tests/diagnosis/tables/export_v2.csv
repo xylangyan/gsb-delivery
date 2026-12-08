@@ -1,0 +1,5 @@
+message_id,x_route,x_note,x_pair,x_checksum
+<m1@archive>,gamma,"[""plain note""]",,abc123
+<m2@archive>,,"[""hello""]","[""p1"", ""p2""]",
+<m3@archive>,delta,"[""first part\n\tsecond part""]",,
+<m5@archive>,,,"[""solo5""]",

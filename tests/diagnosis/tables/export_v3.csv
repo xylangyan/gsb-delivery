@@ -1,0 +1,4 @@
+message_id,x_route
+<m1@archive>,gamma
+<m2@archive>,"[""alpha"", ""beta""]"
+<m3@archive>,delta

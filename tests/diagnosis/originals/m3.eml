@@ -1,0 +1,11 @@
+Message-ID: <m3@archive>
+From: dan@example.com
+To: bob@example.com
+Subject: sample three
+X-Route: delta
+X-Single: tres
+X-Note: first part
+	second part
+X-Checksum: c3sum
+
+body three

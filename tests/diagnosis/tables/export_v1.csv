@@ -1,0 +1,6 @@
+message_id,x_route,x_single,x_lucky
+<m1@archive>,gamma,solo,
+<m2@archive>,"[""alpha"", ""beta""]",uno,
+<m4@archive>,,one,
+<m5@archive>,,five-a,
+<m9@archive>,,,fortune

@@ -1,0 +1,9 @@
+Message-ID: <m5@archive>
+From: frank@example.com
+To: bob@example.com
+Subject: candidate five
+X-Single: five-a
+X-Single: five-b
+X-Pair: solo5
+
+body five
