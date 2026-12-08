@@ -31,6 +31,173 @@ class TestFootnote:
         result = self.markdown("foo[^1]")
         assert result.rstrip() == "<p>foo[^1]</p>"
 
+    def _assert_round_trip(self, text):
+        from marko.md_renderer import MarkdownRenderer
+
+        md_renderer = Markdown(renderer=MarkdownRenderer, extensions=["footnote"])
+        rerendered = md_renderer(text)
+        # The same content and structure reads back through the same extension.
+        assert self.markdown(rerendered) == self.markdown(text)
+        # A second pass is byte-for-byte stable.
+        assert md_renderer(rerendered) == rerendered
+        return rerendered
+
+    def test_footnote_multiple_paragraphs_round_trip(self):
+        # The second paragraph must stay inside the footnote definition.
+        text = (
+            "Main[^a].\n\n"
+            "[^a]: First paragraph,\n"
+            "    soft-wrapped onto a line.\n\n"
+            "    Second paragraph of the note.\n"
+        )
+        rerendered = self._assert_round_trip(text)
+        # The continuation lines stay indented inside the definition.
+        assert "    Second paragraph of the note." in rerendered
+        parsed = self.markdown.parse(rerendered)
+        definition = parsed.footnotes["a"]
+        assert [child.get_type() for child in definition.children] == [
+            "Paragraph",
+            "BlankLine",
+            "Paragraph",
+        ]
+
+    def test_footnote_nested_list_and_ref_round_trip(self):
+        text = (
+            "Main[^a].\n\n"
+            "[^a]: intro\n\n"
+            "    - outer item\n"
+            "      - nested item\n\n"
+            "    See also [^b].\n\n"
+            "[^b]: inner note\n"
+        )
+        from marko import block
+
+        rerendered = self._assert_round_trip(text)
+        definition = self.markdown.parse(rerendered).footnotes["a"]
+        list_item = definition.children[2].children[0]
+        # The trailing paragraph stays a sibling of the nested list, inside the
+        # outer item, instead of being absorbed by the nested item.
+        nested_types = [child.get_type() for child in list_item.children]
+        assert nested_types == ["Paragraph", "List", "BlankLine", "Paragraph"]
+        assert all(
+            isinstance(child, block.BlockElement) for child in definition.children
+        )
+
+    def test_literal_brackets_in_indented_code_stay_literal(self):
+        text = (
+            "Main[^a].\n\n"
+            "[^a]: note text.\n\n"
+            "        call([^b]) returns\n\n"
+            "[^b]: real note\n"
+        )
+        rerendered = self._assert_round_trip(text)
+        # The indented code is emitted as a fenced block, which keeps the
+        # literal brackets and never turns them into a real footnote reference.
+        assert "call([^b]) returns" in rerendered
+        code_html = self.markdown(rerendered).split("<pre><code>")[1].split(
+            "</code></pre>"
+        )[0]
+        assert "<sup" not in code_html
+        assert "call([^b]) returns" in code_html
+
+    def test_footnote_definition_in_quote_round_trip(self):
+        # A same-named definition inside a block quote survives blank-line and
+        # prefix changes without being replaced by the outer definition.
+        text = (
+            "Top-level [^dup].\n\n"
+            "> Quoted manual with [^dup].\n"
+            ">\n"
+            "> [^dup]: quoted definition\n"
+            "> second line of the quoted note\n\n"
+            "[^dup]: top-level definition\n"
+        )
+        rerendered = self._assert_round_trip(text)
+        assert "> [^dup]: quoted definition" in rerendered
+        assert "[^dup]: top-level definition" in rerendered
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "First line\nsecond line [^a].\n\n[^a]: one\ntwo\n",
+            "Hard\\\nbreak [^a].\n\n[^a]: a\\\nb\n",
+            "> > > deep [^a]\n> > >\n> > > [^a]: deep note\n",
+            "R[^a].\n\n[^a]: see [^b] now\n\n[^b]: inner\n",
+            "[^a] once and [^a] twice.\n\n[^a]: shared\n",
+            "R[^a].\n\n[^a]: before\n\n    * * *\n\n    after\n",
+        ],
+    )
+    def test_footnote_round_trip_variants(self, text):
+        self._assert_round_trip(text)
+
+    def test_renderer_state_isolated_between_documents(self):
+        # Reusing one renderer instance across documents must not leak the
+        # per-document footnote label list into the next document.
+        first = self.markdown("Alpha[^a].\n\n[^a]: A\n")
+        assert 'id="fnref-a"' in first and ">1</a>" in first
+        plain = self.markdown("A document without any markers.\n")
+        assert 'class="footnote' not in plain
+        second = self.markdown("Beta[^b].\n\n[^b]: B\n")
+        # Numbering restarts at one for the new document.
+        assert 'id="fnref-b"' in second and ">1</a>" in second
+
+    def test_renderer_clears_state_after_exception(self):
+        from marko.ext.footnote import (
+            Document,
+            FootnoteDef,
+            FootnoteRef,
+            FootnoteRendererMixin,
+        )
+        from marko.helpers import MarkoExtension
+
+        class FailingRenderer(FootnoteRendererMixin):
+            def render_heading(self, element):
+                raise RuntimeError("boom")
+
+        markdown = Markdown(
+            extensions=[
+                MarkoExtension(
+                    elements=[Document, FootnoteDef, FootnoteRef],
+                    renderer_mixins=[FailingRenderer],
+                )
+            ]
+        )
+        with pytest.raises(RuntimeError):
+            markdown("# Boom [^a]\n\n[^a]: x\n")
+        assert markdown.renderer.footnotes == []
+        # The same instance still renders the next document correctly.
+        result = markdown("Recovered [^q].\n\n[^q]: fine\n")
+        assert 'id="fnref-q"' in result and markdown.renderer.footnotes == []
+
+    def test_mixed_manuals_stay_stable_over_two_round_trips(self):
+        # A scaled-down proxy for the large mixed manual: every entry combines
+        # soft wraps, blank lines, nested quotes, indented code, nested lists,
+        # nested footnote references and repeated structural patterns.
+        from marko.md_renderer import MarkdownRenderer
+
+        def entry(i):
+            return (
+                f"Entry {i} text[^n{i}].\n\n"
+                f"> Quoted manual {i} with [^n{i}].\n>\n> Second quote line.\n\n"
+                f"[^n{i}]: First paragraph of note {i},\n"
+                f"    soft-wrapped with [^m{i}].\n\n"
+                f"    Second paragraph of note {i}.\n\n"
+                f"        code_{i}([^n{i}]) literal\n\n"
+                f"    - outer {i}\n      - inner {i}\n\n    Tail {i}.\n\n"
+                f"[^m{i}]: Inner note {i}.\n\n"
+            )
+
+        text = "".join(entry(i) for i in range(1000))
+        md_renderer = Markdown(renderer=MarkdownRenderer, extensions=["footnote"])
+        first = md_renderer(text)
+        second = md_renderer(first)
+        third = md_renderer(second)
+        # Two full round trips converge to the same document.
+        assert first == second == third
+        # The rendered structure still matches the original HTML semantics.
+        assert self.markdown(first) == self.markdown(text)
+        # Literal brackets inside code never became real references.
+        assert "code_0([^n0]) literal" in first
+
 
 class TestToc:
     def setup_method(self):

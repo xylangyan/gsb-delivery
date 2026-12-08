@@ -1,3 +1,20 @@
+## Unreleased
+
+### Fixed
+
+- Keep every block of a footnote definition (multiple paragraphs, indented
+  code, nested lists and nested footnote references) inside the definition when
+  re-rendering Markdown with the `footnote` extension and `MarkdownRenderer`,
+  so a second parse reads the same content and structure.
+- Re-render indented code inside a footnote as a fenced code block, so literal
+  `[^label]` brackets in the code stay literal instead of becoming real
+  footnote references on the next parse.
+- Preserve footnote definitions nested in block quotes and lists across
+  Markdown round trips, including their blank lines and continuation prefixes.
+- Isolate the footnote reference list per document and clear it even when
+  rendering raises, so reusing one renderer instance never leaks labels or
+  numbering into the next document.
+
 ## v2.2.5(2026-10-27)
 
 ### Fixed
