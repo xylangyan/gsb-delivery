@@ -63,6 +63,37 @@ Wannes Meert, DTAI, KU Leuven
 wannes.meert@cs.kuleuven.be  
 https://dtai.cs.kuleuven.be
 
+
+## Inspection signature-chain matching (GSB1109-PERSONAL-62336)
+
+The `leuvenmapmatching.inspection` subpackage adds constrained,
+incrementally-correctable map matching for the inspection-vehicle scenario:
+archived observations, gate receipts bound to original observations,
+signing-order and whole-trip score-floor constraints, hash-chained durable
+receipts, per-signature feasibility when no complete trip exists, and
+round-over-round merge-source change tracking.  Calls without receipts keep
+using the stock `DistanceMatcher` (native matching).
+
+Run the deterministic 102,842-edge / 5,000-observation / 20-round
+acceptance scenario (tail-sign merge-source change plus two gate signatures
+competing for one observation, with timing and 128 MiB memory budgets) with:
+
+```bash
+.venv/bin/python verify_inspection.py
+```
+
+The machine-readable report and per-round evidence land in
+`output/gsb_verify/`; all checks must pass and the command exits non-zero
+otherwise.  Tests:
+
+```bash
+.venv/bin/python -m pytest tests/test_inspection_chain.py
+.venv/bin/python -m pytest tests/test_inspection_chain.py -m slow
+```
+
+See `docs/usage/inspection_signatures.rst` and `AGENTS.md` for the API map
+and verification details.
+
 Mathias Verbeke, Sirris  
 mathias.verbeke@sirris.be  
 http://www.sirris.be/expertise/data-innovation
