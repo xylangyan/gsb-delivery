@@ -84,7 +84,7 @@ from .backend.context import cpu_count, _MAX_WINDOWS_WORKERS
 from .backend.queues import Queue, SimpleQueue
 from .backend.reduction import set_loky_pickler, get_loky_pickler_name
 from .backend.utils import kill_process_tree, get_exitcodes_terminated_worker
-from .initializers import _prepare_initializer
+from .initializers import _prepare_initializer, freeze_plain_data
 
 
 # Mechanism to prevent infinite process spawning. When a worker of a
@@ -1212,11 +1212,21 @@ class ProcessPoolExecutor(Executor):
         if context is None:
             context = get_context()
         self._context = context
-        self._env = env
+
+        # Snapshot the environment overrides so that worker processes
+        # spawned later on (to resize the pool or to replace a worker that
+        # exited) get the exact same environment as the workers spawned
+        # right now, even if the caller mutates the dict it passed.
+        self._env = dict(env) if env is not None else None
 
         self._initializer, self._initargs = _prepare_initializer(
             initializer, initargs
         )
+        # Likewise, detach the plain-data containers found in the initargs
+        # from the caller's objects so that later in-place mutations do not
+        # leak into worker processes spawned after the fact. The aliasing
+        # structure of the arguments is preserved by the copy.
+        self._initargs = freeze_plain_data(self._initargs)
         _check_max_depth(self._context)
 
         if result_reducers is None:

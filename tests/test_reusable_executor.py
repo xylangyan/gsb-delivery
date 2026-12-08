@@ -139,6 +139,27 @@ def do_nothing(arg):
     return True
 
 
+def get_env_var(var):
+    """Return the value of an environment variable in the worker"""
+    return os.environ.get(var)
+
+
+def sleep_then_get_env_var(var, delay):
+    """Read an environment variable after some delay"""
+    sleep(delay)
+    return os.environ.get(var)
+
+
+def init_config_probe(shared, alias, tag):
+    """Initializer recording aliasing and content seen by the worker"""
+    loky._config_probe = (shared is alias, shared[0], tag)
+
+
+def read_config_probe():
+    """Read what the initializer recorded in the worker"""
+    return getattr(loky, "_config_probe", None)
+
+
 class CrashAtPickle:
     """Bad object that triggers a segfault at pickling time."""
 
@@ -1181,6 +1202,151 @@ class TestExecutorInitializer(ReusableExecutorMixin):
         executor = get_reusable_executor(max_workers=4)
         for x in executor.map(self._test_initializer, delay=0.1):
             assert x == "uninitialized"
+
+    def test_env_snapshot_on_worker_respawn(self):
+        # Workers spawned after the caller mutated the env dict it passed
+        # must still see the environment as of the successful claim.
+        env = {"LOKY_TEST_CONFIG_ID": "gen1"}
+        executor = get_reusable_executor(max_workers=1, timeout=0.1, env=env)
+        res = executor.submit(get_env_var, "LOKY_TEST_CONFIG_ID").result()
+        assert res == "gen1"
+
+        # Mutate the dict after the claim and let the worker exit on its
+        # timeout so that the next submission spawns a replacement worker.
+        env["LOKY_TEST_CONFIG_ID"] = "gen2"
+        sleep(0.5)
+        res = executor.submit(get_env_var, "LOKY_TEST_CONFIG_ID").result()
+        assert res == "gen1"
+
+    def test_initargs_frozen_on_worker_respawn(self):
+        # Plain-data initargs are detached from the caller's objects at
+        # claim time: later in-place mutations must not leak into workers
+        # spawned afterwards, and the aliasing structure must be preserved.
+        shared = [0] * 100
+        initargs = (shared, shared, "gen1")
+        executor = get_reusable_executor(
+            max_workers=1,
+            timeout=0.1,
+            initializer=init_config_probe,
+            initargs=initargs,
+        )
+        assert executor.submit(read_config_probe).result() == (
+            True,
+            0,
+            "gen1",
+        )
+
+        shared[0] = 42
+        sleep(0.5)
+        assert executor.submit(read_config_probe).result() == (
+            True,
+            0,
+            "gen1",
+        )
+
+    def test_alias_structure_change_triggers_new_executor(self):
+        # Two configs with equal contents but different sharing patterns
+        # are different configs and must not share an executor.
+        shared = [0] * 10
+        executor = get_reusable_executor(
+            max_workers=1,
+            initializer=init_config_probe,
+            initargs=(shared, shared, "gen1"),
+        )
+        assert executor.submit(read_config_probe).result() == (
+            True,
+            0,
+            "gen1",
+        )
+
+        other = [0] * 10  # equal content but not the same object anymore
+        executor2 = get_reusable_executor(
+            max_workers=1,
+            initializer=init_config_probe,
+            initargs=(shared, other, "gen1"),
+        )
+        assert executor2 is not executor
+        assert executor2.submit(read_config_probe).result() == (
+            False,
+            0,
+            "gen1",
+        )
+
+        # Same config (contents and sharing) in different containers: the
+        # executor is reused.
+        shared_bis = [0] * 10
+        other_bis = [0] * 10
+        executor3 = get_reusable_executor(
+            max_workers=1,
+            initializer=init_config_probe,
+            initargs=(shared_bis, other_bis, "gen1"),
+        )
+        assert executor3 is executor2
+        assert executor3.submit(read_config_probe).result() == (
+            False,
+            0,
+            "gen1",
+        )
+
+        # Back to a fully shared structure: new executor again.
+        executor4 = get_reusable_executor(
+            max_workers=1,
+            initializer=init_config_probe,
+            initargs=(shared_bis, shared_bis, "gen1"),
+        )
+        assert executor4 is not executor3
+        assert executor4.submit(read_config_probe).result() == (
+            True,
+            0,
+            "gen1",
+        )
+
+    def test_env_dict_mutation_does_not_corrupt_reuse_key(self):
+        # The reuse key is a snapshot: mutating the env dict in place
+        # after a claim is a config change, not a key corruption.
+        env = {"LOKY_TEST_CONFIG_ID": "gen1"}
+        executor = get_reusable_executor(max_workers=1, env=env)
+        res = executor.submit(get_env_var, "LOKY_TEST_CONFIG_ID").result()
+        assert res == "gen1"
+
+        env["LOKY_TEST_CONFIG_ID"] = "gen2"
+        executor2 = get_reusable_executor(max_workers=1, env=env)
+        assert executor2 is not executor
+        res = executor2.submit(get_env_var, "LOKY_TEST_CONFIG_ID").result()
+        assert res == "gen2"
+
+        # Resubmitting the same config in a different dict reuses the
+        # executor.
+        executor3 = get_reusable_executor(
+            max_workers=1, env={"LOKY_TEST_CONFIG_ID": "gen2"}
+        )
+        assert executor3 is executor2
+
+        # Asking for the previous config again spawns a new executor.
+        executor4 = get_reusable_executor(
+            max_workers=1, env={"LOKY_TEST_CONFIG_ID": "gen1"}
+        )
+        assert executor4 is not executor2
+        res = executor4.submit(get_env_var, "LOKY_TEST_CONFIG_ID").result()
+        assert res == "gen1"
+
+    def test_running_tasks_keep_claim_time_env_during_handover(self):
+        # Tasks accepted by a generation complete with that generation's
+        # config even if the caller moves on to a new config (and mutates
+        # the env dict it passed) while they are running.
+        env = {"LOKY_TEST_CONFIG_ID": "gen1"}
+        executor = get_reusable_executor(max_workers=1, env=env)
+        running = executor.submit(
+            sleep_then_get_env_var, "LOKY_TEST_CONFIG_ID", 0.3
+        )
+
+        env["LOKY_TEST_CONFIG_ID"] = "gen2"
+        executor2 = get_reusable_executor(max_workers=1, env=env)
+        assert executor2 is not executor
+
+        assert running.result() == "gen1"
+        res = executor2.submit(get_env_var, "LOKY_TEST_CONFIG_ID").result()
+        assert res == "gen2"
 
     # XXX: not sure if #369 has been fixed or not. Let's not make it XFAIL
     # for now to see if it is still flaky on CI.

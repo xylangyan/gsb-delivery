@@ -1,5 +1,18 @@
 ### 3.8.0 - In development
 
+- Fix ``get_reusable_executor`` automatic reuse: the executor is no longer
+  reused when the aliasing structure of ``initargs`` changes (e.g. two
+  positions stop sharing the same object), even if the contents compare
+  equal. Configurations with equal contents and equal sharing submitted in
+  different containers are still reused, and ``reuse=True`` is unchanged.
+
+- Fix worker processes spawned after the executor was successfully
+  created (to replace a worker that exited or to resize the pool)
+  observing later in-place mutations of the ``env`` dict and of the
+  plain-data containers in ``initargs`` made by the caller. Workers of a
+  given executor now always see the environment and the initializer
+  arguments as of the executor creation.
+
 - Fix ``Popen._launch`` on POSIX raising ``UnboundLocalError`` instead of the
   real ``OSError`` when ``os.pipe()`` fails, for instance when the parent process
   runs out of file descriptors (``EMFILE``). (#668)

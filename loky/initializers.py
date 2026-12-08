@@ -1,5 +1,80 @@
 import warnings
 
+# Immutable types that are always safe to share by reference between the
+# caller and the executor: they cannot be mutated in place after the
+# executor has been created.
+_ATOMIC_TYPES = (type(None), bool, int, float, complex, str, bytes)
+
+
+def freeze_plain_data(obj):
+    """Return a detached copy of the plain-data containers in ``obj``.
+
+    ``list``, ``tuple`` and ``dict`` instances (those exact types) are
+    recursively copied so that in-place mutations performed by the caller
+    after the executor was created do not leak into worker processes that
+    are spawned later on (e.g. to resize the pool or to replace a worker
+    that exited). Sharing (aliasing) between containers is preserved, so
+    the frozen graph has the same identity structure as the original one.
+    Any object that is not a plain-data container is returned as is.
+    """
+    memo = {}
+    building = set()
+
+    def _freeze(obj):
+        obj_type = type(obj)
+        if obj_type in _ATOMIC_TYPES:
+            return obj
+        if obj_type is list:
+            obj_id = id(obj)
+            if obj_id in memo:
+                return memo[obj_id]
+            if obj_id in building:
+                # Cyclic reference through a mutated container: keep the
+                # original object to break the cycle.
+                return obj
+            building.add(obj_id)
+            new_obj = []
+            memo[obj_id] = new_obj
+            new_obj.extend(
+                item if type(item) in _ATOMIC_TYPES else _freeze(item)
+                for item in obj
+            )
+            building.discard(obj_id)
+            return new_obj
+        if obj_type is tuple:
+            obj_id = id(obj)
+            if obj_id in memo:
+                return memo[obj_id]
+            if obj_id in building:
+                return obj
+            building.add(obj_id)
+            new_obj = tuple(
+                item if type(item) in _ATOMIC_TYPES else _freeze(item)
+                for item in obj
+            )
+            memo[obj_id] = new_obj
+            building.discard(obj_id)
+            return new_obj
+        if obj_type is dict:
+            obj_id = id(obj)
+            if obj_id in memo:
+                return memo[obj_id]
+            if obj_id in building:
+                return obj
+            building.add(obj_id)
+            new_obj = {
+                (key if type(key) in _ATOMIC_TYPES else _freeze(key)): (
+                    value if type(value) in _ATOMIC_TYPES else _freeze(value)
+                )
+                for key, value in obj.items()
+            }
+            memo[obj_id] = new_obj
+            building.discard(obj_id)
+            return new_obj
+        return obj
+
+    return _freeze(obj)
+
 
 def _viztracer_init(init_kwargs):
     """Initialize viztracer's profiler in worker processes"""
