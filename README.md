@@ -227,6 +227,38 @@ Drain3 currently supports the following persistence modes:
 Drain3 persistence modes can be easily extended to another medium / database by inheriting
 the [PersistenceHandler](drain3/persistence_handler.py) class.
 
+## Read-only handoff catalogs
+
+The [`drain3.readonly_catalog`](drain3/readonly_catalog.py) module builds a minimal, read-only catalog for shift
+handoffs. It selects only clusters covered by signed tickets and review orders, rebuilds and aligns the prefix tree
+so the same original line is checked consistently across the `never`, `fallback`, and `always` matching strategies,
+and writes an ordinary JSONPickle `drain3_state.bin` (with a hard-linked `state.bin` compatibility name) that the
+original `TemplateMiner` and `FilePersistence` can reopen.
+
+```bash
+python -m drain3.readonly_catalog build \
+  --source drain3_state.bin \
+  --reviews reviews.jsonl \
+  --tickets signed_tickets.json \
+  --config drain3.ini \
+  --output readonly-drain-catalog
+
+python -m drain3.readonly_catalog verify --catalog readonly-drain-catalog
+
+python -m drain3.readonly_catalog supplement \
+  --catalog readonly-drain-catalog \
+  --reviews review_supplement.jsonl \
+  --output readonly-drain-catalog-v2
+
+python -m drain3.readonly_catalog recover --catalog readonly-drain-catalog
+```
+
+A catalog contains `drain3_state.bin` and the hard-linked `state.bin` alias, the generated `drain3.ini`/`catalog-config.json`, effective and superseded review
+records, signed ticket data, `manifest.json`, compact verification results, hash-chained `receipts.jsonl`, and
+`signoffs/`. Each signoff records the exact catalog, manifest, state, and receipt-chain hashes. If signed tickets
+pass separately but cannot share one catalog, the builder writes `merge_report.json` and `MERGE_CONFLICTS.md`, plus
+individually verified catalogs under `tickets/`, instead of producing an invalid common catalog.
+
 ## Training vs. Inference modes
 
 In some use-cases, it is required to separate training and inference phases.
