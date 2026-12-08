@@ -11,5 +11,6 @@ Table of Contents
 
    overview.rst
    api.rst
+   receipts.rst
    resources.rst
    project.rst
