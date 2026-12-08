@@ -56,6 +56,11 @@ require 'minitest/autorun'
 require 'minitest/reporters'
 Minitest::Reporters.use! unless ENV['RM_INFO']
 
+# Minitest 5.16+ removed the deprecated MiniTest constant alias, but the test
+# suite still references MiniTest::Test. Keep the legacy alias so the existing
+# assertions run unchanged on current Minitest versions.
+MiniTest = Minitest unless defined?(MiniTest)
+
 require 'webmock/minitest'
 
 class MockLogger

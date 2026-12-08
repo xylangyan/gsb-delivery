@@ -35,6 +35,8 @@ module InfluxDB2
       @logging_helper = LoggingHelper.new(@options[:logger])
     end
 
+    attr_reader :options
+
     def log(level, message)
       @logging_helper.log(level, message)
     end

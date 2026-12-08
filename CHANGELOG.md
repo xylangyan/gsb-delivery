@@ -1,5 +1,9 @@
 ## 3.3.0 [unreleased]
 
+### Bug Fixes
+1. Keep each point's native timestamp precision end to end. `Time` timestamps are converted with integer arithmetic, so pre-epoch and full 19-digit nanosecond values no longer land on the wrong scale. A mixed-precision synchronous write is now split into one request per precision (the minimum possible number of requests) instead of being sent under a single mismatched `precision`.
+1. Route batching writes through a durable on-disk write-ahead queue (`InfluxDB2::PersistentQueue`). Records are persisted before the write returns, confirmed request bodies are never resent after a partial acknowledgement and disconnect, and terminally rejected records are kept in a dead-letter log that can be replayed from the exact request bodies. Peak memory stays bounded by the in-flight batch rather than the queue depth.
+
 ### CI
 1. [152](https://github.com/influxdata/influxdb-client-ruby/pull/152):
 - Switches the JRuby jobs from jruby:9.3.1.0-jdk11 to jruby:9.4-dev-jdk11.

@@ -111,6 +111,7 @@ end
 | verify_mode                    | Sets the flags for the certification verification at beginning of SSL/TLS session. | `OpenSSL::SSL::VERIFY_NONE` or `OpenSSL::SSL::VERIFY_PEER` | none     |
 | logger                         | Logger used for logging. Disable logging by set to false.                          | Logger                                                     | `STDOUT` |
 | debugging                      | Enable debugging for HTTP request/response.                                        | bool                                                       | false    |
+| queue_dir                      | Directory for the batching write-ahead queue. A temporary directory is created and removed automatically when omitted; set a fixed path to keep unacknowledged and dead-lettered records for replay. | String | auto temp dir |
 
 ```ruby
 client = InfluxDB2::Client.new('https://localhost:8086', 'my-token',
@@ -238,6 +239,35 @@ InfluxDB2::Client.use('http://localhost:8086',
 
   write_api = client.create_write_api(write_options: write_options)
   write_api.write(data: 'h2o,location=west value=33i 15')
+end
+```
+
+#### Per-point precision and durable delivery
+
+A `Point` carries the precision its timestamp was encoded in. When one write contains points on
+different scales, the client keeps every timestamp untouched and sends the minimum number of
+requests: exactly one request per precision actually present (plus one per explicit `bucket`/`org`).
+A point's native line protocol, the request's `precision` parameter and the value read back from the
+server therefore always use the same scale, including pre-epoch and full 19-digit nanosecond
+timestamps, which are converted with integer arithmetic.
+
+Batching writes go through a durable write-ahead queue. A record is persisted to disk before the
+write returns and is deleted only after its request is acknowledged, so a connection drop after a
+partial acknowledgement never resends a confirmed body and the unacknowledged batch is replayed with
+its exact bytes. Only the batch currently being delivered is held in memory, so the peak memory does
+not grow with the queue depth. A record rejected terminally is moved to a dead-letter log on disk and
+can be reconstructed from the real request body:
+
+```ruby
+# keep the queue on a fixed path instead of an auto-removed temp directory
+client = InfluxDB2::Client.new('http://localhost:8086', 'my-token',
+                               bucket: 'my-bucket', org: 'my-org',
+                               precision: InfluxDB2::WritePrecision::NANOSECOND,
+                               use_ssl: false, queue_dir: '/var/lib/influxdb/queue')
+
+# inspect every persisted frame, including dead-lettered ones, after the fact
+InfluxDB2::PersistentQueue.replay('/var/lib/influxdb/queue').each do |frame|
+  puts [frame['b'], frame['o'], frame['p'], frame['d']].join(' | ')
 end
 ```
 

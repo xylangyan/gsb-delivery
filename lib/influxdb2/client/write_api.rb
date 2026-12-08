@@ -120,6 +120,19 @@ module InfluxDB2
     end
   end
 
+  # One serialized line-protocol record together with the precision its
+  # timestamp was encoded in. Keeping the precision next to the line lets a
+  # mixed batch be split into one request per precision without ever rewriting
+  # the timestamp, so the native line protocol, the request precision and the
+  # timestamp read back from the server stay on the same scale.
+  class WriteRecord
+    def initialize(line, precision)
+      @line = line
+      @precision = precision
+    end
+    attr_reader :line, :precision
+  end
+
   # Write time series data into InfluxDB.
   #
   class WriteApi < DefaultApi
@@ -177,20 +190,23 @@ module InfluxDB2
 
       _add_default_tags(data)
 
-      payload = _generate_payload(data, bucket: bucket_param, org: org_param, precision: precision_param)
+      payload = _generate_payload(data, precision: precision_param)
       return nil if payload.nil?
 
       if WriteType::BATCHING == @write_options.write_type
-        _worker.push(payload)
+        _worker.push(_to_batch_items(payload, bucket: bucket_param, org: org_param))
       else
-        write_raw(payload, precision: precision_param, bucket: bucket_param, org: org_param)
+        _write_synchronous(payload, bucket: bucket_param, org: org_param)
       end
     end
 
     # @return [ true ] Always true.
     def close!
-      _worker.flush_all unless _worker.nil?
       @closed = true
+      unless _worker.nil?
+        _worker.flush_all
+        _worker.close
+      end
       true
     end
 
@@ -281,31 +297,54 @@ module InfluxDB2
       end
     end
 
-    def _generate_payload(data, precision: nil, bucket: nil, org: nil)
+    # Serializes the incoming data into WriteRecord objects. A Point always
+    # keeps its own precision; raw strings and hashes use the precision of the
+    # write call. Nested collections are flattened in their original order.
+    def _generate_payload(data, precision: nil)
+      records = _build_records(data, precision)
+      records.empty? ? nil : records
+    end
+
+    def _build_records(data, precision)
       if data.nil?
-        nil
+        []
       elsif data.is_a?(Point)
-        _generate_payload(data.to_line_protocol, bucket: bucket, org: org, precision: data.precision ||
-            DEFAULT_WRITE_PRECISION)
+        line = data.to_line_protocol
+        line.nil? ? [] : [WriteRecord.new(line, data.precision || DEFAULT_WRITE_PRECISION)]
       elsif data.is_a?(String)
-        if data.empty?
-          nil
-        elsif @write_options.write_type == WriteType::BATCHING
-          BatchItem.new(BatchItemKey.new(bucket, org, precision), data)
-        else
-          data
-        end
+        data.empty? ? [] : [WriteRecord.new(data, precision)]
       elsif data.is_a?(Hash)
-        _generate_payload(Point.from_hash(data), bucket: bucket, org: org, precision: precision)
-      elsif data.respond_to? :map
-        payloads = data.map do |item|
-          _generate_payload(item, bucket: bucket, org: org, precision: precision)
-        end.reject(&:nil?)
-        if @write_options.write_type == WriteType::BATCHING
-          payloads
-        else
-          payloads.join("\n".freeze)
-        end
+        _build_records(Point.from_hash(data), precision)
+      elsif data.respond_to?(:map)
+        data.flat_map { |item| _build_records(item, precision) }
+      else
+        []
+      end
+    end
+
+    # Groups the records by the precision their timestamps were encoded in and
+    # sends exactly one request per precision. This is the smallest possible
+    # number of requests while never placing a timestamp on a different scale,
+    # and points without a common precision can still be replayed individually
+    # from the exact request bodies.
+    def _write_synchronous(records, bucket:, org:)
+      _group_by_precision(records).each do |precision, grouped_records|
+        write_raw(grouped_records.map(&:line).join("\n".freeze),
+                  precision: precision, bucket: bucket, org: org)
+      end
+    end
+
+    def _group_by_precision(records)
+      grouped = {}
+      records.each do |record|
+        (grouped[record.precision] ||= []) << record
+      end
+      grouped
+    end
+
+    def _to_batch_items(records, bucket:, org:)
+      records.map do |record|
+        BatchItem.new(BatchItemKey.new(bucket, org, record.precision), record.line)
       end
     end
   end

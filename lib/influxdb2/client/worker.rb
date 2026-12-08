@@ -18,90 +18,93 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
+require_relative 'persistent_queue'
+require_relative 'write_retry'
+
 module InfluxDB2
-  # Worker for handling write batching queue
+  # Worker for handling write batching on top of a durable queue.
   #
+  # Records are persisted to disk as soon as they are accepted and are removed
+  # only once the request carrying them is acknowledged. A flush reads at most
+  # +batch_size+ records into memory, groups them by destination and precision,
+  # and sends one request per group, so retries never resend a confirmed body
+  # and the peak memory stays independent of the queue depth. Records that fail
+  # terminally are kept in a dead-letter log on disk instead of being dropped.
   class Worker
     def initialize(api_client, write_options)
       @api_client = api_client
       @write_options = write_options
-
-      @queue = Queue.new
-      @queue_event = Queue.new
-
-      @queue_event.push(true)
+      @queue = PersistentQueue.new(path: api_client.options[:queue_dir],
+                                   segment_size: write_options.batch_size)
+      @flush_mutex = Mutex.new
 
       @thread_flush = Thread.new do
         until api_client.closed
-          sleep @write_options.flush_interval.to_f / 1_000
-          _check_background_queue
+          sleep write_options.flush_interval.to_f / 1_000
+          _flush
         end
       end
-      @thread_flush.abort_on_exception = @write_options.batch_abort_on_exception
+      @thread_flush.abort_on_exception = write_options.batch_abort_on_exception
 
       @thread_size = Thread.new do
         until api_client.closed
-          _check_background_queue(size: true) if @queue.length >= @write_options.batch_size
+          _flush if @queue.pending >= write_options.batch_size
           sleep 0.01
         end
       end
-      @thread_size.abort_on_exception = @write_options.batch_abort_on_exception
+      @thread_size.abort_on_exception = write_options.batch_abort_on_exception
     end
 
+    attr_reader :queue
+
     def push(payload)
-      if payload.respond_to? :each
-        payload.each do |item|
-          push(item)
-        end
+      if payload.respond_to?(:each)
+        payload.each { |item| push(item) }
       else
-        @queue.push(payload)
+        @queue.push(bucket: payload.key.bucket, org: payload.key.org,
+                    precision: payload.key.precision, line: payload.data)
       end
     end
 
     def flush_all
-      _check_background_queue until @queue.empty?
+      @flush_mutex.synchronize do
+        _flush_once until @queue.empty?
+      end
+    end
+
+    def close
+      # A caller-provided queue directory is kept for replay; an auto-created
+      # temporary one is removed now that the queue has been drained.
+      @queue.cleanup!
     end
 
     private
 
-    def _check_background_queue(size: false)
-      @queue_event.pop
-      data = {}
-      points = 0
+    def _flush
+      @flush_mutex.synchronize { _flush_once }
+    end
 
-      if size && @queue.length < @write_options.batch_size
-        @queue_event.push(true)
-        return
-      end
+    # Delivers one round of batches.
+    def _flush_once
+      entries = @queue.pop_batch(@write_options.batch_size)
+      return if entries.empty?
 
-      while (points < @write_options.batch_size) && !@queue.empty?
-        begin
-          item = @queue.pop(true)
-          key = item.key
-          data[key] = [] unless data.key?(key)
-          data[key] << item.data
-          points += 1
-        rescue ThreadError
-          @queue_event.push(true)
-          return
-        end
-      end
-
-      begin
-        _write(data) unless data.values.flatten.empty?
-      ensure
-        @queue_event.push(true)
+      _group_entries(entries).each do |key, grouped|
+        _deliver(key, grouped)
       end
     end
 
-    def _write(data)
-      data.each do |key, points|
-        _write_raw(key, points)
+    def _group_entries(entries)
+      grouped = {}
+      entries.each do |entry|
+        key = WriteApi::BatchItemKey.new(entry.bucket, entry.org, entry.precision)
+        (grouped[key] ||= []) << entry
       end
+      grouped
     end
 
-    def _write_raw(key, points)
-      write_retry = InfluxDB2::WriteRetry.new(
+    def _deliver(key, entries)
+      write_retry = WriteRetry.new(
         api_client: @api_client,
         max_retries: @write_options.max_retries,
         exponential_base: @write_options.exponential_base,
@@ -115,9 +118,18 @@ module InfluxDB2
         sleep jitter_delay
       end
 
+      body = entries.map(&:line).join("\n")
       write_retry.retry do
-        @api_client.write_raw(points.join("\n"), precision: key.precision, bucket: key.bucket, org: key.org)
+        @api_client.write_raw(body, precision: key.precision, bucket: key.bucket, org: key.org)
       end
+      @queue.ack(entries)
+    rescue InfluxError => e
+      # Preserve the exact request body on disk and take the records out of the
+      # deliverable set, so the failure neither loses data nor blocks draining.
+      @queue.dead_letter(entries)
+      raise e if @write_options.batch_abort_on_exception
+
+      @api_client.log(:error, "Records moved to the dead-letter log: #{e.message}")
     end
   end
 end

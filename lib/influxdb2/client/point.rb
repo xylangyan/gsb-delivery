@@ -20,6 +20,12 @@
 
 module InfluxDB2
   DEFAULT_WRITE_PRECISION = WritePrecision::NANOSECOND
+  NANOSECOND_DIVISORS = {
+    WritePrecision::NANOSECOND => 1,
+    WritePrecision::MICROSECOND => 1_000,
+    WritePrecision::MILLISECOND => 1_000_000,
+    WritePrecision::SECOND => 1_000_000_000
+  }.freeze
   ESCAPE_KEY_LIST = ['\\'.freeze, ','.freeze, ' '.freeze, '='.freeze].freeze
   ESCAPE_MEASUREMENT_LIST = ['\\'.freeze, ','.freeze, ' '.freeze].freeze
   REPLACE_KEY_LIST = { "\n".freeze => '\n'.freeze, "\r".freeze => '\r'.freeze, "\t".freeze => '\t'.freeze }.freeze
@@ -202,21 +208,20 @@ module InfluxDB2
       elsif value.is_a?(Float)
         value.round.to_s
       elsif value.is_a?(Time)
-        nano_seconds = value.to_i * 1e9
-        nano_seconds += value.tv_nsec
-        case @precision || DEFAULT_WRITE_PRECISION
-        when InfluxDB2::WritePrecision::MILLISECOND then
-          (nano_seconds / 1e6).round
-        when InfluxDB2::WritePrecision::SECOND then
-          (nano_seconds / 1e9).round
-        when InfluxDB2::WritePrecision::MICROSECOND then
-          (nano_seconds / 1e3).round
-        when InfluxDB2::WritePrecision::NANOSECOND then
-          nano_seconds.round
-        end
+        _convert_time(value, @precision || DEFAULT_WRITE_PRECISION).to_s
       else
         value.to_s
       end
+    end
+
+    # Converts a Time to an integer timestamp using integer arithmetic only.
+    # Floating point math loses the last digits of 19-digit nanosecond values and
+    # moves pre-epoch timestamps onto the wrong scale, so the conversion always
+    # works with the exact nanosecond representation and truncates the finer
+    # fractional part towards zero at the requested precision.
+    def _convert_time(time, precision)
+      nanoseconds = time.to_i * 1_000_000_000 + time.tv_nsec
+      nanoseconds / NANOSECOND_DIVISORS.fetch(precision, 1)
     end
   end
 end
