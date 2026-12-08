@@ -138,6 +138,43 @@ You can also import the Python library into your own code like so:
 
 If the columns in the CSV have changed, those added or removed columns will be ignored when calculating changes made to specific rows.
 
+## Offline rehearsal
+
+Legacy inventories often have no box number, so two keyless exports can only be compared on a chosen set of columns. `csv-diff` can rehearse such a work order offline: it chooses the cheapest common column set, projects every table with that set, and runs the existing `load_csv`/`compare` pair (without a key) to produce the native diff for each volume.
+
+    from csv_diff import rehearse
+    result = rehearse(work_order)
+
+or from the command line:
+
+    $ csv-diff --rehearse work-order.json --json
+
+A work order is JSON:
+
+```json
+{
+  "columns": ["dock", "mark", "tag"],
+  "costs": {"dock": 1, "mark": 1, "tag": 1},
+  "volumes": [
+    {
+      "name": "jia",
+      "previous": {"text": "dock,mark,tag\nN,旧,1\n", "file": "morning.csv"},
+      "current": {"text": "dock,mark,tag\nN,旧,1\nS,旧,2\n", "file": "evening.csv"},
+      "certificates": [{"kind": "added", "current": "evening.csv:3-3"}]    }
+  ]
+}
+```
+
+Each table may be given as inline `rows`, an inline CSV `text`, or a `file`. Rows carry an original identifier plus optional `file`, `start`/`end` line numbers and an `station`. Certificates are one of:
+
+- `{"kind": "same", "previous": ..., "allowed": [...]}` — the signed morning row and at least one approved evening row must share a digest, and both sides must resolve to that digest's actual last original.
+- `{"kind": "added", "current": ...}` — the signed evening row must be the added record's representative.
+- `{"kind": "removed", "previous": ...}` — the signed morning row must be the removed record's representative.
+
+When an evening table has no `fixed_order` it is treated as a free assembly order; `precedence`, `stations` and per-table `fixed_order` describe the known order. The result includes the selected columns, cost, each volume's native diff and order, the originals behind every digest and their actual representative, and on failure the contested columns, originals and (for order-dependent cases) the assembly orders that would make a non-approved row the representative.
+
+Reports under a volume share one replayable transfer order. Give each report `previous`, `received` and `checkpoints`; a checkpoint may name a `through` row, an `index` prefix or an explicit `received` list.
+
 ## As a Docker container
 
 ### Build the image

@@ -300,3 +300,55 @@ def test_diff_with_extras(tmpdir):
     """
     ).strip()
     assert result.output.strip() == expected
+
+
+def test_rehearse_cli(tmpdir):
+    order = {
+        "columns": ["dock", "mark", "tag"],
+        "volumes": [
+            {
+                "name": "jia",
+                "previous": {"rows": [{"id": "N1", "values": {"dock": "N", "mark": "旧", "tag": "1"}}]},
+                "current": {
+                    "rows": [
+                        {"id": "N2", "values": {"dock": "N", "mark": "旧", "tag": "1"}},
+                        {"id": "S1", "values": {"dock": "S", "mark": "旧", "tag": "2"}},
+                    ]
+                },
+                "certificates": [{"kind": "added", "current": "S1"}],
+            },
+            {
+                "name": "yi",
+                "previous": {"rows": [{"id": "N3", "values": {"dock": "N", "mark": "新", "tag": "7"}}]},
+                "current": {"rows": [{"id": "S2", "values": {"dock": "S", "mark": "新", "tag": "7"}}]},
+                "certificates": [{"kind": "same", "previous": "N3", "current": "S2"}],
+            },
+        ],
+    }
+    path = tmpdir / "order.json"
+    path.write(json.dumps(order))
+    result = CliRunner().invoke(cli.cli, ["--rehearse", str(path), "--json"])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["ok"] is True
+    assert payload["columns"] == ["tag"]
+
+
+def test_rehearse_cli_failure_exit_code(tmpdir):
+    order = {
+        "columns": ["dock"],
+        "volumes": [
+            {
+                "name": "only",
+                "previous": {"rows": [{"id": "O", "values": {"dock": "N", "seal": "r"}}]},
+                "current": {"rows": [{"id": "A", "values": {"dock": "N", "seal": "r"}}, {"id": "B", "values": {"dock": "N", "seal": "b"}}]},
+                "certificates": [{"kind": "same", "previous": "O", "allowed": ["A"]}],
+            }
+        ],
+    }
+    path = tmpdir / "order.json"
+    path.write(json.dumps(order))
+    result = CliRunner().invoke(cli.cli, ["--rehearse", str(path), "--json"])
+    assert result.exit_code == 1, result.output
+    payload = json.loads(result.output)
+    assert payload["ok"] is False

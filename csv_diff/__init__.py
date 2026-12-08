@@ -210,3 +210,38 @@ def human_extras(row, extras):
     for key, fmt in extras:
         bits.append("    {}: {}".format(key, fmt.format(**row)))
     return "\n".join(bits)
+
+
+from .rehearsal import (  # noqa: E402
+    Certificate,
+    Column,
+    Order,
+    Report,
+    RehearsalError,
+    Row,
+    Source,
+    Volume,
+    digest_for,
+    parse_order,
+    rehearse,
+)
+
+__all__ = [
+    "load_csv",
+    "load_json",
+    "compare",
+    "human_text",
+    "human_row",
+    "human_extras",
+    "rehearse",
+    "parse_order",
+    "digest_for",
+    "Row",
+    "Source",
+    "Volume",
+    "Report",
+    "Certificate",
+    "Column",
+    "Order",
+    "RehearsalError",
+]
