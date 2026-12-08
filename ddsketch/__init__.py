@@ -1,4 +1,7 @@
 from ._version import get_version
+from .columns import ColumnMerger
+from .columns import IncompatibleStationsError
+from .columns import merge_column
 from .ddsketch import DDSketch
 from .ddsketch import LogCollapsingHighestDenseDDSketch
 from .ddsketch import LogCollapsingLowestDenseDDSketch
@@ -21,4 +24,7 @@ __all__ = [
     "LogarithmicMapping",
     "CollapsingHighestDenseStore",
     "CollapsingLowestDenseStore",
+    "IncompatibleStationsError",
+    "ColumnMerger",
+    "merge_column",
 ]

@@ -34,6 +34,7 @@ DDSketch implementations are also available in:
 <a href="https://github.com/DataDog/sketches-py/">Python</a>
 <a href="https://github.com/DataDog/sketches-js/">JavaScript</a>
 """
+import copy
 import typing
 
 from .mapping import LogarithmicMapping
@@ -51,6 +52,29 @@ if typing.TYPE_CHECKING:
 
 DEFAULT_REL_ACC = 0.01  # "alpha" in the paper
 DEFAULT_BIN_LIMIT = 2048
+
+
+def _store_under_mapping(store, source_mapping, target_mapping):
+    # type: (Store, KeyMapping, KeyMapping) -> Store
+    """Return a copy of ``store`` whose keys are relative to ``target_mapping``.
+
+    Keys are absolute values, moved by the offset difference only. The source
+    mapping's gamma has already been checked to equal the target's. A
+    fractional shift would change the reconstructed value, so it is rejected.
+    """
+    shift = target_mapping._offset - source_mapping._offset
+    if shift != int(shift):
+        raise ValueError(
+            "Cannot merge DDSketches whose index offsets differ by a "
+            "fractional amount, got %r" % shift
+        )
+    shift = int(shift)
+    shifted = copy.copy(store)
+    if store.count != 0:
+        shifted.min_key = int(store.min_key) + shift
+        shifted.max_key = int(store.max_key) + shift
+        shifted.offset = int(store.offset) + shift
+    return shifted
 
 
 class BaseDDSketch(object):
@@ -187,6 +211,10 @@ class BaseDDSketch(object):
         # type: (BaseDDSketch) -> None
         """Merge the given sketch into this one. After this operation, this sketch
         encodes the values that were added to both this and the input sketch.
+
+        Sketches whose mappings only differ by their index offsets can be
+        merged: the input store keys are shifted by the offset difference so
+        that they line up with this sketch's bins.
         """
         if not self._mergeable(sketch):
             raise ValueError(
@@ -197,13 +225,22 @@ class BaseDDSketch(object):
         if sketch.count == 0:
             return
 
-        if self._count == 0:
-            self._copy(sketch)
-            return
-
-        # Merge the stores
-        self._store.merge(sketch._store)
-        self._negative_store.merge(sketch._negative_store)
+        # Merge the stores. A store key is ``ceil(log_gamma(v)) + offset``, so
+        # keys read under one index offset only line up with another offset
+        # after shifting. When both charts use the same mapping offset there
+        # is nothing to shift and the stores merge directly.
+        if self._mapping._offset == sketch._mapping._offset:
+            self._store.merge(sketch._store)
+            self._negative_store.merge(sketch._negative_store)
+        else:
+            self._store.merge(
+                _store_under_mapping(sketch._store, sketch._mapping, self._mapping)
+            )
+            self._negative_store.merge(
+                _store_under_mapping(
+                    sketch._negative_store, sketch._mapping, self._mapping
+                )
+            )
         self._zero_count += sketch._zero_count
 
         # Merge summary stats
@@ -216,8 +253,17 @@ class BaseDDSketch(object):
 
     def _mergeable(self, other):
         # type: (BaseDDSketch) -> bool
-        """Two sketches can be merged only if their gammas are equal."""
-        return self._mapping.gamma == other._mapping.gamma
+        """Two sketches can be merged only if their gammas are equal and their
+        stores collapse in the same direction with the same bin limit. Equal
+        gamma is not enough on its own: merging store kinds or limits would
+        silently drop counts once either side has collapsed.
+        """
+        if self._mapping.gamma != other._mapping.gamma:
+            return False
+
+        return type(self._store) is type(other._store) and getattr(
+            self._store, "bin_limit", None
+        ) == getattr(other._store, "bin_limit", None)
 
     def _copy(self, sketch):
         # type: (BaseDDSketch) -> None

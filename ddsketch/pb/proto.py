@@ -72,6 +72,15 @@ class StoreProto:
         for count in proto.contiguousBinCounts:
             store.add(index, count)
             index += 1
+
+        # A bin may also be encoded sparsely in addition to the contiguous
+        # encoding. When a bin appears in both, its count is the sum of the
+        # counts in each encoding.
+        sparse_counts = getattr(proto, "binCounts", None)
+        if sparse_counts is not None:
+            for bin_index, count in sparse_counts.items():
+                store.add(bin_index, count)
+
         return store
 
 

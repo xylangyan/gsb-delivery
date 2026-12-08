@@ -1,0 +1,17 @@
+---
+fixes:
+  - |
+    ``DDSketch.merge`` now aligns bin keys when the two mappings only differ by
+    their index offset, instead of silently combining mismatched bins.
+  - |
+    ``DDSketch.merge`` now refuses to merge sketches whose stores use a
+    different collapsing direction or bin limit, which previously dropped
+    counts once either side had collapsed.
+  - |
+    ``StoreProto.from_proto`` now reads the sparse ``binCounts`` encoding, and
+    sums it with the contiguous encoding when a bin appears in both.
+features:
+  - |
+    Add ``ddsketch.columns.merge_column`` to merge the per-station summaries of
+    one column under a single canonical mapping, raising
+    ``IncompatibleStationsError`` when two stations cannot share a product.

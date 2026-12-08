@@ -7,6 +7,7 @@ import six
 from ddsketch.mapping import CubicallyInterpolatedMapping
 from ddsketch.mapping import LinearlyInterpolatedMapping
 from ddsketch.mapping import LogarithmicMapping
+from ddsketch.pb import ddsketch_pb2
 from ddsketch.pb.proto import DDSketchProto
 from ddsketch.pb.proto import KeyMappingProto
 from ddsketch.pb.proto import StoreProto
@@ -60,6 +61,34 @@ class TestStoreProto(TestDenseStore, TestCase):
         for val in values:
             store.add(val)
         self._test_values(StoreProto.from_proto(StoreProto.to_proto(store)), values)
+
+
+def test_store_proto_reads_sparse_bin_counts():
+    proto = ddsketch_pb2.Store()
+    proto.contiguousBinIndexOffset = 10
+    proto.contiguousBinCounts.extend([1.0, 0.0, 3.0])
+    proto.binCounts[5] = 2.0
+    proto.binCounts[-3] = 1.0
+
+    store = StoreProto.from_proto(proto)
+
+    assert store.count == pytest.approx(7.0)
+    assert store.bins[5 - store.offset] == pytest.approx(2.0)
+    assert store.bins[-3 - store.offset] == pytest.approx(1.0)
+    assert store.bins[10 - store.offset] == pytest.approx(1.0)
+    assert store.bins[12 - store.offset] == pytest.approx(3.0)
+
+
+def test_store_proto_sums_overlapping_encodings():
+    proto = ddsketch_pb2.Store()
+    proto.contiguousBinIndexOffset = 10
+    proto.contiguousBinCounts.extend([1.0])
+    proto.binCounts[10] = 5.0
+
+    store = StoreProto.from_proto(proto)
+
+    assert store.count == pytest.approx(6.0)
+    assert store.bins[10 - store.offset] == pytest.approx(6.0)
 
 
 class TestDDSketchProto(TestDDSketch, TestCase):
