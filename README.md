@@ -224,3 +224,27 @@ Release Notes (v4.8 — Breaking Change):
   <img alt="Coverity Scan Build Status"
        src="https://scan.coverity.com/projects/21368/badge.svg"/>
 </a>
+
+## Clock-segment MDF inspection reconciliation (GSB1109-PERSONAL-62345)
+
+A clock-segment-aware reconciliation toolkit lives in `mdfreader/clockrecon/`
+with CLI `tools/clock_reconcile.py`. It reconstructs true within-tolerance
+intervals from signed clock segments (including mid-roll zero restarts,
+coincident local seconds, late calibration segments and local re-signs),
+marks incomparable windows (withdrawn samples, MDF invalid bits, raster gaps,
+unanchored segments) with full sampling provenance, replays an old report from
+its as-signed ledger, and cross-checks overlapping monitors. Windowed
+`pread` reads keep extra RSS near 39 MiB and a segment re-check at roughly
+0.1–1 % of a full-volume scan on 183–366 MiB volumes.
+
+- Full write-up and acceptance mapping: `MDF_CLOCK_RECONCILIATION.md`
+- Runnable reference case (real generated MDFs plus reports and outputs):
+  `examples/clock-reconcile/`
+- Tests: `mdfreader/tests/test_clock_reconcile.py`
+
+```shell
+python tools/clock_reconcile.py make-reference examples/clock-reconcile
+python tools/clock_reconcile.py reconcile /path/to/case --out result/
+python tools/clock_reconcile.py inspect /path/to/volume.mf4
+python -m pytest mdfreader/tests/test_clock_reconcile.py -q
+```

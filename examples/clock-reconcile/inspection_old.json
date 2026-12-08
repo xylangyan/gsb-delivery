@@ -1,0 +1,134 @@
+{
+  "report_id": "MDF-INSPECTION-OLD-20261121",
+  "round": "old",
+  "title": "第一次 MDF 巡检报告（按当时签认钟段）",
+  "issued_at": "2026-11-21T09:00:00Z",
+  "prompt_case": "GSB1109-PERSONAL-62345",
+  "tolerance_s": 1.0,
+  "method": "signed segment ledger + actual MDF samples as visible at signing",
+  "comparisons": [
+    {
+      "comparison_id": "C-MAIN",
+      "window_id": "W-MAIN",
+      "volume_id": "roll_main",
+      "ref_clock": "CLK_REF",
+      "dut_clock": "CLK_DUT",
+      "ref_channel": "CLK_REF_T",
+      "dut_channel": "CLK_DUT_T"
+    }
+  ],
+  "review_windows": [
+    {
+      "window_id": "W-MAIN",
+      "start_s": 10.0,
+      "end_s": 230.0,
+      "volume_id": "roll_main"
+    }
+  ],
+  "segment_ledger": [
+    {
+      "segment_id": "REF-A-LEG1",
+      "clock_id": "CLK_REF",
+      "role": "base",
+      "kind": "clock_restart_first_leg",
+      "volume_id": "roll_main",
+      "channel": "CLK_REF_T",
+      "record_start": 0,
+      "record_end": 120,
+      "local_start_s": 0.0,
+      "local_end_s": 119.0,
+      "offset_s": 0.0,
+      "sign": 1,
+      "signed_by": "acq-officer-zhao",
+      "signed_at": "2026-11-20T18:05:00Z",
+      "signature": "SIG-REF-A-20261120"
+    },
+    {
+      "segment_id": "REF-B-LEG2",
+      "clock_id": "CLK_REF",
+      "role": "base",
+      "kind": "restart_after_zero",
+      "volume_id": "roll_main",
+      "channel": "CLK_REF_T",
+      "record_start": 120,
+      "record_end": 240,
+      "local_start_s": 0.0,
+      "local_end_s": 119.0,
+      "offset_s": 120.0,
+      "sign": 1,
+      "signed_by": "acq-officer-zhao",
+      "signed_at": "2026-11-20T18:05:00Z",
+      "signature": "SIG-REF-B-20261120"
+    },
+    {
+      "segment_id": "DUT-A-LEG1",
+      "clock_id": "CLK_DUT",
+      "role": "base",
+      "kind": "clock_restart_first_leg",
+      "volume_id": "roll_main",
+      "channel": "CLK_DUT_T",
+      "record_start": 0,
+      "record_end": 120,
+      "local_start_s": 0.0,
+      "local_end_s": 119.0,
+      "offset_s": 0.0,
+      "sign": 1,
+      "signed_by": "acq-officer-zhao",
+      "signed_at": "2026-11-20T18:06:00Z",
+      "signature": "SIG-DUT-A-20261120"
+    },
+    {
+      "segment_id": "DUT-B-LEG2",
+      "clock_id": "CLK_DUT",
+      "role": "base",
+      "kind": "restart_after_zero",
+      "volume_id": "roll_main",
+      "channel": "CLK_DUT_T",
+      "record_start": 120,
+      "record_end": 240,
+      "local_start_s": 0.0,
+      "local_end_s": 119.0,
+      "offset_s": 120.0,
+      "sign": 1,
+      "signed_by": "acq-officer-zhao",
+      "signed_at": "2026-11-20T18:06:00Z",
+      "signature": "SIG-DUT-B-20261120"
+    }
+  ],
+  "sample_visibility": {
+    "withdrawn_ranges_visible": [],
+    "note": "Withdrawal registry and late calibration did not exist when this report was signed."
+  },
+  "claimed_intervals": [
+    {
+      "claim_id": "OLD-CM-1",
+      "comparison_id": "C-MAIN",
+      "start_s": 10,
+      "end_s": 44
+    },
+    {
+      "claim_id": "OLD-CM-2",
+      "comparison_id": "C-MAIN",
+      "start_s": 49,
+      "end_s": 74
+    },
+    {
+      "claim_id": "OLD-CM-3",
+      "comparison_id": "C-MAIN",
+      "start_s": 76,
+      "end_s": 99
+    },
+    {
+      "claim_id": "OLD-CM-4",
+      "comparison_id": "C-MAIN",
+      "start_s": 102,
+      "end_s": 199
+    },
+    {
+      "claim_id": "OLD-CM-5",
+      "comparison_id": "C-MAIN",
+      "start_s": 201,
+      "end_s": 230
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "case_id": "GSB1109-PERSONAL-62345-REFERENCE",
+  "description": "GSB1109-PERSONAL-62345 reference case: dual clock restarts at mid-roll, coincident local seconds, late calibration segment, local re-sign, exact tolerance boundaries, withdrawn sampling, batch switch, overlapping 10 Hz monitor and invalid samples.",
+  "tolerance_s": 1.0,
+  "volumes": [
+    {
+      "volume_id": "roll_main",
+      "path": "roll_main.mf4",
+      "batch_id": "B2026-1120-A"
+    },
+    {
+      "volume_id": "roll_batch2",
+      "path": "roll_batch2.mf4",
+      "batch_id": "B2026-1121-B"
+    },
+    {
+      "volume_id": "roll_overlap",
+      "path": "roll_overlap.mf4",
+      "batch_id": "B2026-1121-B"
+    }
+  ],
+  "windows": [
+    {
+      "window_id": "W-MAIN",
+      "start_s": 10.0,
+      "end_s": 230.0,
+      "volume_id": "roll_main"
+    },
+    {
+      "window_id": "W-B2",
+      "start_s": 240.0,
+      "end_s": 275.0,
+      "volume_id": "roll_batch2"
+    },
+    {
+      "window_id": "W-OV",
+      "start_s": 250.0,
+      "end_s": 270.0,
+      "volume_id": "roll_overlap"
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison_id": "C-MAIN",
+      "window_id": "W-MAIN",
+      "volume_id": "roll_main",
+      "ref_clock": "CLK_REF",
+      "dut_clock": "CLK_DUT",
+      "ref_channel": "CLK_REF_T",
+      "dut_channel": "CLK_DUT_T"
+    },
+    {
+      "comparison_id": "C-B2",
+      "window_id": "W-B2",
+      "volume_id": "roll_batch2",
+      "ref_clock": "CLK_REF_B2",
+      "dut_clock": "CLK_DUT_B2",
+      "ref_channel": "CLK_REF_B2",
+      "dut_channel": "CLK_DUT_B2"
+    },
+    {
+      "comparison_id": "C-OV",
+      "window_id": "W-OV",
+      "volume_id": "roll_overlap",
+      "ref_clock": "CLK_REF_OV",
+      "dut_clock": "CLK_DUT_OV",
+      "ref_channel": "CLK_REF_OV",
+      "dut_channel": "CLK_DUT_OV",
+      "max_sample_gap_s": 0.5
+    }
+  ],
+  "overlap_checks": [
+    {
+      "check_id": "OV-B2-OV",
+      "comparison_a": "C-B2",
+      "comparison_b": "C-OV",
+      "canonical_range": [
+        250.0,
+        270.0
+      ],
+      "max_gap_s": 0.5
+    }
+  ],
+  "withdrawal_file": "withdrawals.json"
+}

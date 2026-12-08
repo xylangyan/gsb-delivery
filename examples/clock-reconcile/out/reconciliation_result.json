@@ -1,0 +1,3221 @@
+{
+  "schema": "clock-reconciliation/v1",
+  "case_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile",
+  "tolerance": {
+    "value_s": 1.0,
+    "inclusive": true,
+    "boundary_eps_s": 1e-12,
+    "comparison": "abs(delta_s) <= tolerance_s"
+  },
+  "case_summary": {
+    "case_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile",
+    "volumes": [
+      {
+        "volume_id": "roll_batch2",
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+        "batch_id": "B2026-1121-B",
+        "size_bytes": 1984
+      },
+      {
+        "volume_id": "roll_main",
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+        "batch_id": "B2026-1120-A",
+        "size_bytes": 5384
+      },
+      {
+        "volume_id": "roll_overlap",
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+        "batch_id": "B2026-1121-B",
+        "size_bytes": 4551
+      }
+    ],
+    "tolerance": {
+      "value_s": 1.0,
+      "inclusive": true,
+      "boundary_eps_s": 1e-12,
+      "comparison": "abs(delta_s) <= tolerance_s"
+    },
+    "window_count": 3,
+    "segment_count": 10,
+    "withdrawal_count": 2,
+    "has_old_report": true,
+    "has_new_report": true,
+    "found_files": [
+      "case_manifest.json",
+      "clock_segments.json",
+      "inspection_new.json",
+      "inspection_old.json",
+      "roll_batch2.mf4",
+      "roll_main.mf4",
+      "roll_overlap.mf4",
+      "withdrawals.json"
+    ]
+  },
+  "anchor_reports": [
+    {
+      "segment_id": "B2-REF-LEG",
+      "clock_id": "CLK_REF_B2",
+      "volume_id": "roll_batch2",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_REF_B2"
+      },
+      "anchor_status": "verified",
+      "master_axis": true,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 0.0,
+          "deviation_s": 0.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 39.0,
+          "observed": 39.0,
+          "deviation_s": 0.0,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        0,
+        40
+      ]
+    },
+    {
+      "segment_id": "B2-DUT-LEG",
+      "clock_id": "CLK_DUT_B2",
+      "volume_id": "roll_batch2",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_DUT_B2"
+      },
+      "anchor_status": "verified",
+      "master_axis": false,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 0.0,
+          "deviation_s": 0.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 39.0,
+          "observed": 39.008403,
+          "deviation_s": 0.008403,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        0,
+        40
+      ]
+    },
+    {
+      "segment_id": "REF-A-LEG1",
+      "clock_id": "CLK_REF",
+      "volume_id": "roll_main",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_REF_T"
+      },
+      "anchor_status": "verified",
+      "master_axis": true,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 0.0,
+          "deviation_s": 0.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 119.0,
+          "observed": 119.0,
+          "deviation_s": 0.0,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        0,
+        120
+      ]
+    },
+    {
+      "segment_id": "REF-B-LEG2",
+      "clock_id": "CLK_REF",
+      "volume_id": "roll_main",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_REF_T"
+      },
+      "anchor_status": "verified",
+      "master_axis": true,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 0.0,
+          "deviation_s": 0.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 119.0,
+          "observed": 119.0,
+          "deviation_s": 0.0,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        120,
+        240
+      ]
+    },
+    {
+      "segment_id": "DUT-A-LEG1",
+      "clock_id": "CLK_DUT",
+      "volume_id": "roll_main",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_DUT_T"
+      },
+      "anchor_status": "verified",
+      "master_axis": false,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 0.0,
+          "deviation_s": 0.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 119.0,
+          "observed": 118.980564,
+          "deviation_s": 0.019436,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        0,
+        120
+      ]
+    },
+    {
+      "segment_id": "DUT-B-LEG2",
+      "clock_id": "CLK_DUT",
+      "volume_id": "roll_main",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_DUT_T"
+      },
+      "anchor_status": "verified",
+      "master_axis": false,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": -0.018112,
+          "deviation_s": 0.018112,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 119.0,
+          "observed": 118.987485,
+          "deviation_s": 0.012515,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        120,
+        240
+      ]
+    },
+    {
+      "segment_id": "OV-REF-LEG",
+      "clock_id": "CLK_REF_OV",
+      "volume_id": "roll_overlap",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_REF_OV"
+      },
+      "anchor_status": "verified",
+      "master_axis": true,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 0.0,
+          "deviation_s": 0.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 20.0,
+          "observed": 20.0,
+          "deviation_s": 0.0,
+          "ok": true
+        }
+      ],
+      "record_range": [
+        0,
+        191
+      ]
+    },
+    {
+      "segment_id": "OV-DUT-LEG",
+      "clock_id": "CLK_DUT_OV",
+      "volume_id": "roll_overlap",
+      "group": {
+        "dg": 648,
+        "cg": 712,
+        "channel": "CLK_DUT_OV"
+      },
+      "anchor_status": "verified",
+      "master_axis": false,
+      "checks": [
+        {
+          "check": "local_start",
+          "expected": 0.0,
+          "observed": 1.0,
+          "deviation_s": 1.0,
+          "ok": true
+        },
+        {
+          "check": "local_end",
+          "expected": 20.0,
+          "observed": 19.1,
+          "deviation_s": 0.9,
+          "ok": true
+        }
+      ],
+      "clock_endpoint_note": "non-master clock channel endpoint deviates from the nominal local span; this is clock disagreement measured by comparison",
+      "record_range": [
+        0,
+        191
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison_id": "C-MAIN",
+      "window_id": "W-MAIN",
+      "window": {
+        "start_s": 10.0,
+        "end_s": 230.0
+      },
+      "volume_id": "roll_main",
+      "batch_id": "B2026-1120-A",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+      "group": {
+        "dg": 648,
+        "cg": 712
+      },
+      "clocks": {
+        "ref": "CLK_REF",
+        "dut": "CLK_DUT"
+      },
+      "channels": {
+        "ref": "CLK_REF_T",
+        "dut": "CLK_DUT_T"
+      },
+      "read_path": "windowed-pread",
+      "records_compared": 221,
+      "windowed_read_seconds": 3.3e-05,
+      "tolerance": {
+        "value_s": 1.0,
+        "inclusive": true,
+        "boundary_eps_s": 1e-12,
+        "comparison": "abs(delta_s) <= tolerance_s"
+      },
+      "match_intervals": [
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 10.0,
+          "end_s": 44.0,
+          "start_record": 10,
+          "end_record": 44,
+          "sample_count": 35,
+          "delta_min_s": -0.019923,
+          "delta_max_s": 1.0,
+          "boundary_count": 1,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1"
+          ],
+          "signed_by": [
+            "acq-officer-zhao"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 10,
+            "record_end": 11,
+            "byte_start": 1474,
+            "byte_end": 1491,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ]
+          },
+          "delta_mean_s": 0.028736639,
+          "boundary": true,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 10,
+            "record_end": 45,
+            "byte_start": 1474,
+            "byte_end": 2069,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 49.0,
+          "end_s": 64.0,
+          "start_record": 49,
+          "end_record": 64,
+          "sample_count": 16,
+          "delta_min_s": -0.410731,
+          "delta_max_s": 0.9,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "RESIGN-DUT-60-80"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "local-signoff-inspector-li"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 49,
+            "record_end": 50,
+            "byte_start": 2137,
+            "byte_end": 2154,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ]
+          },
+          "delta_mean_s": -0.075512588,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 49,
+            "record_end": 65,
+            "byte_start": 2137,
+            "byte_end": 2409,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 66.0,
+          "end_s": 99.0,
+          "start_record": 66,
+          "end_record": 99,
+          "sample_count": 34,
+          "delta_min_s": -0.405758,
+          "delta_max_s": 0.9,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "RESIGN-DUT-60-80",
+            "CAL-LATE-DUT-90-110"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "local-signoff-inspector-li",
+            "late-calibration-survey-team-chen"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 66,
+            "record_end": 67,
+            "byte_start": 2426,
+            "byte_end": 2443,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "RESIGN-DUT-60-80"
+            ]
+          },
+          "delta_mean_s": 0.050103457,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 66,
+            "record_end": 100,
+            "byte_start": 2426,
+            "byte_end": 3004,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 102.0,
+          "end_s": 104.0,
+          "start_record": 102,
+          "end_record": 104,
+          "sample_count": 3,
+          "delta_min_s": 0.618576,
+          "delta_max_s": 0.619996,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "CAL-LATE-DUT-90-110"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "late-calibration-survey-team-chen"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 102,
+            "record_end": 103,
+            "byte_start": 3038,
+            "byte_end": 3055,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "CAL-LATE-DUT-90-110"
+            ]
+          },
+          "delta_mean_s": 0.4645625,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 102,
+            "record_end": 105,
+            "byte_start": 3038,
+            "byte_end": 3089,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 107.0,
+          "end_s": 149.0,
+          "start_record": 107,
+          "end_record": 149,
+          "sample_count": 43,
+          "delta_min_s": -0.019986,
+          "delta_max_s": 0.611146,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "CAL-LATE-DUT-90-110",
+            "REF-B-LEG2",
+            "DUT-B-LEG2"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "late-calibration-survey-team-chen"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 107,
+            "record_end": 108,
+            "byte_start": 3123,
+            "byte_end": 3140,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "CAL-LATE-DUT-90-110"
+            ]
+          },
+          "delta_mean_s": 0.0526665,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 107,
+            "record_end": 150,
+            "byte_start": 3123,
+            "byte_end": 3854,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 171.0,
+          "end_s": 199.0,
+          "start_record": 171,
+          "end_record": 199,
+          "sample_count": 29,
+          "delta_min_s": -1.0,
+          "delta_max_s": 0.019951,
+          "boundary_count": 1,
+          "segment_ids": [
+            "REF-B-LEG2",
+            "DUT-B-LEG2"
+          ],
+          "signed_by": [
+            "acq-officer-zhao"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 171,
+            "record_end": 172,
+            "byte_start": 4211,
+            "byte_end": 4228,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ]
+          },
+          "delta_mean_s": -0.033700333,
+          "boundary": true,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 171,
+            "record_end": 200,
+            "byte_start": 4211,
+            "byte_end": 4704,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 201.0,
+          "end_s": 230.0,
+          "start_record": 201,
+          "end_record": 230,
+          "sample_count": 30,
+          "delta_min_s": -0.019999,
+          "delta_max_s": 0.019978,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-B-LEG2",
+            "DUT-B-LEG2"
+          ],
+          "signed_by": [
+            "acq-officer-zhao"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 201,
+            "record_end": 202,
+            "byte_start": 4721,
+            "byte_end": 4738,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ]
+          },
+          "delta_mean_s": -0.000704194,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 201,
+            "record_end": 231,
+            "byte_start": 4721,
+            "byte_end": 5231,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        }
+      ],
+      "mismatch_intervals": [
+        {
+          "kind": "mismatch",
+          "reason": "beyond_tolerance",
+          "start_s": 45.0,
+          "end_s": 48.0,
+          "start_record": 45,
+          "end_record": 48,
+          "sample_count": 4,
+          "delta_min_s": 1.0000005,
+          "delta_max_s": 1.35,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1"
+          ],
+          "signed_by": [
+            "acq-officer-zhao"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 45,
+            "record_end": 46,
+            "byte_start": 2069,
+            "byte_end": 2086,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ]
+          },
+          "delta_mean_s": 0.9300001,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 45,
+            "record_end": 49,
+            "byte_start": 2069,
+            "byte_end": 2137,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "mismatch",
+          "reason": "beyond_tolerance",
+          "start_s": 65.0,
+          "end_s": 65.0,
+          "start_record": 65,
+          "end_record": 65,
+          "sample_count": 1,
+          "delta_min_s": -1.35,
+          "delta_max_s": -1.35,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "RESIGN-DUT-60-80"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "local-signoff-inspector-li"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 65,
+            "record_end": 66,
+            "byte_start": 2409,
+            "byte_end": 2426,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "RESIGN-DUT-60-80"
+            ]
+          },
+          "delta_mean_s": -0.675,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 65,
+            "record_end": 66,
+            "byte_start": 2409,
+            "byte_end": 2426,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "mismatch",
+          "reason": "beyond_tolerance",
+          "start_s": 105.0,
+          "end_s": 106.0,
+          "start_record": 105,
+          "end_record": 106,
+          "sample_count": 2,
+          "delta_min_s": 1.15,
+          "delta_max_s": 1.18,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "CAL-LATE-DUT-90-110"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "late-calibration-survey-team-chen"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 105,
+            "record_end": 106,
+            "byte_start": 3089,
+            "byte_end": 3106,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "CAL-LATE-DUT-90-110"
+            ]
+          },
+          "delta_mean_s": 0.776666667,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 105,
+            "record_end": 107,
+            "byte_start": 3089,
+            "byte_end": 3123,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "mismatch",
+          "reason": "beyond_tolerance",
+          "start_s": 200.0,
+          "end_s": 200.0,
+          "start_record": 200,
+          "end_record": 200,
+          "sample_count": 1,
+          "delta_min_s": 1.25,
+          "delta_max_s": 1.25,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-B-LEG2",
+            "DUT-B-LEG2"
+          ],
+          "signed_by": [
+            "acq-officer-zhao"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 200,
+            "record_end": 201,
+            "byte_start": 4704,
+            "byte_end": 4721,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ]
+          },
+          "delta_mean_s": 0.625,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 200,
+            "record_end": 201,
+            "byte_start": 4704,
+            "byte_end": 4721,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        }
+      ],
+      "incomparable_intervals": [
+        {
+          "kind": "incomparable",
+          "reason": "mdf_invalid_samples",
+          "start_s": 100.0,
+          "end_s": 101.0,
+          "start_record": 100,
+          "end_record": 101,
+          "sample_count": 2,
+          "delta_min_s": null,
+          "delta_max_s": null,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1",
+            "CAL-LATE-DUT-90-110"
+          ],
+          "signed_by": [
+            "acq-officer-zhao",
+            "late-calibration-survey-team-chen"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 100,
+            "record_end": 101,
+            "byte_start": 3004,
+            "byte_end": 3021,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "CAL-LATE-DUT-90-110"
+            ]
+          },
+          "delta_mean_s": null,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 100,
+            "record_end": 102,
+            "byte_start": 3004,
+            "byte_end": 3038,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        },
+        {
+          "kind": "incomparable",
+          "reason": "withdrawn_sampling",
+          "start_s": 150.0,
+          "end_s": 170.0,
+          "start_record": 150,
+          "end_record": 170,
+          "sample_count": 21,
+          "delta_min_s": null,
+          "delta_max_s": null,
+          "boundary_count": 0,
+          "segment_ids": [
+            "REF-B-LEG2",
+            "DUT-B-LEG2"
+          ],
+          "signed_by": [
+            "acq-officer-zhao"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 150,
+            "record_end": 151,
+            "byte_start": 3854,
+            "byte_end": 3871,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ],
+            "withdrawal_source": "withdrawal-registry-2026-11-22"
+          },
+          "delta_mean_s": null,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 150,
+            "record_end": 171,
+            "byte_start": 3854,
+            "byte_end": 4211,
+            "channels": [
+              "CLK_REF_T",
+              "CLK_DUT_T"
+            ],
+            "comparison_id": "C-MAIN"
+          }
+        }
+      ],
+      "segment_crossings": [
+        {
+          "record": 120,
+          "canonical_s": 120.0,
+          "ref_segment": "REF-B-LEG2",
+          "previous_ref_segment": "REF-A-LEG1",
+          "dut_segment": "DUT-B-LEG2",
+          "previous_dut_segment": "DUT-A-LEG1",
+          "reason": "signed_segment_boundary",
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+            "volume_id": "roll_main",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1120-A",
+            "record_start": 120,
+            "record_end": 121,
+            "byte_start": 3344,
+            "byte_end": 3361
+          }
+        }
+      ],
+      "boundary_hits": [
+        {
+          "record": 40,
+          "canonical_s": 40.0,
+          "delta_s": 1.0,
+          "segment_ids": [
+            "REF-A-LEG1",
+            "DUT-A-LEG1"
+          ]
+        },
+        {
+          "record": 180,
+          "canonical_s": 180.0,
+          "delta_s": -1.0,
+          "segment_ids": [
+            "REF-B-LEG2",
+            "DUT-B-LEG2"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "C-B2",
+      "window_id": "W-B2",
+      "window": {
+        "start_s": 240.0,
+        "end_s": 275.0
+      },
+      "volume_id": "roll_batch2",
+      "batch_id": "B2026-1121-B",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+      "group": {
+        "dg": 648,
+        "cg": 712
+      },
+      "clocks": {
+        "ref": "CLK_REF_B2",
+        "dut": "CLK_DUT_B2"
+      },
+      "channels": {
+        "ref": "CLK_REF_B2",
+        "dut": "CLK_DUT_B2"
+      },
+      "read_path": "windowed-pread",
+      "records_compared": 36,
+      "windowed_read_seconds": 3.8e-05,
+      "tolerance": {
+        "value_s": 1.0,
+        "inclusive": true,
+        "boundary_eps_s": 1e-12,
+        "comparison": "abs(delta_s) <= tolerance_s"
+      },
+      "match_intervals": [
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 240.0,
+          "end_s": 259.0,
+          "start_record": 0,
+          "end_record": 19,
+          "sample_count": 20,
+          "delta_min_s": -0.019979,
+          "delta_max_s": 1.0,
+          "boundary_count": 1,
+          "segment_ids": [
+            "B2-REF-LEG",
+            "B2-DUT-LEG"
+          ],
+          "signed_by": [
+            "batch-logger-7"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 0,
+            "record_end": 1,
+            "byte_start": 1304,
+            "byte_end": 1321,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "segment_ids": [
+              "B2-REF-LEG",
+              "B2-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": 0.047827952,
+          "boundary": true,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 0,
+            "record_end": 20,
+            "byte_start": 1304,
+            "byte_end": 1644,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "comparison_id": "C-B2"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 261.0,
+          "end_s": 264.0,
+          "start_record": 21,
+          "end_record": 24,
+          "sample_count": 4,
+          "delta_min_s": 0.01314,
+          "delta_max_s": 0.019787,
+          "boundary_count": 0,
+          "segment_ids": [
+            "B2-REF-LEG",
+            "B2-DUT-LEG"
+          ],
+          "signed_by": [
+            "batch-logger-7"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 21,
+            "record_end": 22,
+            "byte_start": 1661,
+            "byte_end": 1678,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "segment_ids": [
+              "B2-REF-LEG",
+              "B2-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": 0.0139854,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 21,
+            "record_end": 25,
+            "byte_start": 1661,
+            "byte_end": 1729,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "comparison_id": "C-B2"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 266.0,
+          "end_s": 275.0,
+          "start_record": 26,
+          "end_record": 35,
+          "sample_count": 10,
+          "delta_min_s": -0.9,
+          "delta_max_s": 0.013751,
+          "boundary_count": 0,
+          "segment_ids": [
+            "B2-REF-LEG",
+            "B2-DUT-LEG"
+          ],
+          "signed_by": [
+            "batch-logger-7"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 26,
+            "record_end": 27,
+            "byte_start": 1746,
+            "byte_end": 1763,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "segment_ids": [
+              "B2-REF-LEG",
+              "B2-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": -0.088200455,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 26,
+            "record_end": 36,
+            "byte_start": 1746,
+            "byte_end": 1916,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "comparison_id": "C-B2"
+          }
+        }
+      ],
+      "mismatch_intervals": [
+        {
+          "kind": "mismatch",
+          "reason": "beyond_tolerance",
+          "start_s": 260.0,
+          "end_s": 260.0,
+          "start_record": 20,
+          "end_record": 20,
+          "sample_count": 1,
+          "delta_min_s": 1.2,
+          "delta_max_s": 1.2,
+          "boundary_count": 0,
+          "segment_ids": [
+            "B2-REF-LEG",
+            "B2-DUT-LEG"
+          ],
+          "signed_by": [
+            "batch-logger-7"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 20,
+            "record_end": 21,
+            "byte_start": 1644,
+            "byte_end": 1661,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "segment_ids": [
+              "B2-REF-LEG",
+              "B2-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": 0.6,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 20,
+            "record_end": 21,
+            "byte_start": 1644,
+            "byte_end": 1661,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "comparison_id": "C-B2"
+          }
+        }
+      ],
+      "incomparable_intervals": [
+        {
+          "kind": "incomparable",
+          "reason": "mdf_invalid_samples",
+          "start_s": 265.0,
+          "end_s": 265.0,
+          "start_record": 25,
+          "end_record": 25,
+          "sample_count": 1,
+          "delta_min_s": null,
+          "delta_max_s": null,
+          "boundary_count": 0,
+          "segment_ids": [
+            "B2-REF-LEG",
+            "B2-DUT-LEG"
+          ],
+          "signed_by": [
+            "batch-logger-7"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 25,
+            "record_end": 26,
+            "byte_start": 1729,
+            "byte_end": 1746,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "segment_ids": [
+              "B2-REF-LEG",
+              "B2-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": null,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+            "volume_id": "roll_batch2",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 25,
+            "record_end": 26,
+            "byte_start": 1729,
+            "byte_end": 1746,
+            "channels": [
+              "CLK_REF_B2",
+              "CLK_DUT_B2"
+            ],
+            "comparison_id": "C-B2"
+          }
+        }
+      ],
+      "segment_crossings": [],
+      "boundary_hits": [
+        {
+          "record": 10,
+          "canonical_s": 250.0,
+          "delta_s": 1.0,
+          "segment_ids": [
+            "B2-REF-LEG",
+            "B2-DUT-LEG"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "C-OV",
+      "window_id": "W-OV",
+      "window": {
+        "start_s": 250.0,
+        "end_s": 270.0
+      },
+      "volume_id": "roll_overlap",
+      "batch_id": "B2026-1121-B",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+      "group": {
+        "dg": 648,
+        "cg": 712
+      },
+      "clocks": {
+        "ref": "CLK_REF_OV",
+        "dut": "CLK_DUT_OV"
+      },
+      "channels": {
+        "ref": "CLK_REF_OV",
+        "dut": "CLK_DUT_OV"
+      },
+      "read_path": "windowed-pread",
+      "records_compared": 191,
+      "windowed_read_seconds": 3.8e-05,
+      "tolerance": {
+        "value_s": 1.0,
+        "inclusive": true,
+        "boundary_eps_s": 1e-12,
+        "comparison": "abs(delta_s) <= tolerance_s"
+      },
+      "match_intervals": [
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 250.0,
+          "end_s": 254.9,
+          "start_record": 0,
+          "end_record": 49,
+          "sample_count": 50,
+          "delta_min_s": -0.019998,
+          "delta_max_s": 1.0,
+          "boundary_count": 1,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ],
+          "signed_by": [
+            "overlap-monitor-rig"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 0,
+            "record_end": 1,
+            "byte_start": 1304,
+            "byte_end": 1321,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "segment_ids": [
+              "OV-REF-LEG",
+              "OV-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": 0.004948255,
+          "boundary": true,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 0,
+            "record_end": 50,
+            "byte_start": 1304,
+            "byte_end": 2154,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 255.2,
+          "end_s": 259.9,
+          "start_record": 52,
+          "end_record": 99,
+          "sample_count": 48,
+          "delta_min_s": -0.018758,
+          "delta_max_s": 0.006861,
+          "boundary_count": 0,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ],
+          "signed_by": [
+            "overlap-monitor-rig"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 52,
+            "record_end": 53,
+            "byte_start": 2188,
+            "byte_end": 2205,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "segment_ids": [
+              "OV-REF-LEG",
+              "OV-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": -0.007374714,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 52,
+            "record_end": 100,
+            "byte_start": 2188,
+            "byte_end": 3004,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 260.1,
+          "end_s": 261.9,
+          "start_record": 101,
+          "end_record": 119,
+          "sample_count": 19,
+          "delta_min_s": 0.008097,
+          "delta_max_s": 0.017009,
+          "boundary_count": 0,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ],
+          "signed_by": [
+            "overlap-monitor-rig"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 101,
+            "record_end": 102,
+            "byte_start": 3021,
+            "byte_end": 3038,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "segment_ids": [
+              "OV-REF-LEG",
+              "OV-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": 0.01227575,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 101,
+            "record_end": 120,
+            "byte_start": 3021,
+            "byte_end": 3344,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        },
+        {
+          "kind": "match",
+          "reason": "within_tolerance",
+          "start_s": 263.0,
+          "end_s": 270.0,
+          "start_record": 120,
+          "end_record": 190,
+          "sample_count": 71,
+          "delta_min_s": -0.9,
+          "delta_max_s": 0.019998,
+          "boundary_count": 0,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ],
+          "signed_by": [
+            "overlap-monitor-rig"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 120,
+            "record_end": 121,
+            "byte_start": 3344,
+            "byte_end": 3361,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "segment_ids": [
+              "OV-REF-LEG",
+              "OV-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": -0.003744708,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 120,
+            "record_end": 191,
+            "byte_start": 3344,
+            "byte_end": 4551,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        }
+      ],
+      "mismatch_intervals": [
+        {
+          "kind": "mismatch",
+          "reason": "beyond_tolerance",
+          "start_s": 260.0,
+          "end_s": 260.0,
+          "start_record": 100,
+          "end_record": 100,
+          "sample_count": 1,
+          "delta_min_s": 1.2,
+          "delta_max_s": 1.2,
+          "boundary_count": 0,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ],
+          "signed_by": [
+            "overlap-monitor-rig"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 100,
+            "record_end": 101,
+            "byte_start": 3004,
+            "byte_end": 3021,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "segment_ids": [
+              "OV-REF-LEG",
+              "OV-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": 0.6,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 100,
+            "record_end": 101,
+            "byte_start": 3004,
+            "byte_end": 3021,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        }
+      ],
+      "incomparable_intervals": [
+        {
+          "kind": "incomparable",
+          "reason": "mdf_invalid_samples",
+          "start_s": 255.0,
+          "end_s": 255.1,
+          "start_record": 50,
+          "end_record": 51,
+          "sample_count": 2,
+          "delta_min_s": null,
+          "delta_max_s": null,
+          "boundary_count": 0,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ],
+          "signed_by": [
+            "overlap-monitor-rig"
+          ],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 50,
+            "record_end": 51,
+            "byte_start": 2154,
+            "byte_end": 2171,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "segment_ids": [
+              "OV-REF-LEG",
+              "OV-DUT-LEG"
+            ]
+          },
+          "delta_mean_s": null,
+          "boundary": false,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 50,
+            "record_end": 52,
+            "byte_start": 2154,
+            "byte_end": 2188,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        },
+        {
+          "kind": "incomparable",
+          "reason": "missing_raster_samples",
+          "start_s": 261.9,
+          "end_s": 263.0,
+          "start_record": 119,
+          "end_record": 120,
+          "sample_count": 0,
+          "delta_min_s": null,
+          "delta_max_s": null,
+          "delta_mean_s": null,
+          "boundary_count": 0,
+          "boundary": false,
+          "segment_ids": [],
+          "signed_by": [],
+          "provenance": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 119,
+            "record_end": 121,
+            "byte_start": 3327,
+            "byte_end": 3361,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ]
+          },
+          "raster_gap": true,
+          "provenance_span": {
+            "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+            "volume_id": "roll_overlap",
+            "dg": 648,
+            "cg": 712,
+            "batch_id": "B2026-1121-B",
+            "record_start": 119,
+            "record_end": 121,
+            "byte_start": 3327,
+            "byte_end": 3361,
+            "channels": [
+              "CLK_REF_OV",
+              "CLK_DUT_OV"
+            ],
+            "comparison_id": "C-OV"
+          }
+        }
+      ],
+      "segment_crossings": [],
+      "boundary_hits": [
+        {
+          "record": 0,
+          "canonical_s": 250.0,
+          "delta_s": 1.0,
+          "segment_ids": [
+            "OV-REF-LEG",
+            "OV-DUT-LEG"
+          ]
+        }
+      ]
+    }
+  ],
+  "overlap_checks": [
+    {
+      "check_id": "OV-B2-OV",
+      "comparison_a": "C-B2",
+      "comparison_b": "C-OV",
+      "canonical_range": [
+        250.0,
+        270.0
+      ],
+      "grids": {
+        "a_samples": 21,
+        "b_samples": 191,
+        "a_invalid_or_missing": 1,
+        "b_invalid_or_missing": 2,
+        "aligned_points": 19,
+        "gap_limited_points": 1
+      },
+      "delta_agreement_max_s": 2.0667e-05,
+      "delta_agreement_mean_s": 1.088e-06,
+      "points_within_tolerance": 19,
+      "points_beyond_tolerance": 0,
+      "status": "consistent",
+      "provenance": [
+        {
+          "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_batch2.mf4",
+          "volume_id": "roll_batch2"
+        },
+        {
+          "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_overlap.mf4",
+          "volume_id": "roll_overlap"
+        }
+      ]
+    }
+  ],
+  "reset_collision_diagnostics": [
+    {
+      "volume_id": "roll_main",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+      "clock_id": "CLK_DUT",
+      "legs": [
+        {
+          "segment_id": "DUT-A-LEG1",
+          "record_range": [
+            0,
+            120
+          ],
+          "local_range_s": [
+            0.0,
+            119.0
+          ],
+          "canonical_mapping": "canonical = 0.0 + 1 * local",
+          "signed_by": "acq-officer-zhao"
+        },
+        {
+          "segment_id": "DUT-B-LEG2",
+          "record_range": [
+            120,
+            240
+          ],
+          "local_range_s": [
+            0.0,
+            119.0
+          ],
+          "canonical_mapping": "canonical = 120.0 + 1 * local",
+          "signed_by": "acq-officer-zhao"
+        }
+      ],
+      "collisions": [
+        {
+          "between": [
+            "DUT-A-LEG1",
+            "DUT-B-LEG2"
+          ],
+          "coincident_local_seconds": [
+            0.0,
+            119.0
+          ],
+          "reason": "local_second_reset_collision",
+          "note": "same local second labels exist on distinct restart legs; plot-level pairing across these legs is not comparable"
+        }
+      ]
+    },
+    {
+      "volume_id": "roll_main",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+      "clock_id": "CLK_REF",
+      "legs": [
+        {
+          "segment_id": "REF-A-LEG1",
+          "record_range": [
+            0,
+            120
+          ],
+          "local_range_s": [
+            0.0,
+            119.0
+          ],
+          "canonical_mapping": "canonical = 0.0 + 1 * local",
+          "signed_by": "acq-officer-zhao"
+        },
+        {
+          "segment_id": "REF-B-LEG2",
+          "record_range": [
+            120,
+            240
+          ],
+          "local_range_s": [
+            0.0,
+            119.0
+          ],
+          "canonical_mapping": "canonical = 120.0 + 1 * local",
+          "signed_by": "acq-officer-zhao"
+        }
+      ],
+      "collisions": [
+        {
+          "between": [
+            "REF-A-LEG1",
+            "REF-B-LEG2"
+          ],
+          "coincident_local_seconds": [
+            0.0,
+            119.0
+          ],
+          "reason": "local_second_reset_collision",
+          "note": "same local second labels exist on distinct restart legs; plot-level pairing across these legs is not comparable"
+        }
+      ]
+    }
+  ],
+  "old_report_replay": {
+    "report_id": "MDF-INSPECTION-OLD-20261121",
+    "round": "old",
+    "issued_at": "2026-11-21T09:00:00Z",
+    "ledger_view": "report-embedded-as-signed",
+    "withdrawals_applied": 0,
+    "comparison_results": [
+      {
+        "comparison_id": "C-MAIN",
+        "window_id": "W-MAIN",
+        "window": {
+          "start_s": 10.0,
+          "end_s": 230.0
+        },
+        "volume_id": "roll_main",
+        "batch_id": "B2026-1120-A",
+        "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+        "group": {
+          "dg": 648,
+          "cg": 712
+        },
+        "clocks": {
+          "ref": "CLK_REF",
+          "dut": "CLK_DUT"
+        },
+        "channels": {
+          "ref": "CLK_REF_T",
+          "dut": "CLK_DUT_T"
+        },
+        "read_path": "windowed-pread",
+        "records_compared": 221,
+        "windowed_read_seconds": 3e-05,
+        "tolerance": {
+          "value_s": 1.0,
+          "inclusive": true,
+          "boundary_eps_s": 1e-12,
+          "comparison": "abs(delta_s) <= tolerance_s"
+        },
+        "match_intervals": [
+          {
+            "kind": "match",
+            "reason": "within_tolerance",
+            "start_s": 10.0,
+            "end_s": 44.0,
+            "start_record": 10,
+            "end_record": 44,
+            "sample_count": 35,
+            "delta_min_s": -0.019923,
+            "delta_max_s": 1.0,
+            "boundary_count": 1,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 10,
+              "record_end": 11,
+              "byte_start": 1474,
+              "byte_end": 1491,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": 0.028736639,
+            "boundary": true,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 10,
+              "record_end": 45,
+              "byte_start": 1474,
+              "byte_end": 2069,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          },
+          {
+            "kind": "match",
+            "reason": "within_tolerance",
+            "start_s": 49.0,
+            "end_s": 74.0,
+            "start_record": 49,
+            "end_record": 74,
+            "sample_count": 26,
+            "delta_min_s": -0.95,
+            "delta_max_s": 0.9,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 49,
+              "record_end": 50,
+              "byte_start": 2137,
+              "byte_end": 2154,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": 0.013034333,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 49,
+              "record_end": 75,
+              "byte_start": 2137,
+              "byte_end": 2579,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          },
+          {
+            "kind": "match",
+            "reason": "within_tolerance",
+            "start_s": 76.0,
+            "end_s": 99.0,
+            "start_record": 76,
+            "end_record": 99,
+            "sample_count": 24,
+            "delta_min_s": -0.019938,
+            "delta_max_s": 0.016273,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 76,
+              "record_end": 77,
+              "byte_start": 2596,
+              "byte_end": 2613,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": -0.0052808,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 76,
+              "record_end": 100,
+              "byte_start": 2596,
+              "byte_end": 3004,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          },
+          {
+            "kind": "match",
+            "reason": "within_tolerance",
+            "start_s": 102.0,
+            "end_s": 199.0,
+            "start_record": 102,
+            "end_record": 199,
+            "sample_count": 98,
+            "delta_min_s": -1.0,
+            "delta_max_s": 0.58,
+            "boundary_count": 1,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1",
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 102,
+              "record_end": 103,
+              "byte_start": 3038,
+              "byte_end": 3055,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": 0.001918414,
+            "boundary": true,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 102,
+              "record_end": 200,
+              "byte_start": 3038,
+              "byte_end": 4704,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          },
+          {
+            "kind": "match",
+            "reason": "within_tolerance",
+            "start_s": 201.0,
+            "end_s": 230.0,
+            "start_record": 201,
+            "end_record": 230,
+            "sample_count": 30,
+            "delta_min_s": -0.019999,
+            "delta_max_s": 0.019978,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 201,
+              "record_end": 202,
+              "byte_start": 4721,
+              "byte_end": 4738,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-B-LEG2",
+                "DUT-B-LEG2"
+              ]
+            },
+            "delta_mean_s": -0.000704194,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 201,
+              "record_end": 231,
+              "byte_start": 4721,
+              "byte_end": 5231,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          }
+        ],
+        "mismatch_intervals": [
+          {
+            "kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "start_s": 45.0,
+            "end_s": 48.0,
+            "start_record": 45,
+            "end_record": 48,
+            "sample_count": 4,
+            "delta_min_s": 1.0000005,
+            "delta_max_s": 1.35,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 45,
+              "record_end": 46,
+              "byte_start": 2069,
+              "byte_end": 2086,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": 0.9300001,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 45,
+              "record_end": 49,
+              "byte_start": 2069,
+              "byte_end": 2137,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          },
+          {
+            "kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "start_s": 75.0,
+            "end_s": 75.0,
+            "start_record": 75,
+            "end_record": 75,
+            "sample_count": 1,
+            "delta_min_s": 1.3,
+            "delta_max_s": 1.3,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 75,
+              "record_end": 76,
+              "byte_start": 2579,
+              "byte_end": 2596,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": 0.65,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 75,
+              "record_end": 76,
+              "byte_start": 2579,
+              "byte_end": 2596,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          },
+          {
+            "kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "start_s": 200.0,
+            "end_s": 200.0,
+            "start_record": 200,
+            "end_record": 200,
+            "sample_count": 1,
+            "delta_min_s": 1.25,
+            "delta_max_s": 1.25,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 200,
+              "record_end": 201,
+              "byte_start": 4704,
+              "byte_end": 4721,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-B-LEG2",
+                "DUT-B-LEG2"
+              ]
+            },
+            "delta_mean_s": 0.625,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 200,
+              "record_end": 201,
+              "byte_start": 4704,
+              "byte_end": 4721,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          }
+        ],
+        "incomparable_intervals": [
+          {
+            "kind": "incomparable",
+            "reason": "mdf_invalid_samples",
+            "start_s": 100.0,
+            "end_s": 101.0,
+            "start_record": 100,
+            "end_record": 101,
+            "sample_count": 2,
+            "delta_min_s": null,
+            "delta_max_s": null,
+            "boundary_count": 0,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ],
+            "signed_by": [
+              "acq-officer-zhao"
+            ],
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 100,
+              "record_end": 101,
+              "byte_start": 3004,
+              "byte_end": 3021,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "segment_ids": [
+                "REF-A-LEG1",
+                "DUT-A-LEG1"
+              ]
+            },
+            "delta_mean_s": null,
+            "boundary": false,
+            "provenance_span": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 100,
+              "record_end": 102,
+              "byte_start": 3004,
+              "byte_end": 3038,
+              "channels": [
+                "CLK_REF_T",
+                "CLK_DUT_T"
+              ],
+              "comparison_id": "C-MAIN"
+            }
+          }
+        ],
+        "segment_crossings": [
+          {
+            "record": 120,
+            "canonical_s": 120.0,
+            "ref_segment": "REF-B-LEG2",
+            "previous_ref_segment": "REF-A-LEG1",
+            "dut_segment": "DUT-B-LEG2",
+            "previous_dut_segment": "DUT-A-LEG1",
+            "reason": "signed_segment_boundary",
+            "provenance": {
+              "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/examples/clock-reconcile/roll_main.mf4",
+              "volume_id": "roll_main",
+              "dg": 648,
+              "cg": 712,
+              "batch_id": "B2026-1120-A",
+              "record_start": 120,
+              "record_end": 121,
+              "byte_start": 3344,
+              "byte_end": 3361
+            }
+          }
+        ],
+        "boundary_hits": [
+          {
+            "record": 40,
+            "canonical_s": 40.0,
+            "delta_s": 1.0,
+            "segment_ids": [
+              "REF-A-LEG1",
+              "DUT-A-LEG1"
+            ]
+          },
+          {
+            "record": 180,
+            "canonical_s": 180.0,
+            "delta_s": -1.0,
+            "segment_ids": [
+              "REF-B-LEG2",
+              "DUT-B-LEG2"
+            ]
+          }
+        ]
+      }
+    ],
+    "recomputed_match_claims": [
+      {
+        "comparison_id": "C-MAIN",
+        "window_id": "W-MAIN",
+        "start_s": 10.0,
+        "end_s": 44.0
+      },
+      {
+        "comparison_id": "C-MAIN",
+        "window_id": "W-MAIN",
+        "start_s": 49.0,
+        "end_s": 74.0
+      },
+      {
+        "comparison_id": "C-MAIN",
+        "window_id": "W-MAIN",
+        "start_s": 76.0,
+        "end_s": 99.0
+      },
+      {
+        "comparison_id": "C-MAIN",
+        "window_id": "W-MAIN",
+        "start_s": 102.0,
+        "end_s": 199.0
+      },
+      {
+        "comparison_id": "C-MAIN",
+        "window_id": "W-MAIN",
+        "start_s": 201.0,
+        "end_s": 230.0
+      }
+    ],
+    "original_claims": [
+      {
+        "claim_id": "OLD-CM-1",
+        "start_s": 10.0,
+        "end_s": 44.0,
+        "comparison_id": "C-MAIN",
+        "label": null
+      },
+      {
+        "claim_id": "OLD-CM-2",
+        "start_s": 49.0,
+        "end_s": 74.0,
+        "comparison_id": "C-MAIN",
+        "label": null
+      },
+      {
+        "claim_id": "OLD-CM-3",
+        "start_s": 76.0,
+        "end_s": 99.0,
+        "comparison_id": "C-MAIN",
+        "label": null
+      },
+      {
+        "claim_id": "OLD-CM-4",
+        "start_s": 102.0,
+        "end_s": 199.0,
+        "comparison_id": "C-MAIN",
+        "label": null
+      },
+      {
+        "claim_id": "OLD-CM-5",
+        "start_s": 201.0,
+        "end_s": 230.0,
+        "comparison_id": "C-MAIN",
+        "label": null
+      }
+    ],
+    "identical": true,
+    "claim_diffs": {
+      "missing_in_recompute": [],
+      "extra_in_recompute": []
+    }
+  },
+  "old_report_evaluation_against_current_truth": {
+    "report_id": "MDF-INSPECTION-OLD-20261121",
+    "round": "old",
+    "issued_at": "2026-11-21T09:00:00Z",
+    "claim_count": 5,
+    "verdicts": [
+      {
+        "claim_id": "OLD-CM-1",
+        "label": null,
+        "claimed_range_s": [
+          10.0,
+          44.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "supported",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              10.0,
+              44.0
+            ],
+            "overlap": [
+              10.0,
+              44.0
+            ]
+          }
+        ],
+        "contradictions": []
+      },
+      {
+        "claim_id": "OLD-CM-2",
+        "label": null,
+        "claimed_range_s": [
+          49.0,
+          74.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "contradicted",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              49.0,
+              64.0
+            ],
+            "overlap": [
+              49.0,
+              64.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              66.0,
+              99.0
+            ],
+            "overlap": [
+              66.0,
+              74.0
+            ]
+          }
+        ],
+        "contradictions": [
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              65.0,
+              65.0
+            ],
+            "overlap": [
+              65.0,
+              65.0
+            ]
+          }
+        ]
+      },
+      {
+        "claim_id": "OLD-CM-3",
+        "label": null,
+        "claimed_range_s": [
+          76.0,
+          99.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "supported",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              66.0,
+              99.0
+            ],
+            "overlap": [
+              76.0,
+              99.0
+            ]
+          }
+        ],
+        "contradictions": []
+      },
+      {
+        "claim_id": "OLD-CM-4",
+        "label": null,
+        "claimed_range_s": [
+          102.0,
+          199.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "contradicted",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              102.0,
+              104.0
+            ],
+            "overlap": [
+              102.0,
+              104.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              107.0,
+              149.0
+            ],
+            "overlap": [
+              107.0,
+              149.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              171.0,
+              199.0
+            ],
+            "overlap": [
+              171.0,
+              199.0
+            ]
+          }
+        ],
+        "contradictions": [
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              105.0,
+              106.0
+            ],
+            "overlap": [
+              105.0,
+              106.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "incomparable",
+            "reason": "withdrawn_sampling",
+            "interval": [
+              150.0,
+              170.0
+            ],
+            "overlap": [
+              150.0,
+              170.0
+            ]
+          }
+        ]
+      },
+      {
+        "claim_id": "OLD-CM-5",
+        "label": null,
+        "claimed_range_s": [
+          201.0,
+          230.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "supported",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              201.0,
+              230.0
+            ],
+            "overlap": [
+              201.0,
+              230.0
+            ]
+          }
+        ],
+        "contradictions": []
+      }
+    ],
+    "supported": 3,
+    "contradicted": 2
+  },
+  "new_report_evaluation": {
+    "report_id": "MDF-INSPECTION-NEW-20261124",
+    "round": "new",
+    "issued_at": "2026-11-24T10:30:00Z",
+    "claim_count": 3,
+    "verdicts": [
+      {
+        "claim_id": "NEW-CM-1",
+        "label": "图上 [10,230] 看似一条连续合格段",
+        "claimed_range_s": [
+          10.0,
+          230.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "contradicted",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              10.0,
+              44.0
+            ],
+            "overlap": [
+              10.0,
+              44.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              49.0,
+              64.0
+            ],
+            "overlap": [
+              49.0,
+              64.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              66.0,
+              99.0
+            ],
+            "overlap": [
+              66.0,
+              99.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              102.0,
+              104.0
+            ],
+            "overlap": [
+              102.0,
+              104.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              107.0,
+              149.0
+            ],
+            "overlap": [
+              107.0,
+              149.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              171.0,
+              199.0
+            ],
+            "overlap": [
+              171.0,
+              199.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              201.0,
+              230.0
+            ],
+            "overlap": [
+              201.0,
+              230.0
+            ]
+          }
+        ],
+        "contradictions": [
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              45.0,
+              48.0
+            ],
+            "overlap": [
+              45.0,
+              48.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              65.0,
+              65.0
+            ],
+            "overlap": [
+              65.0,
+              65.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              105.0,
+              106.0
+            ],
+            "overlap": [
+              105.0,
+              106.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              200.0,
+              200.0
+            ],
+            "overlap": [
+              200.0,
+              200.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "incomparable",
+            "reason": "mdf_invalid_samples",
+            "interval": [
+              100.0,
+              101.0
+            ],
+            "overlap": [
+              100.0,
+              101.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "incomparable",
+            "reason": "withdrawn_sampling",
+            "interval": [
+              150.0,
+              170.0
+            ],
+            "overlap": [
+              150.0,
+              170.0
+            ]
+          }
+        ]
+      },
+      {
+        "claim_id": "NEW-CM-2",
+        "label": "半途重开后本地秒数重合造成的跨段假吻合",
+        "claimed_range_s": [
+          120.0,
+          180.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "contradicted",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              107.0,
+              149.0
+            ],
+            "overlap": [
+              120.0,
+              149.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              171.0,
+              199.0
+            ],
+            "overlap": [
+              171.0,
+              180.0
+            ]
+          }
+        ],
+        "contradictions": [
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "incomparable",
+            "reason": "withdrawn_sampling",
+            "interval": [
+              150.0,
+              170.0
+            ],
+            "overlap": [
+              150.0,
+              170.0
+            ]
+          }
+        ]
+      },
+      {
+        "claim_id": "NEW-CM-3",
+        "label": "迟勘校时段被错套到相邻腿后的合格判断",
+        "claimed_range_s": [
+          85.0,
+          115.0
+        ],
+        "comparison_id": "C-MAIN",
+        "verdict": "contradicted",
+        "supporting_match_overlaps": [
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              66.0,
+              99.0
+            ],
+            "overlap": [
+              85.0,
+              99.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              102.0,
+              104.0
+            ],
+            "overlap": [
+              102.0,
+              104.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "match_interval": [
+              107.0,
+              149.0
+            ],
+            "overlap": [
+              107.0,
+              115.0
+            ]
+          }
+        ],
+        "contradictions": [
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "mismatch",
+            "reason": "beyond_tolerance",
+            "interval": [
+              105.0,
+              106.0
+            ],
+            "overlap": [
+              105.0,
+              106.0
+            ]
+          },
+          {
+            "comparison_id": "C-MAIN",
+            "interval_kind": "incomparable",
+            "reason": "mdf_invalid_samples",
+            "interval": [
+              100.0,
+              101.0
+            ],
+            "overlap": [
+              100.0,
+              101.0
+            ]
+          }
+        ]
+      }
+    ],
+    "supported": 0,
+    "contradicted": 3
+  },
+  "resource": {
+    "wall_seconds": 0.018037,
+    "peak_rss_mib": 38.06,
+    "within_memory_budget": true
+  }
+}

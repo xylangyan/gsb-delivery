@@ -1,0 +1,53 @@
+{
+  "benchmark": "clock-reconcile budgets",
+  "volume": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62345/workspace/work/bench/big_roll_8000000.mf4",
+  "file_size_mib": 183.11,
+  "n_records": 8000000,
+  "budget_memory_mib": 96.0,
+  "budget_time_ratio": 0.3,
+  "full_volume_read": {
+    "mode": "full_volume_scan",
+    "operation_seconds": 4.956079,
+    "max_rss_mib": 1068.3,
+    "file_size_bytes": 192001512,
+    "records": 8000000,
+    "records_classified": 8000000,
+    "within_tolerance_points": 8000000,
+    "channels_loaded": [
+      "T_REF",
+      "T_DUT"
+    ]
+  },
+  "windowed_recheck": {
+    "mode": "windowed_segment_recheck",
+    "operation_seconds": 0.047478,
+    "max_rss_mib": 39.5,
+    "records": 8000000,
+    "windows": [
+      {
+        "record_start": 800000,
+        "record_end": 820000
+      },
+      {
+        "record_start": 4200000,
+        "record_end": 4220000
+      },
+      {
+        "record_start": 7700000,
+        "record_end": 7720000
+      }
+    ],
+    "records_read": 60000,
+    "records_classified": 60000,
+    "within_tolerance_points": 60000,
+    "approx_window_byte_span": [
+      19201512,
+      185281512
+    ]
+  },
+  "recheck_over_full_ratio": 0.0096,
+  "within_memory_budget": true,
+  "within_time_budget": true,
+  "windows_per_segment": 3,
+  "window_records_each": 20000
+}

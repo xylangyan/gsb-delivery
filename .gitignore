@@ -40,3 +40,4 @@ mdfreader/dataRead*.pyd
 .kilo
 .issues
 .venv
+/work/

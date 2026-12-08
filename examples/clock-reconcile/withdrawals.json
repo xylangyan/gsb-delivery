@@ -1,0 +1,14 @@
+{
+  "withdrawals": [
+    {
+      "volume_id": "roll_main",
+      "start_s": 150.0,
+      "end_s": 170.0,
+      "reason": "quality_withdrawal_after_signoff",
+      "source": "withdrawal-registry-2026-11-22",
+      "withdrawn_at": "2026-11-22T16:00:00Z",
+      "signed_by": "quality-board",
+      "detail": "The [150,170] sampling stretch was retracted after the old report; the two neighbouring good points must not be treated as one continuous interval."
+    }
+  ]
+}
