@@ -57,6 +57,7 @@ class TestHolidaysImports(TestCase):
             "list_localized_financial",
             "list_supported_countries",
             "list_supported_financial",
+            "workday_calendar",
         ):
             self.assertImport(name)
 

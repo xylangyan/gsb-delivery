@@ -19,6 +19,7 @@ __all__ = (
     "list_long_breaks",
     "list_supported_countries",
     "list_supported_financial",
+    "workday_calendar",
 )
 
 import warnings
@@ -30,6 +31,7 @@ from typing import Any
 from holidays.calendars.gregorian import _timedelta
 from holidays.holiday_base import CategoryArg, HolidayBase
 from holidays.registry import EntityLoader
+from holidays.workdays import workday_calendar
 
 
 def country_holidays(

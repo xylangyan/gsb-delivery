@@ -4,4 +4,5 @@
 ::: holidays.holiday_base
 ::: holidays.observed_holiday_base
 ::: holidays.no_holiday_base
+::: holidays.workdays
 ::: holidays.ical

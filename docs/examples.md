@@ -350,6 +350,91 @@ To calculate the number of working days between two specified dates:
 
 Here we calculate the number of working days in Q2 2024.
 
+## Working-day ranges
+
+To enumerate every feasible endpoint for a given start and working-day count:
+
+```pycon
+>>> cn_holidays = holidays.CN(years=range(2024, 2026))
+>>> calendar = holidays.workday_calendar(cn_holidays)
+>>> result = calendar.find_end_dates("2024-12-28", 0)
+>>> result.intervals
+(DateInterval(start=datetime.date(2024, 12, 28), end=datetime.date(2024, 12, 29)),)
+>>> result.dates
+(datetime.date(2024, 12, 28), datetime.date(2024, 12, 29))
+```
+
+A query with zero working days can have several feasible endpoints: from the start date until the
+day before the next working day. Results are exposed as inclusive intervals, so large ranges stay
+compact.
+
+When the start itself is a working day, a zero-day interval cannot begin there; in that case an
+empty result means no later date before the next working day is feasible. Use
+`working_endpoint=True` to require the endpoint itself to be a working day.
+
+```pycon
+>>> calendar.find_end_dates("2024-12-28", 0, working_endpoint=True).dates
+()
+```
+
+## Reconciliation
+
+Use `WorkdayReconciler` when several calendars must approve the same endpoint. `mode="all"`
+requires every calendar to agree, while `"any"` combines their feasible endpoints:
+
+```pycon
+>>> from holidays.workdays import WorkdayReconciler
+>>> reconciler = WorkdayReconciler(
+...     [calendar, calendar.with_override("2024-02-04", working=False)],
+...     labels=["national", "market"],
+... )
+>>> joint = reconciler.find_end_dates("2024-02-04", 1, end="2024-02-20")
+>>> joint.agreed_intervals
+()
+```
+
+Only a date that every feasible explanation identifies uniquely is signable:
+
+```pycon
+>>> reconciler.find_end_dates("2024-02-04", 2, end="2024-02-20").signable_dates
+()
+```
+
+`JointWorkdayResult.signed_date` returns that unique date directly (or `None`), and
+`is_signable` reports whether one exists.
+
+To answer "which day is only one location working?", use `only_working()`:
+
+```pycon
+>>> reconciler.only_working("national", "2024-02-04", "2024-02-18")
+(DateInterval(start=datetime.date(2024, 2, 4), end=datetime.date(2024, 2, 4)),)
+```
+
+## Receipts and replay
+
+A `WorkdayReceipt` records a historical claim and reports supporting or conflicting dates:
+
+```pycon
+>>> from holidays.workdays import WorkdayReceipt
+>>> WorkdayReceipt.working_on("2024-02-04").verify(calendar)
+ReceiptVerification(...)
+>>> WorkdayReceipt.working_on("2024-02-17").verify(calendar).conflicting_dates
+(datetime.date(2024, 2, 17),)
+```
+
+Each calendar and result exposes an immutable snapshot. Replaying it never reads the live holiday
+calendar, so a result computed before a makeup-day adjustment remains reproducible:
+
+```pycon
+>>> result.replay().intervals == result.intervals
+True
+>>> result.snapshot.with_override("2024-02-04", working=False).replay().is_working_day("2024-02-04")
+False
+```
+
+Overrides update only the compact workday index; they do not rebuild the whole range from the
+holiday calendar. For a 200-year index the bit data stays well below 64 MiB.
+
 ## Getting the closest (next or previous) holiday
 
 You can fetch next or previous holiday for a target date of your selected calendar. The function
