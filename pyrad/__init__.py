@@ -37,6 +37,7 @@ This package contains the following modules:
   - proxy: RADIUS proxy server code
   - curved: Twisted based RADIUS client and server code
   - host: base class for RADIUS clients and servers
+  - metering: read-only RADIUS accounting metering over a local packet archive
   - dictionary: RADIUS attribute dictionary
   - dictfile: dictionary file parser with $INCLUDE support
   - packet: a RADIUS packet as sent to/from servers
@@ -50,4 +51,4 @@ __url__ = 'http://pyrad.readthedocs.io/en/latest/?badge=latest'
 __copyright__ = 'Copyright 2002-2026 Wichert Akkerman, Christian Giese. All rights reserved.'
 __version__ = '2.6.0'
 
-__all__ = ['client', 'dictionary', 'packet', 'server', 'tools', 'dictfile']
+__all__ = ['client', 'dictionary', 'metering', 'packet', 'server', 'tools', 'dictfile']

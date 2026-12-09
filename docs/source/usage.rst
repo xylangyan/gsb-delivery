@@ -428,3 +428,66 @@ which a subclass overrides to answer the client.
 pyrad). ``hosts`` maps addresses to :class:`~pyrad.server.RemoteHost`
 instances or to the secrets; override ``processPacket`` to handle the
 verified requests.
+
+Read-only accounting metering
+=============================
+
+:mod:`pyrad.metering` works on an accepted, local archive of accounting
+packets. It never treats a counter wraparound, a retransmitted packet and a
+session generation change as the same kind of growth: a
+:class:`~pyrad.metering.Reading` carries the low counter, optionally the high
+counter (Gigawords), the signed counter width and the session generation.
+
+Interval growth is only accepted between two received records of the same
+device, session and direction, declared as a signed
+:class:`~pyrad.metering.Segment`. Full counters pin the exact growth; low-only
+counters pin a modular minimum and leave the number of wraparounds open until
+a signed maximum or a :class:`~pyrad.metering.FacilityWitness` bounds it.
+
+.. code-block:: python
+
+    from pyrad.metering import (
+        INPUT, FacilityWitness, MeteringArchive, Reading, Segment,
+    )
+
+    archive = MeteringArchive()
+    # Two low-only readings of an 8-bit counter: 250 -> 10 means at least 16.
+    archive.add_reading(
+        Reading("a", "nas", "session", INPUT, low=250,
+                counter_width=8, order=0)
+    )
+    archive.add_reading(
+        Reading("b", "nas", "session", INPUT, low=10,
+                counter_width=8, order=1)
+    )
+    archive.add_segment(
+        Segment("wrap", "nas", "session", INPUT, "a", "b",
+                max_growth=100)
+    )
+    # Shared paper witness over the same record span.
+    archive.add_witness(
+        FacilityWitness("paper", "nas", "session", INPUT,
+                        "a", "b", lower=16, upper=50)
+    )
+
+    report = archive.report()
+    print(report.status, report.bounded)
+    for interval in report.segments:
+        print(interval.segment_id, interval.min_growth, interval.max_growth)
+    for credential in report.endpoint_credentials:
+        print(credential.witness_id, credential.endpoint,
+              credential.value, credential.assignment)
+
+A witness combines all covered intervals into one common-feasible assignment;
+if the per-interval modular minima and the witness ranges have no assignment in
+common, the report status is ``infeasible`` and the conflict lists the
+contradicting packets, generations and paper origins. Missing records and
+generation changes keep the affected interval ``pending``. When no signed
+material limits an upper bound, the status is ``unbounded`` and the endpoint
+credential carries ``value=None`` instead of an invented number.
+
+All evidence is versioned. Material arriving in a later version only
+recomputes the streams it is connected to, while ``archive.report(version)``
+reopens the signed list of any earlier version. A report is a plain data
+object and can be persisted with ``archive.save_report("metering.json")``.
+

@@ -103,6 +103,7 @@ Per-module API documentation.
   api/curved
   api/dictionary
   api/host
+  api/metering
   api/packet
   api/proxy
   api/server

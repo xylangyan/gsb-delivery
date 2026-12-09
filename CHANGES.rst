@@ -4,6 +4,12 @@ Changelog
 Unreleased
 ----------
 
+* New ``pyrad.metering`` module for read-only metering over a local archive of
+  RADIUS accounting packets. It keeps counter wraparound, retransmitted
+  packets and session generation changes separate, derives per-interval
+  growth ranges from full or low-only counters, combines overlapping signed
+  facility witnesses into one common-feasible assignment, and produces
+  versioned, savable metering lists with endpoint credentials.
 * pyrad no longer depends on netaddr; it was only used by the tests and
   is now in the ``test`` dependency group. ipv6prefix values given as
   ``netaddr.IPNetwork`` are still accepted. Code that imports netaddr
