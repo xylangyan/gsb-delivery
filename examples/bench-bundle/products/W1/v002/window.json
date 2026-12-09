@@ -1,0 +1,1217 @@
+{
+  "schema": "gsb1109-vcd-window-product/v1",
+  "product_id": "W1-v002",
+  "case_id": "GSB1109-PERSONAL-62417-demo",
+  "version": "v002",
+  "created_at": "2026-12-09T20:37:32Z",
+  "request": {
+    "window_id": "W1",
+    "title": null,
+    "common_start": 100,
+    "common_end": 340,
+    "interval": "[100, 340)",
+    "left_inclusive": true,
+    "right_exclusive": true,
+    "head_policy": "after_all_calibrated_events_equal_to_left"
+  },
+  "ticket_set_hash": "8d3e96b6b0ad8aaa9279e9f3cab7c9946be317e050346207ffa56aa510c6248e",
+  "sources": [
+    {
+      "source": "A",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "label": "诊断台左屏 · 车间 A 机采集",
+      "sha256": "fb3713ce84cbbe491d191fbc24f069a3bd942b9cf3b88dc613c42c99f362d9f8",
+      "change_events": 17,
+      "last_raw_tick": 240,
+      "dumping_enabled_at_eof": true,
+      "dumpoff_tick": null
+    },
+    {
+      "source": "B",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "label": "诊断台右屏 · 车间 B 机采集",
+      "sha256": "5fa5b11be6cea4612db52d58162a426492195f38d86eecd0b8cca322ec750e1b",
+      "change_events": 14,
+      "last_raw_tick": 320,
+      "dumping_enabled_at_eof": true,
+      "dumpoff_tick": null
+    }
+  ],
+  "aliases": [
+    {
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "status": "registered",
+      "ticket_id": "HANDOFF-CLK-01",
+      "note": "车间主档登记的唯一真别名；并发来源在同一公共时刻冲突时同时保留各边沿。",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "endpoints": [
+        {
+          "source": "A",
+          "id_code": "!",
+          "reference": "main_clk"
+        },
+        {
+          "source": "B",
+          "id_code": "!",
+          "reference": "main_clk"
+        }
+      ]
+    }
+  ],
+  "literals": [
+    {
+      "source": "A",
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_a.main_clk",
+      "var_type": "wire",
+      "size": 1,
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "handoff_ticket_id": "HANDOFF-CLK-01",
+      "joined_sources": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "source": "A",
+      "id_code": "\"",
+      "reference": "status_line",
+      "name_path": "bench_a.status_line",
+      "var_type": "wire",
+      "size": 1,
+      "wire_id": "wire:A:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "joined_sources": [
+        "A"
+      ]
+    },
+    {
+      "source": "A",
+      "id_code": "#",
+      "reference": "probe_unknown",
+      "name_path": "bench_a.probe_unknown",
+      "var_type": "wire",
+      "size": 1,
+      "wire_id": "wire:A:#",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "joined_sources": [
+        "A"
+      ]
+    },
+    {
+      "source": "A",
+      "id_code": "$",
+      "reference": "probe_highz",
+      "name_path": "bench_a.probe_highz",
+      "var_type": "wire",
+      "size": 1,
+      "wire_id": "wire:A:$",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "joined_sources": [
+        "A"
+      ]
+    },
+    {
+      "source": "A",
+      "id_code": "%",
+      "reference": "data_bus",
+      "name_path": "bench_a.data_bus",
+      "var_type": "wire",
+      "size": 4,
+      "wire_id": "wire:A:%",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "joined_sources": [
+        "A"
+      ]
+    },
+    {
+      "source": "B",
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_b.main_clk",
+      "var_type": "wire",
+      "size": 1,
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "handoff_ticket_id": "HANDOFF-CLK-01",
+      "joined_sources": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "source": "B",
+      "id_code": "\"",
+      "reference": "status_line",
+      "name_path": "bench_b.status_line",
+      "var_type": "wire",
+      "size": 1,
+      "wire_id": "wire:B:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "joined_sources": [
+        "B"
+      ]
+    },
+    {
+      "source": "B",
+      "id_code": "%",
+      "reference": "other_bus",
+      "name_path": "bench_b.other_bus",
+      "var_type": "wire",
+      "size": 4,
+      "wire_id": "wire:B:%",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "joined_sources": [
+        "B"
+      ]
+    }
+  ],
+  "clock_segments": [
+    {
+      "segment_id": "A-S1",
+      "ticket_id": "CT-A-1",
+      "source": "A",
+      "tick_start": 0,
+      "tick_end": 100,
+      "common_start": 0,
+      "tick_duration": 1,
+      "revision": 0,
+      "order": 0,
+      "status": "approved",
+      "common_start_exact": "0",
+      "tick_duration_exact": "1"
+    },
+    {
+      "segment_id": "A-S2",
+      "ticket_id": "CT-A-1",
+      "source": "A",
+      "tick_start": 100,
+      "tick_end": 200,
+      "common_start": 100,
+      "tick_duration": 2,
+      "revision": 0,
+      "order": 1,
+      "status": "approved",
+      "common_start_exact": "100",
+      "tick_duration_exact": "2"
+    },
+    {
+      "segment_id": "A-S3",
+      "ticket_id": "CT-A-3",
+      "source": "A",
+      "tick_start": 200,
+      "tick_end": 240,
+      "common_start": 300,
+      "tick_duration": 1,
+      "revision": 2,
+      "order": 0,
+      "status": "approved",
+      "common_start_exact": "300",
+      "tick_duration_exact": "1"
+    },
+    {
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "source": "B",
+      "tick_start": 0,
+      "tick_end": 400,
+      "common_start": 0,
+      "tick_duration": 1,
+      "revision": 1,
+      "order": 0,
+      "status": "approved",
+      "common_start_exact": "0",
+      "tick_duration_exact": "1"
+    }
+  ],
+  "head": {
+    "wire:alias:TRUE-ALIAS-CLK-01": {
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity": {
+        "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+        "identity_kind": "registered_true_alias",
+        "alias_id": "TRUE-ALIAS-CLK-01",
+        "handoff_ticket_id": "HANDOFF-CLK-01",
+        "joined_sources": [
+          "A",
+          "B"
+        ]
+      },
+      "alias": {
+        "alias_id": "TRUE-ALIAS-CLK-01",
+        "status": "registered",
+        "ticket_id": "HANDOFF-CLK-01",
+        "note": "车间主档登记的唯一真别名；并发来源在同一公共时刻冲突时同时保留各边沿。",
+        "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+        "endpoints": [
+          {
+            "source": "A",
+            "id_code": "!",
+            "reference": "main_clk"
+          },
+          {
+            "source": "B",
+            "id_code": "!",
+            "reference": "main_clk"
+          }
+        ]
+      },
+      "endpoints": [
+        {
+          "source": "A",
+          "id_code": "!",
+          "reference": "main_clk"
+        },
+        {
+          "source": "B",
+          "id_code": "!",
+          "reference": "main_clk"
+        }
+      ],
+      "position": {
+        "state_class": "known",
+        "value": "1",
+        "value_text": "1",
+        "source": "A",
+        "id_code": "!",
+        "reference": "main_clk",
+        "tick": 100,
+        "common_time": 100,
+        "segment_id": "A-S2",
+        "ticket_id": "CT-A-1",
+        "event_seq": 11,
+        "line": 31,
+        "reason": null,
+        "last_credible": null,
+        "sources": [
+          "A",
+          "B"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": {
+          "state_class": "known",
+          "value": "1",
+          "value_text": "1",
+          "source": "A",
+          "id_code": "!",
+          "reference": "main_clk",
+          "tick": 100,
+          "common_time": 100,
+          "segment_id": "A-S2",
+          "ticket_id": "CT-A-1",
+          "event_seq": 11,
+          "line": 31,
+          "reason": null,
+          "last_credible": null
+        },
+        "B": {
+          "state_class": "known",
+          "value": "1",
+          "value_text": "1",
+          "source": "B",
+          "id_code": "!",
+          "reference": "main_clk",
+          "tick": 100,
+          "common_time": 100,
+          "segment_id": "B-S1",
+          "ticket_id": "CT-B-1",
+          "event_seq": 6,
+          "line": 21,
+          "reason": null,
+          "last_credible": null
+        }
+      },
+      "conflict": null,
+      "left_common_time": 100
+    },
+    "wire:A:\"": {
+      "wire_id": "wire:A:\"",
+      "identity": {
+        "wire_id": "wire:A:\"",
+        "identity_kind": "independent_literal",
+        "alias_id": null,
+        "joined_sources": [
+          "A"
+        ]
+      },
+      "alias": null,
+      "endpoints": null,
+      "position": {
+        "state_class": "undetermined",
+        "value": null,
+        "value_text": null,
+        "source": "A",
+        "id_code": "\"",
+        "reference": "status_line",
+        "tick": 60,
+        "common_time": 60,
+        "segment_id": null,
+        "ticket_id": null,
+        "event_seq": 8,
+        "line": 25,
+        "reason": "capture_channel_stopped_no_recovery_credential",
+        "last_credible": {
+          "state_class": "known",
+          "value": "1",
+          "value_text": "1",
+          "source": "A",
+          "id_code": "\"",
+          "reference": "status_line",
+          "tick": 40,
+          "common_time": 40,
+          "segment_id": "A-S1",
+          "ticket_id": "CT-A-1",
+          "event_seq": 8,
+          "line": 25,
+          "reason": null,
+          "last_credible": null
+        },
+        "sources": [
+          "A"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": {
+          "state_class": "undetermined",
+          "value": null,
+          "value_text": null,
+          "source": "A",
+          "id_code": "\"",
+          "reference": "status_line",
+          "tick": 60,
+          "common_time": 60,
+          "segment_id": null,
+          "ticket_id": null,
+          "event_seq": 8,
+          "line": 25,
+          "reason": "capture_channel_stopped_no_recovery_credential",
+          "last_credible": {
+            "state_class": "known",
+            "value": "1",
+            "value_text": "1",
+            "source": "A",
+            "id_code": "\"",
+            "reference": "status_line",
+            "tick": 40,
+            "common_time": 40,
+            "segment_id": "A-S1",
+            "ticket_id": "CT-A-1",
+            "event_seq": 8,
+            "line": 25,
+            "reason": null,
+            "last_credible": null
+          }
+        },
+        "B": null
+      },
+      "conflict": null,
+      "left_common_time": 100
+    },
+    "wire:A:#": {
+      "wire_id": "wire:A:#",
+      "identity": {
+        "wire_id": "wire:A:#",
+        "identity_kind": "independent_literal",
+        "alias_id": null,
+        "joined_sources": [
+          "A"
+        ]
+      },
+      "alias": null,
+      "endpoints": null,
+      "position": {
+        "state_class": "unknown",
+        "value": "x",
+        "value_text": "x",
+        "source": "A",
+        "id_code": "#",
+        "reference": "probe_unknown",
+        "tick": 0,
+        "common_time": 0,
+        "segment_id": "A-S1",
+        "ticket_id": "CT-A-1",
+        "event_seq": 3,
+        "line": 16,
+        "reason": null,
+        "last_credible": null,
+        "sources": [
+          "A"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": {
+          "state_class": "unknown",
+          "value": "x",
+          "value_text": "x",
+          "source": "A",
+          "id_code": "#",
+          "reference": "probe_unknown",
+          "tick": 0,
+          "common_time": 0,
+          "segment_id": "A-S1",
+          "ticket_id": "CT-A-1",
+          "event_seq": 3,
+          "line": 16,
+          "reason": null,
+          "last_credible": null
+        },
+        "B": null
+      },
+      "conflict": null,
+      "left_common_time": 100
+    },
+    "wire:A:$": {
+      "wire_id": "wire:A:$",
+      "identity": {
+        "wire_id": "wire:A:$",
+        "identity_kind": "independent_literal",
+        "alias_id": null,
+        "joined_sources": [
+          "A"
+        ]
+      },
+      "alias": null,
+      "endpoints": null,
+      "position": {
+        "state_class": "highz",
+        "value": "z",
+        "value_text": "z",
+        "source": "A",
+        "id_code": "$",
+        "reference": "probe_highz",
+        "tick": 0,
+        "common_time": 0,
+        "segment_id": "A-S1",
+        "ticket_id": "CT-A-1",
+        "event_seq": 4,
+        "line": 17,
+        "reason": null,
+        "last_credible": null,
+        "sources": [
+          "A"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": {
+          "state_class": "highz",
+          "value": "z",
+          "value_text": "z",
+          "source": "A",
+          "id_code": "$",
+          "reference": "probe_highz",
+          "tick": 0,
+          "common_time": 0,
+          "segment_id": "A-S1",
+          "ticket_id": "CT-A-1",
+          "event_seq": 4,
+          "line": 17,
+          "reason": null,
+          "last_credible": null
+        },
+        "B": null
+      },
+      "conflict": null,
+      "left_common_time": 100
+    },
+    "wire:A:%": {
+      "wire_id": "wire:A:%",
+      "identity": {
+        "wire_id": "wire:A:%",
+        "identity_kind": "independent_literal",
+        "alias_id": null,
+        "joined_sources": [
+          "A"
+        ]
+      },
+      "alias": null,
+      "endpoints": null,
+      "position": {
+        "state_class": "known",
+        "value": 5,
+        "value_text": "0101",
+        "source": "A",
+        "id_code": "%",
+        "reference": "data_bus",
+        "tick": 0,
+        "common_time": 0,
+        "segment_id": "A-S1",
+        "ticket_id": "CT-A-1",
+        "event_seq": 5,
+        "line": 18,
+        "reason": null,
+        "last_credible": null,
+        "sources": [
+          "A"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": {
+          "state_class": "known",
+          "value": 5,
+          "value_text": "0101",
+          "source": "A",
+          "id_code": "%",
+          "reference": "data_bus",
+          "tick": 0,
+          "common_time": 0,
+          "segment_id": "A-S1",
+          "ticket_id": "CT-A-1",
+          "event_seq": 5,
+          "line": 18,
+          "reason": null,
+          "last_credible": null
+        },
+        "B": null
+      },
+      "conflict": null,
+      "left_common_time": 100
+    },
+    "wire:B:\"": {
+      "wire_id": "wire:B:\"",
+      "identity": {
+        "wire_id": "wire:B:\"",
+        "identity_kind": "independent_literal",
+        "alias_id": null,
+        "joined_sources": [
+          "B"
+        ]
+      },
+      "alias": null,
+      "endpoints": null,
+      "position": {
+        "state_class": "known",
+        "value": "1",
+        "value_text": "1",
+        "source": "B",
+        "id_code": "\"",
+        "reference": "status_line",
+        "tick": 100,
+        "common_time": 100,
+        "segment_id": "B-S1",
+        "ticket_id": "CT-B-1",
+        "event_seq": 7,
+        "line": 22,
+        "reason": null,
+        "last_credible": null,
+        "sources": [
+          "B"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": null,
+        "B": {
+          "state_class": "known",
+          "value": "1",
+          "value_text": "1",
+          "source": "B",
+          "id_code": "\"",
+          "reference": "status_line",
+          "tick": 100,
+          "common_time": 100,
+          "segment_id": "B-S1",
+          "ticket_id": "CT-B-1",
+          "event_seq": 7,
+          "line": 22,
+          "reason": null,
+          "last_credible": null
+        }
+      },
+      "conflict": null,
+      "left_common_time": 100
+    },
+    "wire:B:%": {
+      "wire_id": "wire:B:%",
+      "identity": {
+        "wire_id": "wire:B:%",
+        "identity_kind": "independent_literal",
+        "alias_id": null,
+        "joined_sources": [
+          "B"
+        ]
+      },
+      "alias": null,
+      "endpoints": null,
+      "position": {
+        "state_class": "known",
+        "value": 12,
+        "value_text": "1100",
+        "source": "B",
+        "id_code": "%",
+        "reference": "other_bus",
+        "tick": 0,
+        "common_time": 0,
+        "segment_id": "B-S1",
+        "ticket_id": "CT-B-1",
+        "event_seq": 3,
+        "line": 14,
+        "reason": null,
+        "last_credible": null,
+        "sources": [
+          "B"
+        ]
+      },
+      "divergent": false,
+      "source_positions": {
+        "A": null,
+        "B": {
+          "state_class": "known",
+          "value": 12,
+          "value_text": "1100",
+          "source": "B",
+          "id_code": "%",
+          "reference": "other_bus",
+          "tick": 0,
+          "common_time": 0,
+          "segment_id": "B-S1",
+          "ticket_id": "CT-B-1",
+          "event_seq": 3,
+          "line": 14,
+          "reason": null,
+          "last_credible": null
+        }
+      },
+      "conflict": null,
+      "left_common_time": 100
+    }
+  },
+  "events": [
+    {
+      "event_id": "A#11",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 11,
+      "line": 31,
+      "order_in_tick": 1,
+      "tick": 100,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_a.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "1",
+      "value_text": "1",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 100,
+      "segment_id": "A-S2",
+      "ticket_id": "CT-A-1",
+      "window_id": "W1",
+      "window_index": 0
+    },
+    {
+      "event_id": "B#6",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 6,
+      "line": 21,
+      "order_in_tick": 1,
+      "tick": 100,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_b.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "1",
+      "value_text": "1",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 100,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 1
+    },
+    {
+      "event_id": "B#7",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 7,
+      "line": 22,
+      "order_in_tick": 2,
+      "tick": 100,
+      "id_code": "\"",
+      "reference": "status_line",
+      "name_path": "bench_b.status_line",
+      "wire_id": "wire:B:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": "1",
+      "value_text": "1",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 100,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 2
+    },
+    {
+      "event_id": "A#12",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 12,
+      "line": 33,
+      "order_in_tick": 1,
+      "tick": 120,
+      "id_code": "#",
+      "reference": "probe_unknown",
+      "name_path": "bench_a.probe_unknown",
+      "wire_id": "wire:A:#",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": "x",
+      "value_text": "x",
+      "state_class": "unknown",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 140,
+      "segment_id": "A-S2",
+      "ticket_id": "CT-A-1",
+      "window_id": "W1",
+      "window_index": 3
+    },
+    {
+      "event_id": "A#13",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 13,
+      "line": 34,
+      "order_in_tick": 2,
+      "tick": 120,
+      "id_code": "$",
+      "reference": "probe_highz",
+      "name_path": "bench_a.probe_highz",
+      "wire_id": "wire:A:$",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": "z",
+      "value_text": "z",
+      "state_class": "highz",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 140,
+      "segment_id": "A-S2",
+      "ticket_id": "CT-A-1",
+      "window_id": "W1",
+      "window_index": 4
+    },
+    {
+      "event_id": "B#8",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 8,
+      "line": 24,
+      "order_in_tick": 1,
+      "tick": 150,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_b.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "0",
+      "value_text": "0",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 150,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 5
+    },
+    {
+      "event_id": "A#14",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 14,
+      "line": 36,
+      "order_in_tick": 1,
+      "tick": 150,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_a.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "0",
+      "value_text": "0",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 200,
+      "segment_id": "A-S2",
+      "ticket_id": "CT-A-1",
+      "window_id": "W1",
+      "window_index": 6
+    },
+    {
+      "event_id": "B#9",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 9,
+      "line": 26,
+      "order_in_tick": 1,
+      "tick": 200,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_b.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "1",
+      "value_text": "1",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 200,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 7
+    },
+    {
+      "event_id": "B#10",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 10,
+      "line": 27,
+      "order_in_tick": 2,
+      "tick": 200,
+      "id_code": "\"",
+      "reference": "status_line",
+      "name_path": "bench_b.status_line",
+      "wire_id": "wire:B:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": "0",
+      "value_text": "0",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 200,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 8
+    },
+    {
+      "event_id": "B#11",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 11,
+      "line": 29,
+      "order_in_tick": 1,
+      "tick": 250,
+      "id_code": "%",
+      "reference": "other_bus",
+      "name_path": "bench_b.other_bus",
+      "wire_id": "wire:B:%",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": 3,
+      "value_text": "0011",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 250,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 9
+    },
+    {
+      "event_id": "A#15",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 15,
+      "line": 38,
+      "order_in_tick": 1,
+      "tick": 190,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_a.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "1",
+      "value_text": "1",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 280,
+      "segment_id": "A-S2",
+      "ticket_id": "CT-A-1",
+      "window_id": "W1",
+      "window_index": 10
+    },
+    {
+      "event_id": "B#12",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 12,
+      "line": 31,
+      "order_in_tick": 1,
+      "tick": 280,
+      "id_code": "!",
+      "reference": "main_clk",
+      "name_path": "bench_b.main_clk",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "identity_kind": "registered_true_alias",
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "value": "0",
+      "value_text": "0",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 280,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 11
+    },
+    {
+      "event_id": "B#13",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 13,
+      "line": 32,
+      "order_in_tick": 2,
+      "tick": 280,
+      "id_code": "\"",
+      "reference": "status_line",
+      "name_path": "bench_b.status_line",
+      "wire_id": "wire:B:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": "1",
+      "value_text": "1",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 280,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 12
+    },
+    {
+      "event_id": "A#16",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 16,
+      "line": 40,
+      "order_in_tick": 1,
+      "tick": 220,
+      "id_code": "%",
+      "reference": "data_bus",
+      "name_path": "bench_a.data_bus",
+      "wire_id": "wire:A:%",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": 15,
+      "value_text": "1111",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 320,
+      "segment_id": "A-S3",
+      "ticket_id": "CT-A-3",
+      "window_id": "W1",
+      "window_index": 13
+    },
+    {
+      "event_id": "B#14",
+      "source": "B",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-b.vcd",
+      "seq": 14,
+      "line": 34,
+      "order_in_tick": 1,
+      "tick": 320,
+      "id_code": "\"",
+      "reference": "status_line",
+      "name_path": "bench_b.status_line",
+      "wire_id": "wire:B:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": "0",
+      "value_text": "0",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "calibrated",
+      "common_time": 320,
+      "segment_id": "B-S1",
+      "ticket_id": "CT-B-1",
+      "window_id": "W1",
+      "window_index": 14
+    }
+  ],
+  "pending_events": [
+    {
+      "event_id": "A#17",
+      "source": "A",
+      "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62417/workspace/examples/bench-bundle/waves/bench-a.vcd",
+      "seq": 17,
+      "line": 42,
+      "order_in_tick": 1,
+      "tick": 240,
+      "id_code": "%",
+      "reference": "data_bus",
+      "name_path": "bench_a.data_bus",
+      "wire_id": "wire:A:%",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "value": 0,
+      "value_text": "0000",
+      "state_class": "known",
+      "section": "normal",
+      "calibration_status": "pending_calibration",
+      "common_time": null,
+      "common_time_exact": null,
+      "segment_id": null,
+      "ticket_id": null,
+      "window_id": "W1"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "CF-wire_alias_TRUE-ALIAS-CLK-01-001",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "common_time": 200,
+      "phase": "window",
+      "resolution": "preserve_all_edges",
+      "edges": [
+        {
+          "event_id": "A#14",
+          "source": "A",
+          "id_code": "!",
+          "tick": 150,
+          "value": "0",
+          "value_text": "0",
+          "state_class": "known",
+          "segment_id": "A-S2",
+          "seq": 14
+        },
+        {
+          "event_id": "B#9",
+          "source": "B",
+          "id_code": "!",
+          "tick": 200,
+          "value": "1",
+          "value_text": "1",
+          "state_class": "known",
+          "segment_id": "B-S1",
+          "seq": 9
+        }
+      ]
+    },
+    {
+      "conflict_id": "CF-wire_alias_TRUE-ALIAS-CLK-01-002",
+      "wire_id": "wire:alias:TRUE-ALIAS-CLK-01",
+      "common_time": 280,
+      "phase": "window",
+      "resolution": "preserve_all_edges",
+      "edges": [
+        {
+          "event_id": "A#15",
+          "source": "A",
+          "id_code": "!",
+          "tick": 190,
+          "value": "1",
+          "value_text": "1",
+          "state_class": "known",
+          "segment_id": "A-S2",
+          "seq": 15
+        },
+        {
+          "event_id": "B#12",
+          "source": "B",
+          "id_code": "!",
+          "tick": 280,
+          "value": "0",
+          "value_text": "0",
+          "state_class": "known",
+          "segment_id": "B-S1",
+          "seq": 12
+        }
+      ]
+    }
+  ],
+  "undetermined": [
+    {
+      "wire_id": "wire:A:\"",
+      "identity_kind": "independent_literal",
+      "alias_id": null,
+      "source": "A",
+      "id_code": "\"",
+      "reference": "status_line",
+      "stop_id": "STOP-A-STATUS-1",
+      "reason": "capture_channel_stopped_no_recovery_credential",
+      "stop_tick": 60,
+      "stop_common": 60,
+      "recovered": false,
+      "recovery_tick": null,
+      "recovery_common": null,
+      "recovery_event_id": null,
+      "effective_start": 100,
+      "effective_end": 340,
+      "last_credible": {
+        "state_class": "known",
+        "value": "1",
+        "value_text": "1",
+        "source": "A",
+        "id_code": "\"",
+        "reference": "status_line",
+        "tick": 40,
+        "common_time": 40,
+        "segment_id": "A-S1",
+        "ticket_id": "CT-A-1",
+        "event_seq": 8,
+        "line": 25,
+        "reason": null,
+        "last_credible": null
+      },
+      "last_credible_value": "1",
+      "state_position": "undetermined"
+    }
+  ],
+  "stats": {
+    "sources": 2,
+    "change_events_scanned": 31,
+    "calibrated_window_events": 15,
+    "pending_events_scanned": 1,
+    "pending_events_reported": 1,
+    "head_wires": 7,
+    "conflict_groups": 2,
+    "undetermined_lines": 1,
+    "clock_segments_in_window": 4,
+    "literal_declarations": 8,
+    "retained_records": 30
+  },
+  "notes": [
+    "Window interval is [common_start, common_end); head is the state after all calibrated events at common_start in original file order.",
+    "Same literal in different sources is an independent physical wire unless a registered alias joins it."
+  ]
+}

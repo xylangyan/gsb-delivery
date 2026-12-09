@@ -1,0 +1,42 @@
+{
+  "schema": "gsb1109-vcd-calibration-tickets/v1",
+  "tickets": [
+    {
+      "ticket_id": "CT-A-1",
+      "source": "A",
+      "status": "approved",
+      "note": "A 机校时票：原 tick [0,100) 每 tick 1 个公共单位；[100,200) 段首公共时刻 100、每 tick 2 个公共单位。原 tick 等于段右端时只属下一段。",
+      "segments": [
+        {
+          "segment_id": "A-S1",
+          "tick_start": 0,
+          "tick_end": 100,
+          "common_start": 0,
+          "tick_duration": 1
+        },
+        {
+          "segment_id": "A-S2",
+          "tick_start": 100,
+          "tick_end": 200,
+          "common_start": 100,
+          "tick_duration": 2
+        }
+      ]
+    },
+    {
+      "ticket_id": "CT-B-1",
+      "source": "B",
+      "status": "approved",
+      "note": "B 机校时票：原 tick 与公共时刻 1:1。",
+      "segments": [
+        {
+          "segment_id": "B-S1",
+          "tick_start": 0,
+          "tick_end": 400,
+          "common_start": 0,
+          "tick_duration": 1
+        }
+      ]
+    }
+  ]
+}

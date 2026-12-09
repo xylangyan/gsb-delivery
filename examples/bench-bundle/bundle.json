@@ -1,0 +1,23 @@
+{
+  "schema": "gsb1109-vcd-bench-bundle/v1",
+  "case_id": "GSB1109-PERSONAL-62417-demo",
+  "title": "诊断台双 VCD 并排：同名字面、真别名、校时票、停采未定与补票",
+  "sources": {
+    "A": {
+      "file": "waves/bench-a.vcd",
+      "label": "诊断台左屏 · 车间 A 机采集"
+    },
+    "B": {
+      "file": "waves/bench-b.vcd",
+      "label": "诊断台右屏 · 车间 B 机采集"
+    }
+  },
+  "aliases": "master-aliases.json",
+  "tickets": [
+    "calibration-tickets.json"
+  ],
+  "lifecycle": "line-lifecycle.json",
+  "supplements": [
+    "supplements/CT-A-3.json"
+  ]
+}

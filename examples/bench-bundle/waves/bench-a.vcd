@@ -1,0 +1,42 @@
+$date 2026-12-10T03:40:00Z $end
+$version GSB1109-bench-A/1.0 $end
+$timescale 1 ns $end
+$scope module bench_a $end
+$var wire 1 ! main_clk $end
+$var wire 1 " status_line $end
+$var wire 1 # probe_unknown $end
+$var wire 1 $ probe_highz $end
+$var wire 4 % data_bus $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0!
+1"
+x#
+z$
+b0101 %
+$end
+#10
+1!
+#20
+0"
+#40
+1"
+#50
+0!
+#90
+1!
+#100
+1!
+#120
+x#
+z$
+#150
+0!
+#190
+1!
+#220
+b1111 %
+#240
+b0000 %

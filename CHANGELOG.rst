@@ -1,6 +1,19 @@
 Changelog
 =========
 
+pyvcd-0.5.2 (unreleased)
+-------------------------
+* feat: add ``vcd.diagnostic``, a diagnostic-bench engine for side-by-side
+  multi-file VCD windows. It aligns raw ticks to a common time through
+  half-open workshop calibration segments (with ticket-outside events
+  flagged pending), keeps same-named literals in different files as distinct
+  physical wires unless a registered master alias joins them, preserves
+  conflicting concurrent edges per source, distinguishes ``x`` / ``z`` from
+  acquisition-stop ``undetermined`` positions, and writes versioned,
+  reopenable short-window products with supplemental-ticket diffs and a
+  streaming memory profile. A runnable bundle and walkthrough are in
+  ``examples/bench-bundle/``; the ``vcd-bench`` console script runs the CLI.
+
 pyvcd-0.5.1 (2026-10-19)
 ------------------------
 * fix: declare the total bit width for aliases of compound vector variables

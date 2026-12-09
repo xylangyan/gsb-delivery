@@ -1,0 +1,39 @@
+{
+  "schema": "gsb1109-vcd-product-diff/v1",
+  "old_product": "W1-v001",
+  "new_product": "W1-v002",
+  "old_version": "v001",
+  "new_version": "v002",
+  "affected_segment_ids": [
+    "A-S3"
+  ],
+  "changed_event_count": 1,
+  "unchanged_event_count": 15,
+  "added_event_ids": [],
+  "removed_event_ids": [],
+  "changed_events": [
+    {
+      "event_id": "A#16",
+      "source": "A",
+      "tick": 220,
+      "wire_id": "wire:A:%",
+      "location_before": "pending_calibration",
+      "location_after": "window_event",
+      "segment_id_before": null,
+      "segment_id_after": "A-S3",
+      "common_time_before": null,
+      "common_time_after": 320,
+      "status_before": "pending_calibration",
+      "status_after": "calibrated"
+    }
+  ],
+  "segments_added": [
+    "A-S3"
+  ],
+  "segments_removed": [],
+  "segment_anchor_changes": [],
+  "head_changes": [],
+  "changes_outside_supplement": [],
+  "only_intersecting_waveforms_changed": true,
+  "history_reopenable": true
+}

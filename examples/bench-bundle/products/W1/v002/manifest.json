@@ -1,0 +1,24 @@
+{
+  "schema": "gsb1109-vcd-product-manifest/v1",
+  "product_id": "W1-v002",
+  "window_id": "W1",
+  "version": "v002",
+  "sequence": 2,
+  "parent_version": "v001",
+  "created_at": "2026-12-09T20:37:32Z",
+  "window_sha256": "e73ad4581e675250dbe6eed92b101efe6ab7edb8257cf4e4879abbbe94d36bd1",
+  "ticket_set_hash": "8d3e96b6b0ad8aaa9279e9f3cab7c9946be317e050346207ffa56aa510c6248e",
+  "window": "[100, 340)",
+  "counts": {
+    "product_id": "W1-v002",
+    "version": "v002",
+    "window": "[100, 340)",
+    "events": 15,
+    "pending_events": 1,
+    "conflicts": 2,
+    "undetermined": 1,
+    "head_wires": 7,
+    "clock_segments": 4
+  },
+  "window_file": "window.json"
+}

@@ -6,6 +6,9 @@
     ~writer.VCDWriter
     ~reader.tokenize
 
+The diagnostic-bench short-window engine lives in :mod:`vcd.diagnostic`
+(see ``examples/bench-bundle/`` for a runnable two-VCD calibration scenario).
+
 """
 
 from .reader import tokenize

@@ -1,0 +1,27 @@
+{
+  "schema": "gsb1109-vcd-master-aliases/v1",
+  "master": "main-registry",
+  "note": "主档中唯一一条已登记的真别名：A 机与 B 机的 main_clk（字面标识均为 !）是同一条物理时钟线，交接凭据 HANDOFF-CLK-01。两份文件里其余同名字面（如两机的 \"status_line 与 % data_bus）分属不同物理线，无交接票不得串值。",
+  "aliases": [
+    {
+      "alias_id": "TRUE-ALIAS-CLK-01",
+      "status": "registered",
+      "ticket_id": "HANDOFF-CLK-01",
+      "note": "车间主档登记的唯一真别名；并发来源在同一公共时刻冲突时同时保留各边沿。",
+      "endpoints": [
+        {
+          "source": "A",
+          "id_code": "!",
+          "reference": "main_clk",
+          "hierarchy": "bench_a.main_clk"
+        },
+        {
+          "source": "B",
+          "id_code": "!",
+          "reference": "main_clk",
+          "hierarchy": "bench_b.main_clk"
+        }
+      ]
+    }
+  ]
+}

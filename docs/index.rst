@@ -8,6 +8,7 @@ Contents:
 
    vcd
    vcd.reader
+   vcd.diagnostic
    vcd.writer
    vcd.common
    vcd.gtkw

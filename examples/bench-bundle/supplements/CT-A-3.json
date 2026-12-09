@@ -1,0 +1,21 @@
+{
+  "schema": "gsb1109-vcd-calibration-tickets/v1",
+  "tickets": [
+    {
+      "ticket_id": "CT-A-3",
+      "source": "A",
+      "status": "approved",
+      "countersign": "CS-A-GAP-1",
+      "note": "补票：补齐 A 机原 tick [200,240) 的校时空段；段首公共时刻 300 与 A-S2 在右端 tick 200 的锚点（100+2*(200-100)=300）衔接，每 tick 1 个公共单位。补票只影响真正相交的 A 机空段事件 A#16（tick 220）。",
+      "segments": [
+        {
+          "segment_id": "A-S3",
+          "tick_start": 200,
+          "tick_end": 240,
+          "common_start": 300,
+          "tick_duration": 1
+        }
+      ]
+    }
+  ]
+}

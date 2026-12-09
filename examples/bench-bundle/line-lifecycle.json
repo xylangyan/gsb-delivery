@@ -1,0 +1,13 @@
+{
+  "schema": "gsb1109-vcd-line-lifecycle/v1",
+  "stops": [
+    {
+      "stop_id": "STOP-A-STATUS-1",
+      "source": "A",
+      "id_code": "\"",
+      "at_tick": 60,
+      "reason": "capture_channel_stopped_no_recovery_credential",
+      "note": "A 机 status_line（字面 \"）在原 tick 60 停采；同源 VCD 此后没有该线的恢复事件，也没有恢复签认。旧成品曾用 B 机同名字面 \" 的正常值补位，构成跨物理线串值；新成品将其位置记为 undetermined（未定），与真实 x、高阻 z 区分。"
+    }
+  ]
+}

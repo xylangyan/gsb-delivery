@@ -38,6 +38,9 @@ Homepage = "http://pyvcd.readthedocs.io/en/latest/"
 Download = "https://github.com/SanDisk-Open-Source/pyvcd"
 Repository = "https://github.com/SanDisk-Open-Source/pyvcd"
 
+[project.scripts]
+vcd-bench = "vcd.diagnostic:main"
+
 [build-system]
 requires = ["uv_build>=0.9.13,<1.0"]
 build-backend = "uv_build"
