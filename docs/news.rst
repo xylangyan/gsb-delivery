@@ -10,6 +10,15 @@
 Current release
 ---------------
 
+Psycopg 3.3.10 (unreleased)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Add :ref:`registration-aware range archives <registration-api>`: allow to
+  reopen batches using the actual type registration of their source
+  database, distinguishing same-named ranges and reused oids, and reporting
+  conflicting registration revisions.
+
+
 Psycopg 3.3.9
 ^^^^^^^^^^^^^
 

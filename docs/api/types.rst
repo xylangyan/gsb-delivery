@@ -312,6 +312,89 @@ See :ref:`adapt-multirange` for details.
 .. autofunction:: register_multirange
 
 
+.. _registration-api:
+
+Registration-aware range archives
+---------------------------------
+
+See :ref:`adapt-multirange` for details.
+
+.. currentmodule:: psycopg.types.registration
+
+The numeric oid of a type is only unique inside one database.  If you reopen
+data from local archives of two databases, a custom range type may have the
+same name, or even the same oid, in both without being the same PostgreSQL
+type.  The classes in this module record which registration was actually used
+by a batch, rather than relying on the process-wide type registry.
+
+For instance, if two databases both define a range type named ``thingrange``,
+the same numeric oid in their archives doesn't make them the same type::
+
+    >>> from psycopg.types.registration import (
+    ...     Batch, BatchDecoder, ColumnReference, RegistrationBook,
+    ...     TypeRegistration, )
+
+    >>> book = RegistrationBook([
+    ...     TypeRegistration(
+    ...         "db1", "thingrange", 90001, 90002, subtype_oid=25,
+    ...         revision="r1", valid_from=dt.datetime(2020, 1, 1),
+    ...     ),
+    ...     TypeRegistration(
+    ...         "db2", "thingrange", 90001, 90002, subtype_oid=701,
+    ...         revision="r2", valid_from=dt.datetime(2020, 1, 1),
+    ...     ),
+    ... ])
+
+    >>> batch = Batch("a", "db1", dt.datetime(2020, 6, 1))
+    >>> decoder = BatchDecoder(book, batch, [
+    ...     ColumnReference("r", "text", oid=90001) ])
+
+    >>> decoder.decode("r", b"[a,z]", pq.Format.TEXT)
+    Range('a', 'z', '[]')
+
+    >>> decoder.reference("r")
+    'db1:90001:r1:r:text'
+
+The reference makes it possible to review which actual registration was used
+to decode text, binary, array, and multirange columns.  A batch received
+outside every registration's validity window cannot be reopened, and a
+certificate whose batches don't share one registration revision reports a
+`CertificateConflict` naming the conflicting certificates and columns.
+
+.. autoclass:: TypeRegistration
+
+.. autoclass:: Batch
+
+.. autoclass:: Certificate
+
+.. autoclass:: ColumnReference
+
+.. autoclass:: RegistrationBook
+
+    .. automethod:: select
+    .. automethod:: candidates
+    .. automethod:: excerpt
+    .. automethod:: signing_scope
+    .. automethod:: certificate
+    .. automethod:: validate_certificates
+
+.. autoclass:: BatchDecoder
+
+    .. automethod:: registration
+    .. automethod:: reference
+    .. automethod:: decode
+    .. automethod:: decode_row
+    .. automethod:: provenance
+
+.. autoclass:: SigningScope
+
+.. autoclass:: RegistrationConflict
+
+.. autoclass:: ArchiveConflict
+
+.. autoclass:: CertificateConflict
+
+
 .. _composite-api:
 
 Composite adapters
