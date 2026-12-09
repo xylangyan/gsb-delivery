@@ -1,0 +1,42 @@
+[
+  {
+    "attestation_id": "ATT-LABEL-01",
+    "statement": "label_preserved",
+    "subject": "FR-59",
+    "station": "STN-FR59",
+    "confirms": {
+      "region_code": "FR-59",
+      "canonical_label": "Nord",
+      "local_label": {"language": "nl", "value": "Noord"},
+      "former_ancestor_code": "FR-NOP",
+      "former_ancestor_label": "Nord-Pas-de-Calais"
+    },
+    "note": "Bevestigt de oude regiobenaming en dat het departement Nord dezelfde lokale benaming behoudt."
+  },
+  {
+    "attestation_id": "ATT-ANCESTOR-02",
+    "statement": "new_ancestor",
+    "subject": "FR-59",
+    "station": "STN-FR59",
+    "confirms": {
+      "region_code": "FR-59",
+      "from_ancestor_code": "FR-NOP",
+      "to_ancestor_code": "FR-HDF",
+      "to_ancestor_label": "Hauts-de-France",
+      "effective": "2016-01-01"
+    },
+    "note": "Bevestigt de nieuwe voorouder na de fusie van de Franse regio's in 2016."
+  },
+  {
+    "attestation_id": "ATT-ENTITY-03",
+    "statement": "same_entity",
+    "subject": "FR-59",
+    "station": "STN-FR59",
+    "confirms": {
+      "station_id": "STN-FR59",
+      "region_code": "FR-59",
+      "identity_basis": "same physical shipment station and department; code FR-59 retained"
+    },
+    "note": "Bevestigt dat het laadstation over de twee catalogusdata dezelfde entiteit blijft; dit is geen enkele codegelijkheid."
+  }
+]

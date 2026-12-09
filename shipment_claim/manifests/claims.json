@@ -1,0 +1,38 @@
+[
+  {
+    "claim_id": "CLM-FR59-OLD",
+    "station_id": "STN-FR59",
+    "region_code": "FR-59",
+    "country_code": "FR",
+    "type": "Metropolitan department",
+    "label": "Nord",
+    "established_on_version": "2015-06-01",
+    "status": "established",
+    "backed_by": ["ATT-LABEL-01", "ATT-ENTITY-03"],
+    "note": "Oorspronkelijke erkenning onder FR-NOP in de oude catalogus."
+  },
+  {
+    "claim_id": "CLM-BONAIRE-NEW",
+    "station_id": "STN-BONAIRE",
+    "region_code": null,
+    "country_code": null,
+    "type": "Special municipality",
+    "label": "Bonaire",
+    "established_on_version": "2025-01-15",
+    "status": "pending_multiple_candidates",
+    "backed_by": [],
+    "note": "Twee aantoonbare land/regio-paren (BQ-BO en NL-BQ1); geen enkele voorouderbeperking dwingt een keuze af."
+  },
+  {
+    "claim_id": "CLM-NO-PERMIT",
+    "station_id": "STN-UNAUTHORIZED",
+    "region_code": "FR-59",
+    "country_code": "FR",
+    "type": "Metropolitan department",
+    "label": "Nord",
+    "established_on_version": "2015-06-01",
+    "status": "established",
+    "backed_by": [],
+    "note": "Zonder wijzigingsvergunning en same-entiteitsbevestiging; een gelijke code alleen mag geen continuïteit verlenen."
+  }
+]

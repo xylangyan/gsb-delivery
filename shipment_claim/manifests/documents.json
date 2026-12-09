@@ -1,0 +1,69 @@
+[
+  {
+    "document_id": "DOC-FR-2015",
+    "station_id": "STN-FR59",
+    "signed_version": "2015-06-01",
+    "language": "nl",
+    "local_name": "Noord",
+    "allowed_ancestors": ["FR-NOP"],
+    "notes": [
+      "Ondertekend tegen de pre-2016 catalogus; lokale naam 'Noord' is de Nederlandse vertaling van Nord.",
+      "Toegestane voorouder is de oude regio Nord-Pas-de-Calais."
+    ]
+  },
+  {
+    "document_id": "DOC-FR-2025",
+    "station_id": "STN-FR59",
+    "signed_version": "2025-01-15",
+    "language": "nl",
+    "local_name": "Noord",
+    "allowed_ancestors": ["FR-HDF"],
+    "notes": [
+      "Nieuwe ondertekening na de regiofusie van 2016; voorouder is nu Hauts-de-France."
+    ]
+  },
+  {
+    "document_id": "DOC-FR-2025-OLD-ANCESTOR",
+    "station_id": "STN-FR59",
+    "signed_version": "2025-01-15",
+    "language": "en",
+    "local_name": "Nord",
+    "allowed_ancestors": ["FR-NOP"],
+    "notes": [
+      "Probeert de oude voorouder FR-NOP af te dwingen in de nieuwe catalogus; deze relatie bestaat niet meer."
+    ]
+  },
+  {
+    "document_id": "DOC-BQ-2025",
+    "station_id": "STN-BONAIRE",
+    "signed_version": "2025-01-15",
+    "language": "en",
+    "local_name": "Bonaire",
+    "allowed_ancestors": [],
+    "notes": [
+      "Bonaire komt in deze catalogus voor onder zowel BQ als NL; beide zijn geldige land/regio-paren."
+    ]
+  },
+  {
+    "document_id": "DOC-BQ-2015",
+    "station_id": "STN-BONAIRE",
+    "signed_version": "2015-06-01",
+    "language": "en",
+    "local_name": "Bonaire",
+    "allowed_ancestors": [],
+    "notes": [
+      "De oude catalogus dateert van vóór de hertoewijzing van BQ; de BQ/NL-BQ-relatie ontbreekt daar."
+    ]
+  },
+  {
+    "document_id": "DOC-EUSTACHE-2025",
+    "station_id": "STN-EUSTACHE",
+    "signed_version": "2025-01-15",
+    "language": "fr",
+    "local_name": "Saint Eustache",
+    "allowed_ancestors": [],
+    "notes": [
+      "Het bestand bevat alleen de Franse lokale naam; de canonieke naam is Sint Eustatius."
+    ]
+  }
+]

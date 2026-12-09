@@ -1,0 +1,39 @@
+[
+  {
+    "permit_id": "PERMIT-2016-FR-REGIONS",
+    "title": "Authorisation of identity across the 2016 French region merger",
+    "granted_by": "Shipping Registry Governance",
+    "effective": "2016-01-01",
+    "station_continuity": [
+      {
+        "station": "STN-FR59",
+        "region_code": "FR-59",
+        "from_version": "2015-06-01",
+        "to_version": "2025-01-15",
+        "ancestor_change": {"from": "FR-NOP", "to": "FR-HDF"},
+        "requires_attestations": [
+          "ATT-LABEL-01",
+          "ATT-ANCESTOR-02",
+          "ATT-ENTITY-03"
+        ],
+        "basis": "The department FR-59 (Nord) is the same entity; only its parent region changed in the 2016 merger."
+      }
+    ],
+    "code_collisions_not_identity": [
+      {
+        "code": "BQ",
+        "historic": {"alpha_4": "BQAQ", "name": "British Antarctic Territory", "withdrawn": "1979"},
+        "current": {"alpha_3": "BES", "name": "Bonaire, Sint Eustatius and Saba"},
+        "rule": "Equal alpha_2 code, distinct historical objects; never merge without an explicit same-entity authorisation."
+      },
+      {
+        "code": "CS",
+        "historic": [
+          {"alpha_4": "CSHH", "name": "Czechoslovakia"},
+          {"alpha_4": "CSXX", "name": "Serbia and Montenegro"}
+        ],
+        "rule": "Reused alpha_2 code across two withdrawn countries; code equality is not identity."
+      }
+    ]
+  }
+]
