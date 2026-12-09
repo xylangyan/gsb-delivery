@@ -59,6 +59,56 @@ You can also pass the plugin function directly::
     markdown = mistune.Markdown(renderer, plugins=[footnotes])
 
 
+Merged volumes
+~~~~~~~~~~~~~~
+
+When several Markdown volumes are combined into one page, each volume keeps
+its own footnote namespace, so two same-named ``[^note]`` definitions never
+capture each other's citations. ``merge_volumes`` parses every volume first
+and then renders them with stable, volume-qualified anchors::
+
+    from mistune import create_markdown
+    from mistune.plugins.footnotes import merge_volumes
+
+    markdown = create_markdown(escape=False, plugins=['footnotes'])
+    volumes = [
+        ('vol-a', 'Alpha [^note].\n\n[^note]: Alpha note.\n'),
+        ('vol-b', 'Beta [^note].\n\n[^note]: Beta note.\n'),
+    ]
+    html, state = merge_volumes(markdown, volumes)
+
+The two definitions are emitted as ``fn-vol-a-note`` and ``fn-vol-b-note``.
+Anchors are derived from the volume id and the original label, so they keep
+working when the volumes are reordered; every in-text citation also gets its
+own return anchor (``fnref-vol-a-note-1``), and a definition cited by more
+than one volume links back to each citing volume.
+
+A citation may borrow a definition owned by another volume only when the
+owner explicitly permits that borrower. An unapproved cross-volume
+citation, or one with no visible definition, stays visible as literal text
+instead of linking to the wrong note::
+
+    permits = {'vol-a': {'shared': ['vol-b']}}
+    html, state = merge_volumes(markdown, volumes, permits)
+
+Withdrawing a permit only affects the citations it covered; every other
+anchor and back-link stays identical between releases.
+
+The returned state keeps the resolution status of every original citation
+queryable, and exposes the per-volume definitions separately::
+
+    from mistune.plugins.footnotes import footnote_statuses, footnote_definition
+
+    footnote_statuses(state)
+    # [{'key': 'NOTE', 'volume': 'vol-a', 'status': 'local'}, ...]
+    # statuses: local, borrowed, unapproved, undefined
+
+    footnote_definition(state, 'vol-a', 'note')
+    # {'volume': 'vol-a', 'key': 'NOTE', 'text': ..., 'anchor': 'fn-vol-a-note'}
+
+Footnote markers inside code spans and code blocks are always literal text.
+
+
 table
 -----
 

@@ -6,6 +6,10 @@ Here is the full history of mistune v3.
 Unreleased
 ----------
 
+* Support merging multiple Markdown volumes with isolated footnote
+  namespaces: same-named local notes no longer collide, cross-volume
+  citations require an explicit borrow permit, and merged pages use stable
+  volume-qualified anchors and per-citation back-links.
 * Use the language name from the fence info string in the Pygments renderer
   example, allowing additional metadata after it.
 * Require Python 3.11 or later; remove Python 3.10 support.
