@@ -48,6 +48,20 @@ API reference
 
    .. autoclass:: pyte.screens.DebugScreen
 
+.. automodule:: pyte.recording
+
+   pyte.recording.FrameRecorder
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+   .. autoclass:: pyte.recording.FrameRecorder
+      :members:
+
+   .. autoclass:: pyte.recording.Batch
+      :members:
+
+   .. autoclass:: pyte.recording.Frame
+      :members:
+
 .. automodule:: pyte.modes
     :members:
 

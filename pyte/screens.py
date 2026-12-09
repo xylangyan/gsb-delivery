@@ -72,6 +72,27 @@ class Savepoint(NamedTuple):
     wrap: bool
 
 
+class ViewState(NamedTuple):
+    """The complete per-screen state swapped between the main and the
+    DEC 1049 alternate screen.
+
+    The terminal mode set is intentionally shared, while the buffer,
+    cursor, scrolling margins and the rest of the presentation state
+    belong to exactly one screen at a time.
+    """
+    buffer: dict[int, StaticDefaultDict[int, Char]]
+    cursor: Cursor
+    margins: Margins | None
+    tabstops: set[int]
+    savepoints: list[Savepoint]
+    g0_charset: str
+    g1_charset: str
+    charset: int
+    columns: int
+    lines: int
+    dirty: set[int]
+
+
 class Char(NamedTuple):
     """A single styled on-screen character.
 
@@ -246,9 +267,23 @@ class Screen:
         self.lines = lines
         self.buffer: dict[int, StaticDefaultDict[int, Char]] = defaultdict(lambda: StaticDefaultDict[int, Char](self.default_char))
         self.dirty: set[int] = set()
+        self._main_view: ViewState | None = None
+        self._alternate_view: ViewState | None = None
         self.reset()
         self.mode = _DEFAULT_MODE.copy()
         self.margins: Margins | None = None
+
+        # Scroll evidence produced inside the DEC 1049 alternate screen.
+        # It is kept separate from the main screen's history so that a
+        # temporary full-screen job can never pollute main scrollback.
+        alt_history_size = getattr(
+            getattr(self, "history", None), "size", 100) or 100
+        self.alt_history = History(
+            deque(maxlen=alt_history_size),
+            deque(maxlen=alt_history_size),
+            0.5,
+            alt_history_size,
+            alt_history_size)
 
     def __repr__(self) -> str:
         return ("{}({}, {})".format(self.__class__.__name__,
@@ -287,6 +322,9 @@ class Screen:
            and tabstops should be reset as well, thanks to
            :manpage:`xterm` -- we now know that.
         """
+        if self._alternate_view is not None:
+            self.exit_alternate_screen()
+
         self.dirty.update(range(self.lines))
         self.buffer.clear()
         self.margins = None
@@ -344,12 +382,140 @@ class Screen:
             self.restore_cursor()
 
         if columns < self.columns:
+            old_columns = self.columns
             for line in self.buffer.values():
-                for x in range(columns, self.columns):
+                # A double-width cluster straddling the new right edge is
+                # cut in half by the resize. Discard the whole cluster
+                # (lead and stub) so that widening the screen again does
+                # not resurrect its left half or leave a fragment in
+                # another column after a stale cursor write.
+                for x in list(line):
+                    if (x < columns
+                            and wcswidth(line[x].data) == 2
+                            and x + 1 >= columns):
+                        line.pop(x, None)
+                        line.pop(x + 1, None)
+
+                for x in range(columns, old_columns):
                     line.pop(x, None)
 
+            # The cursor may sit at the old right-edge sentinel
+            # (``x == columns`` after drawing the last cell). Bring it
+            # into the new grid; keeping the sentinel value is what the
+            # draw path expects for the next wrap.
+            if self.cursor.x > columns:
+                self.cursor.x = columns
+
         self.lines, self.columns = lines, columns
-        self.set_margins()
+        self._clamp_margins()
+
+    def _clamp_margins(self) -> None:
+        """Clamp the scrolling margins to the current screen size.
+
+        Unlike :meth:`set_margins` with no arguments this preserves an
+        existing local scrolling region across a resize and does not
+        move the cursor.
+        """
+        if self.margins is None:
+            return
+
+        top, bottom = self.margins
+        top = max(0, min(top, self.lines - 1))
+        bottom = max(0, min(bottom, self.lines - 1))
+        if bottom - top >= 1:
+            self.margins = Margins(top, bottom)
+        else:
+            self.margins = None
+
+    @property
+    def in_alternate_screen(self) -> bool:
+        """Whether the DEC 1049 alternate (temporary) screen is active."""
+        return self._alternate_view is not None
+
+    def _snapshot_view(self) -> ViewState:
+        return ViewState(
+            buffer=self.buffer,
+            cursor=self.cursor,
+            margins=self.margins,
+            tabstops=self.tabstops,
+            savepoints=self.savepoints,
+            g0_charset=self.g0_charset,
+            g1_charset=self.g1_charset,
+            charset=self.charset,
+            columns=self.columns,
+            lines=self.lines,
+            dirty=self.dirty)
+
+    def _activate_view(self, view: ViewState) -> None:
+        self.buffer = view.buffer
+        self.cursor = view.cursor
+        self.margins = view.margins
+        self.tabstops = view.tabstops
+        self.savepoints = view.savepoints
+        self.g0_charset = view.g0_charset
+        self.g1_charset = view.g1_charset
+        self.charset = view.charset
+        self.columns = view.columns
+        self.lines = view.lines
+        self.dirty = view.dirty
+
+    def _new_alternate_view(self) -> ViewState:
+        return ViewState(
+            buffer=defaultdict(
+                lambda: StaticDefaultDict[int, Char](self.default_char)),
+            cursor=Cursor(0, 0, attrs=self.default_char),
+            margins=None,
+            tabstops=set(range(8, self.columns, 8)),
+            savepoints=[],
+            g0_charset=cs.LAT1_MAP,
+            g1_charset=cs.VT100_MAP,
+            charset=0,
+            columns=self.columns,
+            lines=self.lines,
+            dirty=set(range(self.lines)))
+
+    def enter_alternate_screen(self) -> None:
+        """Enter the blank DEC 1049 alternate screen.
+
+        The main screen's cursor (position and attributes), contents
+        and scrolling margins are saved. The alternate screen starts
+        blank at the current dimensions with full-screen margins and is
+        free to scroll inside its own regions; its scroll evidence is
+        collected in :attr:`alt_history` and never in the main
+        :attr:`HistoryScreen.history`.
+
+        Re-entering while the alternate screen is already active is a
+        no-op, so the original main state is never overwritten.
+        """
+        if self._alternate_view is not None:
+            return
+
+        self._main_view = self._snapshot_view()
+        self._alternate_view = self._new_alternate_view()
+        self._activate_view(self._alternate_view)
+
+        self.alt_history.top.clear()
+        self.alt_history.bottom.clear()
+        self.alt_history = self.alt_history._replace(
+            position=self.alt_history.size)
+
+        self.dirty.update(range(self.lines))
+
+    def exit_alternate_screen(self) -> None:
+        """Leave the DEC 1049 alternate screen and restore the main state.
+
+        The cursor, contents and scrolling margins saved by
+        :meth:`enter_alternate_screen` are restored exactly. Calling
+        this without an active alternate screen is a no-op.
+        """
+        if self._main_view is None or self._alternate_view is None:
+            return
+
+        main_view = self._main_view
+        self._main_view = None
+        self._alternate_view = None
+        self._activate_view(main_view)
+        self.dirty.update(range(self.lines))
 
     def set_margins(self, top: int | None = None, bottom: int | None = None) -> None:
         """Select top and bottom margins for the scrolling region.
@@ -427,6 +593,11 @@ class Screen:
         if mo.DECTCEM in mode_list:
             self.cursor.hidden = False
 
+        # DEC 1049 -- switch to/from the alternate screen. Handled last
+        # so mode-driven resizes above are part of the saved main state.
+        if mo.ALT_SCREEN in mode_list:
+            self.enter_alternate_screen()
+
     def reset_mode(self, *modes: int, **kwargs: Any) -> None:
         """Reset (disable) a given list of modes.
 
@@ -465,6 +636,10 @@ class Screen:
         # Hide the cursor.
         if mo.DECTCEM in mode_list:
             self.cursor.hidden = True
+
+        # DEC 1049 -- restore the main screen saved on entry.
+        if mo.ALT_SCREEN in mode_list:
+            self.exit_alternate_screen()
 
     def define_charset(self, code: str, mode: str) -> None:
         """Define ``G0`` or ``G1`` charset.
@@ -1241,14 +1416,27 @@ class HistoryScreen(Screen):
         super().erase_in_display(how, *args, **kwargs)
 
         if how == 3:
-            self._reset_history()
+            if self.in_alternate_screen:
+                # ``ESC[3J`` clears the scrollback of the screen currently
+                # in use -- the alternate job's own evidence, not main.
+                self.alt_history.top.clear()
+                self.alt_history.bottom.clear()
+                self.alt_history = self.alt_history._replace(
+                    position=self.alt_history.size)
+            else:
+                self._reset_history()
 
     def index(self) -> None:
         """Overloaded to update top history with the removed lines."""
         top, bottom = self.margins or Margins(0, self.lines - 1)
 
         if self.cursor.y == bottom:
-            self.history.top.append(self.buffer[top])
+            if self.in_alternate_screen:
+                # The temporary screen scrolls only within its own
+                # region; its scroll evidence stays out of main history.
+                self.alt_history.top.append(self.buffer[top])
+            else:
+                self.history.top.append(self.buffer[top])
 
         super().index()
 
@@ -1257,7 +1445,10 @@ class HistoryScreen(Screen):
         top, bottom = self.margins or Margins(0, self.lines - 1)
 
         if self.cursor.y == top:
-            self.history.bottom.append(self.buffer[bottom])
+            if self.in_alternate_screen:
+                self.alt_history.bottom.append(self.buffer[bottom])
+            else:
+                self.history.bottom.append(self.buffer[bottom])
 
         super().reverse_index()
 

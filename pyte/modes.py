@@ -57,3 +57,9 @@ DECAWM = 7 << 5
 #: *Column Mode*: selects the number of columns per line (80 or 132)
 #: on the screen.
 DECCOLM = 3 << 5
+
+#: *Alternate Screen Buffer* (xterm private mode 1049): entering the
+#: mode presents a blank alternate screen and saves the main screen's
+#: cursor, contents and scrolling margins; leaving the mode restores
+#: the saved main screen state.
+ALT_SCREEN = 1049 << 5

@@ -24,10 +24,11 @@
 __version__ = "0.8.3.dev"
 
 __all__ = ("Screen", "DiffScreen", "HistoryScreen", "DebugScreen",
-           "Stream", "ByteStream")
+           "Stream", "ByteStream", "FrameRecorder", "Batch", "Frame")
 
 from .screens import Screen, DiffScreen, HistoryScreen, DebugScreen
 from .streams import Stream, ByteStream
+from .recording import FrameRecorder, Batch, Frame
 
 
 if __debug__:

@@ -10,6 +10,18 @@ Unreleased
 
 - The minimum Python version supported by pyte is now 3.10.
 - Fixed rendering of multi code-point emoji sequences.
+- Implemented DEC 1049 alternate screen handling: entering the mode
+  shows a blank temporary screen and saves the main screen cursor,
+  contents and scrolling margins; leaving restores all three. Scrolls
+  of the alternate screen are recorded as its own evidence and never
+  enter ``HistoryScreen`` main scrollback.
+- Fixed resizing a screen narrower onto the right half of a
+  double-width character: the whole clipped cluster is now discarded,
+  widening leaves the cell blank and no fragment can appear in another
+  column. Resize now preserves existing scrolling margins and clamps
+  the cursor instead of leaving it outside the grid.
+- Added :class:`pyte.recording.FrameRecorder` for batch/byte-offset
+  frame recording and reopening any recorded frame by prefix replay.
 
 
 Version 0.8.2
