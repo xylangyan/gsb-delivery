@@ -1,0 +1,4 @@
+stop_id,stop_name,stop_lat,stop_lon
+STOP_O,Uptown,45.5000,-122.6000
+STOP_D,Downtown,45.5100,-122.6100
+STOP_E,Eastend,45.5200,-122.5900

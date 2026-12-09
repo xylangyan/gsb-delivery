@@ -1,0 +1,6 @@
+trip_id,route_id,service_id,trip_headsign,direction_id
+T1,R1,S1,Trunk,0
+T2,R2,S1,Branch,0
+T3,R1,S1,Trunk,0
+T4,R1,S2,Trunk,0
+T5,R2,S1,Branch,1

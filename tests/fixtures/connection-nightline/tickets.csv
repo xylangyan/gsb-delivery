@@ -1,0 +1,11 @@
+ticket_id,stop_id,observation_type,effective_date,review_cost,source_row
+TK1,STOP_O,absent,20250602,2,1
+TK2,STOP_E,present,20250602,5,2
+TK3,STOP_E,absent,20250602,4,3
+TK4,STOP_O,combined,20250602,3,4
+TK5,STOP_D,present,20250603,1,5
+TK6,STOP_D,absent,20250602,2,6
+TK7,STOP_O,present,20250602,6,7
+TK8,STOP_E,combined,20250602,1,8
+TK9,STOP_D,combined,20250603,2,9
+TK10,STOP_E,present,20250602,3,10

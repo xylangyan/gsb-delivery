@@ -1,0 +1,3 @@
+route_id,route_short_name,route_long_name,route_type
+R1,N1,Night Trunk,3
+R2,N2,Night Branch,3
