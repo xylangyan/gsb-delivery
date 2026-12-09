@@ -19,3 +19,7 @@ build/
 .coverage.*
 htmlcov/
 .pytest_cache/
+
+# Local archive reconciliation scratch / benchmark work dirs
+.archive_scratch/
+.archive_test_tmp/
