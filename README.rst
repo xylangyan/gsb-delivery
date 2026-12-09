@@ -20,6 +20,9 @@ Features
 * Finding the weekly Parsha reading of a given date
 * Getting the holiday occuring on a given date
 * Generating html and text Hebrew calendars
+* Building a joint two-pavilion scheduling task book with sunset day
+  boundaries, window capacities, scoped closures and duplicate detection
+  (see the :mod:`pyluach.scheduling` subpackage)
 
 Installation
 -------------

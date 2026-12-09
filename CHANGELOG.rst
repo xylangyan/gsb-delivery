@@ -5,6 +5,14 @@ Changelog
 This document records all notable changes to `pyluach <https://github.com/simlist/pyluach>`_.
 This project adheres to `Semantic Versioning <https://semver.org/>`_.
 
+Unreleased
+==========
+* Added the ``scheduling`` subpackage for building one joint task book for
+  two pavilions that register memorial days on the Gregorian and Hebrew
+  calendars, including sunset day boundaries, per-window capacities,
+  scoped closure tickets, duplicate cross-pavilion tickets and reopenable
+  ledger versions.
+
 `2.3.0`_ (2025-09-08)
 =====================
 * Created ``get_four_parshios`` function in parshios module.
