@@ -7,15 +7,28 @@ import struct
 from enum import Enum
 from io import BufferedReader
 from pathlib import Path
-from typing import TYPE_CHECKING, BinaryIO, List, Literal, Optional, Sequence, Tuple, Union, cast
+from typing import (
+    TYPE_CHECKING,
+    BinaryIO,
+    Dict,
+    Iterator,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+    Union,
+    cast,
+)
 
 import lzf
 import numpy as np
 import numpy.typing as npt
-from pydantic import BaseModel, NonNegativeInt, PositiveInt
+from pydantic import BaseModel, Field, NonNegativeInt, PositiveInt
 
 from .pointcloud2 import (
     NPTYPE_TO_PFTYPE,
+    PFTYPE_TO_NPTYPE,
     build_dtype_from_msg,
     sensor_msgs__msg__PointCloud2,
 )
@@ -25,6 +38,8 @@ if TYPE_CHECKING:
     from std_msgs.msg import Header
 
 PathLike = Union[str, Path]
+
+_DEFAULT_BLOCK_SIZE = 64
 
 MetaDataVersion = Literal[".7", "0.7"]
 MetaDataViewPoint = Tuple[float, float, float, float, float, float, float]
@@ -83,6 +98,12 @@ class MetaData(BaseModel):
     version: MetaDataVersion = "0.7"
     viewpoint: MetaDataViewPoint = DEFAULT_VIEWPOINT
     data: Encoding = Encoding.BINARY_COMPRESSED
+    # Index of each point in the cloud this one was cropped from. `None`
+    # means the point positions weren't tracked (the cloud was built from
+    # scratch or concatenated rather than selected out of another one). It's
+    # kept out of the serialized header; it exists so a crop can be mapped
+    # back onto its source rows.
+    origin: Optional[Tuple[NonNegativeInt, ...]] = Field(default=None, exclude=True, repr=False)
 
     @staticmethod
     def parse_header(lines: List[str]) -> MetaData:
@@ -184,6 +205,17 @@ class MetaData(BaseModel):
         except AttributeError:
             return self.copy(update=overrides)
 
+    def block_count(self, block_size: PositiveInt) -> int:
+        """Number of `block_size`-point chunks the cloud is divided into."""
+
+        return (self.points + block_size - 1) // block_size
+
+    def block_range(self, block_index: NonNegativeInt, block_size: PositiveInt) -> Tuple[int, int]:
+        """Half-open point range `[start, stop)` covered by `block_index`."""
+
+        start = block_index * block_size
+        return start, min(start + block_size, self.points)
+
 
 def _dtype_names(dtype: np.dtype) -> Tuple[str, ...]:
     # `dtype.names` is None for non-structured dtypes, but every dtype this
@@ -216,10 +248,15 @@ def _parse_pc_data(fp: BufferedReader, metadata: MetaData) -> npt.NDArray:
 
     if metadata.points > 0:
         if metadata.data == Encoding.ASCII:
-            pc_data = np.loadtxt(fp, dtype, delimiter=" ")
+            # `np.loadtxt` returns a 0-D record for a single row; keep the
+            # same 1-D structured shape every other path produces.
+            pc_data = np.atleast_1d(np.loadtxt(fp, dtype, delimiter=" "))
         elif metadata.data == Encoding.BINARY:
             buffer = fp.read(metadata.points * dtype.itemsize)
-            pc_data = np.frombuffer(buffer, dtype)
+            # `np.frombuffer` exposes a read-only view of the bytes. Copy so
+            # the resulting cloud is independent of the file buffer and can
+            # be modified by the caller.
+            pc_data = np.frombuffer(buffer, dtype).copy()
         else:
             compressed_size, uncompressed_size = struct.unpack("II", fp.read(8))
 
@@ -230,13 +267,34 @@ def _parse_pc_data(fp: BufferedReader, metadata: MetaData) -> npt.NDArray:
                     f"Expected decompressed file size is {uncompressed_size}, but got {actual_size}"
                 )
 
+            # PCL's binary_compressed layout is one block per *declared*
+            # field, holding `size * count` values for every point
+            # (point-major). Splitting the block per expanded sub-field
+            # would regroup multi-count components and swap their values.
             offset = 0
             pc_data = np.zeros(metadata.points, dtype=dtype)
-            for name in _dtype_names(dtype):
-                dt: np.dtype = dtype[name]
-                bytes = dt.itemsize * metadata.points
-                pc_data[name] = np.frombuffer(buffer[offset : (offset + bytes)], dtype=dt)
-                offset += bytes
+            for i, (field, size, count) in enumerate(
+                zip(metadata.fields, metadata.size, metadata.count)
+            ):
+                base_type = np.dtype(PCD_TYPE_TO_NUMPY_TYPE[(metadata.type[i], size)])
+                block_size = base_type.itemsize * count * metadata.points
+                values = np.frombuffer(
+                    buffer[offset : (offset + block_size)], dtype=base_type
+                ).reshape(metadata.points, count)
+
+                if count == 1:
+                    pc_data[field] = values[:, 0]
+                else:
+                    for component in range(count):
+                        pc_data[f"{field}__{component:04d}"] = values[:, component]
+
+                offset += block_size
+
+            if offset != uncompressed_size:
+                raise RuntimeError(
+                    f"Failed to decompress data. Expected a buffer of {offset} bytes, "
+                    f"but the header declared {uncompressed_size}"
+                )
     else:
         pc_data = np.empty(0, dtype)
 
@@ -251,10 +309,179 @@ def _compose_pc_data(
     return np.rec.fromarrays(arrays, dtype=metadata.build_dtype())
 
 
-class PointCloud:
-    def __init__(self, metadata: MetaData, pc_data: npt.NDArray) -> None:
+class _LazyStore:
+    """Random access to a PCD file's field data without loading all of it.
+
+    Only the header is read up front. Whenever a point range is requested,
+    just the bytes for that range -- for the selected fields -- are read
+    from the file and decoded, so a query for a few blocks never materializes
+    the whole cloud or every column.
+    """
+
+    def __init__(self, path: PathLike, metadata: MetaData) -> None:
+        if metadata.data not in (Encoding.BINARY, Encoding.BINARY_COMPRESSED):
+            raise NotImplementedError(
+                "Lazy loading supports only binary and binary_compressed PCD files"
+            )
+
+        self.path = Path(path)
         self.metadata = metadata
-        self.pc_data = pc_data
+        self._header_end = self._measure_header()
+
+    def _measure_header(self) -> int:
+        # The header is the ASCII block that ends at the line starting with
+        # `DATA`; the payload begins right after that newline.
+        with open(self.path, mode="rb") as fp:
+            for bline in fp:
+                if bline.strip().startswith(b"DATA"):
+                    return fp.tell()
+        raise RuntimeError(f"Malformed PCD header in {self.path}")
+
+    def _field_blocks(self) -> List[Tuple[str, np.dtype, int]]:
+        """(base field, numpy type, count) per declared field."""
+
+        blocks = []
+        for i, (field, size, count) in enumerate(
+            zip(self.metadata.fields, self.metadata.size, self.metadata.count)
+        ):
+            np_type = np.dtype(PCD_TYPE_TO_NUMPY_TYPE[(self.metadata.type[i], size)])
+            blocks.append((field, np_type, count))
+        return blocks
+
+    def read(self, fields: Sequence[str], start: int, stop: int) -> npt.NDArray:
+        """Returns a dense structured array of `fields` for points [start, stop)."""
+
+        count = stop - start
+        result = np.empty(
+            count,
+            dtype=[(field, self._dtype_for(field)) for field in fields],
+        )
+
+        if count == 0:
+            return result
+
+        if self.metadata.data == Encoding.BINARY:
+            self._read_binary(result, fields, start, stop)
+        else:
+            self._read_compressed(result, fields, start, stop)
+
+        return result
+
+    def _dtype_for(self, field: str) -> npt.DTypeLike:
+        for name, np_type in zip(
+            _expanded_field_names(self.metadata), _expanded_field_types(self.metadata)
+        ):
+            if name == field:
+                return np_type
+
+        raise ValueError(f"Invalid field name: {field}")
+
+    def _read_binary(
+        self, result: npt.NDArray, fields: Sequence[str], start: int, stop: int
+    ) -> None:
+        full_dtype = self.metadata.build_dtype()
+        point_size = full_dtype.itemsize
+
+        with open(self.path, mode="rb") as fp:
+            fp.seek(self._header_end + start * point_size)
+            raw = fp.read((stop - start) * point_size)
+
+        block = np.frombuffer(raw, dtype=full_dtype, count=stop - start)
+        for field in fields:
+            result[field] = block[field]
+
+    def _read_compressed(
+        self, result: npt.NDArray, fields: Sequence[str], start: int, stop: int
+    ) -> None:
+        # PCL stores each declared field as one contiguous, independently
+        # addressed block covering every point. The compressed stream has
+        # to be decoded as a whole (LZF only supports whole-buffer
+        # decompression), but nothing is retained past this call except the
+        # columns actually requested.
+        with open(self.path, mode="rb") as fp:
+            fp.seek(self._header_end)
+            compressed_size, uncompressed_size = struct.unpack("II", fp.read(8))
+            buffer = lzf.decompress(fp.read(compressed_size), uncompressed_size)
+
+        if len(buffer) != uncompressed_size:
+            raise RuntimeError(
+                f"Failed to decompress data. Expected {uncompressed_size} bytes, "
+                f"but got {len(buffer)}"
+            )
+
+        points = self.metadata.points
+        offset = 0
+        for base_field, np_type, count in self._field_blocks():
+            block_bytes = np_type.itemsize * count * points
+            values = np.frombuffer(buffer[offset : offset + block_bytes], dtype=np_type).reshape(
+                points, count
+            )
+
+            for component in range(count):
+                name = base_field if count == 1 else f"{base_field}__{component:04d}"
+                if name in fields:
+                    result[name] = values[start:stop, component]
+
+            offset += block_bytes
+
+
+def _expanded_field_names(metadata: MetaData) -> List[str]:
+    names = []
+    for field, count in zip(metadata.fields, metadata.count):
+        if count == 1:
+            names.append(field)
+        else:
+            names.extend(f"{field}__{i:04d}" for i in range(count))
+    return names
+
+
+def _expanded_field_types(metadata: MetaData) -> List[npt.DTypeLike]:
+    types = []
+    for i, count in enumerate(metadata.count):
+        np_type = PCD_TYPE_TO_NUMPY_TYPE[(metadata.type[i], metadata.size[i])]
+        types.extend([np_type] * count)
+    return types
+
+
+class PointCloud:
+    def __init__(
+        self,
+        metadata: MetaData,
+        pc_data: Optional[npt.NDArray],
+        *,
+        lazy_store: Optional[_LazyStore] = None,
+        loaded_blocks: Optional[Dict[int, npt.NDArray]] = None,
+        block_size: int = _DEFAULT_BLOCK_SIZE,
+    ) -> None:
+        self.metadata = metadata
+        self._pc_data = pc_data
+        self._lazy_store = lazy_store
+        self._block_size = block_size
+        # Materialized blocks for a lazily-read cloud. Blocks that haven't
+        # been requested stay absent, so they occupy no memory; once filled,
+        # they're reused by later queries instead of being decoded again.
+        self._loaded_blocks: Dict[int, npt.NDArray] = (
+            loaded_blocks if loaded_blocks is not None else {}
+        )
+
+    @property
+    def pc_data(self) -> npt.NDArray:
+        """Structured array of every point, materializing the cloud if needed.
+
+        For a cloud opened with `lazy=True` this reads the remaining blocks
+        on demand, so accessing `pc_data` eagerly does load everything -- use
+        `blocks()` or `crop()` to work with only part of a large file.
+        """
+
+        if self._pc_data is None:
+            self._load_all()
+
+        assert self._pc_data is not None
+        return self._pc_data
+
+    @pc_data.setter
+    def pc_data(self, value: npt.NDArray) -> None:
+        self._pc_data = value
 
     @staticmethod
     def from_fileobj(fp: BufferedReader) -> PointCloud:
@@ -276,11 +503,31 @@ class PointCloud:
         return PointCloud(metadata, pc_data)
 
     @staticmethod
-    def from_path(path: PathLike) -> PointCloud:
+    def _read_header(path: Path) -> MetaData:
+        with open(path, mode="rb") as fp:
+            lines: List[str] = []
+            for bline in fp:
+                if (line := bline.decode(encoding="utf-8").strip()).startswith("#") or not line:
+                    continue
+
+                lines.append(line)
+
+                if line.startswith("DATA") or len(lines) >= 10:
+                    break
+
+        return MetaData.parse_header(lines)
+
+    @staticmethod
+    def from_path(path: PathLike, lazy: bool = False) -> PointCloud:
         """Create PointCloud from file path
 
         Args:
             path (PathLike): File path
+            lazy (bool, optional): If True, read only the header now and
+                load field data on demand from the file. Supported for
+                binary and binary_compressed PCD files. Enables `blocks()`
+                and `crop()` to fetch only the requested point ranges.
+                Defaults to False.
 
         Raises:
             FileNotFoundError: Raise if `path` does not exist.
@@ -295,6 +542,12 @@ class PointCloud:
             data=<Encoding.BINARY_COMPRESSED: 'binary_compressed'>
         )
         """
+
+        if lazy:
+            resolved = Path(path)
+            metadata = PointCloud._read_header(resolved)
+            store = _LazyStore(resolved, metadata)
+            return PointCloud(metadata, None, lazy_store=store)
 
         with open(path, mode="rb") as fp:
             return PointCloud.from_fileobj(fp)
@@ -360,14 +613,32 @@ class PointCloud:
                 f"but got {len(fields)} fields and {len(types)} types"
             )
 
-        num_fields = points.shape[1] if isinstance(points, np.ndarray) else len(points)
-        if num_fields != len(fields):
-            raise ValueError(
-                f"`points` must have {len(fields)} fields {fields}, but got {num_fields} fields"
-            )
-
         if count is None:
             count = [1] * len(tuple(fields))
+        if len(count) != len(fields):
+            raise ValueError(
+                f"`count` must have the same length as `fields`, "
+                f"but got {len(count)} counts and {len(fields)} fields"
+            )
+
+        # With multi-count fields the header keeps one entry per field, but
+        # the accepted input has one column per expanded component. Match
+        # the expanded names produced by `PointCloud.fields` so callers can
+        # feed a cloud straight back in.
+        expanded_fields = []
+        for field, field_count in zip(fields, count):
+            if field_count == 1:
+                expanded_fields.append(field)
+            else:
+                expanded_fields.extend(f"{field}__{i:04d}" for i in range(field_count))
+
+        num_fields = points.shape[1] if isinstance(points, np.ndarray) else len(points)
+        if num_fields not in (len(fields), len(expanded_fields)):
+            expected = len(fields) if len(fields) == len(expanded_fields) else len(expanded_fields)
+            raise ValueError(
+                f"`points` must have {expected} fields {tuple(expanded_fields)}, "
+                f"but got {num_fields} fields"
+            )
 
         pcd_types, sizes = [], []
         for type_ in types:
@@ -388,7 +659,18 @@ class PointCloud:
             }
         )
 
-        return PointCloud(metadata, _compose_pc_data(points, metadata))
+        if len(fields) == len(expanded_fields):
+            pc_data = _compose_pc_data(points, metadata)
+        elif isinstance(points, np.ndarray):
+            pc_data = np.empty(num_points, dtype=metadata.build_dtype())
+            for column, name in enumerate(expanded_fields):
+                pc_data[name] = points[:, column]
+        else:
+            pc_data = np.empty(num_points, dtype=metadata.build_dtype())
+            for column, name in enumerate(expanded_fields):
+                pc_data[name] = points[column]
+
+        return PointCloud(metadata, pc_data)
 
     @staticmethod
     def from_xyz_points(points: npt.NDArray) -> PointCloud:
@@ -611,6 +893,7 @@ class PointCloud:
             height=1,
             viewpoint=_merge_viewpoints([pc.metadata.viewpoint for pc in pcs]),
             data=Encoding.BINARY_COMPRESSED,
+            origin=None,
         )
 
         return PointCloud(metadata, np.concatenate([pc.pc_data for pc in pcs]))
@@ -626,20 +909,31 @@ class PointCloud:
             The PointCloud
         """
 
-        pc_data = np.frombuffer(msg.data, build_dtype_from_msg(msg))
+        msg_dtype = build_dtype_from_msg(msg)
+        msg_data = np.frombuffer(msg.data, msg_dtype)
+
+        # `build_dtype_from_msg` fills alignment gaps with synthetic
+        # `__<offset>` byte fields. Those aren't real fields, so the cloud is
+        # re-packed without them, grouped per the message's declared fields
+        # (including any multi-count fields) rather than one column per
+        # expanded component.
+        declared: List[Tuple[str, npt.DTypeLike, int]] = []
+        for field in msg.fields:
+            np_type = np.dtype(PFTYPE_TO_NPTYPE[field.datatype])
+            declared.append((field.name, np_type, field.count))
+
+        fields = tuple(name for name, _, _ in declared)
+        sizes = tuple(np.dtype(np_type).itemsize for _, np_type, _ in declared)
+        types = tuple(NUMPY_TYPE_TO_PCD_TYPE[np_type][0] for _, np_type, _ in declared)
+        counts = tuple(count for _, _, count in declared)
+
         metadata = _validate_metadata(
             {
-                "fields": _dtype_names(pc_data.dtype),
-                "size": [
-                    NUMPY_TYPE_TO_PCD_TYPE[pc_data[name].dtype][1]
-                    for name in _dtype_names(pc_data.dtype)
-                ],
-                "type": [
-                    NUMPY_TYPE_TO_PCD_TYPE[pc_data[name].dtype][0]
-                    for name in _dtype_names(pc_data.dtype)
-                ],
-                "count": [1] * len(_dtype_names(pc_data.dtype)),
-                "points": len(pc_data),
+                "fields": fields,
+                "size": sizes,
+                "type": types,
+                "count": counts,
+                "points": len(msg_data),
                 "width": msg.width,
                 "height": msg.height,
                 "version": "0.7",
@@ -647,6 +941,10 @@ class PointCloud:
                 "data": Encoding.BINARY,
             }
         )
+
+        pc_data = np.empty(len(msg_data), dtype=metadata.build_dtype())
+        for name in _dtype_names(pc_data.dtype):
+            pc_data[name] = msg_data[name]
 
         return PointCloud(metadata, pc_data)
 
@@ -702,23 +1000,20 @@ class PointCloud:
             )
         fields = []
         itemsize = 0
-        row_step = 0
-        offset = 0
-        for field, type_, count in zip(self.fields, self.types, self.counts):
-            type_ = np.dtype(type_)
-
-            itemsize += type_.itemsize
-            row_step += type_.itemsize * self.points
+        for base_field, type_, size, count in zip(
+            self.metadata.fields, self.metadata.type, self.metadata.size, self.metadata.count
+        ):
+            np_type = np.dtype(PCD_TYPE_TO_NUMPY_TYPE[(type_, size)])
 
             fields.append(
                 PointField(
-                    name=field,
-                    offset=offset,
-                    datatype=NPTYPE_TO_PFTYPE[type_],
+                    name=base_field,
+                    offset=itemsize,
+                    datatype=NPTYPE_TO_PFTYPE[np_type],
                     count=count,
                 )
             )
-            offset += type_.itemsize * count
+            itemsize += np_type.itemsize * count
 
         data = self.pc_data.reshape(-1).view(np.uint8)
 
@@ -730,13 +1025,13 @@ class PointCloud:
 
         msg = PointCloud2(
             header=header,
-            height=1,
-            width=self.points,
+            height=self.metadata.height,
+            width=self.metadata.width,
             is_dense=False,
             is_bigendian=False,
             fields=fields,
             point_step=itemsize,
-            row_step=len(data),
+            row_step=itemsize * self.points,
             data=data,
         )
 
@@ -923,9 +1218,158 @@ class PointCloud:
         if self.metadata.points == 0:
             return np.empty((0, len(fields)))
 
+        if self._lazy_store is not None:
+            # Pull only the requested columns, a block at a time, without
+            # retaining the blocks: a full-array query needs every point but
+            # should still not hold every field in memory.
+            columns: Dict[str, List[npt.NDArray]] = {field: [] for field in fields}
+            for block_index in range(self.metadata.block_count(self._block_size)):
+                block = self._read_block(block_index, cache=False, fields=tuple(fields))
+                for field in fields:
+                    columns[field].append(block[field])
+
+            return np.vstack(
+                [np.concatenate(parts) if parts else np.empty(0) for parts in columns.values()]
+            ).T
+
         _stack = tuple(self.pc_data[field] for field in fields)
 
         return np.vstack(_stack).T
+
+    def blocks(
+        self, block_size: Optional[int] = None, fields: Optional[Sequence[str]] = None
+    ) -> Iterator[Dict[str, npt.NDArray]]:
+        """Iterate over the cloud one block at a time.
+
+        Each item is a dict of field name -> 1-D array for a run of at most
+        `block_size` points. For a lazily-read cloud only the block being
+        yielded occupies memory; nothing else is decoded, and passing
+        `fields` reads just those columns.
+
+        Args:
+            block_size (Optional[int], optional): Points per block.
+                Defaults to the size the cloud was opened with.
+            fields (Optional[Sequence[str]], optional): Fields to include.
+                If None, every field is included. Defaults to None.
+
+        Yields:
+            Dict[str, npt.NDArray]: One block's worth of each field.
+        """
+
+        size = block_size if block_size is not None else self._block_size
+        if size <= 0:
+            raise ValueError(f"`block_size` must be positive, but got {size}")
+
+        requested = tuple(self.fields if fields is None else fields)
+        invalid = [field for field in requested if field not in self.fields]
+        if invalid:
+            raise ValueError(f"Invalid field name(s): {tuple(invalid)}")
+
+        for block_index in range(self.metadata.block_count(size)):
+            block = self._read_block(block_index, size, cache=False, fields=requested)
+            yield {field: block[field] for field in requested}
+
+    def crop(self, indices: Union[Sequence[int], npt.NDArray[np.int_]]) -> PointCloud:
+        """Extract selected points, reading only the blocks they fall in.
+
+        Args:
+            indices (Union[Sequence[int], npt.NDArray[np.int_]]): Point
+                indices to keep, in order.
+
+        Returns:
+            PointCloud: New cloud containing just those points.
+        """
+
+        positions = np.asarray(indices, dtype=np.intp).reshape(-1)
+
+        if self._lazy_store is None:
+            return self._copy_rows(positions)
+
+        wanted = sorted({int(index) for index in positions})
+        if wanted and (min(wanted) < 0 or max(wanted) >= self.points):
+            raise IndexError(f"Point index out of range for cloud of {self.points} points")
+
+        fetched: Dict[int, Dict[str, npt.NDArray]] = {}
+        for index in wanted:
+            block_index = index // self._block_size
+            if block_index not in fetched:
+                block = self._read_block(block_index, fields=tuple(self.fields), cache=False)
+                fetched[block_index] = {name: block[name] for name in _dtype_names(block.dtype)}
+
+        return self._select(positions, fetched)
+
+    def _copy_rows(self, indices: npt.NDArray[np.int_]) -> PointCloud:
+        """Copies the selected rows into a new, independent cloud."""
+
+        if len(indices) and (indices.min() < 0 or indices.max() >= self.points):
+            raise IndexError(f"Point index out of range for cloud of {self.points} points")
+
+        pc_data = self.pc_data[indices].copy()
+        metadata = self._crop_metadata(indices, len(pc_data))
+        return PointCloud(metadata, pc_data)
+
+    def _select(
+        self,
+        indices: npt.NDArray[np.int_],
+        fetched: Dict[int, Dict[str, npt.NDArray]],
+    ) -> PointCloud:
+        """Assemble a cloud from scattered point indices already fetched."""
+
+        dtype = self.metadata.build_dtype()
+        pc_data = np.empty(len(indices), dtype=dtype)
+        for field in _dtype_names(dtype):
+            pc_data[field] = [
+                fetched[int(index) // self._block_size][field][int(index) % self._block_size]
+                for index in indices
+            ]
+
+        metadata = self._crop_metadata(np.asarray(indices, dtype=np.intp), len(indices))
+        return PointCloud(metadata, pc_data)
+
+    def _read_block(
+        self,
+        block_index: int,
+        block_size: Optional[int] = None,
+        cache: bool = True,
+        fields: Optional[Sequence[str]] = None,
+    ) -> npt.NDArray:
+        """Returns the structured data for one block, loading it if needed."""
+
+        size = block_size if block_size is not None else self._block_size
+        if block_index in self._loaded_blocks:
+            return self._loaded_blocks[block_index]
+
+        start, stop = self.metadata.block_range(block_index, size)
+        if self._lazy_store is None:
+            block = self.pc_data[start:stop]
+        else:
+            block = self._lazy_store.read(
+                tuple(self.fields if fields is None else fields), start, stop
+            )
+
+        if cache:
+            self._loaded_blocks[block_index] = block
+        return block
+
+    def _load_all(self) -> None:
+        if self._lazy_store is None:
+            return
+
+        dtype = self.metadata.build_dtype()
+        blocks = [
+            self._loaded_blocks[index]
+            if index in self._loaded_blocks
+            and _dtype_names(self._loaded_blocks[index].dtype) == _dtype_names(dtype)
+            else self._lazy_store.read(
+                _dtype_names(dtype), *self.metadata.block_range(index, self._block_size)
+            )
+            for index in range(self.metadata.block_count(self._block_size))
+        ]
+        data = np.empty(self.points, dtype=dtype)
+        if blocks:
+            np.concatenate(blocks, out=data)
+        self._pc_data = data
+        self._loaded_blocks.clear()
 
     def _save_as_ascii(self, fp: BinaryIO) -> None:
         """Saves point cloud to a file as a ascii
@@ -934,10 +1378,18 @@ class PointCloud:
             fp (BinaryIO): io buffer.
         """
 
+        # Match PCL's per-field formatting. Integer fields are written as
+        # exact decimal integers. Floating-point fields use enough digits to
+        # round-trip every stored bit pattern exactly, which matters for
+        # packed `rgb`/`rgba` fields whose tiny-denormal float values decode
+        # back to specific color bits -- a fixed `%.10f` would flatten them
+        # to 0.0 and lose the color entirely.
         format = []
-        for type, count in zip(self.metadata.type, self.metadata.count):
+        for type, size, count in zip(self.metadata.type, self.metadata.size, self.metadata.count):
             if type == "F":
-                format.extend(["%.10f"] * count)
+                # 9 significant digits round-trip every float32 bit pattern;
+                # 17 do the same for float64.
+                format.extend(["%.9g" if size <= 4 else "%.17g"] * count)
             elif type == "I":
                 format.extend(["%d"] * count)
             else:
@@ -954,25 +1406,45 @@ class PointCloud:
 
         fp.write(self.pc_data.tobytes())
 
-    def _save_as_binary_compressed(self, fp: BinaryIO) -> None:
+    def _binary_compressed_payload(self) -> Optional[bytes]:
+        """Builds the LZF payload for `binary_compressed`, or None if incompressible.
+
+        Mirror `_parse_pc_data`: PCL stores one point-major block per
+        declared field, so multi-count components stay together and in
+        their declared order instead of being interleaved across fields.
+        """
+
+        blocks = []
+        for i, (field, size, count) in enumerate(
+            zip(self.metadata.fields, self.metadata.size, self.metadata.count)
+        ):
+            base_type = np.dtype(PCD_TYPE_TO_NUMPY_TYPE[(self.metadata.type[i], size)])
+            if count == 1:
+                block = np.ascontiguousarray(self.pc_data[field]).reshape(-1, count)
+            else:
+                block = np.empty((self.metadata.points, count), dtype=base_type)
+                for component in range(count):
+                    block[:, component] = self.pc_data[f"{field}__{component:04d}"]
+
+            blocks.append(block.tobytes())
+
+        uncompressed = b"".join(blocks)
+        compressed = lzf.compress(uncompressed)
+        if compressed is None:
+            return None
+
+        return struct.pack("II", len(compressed), len(uncompressed)) + compressed
+
+    def _save_as_binary_compressed(self, fp: BinaryIO, payload: bytes) -> None:
         """Saves point cloud to a file as a binary compressed
 
         Args:
             fp (BinaryIO): io buffer.
+            payload (bytes): Pre-built compressed payload from
+                `_binary_compressed_payload`.
         """
 
-        uncompressed = b"".join(
-            np.ascontiguousarray(self.pc_data[field]).tobytes()
-            for field in _dtype_names(self.pc_data.dtype)
-        )
-
-        if (compressed := lzf.compress(uncompressed)) is None:
-            fp.seek(0)
-            self.save(fp, encoding=Encoding.BINARY)
-            return
-
-        fp.write(struct.pack("II", len(compressed), len(uncompressed)))
-        fp.write(compressed)
+        fp.write(payload)
 
     def save(self, fp: Union[PathLike, BinaryIO], encoding: Encoding = Encoding.BINARY) -> None:
         """Saves point cloud to a file
@@ -991,6 +1463,15 @@ class PointCloud:
             is_open = True
 
         try:
+            # Decide the encoding before writing the header, so a too-small
+            # payload that LZF declines to compress is recorded honestly as
+            # plain binary instead of leaving a compressed header followed
+            # by binary data.
+            payload = None
+            if encoding == Encoding.BINARY_COMPRESSED and self.metadata.points > 0:
+                if (payload := self._binary_compressed_payload()) is None:
+                    encoding = Encoding.BINARY
+
             header = self.metadata.compose_header(data=encoding).encode()
             fp.write(header)
 
@@ -1002,7 +1483,8 @@ class PointCloud:
             elif encoding == Encoding.BINARY:
                 self._save_as_binary(fp)
             else:
-                self._save_as_binary_compressed(fp)
+                assert payload is not None
+                self._save_as_binary_compressed(fp, payload)
         finally:
             if is_open:
                 fp.close()
@@ -1051,6 +1533,7 @@ class PointCloud:
             height=1,
             viewpoint=_merge_viewpoints([self.metadata.viewpoint, other.metadata.viewpoint]),
             data=Encoding.BINARY_COMPRESSED,
+            origin=None,
         )
 
         return PointCloud(metadata, np.concatenate([self.pc_data, other.pc_data]))
@@ -1100,15 +1583,29 @@ class PointCloud:
         """
 
         if isinstance(subscript, slice):
-            pc_data = self.pc_data[subscript]
-            metadata = self.metadata.derive(points=len(pc_data), width=len(pc_data), height=1)
-        elif isinstance(subscript, np.ndarray):
-            mask = subscript.squeeze()
-            if mask.ndim != 1:
-                raise ValueError(f"Mask array must be 1-dimensional but got {mask.ndim}")
+            selected = np.arange(self.points)[subscript]
+            if self._lazy_store is not None:
+                return self.crop(selected)
 
-            pc_data = self.pc_data[mask]
-            metadata = self.metadata.derive(points=len(pc_data), width=len(pc_data), height=1)
+            # Copy rather than leave a view: a crop is its own object, so
+            # writing into it must not spill back into the source cloud.
+            pc_data = self.pc_data[subscript].copy()
+            metadata = self._crop_metadata(selected, len(pc_data))
+        elif isinstance(subscript, np.ndarray):
+            index = subscript.squeeze()
+            if index.ndim != 1:
+                raise ValueError(f"Mask array must be 1-dimensional but got {index.ndim}")
+
+            if index.dtype == np.bool_:
+                # A boolean mask over the old rows; either a selected or an
+                # unselected point stays absent. A NaN-valued point that the
+                # mask keeps is data, not an absence.
+                return self.crop(np.flatnonzero(index))
+
+            if not np.issubdtype(index.dtype, np.integer):
+                raise ValueError(f"Mask array must be boolean or integer, got {index.dtype}")
+
+            return self.crop(index.astype(np.intp))
         elif isinstance(subscript, str) or all(isinstance(s, str) for s in cast(tuple, subscript)):
             if isinstance(subscript, str):
                 subscript = (subscript,)
@@ -1131,6 +1628,55 @@ class PointCloud:
             raise ValueError(f"Invalid subscript type: {type(subscript).__name__}")
 
         return PointCloud(metadata, pc_data)
+
+    def _crop_metadata(self, selected: npt.NDArray[np.int_], points: int) -> MetaData:
+        """Builds metadata for a crop that selected `selected` source rows.
+
+        Keeps a whole-row window organized (so a narrow crop still reports
+        how many rows and columns it covers), records each surviving point's
+        position in the original cloud, and never reindexes shared
+        coordinates: two points are distinct physical cells regardless of
+        whether they project to the same display pixel.
+        """
+
+        root_origin = (
+            self.metadata.origin if self.metadata.origin is not None else tuple(range(self.points))
+        )
+        origin = tuple(root_origin[index] for index in selected)
+
+        if self._is_whole_row_window(selected):
+            width = self.metadata.width
+            height = points // width if width > 0 else 1
+        else:
+            width = points
+            height = 1
+
+        return self.metadata.derive(points=points, width=width, height=height, origin=origin)
+
+    def _is_whole_row_window(self, selected: npt.NDArray[np.int_]) -> bool:
+        """True if `selected` is a run of complete rows of the source grid."""
+
+        width = self.metadata.width
+        if self.metadata.height <= 1 or width <= 0 or len(selected) == 0:
+            return False
+
+        if selected[0] % width != 0 or len(selected) % width != 0:
+            return False
+
+        return bool(np.all(np.diff(selected) == 1))
+
+    @property
+    def origin(self) -> Optional[Tuple[int, ...]]:
+        """Positions of this cloud's points in the cloud it was cropped from.
+
+        Returns `None` when point provenance wasn't tracked (the cloud was
+        built from scratch or concatenated rather than selected out of
+        another one). For a crop, each entry is the row index of the
+        corresponding point in the original cloud, so the crop can be mapped
+        back onto the source.
+        """
+
+        return self.metadata.origin
 
     def __str__(self) -> str:
         return f"PointCloud({self.metadata})"

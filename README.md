@@ -207,6 +207,33 @@ subset = pc[("x", "y")]
 In this case, subset will be a new PointCloud object containing only the x and y coordinates of the points.
 The z-coordinate will not be included.
 
+Every subset is an independent copy: writing to `subset.pc_data` never changes `pc`.
+A slice or mask also records where each surviving point came from in the source cloud,
+available through `subset.origin`. Points that share coordinates are kept as distinct
+rows, and a point whose coordinates are `NaN` is kept whenever the mask selects it,
+rather than being treated as unselected.
+
+### Reading Large Files Lazily
+
+For binary and binary-compressed PCD files you can open the cloud without loading the
+whole payload. Only the header is read up front, and data is decoded on demand:
+
+```python
+pc = PointCloud.from_path("large.pcd", lazy=True)
+
+# Iterate one block at a time; previously yielded blocks aren't retained.
+for block in pc.blocks(block_size=4096, fields=("x", "y")):
+    ...
+
+# Extract a few points; only the blocks they fall in are read.
+crop = pc.crop([17, 42, 9001])
+```
+
+`crop` and `pc[indices]` fetch just the blocks covering the requested points, so a
+query for a handful of points never materializes the whole file or every column.
+A lazily-read cloud still exposes `pc_data` and `numpy()` in full if you need them;
+those read the remaining blocks on demand.
+
 ### Saving Your Work
 
 Finally, you can save your PointCloud as a .pcd file:

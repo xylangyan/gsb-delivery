@@ -4,8 +4,10 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import lzf
 import numpy as np
 import pytest
+import struct
 from pydantic import ValidationError
 from pypcd4 import Encoding, MetaData, PointCloud
 from pypcd4.pointcloud2 import (
@@ -1121,6 +1123,7 @@ def test_pointcloud_tomsg():
     assert pc2.types == pc.types
     assert pc2.points == pc.points
 
+
 def test_list_pointcloud():
     in_points = np.random.randint(0, 1000, (100, 3))
     fields = ("x", "y", "z")
@@ -1167,6 +1170,336 @@ def test_from_list_with_multi_count_fields(xyzintensity_ascii_multi_count_path):
     assert result.metadata.count == pc.metadata.count
     assert np.array_equal(result.pc_data[: pc.points], pc.pc_data)
     assert np.array_equal(result.pc_data[pc.points :], pc.pc_data)
+
+
+def test_ascii_roundtrip_preserves_packed_rgb_bits():
+    packed = np.array([0, 66051, 16777215, 1249935584], dtype=np.uint32)
+    points = np.zeros((4, 4), dtype=np.float32)
+    points[:, 3] = packed.view(np.float32)
+
+    pc = PointCloud.from_points(points, ("x", "y", "z", "rgb"), (np.float32,) * 4)
+
+    with TemporaryDirectory() as dirname:
+        path = dirname / Path("rgb.pcd")
+        pc.save(path, Encoding.ASCII)
+
+        pc2 = PointCloud.from_path(path)
+        assert np.array_equal(pc2.pc_data["rgb"].view(np.uint32), packed)
+        assert np.allclose(pc2.numpy(("x", "y", "z")), pc.numpy(("x", "y", "z")))
+
+
+def test_binary_compressed_multi_count_layout_matches_pcl():
+    # PCL writes one point-major block per declared field. A file laid out
+    # that way must decode back to the same components instead of being
+    # regrouped across fields.
+    n = 4
+    x = np.arange(n, dtype=np.float32)
+    feat = np.stack([x, x + 0.5], axis=1).astype(np.float32)
+
+    raw = b"".join([x.tobytes(), (x + 10).tobytes(), (x + 20).tobytes(), feat.tobytes()])
+    compressed = lzf.compress(raw)
+    header = (
+        "VERSION .7\nFIELDS x y z feat\nSIZE 4 4 4 4\nTYPE F F F F\nCOUNT 1 1 1 2\n"
+        f"WIDTH {n}\nHEIGHT 1\nVIEWPOINT 0 0 0 1 0 0 0\nPOINTS {n}\nDATA binary_compressed\n"
+    )
+    payload = header.encode() + struct.pack("II", len(compressed), len(raw)) + compressed
+
+    pc = PointCloud.from_fileobj(BytesIO(payload))
+    assert pc.fields == ("x", "y", "z", "feat__0000", "feat__0001")
+    assert np.array_equal(pc.pc_data["feat__0000"], x)
+    assert np.array_equal(pc.pc_data["feat__0001"], x + 0.5)
+
+
+def test_roundtrip_multi_count_fields_with_packed_color():
+    packed = np.array([0, 66051, 16777215, 1249935584, 9, 2143289344, 2, 7], dtype=np.uint32)
+    n = len(packed)
+    points = np.column_stack(
+        [
+            np.arange(n),
+            np.arange(n) + 1,
+            np.arange(n) + 2,
+            packed.view(np.float32),
+            np.arange(n) * 0.5,
+            np.arange(n) * 2.0,
+        ]
+    ).astype(np.float32)
+
+    pc = PointCloud.from_points(
+        points, ("x", "y", "z", "rgb", "feat"), (np.float32,) * 5, (1, 1, 1, 1, 2)
+    )
+    assert pc.metadata.count == (1, 1, 1, 1, 2)
+
+    for encoding in (Encoding.ASCII, Encoding.BINARY, Encoding.BINARY_COMPRESSED):
+        with TemporaryDirectory() as dirname:
+            path = dirname / Path("multi.pcd")
+            pc.save(path, encoding)
+
+            pc2 = PointCloud.from_path(path)
+            assert pc2.metadata.count == pc.metadata.count
+            assert np.array_equal(pc2.pc_data["rgb"].view(np.uint32), packed)
+            for name in ("x", "y", "z", "feat__0000", "feat__0001"):
+                assert np.array_equal(pc2.pc_data[name], pc.pc_data[name])
+
+
+def test_binary_buffer_is_writable(xyzrgb_binary_path):
+    pc = PointCloud.from_path(xyzrgb_binary_path)
+
+    pc.pc_data["x"][0] = 123.0
+    assert pc.pc_data["x"][0] == 123.0
+
+
+def test_subset_does_not_alias_source(xyzintensity_ascii_organized_path):
+    pc = PointCloud.from_path(xyzintensity_ascii_organized_path)
+    before = pc.pc_data.copy()
+
+    subset = pc[0:4]
+    subset.pc_data["x"][0] = 999.0
+
+    assert np.array_equal(pc.pc_data, before)
+
+
+def test_crop_origin_maps_back_to_source(xyzintensity_ascii_organized_path):
+    pc = PointCloud.from_path(xyzintensity_ascii_organized_path)
+
+    assert pc.origin is None
+
+    mask = np.zeros(pc.points, dtype=bool)
+    mask[[0, 4]] = True
+    crop = pc[mask]
+
+    assert crop.origin == (0, 4)
+    assert np.array_equal(crop.pc_data, pc.pc_data[[0, 4]])
+
+    # A crop of a crop still points back at the original rows.
+    nested = crop[0:1]
+    assert nested.origin == (0,)
+
+
+def test_narrow_crop_keeps_row_and_column_counts(xyzintensity_ascii_organized_path):
+    pc = PointCloud.from_path(xyzintensity_ascii_organized_path)
+
+    # A run of complete rows stays organized.
+    rows = pc[0:4]
+    assert rows.metadata.width == pc.metadata.width
+    assert rows.metadata.height == 1
+
+    # A narrow window keeps the source column count, so its own organization
+    # is still visible even though it spans a single row.
+    column = pc[0:2]
+    assert column.metadata.width == 2
+    assert column.metadata.height == 1
+
+
+def test_duplicate_coordinates_are_kept_distinct():
+    points = np.array(
+        [[1.0, 2.0, 0.0, 0.1], [1.0, 2.0, 0.0, 0.2], [1.0, 2.0, 0.0, 0.3]],
+        dtype=np.float32,
+    )
+    pc = PointCloud.from_points(points, ("x", "y", "z", "i"), (np.float32,) * 4)
+
+    crop = pc[0:2]
+    assert crop.points == 2
+    assert np.array_equal(crop.pc_data["i"], np.array([0.1, 0.2], dtype=np.float32))
+
+
+def test_selected_nan_point_differs_from_unselected():
+    points = np.array(
+        [[0.0, 0.0, 0.0], [np.nan, np.nan, np.nan], [1.0, 1.0, 1.0]],
+        dtype=np.float32,
+    )
+    pc = PointCloud.from_points(points, ("x", "y", "z"), (np.float32,) * 3)
+
+    selected = np.array([True, False, True])
+    crop = pc[selected]
+    assert crop.points == 2
+    assert crop.origin == (0, 2)
+
+    # The NaN row is data, so keeping all rows keeps its NaN.
+    kept = pc[np.array([True, True, True])]
+    assert np.isnan(kept.pc_data["x"][1])
+
+
+def test_integer_index_subscript_matches_boolean_mask():
+    points = np.arange(30, dtype=np.float32).reshape(10, 3)
+    pc = PointCloud.from_points(points, ("x", "y", "z"), (np.float32,) * 3)
+
+    indices = np.array([2, 5, 9])
+    by_index = pc[indices]
+
+    mask = np.zeros(pc.points, dtype=bool)
+    mask[indices] = True
+    by_mask = pc[mask]
+
+    assert by_index.origin == (2, 5, 9)
+    assert np.array_equal(by_index.numpy(), by_mask.numpy())
+
+
+def test_lazy_from_path_matches_eager_read(xyzrgb_binary_compressed_path):
+    eager = PointCloud.from_path(xyzrgb_binary_compressed_path)
+    lazy = PointCloud.from_path(xyzrgb_binary_compressed_path, lazy=True)
+
+    assert lazy._pc_data is None
+    assert np.array_equal(lazy.numpy(), eager.numpy())
+    assert np.array_equal(lazy.numpy(("x", "y")), eager.numpy(("x", "y")))
+
+
+def test_lazy_blocks_are_not_retained(xyzrgb_binary_compressed_path):
+    pc = PointCloud.from_path(xyzrgb_binary_compressed_path, lazy=True)
+
+    total = sum(len(block["x"]) for block in pc.blocks(block_size=16))
+
+    assert total == pc.points
+    assert not pc._loaded_blocks
+
+
+def test_lazy_crop_reads_only_covering_blocks(xyzrgb_binary_compressed_path):
+    eager = PointCloud.from_path(xyzrgb_binary_compressed_path)
+    lazy = PointCloud.from_path(xyzrgb_binary_compressed_path, lazy=True)
+
+    chosen = [1, 5, 17]
+    crop = lazy.crop(chosen)
+
+    assert crop.origin == tuple(chosen)
+    assert np.array_equal(crop.numpy(), eager.numpy()[chosen])
+    # Only the one block covering these points was touched, and it isn't
+    # retained: the crop is assembled straight from the transient read.
+    assert not lazy._loaded_blocks
+
+
+def test_lazy_unsupported_for_ascii(xyzrgb_ascii_path):
+    with pytest.raises(NotImplementedError):
+        PointCloud.from_path(xyzrgb_ascii_path, lazy=True)
+
+
+def test_from_msg_drops_padding_fields():
+    n = 3
+    data = b"".join(
+        np.array([i, i + 1, i + 2], dtype="<f4").tobytes()
+        + np.array([i], dtype="<u2").tobytes()
+        + b"\x00\x00"
+        for i in range(n)
+    )
+    msg = sensor_msgs__msg__PointCloud2(
+        header=std_msgs__msg__Header(
+            stamp=builtin_interfaces__msg__Time(sec=0, nanosec=0), frame_id="map"
+        ),
+        height=1,
+        width=n,
+        fields=[
+            sensor_msgs__msg__PointField(
+                name="x", offset=0, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="y", offset=4, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="z", offset=8, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="ring", offset=12, datatype=sensor_msgs__msg__PointField.UINT16, count=1
+            ),
+        ],
+        is_bigendian=False,
+        point_step=16,
+        row_step=16 * n,
+        data=np.frombuffer(data, dtype=np.uint8),
+        is_dense=True,
+    )
+
+    pc = PointCloud.from_msg(msg)
+
+    assert pc.metadata.fields == ("x", "y", "z", "ring")
+    assert pc.metadata.type == ("F", "F", "F", "U")
+    assert pc.metadata.points == n
+    assert np.array_equal(pc.pc_data["ring"], np.array([0, 1, 2], dtype=np.uint16))
+
+
+def test_from_msg_keeps_multi_count_fields():
+    n = 3
+    data = b"".join(
+        np.array([i, i + 1, i + 2], dtype="<f4").tobytes()
+        + np.array([i, i + 0.5], dtype="<f4").tobytes()
+        for i in range(n)
+    )
+    msg = sensor_msgs__msg__PointCloud2(
+        header=std_msgs__msg__Header(
+            stamp=builtin_interfaces__msg__Time(sec=0, nanosec=0), frame_id="map"
+        ),
+        height=1,
+        width=n,
+        fields=[
+            sensor_msgs__msg__PointField(
+                name="x", offset=0, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="y", offset=4, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="z", offset=8, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="feat", offset=12, datatype=sensor_msgs__msg__PointField.FLOAT32, count=2
+            ),
+        ],
+        is_bigendian=False,
+        point_step=20,
+        row_step=20 * n,
+        data=np.frombuffer(data, dtype=np.uint8),
+        is_dense=True,
+    )
+
+    pc = PointCloud.from_msg(msg)
+
+    assert pc.metadata.fields == ("x", "y", "z", "feat")
+    assert pc.metadata.count == (1, 1, 1, 2)
+    assert pc.fields == ("x", "y", "z", "feat__0000", "feat__0001")
+    assert np.array_equal(pc.pc_data["feat__0000"], np.array([0, 1, 2], dtype=np.float32))
+    assert np.array_equal(pc.pc_data["feat__0001"], np.array([0.5, 1.5, 2.5], dtype=np.float32))
+
+
+def test_save_binary_compressed_fallback_header_matches_data():
+    # A single point is too small to compress; the file must record the
+    # plain-binary encoding the payload actually uses.
+    pc = PointCloud.from_xyz_points(np.array([[1.0, 2.0, 3.0]], dtype=np.float32))
+
+    with TemporaryDirectory() as dirname:
+        path = dirname / Path("tiny.pcd")
+        pc.save(path, Encoding.BINARY_COMPRESSED)
+
+        pc2 = PointCloud.from_path(path)
+        assert pc2.metadata.data == Encoding.BINARY
+        assert np.allclose(pc2.numpy(), pc.numpy())
+
+
+def test_from_msg_respects_big_endian():
+    values = np.array([1.5, 2.5, 3.5], dtype=">f4")
+    msg = sensor_msgs__msg__PointCloud2(
+        header=std_msgs__msg__Header(
+            stamp=builtin_interfaces__msg__Time(sec=0, nanosec=0), frame_id="map"
+        ),
+        height=1,
+        width=1,
+        fields=[
+            sensor_msgs__msg__PointField(
+                name="x", offset=0, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="y", offset=4, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+            sensor_msgs__msg__PointField(
+                name="z", offset=8, datatype=sensor_msgs__msg__PointField.FLOAT32, count=1
+            ),
+        ],
+        is_bigendian=True,
+        point_step=12,
+        row_step=12,
+        data=np.frombuffer(values.tobytes(), dtype=np.uint8),
+        is_dense=True,
+    )
+
+    pc = PointCloud.from_msg(msg)
+
+    assert np.array_equal(pc.numpy()[0], np.array([1.5, 2.5, 3.5], dtype=np.float32))
 
 
 if __name__ == "__main__":

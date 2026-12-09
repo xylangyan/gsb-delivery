@@ -84,6 +84,10 @@ PFTYPE_SIZES = {
 
 
 def build_dtype_from_msg(msg: sensor_msgs__msg__PointCloud2) -> list[tuple[str, npt.DTypeLike]]:
+    # A big-endian message stores multi-byte field values reversed relative
+    # to the host, so the dtype has to say so or the bytes decode to garbage.
+    byte_order = ">" if msg.is_bigendian else "<"
+
     offset = 0
     dtypes: list[tuple[str, npt.DTypeLike]] = []
     for field in msg.fields:
@@ -91,13 +95,12 @@ def build_dtype_from_msg(msg: sensor_msgs__msg__PointCloud2) -> list[tuple[str, 
             dtypes.append((f"__{offset}", np.dtype("uint8")))
             offset += 1
 
+        np_type = np.dtype(PFTYPE_TO_NPTYPE[field.datatype]).newbyteorder(byte_order)
+
         if field.count == 1:
-            dtypes.append((field.name, PFTYPE_TO_NPTYPE[field.datatype]))
+            dtypes.append((field.name, np_type))
         else:
-            dtypes.extend(
-                (f"{field.name}__{i:04d}", PFTYPE_TO_NPTYPE[field.datatype])
-                for i in range(field.count)
-            )
+            dtypes.extend((f"{field.name}__{i:04d}", np_type) for i in range(field.count))
         offset += PFTYPE_SIZES[field.datatype] * field.count
 
     while offset < msg.point_step:
