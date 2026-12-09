@@ -1,6 +1,14 @@
 Unreleased
 ----------
 **Added**
+  ``HistoricalCorrectionDimension`` a new type 2 slowly changing dimension for
+  late, historical corrections that are effective on given business days. It
+  keeps disjoint authoritative intervals, freezes replaced versions as
+  superseded rows with stable surrogate keys, supports frozen independent
+  sign-offs, makes approved documents idempotent and atomic, resolves
+  conflicts by approval number independently of arrival order, and can restate
+  only the current-scope facts inside a document's day range.
+
   ``UnpivotingSource`` a new class that adds support for reshaping
   wide rows into long rows. (Thanks to Huu Hung Nguyen)
 

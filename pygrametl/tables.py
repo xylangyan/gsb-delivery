@@ -45,6 +45,7 @@ dim.insert(row=..., namemapping={'order_date':'date'})
 
 import locale
 import tempfile
+from contextlib import contextmanager
 from operator import ge, gt, le, lt
 from os import path
 from subprocess import PIPE, Popen
@@ -83,6 +84,7 @@ __all__ = [
     "DimensionPartitioner",
     "FactTable",
     "FactTablePartitioner",
+    "HistoricalCorrectionDimension",
     "SlowlyChangingDimension",
     "SnowflakedDimension",
     "SubprocessFactTable",
@@ -1705,6 +1707,673 @@ class SlowlyChangingDimension(Dimension):
 
 
 SCDimension = SlowlyChangingDimension
+
+
+class HistoricalCorrectionDimension(SlowlyChangingDimension):
+    """A type 2 slowly changing dimension that supports late, historical
+    corrections which are effective on given business days instead of only
+    from "now".
+
+    Three lineages of versions coexist for a member:
+
+    - The authoritative (current) lineage holds what is actually valid on each
+      business day. Its versions form one chain of disjoint, closed intervals
+      and are rewritten by approved corrections.
+    - Superseded versions are previous authoritative versions that a
+      correction replaced. They are never deleted: they keep their surrogate
+      keys and their original intervals, so facts already signed against them
+      keep resolving to the values they recorded (e.g. an old shipment keeps
+      pointing to the old address).
+    - Independent sign-offs are frozen versions that record what a document
+      stated when it was signed. They are never rewritten by corrections and
+      the facts signed against them keep their surrogate keys forever.
+
+    Every version stores the closed interval of days it was valid for, the
+    approval number of the document that signed it, its lineage, and its
+    source. Corrections are processed in one atomic transaction per document:
+    either all of the member versions and (optionally) fact references of the
+    document are committed together, or none of them are. If the commit is
+    interrupted, every previously issued version remains fully readable.
+
+    Re-sending an already processed document (identified by its approval
+    number) is a no-op. The order in which documents arrive does not change the
+    historical associations that were already confirmed: on a conflict, the
+    document with the highest approval number governs the overlapping days, no
+    matter when it arrives. A correction only rewrites authoritative versions
+    that overlap the business days it covers for the member it concerns;
+    superseded versions, independent sign-offs, and unrelated members are not
+    touched, and no unrelated dimension or fact slice is reloaded.
+    """
+
+    currentmarker = "current"
+    supersededmarker = "superseded"
+    independentmarker = "independent"
+
+    def __init__(
+        self,
+        name,
+        key,
+        attributes,
+        lookupatts,
+        validfromatt,
+        validtoatt,
+        approvalatt,
+        lineageatt,
+        sourceatt=None,
+        versionatt=None,
+        factdateatt=None,
+        factscopeatt=None,
+        idfinder=None,
+        targetconnection=None,
+    ):
+        """Arguments:
+
+        - name: the name of the dimension table in the DW.
+        - key: the name of the primary key in the DW.
+        - attributes: a sequence of the attribute names in the dimension
+          table. Should not include the name of the primary key which is
+          given in the key argument, but should include validfromatt,
+          validtoatt, approvalatt, lineageatt, and also sourceatt and
+          versionatt when they are used.
+        - lookupatts: a sequence with the attributes that uniquely identify a
+          dimension member (independently of its versions).
+        - validfromatt: the name of the attribute holding the first business
+          day (inclusive) a version is valid for.
+        - validtoatt: the name of the attribute holding the last business day
+          (inclusive) a version is valid for.
+        - approvalatt: the name of the attribute holding the approval number
+          of the document that signed the version. Versions signed by the same
+          document share the same approval number.
+        - lineageatt: the name of the attribute holding the lineage marker.
+          Authoritative versions hold currentmarker, versions replaced by a
+          later correction hold supersededmarker, and independent sign-offs
+          hold independentmarker.
+        - sourceatt: the name of the attribute holding the origin of the
+          version. Not used if None. Default: None
+        - versionatt: the name of the attribute holding the version number.
+          Not used if None. Default: None
+        - factdateatt: the name of the attribute holding the business day in
+          fact tables that reference this dimension. It is used when facts are
+          re-pointed. If None, one of 'day', 'date', 'businessday', or 'dayid'
+          is used automatically. Default: None
+        - factscopeatt: the name of the attribute holding the lineage marker
+          on fact tables. Facts marked independentmarker are never re-pointed;
+          facts marked currentmarker follow the authoritative lineage. If
+          None, all referencing facts are treated as current-scope.
+          Default: None
+        - idfinder: a function(row, namemapping) -> key value that assigns a
+          value to the primary key attribute. If not given, integer keys
+          assigned as the current maximum plus one are used.
+        - targetconnection: The ConnectionWrapper to use. If not given, the
+          default target connection is used.
+        """
+        for att in (validfromatt, validtoatt, approvalatt, lineageatt):
+            if att not in attributes:
+                raise ValueError("%s not present in attributes argument" % (att,))
+        if sourceatt is not None and sourceatt not in attributes:
+            raise ValueError(
+                "%s not present in attributes argument" % (sourceatt,)
+            )
+        if versionatt is not None and versionatt not in attributes:
+            raise ValueError(
+                "%s not present in attributes argument" % (versionatt,)
+            )
+
+        # Caching is disabled because a correction rewrites the intervals of
+        # historical versions behind the newest one.
+        SlowlyChangingDimension.__init__(
+            self,
+            name=name,
+            key=key,
+            attributes=attributes,
+            lookupatts=lookupatts,
+            orderingatt=validfromatt,
+            versionatt=versionatt,
+            fromatt=validfromatt,
+            toatt=validtoatt,
+            maxto=None,
+            cachesize=0,
+            prefill=False,
+            idfinder=idfinder,
+            targetconnection=targetconnection,
+        )
+        self.validfromatt = validfromatt
+        self.validtoatt = validtoatt
+        self.approvalatt = approvalatt
+        self.lineageatt = lineageatt
+        self.sourceatt = sourceatt
+        self.factdateatt = factdateatt
+        self.factscopeatt = factscopeatt
+        self.versioningatts = set(
+            att
+            for att in (
+                validfromatt,
+                validtoatt,
+                approvalatt,
+                lineageatt,
+                sourceatt,
+                versionatt,
+            )
+            if att is not None
+        )
+        self.valueatts = [
+            att for att in self.attributes if att not in self.versioningatts
+        ]
+
+        # SELECT ... WHERE lookupval1 = %(lookupval1)s AND ...
+        # ORDER BY validfromatt ASC
+        self.memberversionsql = (
+            "SELECT "
+            + ", ".join(self.quotelist(self.all))
+            + " FROM "
+            + name
+            + " WHERE "
+            + " AND ".join(
+                ["%s = %%(%s)s" % (self.quote(lv), lv) for lv in lookupatts]
+            )
+            + " ORDER BY %s ASC" % (self.quote(validfromatt),)
+        )
+
+    @contextmanager
+    def correction(self):
+        """Return a context manager that makes a correction document atomic.
+
+        A document is applied by calling :meth:`applycorrection` inside a
+        ``with`` block. All of the document's changes are committed when the
+        block ends without an exception; if an exception is raised the changes
+        are rolled back and the already confirmed versions remain readable
+        unchanged.
+        """
+        try:
+            yield self
+        except Exception:
+            self.targetconnection.rollback()
+            raise
+        else:
+            self.targetconnection.commit()
+
+    def _mapped(self, att, namemapping):
+        return namemapping.get(att) or att
+
+    def _normalize(self, row, namemapping, attributes):
+        # Translate an external row (using namemapping names) into a dict keyed
+        # by the dimension's own attribute names. Internal queries never use a
+        # namemapping.
+        result = {}
+        for att in attributes:
+            mapped = self._mapped(att, namemapping)
+            if mapped in row:
+                result[att] = row[mapped]
+        return result
+
+    def _memberversions(self, row):
+        self.targetconnection.execute(self.memberversionsql, row)
+        versions = [r for r in self.targetconnection.rowfactory(self.all)]
+        # Some drivers (e.g. SQLite) return dates as strings. Normalize the
+        # interval boundaries so all comparisons use the same type.
+        for version in versions:
+            version[self.validfromatt] = self._asday(version[self.validfromatt])
+            version[self.validtoatt] = self._asday(version[self.validtoatt])
+        return versions
+
+    def _lineageversions(self, row, marker):
+        return [
+            version
+            for version in self._memberversions(row)
+            if version[self.lineageatt] == marker
+        ]
+
+    def isprocessed(self, row, namemapping={}):
+        """Return True if the document in the given row was already applied.
+
+        A document is identified by the value of the approval attribute and is
+        considered processed if at least one authoritative version of the
+        member was signed with that approval number. The given row must contain
+        the lookup attributes and the approval attribute (using the namemapping
+        if any).
+        """
+        document = self._normalize(row, namemapping, self.lookupatts)
+        approvalmapped = self._mapped(self.approvalatt, namemapping)
+        approvalno = row[approvalmapped]
+        return self._alreadyprocessed(document, approvalno)
+
+    def _alreadyprocessed(self, document, approvalno):
+        # A document stays "processed" even when the versions it signed have
+        # later been superseded by a higher approval.
+        for version in self._memberversions(document):
+            if (
+                version[self.lineageatt] != self.independentmarker
+                and version[self.approvalatt] == approvalno
+            ):
+                return True
+        return False
+
+    def signoff(self, row, day, approvalno, source, namemapping={}):
+        """Record an independent sign-off for one business day and return its
+        surrogate key.
+
+        The sign-off is frozen: later corrections never rewrite it and facts
+        referencing the returned key keep it. Re-sending the same document
+        (same member, day, and approval number) returns the existing key
+        instead of creating a second version.
+        """
+        day = self._asday(day)
+        values = self._normalize(
+            row, namemapping, self.lookupatts + self.valueatts
+        )
+        document = {att: values[att] for att in self.lookupatts}
+        for version in self._lineageversions(
+            document, self.independentmarker
+        ):
+            if (
+                version[self.validfromatt] == day
+                and version[self.validtoatt] == day
+                and version[self.approvalatt] == approvalno
+            ):
+                return version[self.key]
+
+        newrow = {att: values[att] for att in self.valueatts}
+        newrow[self.validfromatt] = day
+        newrow[self.validtoatt] = day
+        newrow[self.approvalatt] = approvalno
+        newrow[self.lineageatt] = self.independentmarker
+        if self.sourceatt is not None:
+            newrow[self.sourceatt] = source
+        if self.versionatt is not None:
+            newrow[self.versionatt] = self._nextversionno(
+                self._memberversions(document)
+            )
+        return self.insert(newrow)
+
+    def applycorrection(
+        self,
+        row,
+        validfrom,
+        validto,
+        approvalno,
+        source,
+        namemapping={},
+        facttables=(),
+    ):
+        """Apply one approved, historical correction document atomically.
+
+        All business days from validfrom to validto (both inclusive) must have
+        the values held in row for the member identified by the lookup
+        attributes. The authoritative (current) lineage is rebuilt so that its
+        intervals stay disjoint: on a conflict the document with the highest
+        approval number governs the overlapping days, independently of the
+        arrival order.
+
+        Dimension rows are never deleted. A current row that is replaced is
+        frozen as a superseded version: it keeps its surrogate key, its real
+        interval, and its values. Facts already signed against that key are
+        immutable references and therefore keep resolving to the values they
+        recorded (for example an old shipment keeps pointing to the old
+        address). New facts and current reporting use the fresh current
+        versions. If restatement of facts is required, pass the affected
+        :class:`.FactTable` objects in facttables: every current-scope fact in
+        the document's day range is then re-pointed to the current version of
+        its business day, all in the same transaction, while independent
+        sign-offs and facts outside the range are never touched.
+
+        A re-sent document (same approval number) is ignored. The method does
+        not commit itself; wrap it in :meth:`correction` to make the application
+        atomic.
+
+        Arguments:
+
+        - row: a dict holding the values that are valid on the covered days.
+          It must contain the lookup attributes and the non-versioning
+          attributes. Values for the key and the versioning attributes are
+          ignored and set by the method.
+        - validfrom: the first business day (inclusive) covered by the
+          document.
+        - validto: the last business day (inclusive) covered by the document.
+        - approvalno: the approval number of the document.
+        - source: the origin of the document, stored in sourceatt when that
+          attribute is defined.
+        - namemapping: an optional namemapping (see module's documentation).
+        - facttables: an optional sequence of :class:`.FactTable` objects whose
+          current-scope facts inside the document's day range must be
+          re-pointed. Defaults to an empty sequence, meaning signed facts are
+          left immutable.
+
+        Return the sorted list of surrogate keys of the new authoritative
+        versions signed by the document. An empty list is returned for a
+        re-sent document.
+        """
+        if validto < validfrom:
+            raise ValueError(
+                "validto (%s) is before validfrom (%s)" % (validto, validfrom)
+            )
+        validfrom = self._asday(validfrom)
+        validto = self._asday(validto)
+
+        values = self._normalize(
+            row, namemapping, self.lookupatts + self.valueatts
+        )
+        document = {att: values[att] for att in self.lookupatts}
+        if self._alreadyprocessed(document, approvalno):
+            return []
+
+        oldcurrent = self._lineageversions(document, self.currentmarker)
+        desired = self._desiredcurrentsegments(
+            oldcurrent, values, validfrom, validto, approvalno, source
+        )
+        self._reconcilecurrent(document, oldcurrent, desired)
+
+        for facttable in facttables:
+            self.repointfacts(facttable, validfrom, validto)
+
+        return sorted(
+            segment[self.key]
+            for segment in self._lineageversions(document, self.currentmarker)
+            if segment[self.approvalatt] == approvalno
+        )
+
+    def _payloadof(self, version):
+        payload = {att: version[att] for att in self.valueatts}
+        payload[self.approvalatt] = version[self.approvalatt]
+        if self.sourceatt is not None:
+            payload[self.sourceatt] = version[self.sourceatt]
+        return payload
+
+    def _identity(self, start, end, payload):
+        valuesignature = tuple(
+            (att, payload[att]) for att in self.valueatts
+        )
+        source = payload[self.sourceatt] if self.sourceatt is not None else None
+        return (
+            start,
+            end,
+            payload[self.approvalatt],
+            source,
+            valuesignature,
+        )
+
+    def _desiredcurrentsegments(
+        self, oldcurrent, values, validfrom, validto, approvalno, source
+    ):
+        corrected = {att: values[att] for att in self.valueatts}
+        corrected[self.approvalatt] = approvalno
+        if self.sourceatt is not None:
+            corrected[self.sourceatt] = source
+
+        pending = [(validfrom, validto)]
+        segments = []
+        for version in oldcurrent:
+            start = version[self.validfromatt]
+            end = version[self.validtoatt]
+            payload = self._payloadof(version)
+
+            if end < validfrom or start > validto:
+                segments.append((start, end, payload))
+                continue
+
+            overlapstart = max(start, validfrom)
+            overlapend = min(end, validto)
+            if start < overlapstart:
+                segments.append(
+                    (start, self._adddays(overlapstart, -1), dict(payload))
+                )
+            if overlapend < end:
+                segments.append(
+                    (self._adddays(overlapend, 1), end, dict(payload))
+                )
+
+            if version[self.approvalatt] > approvalno:
+                # The already confirmed, higher approval keeps governing.
+                segments.append((overlapstart, overlapend, dict(payload)))
+            else:
+                segments.append(
+                    (overlapstart, overlapend, dict(corrected))
+                )
+            pending = self._removeinterval(pending, overlapstart, overlapend)
+
+        for start, end in pending:
+            segments.append((start, end, dict(corrected)))
+        return self._mergesegments(segments)
+
+    def _removeinterval(self, intervals, removestart, removeend):
+        result = []
+        for start, end in intervals:
+            if end < removestart or start > removeend:
+                result.append((start, end))
+                continue
+            if start < removestart:
+                result.append((start, self._adddays(removestart, -1)))
+            if removeend < end:
+                result.append((self._adddays(removeend, 1), end))
+        return result
+
+    def _mergesegments(self, segments):
+        segments = sorted(segments, key=lambda segment: segment[0])
+        merged = []
+        for start, end, payload in segments:
+            if merged:
+                prevstart, prevend, prevpayload = merged[-1]
+                if self._adddays(prevend, 1) == start and prevpayload == payload:
+                    merged[-1] = (prevstart, end, prevpayload)
+                    continue
+            merged.append((start, end, payload))
+        return merged
+
+    def _reconcilecurrent(self, document, oldcurrent, desired):
+        desiredbyidentity = {}
+        for start, end, payload in desired:
+            desiredbyidentity.setdefault(
+                self._identity(start, end, payload), (start, end, payload)
+            )
+
+        keptidentities = set()
+        for version in oldcurrent:
+            identity = self._identity(
+                version[self.validfromatt],
+                version[self.validtoatt],
+                self._payloadof(version),
+            )
+            if identity in desiredbyidentity and identity not in keptidentities:
+                keptidentities.add(identity)
+            else:
+                # The row no longer matches the authoritative timeline. Freeze
+                # it instead of deleting it so signed facts keep resolving.
+                self._freezeversion(version[self.key])
+
+        nextversionno = self._nextversionno(self._memberversions(document))
+        for start, end, payload in desired:
+            identity = self._identity(start, end, payload)
+            if identity in keptidentities:
+                continue
+            newrow = dict(payload)
+            newrow[self.lineageatt] = self.currentmarker
+            newrow[self.validfromatt] = start
+            newrow[self.validtoatt] = end
+            if self.versionatt is not None:
+                newrow[self.versionatt] = nextversionno
+                nextversionno += 1
+            self.insert(newrow)
+
+    def _nextversionno(self, oldversions):
+        if self.versionatt is None:
+            return None
+        highest = 0
+        for version in oldversions:
+            number = version[self.versionatt]
+            if number is not None and number > highest:
+                highest = number
+        return highest + 1
+
+    def _freezeversion(self, keyvalue):
+        sql = "UPDATE %s SET %s = %%(%s)s WHERE %s = %%(%s)s" % (
+            self.name,
+            self.quote(self.lineageatt),
+            self.lineageatt,
+            self.quote(self.key),
+            self.key,
+        )
+        self.targetconnection.execute(
+            sql,
+            {self.lineageatt: self.supersededmarker, self.key: keyvalue},
+        )
+
+    def _adddays(self, day, delta):
+        if hasattr(day, "toordinal") and hasattr(day, "fromordinal"):
+            return day.fromordinal(day.toordinal() + delta)
+        from datetime import date
+
+        parsed = pygrametl.ymdparser(day)
+        return date.fromordinal(parsed.toordinal() + delta).strftime("%Y-%m-%d")
+
+    def _asday(self, value):
+        if hasattr(value, "year") and hasattr(value, "month"):
+            return value
+        return pygrametl.ymdparser(value)
+
+    def _factdateatt(self, facttable):
+        if self.factdateatt is not None and self.factdateatt in facttable.all:
+            return self.factdateatt
+        for candidate in ("day", "date", "businessday", "dayid"):
+            if candidate in facttable.all:
+                return candidate
+        raise RuntimeError(
+            "No business day attribute found in fact table '%s'"
+            % (facttable.name,)
+        )
+
+    def _isindependentscope(self, facttable, factrow):
+        if self.factscopeatt is None or self.factscopeatt not in facttable.all:
+            return False
+        return factrow[self.factscopeatt] == self.independentmarker
+
+    def repointfacts(self, facttable, validfrom, validto):
+        """Re-point current-scope facts of one fact table for a day range.
+
+        Every fact whose business day is in the closed interval
+        [validfrom, validto] and which references this dimension is updated to
+        the current version valid on that business day. Independent-scope
+        facts and facts outside the range are left untouched. The update runs
+        in the caller's transaction, so either the whole range is restated or
+        none of it is. Dimension rows and their surrogate keys are not
+        changed.
+        """
+        validfrom = self._asday(validfrom)
+        validto = self._asday(validto)
+        dayatt = self._factdateatt(facttable)
+        sql = "SELECT %s FROM %s WHERE %s >= %%(_vf_)s AND %s <= %%(_vt_)s" % (
+            ", ".join(facttable.quotelist(facttable.all)),
+            facttable.name,
+            facttable.quote(dayatt),
+            facttable.quote(dayatt),
+        )
+        self.targetconnection.execute(
+            sql, {"_vf_": validfrom, "_vt_": validto}
+        )
+        factrows = [
+            factrow
+            for factrow in self.targetconnection.rowfactory(facttable.all)
+        ]
+
+        newkeyparam = "__new" + self.key + "__"
+        membercache = {}
+        for factrow in factrows:
+            if self._isindependentscope(facttable, factrow):
+                continue
+            oldkey = factrow[self.key]
+            if oldkey not in membercache:
+                dimensionrow = self.getbykey(oldkey)
+                membercache[oldkey] = {
+                    att: dimensionrow[att] for att in self.lookupatts
+                }
+            day = self._asday(factrow[dayatt])
+            try:
+                newkey = self.keyasof(membercache[oldkey], day)
+            except LookupError:
+                # No authoritative version covers this fact's day, so leave
+                # the immutable reference untouched.
+                continue
+            if newkey == oldkey:
+                continue
+            setsql = "%s = %%(%s)s" % (
+                facttable.quote(self.key),
+                newkeyparam,
+            )
+            wheresql = " AND ".join(
+                [
+                    "%s = %%(%s)s" % (facttable.quote(k), k)
+                    for k in facttable.keyrefs
+                ]
+            )
+            arguments = dict(factrow)
+            arguments[newkeyparam] = newkey
+            self.targetconnection.execute(
+                "UPDATE %s SET %s WHERE %s"
+                % (facttable.name, setsql, wheresql),
+                arguments,
+            )
+
+    def versions(self, row, namemapping={}):
+        """Return every version of the member across all lineages, ordered on
+        the valid interval."""
+        document = self._normalize(row, namemapping, self.lookupatts)
+        return self._memberversions(document)
+
+    def currentversions(self, row, namemapping={}):
+        """Return the disjoint, authoritative versions of the member."""
+        document = self._normalize(row, namemapping, self.lookupatts)
+        return self._lineageversions(document, self.currentmarker)
+
+    def supersededversions(self, row, namemapping={}):
+        """Return the frozen, previously authoritative versions of the member.
+
+        These rows kept their surrogate keys and original intervals; facts that
+        reference them therefore still resolve to the values they recorded.
+        """
+        document = self._normalize(row, namemapping, self.lookupatts)
+        return self._lineageversions(document, self.supersededmarker)
+
+    def versionsasof(self, row, when, namemapping={}):
+        """Return all versions of the member valid at the given business day.
+
+        Current, superseded, and independently signed versions are all
+        returned, each with its surrogate key, real valid interval, approval
+        number, lineage, and source. An empty list is returned if no version was
+        valid on that day.
+        """
+        when = self._asday(when)
+        document = self._normalize(row, namemapping, self.lookupatts)
+        return [
+            version
+            for version in self._memberversions(document)
+            if version[self.validfromatt] <= when <= version[self.validtoatt]
+        ]
+
+    def keyasof(self, row, when, namemapping={}):
+        """Return the authoritative surrogate key valid on a business day.
+
+        Only the current lineage is considered. Raise a LookupError if no
+        authoritative version was valid on that day.
+        """
+        versions = [
+            version
+            for version in self.versionsasof(row, when, namemapping)
+            if version[self.lineageatt] == self.currentmarker
+        ]
+        if not versions:
+            raise LookupError("No version valid at %s for %s" % (when, row))
+        return versions[0][self.key]
+
+    def independentkey(self, row, when, approvalno, namemapping={}):
+        """Return the key of the independent sign-off valid on a business day
+        for the given approval number. Raise a LookupError if none exists."""
+        for version in self.versionsasof(row, when, namemapping):
+            if (
+                version[self.lineageatt] == self.independentmarker
+                and version[self.approvalatt] == approvalno
+            ):
+                return version[self.key]
+        raise LookupError(
+            "No independent sign-off with approval %s at %s" % (approvalno, when)
+        )
 
 
 # NB: SnowflakedDimension's methods may have side-effects:

@@ -507,6 +507,91 @@ attribute indicating when this version of the row was deemed obsolete, and an
 incremented version number is added to the new row indicating that this is a
 newer version of an existing row.
 
+HistoricalCorrectionDimension
+------------------------------
+:class:`.HistoricalCorrectionDimension` extends :class:`.SlowlyChangingDimension`
+with support for late, historical corrections that are effective on given
+business days instead of only from "now". Every version stores the closed
+interval of days it was valid for, the approval number of the document that
+signed it, its lineage, and its source. Three lineages coexist for a member: an
+authoritative lineage whose disjoint intervals are rebuilt by approved
+corrections; superseded versions, which are previous authoritative rows that
+are never deleted but frozen with their original surrogate keys and intervals
+so facts already signed against them keep resolving to the values they
+recorded; and frozen, independent sign-offs (created with
+:meth:`.HistoricalCorrectionDimension.signoff`). A correction is applied
+atomically with :meth:`.HistoricalCorrectionDimension.applycorrection` inside
+the :meth:`.HistoricalCorrectionDimension.correction` context manager.
+Re-sending an already processed document (the same approval number) is a
+no-op, and on a conflict the document with the highest approval number governs
+the overlapping days independently of when it arrives. Signed facts are
+immutable by default; when restatement is required, the affected
+:class:`.FactTable` objects are passed to ``applycorrection`` or updated with
+the scoped :meth:`.HistoricalCorrectionDimension.repointfacts`, which moves
+only current-scope facts inside the document's day range. Independent
+sign-offs and unrelated members are never touched.
+
+.. code-block:: python
+
+    import psycopg2
+    import pygrametl
+    from pygrametl.tables import HistoricalCorrectionDimension
+
+    pgconn = psycopg2.connect("""host='localhost' dbname='dw' user='dwuser'
+				      password='dwpass'""")
+    conn = pygrametl.ConnectionWrapper(connection=pgconn)
+
+    addressDimension = HistoricalCorrectionDimension(
+	name='customeraddress',
+	key='addrkey',
+	attributes=['cid', 'address', 'validfrom', 'validto', 'approvalno',
+		    'lineage', 'source', 'version'],
+	lookupatts=['cid'],
+	validfromatt='validfrom',
+	validtoatt='validto',
+	approvalatt='approvalno',
+	lineageatt='lineage',
+	sourceatt='source',
+	versionatt='version',
+	factdateatt='day',
+	factscopeatt='scope')
+
+    # An independent sign-off for a day that is outside any correction. The
+    # returned key is frozen and never rewritten.
+    fridaykey = addressDimension.signoff(
+	{'cid': 1, 'address': 'B'}, day='2024-01-05',
+	approvalno=11, source='friday-document')
+    conn.commit()
+
+    # A first correction states that Tuesday-Thursday were address C. It is
+    # committed atomically by the correction() context manager. The old row is
+    # frozen as superseded instead of deleted, keeping its surrogate key.
+    with addressDimension.correction():
+	addressDimension.applycorrection(
+	    {'cid': 1, 'address': 'C'},
+	    validfrom='2024-01-02', validto='2024-01-04',
+	    approvalno=200, source='correction-1')
+
+    # A later, higher-approval correction changes only Wednesday to D while
+    # Tuesday and Thursday remain C. Re-sending approval 200 would be a no-op.
+    # Passing facttables restates the affected current-scope facts in the same
+    # transaction; without it, signed facts stay immutable.
+    with addressDimension.correction():
+	addressDimension.applycorrection(
+	    {'cid': 1, 'address': 'D'},
+	    validfrom='2024-01-03', validto='2024-01-03',
+	    approvalno=300, source='correction-2')
+
+    # The authoritative key valid on each business day can be queried directly
+    wednesday = addressDimension.keyasof({'cid': 1}, '2024-01-03')
+
+    # Frozen, previously authoritative rows remain readable for auditing and
+    # for facts that still reference their surrogate keys.
+    oldversions = addressDimension.supersededversions({'cid': 1})
+
+    conn.commit()
+    conn.close()
+
 SnowflakedDimension
 -------------------
 :class:`.SnowflakedDimension` represents a snowflaked dimension as a single
