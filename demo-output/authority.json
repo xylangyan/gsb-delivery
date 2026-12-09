@@ -1,0 +1,6 @@
+{
+  "issuer": "GSB1109-CabinetListAuthority",
+  "algorithm": "HMAC-SHA256",
+  "secret": "gsb1109-cabinet-list-demo-secret",
+  "note": "演示用固定密钥；生产应由签发源密钥管理注入。"
+}

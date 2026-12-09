@@ -1,0 +1,81 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-NEW",
+  "cabinet_label_zh": "新柜（收 ISBN-13：978 与 979）",
+  "list_id": "LIST-CAB-NEW",
+  "version": "CAB-NEW@43cdc1ab9283",
+  "revision": 4,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "43cdc1ab92836e8f8795e1c30d79c129be77ab1a10854e553b9138208120a771",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 2
+  },
+  "entries": [
+    {
+      "registration_id": "R-WD-CO-N",
+      "cabinet_id": "CAB-NEW",
+      "raw_number": "978-7-89000-001-3",
+      "compact": "9787890000013",
+      "isbn_generation": "ISBN13-978",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-WD-N"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787890000013",
+      "edition_id": "ED-WD-CO",
+      "source_id": "SRC-WD",
+      "publisher_literal": "撤票合发出版方",
+      "registered_at": "2026-10-14",
+      "conflict_edition_ids": [
+        "ED-WD-CO"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-WD"
+    },
+    {
+      "registration_id": "R-WD-979",
+      "cabinet_id": "CAB-NEW",
+      "raw_number": "9791234567896",
+      "compact": "9791234567896",
+      "isbn_generation": "ISBN13-979",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-WD-9"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9791234567896",
+      "edition_id": "ED-WD-979",
+      "source_id": "SRC-W9",
+      "publisher_literal": "撤票九七九出版方",
+      "registered_at": "2026-10-15",
+      "conflict_edition_ids": [
+        "ED-WD-979"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-WD"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-NEW-43cdc1ab92",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "43cdc1ab92836e8f8795e1c30d79c129be77ab1a10854e553b9138208120a771",
+    "digest": "8144bf1cb1fd19d8ad46b701f658f5bc43ed398ffa119234a9d8bd5c9d37bf9a",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

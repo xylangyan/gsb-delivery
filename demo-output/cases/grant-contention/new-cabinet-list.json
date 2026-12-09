@@ -1,0 +1,26 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-NEW",
+  "cabinet_label_zh": "新柜（收 ISBN-13：978 与 979）",
+  "list_id": "LIST-CAB-NEW",
+  "version": "CAB-NEW@4f53cda18c2b",
+  "revision": 2,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 0
+  },
+  "entries": [],
+  "credential": {
+    "credential_id": "CRED-CAB-NEW-4f53cda18c",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "digest": "c381de2bb3d8a45d55abfd555c40f4026081262ba1c093de103c0cec29d0ee9a",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

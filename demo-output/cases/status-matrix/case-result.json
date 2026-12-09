@@ -1,0 +1,134 @@
+{
+  "case_id": "GSB1109-PERSONAL-62414-status-matrix",
+  "title": "两柜重开名单的五态分类矩阵",
+  "status": "ready_with_conflicts",
+  "metrics": {
+    "cabinet_list_status_counts": {
+      "CAB-OLD": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 1,
+        "missing_evidence": 1,
+        "edition_conflict": 1,
+        "ready": 1
+      },
+      "CAB-NEW": {
+        "invalid_isbn": 1,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 1,
+        "ready": 1
+      }
+    },
+    "registrations_total": 7,
+    "tickets_total": 0,
+    "tickets_committed": 0,
+    "tickets_blocked_or_rejected": 0,
+    "reservations_total": 0,
+    "reservations_fulfilled": 0,
+    "max_complete_reservations": 0,
+    "conflicts_total": 1,
+    "conflicts_by_kind": {
+      "edition_conflict": 1
+    },
+    "allocation_units": 0,
+    "coissue_fulfillments": 0
+  },
+  "fulfillments": [],
+  "unfulfilled": [],
+  "conflicts": [
+    {
+      "conflict_id": "CF-EDITION-001",
+      "kind": "edition_conflict",
+      "resource": "9781857982183",
+      "detail": "合法号类 9781857982183（ISBN-10 与其 978-13 互转等价）被 2 个稳定书版登记：['ED-ST-CA', 'ED-ST-CB']；出版者字面相同（['同字面出版方']）不构成同一书版证据。该号类下全部条目标记书版冲突，不进入共同合法名单。",
+      "parties": [
+        {
+          "ticket_id": null,
+          "registration_ids": [
+            "R-ST-CA"
+          ],
+          "source_ids": [
+            "SRC-STA"
+          ],
+          "edition_ids": [
+            "ED-ST-CA"
+          ],
+          "numbers": [
+            "1-85798-218-5"
+          ],
+          "cabinet_ids": [
+            "CAB-OLD"
+          ],
+          "solo_feasible": null
+        },
+        {
+          "ticket_id": null,
+          "registration_ids": [
+            "R-ST-CB"
+          ],
+          "source_ids": [
+            "SRC-STB"
+          ],
+          "edition_ids": [
+            "ED-ST-CB"
+          ],
+          "numbers": [
+            "978-1-85798-218-3"
+          ],
+          "cabinet_ids": [
+            "CAB-NEW"
+          ],
+          "solo_feasible": null
+        }
+      ],
+      "created_at": "2026-12-10T08:00:00Z",
+      "disposition": "blocked_in_lists",
+      "winner_ticket_id": null,
+      "blocked_ticket_ids": [],
+      "solo_feasible": null
+    }
+  ],
+  "ticket_outcomes": [],
+  "list_versions": {
+    "CAB-OLD": {
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@01d8349b8736",
+      "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-01d8349b87",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+        "digest": "820c9dace7e084f0149d682e42b148fcbfeb52fab8336206ec581289d13629c3",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 1,
+        "missing_evidence": 1,
+        "edition_conflict": 1,
+        "ready": 1
+      }
+    },
+    "CAB-NEW": {
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@1b81971c6b13",
+      "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-1b81971c6b",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+        "digest": "035bd737d21033bcf96f4134a94c1c724216056f3ed380fa5dcffe10a73e6805",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 1,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 1,
+        "ready": 1
+      }
+    }
+  }
+}

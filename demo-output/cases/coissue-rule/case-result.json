@@ -1,0 +1,159 @@
+{
+  "case_id": "GSB1109-PERSONAL-62414-coissue-rule",
+  "title": "互转但签源身份不合的合发被拒绝并登记",
+  "status": "ready_with_conflicts",
+  "metrics": {
+    "cabinet_list_status_counts": {
+      "CAB-OLD": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      },
+      "CAB-NEW": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      }
+    },
+    "registrations_total": 2,
+    "tickets_total": 1,
+    "tickets_committed": 0,
+    "tickets_blocked_or_rejected": 0,
+    "reservations_total": 1,
+    "reservations_fulfilled": 0,
+    "max_complete_reservations": 0,
+    "conflicts_total": 1,
+    "conflicts_by_kind": {
+      "coissue_identity_mismatch": 1
+    },
+    "allocation_units": 0,
+    "coissue_fulfillments": 0
+  },
+  "fulfillments": [],
+  "unfulfilled": [
+    {
+      "reservation_id": "RES-RULE-CO",
+      "library_id": "LIB-RULE",
+      "edition_id": "ED-RULE",
+      "reason": "预约 RES-RULE-CO（书版 ED-RULE）申请旧新号合发；旧新号虽互转（类 9787890000013），但两登记来源 SRC-X 与 SRC-Y 不一致；按规则拒绝合发。",
+      "reason_code": "coissue_identity_mismatch"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "CF-COISSUE-RES-RULE-CO",
+      "kind": "coissue_identity_mismatch",
+      "resource": "9787890000013",
+      "detail": "预约 RES-RULE-CO（书版 ED-RULE）申请旧新号合发；旧新号虽互转（类 9787890000013），但两登记来源 SRC-X 与 SRC-Y 不一致；按规则拒绝合发。",
+      "parties": [
+        {
+          "ticket_id": "T-RULE",
+          "registration_ids": [
+            "R-CR-O"
+          ],
+          "source_ids": [
+            "SRC-X"
+          ],
+          "edition_ids": [
+            "ED-RULE"
+          ],
+          "numbers": [
+            "7-89000-001-4"
+          ],
+          "cabinet_ids": [
+            "CAB-OLD"
+          ],
+          "solo_feasible": null
+        },
+        {
+          "ticket_id": "T-RULE",
+          "registration_ids": [
+            "R-CR-N"
+          ],
+          "source_ids": [
+            "SRC-Y"
+          ],
+          "edition_ids": [
+            "ED-RULE"
+          ],
+          "numbers": [
+            "978-7-89000-001-3"
+          ],
+          "cabinet_ids": [
+            "CAB-NEW"
+          ],
+          "solo_feasible": null
+        }
+      ],
+      "created_at": "2026-12-10T08:00:00Z",
+      "disposition": "refused",
+      "winner_ticket_id": null,
+      "blocked_ticket_ids": [],
+      "solo_feasible": null
+    }
+  ],
+  "ticket_outcomes": [
+    {
+      "ticket_id": "T-RULE",
+      "grant_id": "BG-RULE",
+      "status": "not_committed",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-CR-O",
+        "R-CR-N"
+      ],
+      "committed_registration_ids": [],
+      "fulfillment_ids": [],
+      "reasons": [
+        "当前预约集合未要求兑现本票清单"
+      ]
+    }
+  ],
+  "list_versions": {
+    "CAB-OLD": {
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@fbbeebf3de56",
+      "content_sha256": "fbbeebf3de5616029b3616f82a26f0bd45149e5ae710b64a9a98c9b234e8c308",
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-fbbeebf3de",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "fbbeebf3de5616029b3616f82a26f0bd45149e5ae710b64a9a98c9b234e8c308",
+        "digest": "df4977d53de8dd0ad8caa6a7aad310ca9a99e36c4789d9f3ecbd6920551015c1",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      }
+    },
+    "CAB-NEW": {
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@069f8063b634",
+      "content_sha256": "069f8063b634d83f2df1fc1117081310e1a8e142fd0c7fc2a0d2e17511aff8c5",
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-069f8063b6",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "069f8063b634d83f2df1fc1117081310e1a8e142fd0c7fc2a0d2e17511aff8c5",
+        "digest": "eb67e7afbc69ccbfc96ed54cabd5af670e8c070a7121bfdfb3d6e7f791f4df5d",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-OLD",
+  "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+  "list_id": "LIST-CAB-OLD",
+  "version": "CAB-OLD@f40b818d0976",
+  "revision": 3,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 1
+  },
+  "entries": [
+    {
+      "registration_id": "R-NC-CO-O",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "7-302-12345-4",
+      "compact": "7302123454",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-NC-O"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787302123453",
+      "edition_id": "ED-NC",
+      "source_id": "SRC-NC-CO",
+      "publisher_literal": "争号书版出版方",
+      "registered_at": "2026-10-05",
+      "conflict_edition_ids": [
+        "ED-NC"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-NC-CO"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-OLD-f40b818d09",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+    "digest": "de7d3a2c26c8dbe7067eb8798f5caa87d41ff6e1d9979d51b8389460b218bd1d",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

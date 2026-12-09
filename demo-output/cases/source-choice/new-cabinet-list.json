@@ -1,0 +1,54 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-NEW",
+  "cabinet_label_zh": "新柜（收 ISBN-13：978 与 979）",
+  "list_id": "LIST-CAB-NEW",
+  "version": "CAB-NEW@9f7ad17aea40",
+  "revision": 2,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "9f7ad17aea409a5c90937fc6815bbec06d77019078e50f5410d23ad08ed45115",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 1
+  },
+  "entries": [
+    {
+      "registration_id": "R-CH2",
+      "cabinet_id": "CAB-NEW",
+      "raw_number": "978-7-302-12345-3",
+      "compact": "9787302123453",
+      "isbn_generation": "ISBN13-978",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-CH2"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787302123453",
+      "edition_id": "ED-CHOOSE",
+      "source_id": "SRC-C2",
+      "publisher_literal": "选书版出版方",
+      "registered_at": "2026-10-03",
+      "conflict_edition_ids": [
+        "ED-CHOOSE"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-CH2"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-NEW-9f7ad17aea",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "9f7ad17aea409a5c90937fc6815bbec06d77019078e50f5410d23ad08ed45115",
+    "digest": "cb1a245db104e3a2090b41dd63180634878a3945b2924784c53a3c368cf21006",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

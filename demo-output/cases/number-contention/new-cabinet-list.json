@@ -1,0 +1,81 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-NEW",
+  "cabinet_label_zh": "新柜（收 ISBN-13：978 与 979）",
+  "list_id": "LIST-CAB-NEW",
+  "version": "CAB-NEW@cfb78d9be9e2",
+  "revision": 3,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 2
+  },
+  "entries": [
+    {
+      "registration_id": "R-NC-CO-N",
+      "cabinet_id": "CAB-NEW",
+      "raw_number": "978-7-302-12345-3",
+      "compact": "9787302123453",
+      "isbn_generation": "ISBN13-978",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-NC-N"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787302123453",
+      "edition_id": "ED-NC",
+      "source_id": "SRC-NC-CO",
+      "publisher_literal": "争号书版出版方",
+      "registered_at": "2026-10-05",
+      "conflict_edition_ids": [
+        "ED-NC"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-NC-CO"
+    },
+    {
+      "registration_id": "R-NC-DUP",
+      "cabinet_id": "CAB-NEW",
+      "raw_number": "978-7-302-12345-3",
+      "compact": "9787302123453",
+      "isbn_generation": "ISBN13-978",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-NC-DUP"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787302123453",
+      "edition_id": "ED-NC",
+      "source_id": "SRC-NC-DUP",
+      "publisher_literal": "争号书版出版方",
+      "registered_at": "2026-10-06",
+      "conflict_edition_ids": [
+        "ED-NC"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-NC-SOLO"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-NEW-cfb78d9be9",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+    "digest": "84beb7476e89a9da45093227d61213790cd2c6e0bfe2ab5c79d1a573187fc742",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

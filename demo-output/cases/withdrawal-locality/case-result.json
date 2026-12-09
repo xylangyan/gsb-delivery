@@ -1,0 +1,200 @@
+{
+  "case_id": "GSB1109-PERSONAL-62414-withdrawal",
+  "title": "撤票前计划（含 50,000 无关书目）",
+  "status": "ready",
+  "metrics": {
+    "cabinet_list_status_counts": {
+      "CAB-OLD": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      },
+      "CAB-NEW": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      }
+    },
+    "registrations_total": 4,
+    "tickets_total": 2,
+    "tickets_committed": 2,
+    "tickets_blocked_or_rejected": 0,
+    "reservations_total": 3,
+    "reservations_fulfilled": 3,
+    "max_complete_reservations": 3,
+    "conflicts_total": 0,
+    "conflicts_by_kind": {},
+    "allocation_units": 4,
+    "coissue_fulfillments": 1
+  },
+  "fulfillments": [
+    {
+      "reservation_id": "RES-OTHER",
+      "library_id": "LIB-OTHER",
+      "edition_id": "ED-OTHER",
+      "kind": "single",
+      "ticket_id": "T-OTHER",
+      "grant_id": "BG-OTHER",
+      "selected_source_id": "SRC-OTHER",
+      "coissue_group_id": null,
+      "complete": true,
+      "units": [
+        {
+          "registration_id": "R-OTHER",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "0-306-40615-2",
+          "compact": "0306406152",
+          "canonical_key": "9780306406157",
+          "isbn_generation": "ISBN10",
+          "source_id": "SRC-OTHER",
+          "edition_id": "ED-OTHER"
+        }
+      ]
+    },
+    {
+      "reservation_id": "RES-WD-979",
+      "library_id": "LIB-WD",
+      "edition_id": "ED-WD-979",
+      "kind": "single",
+      "ticket_id": "T-WD",
+      "grant_id": "BG-WD",
+      "selected_source_id": "SRC-W9",
+      "coissue_group_id": null,
+      "complete": true,
+      "units": [
+        {
+          "registration_id": "R-WD-979",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "9791234567896",
+          "compact": "9791234567896",
+          "canonical_key": "9791234567896",
+          "isbn_generation": "ISBN13-979",
+          "source_id": "SRC-W9",
+          "edition_id": "ED-WD-979"
+        }
+      ]
+    },
+    {
+      "reservation_id": "RES-WD-CO",
+      "library_id": "LIB-WD",
+      "edition_id": "ED-WD-CO",
+      "kind": "coissue",
+      "ticket_id": "T-WD",
+      "grant_id": "BG-WD",
+      "selected_source_id": "SRC-WD",
+      "coissue_group_id": "CO-RES-WD-CO-9787890000",
+      "complete": true,
+      "units": [
+        {
+          "registration_id": "R-WD-CO-O",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "7-89000-001-4",
+          "compact": "7890000014",
+          "canonical_key": "9787890000013",
+          "isbn_generation": "ISBN10",
+          "source_id": "SRC-WD",
+          "edition_id": "ED-WD-CO"
+        },
+        {
+          "registration_id": "R-WD-CO-N",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "978-7-89000-001-3",
+          "compact": "9787890000013",
+          "canonical_key": "9787890000013",
+          "isbn_generation": "ISBN13-978",
+          "source_id": "SRC-WD",
+          "edition_id": "ED-WD-CO"
+        }
+      ]
+    }
+  ],
+  "unfulfilled": [],
+  "conflicts": [],
+  "ticket_outcomes": [
+    {
+      "ticket_id": "T-WD",
+      "grant_id": "BG-WD",
+      "status": "committed",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-WD-CO-O",
+        "R-WD-CO-N",
+        "R-WD-979"
+      ],
+      "committed_registration_ids": [
+        "R-WD-979",
+        "R-WD-CO-N",
+        "R-WD-CO-O"
+      ],
+      "fulfillment_ids": [
+        "FUL-RES-WD-979",
+        "FUL-RES-WD-CO"
+      ],
+      "reasons": []
+    },
+    {
+      "ticket_id": "T-OTHER",
+      "grant_id": "BG-OTHER",
+      "status": "committed",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-OTHER"
+      ],
+      "committed_registration_ids": [
+        "R-OTHER"
+      ],
+      "fulfillment_ids": [
+        "FUL-RES-OTHER"
+      ],
+      "reasons": []
+    }
+  ],
+  "list_versions": {
+    "CAB-OLD": {
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@ced92ddf6fdb",
+      "content_sha256": "ced92ddf6fdbad7668a0e0518dd14982675ba4698fc5566a7e930fd59347e366",
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-ced92ddf6f",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "ced92ddf6fdbad7668a0e0518dd14982675ba4698fc5566a7e930fd59347e366",
+        "digest": "57fa374032fe4b137db9a2efb7e40819a3ed5d597cd46a2e59163e41804184be",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      }
+    },
+    "CAB-NEW": {
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@43cdc1ab9283",
+      "content_sha256": "43cdc1ab92836e8f8795e1c30d79c129be77ab1a10854e553b9138208120a771",
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-43cdc1ab92",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "43cdc1ab92836e8f8795e1c30d79c129be77ab1a10854e553b9138208120a771",
+        "digest": "8144bf1cb1fd19d8ad46b701f658f5bc43ed398ffa119234a9d8bd5c9d37bf9a",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      }
+    }
+  }
+}

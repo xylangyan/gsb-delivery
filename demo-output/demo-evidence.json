@@ -1,0 +1,1498 @@
+{
+  "schema": "gsb1109-cabinet-demo-evidence/v1",
+  "clock": "2026-12-10T08:00:00Z",
+  "cases": {
+    "main": {
+      "case_id": "GSB1109-PERSONAL-62414-main",
+      "title": "主叙事：甲/乙书版陷阱 + 合法合发 + 979 新号",
+      "status": "ready_with_conflicts",
+      "metrics": {
+        "cabinet_list_status_counts": {
+          "CAB-OLD": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 1,
+            "ready": 1
+          },
+          "CAB-NEW": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 1,
+            "ready": 2
+          }
+        },
+        "registrations_total": 5,
+        "tickets_total": 4,
+        "tickets_committed": 2,
+        "tickets_blocked_or_rejected": 2,
+        "reservations_total": 4,
+        "reservations_fulfilled": 2,
+        "max_complete_reservations": 2,
+        "conflicts_total": 1,
+        "conflicts_by_kind": {
+          "edition_conflict": 1
+        },
+        "allocation_units": 3,
+        "coissue_fulfillments": 1
+      },
+      "fulfillments": [
+        {
+          "reservation_id": "RES-979",
+          "library_id": "LIB-NORTH",
+          "edition_id": "ED-979-ONLY",
+          "kind": "single",
+          "ticket_id": "T-979",
+          "grant_id": "BG-QW",
+          "selected_source_id": "SRC-979",
+          "coissue_group_id": null,
+          "complete": true,
+          "units": [
+            {
+              "registration_id": "R-979",
+              "cabinet_id": "CAB-NEW",
+              "raw_number": "9791234567896",
+              "compact": "9791234567896",
+              "canonical_key": "9791234567896",
+              "isbn_generation": "ISBN13-979",
+              "source_id": "SRC-979",
+              "edition_id": "ED-979-ONLY"
+            }
+          ]
+        },
+        {
+          "reservation_id": "RES-QW-CO",
+          "library_id": "LIB-CENTRAL",
+          "edition_id": "ED-QW-STD",
+          "kind": "coissue",
+          "ticket_id": "T-QW-CO",
+          "grant_id": "BG-QW",
+          "selected_source_id": "SRC-QW",
+          "coissue_group_id": "CO-RES-QW-CO-9787111400",
+          "complete": true,
+          "units": [
+            {
+              "registration_id": "R-QW-OLD",
+              "cabinet_id": "CAB-OLD",
+              "raw_number": "7-111-40000-3",
+              "compact": "7111400003",
+              "canonical_key": "9787111400004",
+              "isbn_generation": "ISBN10",
+              "source_id": "SRC-QW",
+              "edition_id": "ED-QW-STD"
+            },
+            {
+              "registration_id": "R-QW-NEW",
+              "cabinet_id": "CAB-NEW",
+              "raw_number": "978-7-111-40000-4",
+              "compact": "9787111400004",
+              "canonical_key": "9787111400004",
+              "isbn_generation": "ISBN13-978",
+              "source_id": "SRC-QW",
+              "edition_id": "ED-QW-STD"
+            }
+          ]
+        }
+      ],
+      "unfulfilled": [
+        {
+          "reservation_id": "RES-JIA",
+          "library_id": "LIB-EAST",
+          "edition_id": "ED-JIA",
+          "reason": "关联票 T-TRAP-A 清单含不可领条目，按票整体阻断：R-TRAP-OLD: edition_conflict",
+          "reason_code": "ticket_blocked_not_claimable"
+        },
+        {
+          "reservation_id": "RES-YI",
+          "library_id": "LIB-WEST",
+          "edition_id": "ED-YI",
+          "reason": "关联票 T-TRAP-B 清单含不可领条目，按票整体阻断：R-TRAP-NEW: edition_conflict",
+          "reason_code": "ticket_blocked_not_claimable"
+        }
+      ],
+      "conflicts": [
+        {
+          "conflict_id": "CF-EDITION-001",
+          "kind": "edition_conflict",
+          "resource": "9781857982183",
+          "detail": "合法号类 9781857982183（ISBN-10 与其 978-13 互转等价）被 2 个稳定书版登记：['ED-JIA', 'ED-YI']；出版者字面相同（['青梧出版传媒有限公司']）不构成同一书版证据。该号类下全部条目标记书版冲突，不进入共同合法名单。",
+          "parties": [
+            {
+              "ticket_id": "T-TRAP-A",
+              "registration_ids": [
+                "R-TRAP-OLD"
+              ],
+              "source_ids": [
+                "SRC-A"
+              ],
+              "edition_ids": [
+                "ED-JIA"
+              ],
+              "numbers": [
+                "1-85798-218-5"
+              ],
+              "cabinet_ids": [
+                "CAB-OLD"
+              ],
+              "solo_feasible": null
+            },
+            {
+              "ticket_id": "T-TRAP-B",
+              "registration_ids": [
+                "R-TRAP-NEW"
+              ],
+              "source_ids": [
+                "SRC-B"
+              ],
+              "edition_ids": [
+                "ED-YI"
+              ],
+              "numbers": [
+                "978-1-85798-218-3"
+              ],
+              "cabinet_ids": [
+                "CAB-NEW"
+              ],
+              "solo_feasible": null
+            }
+          ],
+          "created_at": "2026-12-10T08:00:00Z",
+          "disposition": "blocked_in_lists",
+          "winner_ticket_id": null,
+          "blocked_ticket_ids": [],
+          "solo_feasible": null
+        }
+      ],
+      "ticket_outcomes": [
+        {
+          "ticket_id": "T-TRAP-A",
+          "grant_id": "BG-TRAP-A",
+          "status": "blocked_not_claimable",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-TRAP-OLD"
+          ],
+          "committed_registration_ids": [],
+          "fulfillment_ids": [],
+          "reasons": [
+            "清单含不可领条目，按票整体阻断",
+            "R-TRAP-OLD: edition_conflict"
+          ]
+        },
+        {
+          "ticket_id": "T-TRAP-B",
+          "grant_id": "BG-TRAP-B",
+          "status": "blocked_not_claimable",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-TRAP-NEW"
+          ],
+          "committed_registration_ids": [],
+          "fulfillment_ids": [],
+          "reasons": [
+            "清单含不可领条目，按票整体阻断",
+            "R-TRAP-NEW: edition_conflict"
+          ]
+        },
+        {
+          "ticket_id": "T-QW-CO",
+          "grant_id": "BG-QW",
+          "status": "committed",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-QW-OLD",
+            "R-QW-NEW"
+          ],
+          "committed_registration_ids": [
+            "R-QW-NEW",
+            "R-QW-OLD"
+          ],
+          "fulfillment_ids": [
+            "FUL-RES-QW-CO"
+          ],
+          "reasons": []
+        },
+        {
+          "ticket_id": "T-979",
+          "grant_id": "BG-QW",
+          "status": "committed",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-979"
+          ],
+          "committed_registration_ids": [
+            "R-979"
+          ],
+          "fulfillment_ids": [
+            "FUL-RES-979"
+          ],
+          "reasons": []
+        }
+      ],
+      "list_versions": {
+        "CAB-OLD": {
+          "list_id": "LIST-CAB-OLD",
+          "version": "CAB-OLD@10bfaba77e51",
+          "content_sha256": "10bfaba77e515051665ad9fe49d32862d958089bc925b5d6f65e972cf04cbcb5",
+          "credential": {
+            "credential_id": "CRED-CAB-OLD-10bfaba77e",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "10bfaba77e515051665ad9fe49d32862d958089bc925b5d6f65e972cf04cbcb5",
+            "digest": "208d45e5ffc74b88492f794508769e09a32c6c1d89458cfd06885544b049819b",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 1,
+            "ready": 1
+          }
+        },
+        "CAB-NEW": {
+          "list_id": "LIST-CAB-NEW",
+          "version": "CAB-NEW@30260b071d29",
+          "content_sha256": "30260b071d297ea1613579a9a4b6ce972986c1bb06875d9d674429a6b0c0cf02",
+          "credential": {
+            "credential_id": "CRED-CAB-NEW-30260b071d",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "30260b071d297ea1613579a9a4b6ce972986c1bb06875d9d674429a6b0c0cf02",
+            "digest": "b5764616a3f8f153b133d6fc193b8054c714177214fe51655171381243402232",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 1,
+            "ready": 2
+          }
+        }
+      }
+    },
+    "status-matrix": {
+      "case_id": "GSB1109-PERSONAL-62414-status-matrix",
+      "title": "两柜重开名单的五态分类矩阵",
+      "status": "ready_with_conflicts",
+      "metrics": {
+        "cabinet_list_status_counts": {
+          "CAB-OLD": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 1,
+            "missing_evidence": 1,
+            "edition_conflict": 1,
+            "ready": 1
+          },
+          "CAB-NEW": {
+            "invalid_isbn": 1,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 1,
+            "ready": 1
+          }
+        },
+        "registrations_total": 7,
+        "tickets_total": 0,
+        "tickets_committed": 0,
+        "tickets_blocked_or_rejected": 0,
+        "reservations_total": 0,
+        "reservations_fulfilled": 0,
+        "max_complete_reservations": 0,
+        "conflicts_total": 1,
+        "conflicts_by_kind": {
+          "edition_conflict": 1
+        },
+        "allocation_units": 0,
+        "coissue_fulfillments": 0
+      },
+      "fulfillments": [],
+      "unfulfilled": [],
+      "conflicts": [
+        {
+          "conflict_id": "CF-EDITION-001",
+          "kind": "edition_conflict",
+          "resource": "9781857982183",
+          "detail": "合法号类 9781857982183（ISBN-10 与其 978-13 互转等价）被 2 个稳定书版登记：['ED-ST-CA', 'ED-ST-CB']；出版者字面相同（['同字面出版方']）不构成同一书版证据。该号类下全部条目标记书版冲突，不进入共同合法名单。",
+          "parties": [
+            {
+              "ticket_id": null,
+              "registration_ids": [
+                "R-ST-CA"
+              ],
+              "source_ids": [
+                "SRC-STA"
+              ],
+              "edition_ids": [
+                "ED-ST-CA"
+              ],
+              "numbers": [
+                "1-85798-218-5"
+              ],
+              "cabinet_ids": [
+                "CAB-OLD"
+              ],
+              "solo_feasible": null
+            },
+            {
+              "ticket_id": null,
+              "registration_ids": [
+                "R-ST-CB"
+              ],
+              "source_ids": [
+                "SRC-STB"
+              ],
+              "edition_ids": [
+                "ED-ST-CB"
+              ],
+              "numbers": [
+                "978-1-85798-218-3"
+              ],
+              "cabinet_ids": [
+                "CAB-NEW"
+              ],
+              "solo_feasible": null
+            }
+          ],
+          "created_at": "2026-12-10T08:00:00Z",
+          "disposition": "blocked_in_lists",
+          "winner_ticket_id": null,
+          "blocked_ticket_ids": [],
+          "solo_feasible": null
+        }
+      ],
+      "ticket_outcomes": [],
+      "list_versions": {
+        "CAB-OLD": {
+          "list_id": "LIST-CAB-OLD",
+          "version": "CAB-OLD@01d8349b8736",
+          "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+          "credential": {
+            "credential_id": "CRED-CAB-OLD-01d8349b87",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+            "digest": "820c9dace7e084f0149d682e42b148fcbfeb52fab8336206ec581289d13629c3",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 1,
+            "missing_evidence": 1,
+            "edition_conflict": 1,
+            "ready": 1
+          }
+        },
+        "CAB-NEW": {
+          "list_id": "LIST-CAB-NEW",
+          "version": "CAB-NEW@1b81971c6b13",
+          "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+          "credential": {
+            "credential_id": "CRED-CAB-NEW-1b81971c6b",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+            "digest": "035bd737d21033bcf96f4134a94c1c724216056f3ed380fa5dcffe10a73e6805",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 1,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 1,
+            "ready": 1
+          }
+        }
+      }
+    },
+    "source-choice": {
+      "case_id": "GSB1109-PERSONAL-62414-source-choice",
+      "title": "同一书版在几个获准来源中选其一",
+      "status": "ready",
+      "metrics": {
+        "cabinet_list_status_counts": {
+          "CAB-OLD": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          },
+          "CAB-NEW": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        },
+        "registrations_total": 2,
+        "tickets_total": 2,
+        "tickets_committed": 1,
+        "tickets_blocked_or_rejected": 0,
+        "reservations_total": 1,
+        "reservations_fulfilled": 1,
+        "max_complete_reservations": 1,
+        "conflicts_total": 0,
+        "conflicts_by_kind": {},
+        "allocation_units": 1,
+        "coissue_fulfillments": 0
+      },
+      "fulfillments": [
+        {
+          "reservation_id": "RES-CHOOSE",
+          "library_id": "LIB-CH",
+          "edition_id": "ED-CHOOSE",
+          "kind": "source_choice",
+          "ticket_id": "T-CH1",
+          "grant_id": "BG-CHOOSE",
+          "selected_source_id": "SRC-C1",
+          "coissue_group_id": null,
+          "complete": true,
+          "units": [
+            {
+              "registration_id": "R-CH1",
+              "cabinet_id": "CAB-OLD",
+              "raw_number": "7-302-12345-4",
+              "compact": "7302123454",
+              "canonical_key": "9787302123453",
+              "isbn_generation": "ISBN10",
+              "source_id": "SRC-C1",
+              "edition_id": "ED-CHOOSE"
+            }
+          ]
+        }
+      ],
+      "unfulfilled": [],
+      "conflicts": [],
+      "ticket_outcomes": [
+        {
+          "ticket_id": "T-CH1",
+          "grant_id": "BG-CHOOSE",
+          "status": "committed",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-CH1"
+          ],
+          "committed_registration_ids": [
+            "R-CH1"
+          ],
+          "fulfillment_ids": [
+            "FUL-RES-CHOOSE"
+          ],
+          "reasons": []
+        },
+        {
+          "ticket_id": "T-CH2",
+          "grant_id": "BG-CHOOSE",
+          "status": "alternative_not_selected",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-CH2"
+          ],
+          "committed_registration_ids": [],
+          "fulfillment_ids": [],
+          "reasons": [
+            "馆方允许在获准来源中选其一；同选择组 CG-CHOOSE 已选定其他来源票兑现"
+          ]
+        }
+      ],
+      "list_versions": {
+        "CAB-OLD": {
+          "list_id": "LIST-CAB-OLD",
+          "version": "CAB-OLD@6759ca9bf3c9",
+          "content_sha256": "6759ca9bf3c9c01b4603dc558f43d624334a63e4549c3d8471ffe2834cf6fb17",
+          "credential": {
+            "credential_id": "CRED-CAB-OLD-6759ca9bf3",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "6759ca9bf3c9c01b4603dc558f43d624334a63e4549c3d8471ffe2834cf6fb17",
+            "digest": "b65693a758bc21fe1735a737582764de60ede88506fba7312001269990657623",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        },
+        "CAB-NEW": {
+          "list_id": "LIST-CAB-NEW",
+          "version": "CAB-NEW@9f7ad17aea40",
+          "content_sha256": "9f7ad17aea409a5c90937fc6815bbec06d77019078e50f5410d23ad08ed45115",
+          "credential": {
+            "credential_id": "CRED-CAB-NEW-9f7ad17aea",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "9f7ad17aea409a5c90937fc6815bbec06d77019078e50f5410d23ad08ed45115",
+            "digest": "cb1a245db104e3a2090b41dd63180634878a3945b2924784c53a3c368cf21006",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        }
+      }
+    },
+    "number-contention": {
+      "case_id": "GSB1109-PERSONAL-62414-number-contention",
+      "title": "同号争用：分别可办、联合相冲",
+      "status": "ready_with_conflicts",
+      "metrics": {
+        "cabinet_list_status_counts": {
+          "CAB-OLD": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          },
+          "CAB-NEW": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 2
+          }
+        },
+        "registrations_total": 3,
+        "tickets_total": 2,
+        "tickets_committed": 1,
+        "tickets_blocked_or_rejected": 0,
+        "reservations_total": 2,
+        "reservations_fulfilled": 1,
+        "max_complete_reservations": 1,
+        "conflicts_total": 1,
+        "conflicts_by_kind": {
+          "number_contention": 1
+        },
+        "allocation_units": 2,
+        "coissue_fulfillments": 1
+      },
+      "fulfillments": [
+        {
+          "reservation_id": "RES-NC-CO",
+          "library_id": "LIB-NC1",
+          "edition_id": "ED-NC",
+          "kind": "coissue",
+          "ticket_id": "T-NC-CO",
+          "grant_id": "BG-NC-CO",
+          "selected_source_id": "SRC-NC-CO",
+          "coissue_group_id": "CO-RES-NC-CO-9787302123",
+          "complete": true,
+          "units": [
+            {
+              "registration_id": "R-NC-CO-O",
+              "cabinet_id": "CAB-OLD",
+              "raw_number": "7-302-12345-4",
+              "compact": "7302123454",
+              "canonical_key": "9787302123453",
+              "isbn_generation": "ISBN10",
+              "source_id": "SRC-NC-CO",
+              "edition_id": "ED-NC"
+            },
+            {
+              "registration_id": "R-NC-CO-N",
+              "cabinet_id": "CAB-NEW",
+              "raw_number": "978-7-302-12345-3",
+              "compact": "9787302123453",
+              "canonical_key": "9787302123453",
+              "isbn_generation": "ISBN13-978",
+              "source_id": "SRC-NC-CO",
+              "edition_id": "ED-NC"
+            }
+          ]
+        }
+      ],
+      "unfulfilled": [
+        {
+          "reservation_id": "RES-NC-SOLO",
+          "library_id": "LIB-NC2",
+          "edition_id": "ED-NC",
+          "reason": "关联票 T-NC-SOLO 在实际相冲中让位于最大完整预约方案：联合计划中在冲突 CF-NUMBER-001 里让位于最大完整预约方案，票整体延后",
+          "reason_code": "contention_maximum_plan"
+        }
+      ],
+      "conflicts": [
+        {
+          "conflict_id": "CF-NUMBER-001",
+          "kind": "number_contention",
+          "resource": "9787302123453",
+          "detail": "号类 9787302123453 同时出现在 2 张可办票 ['T-NC-CO', 'T-NC-SOLO'] 的清单中；各票单独办理均可兑现，联合兑现会争用同一合法编号身份，登记为实际相冲。",
+          "parties": [
+            {
+              "ticket_id": "T-NC-CO",
+              "registration_ids": [
+                "R-NC-CO-O",
+                "R-NC-CO-N"
+              ],
+              "source_ids": [
+                "SRC-NC-CO"
+              ],
+              "edition_ids": [
+                "ED-NC"
+              ],
+              "numbers": [
+                "7-302-12345-4",
+                "978-7-302-12345-3"
+              ],
+              "cabinet_ids": [
+                "CAB-NEW",
+                "CAB-OLD"
+              ],
+              "solo_feasible": true
+            },
+            {
+              "ticket_id": "T-NC-SOLO",
+              "registration_ids": [
+                "R-NC-DUP"
+              ],
+              "source_ids": [
+                "SRC-NC-DUP"
+              ],
+              "edition_ids": [
+                "ED-NC"
+              ],
+              "numbers": [
+                "978-7-302-12345-3"
+              ],
+              "cabinet_ids": [
+                "CAB-NEW"
+              ],
+              "solo_feasible": true
+            }
+          ],
+          "created_at": "2026-12-10T08:00:00Z",
+          "disposition": "committed_winner_recorded",
+          "winner_ticket_id": "T-NC-CO",
+          "blocked_ticket_ids": [
+            "T-NC-SOLO"
+          ],
+          "solo_feasible": true
+        }
+      ],
+      "ticket_outcomes": [
+        {
+          "ticket_id": "T-NC-CO",
+          "grant_id": "BG-NC-CO",
+          "status": "committed",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-NC-CO-O",
+            "R-NC-CO-N"
+          ],
+          "committed_registration_ids": [
+            "R-NC-CO-N",
+            "R-NC-CO-O"
+          ],
+          "fulfillment_ids": [
+            "FUL-RES-NC-CO"
+          ],
+          "reasons": []
+        },
+        {
+          "ticket_id": "T-NC-SOLO",
+          "grant_id": "BG-NC-SOLO",
+          "status": "deferred_conflict",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-NC-DUP"
+          ],
+          "committed_registration_ids": [],
+          "fulfillment_ids": [],
+          "reasons": [
+            "联合计划中在冲突 CF-NUMBER-001 里让位于最大完整预约方案，票整体延后"
+          ]
+        }
+      ],
+      "list_versions": {
+        "CAB-OLD": {
+          "list_id": "LIST-CAB-OLD",
+          "version": "CAB-OLD@f40b818d0976",
+          "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+          "credential": {
+            "credential_id": "CRED-CAB-OLD-f40b818d09",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+            "digest": "de7d3a2c26c8dbe7067eb8798f5caa87d41ff6e1d9979d51b8389460b218bd1d",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        },
+        "CAB-NEW": {
+          "list_id": "LIST-CAB-NEW",
+          "version": "CAB-NEW@cfb78d9be9e2",
+          "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+          "credential": {
+            "credential_id": "CRED-CAB-NEW-cfb78d9be9",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+            "digest": "84beb7476e89a9da45093227d61213790cd2c6e0bfe2ab5c79d1a573187fc742",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 2
+          }
+        }
+      },
+      "solo_evidence": {
+        "T-NC-CO": {
+          "status": "ready",
+          "fulfilled": [
+            {
+              "reservation_id": "RES-NC-CO",
+              "library_id": "LIB-NC1",
+              "edition_id": "ED-NC",
+              "kind": "coissue",
+              "ticket_id": "T-NC-CO",
+              "grant_id": "BG-NC-CO",
+              "selected_source_id": "SRC-NC-CO",
+              "coissue_group_id": "CO-RES-NC-CO-9787302123",
+              "complete": true,
+              "units": [
+                {
+                  "registration_id": "R-NC-CO-O",
+                  "cabinet_id": "CAB-OLD",
+                  "raw_number": "7-302-12345-4",
+                  "compact": "7302123454",
+                  "canonical_key": "9787302123453",
+                  "isbn_generation": "ISBN10",
+                  "source_id": "SRC-NC-CO",
+                  "edition_id": "ED-NC"
+                },
+                {
+                  "registration_id": "R-NC-CO-N",
+                  "cabinet_id": "CAB-NEW",
+                  "raw_number": "978-7-302-12345-3",
+                  "compact": "9787302123453",
+                  "canonical_key": "9787302123453",
+                  "isbn_generation": "ISBN13-978",
+                  "source_id": "SRC-NC-CO",
+                  "edition_id": "ED-NC"
+                }
+              ]
+            }
+          ],
+          "ticket_outcomes": [
+            {
+              "ticket_id": "T-NC-CO",
+              "grant_id": "BG-NC-CO",
+              "status": "committed",
+              "valid": true,
+              "errors": [],
+              "registration_ids": [
+                "R-NC-CO-O",
+                "R-NC-CO-N"
+              ],
+              "committed_registration_ids": [
+                "R-NC-CO-N",
+                "R-NC-CO-O"
+              ],
+              "fulfillment_ids": [
+                "FUL-RES-NC-CO"
+              ],
+              "reasons": []
+            }
+          ]
+        },
+        "T-NC-SOLO": {
+          "status": "ready",
+          "fulfilled": [
+            {
+              "reservation_id": "RES-NC-SOLO",
+              "library_id": "LIB-NC2",
+              "edition_id": "ED-NC",
+              "kind": "single",
+              "ticket_id": "T-NC-SOLO",
+              "grant_id": "BG-NC-SOLO",
+              "selected_source_id": "SRC-NC-DUP",
+              "coissue_group_id": null,
+              "complete": true,
+              "units": [
+                {
+                  "registration_id": "R-NC-DUP",
+                  "cabinet_id": "CAB-NEW",
+                  "raw_number": "978-7-302-12345-3",
+                  "compact": "9787302123453",
+                  "canonical_key": "9787302123453",
+                  "isbn_generation": "ISBN13-978",
+                  "source_id": "SRC-NC-DUP",
+                  "edition_id": "ED-NC"
+                }
+              ]
+            }
+          ],
+          "ticket_outcomes": [
+            {
+              "ticket_id": "T-NC-SOLO",
+              "grant_id": "BG-NC-SOLO",
+              "status": "committed",
+              "valid": true,
+              "errors": [],
+              "registration_ids": [
+                "R-NC-DUP"
+              ],
+              "committed_registration_ids": [
+                "R-NC-DUP"
+              ],
+              "fulfillment_ids": [
+                "FUL-RES-NC-SOLO"
+              ],
+              "reasons": []
+            }
+          ]
+        }
+      }
+    },
+    "grant-contention": {
+      "case_id": "GSB1109-PERSONAL-62414-grant-contention",
+      "title": "整批许可争用：两张跨馆票共用单一整批批签",
+      "status": "ready_with_conflicts",
+      "metrics": {
+        "cabinet_list_status_counts": {
+          "CAB-OLD": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 2
+          },
+          "CAB-NEW": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 0
+          }
+        },
+        "registrations_total": 2,
+        "tickets_total": 2,
+        "tickets_committed": 1,
+        "tickets_blocked_or_rejected": 0,
+        "reservations_total": 2,
+        "reservations_fulfilled": 1,
+        "max_complete_reservations": 1,
+        "conflicts_total": 1,
+        "conflicts_by_kind": {
+          "batch_permission_contention": 1
+        },
+        "allocation_units": 1,
+        "coissue_fulfillments": 0
+      },
+      "fulfillments": [
+        {
+          "reservation_id": "RES-GA",
+          "library_id": "LIB-G1",
+          "edition_id": "ED-GA",
+          "kind": "single",
+          "ticket_id": "T-GA",
+          "grant_id": "BG-WHOLE",
+          "selected_source_id": "SRC-GA",
+          "coissue_group_id": null,
+          "complete": true,
+          "units": [
+            {
+              "registration_id": "R-GA",
+              "cabinet_id": "CAB-OLD",
+              "raw_number": "7-100-00001-7",
+              "compact": "7100000017",
+              "canonical_key": "9787100000017",
+              "isbn_generation": "ISBN10",
+              "source_id": "SRC-GA",
+              "edition_id": "ED-GA"
+            }
+          ]
+        }
+      ],
+      "unfulfilled": [
+        {
+          "reservation_id": "RES-GB",
+          "library_id": "LIB-G2",
+          "edition_id": "ED-GB",
+          "reason": "关联票 T-GB 在实际相冲中让位于最大完整预约方案：联合计划中在冲突 CF-GRANT-001 里让位于最大完整预约方案，票整体延后",
+          "reason_code": "contention_maximum_plan"
+        }
+      ],
+      "conflicts": [
+        {
+          "conflict_id": "CF-GRANT-001",
+          "kind": "batch_permission_contention",
+          "resource": "BG-WHOLE",
+          "detail": "批签 BG-WHOLE 是单一整批许可（exclusive_whole_batch），同时被 2 张票 ['T-GA', 'T-GB'] 启用；各票单独使用均可办，联合启用争用同一份整批许可，登记为实际相冲。",
+          "parties": [
+            {
+              "ticket_id": "T-GA",
+              "registration_ids": [
+                "R-GA"
+              ],
+              "source_ids": [
+                "SRC-GA"
+              ],
+              "edition_ids": [
+                "ED-GA"
+              ],
+              "numbers": [
+                "7-100-00001-7"
+              ],
+              "cabinet_ids": [
+                "CAB-OLD"
+              ],
+              "solo_feasible": true
+            },
+            {
+              "ticket_id": "T-GB",
+              "registration_ids": [
+                "R-GB"
+              ],
+              "source_ids": [
+                "SRC-GB"
+              ],
+              "edition_ids": [
+                "ED-GB"
+              ],
+              "numbers": [
+                "7-5000-0007-3"
+              ],
+              "cabinet_ids": [
+                "CAB-OLD"
+              ],
+              "solo_feasible": true
+            }
+          ],
+          "created_at": "2026-12-10T08:00:00Z",
+          "disposition": "committed_winner_recorded",
+          "winner_ticket_id": "T-GA",
+          "blocked_ticket_ids": [
+            "T-GB"
+          ],
+          "solo_feasible": true
+        }
+      ],
+      "ticket_outcomes": [
+        {
+          "ticket_id": "T-GA",
+          "grant_id": "BG-WHOLE",
+          "status": "committed",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-GA"
+          ],
+          "committed_registration_ids": [
+            "R-GA"
+          ],
+          "fulfillment_ids": [
+            "FUL-RES-GA"
+          ],
+          "reasons": []
+        },
+        {
+          "ticket_id": "T-GB",
+          "grant_id": "BG-WHOLE",
+          "status": "deferred_conflict",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-GB"
+          ],
+          "committed_registration_ids": [],
+          "fulfillment_ids": [],
+          "reasons": [
+            "联合计划中在冲突 CF-GRANT-001 里让位于最大完整预约方案，票整体延后"
+          ]
+        }
+      ],
+      "list_versions": {
+        "CAB-OLD": {
+          "list_id": "LIST-CAB-OLD",
+          "version": "CAB-OLD@f453c6bfae59",
+          "content_sha256": "f453c6bfae59a545ab00337faf9fd2759191aef15390c125b6f56c6cb0e3612c",
+          "credential": {
+            "credential_id": "CRED-CAB-OLD-f453c6bfae",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "f453c6bfae59a545ab00337faf9fd2759191aef15390c125b6f56c6cb0e3612c",
+            "digest": "df1b36e7468f4ae454a25db2b611ba748d821c7bdadd163868e3bd7a80688365",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 2
+          }
+        },
+        "CAB-NEW": {
+          "list_id": "LIST-CAB-NEW",
+          "version": "CAB-NEW@4f53cda18c2b",
+          "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "credential": {
+            "credential_id": "CRED-CAB-NEW-4f53cda18c",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "digest": "c381de2bb3d8a45d55abfd555c40f4026081262ba1c093de103c0cec29d0ee9a",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 0
+          }
+        }
+      }
+    },
+    "coissue-rule": {
+      "case_id": "GSB1109-PERSONAL-62414-coissue-rule",
+      "title": "互转但签源身份不合的合发被拒绝并登记",
+      "status": "ready_with_conflicts",
+      "metrics": {
+        "cabinet_list_status_counts": {
+          "CAB-OLD": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          },
+          "CAB-NEW": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        },
+        "registrations_total": 2,
+        "tickets_total": 1,
+        "tickets_committed": 0,
+        "tickets_blocked_or_rejected": 0,
+        "reservations_total": 1,
+        "reservations_fulfilled": 0,
+        "max_complete_reservations": 0,
+        "conflicts_total": 1,
+        "conflicts_by_kind": {
+          "coissue_identity_mismatch": 1
+        },
+        "allocation_units": 0,
+        "coissue_fulfillments": 0
+      },
+      "fulfillments": [],
+      "unfulfilled": [
+        {
+          "reservation_id": "RES-RULE-CO",
+          "library_id": "LIB-RULE",
+          "edition_id": "ED-RULE",
+          "reason": "预约 RES-RULE-CO（书版 ED-RULE）申请旧新号合发；旧新号虽互转（类 9787890000013），但两登记来源 SRC-X 与 SRC-Y 不一致；按规则拒绝合发。",
+          "reason_code": "coissue_identity_mismatch"
+        }
+      ],
+      "conflicts": [
+        {
+          "conflict_id": "CF-COISSUE-RES-RULE-CO",
+          "kind": "coissue_identity_mismatch",
+          "resource": "9787890000013",
+          "detail": "预约 RES-RULE-CO（书版 ED-RULE）申请旧新号合发；旧新号虽互转（类 9787890000013），但两登记来源 SRC-X 与 SRC-Y 不一致；按规则拒绝合发。",
+          "parties": [
+            {
+              "ticket_id": "T-RULE",
+              "registration_ids": [
+                "R-CR-O"
+              ],
+              "source_ids": [
+                "SRC-X"
+              ],
+              "edition_ids": [
+                "ED-RULE"
+              ],
+              "numbers": [
+                "7-89000-001-4"
+              ],
+              "cabinet_ids": [
+                "CAB-OLD"
+              ],
+              "solo_feasible": null
+            },
+            {
+              "ticket_id": "T-RULE",
+              "registration_ids": [
+                "R-CR-N"
+              ],
+              "source_ids": [
+                "SRC-Y"
+              ],
+              "edition_ids": [
+                "ED-RULE"
+              ],
+              "numbers": [
+                "978-7-89000-001-3"
+              ],
+              "cabinet_ids": [
+                "CAB-NEW"
+              ],
+              "solo_feasible": null
+            }
+          ],
+          "created_at": "2026-12-10T08:00:00Z",
+          "disposition": "refused",
+          "winner_ticket_id": null,
+          "blocked_ticket_ids": [],
+          "solo_feasible": null
+        }
+      ],
+      "ticket_outcomes": [
+        {
+          "ticket_id": "T-RULE",
+          "grant_id": "BG-RULE",
+          "status": "not_committed",
+          "valid": true,
+          "errors": [],
+          "registration_ids": [
+            "R-CR-O",
+            "R-CR-N"
+          ],
+          "committed_registration_ids": [],
+          "fulfillment_ids": [],
+          "reasons": [
+            "当前预约集合未要求兑现本票清单"
+          ]
+        }
+      ],
+      "list_versions": {
+        "CAB-OLD": {
+          "list_id": "LIST-CAB-OLD",
+          "version": "CAB-OLD@fbbeebf3de56",
+          "content_sha256": "fbbeebf3de5616029b3616f82a26f0bd45149e5ae710b64a9a98c9b234e8c308",
+          "credential": {
+            "credential_id": "CRED-CAB-OLD-fbbeebf3de",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "fbbeebf3de5616029b3616f82a26f0bd45149e5ae710b64a9a98c9b234e8c308",
+            "digest": "df4977d53de8dd0ad8caa6a7aad310ca9a99e36c4789d9f3ecbd6920551015c1",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        },
+        "CAB-NEW": {
+          "list_id": "LIST-CAB-NEW",
+          "version": "CAB-NEW@069f8063b634",
+          "content_sha256": "069f8063b634d83f2df1fc1117081310e1a8e142fd0c7fc2a0d2e17511aff8c5",
+          "credential": {
+            "credential_id": "CRED-CAB-NEW-069f8063b6",
+            "issuer": "GSB1109-CabinetListAuthority",
+            "algorithm": "HMAC-SHA256",
+            "content_sha256": "069f8063b634d83f2df1fc1117081310e1a8e142fd0c7fc2a0d2e17511aff8c5",
+            "digest": "eb67e7afbc69ccbfc96ed54cabd5af670e8c070a7121bfdfb3d6e7f791f4df5d",
+            "issued_at": "2026-12-10T08:00:00Z"
+          },
+          "status_counts": {
+            "invalid_isbn": 0,
+            "cabinet_format_rejected": 0,
+            "missing_evidence": 0,
+            "edition_conflict": 0,
+            "ready": 1
+          }
+        }
+      }
+    },
+    "withdrawal-locality": {
+      "withdrawal": {
+        "ticket_id": "T-WD",
+        "withdrawn_at": "2026-12-10T08:00:00Z",
+        "affected_registration_ids": [
+          "R-WD-CO-O",
+          "R-WD-CO-N",
+          "R-WD-979"
+        ],
+        "reverted_reservation_ids": [
+          "RES-WD-979",
+          "RES-WD-CO"
+        ],
+        "released_fulfillment_ids": [
+          "FUL-RES-WD-979",
+          "FUL-RES-WD-CO"
+        ],
+        "affected_ticket_ids": [
+          "T-WD"
+        ],
+        "untouched_ticket_ids": [
+          "T-OTHER"
+        ],
+        "unrelated_catalog_size": 50000,
+        "read_counters": {
+          "point_reads": 3,
+          "index_lookups": 1,
+          "scans": 0,
+          "records_inspected": 3,
+          "unrelated_inspected": 0
+        },
+        "unrelated_records_inspected": 0,
+        "full_scans": 0,
+        "memory_probe": {
+          "unrelated_record_count": 50000,
+          "withdrawal_peak_allocated_kb": 1.31,
+          "current_memory_delta_kb": 0.73
+        },
+        "plan_after_summary": {}
+      },
+      "plan_after_fulfilled": [
+        "RES-OTHER"
+      ],
+      "locality": {
+        "schema": "gsb1109-locality-growth-probe/v1",
+        "sizes": [
+          100,
+          1000,
+          50000
+        ],
+        "runs": [
+          {
+            "unrelated_record_count": 100,
+            "withdrawal_counter_delta": {
+              "point_reads": 3,
+              "index_lookups": 1,
+              "scans": 0,
+              "records_inspected": 3,
+              "unrelated_inspected": 0
+            },
+            "records_inspected": 3,
+            "unrelated_records_inspected": 0,
+            "full_scans": 0,
+            "closure_registration_count": 3,
+            "affected_registration_ids": [
+              "R-WD-CO-O",
+              "R-WD-CO-N",
+              "R-WD-979"
+            ],
+            "reverted_reservation_ids": [
+              "RES-WD-979",
+              "RES-WD-CO"
+            ],
+            "current_memory_delta_kb": 0.72,
+            "withdrawal_peak_allocated_kb": 1.3,
+            "plan_after_fulfilled": [
+              "RES-OTHER"
+            ],
+            "other_ticket_still_committed": true,
+            "unrelated_catalog_size": 100
+          },
+          {
+            "unrelated_record_count": 1000,
+            "withdrawal_counter_delta": {
+              "point_reads": 3,
+              "index_lookups": 1,
+              "scans": 0,
+              "records_inspected": 3,
+              "unrelated_inspected": 0
+            },
+            "records_inspected": 3,
+            "unrelated_records_inspected": 0,
+            "full_scans": 0,
+            "closure_registration_count": 3,
+            "affected_registration_ids": [
+              "R-WD-CO-O",
+              "R-WD-CO-N",
+              "R-WD-979"
+            ],
+            "reverted_reservation_ids": [
+              "RES-WD-979",
+              "RES-WD-CO"
+            ],
+            "current_memory_delta_kb": 0.6,
+            "withdrawal_peak_allocated_kb": 1.18,
+            "plan_after_fulfilled": [
+              "RES-OTHER"
+            ],
+            "other_ticket_still_committed": true,
+            "unrelated_catalog_size": 1000
+          },
+          {
+            "unrelated_record_count": 50000,
+            "withdrawal_counter_delta": {
+              "point_reads": 3,
+              "index_lookups": 1,
+              "scans": 0,
+              "records_inspected": 3,
+              "unrelated_inspected": 0
+            },
+            "records_inspected": 3,
+            "unrelated_records_inspected": 0,
+            "full_scans": 0,
+            "closure_registration_count": 3,
+            "affected_registration_ids": [
+              "R-WD-CO-O",
+              "R-WD-CO-N",
+              "R-WD-979"
+            ],
+            "reverted_reservation_ids": [
+              "RES-WD-979",
+              "RES-WD-CO"
+            ],
+            "current_memory_delta_kb": 0.59,
+            "withdrawal_peak_allocated_kb": 1.17,
+            "plan_after_fulfilled": [
+              "RES-OTHER"
+            ],
+            "other_ticket_still_committed": true,
+            "unrelated_catalog_size": 50000
+          }
+        ],
+        "read_volume_independent_of_unrelated_growth": true,
+        "withdrawal_peak_memory_bounded_kb_under_1mib": true,
+        "rule": "局部撤票只经 T-WD 的票索引读取真实牵连闭包（3 条登记）；无关书目放在独立清册字典中，撤票路径不扫描、不复制全册。"
+      }
+    }
+  },
+  "verification": {
+    "schema": "gsb1109-verification/v1",
+    "clock": "2026-12-10T08:00:00Z",
+    "checks": [
+      {
+        "id": "A01",
+        "name": "ISBN-10 与 978-13 互转号类同一",
+        "ok": true,
+        "detail": "keys=9781857982183/9781857982183"
+      },
+      {
+        "id": "A02",
+        "name": "979 新号可证且无 ISBN-10 互转面",
+        "ok": true,
+        "detail": "generation=NumberGeneration.ISBN13_979"
+      },
+      {
+        "id": "A03",
+        "name": "校验失败号码明确判为非法",
+        "ok": true,
+        "detail": "error=invalid_checksum"
+      },
+      {
+        "id": "A04",
+        "name": "叙事夹具状态：陷阱对=书版冲突，合发对与 979=可领",
+        "ok": true,
+        "detail": "{'R-QW-OLD': 'ready', 'R-TRAP-OLD': 'edition_conflict', 'R-QW-NEW': 'ready', 'R-TRAP-NEW': 'edition_conflict', 'R-979': 'ready'}"
+      },
+      {
+        "id": "A05",
+        "name": "两柜名单各有版本与可验凭据",
+        "ok": true,
+        "detail": "old=CAB-OLD@10bfaba77e51 new=CAB-NEW@30260b071d29"
+      },
+      {
+        "id": "A05b",
+        "name": "篡改名单内容后凭据校验失败",
+        "ok": true,
+        "detail": "digest mismatch detected"
+      },
+      {
+        "id": "A06",
+        "name": "正式成品只兑现两个合法完整预约且书版严格相合",
+        "ok": true,
+        "detail": "fulfilled=['RES-979', 'RES-QW-CO']"
+      },
+      {
+        "id": "A07",
+        "name": "书版冲突形成实际登记且写明同字面出版者",
+        "ok": true,
+        "detail": "CF-EDITION-001"
+      },
+      {
+        "id": "A08",
+        "name": "旧汇总复现甲版书发乙版预约；新引擎不重犯",
+        "ok": true,
+        "detail": "旧汇总按互转号码+相同出版者字面合并，以较晚登记的书版 ED-YI 作为汇总书版名，却从旧柜取 ISBN-10 记录 R-TRAP-OLD（真实书版 ED-JIA）发货，导致 ED-JIA 的书发到 ED-YI 的预约名下"
+      },
+      {
+        "id": "A09",
+        "name": "缺证/非法/柜世代不符/书版冲突/可领五态齐全且归位",
+        "ok": true,
+        "detail": "{'R-ST-NOEV': 'missing_evidence', 'R-ST-OKOLD': 'ready', 'R-ST-WRONGCAB': 'cabinet_format_rejected', 'R-ST-CA': 'edition_conflict', 'R-ST-BAD': 'invalid_isbn', 'R-ST-OK979': 'ready', 'R-ST-CB': 'edition_conflict'}"
+      },
+      {
+        "id": "A10",
+        "name": "批签来源/书版范围越界时整票原子拒绝",
+        "ok": true,
+        "detail": "item R-SV-INTRUDER source SRC-INTRUDER is not a combinable source of grant BG-SCOPE (allowed: ['SRC-OK'])"
+      },
+      {
+        "id": "A11",
+        "name": "馆方 any_approved 时同一书版在获准来源中选其一",
+        "ok": true,
+        "detail": "selected=SRC-C1"
+      },
+      {
+        "id": "A12",
+        "name": "同号争用：分别可办、联合登记实际相冲并只兑现最大完整方案",
+        "ok": true,
+        "detail": "conflict=CF-NUMBER-001"
+      },
+      {
+        "id": "A13",
+        "name": "整批许可争用：两张票单独可办，联合登记相冲",
+        "ok": true,
+        "detail": "批签 BG-WHOLE 是单一整批许可（exclusive_whole_batch），同时被 2 张票 ['T-GA', 'T-GB'] 启用；各票单独使用均可办，联合启用争用同一份整批许可，登记为实际相冲。"
+      },
+      {
+        "id": "A14",
+        "name": "互转但来源身份不合的旧新号拒绝合发并登记",
+        "ok": true,
+        "detail": "预约 RES-RULE-CO（书版 ED-RULE）申请旧新号合发；旧新号虽互转（类 9787890000013），但两登记来源 SRC-X 与 SRC-Y 不一致；按规则拒绝合发。"
+      },
+      {
+        "id": "A15",
+        "name": "撤票只影响真有关的 3 册与 2 个预约，他票不动",
+        "ok": true,
+        "detail": "reverted=['RES-WD-979', 'RES-WD-CO']"
+      },
+      {
+        "id": "A16",
+        "name": "五万无关书目下局部撤票读量恒定且不触无关清册",
+        "ok": true,
+        "detail": "runs=[(100, 3, 0, 0, 1.12), (1000, 3, 0, 0, 1.14), (50000, 3, 0, 0, 1.13)]"
+      }
+    ],
+    "all_passed": true,
+    "passed": 17,
+    "total": 17,
+    "credential_checks": {
+      "main_old": true,
+      "main_new": true
+    }
+  }
+}

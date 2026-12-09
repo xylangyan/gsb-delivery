@@ -1,0 +1,39 @@
+{
+  "ticket_id": "T-WD",
+  "withdrawn_at": "2026-12-10T08:00:00Z",
+  "affected_registration_ids": [
+    "R-WD-CO-O",
+    "R-WD-CO-N",
+    "R-WD-979"
+  ],
+  "reverted_reservation_ids": [
+    "RES-WD-979",
+    "RES-WD-CO"
+  ],
+  "released_fulfillment_ids": [
+    "FUL-RES-WD-979",
+    "FUL-RES-WD-CO"
+  ],
+  "affected_ticket_ids": [
+    "T-WD"
+  ],
+  "untouched_ticket_ids": [
+    "T-OTHER"
+  ],
+  "unrelated_catalog_size": 50000,
+  "read_counters": {
+    "point_reads": 3,
+    "index_lookups": 1,
+    "scans": 0,
+    "records_inspected": 3,
+    "unrelated_inspected": 0
+  },
+  "unrelated_records_inspected": 0,
+  "full_scans": 0,
+  "memory_probe": {
+    "unrelated_record_count": 50000,
+    "withdrawal_peak_allocated_kb": 1.31,
+    "current_memory_delta_kb": 0.73
+  },
+  "plan_after_summary": {}
+}

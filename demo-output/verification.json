@@ -1,0 +1,115 @@
+{
+  "schema": "gsb1109-verification/v1",
+  "clock": "2026-12-10T08:00:00Z",
+  "checks": [
+    {
+      "id": "A01",
+      "name": "ISBN-10 与 978-13 互转号类同一",
+      "ok": true,
+      "detail": "keys=9781857982183/9781857982183"
+    },
+    {
+      "id": "A02",
+      "name": "979 新号可证且无 ISBN-10 互转面",
+      "ok": true,
+      "detail": "generation=NumberGeneration.ISBN13_979"
+    },
+    {
+      "id": "A03",
+      "name": "校验失败号码明确判为非法",
+      "ok": true,
+      "detail": "error=invalid_checksum"
+    },
+    {
+      "id": "A04",
+      "name": "叙事夹具状态：陷阱对=书版冲突，合发对与 979=可领",
+      "ok": true,
+      "detail": "{'R-QW-OLD': 'ready', 'R-TRAP-OLD': 'edition_conflict', 'R-QW-NEW': 'ready', 'R-TRAP-NEW': 'edition_conflict', 'R-979': 'ready'}"
+    },
+    {
+      "id": "A05",
+      "name": "两柜名单各有版本与可验凭据",
+      "ok": true,
+      "detail": "old=CAB-OLD@10bfaba77e51 new=CAB-NEW@30260b071d29"
+    },
+    {
+      "id": "A05b",
+      "name": "篡改名单内容后凭据校验失败",
+      "ok": true,
+      "detail": "digest mismatch detected"
+    },
+    {
+      "id": "A06",
+      "name": "正式成品只兑现两个合法完整预约且书版严格相合",
+      "ok": true,
+      "detail": "fulfilled=['RES-979', 'RES-QW-CO']"
+    },
+    {
+      "id": "A07",
+      "name": "书版冲突形成实际登记且写明同字面出版者",
+      "ok": true,
+      "detail": "CF-EDITION-001"
+    },
+    {
+      "id": "A08",
+      "name": "旧汇总复现甲版书发乙版预约；新引擎不重犯",
+      "ok": true,
+      "detail": "旧汇总按互转号码+相同出版者字面合并，以较晚登记的书版 ED-YI 作为汇总书版名，却从旧柜取 ISBN-10 记录 R-TRAP-OLD（真实书版 ED-JIA）发货，导致 ED-JIA 的书发到 ED-YI 的预约名下"
+    },
+    {
+      "id": "A09",
+      "name": "缺证/非法/柜世代不符/书版冲突/可领五态齐全且归位",
+      "ok": true,
+      "detail": "{'R-ST-NOEV': 'missing_evidence', 'R-ST-OKOLD': 'ready', 'R-ST-WRONGCAB': 'cabinet_format_rejected', 'R-ST-CA': 'edition_conflict', 'R-ST-BAD': 'invalid_isbn', 'R-ST-OK979': 'ready', 'R-ST-CB': 'edition_conflict'}"
+    },
+    {
+      "id": "A10",
+      "name": "批签来源/书版范围越界时整票原子拒绝",
+      "ok": true,
+      "detail": "item R-SV-INTRUDER source SRC-INTRUDER is not a combinable source of grant BG-SCOPE (allowed: ['SRC-OK'])"
+    },
+    {
+      "id": "A11",
+      "name": "馆方 any_approved 时同一书版在获准来源中选其一",
+      "ok": true,
+      "detail": "selected=SRC-C1"
+    },
+    {
+      "id": "A12",
+      "name": "同号争用：分别可办、联合登记实际相冲并只兑现最大完整方案",
+      "ok": true,
+      "detail": "conflict=CF-NUMBER-001"
+    },
+    {
+      "id": "A13",
+      "name": "整批许可争用：两张票单独可办，联合登记相冲",
+      "ok": true,
+      "detail": "批签 BG-WHOLE 是单一整批许可（exclusive_whole_batch），同时被 2 张票 ['T-GA', 'T-GB'] 启用；各票单独使用均可办，联合启用争用同一份整批许可，登记为实际相冲。"
+    },
+    {
+      "id": "A14",
+      "name": "互转但来源身份不合的旧新号拒绝合发并登记",
+      "ok": true,
+      "detail": "预约 RES-RULE-CO（书版 ED-RULE）申请旧新号合发；旧新号虽互转（类 9787890000013），但两登记来源 SRC-X 与 SRC-Y 不一致；按规则拒绝合发。"
+    },
+    {
+      "id": "A15",
+      "name": "撤票只影响真有关的 3 册与 2 个预约，他票不动",
+      "ok": true,
+      "detail": "reverted=['RES-WD-979', 'RES-WD-CO']"
+    },
+    {
+      "id": "A16",
+      "name": "五万无关书目下局部撤票读量恒定且不触无关清册",
+      "ok": true,
+      "detail": "runs=[(100, 3, 0, 0, 1.12), (1000, 3, 0, 0, 1.14), (50000, 3, 0, 0, 1.13)]"
+    }
+  ],
+  "all_passed": true,
+  "passed": 17,
+  "total": 17,
+  "credential_checks": {
+    "main_old": true,
+    "main_new": true
+  }
+}

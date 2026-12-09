@@ -1,0 +1,81 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-OLD",
+  "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+  "list_id": "LIST-CAB-OLD",
+  "version": "CAB-OLD@f453c6bfae59",
+  "revision": 2,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "f453c6bfae59a545ab00337faf9fd2759191aef15390c125b6f56c6cb0e3612c",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 2
+  },
+  "entries": [
+    {
+      "registration_id": "R-GA",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "7-100-00001-7",
+      "compact": "7100000017",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-GA"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787100000017",
+      "edition_id": "ED-GA",
+      "source_id": "SRC-GA",
+      "publisher_literal": "甲馆书版方",
+      "registered_at": "2026-10-08",
+      "conflict_edition_ids": [
+        "ED-GA"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-GA"
+    },
+    {
+      "registration_id": "R-GB",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "7-5000-0007-3",
+      "compact": "7500000073",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-GB"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787500000075",
+      "edition_id": "ED-GB",
+      "source_id": "SRC-GB",
+      "publisher_literal": "乙馆书版方",
+      "registered_at": "2026-10-08",
+      "conflict_edition_ids": [
+        "ED-GB"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-GB"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-OLD-f453c6bfae",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "f453c6bfae59a545ab00337faf9fd2759191aef15390c125b6f56c6cb0e3612c",
+    "digest": "df1b36e7468f4ae454a25db2b611ba748d821c7bdadd163868e3bd7a80688365",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

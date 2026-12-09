@@ -1,0 +1,355 @@
+{
+  "schema": "gsb1109-cabinet-fulfillment-plan/v1",
+  "case_id": "GSB1109-PERSONAL-62414-number-contention",
+  "generated_at": "2026-12-10T08:00:00Z",
+  "status": "ready_with_conflicts",
+  "lists": {
+    "CAB-OLD": {
+      "schema": "gsb1109-cabinet-list/v1",
+      "cabinet_id": "CAB-OLD",
+      "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@f40b818d0976",
+      "revision": 3,
+      "generated_at": "2026-12-10T08:00:00Z",
+      "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      },
+      "entries": [
+        {
+          "registration_id": "R-NC-CO-O",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "7-302-12345-4",
+          "compact": "7302123454",
+          "isbn_generation": "ISBN10",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-NC-O"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9787302123453",
+          "edition_id": "ED-NC",
+          "source_id": "SRC-NC-CO",
+          "publisher_literal": "争号书版出版方",
+          "registered_at": "2026-10-05",
+          "conflict_edition_ids": [
+            "ED-NC"
+          ],
+          "status": "ready",
+          "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+          "claimable": true,
+          "ticket_id": "T-NC-CO"
+        }
+      ],
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-f40b818d09",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+        "digest": "de7d3a2c26c8dbe7067eb8798f5caa87d41ff6e1d9979d51b8389460b218bd1d",
+        "issued_at": "2026-12-10T08:00:00Z"
+      }
+    },
+    "CAB-NEW": {
+      "schema": "gsb1109-cabinet-list/v1",
+      "cabinet_id": "CAB-NEW",
+      "cabinet_label_zh": "新柜（收 ISBN-13：978 与 979）",
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@cfb78d9be9e2",
+      "revision": 3,
+      "generated_at": "2026-12-10T08:00:00Z",
+      "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      },
+      "entries": [
+        {
+          "registration_id": "R-NC-CO-N",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "978-7-302-12345-3",
+          "compact": "9787302123453",
+          "isbn_generation": "ISBN13-978",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-NC-N"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9787302123453",
+          "edition_id": "ED-NC",
+          "source_id": "SRC-NC-CO",
+          "publisher_literal": "争号书版出版方",
+          "registered_at": "2026-10-05",
+          "conflict_edition_ids": [
+            "ED-NC"
+          ],
+          "status": "ready",
+          "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+          "claimable": true,
+          "ticket_id": "T-NC-CO"
+        },
+        {
+          "registration_id": "R-NC-DUP",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "978-7-302-12345-3",
+          "compact": "9787302123453",
+          "isbn_generation": "ISBN13-978",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-NC-DUP"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9787302123453",
+          "edition_id": "ED-NC",
+          "source_id": "SRC-NC-DUP",
+          "publisher_literal": "争号书版出版方",
+          "registered_at": "2026-10-06",
+          "conflict_edition_ids": [
+            "ED-NC"
+          ],
+          "status": "ready",
+          "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+          "claimable": true,
+          "ticket_id": "T-NC-SOLO"
+        }
+      ],
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-cfb78d9be9",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+        "digest": "84beb7476e89a9da45093227d61213790cd2c6e0bfe2ab5c79d1a573187fc742",
+        "issued_at": "2026-12-10T08:00:00Z"
+      }
+    }
+  },
+  "list_summaries": {
+    "CAB-OLD": {
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@f40b818d0976",
+      "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-f40b818d09",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "f40b818d0976dd297ebf7180dbebe9cc721ca92ec23d9b649d9888ccd0e36697",
+        "digest": "de7d3a2c26c8dbe7067eb8798f5caa87d41ff6e1d9979d51b8389460b218bd1d",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      }
+    },
+    "CAB-NEW": {
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@cfb78d9be9e2",
+      "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-cfb78d9be9",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "cfb78d9be9e2678e96a3ef6f74f743d12fe6f247ffc67c6b86cc72cc64322d8e",
+        "digest": "84beb7476e89a9da45093227d61213790cd2c6e0bfe2ab5c79d1a573187fc742",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      }
+    }
+  },
+  "ticket_outcomes": [
+    {
+      "ticket_id": "T-NC-CO",
+      "grant_id": "BG-NC-CO",
+      "status": "committed",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-NC-CO-O",
+        "R-NC-CO-N"
+      ],
+      "committed_registration_ids": [
+        "R-NC-CO-N",
+        "R-NC-CO-O"
+      ],
+      "fulfillment_ids": [
+        "FUL-RES-NC-CO"
+      ],
+      "reasons": []
+    },
+    {
+      "ticket_id": "T-NC-SOLO",
+      "grant_id": "BG-NC-SOLO",
+      "status": "deferred_conflict",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-NC-DUP"
+      ],
+      "committed_registration_ids": [],
+      "fulfillment_ids": [],
+      "reasons": [
+        "联合计划中在冲突 CF-NUMBER-001 里让位于最大完整预约方案，票整体延后"
+      ]
+    }
+  ],
+  "fulfillments": [
+    {
+      "reservation_id": "RES-NC-CO",
+      "library_id": "LIB-NC1",
+      "edition_id": "ED-NC",
+      "kind": "coissue",
+      "ticket_id": "T-NC-CO",
+      "grant_id": "BG-NC-CO",
+      "selected_source_id": "SRC-NC-CO",
+      "coissue_group_id": "CO-RES-NC-CO-9787302123",
+      "complete": true,
+      "units": [
+        {
+          "registration_id": "R-NC-CO-O",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "7-302-12345-4",
+          "compact": "7302123454",
+          "canonical_key": "9787302123453",
+          "isbn_generation": "ISBN10",
+          "source_id": "SRC-NC-CO",
+          "edition_id": "ED-NC"
+        },
+        {
+          "registration_id": "R-NC-CO-N",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "978-7-302-12345-3",
+          "compact": "9787302123453",
+          "canonical_key": "9787302123453",
+          "isbn_generation": "ISBN13-978",
+          "source_id": "SRC-NC-CO",
+          "edition_id": "ED-NC"
+        }
+      ]
+    }
+  ],
+  "unfulfilled_reservations": [
+    {
+      "reservation_id": "RES-NC-SOLO",
+      "library_id": "LIB-NC2",
+      "edition_id": "ED-NC",
+      "reason": "关联票 T-NC-SOLO 在实际相冲中让位于最大完整预约方案：联合计划中在冲突 CF-NUMBER-001 里让位于最大完整预约方案，票整体延后",
+      "reason_code": "contention_maximum_plan"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "CF-NUMBER-001",
+      "kind": "number_contention",
+      "resource": "9787302123453",
+      "detail": "号类 9787302123453 同时出现在 2 张可办票 ['T-NC-CO', 'T-NC-SOLO'] 的清单中；各票单独办理均可兑现，联合兑现会争用同一合法编号身份，登记为实际相冲。",
+      "parties": [
+        {
+          "ticket_id": "T-NC-CO",
+          "registration_ids": [
+            "R-NC-CO-O",
+            "R-NC-CO-N"
+          ],
+          "source_ids": [
+            "SRC-NC-CO"
+          ],
+          "edition_ids": [
+            "ED-NC"
+          ],
+          "numbers": [
+            "7-302-12345-4",
+            "978-7-302-12345-3"
+          ],
+          "cabinet_ids": [
+            "CAB-NEW",
+            "CAB-OLD"
+          ],
+          "solo_feasible": true
+        },
+        {
+          "ticket_id": "T-NC-SOLO",
+          "registration_ids": [
+            "R-NC-DUP"
+          ],
+          "source_ids": [
+            "SRC-NC-DUP"
+          ],
+          "edition_ids": [
+            "ED-NC"
+          ],
+          "numbers": [
+            "978-7-302-12345-3"
+          ],
+          "cabinet_ids": [
+            "CAB-NEW"
+          ],
+          "solo_feasible": true
+        }
+      ],
+      "created_at": "2026-12-10T08:00:00Z",
+      "disposition": "committed_winner_recorded",
+      "winner_ticket_id": "T-NC-CO",
+      "blocked_ticket_ids": [
+        "T-NC-SOLO"
+      ],
+      "solo_feasible": true
+    }
+  ],
+  "metrics": {
+    "cabinet_list_status_counts": {
+      "CAB-OLD": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 1
+      },
+      "CAB-NEW": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      }
+    },
+    "registrations_total": 3,
+    "tickets_total": 2,
+    "tickets_committed": 1,
+    "tickets_blocked_or_rejected": 0,
+    "reservations_total": 2,
+    "reservations_fulfilled": 1,
+    "max_complete_reservations": 1,
+    "conflicts_total": 1,
+    "conflicts_by_kind": {
+      "number_contention": 1
+    },
+    "allocation_units": 2,
+    "coissue_fulfillments": 1
+  },
+  "legacy_comparison": null
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-OLD",
+  "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+  "list_id": "LIST-CAB-OLD",
+  "version": "CAB-OLD@ced92ddf6fdb",
+  "revision": 4,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "ced92ddf6fdbad7668a0e0518dd14982675ba4698fc5566a7e930fd59347e366",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 2
+  },
+  "entries": [
+    {
+      "registration_id": "R-WD-CO-O",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "7-89000-001-4",
+      "compact": "7890000014",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-WD-O"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787890000013",
+      "edition_id": "ED-WD-CO",
+      "source_id": "SRC-WD",
+      "publisher_literal": "撤票合发出版方",
+      "registered_at": "2026-10-14",
+      "conflict_edition_ids": [
+        "ED-WD-CO"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-WD"
+    },
+    {
+      "registration_id": "R-OTHER",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "0-306-40615-2",
+      "compact": "0306406152",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-OTHER"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9780306406157",
+      "edition_id": "ED-OTHER",
+      "source_id": "SRC-OTHER",
+      "publisher_literal": "无关他票出版方",
+      "registered_at": "2026-10-15",
+      "conflict_edition_ids": [
+        "ED-OTHER"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-OTHER"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-OLD-ced92ddf6f",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "ced92ddf6fdbad7668a0e0518dd14982675ba4698fc5566a7e930fd59347e366",
+    "digest": "57fa374032fe4b137db9a2efb7e40819a3ed5d597cd46a2e59163e41804184be",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "case_id": "GSB1109-PERSONAL-62414-grant-contention",
+  "title": "整批许可争用：两张跨馆票共用单一整批批签",
+  "status": "ready_with_conflicts",
+  "metrics": {
+    "cabinet_list_status_counts": {
+      "CAB-OLD": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      },
+      "CAB-NEW": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 0
+      }
+    },
+    "registrations_total": 2,
+    "tickets_total": 2,
+    "tickets_committed": 1,
+    "tickets_blocked_or_rejected": 0,
+    "reservations_total": 2,
+    "reservations_fulfilled": 1,
+    "max_complete_reservations": 1,
+    "conflicts_total": 1,
+    "conflicts_by_kind": {
+      "batch_permission_contention": 1
+    },
+    "allocation_units": 1,
+    "coissue_fulfillments": 0
+  },
+  "fulfillments": [
+    {
+      "reservation_id": "RES-GA",
+      "library_id": "LIB-G1",
+      "edition_id": "ED-GA",
+      "kind": "single",
+      "ticket_id": "T-GA",
+      "grant_id": "BG-WHOLE",
+      "selected_source_id": "SRC-GA",
+      "coissue_group_id": null,
+      "complete": true,
+      "units": [
+        {
+          "registration_id": "R-GA",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "7-100-00001-7",
+          "compact": "7100000017",
+          "canonical_key": "9787100000017",
+          "isbn_generation": "ISBN10",
+          "source_id": "SRC-GA",
+          "edition_id": "ED-GA"
+        }
+      ]
+    }
+  ],
+  "unfulfilled": [
+    {
+      "reservation_id": "RES-GB",
+      "library_id": "LIB-G2",
+      "edition_id": "ED-GB",
+      "reason": "关联票 T-GB 在实际相冲中让位于最大完整预约方案：联合计划中在冲突 CF-GRANT-001 里让位于最大完整预约方案，票整体延后",
+      "reason_code": "contention_maximum_plan"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "CF-GRANT-001",
+      "kind": "batch_permission_contention",
+      "resource": "BG-WHOLE",
+      "detail": "批签 BG-WHOLE 是单一整批许可（exclusive_whole_batch），同时被 2 张票 ['T-GA', 'T-GB'] 启用；各票单独使用均可办，联合启用争用同一份整批许可，登记为实际相冲。",
+      "parties": [
+        {
+          "ticket_id": "T-GA",
+          "registration_ids": [
+            "R-GA"
+          ],
+          "source_ids": [
+            "SRC-GA"
+          ],
+          "edition_ids": [
+            "ED-GA"
+          ],
+          "numbers": [
+            "7-100-00001-7"
+          ],
+          "cabinet_ids": [
+            "CAB-OLD"
+          ],
+          "solo_feasible": true
+        },
+        {
+          "ticket_id": "T-GB",
+          "registration_ids": [
+            "R-GB"
+          ],
+          "source_ids": [
+            "SRC-GB"
+          ],
+          "edition_ids": [
+            "ED-GB"
+          ],
+          "numbers": [
+            "7-5000-0007-3"
+          ],
+          "cabinet_ids": [
+            "CAB-OLD"
+          ],
+          "solo_feasible": true
+        }
+      ],
+      "created_at": "2026-12-10T08:00:00Z",
+      "disposition": "committed_winner_recorded",
+      "winner_ticket_id": "T-GA",
+      "blocked_ticket_ids": [
+        "T-GB"
+      ],
+      "solo_feasible": true
+    }
+  ],
+  "ticket_outcomes": [
+    {
+      "ticket_id": "T-GA",
+      "grant_id": "BG-WHOLE",
+      "status": "committed",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-GA"
+      ],
+      "committed_registration_ids": [
+        "R-GA"
+      ],
+      "fulfillment_ids": [
+        "FUL-RES-GA"
+      ],
+      "reasons": []
+    },
+    {
+      "ticket_id": "T-GB",
+      "grant_id": "BG-WHOLE",
+      "status": "deferred_conflict",
+      "valid": true,
+      "errors": [],
+      "registration_ids": [
+        "R-GB"
+      ],
+      "committed_registration_ids": [],
+      "fulfillment_ids": [],
+      "reasons": [
+        "联合计划中在冲突 CF-GRANT-001 里让位于最大完整预约方案，票整体延后"
+      ]
+    }
+  ],
+  "list_versions": {
+    "CAB-OLD": {
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@f453c6bfae59",
+      "content_sha256": "f453c6bfae59a545ab00337faf9fd2759191aef15390c125b6f56c6cb0e3612c",
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-f453c6bfae",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "f453c6bfae59a545ab00337faf9fd2759191aef15390c125b6f56c6cb0e3612c",
+        "digest": "df1b36e7468f4ae454a25db2b611ba748d821c7bdadd163868e3bd7a80688365",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 2
+      }
+    },
+    "CAB-NEW": {
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@4f53cda18c2b",
+      "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-4f53cda18c",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "digest": "c381de2bb3d8a45d55abfd555c40f4026081262ba1c093de103c0cec29d0ee9a",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 0,
+        "ready": 0
+      }
+    }
+  }
+}

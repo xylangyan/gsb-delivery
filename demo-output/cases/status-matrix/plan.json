@@ -1,0 +1,377 @@
+{
+  "schema": "gsb1109-cabinet-fulfillment-plan/v1",
+  "case_id": "GSB1109-PERSONAL-62414-status-matrix",
+  "generated_at": "2026-12-10T08:00:00Z",
+  "status": "ready_with_conflicts",
+  "lists": {
+    "CAB-OLD": {
+      "schema": "gsb1109-cabinet-list/v1",
+      "cabinet_id": "CAB-OLD",
+      "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@01d8349b8736",
+      "revision": 7,
+      "generated_at": "2026-12-10T08:00:00Z",
+      "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 1,
+        "missing_evidence": 1,
+        "edition_conflict": 1,
+        "ready": 1
+      },
+      "entries": [
+        {
+          "registration_id": "R-ST-NOEV",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "0-306-40615-2",
+          "compact": "0306406152",
+          "isbn_generation": "ISBN10",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": false,
+          "evidence_matched_ids": [],
+          "evidence_reasons": [],
+          "canonical_key": "9780306406157",
+          "edition_id": "ED-ST-NOEV",
+          "source_id": "SRC-ST4",
+          "publisher_literal": "状态矩阵出版方",
+          "registered_at": "2026-10-01",
+          "conflict_edition_ids": [
+            "ED-ST-NOEV"
+          ],
+          "status": "missing_evidence",
+          "status_label_zh": "缺证（格式合法但发行证据不足）",
+          "claimable": false,
+          "ticket_id": null
+        },
+        {
+          "registration_id": "R-ST-OKOLD",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "7-111-40000-3",
+          "compact": "7111400003",
+          "isbn_generation": "ISBN10",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-ST-1"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9787111400004",
+          "edition_id": "ED-ST-OK",
+          "source_id": "SRC-ST1",
+          "publisher_literal": "状态矩阵出版方",
+          "registered_at": "2026-10-01",
+          "conflict_edition_ids": [
+            "ED-ST-OK"
+          ],
+          "status": "ready",
+          "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+          "claimable": true,
+          "ticket_id": null
+        },
+        {
+          "registration_id": "R-ST-WRONGCAB",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "978-7-111-40000-4",
+          "compact": "9787111400004",
+          "isbn_generation": "ISBN13-978",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": false,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-ST-5"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9787111400004",
+          "edition_id": "ED-ST-OK",
+          "source_id": "SRC-ST1",
+          "publisher_literal": "状态矩阵出版方",
+          "registered_at": "2026-10-01",
+          "conflict_edition_ids": [
+            "ED-ST-OK"
+          ],
+          "status": "cabinet_format_rejected",
+          "status_label_zh": "号码合法但不符合本柜收号世代",
+          "claimable": false,
+          "ticket_id": null
+        },
+        {
+          "registration_id": "R-ST-CA",
+          "cabinet_id": "CAB-OLD",
+          "raw_number": "1-85798-218-5",
+          "compact": "1857982185",
+          "isbn_generation": "ISBN10",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-ST-CA"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9781857982183",
+          "edition_id": "ED-ST-CA",
+          "source_id": "SRC-STA",
+          "publisher_literal": "同字面出版方",
+          "registered_at": "2026-10-02",
+          "conflict_edition_ids": [
+            "ED-ST-CA",
+            "ED-ST-CB"
+          ],
+          "status": "edition_conflict",
+          "status_label_zh": "书版冲突（同一合法号类登记到多个稳定书版）",
+          "claimable": false,
+          "ticket_id": null
+        }
+      ],
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-01d8349b87",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+        "digest": "820c9dace7e084f0149d682e42b148fcbfeb52fab8336206ec581289d13629c3",
+        "issued_at": "2026-12-10T08:00:00Z"
+      }
+    },
+    "CAB-NEW": {
+      "schema": "gsb1109-cabinet-list/v1",
+      "cabinet_id": "CAB-NEW",
+      "cabinet_label_zh": "新柜（收 ISBN-13：978 与 979）",
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@1b81971c6b13",
+      "revision": 7,
+      "generated_at": "2026-12-10T08:00:00Z",
+      "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+      "status_counts": {
+        "invalid_isbn": 1,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 1,
+        "ready": 1
+      },
+      "entries": [
+        {
+          "registration_id": "R-ST-BAD",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "9781857982184",
+          "compact": null,
+          "isbn_generation": null,
+          "format_valid": false,
+          "format_error_code": "invalid_checksum",
+          "cabinet_format_accepted": false,
+          "evidence_sufficient": false,
+          "evidence_matched_ids": [],
+          "evidence_reasons": [],
+          "canonical_key": null,
+          "edition_id": "ED-ST-BAD",
+          "source_id": "SRC-ST3",
+          "publisher_literal": "状态矩阵出版方",
+          "registered_at": "2026-10-01",
+          "conflict_edition_ids": [],
+          "status": "invalid_isbn",
+          "status_label_zh": "号码格式非法（校验未通过）",
+          "claimable": false,
+          "ticket_id": null
+        },
+        {
+          "registration_id": "R-ST-OK979",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "9791234567896",
+          "compact": "9791234567896",
+          "isbn_generation": "ISBN13-979",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-ST-2"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9791234567896",
+          "edition_id": "ED-ST-979",
+          "source_id": "SRC-ST2",
+          "publisher_literal": "状态矩阵出版方",
+          "registered_at": "2026-10-01",
+          "conflict_edition_ids": [
+            "ED-ST-979"
+          ],
+          "status": "ready",
+          "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+          "claimable": true,
+          "ticket_id": null
+        },
+        {
+          "registration_id": "R-ST-CB",
+          "cabinet_id": "CAB-NEW",
+          "raw_number": "978-1-85798-218-3",
+          "compact": "9781857982183",
+          "isbn_generation": "ISBN13-978",
+          "format_valid": true,
+          "format_error_code": "ok",
+          "cabinet_format_accepted": true,
+          "evidence_sufficient": true,
+          "evidence_matched_ids": [
+            "EV-ST-CB"
+          ],
+          "evidence_reasons": [],
+          "canonical_key": "9781857982183",
+          "edition_id": "ED-ST-CB",
+          "source_id": "SRC-STB",
+          "publisher_literal": "同字面出版方",
+          "registered_at": "2026-10-02",
+          "conflict_edition_ids": [
+            "ED-ST-CA",
+            "ED-ST-CB"
+          ],
+          "status": "edition_conflict",
+          "status_label_zh": "书版冲突（同一合法号类登记到多个稳定书版）",
+          "claimable": false,
+          "ticket_id": null
+        }
+      ],
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-1b81971c6b",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+        "digest": "035bd737d21033bcf96f4134a94c1c724216056f3ed380fa5dcffe10a73e6805",
+        "issued_at": "2026-12-10T08:00:00Z"
+      }
+    }
+  },
+  "list_summaries": {
+    "CAB-OLD": {
+      "list_id": "LIST-CAB-OLD",
+      "version": "CAB-OLD@01d8349b8736",
+      "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+      "credential": {
+        "credential_id": "CRED-CAB-OLD-01d8349b87",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "01d8349b8736162d94c95805379bd730edf1b83f70f77026be3cafafee12c0ae",
+        "digest": "820c9dace7e084f0149d682e42b148fcbfeb52fab8336206ec581289d13629c3",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 1,
+        "missing_evidence": 1,
+        "edition_conflict": 1,
+        "ready": 1
+      }
+    },
+    "CAB-NEW": {
+      "list_id": "LIST-CAB-NEW",
+      "version": "CAB-NEW@1b81971c6b13",
+      "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+      "credential": {
+        "credential_id": "CRED-CAB-NEW-1b81971c6b",
+        "issuer": "GSB1109-CabinetListAuthority",
+        "algorithm": "HMAC-SHA256",
+        "content_sha256": "1b81971c6b130f68f8127e16ad9cc9c314d6db842af0893dfa4c14e9a8bb0231",
+        "digest": "035bd737d21033bcf96f4134a94c1c724216056f3ed380fa5dcffe10a73e6805",
+        "issued_at": "2026-12-10T08:00:00Z"
+      },
+      "status_counts": {
+        "invalid_isbn": 1,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 1,
+        "ready": 1
+      }
+    }
+  },
+  "ticket_outcomes": [],
+  "fulfillments": [],
+  "unfulfilled_reservations": [],
+  "conflicts": [
+    {
+      "conflict_id": "CF-EDITION-001",
+      "kind": "edition_conflict",
+      "resource": "9781857982183",
+      "detail": "合法号类 9781857982183（ISBN-10 与其 978-13 互转等价）被 2 个稳定书版登记：['ED-ST-CA', 'ED-ST-CB']；出版者字面相同（['同字面出版方']）不构成同一书版证据。该号类下全部条目标记书版冲突，不进入共同合法名单。",
+      "parties": [
+        {
+          "ticket_id": null,
+          "registration_ids": [
+            "R-ST-CA"
+          ],
+          "source_ids": [
+            "SRC-STA"
+          ],
+          "edition_ids": [
+            "ED-ST-CA"
+          ],
+          "numbers": [
+            "1-85798-218-5"
+          ],
+          "cabinet_ids": [
+            "CAB-OLD"
+          ],
+          "solo_feasible": null
+        },
+        {
+          "ticket_id": null,
+          "registration_ids": [
+            "R-ST-CB"
+          ],
+          "source_ids": [
+            "SRC-STB"
+          ],
+          "edition_ids": [
+            "ED-ST-CB"
+          ],
+          "numbers": [
+            "978-1-85798-218-3"
+          ],
+          "cabinet_ids": [
+            "CAB-NEW"
+          ],
+          "solo_feasible": null
+        }
+      ],
+      "created_at": "2026-12-10T08:00:00Z",
+      "disposition": "blocked_in_lists",
+      "winner_ticket_id": null,
+      "blocked_ticket_ids": [],
+      "solo_feasible": null
+    }
+  ],
+  "metrics": {
+    "cabinet_list_status_counts": {
+      "CAB-OLD": {
+        "invalid_isbn": 0,
+        "cabinet_format_rejected": 1,
+        "missing_evidence": 1,
+        "edition_conflict": 1,
+        "ready": 1
+      },
+      "CAB-NEW": {
+        "invalid_isbn": 1,
+        "cabinet_format_rejected": 0,
+        "missing_evidence": 0,
+        "edition_conflict": 1,
+        "ready": 1
+      }
+    },
+    "registrations_total": 7,
+    "tickets_total": 0,
+    "tickets_committed": 0,
+    "tickets_blocked_or_rejected": 0,
+    "reservations_total": 0,
+    "reservations_fulfilled": 0,
+    "max_complete_reservations": 0,
+    "conflicts_total": 1,
+    "conflicts_by_kind": {
+      "edition_conflict": 1
+    },
+    "allocation_units": 0,
+    "coissue_fulfillments": 0
+  },
+  "legacy_comparison": null
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "gsb1109-legacy-misroute/v1",
+  "note": "旧汇总缺陷复现（仅作回归对照，新引擎不使用）",
+  "misroutes": [
+    {
+      "reservation_id": "RES-YI",
+      "reservation_edition_id": "ED-YI",
+      "assigned_registration_id": "R-TRAP-OLD",
+      "assigned_edition_id": "ED-JIA",
+      "recorded_edition_id": "ED-YI",
+      "canonical_key": "9781857982183",
+      "publisher_literal": "青梧出版传媒有限公司",
+      "defect": "旧汇总按互转号码+相同出版者字面合并，以较晚登记的书版 ED-YI 作为汇总书版名，却从旧柜取 ISBN-10 记录 R-TRAP-OLD（真实书版 ED-JIA）发货，导致 ED-JIA 的书发到 ED-YI 的预约名下"
+    }
+  ]
+}

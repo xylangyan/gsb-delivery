@@ -1,0 +1,103 @@
+{
+  "schema": "gsb1109-locality-growth-probe/v1",
+  "sizes": [
+    100,
+    1000,
+    50000
+  ],
+  "runs": [
+    {
+      "unrelated_record_count": 100,
+      "withdrawal_counter_delta": {
+        "point_reads": 3,
+        "index_lookups": 1,
+        "scans": 0,
+        "records_inspected": 3,
+        "unrelated_inspected": 0
+      },
+      "records_inspected": 3,
+      "unrelated_records_inspected": 0,
+      "full_scans": 0,
+      "closure_registration_count": 3,
+      "affected_registration_ids": [
+        "R-WD-CO-O",
+        "R-WD-CO-N",
+        "R-WD-979"
+      ],
+      "reverted_reservation_ids": [
+        "RES-WD-979",
+        "RES-WD-CO"
+      ],
+      "current_memory_delta_kb": 0.72,
+      "withdrawal_peak_allocated_kb": 1.3,
+      "plan_after_fulfilled": [
+        "RES-OTHER"
+      ],
+      "other_ticket_still_committed": true,
+      "unrelated_catalog_size": 100
+    },
+    {
+      "unrelated_record_count": 1000,
+      "withdrawal_counter_delta": {
+        "point_reads": 3,
+        "index_lookups": 1,
+        "scans": 0,
+        "records_inspected": 3,
+        "unrelated_inspected": 0
+      },
+      "records_inspected": 3,
+      "unrelated_records_inspected": 0,
+      "full_scans": 0,
+      "closure_registration_count": 3,
+      "affected_registration_ids": [
+        "R-WD-CO-O",
+        "R-WD-CO-N",
+        "R-WD-979"
+      ],
+      "reverted_reservation_ids": [
+        "RES-WD-979",
+        "RES-WD-CO"
+      ],
+      "current_memory_delta_kb": 0.6,
+      "withdrawal_peak_allocated_kb": 1.18,
+      "plan_after_fulfilled": [
+        "RES-OTHER"
+      ],
+      "other_ticket_still_committed": true,
+      "unrelated_catalog_size": 1000
+    },
+    {
+      "unrelated_record_count": 50000,
+      "withdrawal_counter_delta": {
+        "point_reads": 3,
+        "index_lookups": 1,
+        "scans": 0,
+        "records_inspected": 3,
+        "unrelated_inspected": 0
+      },
+      "records_inspected": 3,
+      "unrelated_records_inspected": 0,
+      "full_scans": 0,
+      "closure_registration_count": 3,
+      "affected_registration_ids": [
+        "R-WD-CO-O",
+        "R-WD-CO-N",
+        "R-WD-979"
+      ],
+      "reverted_reservation_ids": [
+        "RES-WD-979",
+        "RES-WD-CO"
+      ],
+      "current_memory_delta_kb": 0.59,
+      "withdrawal_peak_allocated_kb": 1.17,
+      "plan_after_fulfilled": [
+        "RES-OTHER"
+      ],
+      "other_ticket_still_committed": true,
+      "unrelated_catalog_size": 50000
+    }
+  ],
+  "read_volume_independent_of_unrelated_growth": true,
+  "withdrawal_peak_memory_bounded_kb_under_1mib": true,
+  "rule": "局部撤票只经 T-WD 的票索引读取真实牵连闭包（3 条登记）；无关书目放在独立清册字典中，撤票路径不扫描、不复制全册。"
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-OLD",
+  "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+  "list_id": "LIST-CAB-OLD",
+  "version": "CAB-OLD@10bfaba77e51",
+  "revision": 5,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "10bfaba77e515051665ad9fe49d32862d958089bc925b5d6f65e972cf04cbcb5",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 1,
+    "ready": 1
+  },
+  "entries": [
+    {
+      "registration_id": "R-QW-OLD",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "7-111-40000-3",
+      "compact": "7111400003",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-QW-OLD"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787111400004",
+      "edition_id": "ED-QW-STD",
+      "source_id": "SRC-QW",
+      "publisher_literal": "清梧出版有限公司",
+      "registered_at": "2026-09-05",
+      "conflict_edition_ids": [
+        "ED-QW-STD"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-QW-CO"
+    },
+    {
+      "registration_id": "R-TRAP-OLD",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "1-85798-218-5",
+      "compact": "1857982185",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-TRAP-A"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9781857982183",
+      "edition_id": "ED-JIA",
+      "source_id": "SRC-A",
+      "publisher_literal": "青梧出版传媒有限公司",
+      "registered_at": "2026-09-12",
+      "conflict_edition_ids": [
+        "ED-JIA",
+        "ED-YI"
+      ],
+      "status": "edition_conflict",
+      "status_label_zh": "书版冲突（同一合法号类登记到多个稳定书版）",
+      "claimable": false,
+      "ticket_id": "T-TRAP-A"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-OLD-10bfaba77e",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "10bfaba77e515051665ad9fe49d32862d958089bc925b5d6f65e972cf04cbcb5",
+    "digest": "208d45e5ffc74b88492f794508769e09a32c6c1d89458cfd06885544b049819b",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "gsb1109-cabinet-list/v1",
+  "cabinet_id": "CAB-OLD",
+  "cabinet_label_zh": "旧柜（只收 ISBN-10）",
+  "list_id": "LIST-CAB-OLD",
+  "version": "CAB-OLD@fbbeebf3de56",
+  "revision": 2,
+  "generated_at": "2026-12-10T08:00:00Z",
+  "content_sha256": "fbbeebf3de5616029b3616f82a26f0bd45149e5ae710b64a9a98c9b234e8c308",
+  "status_counts": {
+    "invalid_isbn": 0,
+    "cabinet_format_rejected": 0,
+    "missing_evidence": 0,
+    "edition_conflict": 0,
+    "ready": 1
+  },
+  "entries": [
+    {
+      "registration_id": "R-CR-O",
+      "cabinet_id": "CAB-OLD",
+      "raw_number": "7-89000-001-4",
+      "compact": "7890000014",
+      "isbn_generation": "ISBN10",
+      "format_valid": true,
+      "format_error_code": "ok",
+      "cabinet_format_accepted": true,
+      "evidence_sufficient": true,
+      "evidence_matched_ids": [
+        "EV-CR-X"
+      ],
+      "evidence_reasons": [],
+      "canonical_key": "9787890000013",
+      "edition_id": "ED-RULE",
+      "source_id": "SRC-X",
+      "publisher_literal": "合发规则书版方",
+      "registered_at": "2026-10-10",
+      "conflict_edition_ids": [
+        "ED-RULE"
+      ],
+      "status": "ready",
+      "status_label_zh": "可领（格式合法、证据充分、无书版冲突）",
+      "claimable": true,
+      "ticket_id": "T-RULE"
+    }
+  ],
+  "credential": {
+    "credential_id": "CRED-CAB-OLD-fbbeebf3de",
+    "issuer": "GSB1109-CabinetListAuthority",
+    "algorithm": "HMAC-SHA256",
+    "content_sha256": "fbbeebf3de5616029b3616f82a26f0bd45149e5ae710b64a9a98c9b234e8c308",
+    "digest": "df4977d53de8dd0ad8caa6a7aad310ca9a99e36c4789d9f3ecbd6920551015c1",
+    "issued_at": "2026-12-10T08:00:00Z"
+  }
+}
