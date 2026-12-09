@@ -1,0 +1,111 @@
+{
+  "catalog_id": "GSB1109-PERSONAL-62420-approved-classification",
+  "version": "2026-12-10",
+  "namespaces": {
+    "fin": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+    "xbrli": "http://www.xbrl.org/2003/instance",
+    "iso4217": "http://www.xbrl.org/2003/iso4217",
+    "xbrldi": "http://xbrl.org/2006/xbrldi"
+  },
+  "semantic_groups": {
+    "SG_FLOW_REVENUE": {"label_zh": "期间收入流量语义组", "period_type": "duration"},
+    "SG_BAL_REVENUE": {"label_zh": "某日收入余额语义组", "period_type": "instant"},
+    "SG_FLOW_COST": {"label_zh": "期间成本流量语义组", "period_type": "duration"},
+    "SG_FLOW_OTHER": {"label_zh": "其他期间流量语义组", "period_type": "duration"},
+    "SG_FLOW_EPS": {"label_zh": "每股指标语义组（复合单位带除数）", "period_type": "duration"},
+    "SG_BAL_ASSETS": {"label_zh": "期末资产余额语义组", "period_type": "instant"}
+  },
+  "entity_aliases": {
+    "0001234567": "E-DEMO-001",
+    "http://www.sec.gov/CIK|0001234567": "E-DEMO-001",
+    "0000999888": "E-DEMO-002",
+    "http://www.sec.gov/CIK|0000999888": "E-DEMO-002"
+  },
+  "entity_links": [
+    {"from": "E-DEMO-001", "relation": "consolidates", "to": "E-DEMO-002"}
+  ],
+  "concepts": [
+    {
+      "qname": "fin:Revenue",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "Revenue",
+      "label_zh": "营业收入",
+      "label_en": "Revenue for the period",
+      "period_type": "duration",
+      "balance": "credit",
+      "semantic_group": "SG_FLOW_REVENUE",
+      "nillable": true
+    },
+    {
+      "qname": "fin:RevenueAtDate",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "RevenueAtDate",
+      "label_zh": "营业收入",
+      "label_en": "Revenue balance at a date (same Chinese display name, distinct QName)",
+      "period_type": "instant",
+      "balance": "credit",
+      "semantic_group": "SG_BAL_REVENUE",
+      "nillable": true
+    },
+    {
+      "qname": "fin:CostOfRevenue",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "CostOfRevenue",
+      "label_zh": "营业成本",
+      "period_type": "duration",
+      "balance": "debit",
+      "semantic_group": "SG_FLOW_COST",
+      "nillable": true
+    },
+    {
+      "qname": "fin:RevenuePerShare",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "RevenuePerShare",
+      "label_zh": "每股营业收入",
+      "period_type": "duration",
+      "balance": "credit",
+      "semantic_group": "SG_FLOW_EPS",
+      "nillable": true
+    },
+    {
+      "qname": "fin:OtherIncome",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "OtherIncome",
+      "label_zh": "其他收益",
+      "period_type": "duration",
+      "balance": "credit",
+      "semantic_group": "SG_FLOW_OTHER",
+      "nillable": true
+    },
+    {
+      "qname": "fin:DiscontinuedRevenue",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "DiscontinuedRevenue",
+      "label_zh": "终止经营收入",
+      "period_type": "duration",
+      "balance": "credit",
+      "semantic_group": "SG_FLOW_REVENUE",
+      "nillable": true
+    },
+    {
+      "qname": "fin:UnreportedLine",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "UnreportedLine",
+      "label_zh": "未列报项目",
+      "period_type": "duration",
+      "balance": "credit",
+      "semantic_group": "SG_FLOW_OTHER",
+      "nillable": true
+    },
+    {
+      "qname": "fin:TotalAssets",
+      "namespace": "http://gsb.example/GSB1109-PERSONAL-62420/fin",
+      "local_name": "TotalAssets",
+      "label_zh": "资产总计",
+      "period_type": "instant",
+      "balance": "debit",
+      "semantic_group": "SG_BAL_ASSETS",
+      "nillable": true
+    }
+  ]
+}

@@ -20,6 +20,7 @@ Contents
 .. toctree::
 
    usage
+   reconcile
 
 .. toctree::
    :caption: Modules

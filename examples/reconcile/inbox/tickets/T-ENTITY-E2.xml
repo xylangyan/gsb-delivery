@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl
+    xmlns:xbrli="http://www.xbrl.org/2003/instance"
+    xmlns:link="http://www.xbrl.org/2003/linkbase"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:fin="http://gsb.example/GSB1109-PERSONAL-62420/fin"
+    xmlns:iso4217="http://www.xbrl.org/2003/iso4217">
+  <link:schemaRef xlink:type="simple" xlink:href="fin-2025-approved.xsd"/>
+  <!-- 实际相连实体：E-DEMO-002 是 E-DEMO-001 的合并子公司（catalog.entity_links） -->
+  <xbrli:context id="c-dur-2025-e2">
+    <xbrli:entity>
+      <xbrli:identifier scheme="http://www.sec.gov/CIK">0000999888</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2025-01-01</xbrli:startDate>
+      <xbrli:endDate>2025-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="usd">
+    <xbrli:measure>iso4217:USD</xbrli:measure>
+  </xbrli:unit>
+  <fin:Revenue contextRef="c-dur-2025-e2" unitRef="usd" decimals="-3" id="F-E2-REV">200000</fin:Revenue>
+</xbrli:xbrl>

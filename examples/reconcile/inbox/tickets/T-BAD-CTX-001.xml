@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl
+    xmlns:xbrli="http://www.xbrl.org/2003/instance"
+    xmlns:link="http://www.xbrl.org/2003/linkbase"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:fin="http://gsb.example/GSB1109-PERSONAL-62420/fin"
+    xmlns:iso4217="http://www.xbrl.org/2003/iso4217">
+  <link:schemaRef xlink:type="simple" xlink:href="fin-2025-approved.xsd"/>
+  <!-- 错误来件：只有一个 instant 上下文（2025-06-30），却配给 periodType=duration 的 fin:Revenue -->
+  <xbrli:context id="c-bad-instant">
+    <xbrli:entity>
+      <xbrli:identifier scheme="http://www.sec.gov/CIK">0001234567</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:instant>2025-06-30</xbrli:instant>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="usd">
+    <xbrli:measure>iso4217:USD</xbrli:measure>
+  </xbrli:unit>
+  <fin:Revenue contextRef="c-bad-instant" unitRef="usd" decimals="2" id="F-BAD-REV">999999</fin:Revenue>
+</xbrli:xbrl>

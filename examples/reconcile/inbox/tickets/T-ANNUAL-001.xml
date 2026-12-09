@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl
+    xmlns:xbrli="http://www.xbrl.org/2003/instance"
+    xmlns:link="http://www.xbrl.org/2003/linkbase"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+    xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
+    xmlns:fin="http://gsb.example/GSB1109-PERSONAL-62420/fin">
+  <link:schemaRef xlink:type="simple" xlink:href="fin-2025-approved.xsd"/>
+
+  <xbrli:context id="c-dur-2025">
+    <xbrli:entity>
+      <xbrli:identifier scheme="http://www.sec.gov/CIK">0001234567</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2025-01-01</xbrli:startDate>
+      <xbrli:endDate>2025-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+
+  <xbrli:context id="c-inst-2025-12-31">
+    <xbrli:entity>
+      <xbrli:identifier scheme="http://www.sec.gov/CIK">0001234567</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:instant>2025-12-31</xbrli:instant>
+    </xbrli:period>
+  </xbrli:context>
+
+  <xbrli:unit id="usd">
+    <xbrli:measure>iso4217:USD</xbrli:measure>
+  </xbrli:unit>
+  <xbrli:unit id="usdPerShare">
+    <xbrli:divide>
+      <xbrli:unitNumerator>
+        <xbrli:measure>iso4217:USD</xbrli:measure>
+      </xbrli:unitNumerator>
+      <xbrli:unitDenominator>
+        <xbrli:measure>xbrli:shares</xbrli:measure>
+      </xbrli:unitDenominator>
+    </xbrli:divide>
+  </xbrli:unit>
+
+  <!-- 同名之一：按期间计的收入（duration），decimals=-3 表示精确到千 -->
+  <fin:Revenue contextRef="c-dur-2025" unitRef="usd" decimals="-3" id="F-ANNUAL-REV">1234000</fin:Revenue>
+
+  <!-- 同名之二：2025-12-31 某日余额（instant），批准分类中是不同 QName -->
+  <fin:RevenueAtDate contextRef="c-inst-2025-12-31" unitRef="usd" decimals="0" id="F-ANNUAL-REVBAL">500000</fin:RevenueAtDate>
+
+  <fin:CostOfRevenue contextRef="c-dur-2025" unitRef="usd" decimals="-3" id="F-ANNUAL-COST">760000</fin:CostOfRevenue>
+
+  <!-- 复合单位带除数 USD/shares：比率，不可与 USD 金额相加 -->
+  <fin:RevenuePerShare contextRef="c-dur-2025" unitRef="usdPerShare" decimals="2" id="F-ANNUAL-EPS">12.50</fin:RevenuePerShare>
+
+  <!-- 真零：数值 0，来源与精度保留 -->
+  <fin:OtherIncome contextRef="c-dur-2025" unitRef="usd" decimals="2" id="F-ANNUAL-ZERO">0</fin:OtherIncome>
+
+  <!-- 明确 nil：xsi:nil=true -->
+  <fin:DiscontinuedRevenue contextRef="c-dur-2025" unitRef="usd" decimals="-3" id="F-ANNUAL-NIL" xsi:nil="true"/>
+
+  <!-- 空：元素存在但无文本 -->
+  <fin:UnreportedLine contextRef="c-dur-2025" unitRef="usd" decimals="2" id="F-ANNUAL-EMPTY"></fin:UnreportedLine>
+</xbrli:xbrl>

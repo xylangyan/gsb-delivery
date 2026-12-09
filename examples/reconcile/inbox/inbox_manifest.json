@@ -1,0 +1,78 @@
+{
+  "inbox_id": "GSB1109-PERSONAL-62420-temporary-inbox",
+  "generated_for": "same-name-qname-periodtype-context-mismatch-precision-reopen-locality",
+  "submissions": [
+    {
+      "path": "tickets/T-ANNUAL-001.xml",
+      "ticket_id": "T-ANNUAL-001",
+      "book": "annual-2025-signed",
+      "kind": "annual_signed_old_draft",
+      "signing_id": "SIGN-ANNUAL-2025",
+      "received_at": "2026-01-15T09:00:00Z",
+      "note": "已签年度旧稿：同名两概念之一的期间收入 + 某日余额 + 成本 + 带除数复合单位 + 真零/明确nil/空"
+    },
+    {
+      "path": "tickets/T-ENTITY-E2.xml",
+      "ticket_id": "T-ENTITY-E2",
+      "book": "annual-2025-signed",
+      "kind": "annual_consolidated_entity",
+      "signing_id": "SIGN-ANNUAL-2025",
+      "received_at": "2026-01-15T09:05:00Z",
+      "note": "实际相连实体 E-DEMO-002（E-DEMO-001 合并子公司）"
+    },
+    {
+      "path": "tickets/T-Q4-SUPP-001.xml",
+      "ticket_id": "T-Q4-SUPP-001",
+      "book": "quarterly-2025-q4",
+      "kind": "quarterly_supplement",
+      "received_at": "2026-04-20T10:00:00Z",
+      "note": "季度补版"
+    },
+    {
+      "path": "tickets/T-ARCH-BAL-2024.xml",
+      "ticket_id": "T-ARCH-BAL-2024",
+      "book": "archive-balances",
+      "kind": "archived_balances",
+      "signing_id": "SIGN-ARCH-2024",
+      "received_at": "2025-03-01T00:00:00Z",
+      "note": "归档余额（2024 年末时点）"
+    },
+    {
+      "path": "tickets/T-DUP-A.xml",
+      "ticket_id": "T-DUP-A",
+      "kind": "duplicate_submission",
+      "duplicate_group": "DUP-REV-2025",
+      "received_at": "2026-02-01T08:00:00Z",
+      "note": "年度收入的重复交报 A，decimals=-3"
+    },
+    {
+      "path": "tickets/T-DUP-B.xml",
+      "ticket_id": "T-DUP-B",
+      "kind": "duplicate_submission",
+      "duplicate_group": "DUP-REV-2025",
+      "received_at": "2026-02-02T08:00:00Z",
+      "note": "同一坐标的重复交报 B，decimals=0，精度不同"
+    },
+    {
+      "path": "tickets/T-BAD-CTX-001.xml",
+      "ticket_id": "T-BAD-CTX-001",
+      "kind": "erroneous_context",
+      "received_at": "2026-02-03T11:00:00Z",
+      "note": "错误来件：把 instant 上下文配给 duration 的 fin:Revenue"
+    },
+    {
+      "path": "tickets/T-Q3-A.xml",
+      "ticket_id": "T-Q3-A",
+      "kind": "independent_source",
+      "received_at": "2025-10-15T09:00:00Z",
+      "note": "Q3 零售分部独立事实 A，decimals=2"
+    },
+    {
+      "path": "tickets/T-Q3-B.xml",
+      "ticket_id": "T-Q3-B",
+      "kind": "independent_source",
+      "received_at": "2025-10-16T09:00:00Z",
+      "note": "Q3 零售分部独立事实 B，decimals=-3，与 A 精度区间无交集"
+    }
+  ]
+}

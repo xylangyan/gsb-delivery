@@ -34,6 +34,28 @@ pip install py-xbrl
 ```
 see the [documentation](https://py-xbrl.readthedocs.io/en/latest/) for more info.
 
+## Reconciliation engine (`xbrl.reconcile`)
+
+The package ships an additional approved-classification reconciliation layer for
+an inbox of XBRL submissions. It groups facts by approved QName plus
+`periodType`, real entity, period, dimensions, unit signature and precision;
+quarantines context/periodType mismatches with their original ticket; reconciles
+duplicate `decimals` ranges; separates duration flows from instant balances;
+preserves empty / explicit `nil` / true zero sources; and provides sealable,
+independently reopenable ledgers plus a scoped impact/locality probe.
+
+Run the curated scenario (same-label different-QName facts, mismatched context,
+divide-unit composite, duplicate decimals, disjoint-range conflict, three
+reopenable books and a ten-fold unrelated-archive probe):
+
+```shell
+python -m xbrl.reconcile demo --workdir workdir/gsb1109-62420-demo
+```
+
+The curated inbox and runner live in `examples/reconcile/`, the full contract is
+documented in `docs/reconcile.rst`, and `tests/test_reconcile.py` covers every
+rule.
+
 ## Questions
 If you have questions regarding the library please post them into
 the [GitHub discussion forum](https://github.com/manusimidt/py-xbrl/discussions).
