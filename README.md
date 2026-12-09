@@ -311,6 +311,101 @@ n, e, d = pm.body2ned(xb, yb, zb, yaw, pitch, roll)
 The composed body transforms can use any of the supported local parent frames:
 `frame="ned"`, `frame="enu"`, `frame="nwu"`, or `frame="sez"`.
 
+### Survey handover
+
+`pymap3d.survey` reconciles WGS84 marker positions, raw base-station
+observations and field-approved attitudes into a handover register.
+It keeps every local conversion on the origin's longitude branch, so origins
+on either side of the antimeridian are not treated as a full trip around the
+globe, and it keeps the ellipsoid-normal up axis at the poles.
+
+```bash
+pymap3d-survey packet.json --output handover
+pymap3d-survey --versions --output handover
+pymap3d-survey --supplement 1 --output handover --tickets identity-slips.json
+pymap3d-survey --reopen 1 --output handover
+```
+
+The packet is a JSON object with `stations`, `markers`, `observations`,
+optional `lines` and `control_points`, and an optional `ellipsoid` (default
+`wgs84`). All positions are latitude/longitude/height on that ellipsoid.
+
+```json
+{
+  "stations": [
+    {
+      "code": "BASE-A",
+      "physical_id": "PHYS-BASE-A",
+      "generations": [
+        {
+          "id": "G1",
+          "origin": {"lat": -16.5, "lon": 179.9995, "h": 1200.0},
+          "valid_from": "2024-01-01T00:00:00Z",
+          "valid_to": "2025-06-01T00:00:00Z",
+          "axis_profiles": [{"axes": ["e", "n", "u"], "kind": "local"}]
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "id": "M-1",
+      "code": "MK-1",
+      "signed": {"lat": -16.5001, "lon": 179.9998, "h": 1250.0},
+      "photo": "PH-100",
+      "station_code": "BASE-A"
+    }
+  ],
+  "observations": [
+    {
+      "id": "O-1",
+      "marker": "M-1",
+      "station_code": "BASE-A",
+      "generation": "G1",
+      "profile": {"axes": ["e", "n", "u"], "kind": "local"},
+      "reading": [32.035505, -11.068596, 49.99991],
+      "residual_limit": 0.03,
+      "photo": "PH-100",
+      "source": "round-1.csv"
+    }
+  ],
+  "lines": [{"id": "LINE-1", "markers": ["M-1"]}],
+  "control_points": []
+}
+```
+
+`axis_profiles` lists the one approved order and sign convention per
+generation. Labels are local `e`, `n`, `u`, `s`, `w`, `d` or body `x`, `y`,
+`z`, optionally signed (`-n`). A `body` reading is converted through the
+field-approved `attitude` (yaw/pitch/roll), so a swapped label pair or a
+different roll is a different explanation, never an interchangeable one.
+
+Reconciliation rules:
+
+- One station generation adopts one approved profile and one common attitude.
+- A marker is only confirmed when every participating observation of the
+  whole generation stays within its own `residual_limit`; a partial fit
+  produces a conflict, not an average.
+- A marker is reported with its true station generation, original photo id,
+  ellipsoid position, and every raw reading received.
+- Two different physical markers may not carry the same handover code in
+  overlapping valid periods.
+- If more than one complete explanation survives, `handover-1.json` and
+  `handover-2.json` hold two whole-line results; nothing is picked silently.
+- A control point from a station that did not participate in the base
+  determination is placed from the formal handover and must be within
+  `max_deviation` (default 2 cm) of its signed position.
+
+Outputs are written under versioned subdirectories (`v1/`, `v2/`, ...),
+with `register.json`, `handover-N.json`, `conflicts.json`, and a top-level
+`seal.json` recording document hashes and the incoming materials. A
+supplemental identity ticket (`{"id", "identity", "physical_id",
+"station_code", "generation", "marker", "line"}`) pins only the affected
+station generation, line, and handover documents; `v2/scope.json` lists the
+exact rechecked stations, markers and lines. `--reopen` verifies the
+seal hashes and re-runs the archived packet, so an old version can be
+reproduced from the field materials it was issued against.
+
 ### Ellipsoid
 
 Numerous functions in pymap3d use an ellipsoid model.

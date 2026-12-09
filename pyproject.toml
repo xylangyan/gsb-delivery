@@ -17,9 +17,16 @@ classifiers = ["Development Status :: 5 - Production/Stable",
 requires-python = ">=3.9"
 dynamic = ["version", "readme"]
 
+[project.scripts]
+pymap3d-survey = "pymap3d.survey.handover:main"
+
 [tool.setuptools.dynamic]
 readme = {file = ["README.md"], content-type = "text/markdown"}
 version = {attr = "pymap3d.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pymap3d", "pymap3d.*"]
 
 [project.optional-dependencies]
 tests = ["pytest", "mypy"]
