@@ -73,6 +73,11 @@ extend-select = [
     "UP",
 ]
 
+[tool.pytest.ini_options]
+markers = [
+    "slow: end-to-end checks on very large documents (deselect with '-m \"not slow\"')",
+]
+
 [tool.mypy]
 disallow_incomplete_defs = true
 warn_return_any = true

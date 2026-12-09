@@ -1,6 +1,9 @@
 v0.7.3 (unreleased):
 
 - Add support for Python 3.14 and drop end-of-life 3.9.
+- Add ``mwparserfromhell.collab``, a section-scoped multi-client editing
+  service with detached views, identity-based grants, boundary enforcement,
+  idempotent requests and a durable journal for restart replay.
 
 v0.7.2 (released July 1, 2025):
 

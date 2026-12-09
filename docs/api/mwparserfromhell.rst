@@ -39,3 +39,4 @@ Subpackages
     mwparserfromhell.nodes
     mwparserfromhell.parser
     mwparserfromhell.smart_list
+    mwparserfromhell.collab

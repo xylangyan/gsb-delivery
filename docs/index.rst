@@ -57,6 +57,7 @@ Contents
    usage
    limitations
    integration
+   collab
    changelog
    API Reference <api/modules>
 
