@@ -1,0 +1,215 @@
+#!/usr/bin/env python
+"""
+Offline rehearsal demo for the quality lab.
+
+Runs the scenarios described for the trial run entirely on the local machine:
+
+1. A machine in G55 whose work origin is offset by X=5 from the machine
+   origin: machine X=0 reads work X=-5. A copy of its active checkpoint must
+   keep the active coordinate system and the work reading.
+2. A workpiece ticket aligned with the machine origin, X in [0, 4],
+   Y in [-3, 1], Z in [-1, 1]. An arc from (0, 0, 0) to (4, 0, 0) centred at
+   (2, 0): the upper half crosses Y=1 (rejected), the lower half only reaches
+   Y=-2 (accepted). Rejection keeps the true witness but adopts no state, and
+   the acceptable branch continues with its own state.
+3. Plane (G17/G18/G19), G90/G91, work origin and non-planar arc-axis motion
+   are all checked against the signed ticket, with checkpoints and reopenable
+   versions.
+
+Run:  .venv/bin/python scripts/pygcode-rehearse
+"""
+from __future__ import print_function
+
+for pygcode_lib_type in ('installed_lib', 'relative_lib'):
+    try:
+        from pygcode import RehearsalMachine, WorkpieceTicket
+        from pygcode.gcodes import (
+            GCodeSelectCoordinateSystem,
+            GCodeSelectCoordinateSystem2,
+        )
+    except ImportError:
+        import sys, os, inspect
+        _this_path = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+        sys.path.insert(0, os.path.join(_this_path, '..', 'src'))
+        if pygcode_lib_type == 'installed_lib':
+            continue
+        raise
+    break
+
+
+def banner(title):
+    print("\n" + "=" * 72)
+    print(title)
+    print("=" * 72)
+
+
+def show_record(record):
+    print("  block #%i %-14r -> %s" % (
+        record.sequence, record.raw_text,
+        'ACCEPT' if record.accepted else 'REJECT',
+    ))
+    if record.rejected:
+        witness = record.violations[0]
+        print("      witness sample %i at %r" % (
+            witness['sample_index'], witness['position']))
+        for violation in witness['violations']:
+            print("      axis %s = %.6g outside [%.6g, %.6g]" % (
+                violation['axis'], violation['value'],
+                violation['low'], violation['high'],
+            ))
+
+
+def show_state(label, machine):
+    work = machine.pos
+    print("  %-28s G%-2s work=(X%.3g Y%.3g Z%.3g) envelope X[%.3g,%.3g] Y[%.3g,%.3g] Z[%.3g,%.3g]" % (
+        label, machine.state.cur_coord_sys,
+        work.X, work.Y, work.Z,
+        machine.range_min_work.X, machine.range_max_work.X,
+        machine.range_min_work.Y, machine.range_max_work.Y,
+        machine.range_min_work.Z, machine.range_max_work.Z,
+    ))
+
+
+def main():
+    # ------------------------------------------------------------------ #
+    # 1. G55 work offset, and checkpoint copy semantics
+    # ------------------------------------------------------------------ #
+    banner("1. G55 work origin offset X=5: machine X=0 reads work X=-5")
+    parent = RehearsalMachine()
+    parent.state.coord_systems[2].offset.update(X=5)  # G55 origin
+    parent.process_gcodes(GCodeSelectCoordinateSystem2())
+    parent.abs_pos.update(X=0)
+    show_state("parent active checkpoint", parent)
+    print("      active coord system id: %s (G55 is system 2)" % parent.state.cur_coord_sys)
+
+    parent.checkpoint('p0')
+    replica = parent.branch(name='replica-p0', from_checkpoint='p0')
+    show_state("copied checkpoint", replica)
+    assert replica.state.cur_coord_sys == 2, "copy lost the active coordinate system"
+    assert abs(replica.pos.X - (-5.0)) < 1e-12, "copy lost the work reading"
+
+    # A later change on one machine must never leak into the other.
+    parent.process_str('G1 X2')
+    show_state("parent after later move", parent)
+    show_state("replica (unchanged)", replica)
+    assert abs(replica.pos.X - (-5.0)) < 1e-12
+
+    # Reopen the stored version on the parent: pre-rejection history is kept.
+    parent.restore('p0')
+    show_state("parent reopened at p0", parent)
+
+    # ------------------------------------------------------------------ #
+    # 2. Workpiece ticket and arc branches
+    # ------------------------------------------------------------------ #
+    banner("2. Ticket X[0,4] Y[-3,1] Z[-1,1]; arc (0,0,0)->(4,0,0) center (2,0)")
+    ticket = WorkpieceTicket(
+        limits={'X': (0, 4), 'Y': (-3, 1), 'Z': (-1, 1)},
+        origin={'X': 0, 'Y': 0, 'Z': 0},
+    )
+    print("  %r" % ticket)
+
+    upper = RehearsalMachine(ticket=ticket, arc_segments=128)
+    lower = upper.branch(name='lower')
+    show_state("both branches at start", upper)
+
+    # From the left endpoint (0,0) to the right endpoint (4,0), clockwise G2
+    # takes the upper half (Y reaches +2); counter-clockwise G3 the lower half
+    # (Y reaches -2).
+    upper_record = upper.process_str('G2 X4 Y0 I2 J0')
+    show_record(upper_record)
+    assert upper_record.rejected
+    # Extrema witnessed on the planned (rejected) path.
+    planned_y = [point.Y for point in upper_record.samples]
+    print("      planned upper arc Y range: [%.6g, %.6g]" % (min(planned_y), max(planned_y)))
+    assert max(planned_y) > 1.0
+    show_state("upper branch after rejection", upper)
+    assert abs(upper.pos.X) < 1e-12 and abs(upper.pos.Y) < 1e-12, "rejected block moved the machine"
+
+    # G3 counter-clockwise takes the lower half (Y<0), reaching Y=-2 only.
+    lower_record = lower.process_str('G3 X4 Y0 I2 J0')
+    show_record(lower_record)
+    assert lower_record.accepted
+    planned_y = [point.Y for point in lower_record.samples]
+    print("      accepted lower arc Y range: [%.6g, %.6g]" % (min(planned_y), max(planned_y)))
+    assert abs(min(planned_y) - (-2.0)) < 1e-9
+    show_state("lower branch after accept", lower)
+    assert abs(lower.pos.X - 4.0) < 1e-12
+
+    # A subsequent legal block keeps going on the healthy branch.
+    follow = lower.process_str('G1 X4 Y1')
+    show_record(follow)
+    show_state("lower branch envelope", lower)
+
+    # The rejected branch can still be audited, and its envelope never moved.
+    show_state("upper branch envelope (rejected block excluded)", upper)
+    print("  audit: %i accepted, %i rejected on upper branch" % (
+        len(upper.accepted_records), len(upper.rejected_records)))
+
+    # ------------------------------------------------------------------ #
+    # 3. Planes, distance modes, origins and non-planar arc axes
+    # ------------------------------------------------------------------ #
+    banner("3. Plane / G91 / shifted origin / helical non-planar axis checks")
+
+    # 3a. G18 (ZX plane): the same circle lives on Z/X, Y is the normal axis.
+    zx = RehearsalMachine(
+        WorkpieceTicket(limits={'X': (-3, 1), 'Y': (-3, 1), 'Z': (0, 4)}),
+        arc_segments=128,
+    )
+    zx.process_str('G18')
+    rec = zx.process_str('G3 Z4 X0 K2')  # center (Z=2, X=0), lower half in Z/X
+    show_record(rec)
+    assert rec.accepted
+    assert abs(min(p.X for p in rec.samples) - (-2.0)) < 1e-9  # arc bulge
+    assert abs(max(p.Z for p in rec.samples) - 4.0) < 1e-9
+
+    # 3b. G91 incremental moves with a shifted work origin: the signed ticket
+    # is always evaluated in work coordinates, regardless of machine offsets.
+    shifted = RehearsalMachine(
+        WorkpieceTicket(limits={'X': (0, 4), 'Y': (-3, 1), 'Z': (-1, 1)}),
+    )
+    shifted.state.coord_systems[1].offset.update(X=1)  # work origin at machine X=1
+    shifted.abs_pos.update(X=1)  # setup: place the tool on the work origin
+    print("      work X=%.3g sits at machine X=%.3g" % (shifted.pos.X, shifted.abs_pos.X))
+    shifted.process_str('G91 G1 X3')  # work 0 -> 3 (machine 1 -> 4)
+    show_record(shifted.history[-1])
+    assert shifted.history[-1].accepted
+    assert abs(shifted.pos.X - 3.0) < 1e-12
+    assert abs(shifted.abs_pos.X - 4.0) < 1e-12
+    bad = shifted.process_str('G1 X3')  # work 3 -> 6, beyond work X=4
+    show_record(bad)
+    assert bad.rejected
+    assert abs(shifted.pos.X - 3.0) < 1e-12
+    assert abs(shifted.abs_pos.X - 4.0) < 1e-12
+
+    # 3c. Helical arc: the planar circle is legal, but the Z (normal) move
+    # leaves Z[-1,1], so the whole block is rejected on the non-planar axis.
+    helical = RehearsalMachine(
+        WorkpieceTicket(limits={'X': (0, 4), 'Y': (-3, 1), 'Z': (-1, 1)}),
+        arc_segments=128,
+    )
+    rec = helical.process_str('G3 X4 Y0 I2 J0 Z1.5')
+    show_record(rec)
+    assert rec.rejected
+    witness_axes = {v['axis'] for v in rec.violations[0]['violations']}
+    print("      rejecting axis: %s" % sorted(witness_axes))
+    assert witness_axes == {'Z'}
+    assert abs(helical.pos.Z) < 1e-12, "rejected helical block adopted its Z move"
+
+    # 3d. Closed full circle (start == end) still samples the whole sweep.
+    circle = RehearsalMachine(
+        WorkpieceTicket(limits={'X': (-1, 5), 'Y': (-3, 3), 'Z': (-1, 1)}),
+        arc_segments=128,
+    )
+    rec = circle.process_str('G2 X0 Y0 I2 J0')
+    show_record(rec)
+    assert rec.accepted
+    assert abs(max(p.X for p in rec.samples) - 4.0) < 1e-9
+    assert abs(min(p.X for p in rec.samples) - 0.0) < 1e-9
+    assert abs(max(p.Y for p in rec.samples) - 2.0) < 1e-9
+    assert abs(min(p.Y for p in rec.samples) - (-2.0)) < 1e-9
+
+    banner("all offline rehearsal checks passed")
+
+
+if __name__ == '__main__':
+    main()

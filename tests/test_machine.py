@@ -1,4 +1,5 @@
 import unittest
+from copy import copy
 
 # Add relative pygcode to path
 from testutils import add_pygcode_to_path, str_lines
@@ -12,6 +13,7 @@ from pygcode.gcodes import (
     GCodeAbsoluteDistanceMode, GCodeIncrementalDistanceMode,
     GCodeAbsoluteArcDistanceMode, GCodeIncrementalArcDistanceMode,
     GCodeCannedCycleReturnPrevLevel, GCodeCannedCycleReturnToR,
+    GCodeSelectCoordinateSystem2,
 )
 
 
@@ -229,3 +231,31 @@ class MachineGCodeProcessingTests(unittest.TestCase):
             ('g81 x10 y20 z-2 r1 l2', {'X':30, 'Y':60, 'Z':5}),
         ]
         self.assert_processed_lines(line_data, m)
+
+
+class MachineCopyTests(unittest.TestCase):
+    def test_copy_keeps_active_coord_sys_and_offset(self):
+        # G55 (coord system 2) work origin offset X=5: machine X=0 reads work X=-5
+        m = Machine()
+        m.state.coord_systems[2].offset.update(X=5)
+        m.set_mode(GCodeSelectCoordinateSystem2())
+        m.abs_pos.update(X=0)
+        self.assertEqual(m.state.cur_coord_sys, 2)
+        self.assertEqual(m.pos, m.Position(X=-5))
+
+        clone = copy(m)
+        # The copy retains the active system (does not silently revert to G54).
+        self.assertEqual(clone.state.cur_coord_sys, 2)
+        self.assertEqual(clone.pos, m.Position(X=-5))
+        self.assertIsInstance(clone.state.coord_systems, dict)
+        # Coord systems are independent copies.
+        clone.state.coord_systems[2].offset.update(X=99)
+        self.assertEqual(m.state.coord_systems[2].offset.X, 5)
+
+    def test_copy_independent_position(self):
+        m = Machine()
+        m.process_str('G1 X7')
+        clone = copy(m)
+        clone.process_str('G1 X11')
+        self.assertEqual(m.pos.X, 7)
+        self.assertEqual(clone.pos.X, 11)

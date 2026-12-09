@@ -28,6 +28,9 @@ __all__ = [
     'NullMachine', 'NullState', 'NullMode',
     'Position', 'CoordinateSystem',
 
+    # Offline rehearsal
+    'RehearsalMachine', 'WorkpieceTicket', 'BlockRecord', 'Checkpoint',
+
     # Line
     'Line',
     # Block
@@ -174,6 +177,11 @@ from .machine import (
     Position, CoordinateSystem,
     Machine, State, Mode,
     NullMachine, NullState, NullMode,
+)
+
+# Offline rehearsal
+from .rehearsal import (
+    RehearsalMachine, WorkpieceTicket, BlockRecord, Checkpoint,
 )
 
 # Line
