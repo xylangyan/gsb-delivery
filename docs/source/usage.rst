@@ -189,6 +189,42 @@ services)
     >>> str(response.read())
     'b\'<?xml version="1.0" encoding="UTF-8"?><dijken:dijklijnenkaart_rce...\''
 
+Archiving a paginated WFS 2.0 query
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``owslib.feature.archive`` collects a long, paged ``GetFeature`` response into a
+durable archive.  It preserves the original filter, sort order and page window,
+accepts only one approved directory version, resolves geometry references that
+arrive out of order, records the exact missing index ranges, and refuses to seal
+an archive while any gap remains.  An interrupted run can be reopened with
+:func:`owslib.feature.archive.resume`; only the recorded gap ranges are re-read.
+
+.. code-block:: python
+
+    >>> from owslib.feature.archive import ArchiveConfig, harvest, finalize
+    >>> config = ArchiveConfig(
+    ...     archive_dir='cadastral-archive',
+    ...     typename='CP:CadastralParcel',
+    ...     filter=filterxml,
+    ...     sortby=['nationalCadastralReference'],
+    ...     page_size=1000,
+    ...     approved_version='2025-01-01',
+    ... )
+    >>> result = harvest(wfs20, config)
+    >>> result.complete, result.total_matched, result.accepted
+    (True, 12345, 12345)
+    >>> finalize(config.archive_dir)
+    True
+
+The resulting directory contains ``archive-state.json`` (request scope and
+counters), ``archive.db`` (durable page, gap and receipt ledger), the raw
+gzip pages under ``volumes/raw``, an append-only ``receipts.jsonl``, and
+``catalog.json`` with each accepted parcel's body and geometry digests.
+
+WFS 2.0 service exceptions returned with HTTP 200 are raised as
+``ServiceException``; a request rejected with HTTP 414 is retried as the same
+POST query rather than losing its filter or sort.
+
 OGC API
 -------
 

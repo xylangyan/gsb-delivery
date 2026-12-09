@@ -10,6 +10,8 @@ from io import BytesIO
 import logging
 from urllib.parse import urlencode
 
+import requests
+
 # owslib imports:
 from owslib import util
 from owslib.fgdc import Metadata
@@ -17,7 +19,9 @@ from owslib.iso import MD_Metadata
 from owslib.iso3 import MD_Metadata as MD_Metadata3  # ISO 19115 Part 3 XML
 from owslib.ows import Constraint, ServiceIdentification, ServiceProvider, OperationsMetadata
 from owslib.etree import etree
-from owslib.util import nspath, testXMLValue, openURL, Authentication
+from owslib.util import (
+    nspath, testXMLValue, openURL, Authentication, ResponseWrapper,
+)
 from owslib.crs import Crs
 from owslib.feature import WebFeatureService_
 from owslib.feature.common import (
@@ -37,8 +41,13 @@ GML_NAMESPACE = n.get_namespace("gml")
 FES_NAMESPACE = n.get_namespace("fes")
 
 
-class ServiceException(Exception):
-    pass
+class ServiceException(util.ServiceException):
+    """WFS 2.0 service exception.
+
+    Subclasses ``owslib.util.ServiceException`` so callers that catch the
+    shared OWSLib exception (as the other WFS versions raise) also catch
+    exceptions raised here.
+    """
 
 
 class WebFeatureService_2_0_0(WebFeatureService_):
@@ -291,38 +300,236 @@ class WebFeatureService_2_0_0(WebFeatureService_):
                 startindex,
                 sortby)
 
-        u = openURL(url, data, method, timeout=self.timeout, headers=self.headers, auth=self.auth)
+        u = self._open_getfeature(url, data, method, typename, filter, bbox,
+                                  featureid, featureversion, propertyname,
+                                  maxfeatures, storedQueryID, storedQueryParams,
+                                  outputFormat, startindex, sortby)
+        return self._wrap_getfeature_response(u)
 
-        # check for service exceptions, rewrap, and return
-        # We're going to assume that anything with a content-length > 32k
-        # is data. We'll check anything smaller.
-        if "Content-Length" in u.info():
-            length = int(u.info()["Content-Length"])
-            have_read = False
-        else:
-            data = u.read()
-            have_read = True
-            length = len(data)
+    def _open_getfeature(self, url, data, method, typename, filter, bbox,
+                         featureid, featureversion, propertyname, maxfeatures,
+                         storedQueryID, storedQueryParams, outputFormat,
+                         startindex, sortby):
+        """Open a GetFeature request, retrying as POST after HTTP 414.
 
-        if length < 32000:
-            if not have_read:
-                data = u.read()
-
-            try:
-                tree = etree.fromstring(data)
-            except BaseException:
-                # Not XML
-                return BytesIO(data)
+        A long KVP URL can be rejected with HTTP 414 (Request-URI Too Long).
+        Re-issuing the *same* query as a POST body keeps the original filter,
+        sort order and page window intact instead of losing them.
+        ``openURL`` is bypassed here because it parses a 4xx body as XML and
+        can obscure the 414 status that tells us to retry.
+        """
+        rkwargs = {"timeout": self.timeout, "headers": self.headers or {}}
+        if self.auth is not None:
+            if self.auth.username and self.auth.password:
+                rkwargs["auth"] = (self.auth.username, self.auth.password)
+            elif self.auth.auth_delegate is not None:
+                rkwargs["auth"] = self.auth.auth_delegate
+            rkwargs["verify"] = self.auth.verify
+            rkwargs["cert"] = self.auth.cert
+        for attempt_method in (method, "Post"):
+            if attempt_method.lower() == "get":
+                response = requests.get(url, params=data, **rkwargs)
             else:
-                if tree.tag == "{%s}ServiceExceptionReport" % OGC_NAMESPACE:
-                    se = tree.find(nspath("ServiceException", OGC_NAMESPACE))
-                    raise ServiceException(str(se.text).strip())
-                else:
-                    return BytesIO(data)
-        else:
-            if have_read:
-                return BytesIO(data)
-            return u
+                response = requests.post(url, data=data, **rkwargs)
+            if response.status_code == 414 and attempt_method.lower() != "post":
+                response.close()
+                url, data = self.getPOSTGetFeatureRequest(
+                    typename, filter, bbox, featureid, featureversion,
+                    propertyname, maxfeatures, storedQueryID,
+                    storedQueryParams, outputFormat, "Post", startindex,
+                    sortby)
+                continue
+            if response.status_code in (401, 403, 404, 500, 502, 503, 504):
+                reason = getattr(response, "reason", "") or ""
+                response.close()
+                raise ServiceException("%s %s" % (response.status_code, reason))
+            return ResponseWrapper(response)
+
+    @staticmethod
+    def _exception_message(tree):
+        """Return the message of an OWS/WFS exception report, else None.
+
+        Detection is payload based, never size based: a small legitimate
+        response and a large exception report are both classified correctly.
+        """
+        if tree.tag == "{%s}ServiceExceptionReport" % OGC_NAMESPACE:
+            for exception in tree.findall(nspath("ServiceException", OGC_NAMESPACE)):
+                text = " ".join(t.strip() for t in exception.itertext() if t.strip())
+                if text:
+                    return text
+            return "Service exception"
+        if tree.tag == "{%s}ExceptionReport" % OWS_NAMESPACE:
+            messages = []
+            for exception in tree.findall(nspath("Exception", ns=OWS_NAMESPACE)):
+                for text in exception.itertext():
+                    if text.strip():
+                        messages.append(text.strip())
+            return "\n".join(messages) or "OWS exception report"
+        return None
+
+    def _wrap_getfeature_response(self, u):
+        """Detect exception reports and return a file-like data object."""
+        resp = getattr(u, "_response", None)
+        status = getattr(resp, "status_code", None)
+        if status is not None and status >= 400:
+            reason = getattr(resp, "reason", "") or ""
+            raise ServiceException("%s %s" % (status, reason))
+        data = u.read()
+        try:
+            tree = etree.fromstring(data)
+        except BaseException:
+            return BytesIO(data)
+        message = self._exception_message(tree)
+        if message is not None:
+            raise ServiceException(message)
+        return BytesIO(data)
+
+
+    def getfeature_iter(
+        self,
+        typename=None,
+        filter=None,
+        bbox=None,
+        featureid=None,
+        featureversion=None,
+        propertyname=None,
+        maxfeatures=None,
+        srsname=None,
+        storedQueryID=None,
+        storedQueryParams=None,
+        method="Get",
+        outputFormat=None,
+        startindex=None,
+        sortby=None,
+        chunk_size=65536,
+    ):
+        """Yield the raw response body of a GetFeature request in chunks.
+
+        Unlike :meth:`getfeature`, the body is streamed rather than collected
+        in memory.  The leading bytes are inspected for an exception report
+        so that a 200-status OWS error still raises ``ServiceException``.
+        """
+        url, data, http_method = self._build_iter_request(
+            typename, filter, bbox, featureid, featureversion, propertyname,
+            maxfeatures, srsname, storedQueryID, storedQueryParams, method,
+            outputFormat, startindex, sortby)
+        response = self._stream_getfeature(
+            url, data, http_method, typename, filter, bbox, featureid,
+            featureversion, propertyname, maxfeatures, storedQueryID,
+            storedQueryParams, outputFormat, startindex, sortby)
+        try:
+            prefix = b""
+            closed = False
+            max_prefix = max(chunk_size * 8, 65536)
+            for chunk in response.iter_content(chunk_size=chunk_size):
+                if not chunk:
+                    continue
+                if closed:
+                    yield chunk
+                    continue
+                prefix += chunk
+                if not prefix.lstrip().startswith(b"<"):
+                    # Not XML at all; no need to buffer any longer.
+                    yield prefix
+                    closed = True
+                    prefix = b""
+                    continue
+                message = WebFeatureService_2_0_0._exception_message_from_prefix(prefix)
+                if message is not None:
+                    raise ServiceException(message)
+                # Release the buffer once it either closes an exception
+                # report, exceeds the detection window, or is big enough that
+                # buffering further would risk unbounded memory.
+                if (b"</ExceptionReport>" in prefix or
+                        len(prefix) >= max_prefix or
+                        len(prefix) >= chunk_size):
+                    yield prefix
+                    closed = True
+                    prefix = b""
+            if not closed and prefix:
+                message = WebFeatureService_2_0_0._exception_message_from_prefix(prefix)
+                if message is not None:
+                    raise ServiceException(message)
+                yield prefix
+        finally:
+            response.close()
+
+    def _build_iter_request(self, typename, filter, bbox, featureid,
+                            featureversion, propertyname, maxfeatures, srsname,
+                            storedQueryID, storedQueryParams, method,
+                            outputFormat, startindex, sortby):
+        if typename and isinstance(typename, str):  # noqa: E721
+            typename = [typename]
+        if method.upper() == "GET":
+            return (
+                self.getGETGetFeatureRequest(
+                    typename, filter, bbox, featureid, featureversion,
+                    propertyname, maxfeatures, srsname, storedQueryID,
+                    storedQueryParams, outputFormat, "Get", startindex, sortby),
+                None,
+                "Get",
+            )
+        url, data = self.getPOSTGetFeatureRequest(
+            typename, filter, bbox, featureid, featureversion, propertyname,
+            maxfeatures, storedQueryID, storedQueryParams, outputFormat,
+            "Post", startindex, sortby)
+        return url, data, "Post"
+
+    def _stream_getfeature(self, url, data, method, typename, filter, bbox,
+                           featureid, featureversion, propertyname, maxfeatures,
+                           storedQueryID, storedQueryParams, outputFormat,
+                           startindex, sortby):
+        rkwargs = {"timeout": self.timeout, "stream": True,
+                   "headers": self.headers or {}}
+        if self.auth is not None:
+            if self.auth.username and self.auth.password:
+                rkwargs["auth"] = (self.auth.username, self.auth.password)
+            elif self.auth.auth_delegate is not None:
+                rkwargs["auth"] = self.auth.auth_delegate
+            rkwargs["verify"] = self.auth.verify
+            rkwargs["cert"] = self.auth.cert
+        for attempt_method in (method, "Post"):
+            if attempt_method.lower() == "get":
+                response = requests.get(url, params=data, **rkwargs)
+            else:
+                response = requests.post(url, data=data, **rkwargs)
+            if response.status_code == 414 and attempt_method.lower() != "post":
+                response.close()
+                url, data = self.getPOSTGetFeatureRequest(
+                    typename, filter, bbox, featureid, featureversion,
+                    propertyname, maxfeatures, storedQueryID,
+                    storedQueryParams, outputFormat, "Post", startindex,
+                    sortby)
+                continue
+            if response.status_code >= 400:
+                body = response.content
+                response.close()
+                raise ServiceException(self._http_error_message(body, response))
+            return response
+
+    @staticmethod
+    def _http_error_message(body, response):
+        try:
+            tree = etree.fromstring(body)
+        except BaseException:
+            return "%s %s" % (response.status_code, response.reason or "")
+        message = WebFeatureService_2_0_0._exception_message(tree)
+        return message or "%s %s" % (response.status_code, response.reason or "")
+
+    @staticmethod
+    def _exception_message_from_prefix(prefix):
+        """Best-effort check of a stream prefix for an exception report."""
+        stripped = prefix.lstrip()
+        if b"ExceptionReport" not in prefix and b"ServiceException" not in prefix:
+            return None
+        try:
+            parser = etree.XMLParser(recover=True)
+            tree = etree.fromstring(stripped, parser=parser)
+        except BaseException:
+            return None
+        if tree is None:
+            return None
+        return WebFeatureService_2_0_0._exception_message(tree)
 
     def getpropertyvalue(
         self,

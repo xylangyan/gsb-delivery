@@ -12,6 +12,16 @@ from owslib.crs import Crs
 from owslib.util import Authentication, build_get_url
 from owslib.feature.schema import get_schema
 from owslib.feature.postrequest import PostRequest_1_1_0, PostRequest_2_0_0
+from owslib.feature.archive import (  # noqa: F401
+    ArchiveConfig,
+    ArchiveError,
+    ArchiveIncompleteError,
+    ArchiveResult,
+    FeatureArchive,
+    finalize,
+    harvest,
+    resume,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -221,7 +231,12 @@ class WebFeatureService_(object):
         elif bbox:
             request["bbox"] = self.getBBOXKVP(bbox, typename)
         elif filter:
-            request["query"] = str(filter)
+            # WFS 2.0 KVP encoding uses the FILTER parameter; sending a
+            # filter as "query" silently loses the requested subset.
+            if int(self.version.split(".")[0]) >= 2:
+                request["filter"] = str(filter)
+            else:
+                request["query"] = str(filter)
         if typename:
             typename = (
                 [typename] if isinstance(typename, str) else typename
