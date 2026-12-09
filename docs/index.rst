@@ -68,6 +68,7 @@ Modules
    modules/literature
    modules/collection
    modules/institution
+   modules/harvest
 
 :doc:`modules/intro`
     Introduction to pygbif modules.
@@ -95,7 +96,10 @@ Modules
 
 :doc:`modules/institution`
     The institution module: search GRSciColl institutions.
-    
+
+:doc:`modules/harvest`
+    The harvest module: resumable, manifest-backed occurrence paging.
+
 All the rest
 ============
 
