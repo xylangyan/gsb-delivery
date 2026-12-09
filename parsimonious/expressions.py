@@ -16,6 +16,7 @@ except ImportError:
 from parsimonious.exceptions import ParseError, IncompleteParseError, LeftRecursionError
 from parsimonious.nodes import Node, RegexNode
 from parsimonious.utils import StrAndRepr
+from parsimonious.tracing import ParseTrace, TRACE_IN_PROGRESS
 
 
 def is_callable(value):
@@ -133,28 +134,48 @@ class Expression(StrAndRepr):
         # Nothing to do on the base expression.
         return self
 
-    def parse(self, text, pos=0):
+    def parse(self, text, pos=0, trace=False):
         """Return a parse tree of ``text``.
 
         Raise ``ParseError`` if the expression wasn't satisfied. Raise
         ``IncompleteParseError`` if the expression was satisfied but didn't
         consume the full string.
 
+        :arg trace: If true, also return a :class:`~parsimonious.ParseTrace`
+            as the second element of a ``(node, trace)`` tuple.
+
         """
+        if trace:
+            node, evidence = self.match(text, pos=pos, trace=True)
+            if node.end < len(text):
+                raise IncompleteParseError(text, node.end, self)
+            return node, evidence
+
         node = self.match(text, pos=pos)
         if node.end < len(text):
             raise IncompleteParseError(text, node.end, self)
         return node
 
-    def match(self, text, pos=0):
+    def match(self, text, pos=0, trace=False):
         """Return the parse tree matching this expression at the given
         position, not necessarily extending all the way to the end of ``text``.
 
         Raise ``ParseError`` if there is no match there.
 
         :arg pos: The index at which to start matching
+        :arg trace: If true, also collect a :class:`~parsimonious.ParseTrace`
+            of every real check the parse performs and return a
+            ``(node, trace)`` tuple.  The trace distinguishes the evidence of
+            the adopted derivation from checks run inside abandoned branches.
 
         """
+        if trace:
+            evidence = ParseTrace(text)
+            node = self.match_core(text, pos, evidence.cache, evidence.error)
+            if node is None:
+                raise evidence.error
+            return node, evidence
+
         error = ParseError(text)
         node = self.match_core(text, pos, defaultdict(dict), error)
         if node is None:
@@ -171,6 +192,8 @@ class Expression(StrAndRepr):
 
             {(oid, pos): Node tree matched by object `oid` at index `pos` ...}
 
+            When tracing is enabled, cache values are :class:`TraceRecord`
+            objects instead, carrying the same node (or failure) plus evidence.
         :arg error: A ParseError instance with ``text`` already filled in but
             otherwise blank. We update the error reporting info on this object
             as we go. (Sticking references on an existing instance is faster
@@ -192,6 +215,10 @@ class Expression(StrAndRepr):
         # only the results of entire rules, not subexpressions (probably a
         # horrible idea for rules that need to backtrack internally a lot). (2)
         # Age stuff out of the cache somehow. LRU? (3) Cuts.
+        trace = getattr(cache, 'trace', None)
+        if trace is not None:
+            return self._traced_match(text, pos, cache, error, trace)
+
         expr_cache = cache[id(self)]
         if pos in expr_cache:
             node = expr_cache[pos]
@@ -209,6 +236,39 @@ class Expression(StrAndRepr):
             # we've seen so far), as they're hard to track down for a human.
             # Perhaps we could include the unnamed subexpressions later as
             # auxiliary info.
+            error.expr = self
+            error.pos = pos
+
+        return node
+
+    def _traced_match(self, text, pos, cache, error, trace):
+        """Packrat match with evidence collection.
+
+        Same recognition semantics as :meth:`match_core`; the only differences
+        are that cache slots hold :class:`TraceRecord` objects and that every
+        real evaluation is recorded, while cache hits merely reuse the original
+        record without re-executing the expression.
+
+        """
+        expr_cache = cache[id(self)]
+        record = expr_cache.get(pos)
+        if record is None:
+            record = trace.begin(self, pos)
+            try:
+                node = self._uncached_match(text, pos, cache, error)
+            except BaseException:
+                trace.abandon(record)
+                raise
+            trace.finish(record, node)
+        else:
+            if record.result is TRACE_IN_PROGRESS:
+                raise LeftRecursionError(text, pos=-1, expr=self)
+            trace.reuse(record)
+            node = record.node
+
+        # Record progress for error reporting, mirroring match_core exactly.
+        if node is None and pos >= error.pos and (
+                self.name or getattr(error.expr, 'name', None) is None):
             error.expr = self
             error.pos = pos
 
@@ -400,7 +460,17 @@ class Lookahead(Compound):
         self.negativity = bool(negative)
 
     def _uncached_match(self, text, pos, cache, error):
-        node = self.members[0].match_core(text, pos, cache, error)
+        trace = getattr(cache, 'trace', None)
+        if trace is not None and self.negativity:
+            # The checks inside a negative lookahead prove the opposite of
+            # their own result, so flip the negation context while they run.
+            trace.push_negation()
+            try:
+                node = self.members[0].match_core(text, pos, cache, error)
+            finally:
+                trace.pop_negation()
+        else:
+            node = self.members[0].match_core(text, pos, cache, error)
         if (node is None) == self.negativity: # negative lookahead == match only if not found
             return Node(self, text, pos, pos)
 

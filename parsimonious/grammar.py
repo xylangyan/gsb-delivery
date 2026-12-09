@@ -102,24 +102,29 @@ class Grammar(OrderedDict):
         tree = rule_grammar.parse(rules)
         return RuleVisitor(custom_rules).visit(tree)
 
-    def parse(self, text, pos=0):
+    def parse(self, text, pos=0, trace=False):
         """Parse some text with the :term:`default rule`.
 
         :arg pos: The index at which to start parsing
+        :arg trace: If true, return a ``(node, trace)`` tuple whose second
+            element is a :class:`~parsimonious.ParseTrace` recording every real
+            check the parse performed.
 
         """
         self._check_default_rule()
-        return self.default_rule.parse(text, pos=pos)
+        return self.default_rule.parse(text, pos=pos, trace=trace)
 
-    def match(self, text, pos=0):
+    def match(self, text, pos=0, trace=False):
         """Parse some text with the :term:`default rule` but not necessarily
         all the way to the end.
 
         :arg pos: The index at which to start parsing
-
+        :arg trace: If true, return a ``(node, trace)`` tuple whose second
+            element is a :class:`~parsimonious.ParseTrace` recording every real
+            check the parse performed.
         """
         self._check_default_rule()
-        return self.default_rule.match(text, pos=pos)
+        return self.default_rule.match(text, pos=pos, trace=trace)
 
     def _check_default_rule(self):
         """Raise RuntimeError if there is no default rule defined."""

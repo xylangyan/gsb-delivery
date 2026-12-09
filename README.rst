@@ -383,6 +383,40 @@ When something goes wrong in your visitor, you get a nice error like this::
 The parse tree is tacked onto the exception, and the node whose visitor method
 raised the error is pointed out.
 
+Collecting Parse Evidence
+-------------------------
+
+Sometimes the parse tree alone is not enough. A packrat parser may run checks
+inside alternatives it later abandons, consult the same zero-width lookahead
+several times at one position, or rely on a check that succeeds *because* the
+nested expression inside a negative lookahead fails. If you need auditable
+evidence of what the parser actually did, pass ``trace=True`` to ``parse()`` or
+``match()``::
+
+    node, trace = grammar.parse(text, trace=True)
+
+The returned :class:`~parsimonious.ParseTrace` logs every *real* check that
+executed--named or anonymous, succeeding or failing, positive or negated--with
+its position, the range it consumed, and the records of the checks it depended
+on. Packrat cache hits do not re-run anything; they reuse the original record
+and bump its ``reused`` counter.
+
+Two views keep the adopted derivation separate from speculative work:
+
+* ``trace.records`` is the complete log, including ordinary failures and checks
+  from abandoned alternation branches.
+* ``trace.accepted_occurrences()`` follows the final parse tree, so it contains
+  only evidence of the derivation that was actually adopted. A shared check
+  consulted twice at one position still appears twice, while abandoned-branch
+  checks never leak in. The interior of a lookahead (including the failed inner
+  check of a successful negative lookahead) is expanded from its record.
+
+Each :class:`~parsimonious.TraceRecord` exposes ``name``, ``start``/``end`` (or
+``consumed``), ``success``, ``negative``, ``negation_depth``, ``node``,
+``children``, and ``reused``. Traces are allocated per parse, so independent
+inputs never share evidence, and ordinary parses (``trace=False``) pay no
+overhead.
+
 Why No Streaming Tree Processing?
 ---------------------------------
 

@@ -8,3 +8,4 @@ from parsimonious.exceptions import (ParseError, IncompleteParseError,
                                      BadGrammar)
 from parsimonious.grammar import Grammar, TokenGrammar
 from parsimonious.nodes import NodeVisitor, VisitationError, rule
+from parsimonious.tracing import ParseTrace, TraceRecord
