@@ -11,6 +11,7 @@ EXPECTED_UCD_VERSION = "18.0.0"
 PYUNORMALIZE_MODULES = (
     "pyunormalize",
     "pyunormalize.normalization",
+    "pyunormalize.search",
     "pyunormalize._internal",
     "pyunormalize._internal.canonical_composition",
     "pyunormalize._internal.canonical_decomposition",
@@ -25,6 +26,7 @@ PYUNORMALIZE_MODULES = (
 # Modules that MUST NOT be loaded upon a simple `import pyunormalize`
 RUNTIME_TABLE_MODULES = (
     "pyunormalize.normalization",
+    "pyunormalize.search",
     "pyunormalize._internal.canonical_composition",
     "pyunormalize._internal.canonical_decomposition",
     "pyunormalize._internal.compatibility_decomposition",

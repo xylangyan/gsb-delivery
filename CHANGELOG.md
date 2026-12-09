@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Add normalization-aware substring search (`find`, `Searcher`, `Match`, `verify`):
+  search a UTF-8 document under any normalization form and get, for every hit,
+  its position in the normalized text plus all contributing original UTF-8 byte
+  ranges, an extractable range when one contiguous slice normalizes to exactly
+  the hit, chunk-invariant streaming with readable stable prefixes, and
+  re-verification against the original bytes.
+
 ## 18.0.0 - 2026-09-26
 
 - Upgrade to Unicode 18.0.0.

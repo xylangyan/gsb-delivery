@@ -33,6 +33,11 @@ The public API exposes the four normalization functions and a generic dispatcher
 from pyunormalize import NFC, NFD, NFKC, NFKD, normalize
 ```
 
+It also exposes a normalization-aware search API:
+```python
+from pyunormalize import Match, Searcher, find, verify
+```
+
 It also exposes constants for the Unicode version in use:
 ```python
 from pyunormalize import UCD_VERSION, UNICODE_VERSION
@@ -87,6 +92,32 @@ Output:
 ```text
 fluffiness
 ```
+
+#### Normalization-aware search
+The `find()` function locates occurrences of a search term inside a UTF-8 document while ignoring differences between equivalent Unicode representations. Both the document and the term are conceptually converted to the chosen normalization form, and matching happens in that normalized space:
+```python
+from pyunormalize import find
+
+# Matches "é" whether the document stores it composed or decomposed
+find("NFC", "é", "café".encode("utf-8"))
+```
+
+Each resulting `Match` reports:
+- `norm_start` / `norm_end`: the half-open range of the hit in the normalized text (code point offsets);
+- `spans`: every half-open byte range of the original UTF-8 document that genuinely contributes to the hit (adjacent ranges are coalesced; non-contributing bytes in between are excluded);
+- `extractable`: a half-open byte range of the original document that, taken on its own, normalizes to exactly the hit, or `None` when no such contiguous slice exists (for example one half of the `ﬀ` ligature, or an `á` composed from non-adjacent characters). Such hits still report their source spans and remain distinguishable from misses via `is_extractable`.
+
+For long documents, the `Searcher` class processes the input incrementally in a single sequential pass:
+```python
+from pyunormalize import Searcher
+
+searcher = Searcher("NFKC", "ﬃ", page_size=64)
+for chunk in stream:            # chunks may split UTF-8 sequences
+    matches = searcher.feed(chunk)
+matches = searcher.finish()     # flush the tail
+```
+
+Confirmed matches are identical for every chunking and can be read while the tail of the document is still incomplete; the `pending` property reports whether the tail is still unstable. Resident memory stays bounded by the unconfirmed boundary region, the search term, and the output page size. Results reference original byte ranges only, so they can be re-verified against the original bytes at any time with `verify()`.
 
 ### Related resources
 This implementation is based on the following resources:
