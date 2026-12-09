@@ -2,6 +2,10 @@
 
 Significant changes in major and minor releases of this library:
 
+## Unreleased
+
+- Added `ordered_set.warehouse`, with `SharedWarehouse` and `SharedLedger`: many ordered sets can share one de-duplicated list of items while each keeps its own order, positions, and negative indexing. Local corrections are O(1) and logged as `Correction` records; `verify()` re-reviews everything and reports `Misalignment` records. Ledgers over contiguous slot ranges stay compact in memory.
+
 ## Version 4.1 (January 2022)
 
 - Packaged using flit. Wheels now exist, and setuptools is no longer required.

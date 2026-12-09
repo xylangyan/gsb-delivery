@@ -102,6 +102,46 @@ indexing in reverse) are both aliases for `index` (which handles both cases
 in OrderedSet).
 
 
+## Sharing one item list between ordered sets
+
+Sometimes several ordered sets are views over the same vocabulary of items.
+A `SharedWarehouse` stores the items once, in the order the sets were
+approved, and each `SharedLedger` approved against it keeps its own order,
+positions, and negative indexing with the same semantics as `OrderedSet`:
+
+    >>> from ordered_set import SharedWarehouse
+
+    >>> warehouse = SharedWarehouse()
+    >>> first = warehouse.ledger("first", ["a", "b", "c"])
+    >>> second = warehouse.ledger("second", ["c", "b", "d"])
+    >>> list(warehouse)
+    ['a', 'b', 'c', 'd']
+    >>> second[-1]
+    'd'
+
+Reserving more items through one ledger never moves another ledger's
+positions, and a local correction only re-issues one ledger's ticket while
+remaining queryable by every ledger:
+
+    >>> first.add("e")
+    3
+    >>> second[-1]
+    'd'
+    >>> record = second.correct(-1, "D")
+    >>> list(second)
+    ['c', 'b', 'D']
+    >>> warehouse.affected("d")
+    []
+    >>> warehouse.corrections() == [record]
+    True
+
+`warehouse.verify()` re-reviews the warehouse and every ledger, returning
+`Misalignment` records for any tickets that cannot jointly hold. Ledgers
+built over contiguous ranges of reserved slots (such as million-item
+candidate ranges) stay compact: local corrections cost O(1) time and memory
+instead of rebuilding the whole ledger.
+
+
 ## Authors
 
 OrderedSet was implemented by Elia Robyn Lake (maiden name: Robyn Speer).
