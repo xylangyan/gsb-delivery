@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+-   [ENH] Add `build_station_dictionary`, `station_pivot_longer`,
+    `station_pivot_wider` and `station_evidence` for batch-aware station
+    measurement reshaping. Values are resolved by physical position with full
+    provenance (batch, source column, measurement number, approval tag and
+    field type); blank cells, wholly missing indicators and genuine zeros stay
+    distinct; newer approvals replace older ones while equal-rank conflicting
+    truths are flagged for review and block widening; fixed-range extraction
+    bounds peak-memory growth to 32 MiB when unrelated rows and columns grow
+    tenfold.
+
 ## [v0.32.79] - 2026-11-17
 
 -   [BUG] `complete` accepts a one-column frame with `explicit=False`, and `complete` and `expand` accept non-string column labels such as integers, including on grouped frames. - Issue #1860, PR #1861 @ericmjl

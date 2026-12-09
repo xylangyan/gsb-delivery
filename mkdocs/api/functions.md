@@ -60,6 +60,7 @@
         - shuffle
         - sort_column_value_order
         - sort_naturally
+        - station_pivot
         - summarise
         - take_first
         - then

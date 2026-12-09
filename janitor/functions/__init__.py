@@ -102,6 +102,12 @@ from .shuffle import shuffle
 from .single_value import single_value
 from .sort_column_value_order import sort_column_value_order
 from .sort_naturally import sort_naturally
+from .station_pivot import (
+    build_station_dictionary,
+    station_evidence,
+    station_pivot_longer,
+    station_pivot_wider,
+)
 from .statistical_tests import chisq_test, fisher_test
 from .summarise import summarise
 from .tabyl import tabyl
@@ -209,6 +215,10 @@ __all__ = [
     "single_value",
     "sort_column_value_order",
     "sort_naturally",
+    "station_evidence",
+    "station_pivot_longer",
+    "station_pivot_wider",
+    "build_station_dictionary",
     "summarise",
     "tabyl",
     "take_first",
