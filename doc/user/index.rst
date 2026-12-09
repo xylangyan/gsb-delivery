@@ -9,6 +9,7 @@ User's Guide
 
    installation.rst
    tutorial.rst
+   reconciliation.rst
    issues.rst
    license.rst
    credits.rst
