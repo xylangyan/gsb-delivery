@@ -1,0 +1,15 @@
+handoff_offset = 2026-01-02T03:04:05+08:00
+handoff_local = 2026-01-02T03:04:05
+handoff_day = 2026-01-02
+
+[[supplier]]
+id = "east"
+name = "桥"
+
+[supplier.price]
+base = 7
+
+[[supplier]]
+id = "west"
+name = "桥"
+price = {base = 9}

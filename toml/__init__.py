@@ -5,6 +5,30 @@ Released under the MIT license.
 
 from toml import encoder
 from toml import decoder
+from toml.dossier import (
+    Conflict,
+    DATE_LOCAL,
+    DATE_OFFSET,
+    DATE_ONLY,
+    Dossier,
+    FieldChange,
+    FieldObservation,
+    FieldValue,
+    ProvenanceEntry,
+    Reconstruction,
+    ROOT_ENTITY,
+    StagePermit,
+    StageReceipt,
+    StageVolume,
+    STATUS_APPROVED,
+    STATUS_CARRIED,
+    STATUS_OBSERVED_UNSIGNED,
+    STATUS_PERMITTED_UNOBSERVED,
+    STATUS_SIGNED_UNPERMITTED,
+    STATUS_VIOLATION,
+    date_type_of,
+    snapshot_data,
+)
 
 __version__ = "0.10.2"
 _spec_ = "0.5.0"
