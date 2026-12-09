@@ -46,6 +46,23 @@ StringTypes = (str, bytes)
 # This regular expression is used to match valid token names
 _is_identifier = re.compile(r'^[a-zA-Z0-9_]+$')
 
+
+def _utf8_byte_offset(s, pos):
+    # Map a character offset in a (possibly Unicode) input string to the
+    # corresponding UTF-8 byte offset.  Bytes input already uses byte indices.
+    if isinstance(s, bytes):
+        return pos
+    return len(s[:pos].encode('utf-8'))
+
+
+def _attach_span(tok, data, char_start, char_end):
+    # Record both the original string character interval and its UTF-8 byte
+    # interval on every token marker.
+    tok.lexendpos = char_end
+    tok.bytelexpos = _utf8_byte_offset(data, char_start)
+    tok.bytelexendpos = _utf8_byte_offset(data, char_end)
+    return tok
+
 # Exception thrown when invalid token encountered and no default error
 # handler is defined.
 class LexError(Exception):
@@ -121,6 +138,12 @@ class Lexer:
 
     def clone(self, object=None):
         c = copy.copy(self)
+
+        # The state stack is mutable runtime state.  A shallow copy would share
+        # the same list between the original and every clone, so a push/pop on
+        # one branch could remove a layer from another branch's state.  Give
+        # each clone its own stack with the same saved states.
+        c.lexstatestack = list(self.lexstatestack)
 
         # If the object parameter has been supplied, it means we are attaching the
         # lexer to a new object.  In this case, we have to rebind all methods in
@@ -223,6 +246,7 @@ class Lexer:
                 tok.value = m.group()
                 tok.lineno = self.lineno
                 tok.lexpos = lexpos
+                _attach_span(tok, lexdata, lexpos, m.end())
 
                 i = m.lastindex
                 func, tok.type = lexindexfunc[i]
@@ -261,6 +285,7 @@ class Lexer:
                     tok.lineno = self.lineno
                     tok.type = tok.value
                     tok.lexpos = lexpos
+                    _attach_span(tok, lexdata, lexpos, lexpos + 1)
                     self.lexpos = lexpos + 1
                     return tok
 
@@ -272,6 +297,9 @@ class Lexer:
                     tok.type = 'error'
                     tok.lexer = self
                     tok.lexpos = lexpos
+                    tok.lexendpos = len(lexdata)
+                    tok.bytelexpos = _utf8_byte_offset(lexdata, lexpos)
+                    tok.bytelexendpos = _utf8_byte_offset(lexdata, len(lexdata))
                     self.lexpos = lexpos
                     newtok = self.lexerrorf(tok)
                     if lexpos == self.lexpos:
@@ -293,6 +321,7 @@ class Lexer:
             tok.value = ''
             tok.lineno = self.lineno
             tok.lexpos = lexpos
+            _attach_span(tok, lexdata, lexpos, lexpos)
             tok.lexer = self
             self.lexpos = lexpos
             newtok = self.lexeoff(tok)
