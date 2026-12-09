@@ -171,6 +171,7 @@ class ReaderThread(threading.Thread):
         self.serial = serial_instance
         self.protocol_factory = protocol_factory
         self.alive = True
+        self.cancelled = False
         self._lock = threading.Lock()
         self._connection_made = threading.Event()
         self.protocol = None
@@ -178,6 +179,7 @@ class ReaderThread(threading.Thread):
     def stop(self):
         """Stop the reader thread"""
         self.alive = False
+        self.cancelled = True
         if hasattr(self.serial, 'cancel_read'):
             self.serial.cancel_read()
         self.join(2)
@@ -213,6 +215,17 @@ class ReaderThread(threading.Thread):
                     except Exception as e:
                         error = e
                         break
+                elif self.alive:
+                    # the serial read deadline was reached without data;
+                    # let the protocol record a timeout without closing
+                    # the current generation
+                    timeout_handler = getattr(self.protocol, 'read_timeout', None)
+                    if timeout_handler is not None:
+                        try:
+                            timeout_handler()
+                        except Exception as e:
+                            error = e
+                            break
         self.alive = False
         self.protocol.connection_lost(error)
         self.protocol = None

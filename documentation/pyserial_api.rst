@@ -1280,6 +1280,121 @@ This module provides classes to simplify working with threads and protocols.
 
         Closes serial port.
 
+
+.. module:: serial.threaded.receipts
+
+Generation aware receipts
+-------------------------
+
+The receipt desk adds accounting to :class:`Packetizer` and
+:class:`LineReader`. A *generation* is one physical connection of a
+workstation: every :meth:`connection_made` starts a new generation and the
+payload byte counter restarts at zero. Terminator bytes (NUL or CRLF) are
+not counted.
+
+.. class:: PayloadRange(start, end)
+
+    Half open ``[start, end)`` range of payload bytes within a generation.
+    Because it is byte based, it stays verifiable when a multi byte UTF-8
+    character or the CRLF terminator is split across two reads.
+
+    .. method:: slice(stream)
+
+        Return the payload bytes this range covers from *stream*.
+
+.. class:: FrameReceipt(sequence, generation, source, payload, payload_range, ...)
+
+    Formal receipt for one frame. ``terminated`` is ``False`` for an
+    unfinished frame listed on a terminal ticket; ``incomplete_bytes`` then
+    reports the bytes that were never completed by a terminator.
+
+    .. method:: verify(generation_stream)
+
+        Re-slice *generation_stream* at the recorded range and compare.
+
+.. class:: FieldTicket(kind, generation, source, reason=None, unfinished=[])
+
+    On site ticket for a terminal (or stall) situation. ``kind`` is one of
+    the :class:`Terminal` members; ``unfinished`` holds the receipts that
+    were still incomplete when the generation ended.
+
+.. class:: Terminal
+
+    Enum of ticket kinds:
+
+    - ``TIMEOUT``: a registered read deadline was reached without data; the
+      generation stays open and later bytes still belong to it.
+    - ``CANCELLED``: operator stop confirmed.
+    - ``CONNECTION_LOST``: the connection itself was lost, reported with an
+      exception.
+
+.. class:: ReceiptingPacketizer(source=None)
+
+    NUL terminated packetizer that issues :class:`FrameReceipt` objects
+    through :meth:`handle_receipt` and :class:`FieldTicket` objects through
+    :meth:`handle_ticket`. Receipts and tickets are also kept on
+    ``receipts`` and ``tickets``.
+
+    .. method:: read_timeout()
+
+        Record a timeout ticket without closing the generation.
+
+    .. method:: extract_label(payload)
+
+        Return the label (business number) of *payload*, or ``None``.
+        Override to route frames at a :class:`ReceiptDesk`.
+
+.. class:: ReceiptingLineReader
+
+    UTF-8 line version using CRLF as terminator. Decoded text is stored on
+    ``receipt.text`` and passed to ``handle_line`` while the byte ranges
+    stay verifiable.
+
+.. class:: ReceiptDesk
+
+    Ledger of receipts, labels and terminal generations.
+
+    .. method:: require(label, required_receipts)
+
+        Register a label that needs formal receipts from several devices
+        before it is sealed.
+
+    .. method:: accept(receipt)
+
+        Ledger a receipt. Unfinished receipts are recorded as loss items
+        and never fill a label. Finished receipts from a generation already
+        confirmed cancelled or lost raise :class:`LateDeliveryError`.
+
+    .. method:: reopen_label(label)
+               reopen_receipt(receipt)
+
+        Reopen a sealed label case, or bring an unfinished loss receipt
+        back into active follow up. The receipt stays unfinished; an old
+        incomplete item can never be patched into a new frame.
+
+    .. method:: active_buffer_bytes(protocol=None)
+
+        Bytes held by the active buffer: the protocol's unfinished range,
+        reopened unfinished receipts and the labels that are not sealed.
+        Old history and unrelated connections never grow this value.
+
+.. function:: bind(desk, protocol)
+
+    Route a protocol's receipts and tickets into a :class:`ReceiptDesk`
+    while keeping its own hooks (e.g. UTF-8 decoding) running.
+
+Example::
+
+    class ScalePackets(ReceiptingPacketizer):
+        def extract_label(self, payload):
+            return payload.split(b':', 1)[0].decode('ascii')
+
+    desk = ReceiptDesk()
+    desk.require('waybill-1', required_receipts=2)
+    protocol = ScalePackets()
+    bind(desk, protocol)
+    # ReaderThread(serial_port, lambda: protocol) ...
+
 Example::
 
     class PrintLines(LineReader):

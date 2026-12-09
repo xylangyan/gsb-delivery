@@ -17,6 +17,22 @@ Unreleased
 - Remove support for Jython.
 - Remove support for IronPython.
 
+**New**
+
+- ``serial.threaded.receipts``: generation aware receipt desk for
+  :class:`Packetizer` and :class:`LineReader`. Each frame gets a receipt
+  with its cumulative payload byte range within the physical connection
+  generation (terminators excluded); unfinished frames are reported on
+  timeout, cancellation and connection loss field tickets instead of
+  being stitched across generations. A :class:`ReceiptDesk` tracks labels
+  requiring receipts from several devices, rejects late deliveries from
+  terminal generations and bounds the active buffer to unfinished ranges
+  and active labels.
+- ``ReaderThread``: empty reads at the serial timeout now call an optional
+  protocol ``read_timeout`` hook, and a confirmed ``stop()`` is marked on
+  the transport so protocols can distinguish cancellation from a
+  connection loss.
+
 
 .. _changelog-3.5:
 
