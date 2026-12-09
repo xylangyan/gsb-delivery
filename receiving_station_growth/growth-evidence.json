@@ -1,0 +1,77 @@
+{
+  "schema": "gsb1109-history-growth-probe/v1",
+  "parameters": {
+    "base_orders": 20,
+    "factor": 10,
+    "stages_per_order": 2,
+    "window_size": 128
+  },
+  "active_window_cap": {
+    "active_after_fill": 128,
+    "rejected_129th": true,
+    "withdraw_changed": true,
+    "active_after_withdraw": 127,
+    "replacement_kind": "created",
+    "active_after_replacement": 128,
+    "active_after_window_teardown": 0,
+    "traced_current_after_window": 21064
+  },
+  "active_window_during_archive": {
+    "live_count": 0,
+    "limit": 128,
+    "within_cap": true
+  },
+  "phases": {
+    "phase_base": {
+      "orders": 20,
+      "traced_current_bytes": 20322,
+      "traced_peak_bytes": 155190,
+      "active_live": 0
+    },
+    "phase_growth": {
+      "orders": 180,
+      "traced_current_bytes": 17603,
+      "traced_peak_bytes": 155190,
+      "active_live": 0
+    },
+    "final": {
+      "traced_current_bytes": 19303,
+      "traced_peak_bytes": 155190,
+      "process_max_rss_bytes": 38404096
+    }
+  },
+  "history_counts_base": {
+    "orders": 149,
+    "orders_active": 0,
+    "orders_delivered": 18,
+    "orders_withdrawn": 131,
+    "receipts": 40,
+    "receipts_applied": 38,
+    "receipts_late_after_withdrawal": 2,
+    "receipts_duplicate": 0,
+    "stage_confirmations": 38,
+    "deliveries": 18,
+    "events": 339
+  },
+  "history_counts_grown": {
+    "orders": 329,
+    "orders_active": 0,
+    "orders_delivered": 180,
+    "orders_withdrawn": 149,
+    "receipts": 400,
+    "receipts_applied": 380,
+    "receipts_late_after_withdrawal": 20,
+    "receipts_duplicate": 0,
+    "stage_confirmations": 380,
+    "deliveries": 180,
+    "events": 1059
+  },
+  "archive_orders_base": 20,
+  "archive_orders_grown": 200,
+  "history_order_growth_ratio": 10.0,
+  "quiescent_heap_growth_ratio": 0.9498572975100876,
+  "traced_current_growth_ratio": 0.9498572975100876,
+  "file_backed": true,
+  "db_path": "receiving_station_growth/growth-history.db",
+  "rule": "active window is capped at 128 and withdrawal releases slots; archived materials live in SQLite and quiescent Python heap does not scale 1:1 with the 10x history"
+}

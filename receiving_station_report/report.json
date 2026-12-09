@@ -1,0 +1,530 @@
+{
+  "schema": "gsb1109-receiving-station-canonical/v1",
+  "question_id": "GSB1109-PERSONAL-62400",
+  "generated_at": 1796842938.559146,
+  "markers_monotonic": {
+    "b_delivered_monotonic": 955267.260917083,
+    "gated_tasks_started_monotonic": 955267.260936708,
+    "a_cancelled_monotonic": 955267.261311041,
+    "c_delivered_after_cancel_monotonic": 955267.271533375,
+    "a_late_receipt_monotonic": 955267.285208916
+  },
+  "violations": [],
+  "success": true,
+  "active_window_limit": 128,
+  "active_window": {
+    "before_cancel": [
+      "A",
+      "C"
+    ],
+    "after_cancel": [
+      "C"
+    ],
+    "final": []
+  },
+  "orders": {
+    "A": {
+      "order_id": "A",
+      "status": "withdrawn",
+      "confirmed": [
+        {
+          "item_id": "A",
+          "stage_id": "1",
+          "receipt_id": "RC-A-A-1",
+          "source_id": "CAB-A1",
+          "sequence": 0,
+          "confirmed_at": 1796842938.516951
+        },
+        {
+          "item_id": "A",
+          "stage_id": "2",
+          "receipt_id": "RC-A-A-2",
+          "source_id": "CAB-A2",
+          "sequence": 1,
+          "confirmed_at": 1796842938.5226061
+        }
+      ],
+      "missing": [
+        {
+          "item_id": "A",
+          "stage_id": "3"
+        }
+      ],
+      "delivery": null,
+      "receipts": [
+        {
+          "receipt_id": "RC-A-A-1",
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "1",
+          "source_id": "CAB-A1",
+          "valid": 1,
+          "disposition": "applied",
+          "payload_json": "{}",
+          "arrived_at": 1796842938.516823
+        },
+        {
+          "receipt_id": "RC-A-A-2",
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "2",
+          "source_id": "CAB-A2",
+          "valid": 1,
+          "disposition": "applied",
+          "payload_json": "{}",
+          "arrived_at": 1796842938.522552
+        },
+        {
+          "receipt_id": "RC-A-A-3",
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "3",
+          "source_id": "CAB-A3",
+          "valid": 1,
+          "disposition": "late_after_withdrawal",
+          "payload_json": "{}",
+          "arrived_at": 1796842938.545225
+        }
+      ]
+    },
+    "B": {
+      "order_id": "B",
+      "status": "delivered",
+      "confirmed": [
+        {
+          "item_id": "B",
+          "stage_id": "1",
+          "receipt_id": "RC-B-B-1",
+          "source_id": "CAB-B",
+          "sequence": 0,
+          "confirmed_at": 1796842938.517447
+        },
+        {
+          "item_id": "B",
+          "stage_id": "2",
+          "receipt_id": "RC-B-B-2",
+          "source_id": "CAB-B",
+          "sequence": 1,
+          "confirmed_at": 1796842938.5249631
+        }
+      ],
+      "missing": [],
+      "delivery": {
+        "delivered_at": 1796842938.525388,
+        "delivery_id": "OUT-B",
+        "items": [
+          {
+            "item_id": "B",
+            "stages": [
+              {
+                "confirmed_at": 1796842938.517447,
+                "item_id": "B",
+                "receipt_id": "RC-B-B-1",
+                "sequence": 0,
+                "source_id": "CAB-B",
+                "stage_id": "1"
+              },
+              {
+                "confirmed_at": 1796842938.5249631,
+                "item_id": "B",
+                "receipt_id": "RC-B-B-2",
+                "sequence": 1,
+                "source_id": "CAB-B",
+                "stage_id": "2"
+              }
+            ]
+          }
+        ],
+        "order_id": "B",
+        "stage_count": 2,
+        "trace": [
+          {
+            "confirmed_at": 1796842938.517447,
+            "delivery_id": "OUT-B",
+            "item_id": "B",
+            "order_id": "B",
+            "receipt_id": "RC-B-B-1",
+            "sequence": 0,
+            "source_id": "CAB-B",
+            "stage_id": "1"
+          },
+          {
+            "confirmed_at": 1796842938.5249631,
+            "delivery_id": "OUT-B",
+            "item_id": "B",
+            "order_id": "B",
+            "receipt_id": "RC-B-B-2",
+            "sequence": 1,
+            "source_id": "CAB-B",
+            "stage_id": "2"
+          }
+        ]
+      },
+      "receipts": [
+        {
+          "receipt_id": "RC-B-B-1",
+          "order_id": "B",
+          "item_id": "B",
+          "stage_id": "1",
+          "source_id": "CAB-B",
+          "valid": 1,
+          "disposition": "applied",
+          "payload_json": "{}",
+          "arrived_at": 1796842938.516873
+        },
+        {
+          "receipt_id": "RC-B-B-2",
+          "order_id": "B",
+          "item_id": "B",
+          "stage_id": "2",
+          "source_id": "CAB-B",
+          "valid": 1,
+          "disposition": "applied",
+          "payload_json": "{}",
+          "arrived_at": 1796842938.524919
+        }
+      ]
+    },
+    "C": {
+      "order_id": "C",
+      "status": "delivered",
+      "confirmed": [
+        {
+          "item_id": "C",
+          "stage_id": "1",
+          "receipt_id": "RC-C-C-1",
+          "source_id": "CAB-C",
+          "sequence": 0,
+          "confirmed_at": 1796842938.535052
+        }
+      ],
+      "missing": [],
+      "delivery": {
+        "delivered_at": 1796842938.535347,
+        "delivery_id": "OUT-C",
+        "items": [
+          {
+            "item_id": "C",
+            "stages": [
+              {
+                "confirmed_at": 1796842938.535052,
+                "item_id": "C",
+                "receipt_id": "RC-C-C-1",
+                "sequence": 0,
+                "source_id": "CAB-C",
+                "stage_id": "1"
+              }
+            ]
+          }
+        ],
+        "order_id": "C",
+        "stage_count": 1,
+        "trace": [
+          {
+            "confirmed_at": 1796842938.535052,
+            "delivery_id": "OUT-C",
+            "item_id": "C",
+            "order_id": "C",
+            "receipt_id": "RC-C-C-1",
+            "sequence": 0,
+            "source_id": "CAB-C",
+            "stage_id": "1"
+          }
+        ]
+      },
+      "receipts": [
+        {
+          "receipt_id": "RC-C-C-1",
+          "order_id": "C",
+          "item_id": "C",
+          "stage_id": "1",
+          "source_id": "CAB-C",
+          "valid": 1,
+          "disposition": "applied",
+          "payload_json": "{}",
+          "arrived_at": 1796842938.535003
+        }
+      ]
+    }
+  },
+  "source_serialization": {
+    "CAB-A1": {
+      "source_id": "CAB-A1",
+      "name": "A-第一道柜",
+      "run_count": 1,
+      "max_concurrency": 1,
+      "current_concurrency": 0,
+      "busy": false,
+      "runs": [
+        {
+          "run_index": 1,
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "1",
+          "receipt_id": "RC-A-A-1",
+          "attempts": 0,
+          "started_at": 1796842938.50997,
+          "finished_at": 1796842938.516842,
+          "duration": 0.006871938705444336,
+          "error": null
+        }
+      ]
+    },
+    "CAB-A2": {
+      "source_id": "CAB-A2",
+      "name": "A-第二道柜",
+      "run_count": 1,
+      "max_concurrency": 1,
+      "current_concurrency": 0,
+      "busy": false,
+      "runs": [
+        {
+          "run_index": 1,
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "2",
+          "receipt_id": "RC-A-A-2",
+          "attempts": 0,
+          "started_at": 1796842938.51741,
+          "finished_at": 1796842938.522563,
+          "duration": 0.00515294075012207,
+          "error": null
+        }
+      ]
+    },
+    "CAB-A3": {
+      "source_id": "CAB-A3",
+      "name": "慢来源柜（A 第三道）",
+      "run_count": 1,
+      "max_concurrency": 1,
+      "current_concurrency": 0,
+      "busy": false,
+      "runs": [
+        {
+          "run_index": 1,
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "3",
+          "receipt_id": "RC-A-A-3",
+          "attempts": 0,
+          "started_at": 1796842938.522974,
+          "finished_at": 1796842938.545237,
+          "duration": 0.022263050079345703,
+          "error": null
+        }
+      ]
+    },
+    "CAB-B": {
+      "source_id": "CAB-B",
+      "name": "B 柜（顺序接两道）",
+      "run_count": 2,
+      "max_concurrency": 1,
+      "current_concurrency": 0,
+      "busy": false,
+      "runs": [
+        {
+          "run_index": 1,
+          "order_id": "B",
+          "item_id": "B",
+          "stage_id": "1",
+          "receipt_id": "RC-B-B-1",
+          "attempts": 0,
+          "started_at": 1796842938.5100439,
+          "finished_at": 1796842938.5168798,
+          "duration": 0.0068359375,
+          "error": null
+        },
+        {
+          "run_index": 2,
+          "order_id": "B",
+          "item_id": "B",
+          "stage_id": "2",
+          "receipt_id": "RC-B-B-2",
+          "attempts": 0,
+          "started_at": 1796842938.517786,
+          "finished_at": 1796842938.524926,
+          "duration": 0.007139921188354492,
+          "error": null
+        }
+      ]
+    },
+    "CAB-C": {
+      "source_id": "CAB-C",
+      "name": "另一个柜",
+      "run_count": 1,
+      "max_concurrency": 1,
+      "current_concurrency": 0,
+      "busy": false,
+      "runs": [
+        {
+          "run_index": 1,
+          "order_id": "C",
+          "item_id": "C",
+          "stage_id": "1",
+          "receipt_id": "RC-C-C-1",
+          "attempts": 0,
+          "started_at": 1796842938.5100958,
+          "finished_at": 1796842938.535012,
+          "duration": 0.02491617202758789,
+          "error": null
+        }
+      ]
+    }
+  },
+  "history_counts": {
+    "orders": 3,
+    "orders_active": 0,
+    "orders_delivered": 2,
+    "orders_withdrawn": 1,
+    "receipts": 6,
+    "receipts_applied": 5,
+    "receipts_late_after_withdrawal": 1,
+    "receipts_duplicate": 0,
+    "stage_confirmations": 5,
+    "deliveries": 2,
+    "events": 12
+  },
+  "runner": {
+    "tasks": 6,
+    "results": 6,
+    "deliveries": [
+      {
+        "delivery_id": "OUT-B",
+        "order_id": "B",
+        "delivered_at": 1796842938.525388,
+        "stage_count": 2,
+        "items": [
+          {
+            "item_id": "B",
+            "stages": [
+              {
+                "item_id": "B",
+                "stage_id": "1",
+                "receipt_id": "RC-B-B-1",
+                "source_id": "CAB-B",
+                "sequence": 0,
+                "confirmed_at": 1796842938.517447
+              },
+              {
+                "item_id": "B",
+                "stage_id": "2",
+                "receipt_id": "RC-B-B-2",
+                "source_id": "CAB-B",
+                "sequence": 1,
+                "confirmed_at": 1796842938.5249631
+              }
+            ]
+          }
+        ],
+        "trace": [
+          {
+            "order_id": "B",
+            "delivery_id": "OUT-B",
+            "item_id": "B",
+            "stage_id": "1",
+            "sequence": 0,
+            "receipt_id": "RC-B-B-1",
+            "source_id": "CAB-B",
+            "confirmed_at": 1796842938.517447
+          },
+          {
+            "order_id": "B",
+            "delivery_id": "OUT-B",
+            "item_id": "B",
+            "stage_id": "2",
+            "sequence": 1,
+            "receipt_id": "RC-B-B-2",
+            "source_id": "CAB-B",
+            "confirmed_at": 1796842938.5249631
+          }
+        ]
+      },
+      {
+        "delivery_id": "OUT-C",
+        "order_id": "C",
+        "delivered_at": 1796842938.535347,
+        "stage_count": 1,
+        "items": [
+          {
+            "item_id": "C",
+            "stages": [
+              {
+                "item_id": "C",
+                "stage_id": "1",
+                "receipt_id": "RC-C-C-1",
+                "source_id": "CAB-C",
+                "sequence": 0,
+                "confirmed_at": 1796842938.535052
+              }
+            ]
+          }
+        ],
+        "trace": [
+          {
+            "order_id": "C",
+            "delivery_id": "OUT-C",
+            "item_id": "C",
+            "stage_id": "1",
+            "sequence": 0,
+            "receipt_id": "RC-C-C-1",
+            "source_id": "CAB-C",
+            "confirmed_at": 1796842938.535052
+          }
+        ]
+      }
+    ],
+    "late_receipts": [
+      {
+        "receipt": {
+          "receipt_id": "RC-A-A-3",
+          "order_id": "A",
+          "item_id": "A",
+          "stage_id": "3",
+          "source_id": "CAB-A3",
+          "valid": true,
+          "ok": true,
+          "seq": 2,
+          "payload": {},
+          "arrived_at": 1796842938.545225
+        },
+        "disposition": "late_after_withdrawal",
+        "order_status": "withdrawn",
+        "confirmed": [
+          {
+            "item_id": "A",
+            "stage_id": "1",
+            "receipt_id": "RC-A-A-1",
+            "source_id": "CAB-A1",
+            "sequence": 0,
+            "confirmed_at": 1796842938.516951
+          },
+          {
+            "item_id": "A",
+            "stage_id": "2",
+            "receipt_id": "RC-A-A-2",
+            "source_id": "CAB-A2",
+            "sequence": 1,
+            "confirmed_at": 1796842938.5226061
+          }
+        ],
+        "missing": [
+          {
+            "item_id": "A",
+            "stage_id": "3"
+          }
+        ],
+        "delivery": null,
+        "detail": "receipt arrived after withdrawal; kept as history and does not reactivate the order"
+      }
+    ],
+    "pipeline_error": null
+  },
+  "requirements_evidence": {
+    "B_delivered_with_both_receipts_before_A_stage3": true,
+    "A_withdrawn_state_separated_from_confirmed": true,
+    "late_old_receipt_classified_separately": true,
+    "C_completed_on_other_cabinet_after_A_cancel": true,
+    "cancel_A_released_active_slot": true,
+    "source_max_concurrency_never_above_one": true
+  }
+}
