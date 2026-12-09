@@ -145,6 +145,86 @@ class SnappyStreaming(TestCase):
                 data1 + data2)
 
 
+class SnappyStreamCopy(TestCase):
+
+    def test_decompressor_copy_is_independent(self):
+        compressor = snappy.StreamCompressor()
+        data1 = os.urandom(1000)
+        data2 = os.urandom(1000)
+        stream = compressor.add_chunk(data1) + compressor.add_chunk(data2)
+        decompressor = snappy.StreamDecompressor()
+        branch = decompressor.copy()
+        self.assertIsNot(branch, decompressor)
+        self.assertEqual(decompressor.decompress(stream), data1 + data2)
+        self.assertEqual(branch.decompress(stream), data1 + data2)
+
+    def test_decompressor_copy_mid_block(self):
+        # fork the receiving state while a physical block is half received
+        compressor = snappy.StreamCompressor()
+        data1 = os.urandom(1000)
+        data2 = os.urandom(1000)
+        data3 = os.urandom(500)
+        common = compressor.add_chunk(data1) + compressor.add_chunk(data2)
+        rest = compressor.add_chunk(data3)
+        decompressor = snappy.StreamDecompressor()
+        out = decompressor.decompress(common + rest[:5])
+        self.assertEqual(out, data1 + data2)
+        branch = decompressor.copy()
+        out_a = decompressor.decompress(rest[5:])
+        out_b = branch.decompress(rest[5:])
+        self.assertEqual(out + out_a, data1 + data2 + data3)
+        self.assertEqual(out + out_b, data1 + data2 + data3)
+
+    def test_decompressor_copy_divergent_streams(self):
+        # branches share the common prefix but receive their own suffixes
+        compressor = snappy.StreamCompressor()
+        data1 = os.urandom(1000)
+        data2 = os.urandom(1000)
+        common = compressor.add_chunk(data1) + compressor.add_chunk(data2)
+        branch_compressor = compressor.copy()
+        data_a = os.urandom(700)
+        data_b = os.urandom(900)
+        rest_a = compressor.add_chunk(data_a)
+        rest_b = branch_compressor.add_chunk(data_b)
+        self.assertNotEqual(data_a, data_b)
+        header = snappy.snappy._STREAM_HEADER_BLOCK
+        self.assertFalse(rest_b.startswith(header))
+        decompressor = snappy.StreamDecompressor()
+        branch = decompressor.copy()
+        self.assertEqual(decompressor.decompress(common + rest_a),
+                         data1 + data2 + data_a)
+        self.assertEqual(branch.decompress(common + rest_b),
+                         data1 + data2 + data_b)
+
+    def test_copy_before_any_data(self):
+        # an empty member still gets its own independent stream header
+        compressor = snappy.StreamCompressor()
+        branch = compressor.copy()
+        header = snappy.snappy._STREAM_HEADER_BLOCK
+        self.assertTrue(branch.add_chunk(b"one").startswith(header))
+        self.assertTrue(compressor.add_chunk(b"two").startswith(header))
+        decompressor = snappy.StreamDecompressor()
+        branch = decompressor.copy()
+        data = os.urandom(100)
+        stream = snappy.StreamCompressor().add_chunk(data)
+        self.assertEqual(branch.decompress(stream), data)
+        self.assertEqual(decompressor.decompress(stream), data)
+
+    def test_hadoop_decompressor_copy_is_independent(self):
+        compressor = snappy.HadoopStreamCompressor()
+        data1 = os.urandom(100)
+        data2 = os.urandom(100)
+        stream = compressor.add_chunk(data1) + compressor.add_chunk(data2)
+        decompressor = snappy.HadoopStreamDecompressor()
+        out = decompressor.decompress(stream[:90])
+        branch = decompressor.copy()
+        self.assertIsNot(branch, decompressor)
+        self.assertEqual(out + decompressor.decompress(stream[90:]),
+                         data1 + data2)
+        self.assertEqual(out + branch.decompress(stream[90:]),
+                         data1 + data2)
+
+
 if __name__ == "__main__":
     import unittest
     unittest.main()

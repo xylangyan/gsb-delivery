@@ -108,10 +108,12 @@ class StreamCompressor():
 
     def __init__(self):
         self.c = cramjam.snappy.Compressor()
+        self._started = False
+        self._suppress_header = False
 
     def add_chunk(self, data: bytes, compress=None):
-        """Add a chunk, returning a string that is framed and compressed. 
-        
+        """Add a chunk, returning a string that is framed and compressed.
+
         Outputs a single snappy chunk; if it is the very start of the stream,
         will also contain the stream header chunk.
         """
@@ -121,12 +123,26 @@ class StreamCompressor():
     compress = add_chunk
 
     def flush(self):
-        return bytes(self.c.flush())
+        out = bytes(self.c.flush())
+        if out:
+            self._started = True
+            if self._suppress_header and \
+                    out.startswith(_STREAM_HEADER_BLOCK):
+                out = out[len(_STREAM_HEADER_BLOCK):]
+            self._suppress_header = False
+        return out
 
     def copy(self):
         """This method exists for compatibility with the zlib compressobj.
+
+        Returns an independent compressor that continues the same stream:
+        chunks already emitted by this compressor are not repeated, so the
+        copy does not re-emit the stream header. Either copy may be dropped
+        or reused without affecting the other.
         """
-        return self
+        new = self.__class__()
+        new._suppress_header = self._started
+        return new
 
 
 class StreamDecompressor():
@@ -193,7 +209,19 @@ class StreamDecompressor():
         return bytes(self.c.flush())
 
     def copy(self):
-        return self
+        """Return an independent decompressor in the same state.
+
+        The underlying decompressor keeps no state between calls beyond the
+        pending partial block held in 'remains' (each decompress call is
+        fed whole blocks prefixed with the stream header), so a fresh
+        instance carrying the same 'remains' is an exact, independent copy.
+        Only the current partial block is carried over, never the stream
+        history; dropping or rewinding one branch does not replay input
+        into the other.
+        """
+        new = self.__class__()
+        new.remains = self.remains
+        return new
 
 
 class HadoopStreamCompressor():
@@ -214,8 +242,11 @@ class HadoopStreamCompressor():
 
     def copy(self):
         """This method exists for compatibility with the zlib compressobj.
+
+        The compressor keeps no state, so a fresh instance is an
+        independent equivalent.
         """
-        return self
+        return self.__class__()
 
 
 class HadoopStreamDecompressor():
@@ -266,7 +297,15 @@ class HadoopStreamDecompressor():
         return b""
 
     def copy(self):
-        return self
+        """Return an independent decompressor in the same state.
+
+        The only state kept between calls is the pending partial chunk in
+        'remains', so a fresh instance carrying it is an exact, independent
+        copy.
+        """
+        new = self.__class__()
+        new.remains = self.remains
+        return new
         
 
 
