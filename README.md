@@ -89,3 +89,92 @@ For more information about the implementation, see these series of articles:
 * [Distance Tables Part 1: Defining the Problem](https://taipanrex.github.io/2016/09/17/Distance-Tables-Part-1-Defining-the-Problem.html)
 * [Distance Tables Part 2: Lee's Visibility Graph Algorithm](https://taipanrex.github.io/2016/10/19/Distance-Tables-Part-2-Lees-Visibility-Graph-Algorithm.html)
 * More to come...
+
+## Time-aware dispatch
+
+`pyvisgraph.dispatch` adds approved-corridor dispatch on top of the static
+visibility graph.  The static graph still answers only "what is geometrically
+visible"; dispatch answers "what may be issued, with which door ticket, and
+when does the vehicle arrive".
+
+```python
+from pyvisgraph import Point
+from pyvisgraph.dispatch import Corridor, Dispatcher, Door, MapVersion, WorkOrder
+
+version = MapVersion("v1", [[Point(3, 1), Point(3, 2),
+                             Point(4, 2), Point(4, 1)]])
+version.add_door(Door("D1", Point(2, 0), Point(4, 0)),
+                 window=(100, 104))
+version.add_corridor(Corridor(
+    "straight",
+    [Point(0, 0), Point(2, 0), Point(4, 0), Point(5, 0), Point(7, 0)],
+    durations=[2, 2, 1, 2], door_legs={1: "D1"}))
+version.add_corridor(Corridor(
+    "detour",
+    [Point(0, 0), Point(2, -1), Point(5, 0), Point(7, 0)],
+    durations=[3, 4, 2]))
+
+dispatcher = Dispatcher([version])
+order = WorkOrder("W1", "v1", Point(0, 0), Point(7, 0), depart=101,
+                  waypoints=[(Point(5, 0), 109), (Point(7, 0), 111)])
+result = dispatcher.dispatch(order)
+```
+
+The sample returns `result.status == "dispatched"`, `result.arrival == 110`, and
+uses the approved detour because a two-second crossing that reaches the door at
+103 would end at 105, after the 104 close.  `result.itinerary` contains
+`move`/`wait` items with order id, start/end points, start/end times and the
+actual ticket.  `dispatcher.validate(result, order)` checks the itinerary
+against the order.
+
+Permit history is versioned per door and per map version:
+
+```python
+dispatcher.hold_permit("v1", "D1", at=103)            # keep the current ticket
+dispatcher.revoke_permit("v1", "D1", at=104)          # no ticket after 104
+dispatcher.change_permit_window("v1", "D1", 106, 110, at=105)
+```
+
+Tickets are half-open `[start, end)` windows.  A crossing must fit wholly
+inside one window and uses the ticket in force when the crossing starts.  A
+revocation at 104 therefore does not rewrite a crossing already under way, but
+later orders use the current state.  An approved door route that cannot be
+crossed and has no approved detour returns `status="stopped"` with
+`reason="door_permit_revoked_no_detour"`.
+
+Historical records are kept by record id:
+
+```python
+record_id = result.record_id
+reopened = dispatcher.reopen(record_id)        # original permits and timing
+reopened = dispatcher.reopen_version(record_id, version="v1")
+```
+
+`reopen` never recalculates evidence.  Version changes across the life of an
+order are reported as `reason="version_mismatch"` instead of silently using
+another version's doors.
+
+The static route remains available independently:
+
+```python
+version.static_route(Point(0, 0), Point(7, 0))
+dispatcher.static_route("v1", Point(0, 0), Point(7, 0))
+```
+
+For the 8-row, 9-column unit-square grid with two metre clearance use
+`build_grid_version("g1", 8, 9)`.  Dispatch does not build a visibility graph
+unless a static route is explicitly requested, so one hundred consecutive
+integer-second orders are dispatched without graph-build cost.
+
+### Local replay
+
+`pyvisgraph.replay` reads and writes local JSON only:
+
+```
+python -m pyvisgraph.replay scenario.json --save-records records.json
+python -m pyvisgraph.replay --replay records.json --record-id 'W1#1'
+```
+
+Scenario keys and the full schema are documented at the top of
+`pyvisgraph/replay.py`.  Replay output includes the original order id, every
+itinerary item, the adopted ticket, and the reopened flag.
