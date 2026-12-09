@@ -214,6 +214,60 @@ Obvious, you could do both at the same time:
    >>> os.unlink("huge_file.ods")
 
 
+Relocating an approved block
+--------------------------------------------------------------------------------
+
+Sometimes an audit block has to move from a working sheet to the formal
+sheet while the template's repeated rows, merged cells, styles and cached
+formula values stay intact.  ``pyexcel_ods3.blockmove`` edits
+``content.xml`` directly instead of expanding the template, so a sheet with
+a one-million-row repeated tail stays a one-million-row repeated tail.
+
+An approval file describes both regions with zero-based logical coordinates
+(repeated rows count once per repetition):
+
+.. code-block:: json
+
+    {
+      "approval_id": "APR-2026-001",
+      "source": {"sheet": "Audit", "row": 2, "col": 0, "rows": 2, "cols": 4},
+      "target": {"sheet": "Formal", "row": 8, "col": 0, "rows": 2, "cols": 4}
+    }
+
+Inclusive A1 ranges work as well:
+
+.. code-block:: json
+
+    {"source": {"sheet": "Audit", "range": "C3:D4"}}
+
+Run it as a module:
+
+.. code-block:: bash
+
+    python -m pyexcel_ods3.blockmove apply template.ods approval.json --output out
+    python -m pyexcel_ods3.blockmove verify template.ods out/relocated.ods out/evidence.json
+
+``apply`` writes four artifacts: ``template.ods`` (a byte-identical copy of
+the input), ``relocated.ods`` (the moved workbook), ``evidence.json``
+(repeat counts, moved payload, merge map, dependents and untouched-row
+checksums) and, only when unconfirmable references exist,
+``external_dependencies.json``.
+
+The approval is refused, with no workbook written, when:
+
+- the target rectangle is not the same shape as the source;
+- source or target only covers half of a merged range;
+- the target contains content that is not blank and is not listed in
+  ``overwrite_cells``;
+- an overwrite is outside the target rectangle;
+- the source starts on a covered cell of a merge.
+
+Formulas that point at the old source address are redirected to the target
+address.  A formula that moves with the block keeps local references and
+pins references to cells left behind as absolute references to the source
+sheet.  Anything that cannot be resolved is reported as an external
+dependency instead of being silently rewritten.
+
 As a pyexcel plugin
 --------------------------------------------------------------------------------
 
