@@ -1,0 +1,926 @@
+{
+  "schema": "gsb-crop-delivery/v1",
+  "generated_at": "2026-12-09T17:09:08Z",
+  "audit_manifest": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/audit.json",
+  "coordinate_space": "stored",
+  "quota_new_jpegs": 3,
+  "release_ok": true,
+  "counts": {
+    "layouts": 5,
+    "new_jpegs": 1,
+    "historical_reused": 2,
+    "minimum_new_required": 1
+  },
+  "plan": {
+    "min_new_jpegs": 1,
+    "quota": 3,
+    "quota_ok": true,
+    "new_file_count": 1,
+    "historical_reuse_count": 2,
+    "chosen_signatures": [
+      {
+        "sig_id": "photo-a|16,16,96,96|o2",
+        "source_id": "photo-a",
+        "rect": [
+          16,
+          16,
+          96,
+          96
+        ],
+        "orientation": 2,
+        "corner_sequence": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "cost": 1,
+        "historical_id": null,
+        "historical_path": null,
+        "sha256": null
+      },
+      {
+        "sig_id": "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "source_id": "photo-a",
+        "rect": [
+          128,
+          128,
+          112,
+          112
+        ],
+        "orientation": 1,
+        "corner_sequence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "cost": 0,
+        "historical_id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "historical_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc"
+      },
+      {
+        "sig_id": "hist-H1",
+        "source_id": "photo-a",
+        "rect": [
+          0,
+          160,
+          64,
+          64
+        ],
+        "orientation": 1,
+        "corner_sequence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "cost": 0,
+        "historical_id": "H1",
+        "historical_path": "history/vol-2026-11/h1_p4.jpg",
+        "sha256": "07a4801349b0e963ddbf34374d90df6aaa7bbe1b896964cbf9e106313d039abe"
+      }
+    ],
+    "assignments": [
+      {
+        "layout_id": "L1",
+        "sig_id": "photo-a|16,16,96,96|o2",
+        "source_id": "photo-a",
+        "rect": [
+          16,
+          16,
+          96,
+          96
+        ],
+        "orientation": 2,
+        "corner_sequence": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "reused_historical": null,
+        "emits_new_file": true
+      },
+      {
+        "layout_id": "L2",
+        "sig_id": "photo-a|16,16,96,96|o2",
+        "source_id": "photo-a",
+        "rect": [
+          16,
+          16,
+          96,
+          96
+        ],
+        "orientation": 2,
+        "corner_sequence": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "reused_historical": null,
+        "emits_new_file": true
+      },
+      {
+        "layout_id": "L3",
+        "sig_id": "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "source_id": "photo-a",
+        "rect": [
+          128,
+          128,
+          112,
+          112
+        ],
+        "orientation": 1,
+        "corner_sequence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "reused_historical": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "emits_new_file": false
+      },
+      {
+        "layout_id": "L4",
+        "sig_id": "hist-H1",
+        "source_id": "photo-a",
+        "rect": [
+          0,
+          160,
+          64,
+          64
+        ],
+        "orientation": 1,
+        "corner_sequence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "reused_historical": "H1",
+        "emits_new_file": false
+      },
+      {
+        "layout_id": "L5",
+        "sig_id": "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "source_id": "photo-a",
+        "rect": [
+          128,
+          128,
+          112,
+          112
+        ],
+        "orientation": 1,
+        "corner_sequence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "reused_historical": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "emits_new_file": false
+      }
+    ],
+    "sharing_groups": {
+      "photo-a|16,16,96,96|o2": [
+        "L1",
+        "L2"
+      ],
+      "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg": [
+        "L3",
+        "L5"
+      ],
+      "hist-H1": [
+        "L4"
+      ]
+    },
+    "conflicts": [
+      {
+        "kind": "share_clash",
+        "message": "版面 L1 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L1",
+          "L3"
+        ],
+        "details": {
+          "options_a": [
+            "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+            "photo-a|16,16,96,96|o2"
+          ],
+          "options_b": [
+            "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L1 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L1",
+          "L4"
+        ],
+        "details": {
+          "options_a": [
+            "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+            "photo-a|16,16,96,96|o2"
+          ],
+          "options_b": [
+            "hist-H1",
+            "photo-b|32,32,128,128|o1"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L1 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L1",
+          "L5"
+        ],
+        "details": {
+          "options_a": [
+            "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+            "photo-a|16,16,96,96|o2"
+          ],
+          "options_b": [
+            "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+            "photo-a|128,128,112,112|o3",
+            "photo-a|128,128,112,112|o6",
+            "photo-a|128,128,112,112|o8"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L2 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L2",
+          "L3"
+        ],
+        "details": {
+          "options_a": [
+            "photo-a|16,16,96,96|o2"
+          ],
+          "options_b": [
+            "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L2 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L2",
+          "L4"
+        ],
+        "details": {
+          "options_a": [
+            "photo-a|16,16,96,96|o2"
+          ],
+          "options_b": [
+            "hist-H1",
+            "photo-b|32,32,128,128|o1"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L2 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L2",
+          "L5"
+        ],
+        "details": {
+          "options_a": [
+            "photo-a|16,16,96,96|o2"
+          ],
+          "options_b": [
+            "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+            "photo-a|128,128,112,112|o3",
+            "photo-a|128,128,112,112|o6",
+            "photo-a|128,128,112,112|o8"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L3 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L3",
+          "L4"
+        ],
+        "details": {
+          "options_a": [
+            "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+          ],
+          "options_b": [
+            "hist-H1",
+            "photo-b|32,32,128,128|o1"
+          ]
+        }
+      },
+      {
+        "kind": "share_clash",
+        "message": "版面 L4 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+        "layout_ids": [
+          "L4",
+          "L5"
+        ],
+        "details": {
+          "options_a": [
+            "hist-H1",
+            "photo-b|32,32,128,128|o1"
+          ],
+          "options_b": [
+            "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+            "photo-a|128,128,112,112|o3",
+            "photo-a|128,128,112,112|o6",
+            "photo-a|128,128,112,112|o8"
+          ]
+        }
+      }
+    ]
+  },
+  "source_checks": {
+    "photo-a": [
+      {
+        "name": "source_exists",
+        "ok": true,
+        "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/sources/photo_a.jpg",
+        "evidence": {}
+      },
+      {
+        "name": "source_signature",
+        "ok": true,
+        "detail": "signed sha256 matches",
+        "evidence": {
+          "expected": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+          "actual": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327"
+        }
+      },
+      {
+        "name": "source_jpeg_frame",
+        "ok": true,
+        "detail": "256x256 MCU 16x16",
+        "evidence": {
+          "width": 256,
+          "height": 256,
+          "mcu_width": 16,
+          "mcu_height": 16
+        }
+      },
+      {
+        "name": "source_exif",
+        "ok": true,
+        "detail": "Orientation=None",
+        "evidence": {}
+      }
+    ],
+    "photo-b": [
+      {
+        "name": "source_exists",
+        "ok": true,
+        "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/sources/photo_b.jpg",
+        "evidence": {}
+      },
+      {
+        "name": "source_signature",
+        "ok": true,
+        "detail": "signed sha256 matches",
+        "evidence": {
+          "expected": "c63c5a6f9c1582de60ee7b1fb0e1b4c6b61744e7b0f4e537e534785e35b61b52",
+          "actual": "c63c5a6f9c1582de60ee7b1fb0e1b4c6b61744e7b0f4e537e534785e35b61b52"
+        }
+      },
+      {
+        "name": "source_jpeg_frame",
+        "ok": true,
+        "detail": "256x256 MCU 16x16",
+        "evidence": {
+          "width": 256,
+          "height": 256,
+          "mcu_width": 16,
+          "mcu_height": 16
+        }
+      },
+      {
+        "name": "source_exif",
+        "ok": true,
+        "detail": "Orientation=None",
+        "evidence": {}
+      }
+    ]
+  },
+  "historical_checks": [
+    {
+      "id": "H1",
+      "path": "history/vol-2026-11/h1_p4.jpg",
+      "resolved": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/history/vol-2026-11/h1_p4.jpg",
+      "sha256": "07a4801349b0e963ddbf34374d90df6aaa7bbe1b896964cbf9e106313d039abe",
+      "ok": true
+    },
+    {
+      "id": "crop_photo-a_x16-y16-w96-h96_o1.jpg",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x16-y16-w96-h96_o1.jpg",
+      "resolved": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x16-y16-w96-h96_o1.jpg",
+      "sha256": "555430c5676907c378deb083104314696bfa81956ee5dccab88a4fc86ec3ccca",
+      "ok": true
+    },
+    {
+      "id": "crop_photo-a_x16-y16-w96-h96_o5.jpg",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x16-y16-w96-h96_o5.jpg",
+      "resolved": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x16-y16-w96-h96_o5.jpg",
+      "sha256": "b114906d697d496692172539c0bd157e59170f753518d1dd780f1a827f1bf0ac",
+      "ok": true
+    },
+    {
+      "id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+      "resolved": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+      "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc",
+      "ok": true
+    }
+  ],
+  "existing_archive_defects": [
+    {
+      "path": "existing/draft_L3.jpg",
+      "exists": true,
+      "defects": [
+        {
+          "check": "corner_order",
+          "ok": false,
+          "detail": "现成档 existing/draft_L3.jpg 角序 [2, 1, 4, 3] 不在版面 L3 允许序列 [[1, 2, 3, 4]] 中",
+          "actual_sequence": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "accepted_sequences": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "actual_orientation": 2,
+          "claimed_orientation": 1
+        },
+        {
+          "check": "claimed_orientation",
+          "ok": false,
+          "detail": "claimed orientation 1 != real EXIF 2"
+        }
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "exif_orientation_piexif": 2,
+      "exif_orientation_pillow": 2,
+      "sha256": "c9b597ce6c8a0081ab07a4a64da3ed21985bd93af52803f93f54d49ae12c8400"
+    }
+  ],
+  "new_jpegs": [
+    {
+      "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+      "abs_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v2/jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+      "sha256": "c27fe6ad8cd33278c91383df907745f0d6aafb0fb4f749ee5603e87369bcb0eb",
+      "bytes": 5739,
+      "source_id": "photo-a",
+      "source_path": "sources/photo_a.jpg",
+      "source_resolved": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/sources/photo_a.jpg",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "rect": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "orientation": 2,
+      "corner_sequence": [
+        2,
+        1,
+        4,
+        3
+      ],
+      "layouts": [
+        "L1",
+        "L2"
+      ],
+      "sharing_group_size": 2,
+      "engine": "croparchive.jpeg_codec.lossless_crop_jpeg + piexif Orientation",
+      "verification_all_ok": true
+    }
+  ],
+  "historical_reused": [
+    {
+      "historical_id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+      "ref": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+      "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+      "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc",
+      "source_id": "photo-a",
+      "rect": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "orientation": 1,
+      "corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "layouts": [
+        "L3",
+        "L5"
+      ],
+      "counts_quota": false
+    },
+    {
+      "historical_id": "H1",
+      "ref": "history/vol-2026-11/h1_p4.jpg",
+      "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/history/vol-2026-11/h1_p4.jpg",
+      "sha256": "07a4801349b0e963ddbf34374d90df6aaa7bbe1b896964cbf9e106313d039abe",
+      "source_id": "photo-a",
+      "rect": [
+        0,
+        160,
+        64,
+        64
+      ],
+      "orientation": 1,
+      "corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "layouts": [
+        "L4"
+      ],
+      "counts_quota": false
+    }
+  ],
+  "verification": [
+    {
+      "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+      "checks": [
+        {
+          "name": "output_frame",
+          "ok": true,
+          "detail": "output 96x96 vs rect 96x96",
+          "evidence": {
+            "width": 96,
+            "height": 96
+          }
+        },
+        {
+          "name": "real_exif_orientation",
+          "ok": true,
+          "detail": "expected 2; piexif=2 pillow=2",
+          "evidence": {
+            "expected": 2,
+            "piexif": 2,
+            "pillow": 2
+          }
+        },
+        {
+          "name": "lossless_coefficients",
+          "ok": true,
+          "detail": "13824 DCT coefficients compared, 0 differ",
+          "evidence": {
+            "checked": 13824,
+            "mismatches": 0
+          }
+        },
+        {
+          "name": "pixel_region",
+          "ok": true,
+          "detail": "decoded region vs source: max=78, mean=0.305, exact_pixel_ratio=0.9588 (boundary chroma upsampling tolerated)",
+          "evidence": {
+            "max_diff": 78,
+            "mean_diff": 0.3054,
+            "exact_pixel_ratio": 0.9588,
+            "compared_pixels": 9216
+          }
+        },
+        {
+          "name": "corner_sequence",
+          "ok": true,
+          "detail": "recomputed [2, 1, 4, 3] expected [2, 1, 4, 3]",
+          "evidence": {
+            "actual": [
+              2,
+              1,
+              4,
+              3
+            ],
+            "expected": [
+              2,
+              1,
+              4,
+              3
+            ]
+          }
+        }
+      ],
+      "all_ok": true
+    }
+  ],
+  "conflicts": [
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L1",
+        "L3"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L1",
+        "L4"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L1",
+        "L5"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+          "photo-a|128,128,112,112|o3",
+          "photo-a|128,128,112,112|o6",
+          "photo-a|128,128,112,112|o8"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L2",
+        "L3"
+      ],
+      "details": {
+        "options_a": [
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L2",
+        "L4"
+      ],
+      "details": {
+        "options_a": [
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L2",
+        "L5"
+      ],
+      "details": {
+        "options_a": [
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+          "photo-a|128,128,112,112|o3",
+          "photo-a|128,128,112,112|o6",
+          "photo-a|128,128,112,112|o8"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L3 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L3",
+        "L4"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+        ],
+        "options_b": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L4 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L4",
+        "L5"
+      ],
+      "details": {
+        "options_a": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+          "photo-a|128,128,112,112|o3",
+          "photo-a|128,128,112,112|o6",
+          "photo-a|128,128,112,112|o8"
+        ]
+      }
+    }
+  ],
+  "provenance": [
+    {
+      "layout_id": "L1",
+      "book": "book-alpha",
+      "page": "p01",
+      "title": "通栏展示（允许旋转或镜像两种方向选择）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "exif_orientation": 2,
+      "displayed_corner_sequence": [
+        2,
+        1,
+        4,
+        3
+      ],
+      "artifact": {
+        "kind": "new_jpeg",
+        "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+        "sha256": "c27fe6ad8cd33278c91383df907745f0d6aafb0fb4f749ee5603e87369bcb0eb"
+      },
+      "quota_counted": true
+    },
+    {
+      "layout_id": "L2",
+      "book": "book-alpha",
+      "page": "p02",
+      "title": "封面角序校验（只承认特定镜像角序 [1,4,3,2]，即 EXIF=5）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "exif_orientation": 2,
+      "displayed_corner_sequence": [
+        2,
+        1,
+        4,
+        3
+      ],
+      "artifact": {
+        "kind": "new_jpeg",
+        "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+        "sha256": "c27fe6ad8cd33278c91383df907745f0d6aafb0fb4f749ee5603e87369bcb0eb"
+      },
+      "quota_counted": true
+    },
+    {
+      "layout_id": "L3",
+      "book": "book-alpha",
+      "page": "p03",
+      "title": "目录裁片（要求顺时针对角序 [1,2,3,4]，现成档此处角序反了）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "exif_orientation": 1,
+      "displayed_corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "artifact": {
+        "kind": "historical_volume",
+        "historical_id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "ref": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc"
+      },
+      "quota_counted": false
+    },
+    {
+      "layout_id": "L4",
+      "book": "book-beta",
+      "page": "p01",
+      "title": "同一版面准用两张原照（photo-b/P3 或 photo-a/P4；P4 已有历史卷 H1）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        0,
+        160,
+        64,
+        64
+      ],
+      "exif_orientation": 1,
+      "displayed_corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "artifact": {
+        "kind": "historical_volume",
+        "historical_id": "H1",
+        "ref": "history/vol-2026-11/h1_p4.jpg",
+        "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/history/vol-2026-11/h1_p4.jpg",
+        "sha256": "07a4801349b0e963ddbf34374d90df6aaa7bbe1b896964cbf9e106313d039abe"
+      },
+      "quota_counted": false
+    },
+    {
+      "layout_id": "L5",
+      "book": "book-beta",
+      "page": "p02",
+      "title": "跨页同裁片（与 L3 共用 P2/o1）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "exif_orientation": 1,
+      "displayed_corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "artifact": {
+        "kind": "historical_volume",
+        "historical_id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "ref": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc"
+      },
+      "quota_counted": false
+    }
+  ]
+}

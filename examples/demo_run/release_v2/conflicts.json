@@ -1,0 +1,151 @@
+{
+  "quota": 3,
+  "minimum_new": 1,
+  "quota_ok": true,
+  "conflicts": [
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L1",
+        "L3"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L1",
+        "L4"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L1",
+        "L5"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x16-y16-w96-h96_o1.jpg",
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+          "photo-a|128,128,112,112|o3",
+          "photo-a|128,128,112,112|o6",
+          "photo-a|128,128,112,112|o8"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L2",
+        "L3"
+      ],
+      "details": {
+        "options_a": [
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L2",
+        "L4"
+      ],
+      "details": {
+        "options_a": [
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L2",
+        "L5"
+      ],
+      "details": {
+        "options_a": [
+          "photo-a|16,16,96,96|o2"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+          "photo-a|128,128,112,112|o3",
+          "photo-a|128,128,112,112|o6",
+          "photo-a|128,128,112,112|o8"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L3 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L3",
+        "L4"
+      ],
+      "details": {
+        "options_a": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg"
+        ],
+        "options_b": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ]
+      }
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L4 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档",
+      "layout_ids": [
+        "L4",
+        "L5"
+      ],
+      "details": {
+        "options_a": [
+          "hist-H1",
+          "photo-b|32,32,128,128|o1"
+        ],
+        "options_b": [
+          "hist-crop_photo-a_x128-y128-w112-h112_o1.jpg",
+          "photo-a|128,128,112,112|o3",
+          "photo-a|128,128,112,112|o6",
+          "photo-a|128,128,112,112|o8"
+        ]
+      }
+    }
+  ]
+}

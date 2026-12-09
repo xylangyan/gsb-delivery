@@ -1,0 +1,147 @@
+{
+  "schema": "gsb-crop-delivery/v1",
+  "generated_at": "2026-12-09T17:09:08Z",
+  "provenance": [
+    {
+      "layout_id": "L1",
+      "book": "book-alpha",
+      "page": "p01",
+      "title": "通栏展示（允许旋转或镜像两种方向选择）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "exif_orientation": 2,
+      "displayed_corner_sequence": [
+        2,
+        1,
+        4,
+        3
+      ],
+      "artifact": {
+        "kind": "new_jpeg",
+        "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+        "sha256": "c27fe6ad8cd33278c91383df907745f0d6aafb0fb4f749ee5603e87369bcb0eb"
+      },
+      "quota_counted": true
+    },
+    {
+      "layout_id": "L2",
+      "book": "book-alpha",
+      "page": "p02",
+      "title": "封面角序校验（只承认特定镜像角序 [1,4,3,2]，即 EXIF=5）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "exif_orientation": 2,
+      "displayed_corner_sequence": [
+        2,
+        1,
+        4,
+        3
+      ],
+      "artifact": {
+        "kind": "new_jpeg",
+        "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+        "sha256": "c27fe6ad8cd33278c91383df907745f0d6aafb0fb4f749ee5603e87369bcb0eb"
+      },
+      "quota_counted": true
+    },
+    {
+      "layout_id": "L3",
+      "book": "book-alpha",
+      "page": "p03",
+      "title": "目录裁片（要求顺时针对角序 [1,2,3,4]，现成档此处角序反了）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "exif_orientation": 1,
+      "displayed_corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "artifact": {
+        "kind": "historical_volume",
+        "historical_id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "ref": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc"
+      },
+      "quota_counted": false
+    },
+    {
+      "layout_id": "L4",
+      "book": "book-beta",
+      "page": "p01",
+      "title": "同一版面准用两张原照（photo-b/P3 或 photo-a/P4；P4 已有历史卷 H1）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        0,
+        160,
+        64,
+        64
+      ],
+      "exif_orientation": 1,
+      "displayed_corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "artifact": {
+        "kind": "historical_volume",
+        "historical_id": "H1",
+        "ref": "history/vol-2026-11/h1_p4.jpg",
+        "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/history/vol-2026-11/h1_p4.jpg",
+        "sha256": "07a4801349b0e963ddbf34374d90df6aaa7bbe1b896964cbf9e106313d039abe"
+      },
+      "quota_counted": false
+    },
+    {
+      "layout_id": "L5",
+      "book": "book-beta",
+      "page": "p02",
+      "title": "跨页同裁片（与 L3 共用 P2/o1）",
+      "source_id": "photo-a",
+      "source_sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+      "crop_rect_original_pixels": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "exif_orientation": 1,
+      "displayed_corner_sequence": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "artifact": {
+        "kind": "historical_volume",
+        "historical_id": "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "ref": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "resolved_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1/jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg",
+        "sha256": "794e9d775c4969d12368b7a6766a8c69b1bb04cbdecc6a7863aa5019fc6b5cdc"
+      },
+      "quota_counted": false
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+[demo] instance written to /Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance
+{
+  "out_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v1",
+  "release_ok": true,
+  "counts": {
+    "layouts": 5,
+    "new_jpegs": 3,
+    "historical_reused": 1,
+    "minimum_new_required": 3
+  },
+  "quota": 3,
+  "quota_ok": true,
+  "conflicts": [
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L2 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L3 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L4 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    }
+  ],
+  "new_jpegs": [
+    "jpegs/crop_photo-a_x16-y16-w96-h96_o1.jpg",
+    "jpegs/crop_photo-a_x16-y16-w96-h96_o5.jpg",
+    "jpegs/crop_photo-a_x128-y128-w112-h112_o1.jpg"
+  ],
+  "historical_reused": [
+    "H1"
+  ],
+  "defect_findings": [
+    {
+      "path": "existing/draft_L3.jpg",
+      "defects": [
+        {
+          "check": "corner_order",
+          "ok": false,
+          "detail": "现成档 existing/draft_L3.jpg 角序 [2, 1, 4, 3] 不在版面 L3 允许序列 [[1, 2, 3, 4]] 中",
+          "actual_sequence": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "accepted_sequences": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "actual_orientation": 2,
+          "claimed_orientation": 1
+        },
+        {
+          "check": "claimed_orientation",
+          "ok": false,
+          "detail": "claimed orientation 1 != real EXIF 2"
+        }
+      ]
+    }
+  ],
+  "all_emitted_checks_ok": true
+}
+[demo] after late ticket T1:
+{
+  "out_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/release_v2",
+  "release_ok": true,
+  "counts": {
+    "layouts": 5,
+    "new_jpegs": 1,
+    "historical_reused": 2,
+    "minimum_new_required": 1
+  },
+  "quota": 3,
+  "quota_ok": true,
+  "conflicts": [
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L1 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L3 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L2 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L3 与 L4 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    },
+    {
+      "kind": "share_clash",
+      "message": "版面 L4 与 L5 的允许裁片/方向/角序集合不相交，必须各用独立物理档"
+    }
+  ],
+  "new_jpegs": [
+    "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg"
+  ],
+  "historical_reused": [
+    "crop_photo-a_x128-y128-w112-h112_o1.jpg",
+    "H1"
+  ],
+  "defect_findings": [
+    {
+      "path": "existing/draft_L3.jpg",
+      "defects": [
+        {
+          "check": "corner_order",
+          "ok": false,
+          "detail": "现成档 existing/draft_L3.jpg 角序 [2, 1, 4, 3] 不在版面 L3 允许序列 [[1, 2, 3, 4]] 中",
+          "actual_sequence": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "accepted_sequences": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "actual_orientation": 2,
+          "claimed_orientation": 1
+        },
+        {
+          "check": "claimed_orientation",
+          "ok": false,
+          "detail": "claimed orientation 1 != real EXIF 2"
+        }
+      ]
+    }
+  ],
+  "all_emitted_checks_ok": true
+}
+[demo] v2 new files: ['jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg']
+[demo] OK — inspect release_v1/report.md and release_v2/report.md

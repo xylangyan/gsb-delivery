@@ -1,0 +1,181 @@
+{
+  "generated_at": "2026-12-09T17:09:08Z",
+  "all_emitted_checks_ok": true,
+  "files": [
+    {
+      "file": "jpegs/crop_photo-a_x16-y16-w96-h96_o2.jpg",
+      "checks": [
+        {
+          "name": "output_frame",
+          "ok": true,
+          "detail": "output 96x96 vs rect 96x96",
+          "evidence": {
+            "width": 96,
+            "height": 96
+          }
+        },
+        {
+          "name": "real_exif_orientation",
+          "ok": true,
+          "detail": "expected 2; piexif=2 pillow=2",
+          "evidence": {
+            "expected": 2,
+            "piexif": 2,
+            "pillow": 2
+          }
+        },
+        {
+          "name": "lossless_coefficients",
+          "ok": true,
+          "detail": "13824 DCT coefficients compared, 0 differ",
+          "evidence": {
+            "checked": 13824,
+            "mismatches": 0
+          }
+        },
+        {
+          "name": "pixel_region",
+          "ok": true,
+          "detail": "decoded region vs source: max=78, mean=0.305, exact_pixel_ratio=0.9588 (boundary chroma upsampling tolerated)",
+          "evidence": {
+            "max_diff": 78,
+            "mean_diff": 0.3054,
+            "exact_pixel_ratio": 0.9588,
+            "compared_pixels": 9216
+          }
+        },
+        {
+          "name": "corner_sequence",
+          "ok": true,
+          "detail": "recomputed [2, 1, 4, 3] expected [2, 1, 4, 3]",
+          "evidence": {
+            "actual": [
+              2,
+              1,
+              4,
+              3
+            ],
+            "expected": [
+              2,
+              1,
+              4,
+              3
+            ]
+          }
+        }
+      ],
+      "all_ok": true
+    }
+  ],
+  "source_checks": {
+    "photo-a": [
+      {
+        "name": "source_exists",
+        "ok": true,
+        "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/sources/photo_a.jpg",
+        "evidence": {}
+      },
+      {
+        "name": "source_signature",
+        "ok": true,
+        "detail": "signed sha256 matches",
+        "evidence": {
+          "expected": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327",
+          "actual": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327"
+        }
+      },
+      {
+        "name": "source_jpeg_frame",
+        "ok": true,
+        "detail": "256x256 MCU 16x16",
+        "evidence": {
+          "width": 256,
+          "height": 256,
+          "mcu_width": 16,
+          "mcu_height": 16
+        }
+      },
+      {
+        "name": "source_exif",
+        "ok": true,
+        "detail": "Orientation=None",
+        "evidence": {}
+      }
+    ],
+    "photo-b": [
+      {
+        "name": "source_exists",
+        "ok": true,
+        "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62368/workspace/examples/demo_run/instance/sources/photo_b.jpg",
+        "evidence": {}
+      },
+      {
+        "name": "source_signature",
+        "ok": true,
+        "detail": "signed sha256 matches",
+        "evidence": {
+          "expected": "c63c5a6f9c1582de60ee7b1fb0e1b4c6b61744e7b0f4e537e534785e35b61b52",
+          "actual": "c63c5a6f9c1582de60ee7b1fb0e1b4c6b61744e7b0f4e537e534785e35b61b52"
+        }
+      },
+      {
+        "name": "source_jpeg_frame",
+        "ok": true,
+        "detail": "256x256 MCU 16x16",
+        "evidence": {
+          "width": 256,
+          "height": 256,
+          "mcu_width": 16,
+          "mcu_height": 16
+        }
+      },
+      {
+        "name": "source_exif",
+        "ok": true,
+        "detail": "Orientation=None",
+        "evidence": {}
+      }
+    ]
+  },
+  "existing_archive_defects": [
+    {
+      "path": "existing/draft_L3.jpg",
+      "exists": true,
+      "defects": [
+        {
+          "check": "corner_order",
+          "ok": false,
+          "detail": "现成档 existing/draft_L3.jpg 角序 [2, 1, 4, 3] 不在版面 L3 允许序列 [[1, 2, 3, 4]] 中",
+          "actual_sequence": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "accepted_sequences": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "actual_orientation": 2,
+          "claimed_orientation": 1
+        },
+        {
+          "check": "claimed_orientation",
+          "ok": false,
+          "detail": "claimed orientation 1 != real EXIF 2"
+        }
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "exif_orientation_piexif": 2,
+      "exif_orientation_pillow": 2,
+      "sha256": "c9b597ce6c8a0081ab07a4a64da3ed21985bd93af52803f93f54d49ae12c8400"
+    }
+  ]
+}

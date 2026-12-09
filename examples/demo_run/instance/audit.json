@@ -1,0 +1,284 @@
+{
+  "schema": "gsb-crop-audit/v1",
+  "batch_id": "GSB1109-PERSONAL-62368-demo",
+  "note": "Faithful synthetic stand-in for the sealed audit sheet and signed JPEGs.",
+  "quota_new_jpegs": 3,
+  "coordinate_space": "stored",
+  "sources": {
+    "photo-a": {
+      "path": "sources/photo_a.jpg",
+      "sha256": "97d0128bed0a81b4feff386ba960b91cecbefb45dc1de65c1d11f4f9c57c4327"
+    },
+    "photo-b": {
+      "path": "sources/photo_b.jpg",
+      "sha256": "c63c5a6f9c1582de60ee7b1fb0e1b4c6b61744e7b0f4e537e534785e35b61b52"
+    }
+  },
+  "crops": {
+    "P1": {
+      "source": "photo-a",
+      "rect": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      }
+    },
+    "P2": {
+      "source": "photo-a",
+      "rect": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      }
+    },
+    "P3": {
+      "source": "photo-b",
+      "rect": [
+        32,
+        32,
+        128,
+        128
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      }
+    },
+    "P4": {
+      "source": "photo-a",
+      "rect": [
+        0,
+        160,
+        64,
+        64
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      }
+    }
+  },
+  "layouts": [
+    {
+      "id": "L1",
+      "book": "book-alpha",
+      "page": "p01",
+      "title": "通栏展示（允许旋转或镜像两种方向选择）",
+      "source_id": "photo-a",
+      "rect": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      },
+      "allowed_orientations": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L2",
+      "book": "book-alpha",
+      "page": "p02",
+      "title": "封面角序校验（只承认特定镜像角序 [1,4,3,2]，即 EXIF=5）",
+      "source_id": "photo-a",
+      "rect": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      },
+      "allowed_orientations": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "corner_order": [
+        [
+          1,
+          4,
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "L3",
+      "book": "book-alpha",
+      "page": "p03",
+      "title": "目录裁片（要求顺时针对角序 [1,2,3,4]，现成档此处角序反了）",
+      "source_id": "photo-a",
+      "rect": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      },
+      "allowed_orientations": [
+        1
+      ],
+      "corner_order": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "L4",
+      "book": "book-beta",
+      "page": "p01",
+      "title": "同一版面准用两张原照（photo-b/P3 或 photo-a/P4；P4 已有历史卷 H1）",
+      "candidates": [
+        {
+          "source_id": "photo-b",
+          "rect": [
+            32,
+            32,
+            128,
+            128
+          ],
+          "corners": {
+            "1": "tl",
+            "2": "tr",
+            "3": "br",
+            "4": "bl"
+          },
+          "allowed_orientations": [
+            1
+          ],
+          "corner_order": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "source_id": "photo-a",
+          "rect": [
+            0,
+            160,
+            64,
+            64
+          ],
+          "corners": {
+            "1": "tl",
+            "2": "tr",
+            "3": "br",
+            "4": "bl"
+          },
+          "allowed_orientations": [
+            1
+          ],
+          "corner_order": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "book": "book-beta",
+      "page": "p02",
+      "title": "跨页同裁片（与 L3 共用 P2/o1）",
+      "source_id": "photo-a",
+      "rect": [
+        128,
+        128,
+        112,
+        112
+      ],
+      "corners": {
+        "1": "tl",
+        "2": "tr",
+        "3": "br",
+        "4": "bl"
+      },
+      "allowed_orientations": [
+        1,
+        3,
+        6,
+        8
+      ],
+      "chirality": "cw"
+    }
+  ],
+  "historical_catalog": [
+    {
+      "id": "H1",
+      "path": "history/vol-2026-11/h1_p4.jpg",
+      "source_id": "photo-a",
+      "rect": [
+        0,
+        160,
+        64,
+        64
+      ],
+      "orientation": 1,
+      "layouts": [
+        "L4"
+      ],
+      "sha256": "07a4801349b0e963ddbf34374d90df6aaa7bbe1b896964cbf9e106313d039abe"
+    }
+  ],
+  "existing_archive": [
+    {
+      "path": "existing/draft_L3.jpg",
+      "layout_id": "L3",
+      "claimed_orientation": 1,
+      "sha256": "c9b597ce6c8a0081ab07a4a64da3ed21985bd93af52803f93f54d49ae12c8400"
+    }
+  ],
+  "tickets": []
+}
