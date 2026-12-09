@@ -487,12 +487,16 @@ class DefaultRecordBatchBuilder(DefaultRecordBase, ABCRecordBatchBuilder):
 
     __slots__ = ("_magic", "_compression_type", "_batch_size", "_is_transactional",
                  "_producer_id", "_producer_epoch", "_base_sequence",
+                 "_base_offset", "_partition_leader_epoch", "_timestamp_type",
+                 "_is_control_batch",
                  "_first_timestamp", "_max_timestamp", "_last_offset", "_num_records",
                  "_buffer")
 
     def __init__(
             self, magic, compression_type, is_transactional,
-            producer_id, producer_epoch, base_sequence, batch_size):
+            producer_id, producer_epoch, base_sequence, batch_size,
+            base_offset=0, timestamp_type=0, partition_leader_epoch=0,
+            is_control_batch=False):
         assert magic >= 2
         self._magic = magic
         self._compression_type = compression_type & self.CODEC_MASK
@@ -502,6 +506,15 @@ class DefaultRecordBatchBuilder(DefaultRecordBase, ABCRecordBatchBuilder):
         self._producer_id = producer_id
         self._producer_epoch = producer_epoch
         self._base_sequence = base_sequence
+
+        # Absolute offset of the first record in this batch. Producers leave
+        # this at 0 (the broker assigns the real base); offline re-encoding /
+        # trimming passes the original base so that offset deltas and the
+        # reopened absolute offsets stay stable.
+        self._base_offset = base_offset
+        self._partition_leader_epoch = partition_leader_epoch
+        self._timestamp_type = timestamp_type
+        self._is_control_batch = bool(is_control_batch)
 
         self._first_timestamp = None
         self._max_timestamp = None
@@ -531,14 +544,43 @@ class DefaultRecordBatchBuilder(DefaultRecordBase, ABCRecordBatchBuilder):
     def base_sequence(self):
         return self._base_sequence
 
+    @property
+    def base_offset(self):
+        return self._base_offset
+
+    @property
+    def last_offset_delta(self):
+        return self._last_offset
+
+    def set_base_offset(self, base_offset):
+        """Set the absolute base offset written into the batch header.
+
+        Producers normally leave this at 0 and let the broker assign it. Offline
+        re-encoding must set it explicitly so that records read back at the
+        same absolute offsets as the source volume.
+        """
+        self._base_offset = base_offset
+
+    def set_timestamp_type(self, timestamp_type):
+        """Force CREATE_TIME (0) or LOG_APPEND_TIME (1) in the batch header."""
+        assert timestamp_type in (self.CREATE_TIME, self.LOG_APPEND_TIME)
+        self._timestamp_type = timestamp_type
+
+    def set_control_batch(self, is_control_batch=True):
+        """Mark the batch as a control batch (only normally done by the broker)."""
+        self._is_control_batch = bool(is_control_batch)
+
     def _get_attributes(self, include_compression_type=True):
         attrs = 0
         if include_compression_type:
             attrs |= self._compression_type
-        # Timestamp Type is set by Broker
+        # Timestamp Type normally set by broker
+        if self._timestamp_type == self.LOG_APPEND_TIME:
+            attrs |= self.TIMESTAMP_TYPE_MASK
         if self._is_transactional:
             attrs |= self.TRANSACTIONAL_MASK
-        # Control batches are only created by Broker
+        if self._is_control_batch:
+            attrs |= self.CONTROL_MASK
         return attrs
 
     def append(self, offset, timestamp, key, value, headers,
@@ -581,7 +623,8 @@ class DefaultRecordBatchBuilder(DefaultRecordBase, ABCRecordBatchBuilder):
         write = message_buffer.extend
 
         encode_varint(timestamp_delta, write_byte)
-        # Base offset is always 0 on Produce
+        # Callers pass relative offset deltas (starting from 0); the absolute
+        # base offset lives only in the batch header.
         encode_varint(offset, write_byte)
 
         if key is not None:
@@ -632,15 +675,15 @@ class DefaultRecordBatchBuilder(DefaultRecordBase, ABCRecordBatchBuilder):
         batch_len = len(self._buffer)
         self.HEADER_STRUCT.pack_into(
             self._buffer, 0,
-            0,  # BaseOffset, set by broker
+            self._base_offset,  # BaseOffset, normally set by broker
             batch_len - self.AFTER_LEN_OFFSET,  # Size from here to end
-            0,  # PartitionLeaderEpoch, set by broker
+            self._partition_leader_epoch,  # PartitionLeaderEpoch, normally set by broker
             self._magic,
             0,  # CRC will be set below, as we need a filled buffer for it
             self._get_attributes(use_compression_type),
             self._last_offset,
-            self._first_timestamp or 0,
-            self._max_timestamp or 0,
+            0 if self._first_timestamp is None else self._first_timestamp,
+            0 if self._max_timestamp is None else self._max_timestamp,
             self._producer_id,
             self._producer_epoch,
             self._base_sequence,

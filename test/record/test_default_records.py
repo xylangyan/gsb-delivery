@@ -67,6 +67,22 @@ def test_written_bytes_equals_size_in_bytes_v2():
     assert meta.size == size_in_bytes
 
 
+def test_builder_explicit_base_offset_and_timestamp_type():
+    builder = DefaultRecordBatchBuilder(
+        magic=2, compression_type=0, is_transactional=0,
+        producer_id=-1, producer_epoch=-1, base_sequence=-1,
+        batch_size=999999, base_offset=100, timestamp_type=1)
+    for offset in range(3):
+        builder.append(offset, 9999999 + offset, b"k", b"v", [])
+    reader = DefaultRecordBatch(bytes(builder.build()))
+    assert reader.base_offset == 100
+    assert reader.timestamp_type == 1
+    records = list(reader)
+    assert [msg.offset for msg in records] == [100, 101, 102]
+    # LOG_APPEND_TIME batches report the batch max timestamp for every record.
+    assert [msg.timestamp for msg in records] == [10000001] * 3
+
+
 def test_estimate_size_in_bytes_bigger_than_batch_v2():
     key = b"Super Key"
     value = b"1" * 100

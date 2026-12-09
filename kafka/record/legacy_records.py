@@ -271,9 +271,18 @@ class LegacyRecordBatch(ABCRecordBatch, LegacyRecordBase):
             # If relative offset is used, we need to decompress the entire
             # message first to compute the absolute offset.
             headers = self._read_all_headers()
-            if self._magic > 0:
+            if self._magic > 0 and headers:
                 msg_header, _ = headers[-1]
                 absolute_base_offset = self._offset - msg_header[0]
+                # Relative inner offsets start at 0, so the wrapper offset on a
+                # healthy message equals the last inner absolute offset and the
+                # base is 0.  A negative base means the wrapper's offset field
+                # does not describe this payload; fall back to the inner values
+                # instead of shifting every record.
+                if absolute_base_offset < 0:
+                    absolute_base_offset = 0
+            elif self._magic > 0 and not headers:
+                absolute_base_offset = -1
             else:
                 absolute_base_offset = -1
 
@@ -380,13 +389,38 @@ class LegacyRecord(ABCRecord):
 
 class LegacyRecordBatchBuilder(ABCRecordBatchBuilder, LegacyRecordBase):
 
-    __slots__ = ("_magic", "_compression_type", "_batch_size", "_buffer")
+    __slots__ = ("_magic", "_compression_type", "_batch_size", "_buffer",
+                 "_wrapper_offset", "_wrapper_timestamp", "_timestamp_type",
+                 "_max_timestamp")
 
     def __init__(self, magic, compression_type, batch_size):
         self._magic = magic
         self._compression_type = compression_type
         self._batch_size = batch_size
         self._buffer = bytearray()
+        self._max_timestamp = None
+        # Optional explicit wrapper fields. Producers leave these unset and the
+        # broker assigns the wrapper offset; offline re-encoding sets them so
+        # the reopened offsets and timestamps match the source volume.
+        self._wrapper_offset = None
+        self._wrapper_timestamp = None
+        self._timestamp_type = self.CREATE_TIME
+
+    def set_wrapper_offset(self, offset):
+        """Set the absolute offset written on the compressed wrapper message.
+
+        For magic >= 1 Kafka stores relative offsets in the compressed payload
+        and puts the absolute offset of the *last* inner record on the wrapper.
+        """
+        self._wrapper_offset = offset
+
+    def set_wrapper_timestamp(self, timestamp):
+        """Set the wrapper timestamp used for LOG_APPEND_TIME batches."""
+        self._wrapper_timestamp = timestamp
+
+    def set_timestamp_type(self, timestamp_type):
+        assert timestamp_type in (self.CREATE_TIME, self.LOG_APPEND_TIME)
+        self._timestamp_type = timestamp_type
 
     def append(self, offset, timestamp, key, value, headers=None):
         """ Append message to batch.
@@ -424,6 +458,9 @@ class LegacyRecordBatchBuilder(ABCRecordBatchBuilder, LegacyRecordBase):
 
         # Encode message
         crc = self._encode_msg(pos, offset, timestamp, key, value)
+        if timestamp is not None and (
+                self._max_timestamp is None or timestamp > self._max_timestamp):
+            self._max_timestamp = timestamp
 
         return LegacyRecordMetadata(offset, crc, size, timestamp)
 
@@ -496,10 +533,21 @@ class LegacyRecordBatchBuilder(ABCRecordBatchBuilder, LegacyRecordBase):
                 self._buffer = bytearray(size)
             else:
                 del self._buffer[size:]
+            wrapper_offset = 0 if self._wrapper_offset is None else self._wrapper_offset
+            if self._wrapper_timestamp is not None:
+                wrapper_timestamp = self._wrapper_timestamp
+            elif self._magic > 0 and self._timestamp_type == self.CREATE_TIME:
+                wrapper_timestamp = self._max_timestamp or 0
+            else:
+                wrapper_timestamp = 0
+            attributes = self._compression_type
+            if self._timestamp_type == self.LOG_APPEND_TIME:
+                attributes |= self.TIMESTAMP_TYPE_MASK
             self._encode_msg(
                 start_pos=0,
-                offset=0, timestamp=0, key=None, value=compressed,
-                attributes=self._compression_type)
+                offset=wrapper_offset, timestamp=wrapper_timestamp,
+                key=None, value=compressed,
+                attributes=attributes)
             return True
         return False
 

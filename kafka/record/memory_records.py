@@ -126,7 +126,8 @@ class MemoryRecordsBuilder:
                  "_base_sequence")
 
     def __init__(self, magic, compression_type, batch_size, offset=0,
-                 transactional=False, producer_id=-1, producer_epoch=-1, base_sequence=-1):
+                 transactional=False, producer_id=-1, producer_epoch=-1, base_sequence=-1,
+                 timestamp_type=0, base_offset=0):
         assert magic in [0, 1, 2], "Not supported magic"
         assert compression_type in [0, 1, 2, 3, 4], "Not valid compression type"
         if magic >= 2:
@@ -138,7 +139,9 @@ class MemoryRecordsBuilder:
                 magic=magic, compression_type=compression_type,
                 is_transactional=transactional, producer_id=producer_id,
                 producer_epoch=producer_epoch, base_sequence=base_sequence,
-                batch_size=batch_size)
+                batch_size=batch_size,
+                base_offset=base_offset,
+                timestamp_type=timestamp_type)
             self._producer_id = producer_id
             self._producer_epoch = producer_epoch
             self._base_sequence = base_sequence

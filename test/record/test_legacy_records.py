@@ -32,6 +32,21 @@ def test_read_write_serde_v0_v1_no_compression(magic):
     assert msg.checksum == (-2095076219 if magic else 278251978) & 0xffffffff
 
 
+def test_legacy_compressed_wrapper_offset_inconsistency_does_not_shift():
+    import struct
+    builder = LegacyRecordBatchBuilder(
+        magic=1, compression_type=LegacyRecordBatch.CODEC_GZIP,
+        batch_size=9999999)
+    for offset in range(10):
+        builder.append(offset, 9999999, b"test", b"Super")
+    buf = bytearray(builder.build())
+    # A nonstandard wrapper declares offset 0 while inner offsets are 0..9;
+    # the reader must not shift every record to -9..0.
+    struct.pack_into(">q", buf, 0, 0)
+    batch = LegacyRecordBatch(bytes(buf), 1)
+    assert [msg.offset for msg in batch] == list(range(10))
+
+
 @pytest.mark.parametrize("compression_type", [
     LegacyRecordBatch.CODEC_GZIP,
     LegacyRecordBatch.CODEC_SNAPPY,
