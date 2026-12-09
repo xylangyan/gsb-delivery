@@ -20,5 +20,6 @@ Table of contents
 
     Introduction </introduction>
     Supported formats </supported_formats>
+    SCC Review Windows </review_window>
     Extensibility </extensibility>
     Changelog </changelog>

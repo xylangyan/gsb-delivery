@@ -14,6 +14,17 @@ from .exceptions import (
     CaptionReadWarning,
 )
 from .microdvd import MicroDVDReader, MicroDVDWriter
+from .review import (
+    Manifest as ReviewManifest,
+)
+from .review import (
+    ReviewBook,
+    ReviewWindow,
+    build_review_window,
+    read_review_window,
+    render_review_html,
+    write_window_artifacts,
+)
 from .sami import SAMIReader, SAMIWriter
 from .scc import SCCReader, SCCWriter
 from .scc.translator import translate_scc
@@ -47,6 +58,13 @@ __all__ = [
     "CaptionList",
     "CaptionSet",
     "TranscriptWriter",
+    "ReviewBook",
+    "ReviewWindow",
+    "ReviewManifest",
+    "build_review_window",
+    "read_review_window",
+    "render_review_html",
+    "write_window_artifacts",
 ]
 
 SUPPORTED_READERS = (
