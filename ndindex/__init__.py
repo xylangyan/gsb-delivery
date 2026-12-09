@@ -40,6 +40,12 @@ from .chunking import ChunkSize
 
 __all__ += ['ChunkSize']
 
+from .overlap import (preview_writes, WritePreview, SheetResult, CellConflict,
+                      Occurrence, MemoryLimitExceeded)
+
+__all__ += ['preview_writes', 'WritePreview', 'SheetResult', 'CellConflict',
+            'Occurrence', 'MemoryLimitExceeded']
+
 from ._version import get_versions
 __version__ = get_versions()['version']
 del get_versions

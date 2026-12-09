@@ -11,6 +11,38 @@ from .shapetools import asshape
 from .subindex_helpers import ceiling
 from ._crt import prod
 
+def _neg_slice_iter(s, n, axis_len):
+    """
+    Yield chunk numbers touched by a reversed (`step < 0`) slice on an axis of
+    length `axis_len`, chunked by `n`.
+
+    The chunks are yielded in the order the slice visits them, i.e., from the
+    highest position downwards. If the slice's step is larger than the chunk
+    size, a chunk may be visited more than once non-consecutively; those
+    repeats are yielded only once, in the order of their first visit. Every
+    touched chunk is yielded exactly once.
+    """
+    reduced = s.reduce(axis_len)
+    start, stop, step = reduced.args
+    length = len(reduced)
+    if length == 0:
+        return
+    if step <= -n:
+        # The step skips at least a whole chunk, so no chunk is repeated.
+        for k in range(length):
+            yield (start + k*step)//n
+        return
+    # Keep at most one entry per touched chunk. This is bounded by the number
+    # of chunks on this axis, not by the number of elements.
+    chunks = []
+    seen = set()
+    for k in range(length):
+        chunk = (start + k*step)//n
+        if chunk not in seen:
+            seen.add(chunk)
+            chunks.append(chunk)
+    yield from chunks
+
 class ChunkSize(ImmutableObject, Sequence):
     """
     Represents a chunk size tuple.
@@ -229,6 +261,7 @@ class ChunkSize(ImmutableObject, Sequence):
         iters = []
         idx_args = iter(idx.args)
         self_ = iter(self)
+        axis = 0
         while True:
             try:
                 i = next(idx_args)
@@ -239,6 +272,7 @@ class ChunkSize(ImmutableObject, Sequence):
                 break
             if isinstance(i, Integer):
                 iters.append([i.raw//n])
+                axis += 1
             elif isinstance(i, IntegerArray):
                 # All arrays will be together after calling expand() (Tuple does not support arrays
                 # separated by non-integer indices). Collect them all together
@@ -263,6 +297,7 @@ class ChunkSize(ImmutableObject, Sequence):
                     for i in range(a.shape[-1]):
                         yield tuple(a[..., i].flat)
                 iters.append(_array_iter(a))
+                axis += len(arrs)
             elif isinstance(i, Slice) and i.step > 0:
                 def _slice_iter(s, n):
                     a, N, m = s.args
@@ -271,6 +306,15 @@ class ChunkSize(ImmutableObject, Sequence):
                     else:
                         yield from range(a//n, ceiling(N, n))
                 iters.append(_slice_iter(i, n))
+                axis += 1
+            elif isinstance(i, Slice) and i.step < 0:
+                # A reversed slice visits chunks in decreasing order. Expand
+                # the slice against this axis so that every absolute position
+                # is known, then walk it backwards (which is the order NumPy
+                # visits it). For slices with large steps whose chunks mostly
+                # repeat, the set of chunks is walked once, smallest first.
+                iters.append(_neg_slice_iter(i, n, shape[axis]))
+                axis += 1
             else:
                 # Fallback to the naive algorithm. This should currently only
                 # happen in cases where the naive as_subindex algorithm will
@@ -337,6 +381,7 @@ class ChunkSize(ImmutableObject, Sequence):
         idx_args = iter(idx.args)
         self_ = iter(self)
         res = 1
+        axis = 0
         while True:
             try:
                 i = next(idx_args)
@@ -346,6 +391,7 @@ class ChunkSize(ImmutableObject, Sequence):
             except StopIteration:
                 break
             if isinstance(i, Integer):
+                axis += 1
                 continue
             elif isinstance(i, IntegerArray):
                 arrs = []
@@ -365,14 +411,26 @@ class ChunkSize(ImmutableObject, Sequence):
 
                 import numpy as np
                 res *= np.unique(np.stack(arrs), axis=-1).shape[-1]
+                axis += len(arrs)
             elif isinstance(i, Slice):
                 if i.step < 0:
-                    raise NotImplementedError("num_subchunks() is not implemented for slices with negative step")
-                a, N, m = i.args
-                if m > n:
-                    res *= ceiling(N-a, m)
+                    reduced = i.reduce(shape[axis])
+                    axis += 1
+                    if len(reduced) == 0:
+                        res *= 0
+                    elif reduced.step <= -n:
+                        res *= len(reduced)
+                    else:
+                        start = reduced.start
+                        stop = start + (len(reduced) - 1)*reduced.step
+                        res *= (start//n - (stop//n) + 1)
                 else:
-                    res *= ceiling(N, n) - a//n
+                    a, N, m = i.args
+                    if m > n:
+                        res *= ceiling(N-a, m)
+                    else:
+                        res *= ceiling(N, n) - a//n
+                    axis += 1
             else:
                 raise NotImplementedError(f"num_subchunks() is not implemented for {type(i).__name__}")
 
@@ -427,6 +485,7 @@ class ChunkSize(ImmutableObject, Sequence):
         idx_args = iter(idx.args)
         self_ = iter(self)
         res = []
+        axis = 0
 
         if False in idx.args:
             return Tuple(*[slice(0, 0, 1) for i in range(len(shape))])
@@ -442,19 +501,33 @@ class ChunkSize(ImmutableObject, Sequence):
             if isinstance(i, Integer):
                 chunk_n = i.raw//n
                 res.append(Slice(chunk_n*n, (chunk_n + 1)*n))
+                axis += 1
             elif isinstance(i, IntegerArray):
                 import numpy as np
 
                 if i.size == 0:
                     res.append(Slice(0, 0))
+                    axis += 1
                     continue
                 m = np.min(i.array)
                 M = np.max(i.array)
                 res.append(Slice(m//n*n, (M//n + 1)*n))
+                axis += 1
             elif isinstance(i, Slice):
                 if i.step < 0:
-                    raise NotImplementedError("containing_block() is not implemented for slices with negative step")
-                res.append(Slice(i.start - (i.start % n), ceiling(i.stop, n)*n))
+                    # The smallest contiguous block is between the first and
+                    # last positions the reversed slice visits.
+                    reduced = i.reduce(shape[axis])
+                    if len(reduced) == 0:
+                        res.append(Slice(0, 0))
+                    else:
+                        first = reduced.start
+                        last = first + (len(reduced) - 1)*reduced.step
+                        res.append(Slice(last//n*n,
+                                         (first//n + 1)*n))
+                else:
+                    res.append(Slice(i.start - (i.start % n), ceiling(i.stop, n)*n))
+                axis += 1
             else:
                 raise NotImplementedError(f"containing_block() is not implemented for {type(i).__name__}")
 

@@ -1,5 +1,24 @@
 # ndindex Changelog
 
+## Unreleased
+
+### Major Changes
+
+- Add {func}`~.preview_writes`, which previews a batch of writes onto one
+  chunked array. Unlike chunk-only previews, it reports actual element
+  overlaps, the occurrence order of every write, and the write that finally
+  survives, while remaining sparse for very large shapes.
+
+- {any}`ChunkSize.as_subchunks`, {any}`ChunkSize.num_subchunks`, and
+  {any}`ChunkSize.containing_block` now support slices with negative steps
+  (reversed slices). Previously these raised `NotImplementedError`.
+
+### Minor Changes
+
+- The `ChunkSize` methods now correctly handle reversed slices that visit
+  chunks in decreasing order. A chunk is reported only if the slice actually
+  contains an element in it.
+
 ## Version 1.10.1 (2025-11-19)
 
 ### Minor Changes

@@ -113,6 +113,9 @@ def test_indices(chunk_size, shape):
 @example((2, 2), (0, 3), (5, 5))
 @example((2, 2), (slice(0, 5, 2), slice(0, 5, 3)), (5, 5))
 @example((2, 2), ([0, 0],), (5, 5))
+@example((2,), slice(None, None, -1), (5,))
+@example((2, 2), (slice(None, None, -1), slice(None)), (5, 5))
+@example((3,), slice(None, 0, -2), (7,))
 @given(chunk_sizes(), ndindices, chunk_shapes)
 def test_as_subchunks(chunk_size, idx, shape):
     chunk_size = ChunkSize(chunk_size)
@@ -185,6 +188,9 @@ def test_as_subchunks_error():
 @example((2, 2), (0, 3), (5, 5))
 @example((2, 2), (slice(0, 5, 2), slice(0, 5, 3)), (5, 5))
 @example((2, 2), ([0, 0],), (5, 5))
+@example((2,), slice(None, None, -1), (5,))
+@example((2, 2), (slice(None, None, -1), slice(None)), (5, 5))
+@example((3,), slice(None, 0, -2), (7,))
 @given(chunk_sizes(), ndindices, chunk_shapes)
 def test_num_subchunks(chunk_size, idx, shape):
     chunk_size = ChunkSize(chunk_size)
@@ -210,6 +216,8 @@ def test_num_subchunks_error():
 @example((2, 2), (0, False), (5, 5))
 @example((5,), [0, 7], (15,))
 @example((5,), [], (15,))
+@example((2,), slice(None, None, -1), (5,))
+@example((3,), slice(None, 0, -2), (7,))
 @given(chunk_sizes(), ndindices, chunk_shapes)
 def test_containing_block(chunk_size, idx, shape):
     chunk_size = ChunkSize(chunk_size)

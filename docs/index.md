@@ -260,6 +260,24 @@ implemented:
   Tuple(slice(1000, 1100, 1), slice(0, 200, 1))
   ```
 
+- The {func}`~.preview_writes` function previews several writes onto one
+  chunked array at element granularity. It reports the writes that really
+  land on the same element, their occurrence order, and which write finally
+  wins, without materializing the array, so it also works for very large
+  sparse shapes:
+
+  ```py
+  >>> from ndindex import ChunkSize, preview_writes
+  >>> preview = preview_writes((4, 4), ChunkSize((2, 2)), [
+  ...     ([0], [1]),
+  ...     ([0], [1]),
+  ... ])
+  >>> preview.conflicts[0].serials
+  (0, 1)
+  >>> preview.final_writer((0, 1)).serial
+  1
+  ```
+
 - Additionally, the ndindex documentation contains an extensive [guide to
   NumPy indexing](indexing-guide/index.md), which goes over how all NumPy
   index types work, and should be useful to all users of NumPy even if you
