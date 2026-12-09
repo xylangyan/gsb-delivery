@@ -2,6 +2,7 @@
 
 """
 
+import numpy as np
 from numpy import sqrt, log
 from xarray import DataArray
 from pandas import Series
@@ -447,6 +448,9 @@ def oudin(tmean, lat, k1=100, k2=5, clip_zero=True):
     index = get_index(tmean)
     ra = extraterrestrial_r(index, lat)
     pet = ra * (tmean + k2) / lambd / k1
-    pet = pet.where((tmean + k2) >= 0, 0)
+    missing_temperature = tmean.isnull()
+    cold_temperature = ~missing_temperature & ((tmean + k2) < 0)
+    pet = pet.where(~cold_temperature, 0)
+    pet = pet.where(~missing_temperature, np.nan)
     pet = clip_zeros(pet, clip_zero)
     return pet_out(tmean, pet, "Oudin")

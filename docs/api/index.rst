@@ -15,6 +15,7 @@ left-hand menu you will find the different categories of the API documentation.
     combination
     temperature
     radiation
+    station_oudin
     meteo_utils
     rad_utils
     utils
