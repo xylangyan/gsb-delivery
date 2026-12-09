@@ -1,5 +1,11 @@
 Revision history
 ----------------
+0.22.0, not yet released
+ * Add a persistent three-way reconciliation ledger (`pyrsistent.reconciliation_ledger`) that keeps
+   stable entity identity, per-mount differences, measurement provenance and commit revisions. Mount
+   withdrawals stay local, full-entity tombstones conflicting with independent facts are retained for
+   review, and every snapshot remains reopenable with structural sharing between long branches.
+
 0.21.0, 2026-01-11
  * Drop official support for Python 3.8 and 3.9, these versions are no longer part of the test matrix.
  * Add Python 3.13 and 3.14 to test matrix and re-establish test coverage.

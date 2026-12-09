@@ -31,6 +31,11 @@ from pyrsistent._transformations import inc, discard, rex, ny
 
 from pyrsistent._toolz import get_in
 
+from pyrsistent._reconcile import (
+    reconciliation_ledger, ReconciliationLedger, ReconciliationReport,
+    ReconciliationError, Commit, CommitDiff, MountChange, MeasurementChange,
+    MeasurementRecord, EntityState, EntityConflict)
+
 
 __all__ = ('pmap', 'm', 'PMap',
            'pvector', 'v', 'PVector',
@@ -44,4 +49,7 @@ __all__ = ('pmap', 'm', 'PMap',
            'immutable',
            'freeze', 'thaw', 'mutant',
            'get_in',
-           'inc', 'discard', 'rex', 'ny')
+           'inc', 'discard', 'rex', 'ny',
+           'reconciliation_ledger', 'ReconciliationLedger', 'ReconciliationReport',
+           'ReconciliationError', 'Commit', 'CommitDiff', 'MountChange',
+           'MeasurementChange', 'MeasurementRecord', 'EntityState', 'EntityConflict')

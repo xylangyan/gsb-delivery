@@ -215,3 +215,77 @@ def rex(expr: str) -> Callable[[Any], bool]: ...
 def ny(_: Any) -> bool: ...
 
 def get_in(keys: Iterable, coll: Mapping, default: Optional[Any] = None, no_default: bool = False) -> Any: ...
+
+class ReconciliationError(Exception): ...
+
+class Commit(PClass):
+    id: str
+    parent: Optional[str]
+    author: str
+    message: str
+
+class MountChange(PClass):
+    kind: str
+    path: Optional[tuple]
+    old_path: Optional[tuple]
+    name: str
+
+class MeasurementChange(PClass):
+    name: str
+    value: Any
+    source_commit: str
+    author: str
+
+class CommitDiff(PClass):
+    mounts: PMap[str, PVector]
+    measurements: PMap[str, MeasurementChange]
+    tombstones: PSet[str]
+
+class MeasurementRecord(PClass):
+    name: str
+    value: Any
+    source_commit: str
+    author: str
+
+class EntityState(PClass):
+    entity_id: str
+    name: str
+    alive: bool
+    mounts: PSet[tuple]
+    measurements: PMap[str, MeasurementRecord]
+    disputed: bool
+
+class EntityConflict(PClass):
+    entity_id: str
+    reason: str
+    left: Optional[PClass]
+    right: Optional[PClass]
+
+class ReconciliationReport(PClass):
+    base: str
+    left: str
+    right: str
+    entities: PMap[str, EntityState]
+    conflicts: PMap[str, EntityConflict]
+    merged_diffs: PMap[str, CommitDiff]
+
+class ReconciliationLedger(PClass):
+    commits: PMap[str, Commit]
+    diffs: PMap[str, CommitDiff]
+    heads: PMap[str, str]
+    root: str
+    def branch(self, name: str, start: Optional[str] = ...) -> 'ReconciliationLedger': ...
+    def commit(self, branch: str, commit_id: str, author: str, message: str = ...,
+               mounts: Optional[Mapping[str, MountChange]] = ...,
+               measurements: Optional[Mapping[str, MeasurementChange]] = ...,
+               tombstones: Optional[Iterable[str]] = ...) -> 'ReconciliationLedger': ...
+    def entity_at(self, commit_id: str, entity_id: str) -> EntityState: ...
+    def entities_at(self, commit_id: str) -> PMap[str, EntityState]: ...
+    def history(self, entity_id: str) -> PVector[Commit]: ...
+    def reconcile(self, left_branch: str, right_branch: str,
+                  base: Optional[str] = ...) -> ReconciliationReport: ...
+    def accept(self, branch: str, report: ReconciliationReport, commit_id: str,
+               author: str, message: str = ...) -> 'ReconciliationLedger': ...
+
+def reconciliation_ledger(root_commit: str = ..., author: str = ...,
+                          message: str = ...) -> ReconciliationLedger: ...
