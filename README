@@ -1,3 +1,18 @@
 a port of the serialize and unserialize functions of php to python. This module
 implements the python serialization interface (eg: provides dumps, loads and
 similar functions).
+
+phpdiff
+-------
+
+The companion module ``phpdiff`` adds auditable, offset-aware diffing of
+PHP serialized archives without changing the normal reader.  It scans an
+archive incrementally (items are delivered as they complete, inner arrays
+are sealed with their exact byte span even while the container is still
+incomplete, and a truncated tail never blocks completed arrays), keeps
+physical items, effective business items, byte positions and typed key
+aliases traceable to the original bytes, and distinguishes real moves,
+new business values, physical duplicates and incomplete arrays.  A move
+is confirmed only when both involved arrays are sealed; confirmed moves
+can be applied to rebuild the archive with the original item bytes
+relocated into the target array.  See the module docstring for details.
