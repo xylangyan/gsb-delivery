@@ -27,6 +27,14 @@ API: pyairtable
 .. autofunction:: pyairtable.retry_strategy
 
 
+API: pyairtable.subscriptions
+*****************************
+
+.. automodule:: pyairtable.subscriptions
+    :members:
+    :exclude-members: PageCacheKey
+
+
 API: pyairtable.api.enterprise
 *******************************
 

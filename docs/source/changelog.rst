@@ -7,6 +7,20 @@ Changelog
 
 * Dropped support for Python 3.10 and added support for Python 3.15,
   which now requires pydantic 2.14.0 or later.
+* Added :mod:`pyairtable.subscriptions`, an identity-pinned, archive-shared
+  pagination subscription layer. Subscriptions key confirmed pages by the
+  canonical approved query (view, filter, projection and authority), signed
+  request identity and source version, so identical queries share confirmed
+  pages while distinct filters, projections, authorities and source versions
+  never borrow. The layer records per-page receipts (request identity, source
+  version, actually received counts), stable record provenance (true projection
+  and source page) and explicit revocation receipts that stay distinct from
+  sparse missing columns. Retries, temporary rejections and disconnect/reconnect
+  resume from the true received range, and a mid-stream source-version advance
+  leaves confirmed old-version pages readable with an explicit pending remainder.
+  Shared :class:`~pyairtable.subscriptions.PageArchive` coalesces concurrent
+  fetches so same-authority, same-version readers make fewer requests than
+  independent reads without one slow consumer blocking the others.
 
 3.5.1 (2026-11-07)
 ------------------------

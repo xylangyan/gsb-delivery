@@ -26,6 +26,7 @@ pyAirtable
 
    getting-started
    tables
+   subscriptions
    formulas
    orm
    metadata
