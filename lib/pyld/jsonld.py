@@ -487,6 +487,7 @@ class JsonLdProcessor:
             'contextResolver',
             ContextResolver(_resolved_context_cache, options['documentLoader']),
         )
+        _begin_context_operation(options)
         options.setdefault('extractAllScripts', False)
         options.setdefault('processingMode', 'json-ld-1.1')
         options.setdefault('link', False)
@@ -599,6 +600,7 @@ class JsonLdProcessor:
             'contextResolver',
             ContextResolver(_resolved_context_cache, options['documentLoader']),
         )
+        _begin_context_operation(options)
         options.setdefault('extractAllScripts', False)
         options.setdefault('processingMode', 'json-ld-1.1')
 
@@ -691,6 +693,7 @@ class JsonLdProcessor:
             'contextResolver',
             ContextResolver(_resolved_context_cache, options['documentLoader']),
         )
+        _begin_context_operation(options)
         options.setdefault('extractAllScripts', True)
         options.setdefault('processingMode', 'json-ld-1.1')
         options.setdefault('identifierIssuer', IdentifierIssuer('_:b'))
@@ -766,6 +769,7 @@ class JsonLdProcessor:
             'contextResolver',
             ContextResolver(_resolved_context_cache, options['documentLoader']),
         )
+        _begin_context_operation(options)
         options.setdefault('extractAllScripts', False)
         options.setdefault('processingMode', 'json-ld-1.1')
         options.setdefault('identifierIssuer', IdentifierIssuer('_:b'))
@@ -904,6 +908,7 @@ class JsonLdProcessor:
             'contextResolver',
             ContextResolver(_resolved_context_cache, options['documentLoader']),
         )
+        _begin_context_operation(options)
         options.setdefault('extractAllScripts', True)
         options.setdefault('processingMode', 'json-ld-1.1')
         # Prevent a custom identifier issuer accidentally messing up normalization.
@@ -1041,6 +1046,7 @@ class JsonLdProcessor:
             'contextResolver',
             ContextResolver(_resolved_context_cache, options['documentLoader']),
         )
+        _begin_context_operation(options)
         options.setdefault('extractAllScripts', True)
         options.setdefault('processingMode', 'json-ld-1.1')
         options.setdefault('identifierIssuer', IdentifierIssuer('_:b'))
@@ -3313,8 +3319,22 @@ class JsonLdProcessor:
             rval = self._clone_active_context(rval)
             rval['previousContext'] = active_ctx
 
+        document_options = options
         for resolved_context in resolved:
             ctx = resolved_context.document
+
+            # A remote context resolves its own relative values against the
+            # URL it was fetched from; inline contexts use the document base.
+            context_base = (
+                resolved_context.base
+                if resolved_context.base is not None
+                else document_options.get('base', '')
+            )
+            context_options = document_options
+            if context_base != document_options.get('base', ''):
+                context_options = dict(document_options)
+                context_options['base'] = context_base
+            options = context_options
 
             active_ctx = rval
             if '_uuid' not in active_ctx:
@@ -3332,11 +3352,11 @@ class JsonLdProcessor:
                         {},
                         code='invalid context nullification',
                     )
-                rval = self._get_initial_context(options)
+                rval = self._get_initial_context(document_options)
                 continue
 
             # get processed context from cache if available
-            processed = resolved_context.get_processed(active_ctx)
+            processed = resolved_context.get_processed(active_ctx, context_base)
             if processed:
                 rval = active_ctx = processed
                 continue
@@ -3422,7 +3442,9 @@ class JsonLdProcessor:
                     )
                 resolved_import = resolved_import[0]
 
-                processed_import = resolved_import.get_processed(active_ctx)
+                processed_import = resolved_import.get_processed(
+                    active_ctx, options.get('base', '')
+                )
                 if isinstance(processed_import, dict):
                     # Note: if the same context were used in this active context
                     # as a reference context, then processed_input might not
@@ -3440,9 +3462,12 @@ class JsonLdProcessor:
 
                     # value must be an object with '@context'
                     # from _find_context_urls
-                    import_ctx.update(ctx)
-                    del import_ctx['@import']
-                    ctx = import_ctx
+                    # Merge into a copy so the loader's sealed document and
+                    # other imports of the same context stay unchanged.
+                    merged = dict(import_ctx)
+                    merged.update(ctx)
+                    del merged['@import']
+                    ctx = merged
                     ctx['_uuid'] = str(uuid.uuid1())
 
                     # cache processed result (only Python >= 3.6)
@@ -3451,7 +3476,9 @@ class JsonLdProcessor:
                     # context and an import. In this case, we
                     # could override the cached result, but seems unlikely.
                     if sys.version_info[0] > 3 or sys.version_info[1] >= 6:
-                        resolved_import.set_processed(active_ctx, freeze(ctx))
+                        resolved_import.set_processed(
+                            active_ctx, freeze(ctx), options.get('base', '')
+                        )
 
                 defined['@import'] = True
 
@@ -3635,7 +3662,9 @@ class JsonLdProcessor:
             # and give the context a unique identifier
             rval = freeze(rval)
             if sys.version_info[0] > 3 or sys.version_info[1] >= 6:
-                resolved_context.set_processed(active_ctx, rval)
+                resolved_context.set_processed(
+                    active_ctx, rval, options.get('base', '')
+                )
 
         return rval
 
@@ -6658,6 +6687,25 @@ def _is_relative_iri(v):
     :return: True if the value is an absolute IRI, False if not.
     """
     return _is_string(v)
+
+
+def _begin_context_operation(options):
+    """
+    Starts a fresh context-resolution operation for the given API call.
+
+    The shared cache keeps registrations by hall, cited address, and effective
+    version, while the resolver's transient map records which version each
+    operation selected. Clearing it prevents a version accepted by an earlier
+    document from being applied to a later document that does not cite it.
+    Composite APIs that call other APIs internally share one operation.
+    """
+    if options.get('_contextOperation'):
+        return
+    options['_contextOperation'] = True
+    resolver = options.get('contextResolver')
+    begin = getattr(resolver, 'begin_operation', None)
+    if begin is not None:
+        begin()
 
 
 def freeze(value):

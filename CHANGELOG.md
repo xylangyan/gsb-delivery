@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- Resolved contexts are now registered by document loader, cited context address, and effective version, so two sources that use the same literal context URL for different documents cannot read each other's expansions. Inline contexts are also scoped by the document base that supplied them, and relative references in remote contexts resolve against the context's own URL. Fetched contexts are copied before processing, so sealed loader documents are not modified, including through `@import`. `FrozenDocumentLoader` refusal errors now include the permitted address scope.
 - Preserved RDF literal lexical forms when converting through RDFLib, including canonical double output, large numeric values, and compound literal handling.
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).

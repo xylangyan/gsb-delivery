@@ -1,6 +1,7 @@
 import pytest
 
 import pyld.jsonld as jsonld
+from pyld import FrozenDocumentLoader
 
 
 def raise_this(value):
@@ -709,3 +710,308 @@ def test_integer_beyond_double_range_is_kept():
     ]
 
     assert jsonld.expand(input) == expected
+
+
+def test_same_remote_context_address_isolated_by_loader():
+    """
+    Two archives can serve different context documents from the same address.
+    Their resolved terms must not cross over when both are processed.
+    """
+    url = 'https://example.org/shared-ctx'
+    context_a = {
+        '@context': {
+            '@vocab': 'https://a.example/vocab/',
+            'name': 'name',
+            'related': {'@id': 'related', '@type': '@id'},
+        }
+    }
+    context_b = {
+        '@context': {
+            '@vocab': 'https://b.example/vocab/',
+            'name': 'name',
+            'related': {'@id': 'related', '@type': '@id'},
+        }
+    }
+    loader_a = FrozenDocumentLoader({url: context_a})
+    loader_b = FrozenDocumentLoader({url: context_b})
+    doc_a = {'@context': url, '@id': 'item/1', 'name': 'A', 'related': 'work/2'}
+    doc_b = {'@context': url, '@id': 'item/1', 'name': 'B', 'related': 'work/2'}
+
+    expected_a = [
+        {
+            '@id': 'https://a.example/item/1',
+            'https://a.example/vocab/name': [{'@value': 'A'}],
+            'https://a.example/vocab/related': [{'@id': 'https://a.example/work/2'}],
+        }
+    ]
+    expected_b = [
+        {
+            '@id': 'https://b.example/item/1',
+            'https://b.example/vocab/name': [{'@value': 'B'}],
+            'https://b.example/vocab/related': [{'@id': 'https://b.example/work/2'}],
+        }
+    ]
+
+    options_a = {
+        'documentLoader': loader_a,
+        'base': 'https://a.example/',
+    }
+    options_b = {
+        'documentLoader': loader_b,
+        'base': 'https://b.example/',
+    }
+
+    assert jsonld.expand(doc_a, options=options_a) == expected_a
+    assert jsonld.expand(doc_b, options=options_b) == expected_b
+    assert jsonld.expand(doc_a, options=options_a) == expected_a
+    assert jsonld.expand(doc_b, options=options_b) == expected_b
+
+
+def test_inline_context_with_relative_vocab_uses_document_base():
+    """
+    An inline context with a relative @vocab must expand against the base of
+    the document that supplied it, not a previously cached document's base.
+    """
+    context = {
+        '@vocab': 'vocab/',
+        'name': 'name',
+        'related': {'@id': 'related', '@type': '@id'},
+        '@language': 'zh',
+    }
+    doc_a = {'@context': context, '@id': 'item/1', 'name': 'A', 'related': 'work/2'}
+    doc_b = {'@context': dict(context), '@id': 'item/1', 'name': 'B', 'related': 'work/2'}
+
+    assert jsonld.expand(doc_a, options={'base': 'https://a.example/'}) == [
+        {
+            '@id': 'https://a.example/item/1',
+            'https://a.example/vocab/name': [
+                {'@language': 'zh', '@value': 'A'}
+            ],
+            'https://a.example/vocab/related': [{'@id': 'https://a.example/work/2'}],
+        }
+    ]
+    assert jsonld.expand(doc_b, options={'base': 'https://b.example/'}) == [
+        {
+            '@id': 'https://b.example/item/1',
+            'https://b.example/vocab/name': [
+                {'@language': 'zh', '@value': 'B'}
+            ],
+            'https://b.example/vocab/related': [{'@id': 'https://b.example/work/2'}],
+        }
+    ]
+    assert jsonld.expand(doc_a, options={'base': 'https://a.example/'}) == [
+        {
+            '@id': 'https://a.example/item/1',
+            'https://a.example/vocab/name': [
+                {'@language': 'zh', '@value': 'A'}
+            ],
+            'https://a.example/vocab/related': [{'@id': 'https://a.example/work/2'}],
+        }
+    ]
+
+
+def test_remote_context_relative_vocab_uses_its_own_url():
+    """
+    A remote context resolves relative @vocab and term IRIs against the URL it
+    was fetched from, not the document that references it.
+    """
+    context_url = 'https://contexts.example/ctx'
+    context = {
+        '@context': {
+            '@vocab': 'vocab/',
+            'name': 'name',
+            'related': {'@id': 'related', '@type': '@id'},
+        }
+    }
+    loader = FrozenDocumentLoader({context_url: context})
+    doc = {
+        '@context': context_url,
+        '@id': 'item/1',
+        'name': 'A',
+        'related': 'work/2',
+    }
+
+    assert jsonld.expand(
+        doc,
+        options={'documentLoader': loader, 'base': 'https://museum.example/'},
+    ) == [
+        {
+            '@id': 'https://museum.example/item/1',
+            'https://contexts.example/vocab/name': [{'@value': 'A'}],
+            'https://contexts.example/vocab/related': [
+                {'@id': 'https://museum.example/work/2'}
+            ],
+        }
+    ]
+
+
+def test_remote_context_source_is_not_mutated():
+    """
+    Fetching and processing a context must not modify the sealed document
+    served by the loader, including through @import.
+    """
+    imported_url = 'https://contexts.example/imported'
+    imported = {
+        '@context': {
+            '@vocab': 'https://example.org/vocab/',
+            'name': 'name',
+        }
+    }
+    local = {
+        '@context': {
+            '@import': imported_url,
+            'title': 'https://a.example/title',
+        }
+    }
+    loader = FrozenDocumentLoader(
+        {imported_url: imported, 'https://a.example/ctx': local}
+    )
+    doc = {
+        '@context': 'https://a.example/ctx',
+        '@id': 'item/1',
+        'name': 'A',
+        'title': 'A title',
+    }
+
+    jsonld.expand(doc, options={'documentLoader': loader})
+
+    assert imported == {
+        '@context': {
+            '@vocab': 'https://example.org/vocab/',
+            'name': 'name',
+        }
+    }
+    assert local == {
+        '@context': {
+            '@import': imported_url,
+            'title': 'https://a.example/title',
+        }
+    }
+
+
+def test_new_version_applies_only_to_documents_citing_it():
+    """
+    Two versions served at the same cited address stay distinct: a document
+    admitted to the later version resolves with it, while an earlier
+    registration is not overwritten for documents that cite the first.
+    """
+    url = 'https://example.org/shared-ctx'
+    v1 = {'@context': {'name': 'https://v1.example/name'}}
+    v2 = {'@context': {'name': 'https://v2.example/name'}}
+
+    class VersionedLoader(FrozenDocumentLoader):
+        def __init__(self, document, version):
+            super().__init__({url: document})
+            self.version = version
+
+        def __call__(self, target, options):
+            document = dict(super().__call__(target, options))
+            document['tag'] = self.version
+            return document
+
+    first = VersionedLoader(v1, 'v1')
+    later = VersionedLoader(v2, 'v2')
+    doc = {'@context': url, '@id': 'item/1', 'name': 'Title'}
+
+    assert jsonld.expand(doc, options={'documentLoader': first}) == [
+        {
+            '@id': 'http://example.org/base/item/1',
+            'https://v1.example/name': [{'@value': 'Title'}],
+        }
+    ]
+    assert jsonld.expand(doc, options={'documentLoader': later}) == [
+        {
+            '@id': 'http://example.org/base/item/1',
+            'https://v2.example/name': [{'@value': 'Title'}],
+        }
+    ]
+    assert jsonld.expand(doc, options={'documentLoader': first}) == [
+        {
+            '@id': 'http://example.org/base/item/1',
+            'https://v1.example/name': [{'@value': 'Title'}],
+        }
+    ]
+
+
+def test_relative_context_address_isolated_by_citing_base():
+    """
+    When both halls cite the same relative context name, each resolves to its
+    own actual address. The effective source, not the literal relative name,
+    selects the registration and the named graph IRI.
+    """
+    context_a = {
+        '@context': {
+            '@vocab': 'https://a.example/vocab/',
+            'name': 'name',
+            'related': {'@id': 'related', '@type': '@id'},
+        }
+    }
+    context_b = {
+        '@context': {
+            '@vocab': 'https://b.example/vocab/',
+            'name': 'name',
+            'related': {'@id': 'related', '@type': '@id'},
+        }
+    }
+    loader_a = FrozenDocumentLoader(
+        {'https://a.example/records/shared/ctx.jsonld': context_a}
+    )
+    loader_b = FrozenDocumentLoader(
+        {'https://b.example/records/shared/ctx.jsonld': context_b}
+    )
+    doc_a = {
+        '@context': 'shared/ctx.jsonld',
+        '@id': 'graph/1',
+        '@graph': [
+            {'@id': 'work/1', 'name': 'A', 'related': 'work/2'},
+        ],
+    }
+    doc_b = {
+        '@context': 'shared/ctx.jsonld',
+        '@id': 'graph/1',
+        '@graph': [
+            {'@id': 'work/1', 'name': 'B', 'related': 'work/2'},
+        ],
+    }
+
+    expected_a = [
+        {
+            '@id': 'https://a.example/records/graph/1',
+            '@graph': [
+                {
+                    '@id': 'https://a.example/records/work/1',
+                    'https://a.example/vocab/name': [{'@value': 'A'}],
+                    'https://a.example/vocab/related': [
+                        {'@id': 'https://a.example/records/work/2'}
+                    ],
+                }
+            ],
+        }
+    ]
+    expected_b = [
+        {
+            '@id': 'https://b.example/records/graph/1',
+            '@graph': [
+                {
+                    '@id': 'https://b.example/records/work/1',
+                    'https://b.example/vocab/name': [{'@value': 'B'}],
+                    'https://b.example/vocab/related': [
+                        {'@id': 'https://b.example/records/work/2'}
+                    ],
+                }
+            ],
+        }
+    ]
+
+    options_a = {
+        'documentLoader': loader_a,
+        'base': 'https://a.example/records/',
+    }
+    options_b = {
+        'documentLoader': loader_b,
+        'base': 'https://b.example/records/',
+    }
+
+    assert jsonld.expand(doc_a, options=options_a) == expected_a
+    assert jsonld.expand(doc_b, options=options_b) == expected_b
+    assert jsonld.expand(doc_a, options=options_a) == expected_a

@@ -6,20 +6,24 @@ Abstract base class for class-based JSON-LD document loaders.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 
 class RemoteDocument(TypedDict):
     """Shape returned by a JSON-LD document loader.
 
     Mirrors the *RemoteDocument* structure defined in the W3C JSON-LD 1.1 API
-    (https://www.w3.org/TR/json-ld11-api/#remotedocument).
+    (https://www.w3.org/TR/json-ld11-api/#remotedocument). ``tag`` is an
+    optional PyLD extension: a version or signing identifier for the served
+    context, used to scope resolved-context registrations to the version a
+    document actually references.
     """
 
     contentType: str
     contextUrl: str | None
     documentUrl: str
     document: Any
+    tag: NotRequired[str | None]
 
 
 class DocumentLoader(ABC):

@@ -117,3 +117,15 @@ def test_document_loader_base_class_is_abstract():
     """The base class documents the class-loader interface without instantiation."""
     with pytest.raises(TypeError):
         DocumentLoader()
+
+
+def test_refused_url_details_name_the_permitted_scope():
+    """A refused address reports the allowed addresses for inspection."""
+    loader = FrozenDocumentLoader(documents={_URL: _INLINE_DOC})
+    with pytest.raises(JsonLdError) as exc:
+        loader('https://example.com/missing', {})
+    assert exc.value.code == 'loading document failed'
+    assert exc.value.details == {
+        'url': 'https://example.com/missing',
+        'allowed': [_URL],
+    }

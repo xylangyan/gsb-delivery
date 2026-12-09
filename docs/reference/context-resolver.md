@@ -26,5 +26,20 @@ The `shared_cache` object must behave like a mutable mapping. PyLD uses
 `cachetools.LRUCache` by default, but applications can provide another mapping
 when they need a different eviction policy.
 
+Registrations are scoped by document loader, cited context address, and the
+effective version of the fetched context. Two institutions may cite the same
+literal context URL while serving different documents; their resolutions are
+kept separate. A loader that returns a `tag` on the remote document supplies
+that version identifier; otherwise the version is derived from the resolved
+document URL and the context content, so a context reached by a relative
+reference is registered under the base it actually resolved against.
+
+Each JSON-LD operation starts a fresh resolution view while reusing the shared
+registrations above. Cited addresses are resolved again for the new operation,
+so a later signed version at an address is used by the documents admitted to it
+without changing registrations for earlier documents that cite another version.
+Addresses already resolved earlier in the same operation are not fetched or
+expanded again.
+
 Use `max_context_urls` to change how many remote contexts may be fetched while
 resolving nested or imported contexts.

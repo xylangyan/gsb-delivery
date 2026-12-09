@@ -48,7 +48,9 @@ class FrozenDocumentLoader(DocumentLoader):
     a ``pathlib.Path`` pointing to a JSON file on disk. Path entries are read
     and parsed lazily on first request, then cached in place so subsequent
     calls skip the file read. Any URL not present in the mapping raises
-    ``JsonLdError`` with code ``'loading document failed'``.
+    ``JsonLdError`` with code ``'loading document failed'``; the error details
+    name the refused URL and the allowed addresses so the permitted scope is
+    inspectable.
 
     With no arguments, a ``FrozenDocumentLoader`` serves the curated
     ``BUNDLED_CONTEXTS`` set. To extend rather than replace the bundle::
@@ -71,7 +73,7 @@ class FrozenDocumentLoader(DocumentLoader):
             raise JsonLdError(
                 'Refusing to load document outside the allowed set.',
                 'jsonld.LoadDocumentError',
-                {'url': url},
+                {'url': url, 'allowed': list(self.documents)},
                 code='loading document failed',
             )
         value: dict | Path = self.documents[url]
