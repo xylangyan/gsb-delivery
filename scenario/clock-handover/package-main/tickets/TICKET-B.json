@@ -1,0 +1,18 @@
+{
+  "ticket_id": "TICKET-B",
+  "work_order_id": "WO-B",
+  "tree_id": "DTB-B",
+  "provider_source_path": "/other/clock-b@2000",
+  "preserve_phandle": 17,
+  "allowed_phandles": [
+    17
+  ],
+  "authorized_item_ids": [
+    "WO-B-000"
+  ],
+  "status": "approved",
+  "signer": "clock-approval-board",
+  "signed_at": "2026-12-09T17:20:18Z",
+  "note": "设备分支B独立保号批准票（真实源节点与A不同）",
+  "schema": "gsb1109-clock-approval-ticket/v1"
+}

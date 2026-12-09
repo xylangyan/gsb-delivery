@@ -1,0 +1,88 @@
+[
+  {
+    "work_order_id": "WO-A",
+    "tree_id": "DTB-A",
+    "source_dtb": "sources/source-a.dtb",
+    "source_node_path": "/soc/clock-a@3000",
+    "consumer_source_path": "/soc/dev-a1@1000",
+    "property": "clocks",
+    "cell_position": 0,
+    "entry_index": 0,
+    "provider_param_cells": 1,
+    "phandle": 17,
+    "param_values": [
+      3
+    ],
+    "item_id": "WO-A-000",
+    "resolved": true
+  },
+  {
+    "work_order_id": "WO-A",
+    "tree_id": "DTB-A",
+    "source_dtb": "sources/source-a.dtb",
+    "source_node_path": "/soc/clock-a@3000",
+    "consumer_source_path": "/soc/dev-a2@1100",
+    "property": "clocks",
+    "cell_position": 0,
+    "entry_index": 0,
+    "provider_param_cells": 1,
+    "phandle": 17,
+    "param_values": [
+      4
+    ],
+    "item_id": "WO-A-001",
+    "resolved": true
+  },
+  {
+    "work_order_id": "WO-A",
+    "tree_id": "DTB-A",
+    "source_dtb": "sources/source-a.dtb",
+    "source_node_path": "/soc/clock-a@3000",
+    "consumer_source_path": "/soc/dev-a3@1200",
+    "property": "clocks",
+    "cell_position": 0,
+    "entry_index": 0,
+    "provider_param_cells": 1,
+    "phandle": 17,
+    "param_values": [
+      5
+    ],
+    "item_id": "WO-A-002",
+    "resolved": true
+  },
+  {
+    "work_order_id": "WO-A",
+    "tree_id": "DTB-A",
+    "source_dtb": "sources/source-a.dtb",
+    "source_node_path": "/soc/clock-a@3000",
+    "consumer_source_path": "/soc/dev-a3@1200",
+    "property": "clocks",
+    "cell_position": 2,
+    "entry_index": 1,
+    "provider_param_cells": 1,
+    "phandle": 17,
+    "param_values": [
+      6
+    ],
+    "item_id": "WO-A-003",
+    "resolved": true
+  },
+  {
+    "work_order_id": "WO-B",
+    "tree_id": "DTB-B",
+    "source_dtb": "sources/source-b.dtb",
+    "source_node_path": "/other/clock-b@2000",
+    "consumer_source_path": "/other/dev-b@200",
+    "property": "clocks",
+    "cell_position": 0,
+    "entry_index": 0,
+    "provider_param_cells": 2,
+    "phandle": 17,
+    "param_values": [
+      1,
+      2
+    ],
+    "item_id": "WO-B-000",
+    "resolved": true
+  }
+]

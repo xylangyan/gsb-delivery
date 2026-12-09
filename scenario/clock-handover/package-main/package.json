@@ -1,0 +1,35 @@
+{
+  "schema": "gsb1109-clock-handover-package/v1",
+  "case_id": "GSB1109-PERSONAL-62384-main",
+  "receive": "receive.dtb",
+  "receive_locks": "locks.json",
+  "sources": {
+    "DTB-A": {
+      "dtb": "sources/source-a.dtb",
+      "label": "设备分支A来源DTB"
+    },
+    "DTB-B": {
+      "dtb": "sources/source-b.dtb",
+      "label": "设备分支B来源DTB"
+    }
+  },
+  "branches": [
+    {
+      "branch_id": "BR-A",
+      "tree_id": "DTB-A",
+      "order": "work-orders/WO-A.json",
+      "mount": "/imported/DTB-A"
+    },
+    {
+      "branch_id": "BR-B",
+      "tree_id": "DTB-B",
+      "order": "work-orders/WO-B.json",
+      "mount": "/imported/DTB-B"
+    }
+  ],
+  "tickets": [
+    "tickets/TICKET-A.json",
+    "tickets/TICKET-B.json"
+  ],
+  "countersigns": []
+}

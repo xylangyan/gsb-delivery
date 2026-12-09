@@ -1,0 +1,74 @@
+/dts-v1/;
+// version:		17
+// last_comp_version:	16
+// boot_cpuid_phys:	0x0
+
+/ {
+    #address-cells = <0x00000001>;
+    #size-cells = <0x00000001>;
+    model = "gsb1109-receive";
+    compatible = "gsb,receive-root";
+    soc {
+        compatible = "simple-bus";
+        #address-cells = <0x00000001>;
+        #size-cells = <0x00000001>;
+        clock-existing@900 {
+            compatible = "gsb,clock-existing";
+            reg = <0x00000900 0x00000100>;
+            #clock-cells = <0x00000001>;
+            phandle = <0x00000010>;
+        };
+        uart@100 {
+            compatible = "gsb,uart";
+            reg = <0x00000100 0x00000100>;
+            clocks = <0x00000010 0x00000000>;
+            clock-names = "uartclk";
+        };
+    };
+    monitor {
+        capacity-box@700 {
+            compatible = "gsb,capacity-box";
+            capacity = <0x00000011>;
+            capacity-total = <0x00000100>;
+        };
+    };
+    secure {
+        locked-clock@800 {
+            compatible = "gsb,locked-clock";
+            reg = <0x00000800 0x00000100>;
+            #clock-cells = <0x00000001>;
+            phandle = <0x0000000f>;
+        };
+    };
+    imported {
+        DTB-A {
+            soc {
+                clock-a@3000 {
+                    compatible = "gsb,clock-a";
+                    reg = <0x00003000 0x00001000>;
+                    #clock-cells = <0x00000001>;
+                    phandle = <0x00000011>;
+                    clock-output-names = "clk_a";
+                };
+                dev-a1@1000 {
+                    compatible = "gsb,dev-a1";
+                    reg = <0x00001000 0x00000100>;
+                    clocks = <0x00000011 0x00000003>;
+                    clock-names = "clk";
+                };
+                dev-a2@1100 {
+                    compatible = "gsb,dev-a2";
+                    reg = <0x00001100 0x00000100>;
+                    clocks = <0x00000011 0x00000004>;
+                    clock-names = "clk";
+                };
+                dev-a3@1200 {
+                    compatible = "gsb,dev-a3";
+                    reg = <0x00001200 0x00000100>;
+                    clocks = <0x00000011 0x00000005 0x00000011 0x00000006>;
+                    clock-names = "clk0", "clk1";
+                };
+            };
+        };
+    };
+};

@@ -1,0 +1,24 @@
+{
+  "schema": "gsb1109-clock-handover-package/v1",
+  "case_id": "solo-a-unrelated-4000",
+  "receive": "receive.dtb",
+  "receive_locks": "locks.json",
+  "sources": {
+    "DTB-A": {
+      "dtb": "sources/source-a.dtb",
+      "label": "设备分支A来源DTB"
+    }
+  },
+  "branches": [
+    {
+      "branch_id": "BR-A",
+      "tree_id": "DTB-A",
+      "order": "work-orders/WO-A.json",
+      "mount": "/imported/DTB-A"
+    }
+  ],
+  "tickets": [
+    "tickets/TICKET-A.json"
+  ],
+  "countersigns": []
+}

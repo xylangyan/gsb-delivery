@@ -1,0 +1,100 @@
+{
+  "schema": "gsb1109-local-countersign-closure/v1",
+  "countersign_id": "CS-A-1",
+  "ticket_id": "TICKET-A",
+  "seed_provider_identities": [
+    "DTB-A:/soc/clock-a@3000"
+  ],
+  "seed_item_ids": [
+    "WO-A-000",
+    "WO-A-001",
+    "WO-A-002",
+    "WO-A-003"
+  ],
+  "affected_item_ids": [
+    "WO-A-000",
+    "WO-A-001",
+    "WO-A-002",
+    "WO-A-003"
+  ],
+  "affected_order_ids": [
+    "WO-A"
+  ],
+  "affected_branch_ids": [
+    "BR-A"
+  ],
+  "affected_valid_branch_ids": [
+    "BR-A"
+  ],
+  "shared_clock_expansion_item_ids": [],
+  "invalid_item_ids": [],
+  "scope_rule": "局部补签只影响真实牵连的有效分支；共用同一真实时钟的其它引用随提供者一并纳入，未关联的其它树枝不进入本次判断的访问集合",
+  "touched_paths": [
+    {
+      "tree_id": "DTB-A",
+      "role": "provider",
+      "path": "/soc/clock-a@3000",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "consumer",
+      "path": "/soc/dev-a1@1000",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "provider",
+      "path": "/soc/clock-a@3000",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "consumer",
+      "path": "/soc/dev-a2@1100",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "provider",
+      "path": "/soc/clock-a@3000",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "consumer",
+      "path": "/soc/dev-a3@1200",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "provider",
+      "path": "/soc/clock-a@3000",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-A",
+      "role": "consumer",
+      "path": "/soc/dev-a3@1200",
+      "found": "True"
+    }
+  ],
+  "access": {
+    "event_count": 89,
+    "child_inspections": 81,
+    "resolved_path_count": 8,
+    "resolved_paths": [
+      "/soc/clock-a@3000",
+      "/soc/dev-a1@1000",
+      "/soc/dev-a2@1100",
+      "/soc/dev-a3@1200"
+    ],
+    "entered_paths": [
+      "/soc",
+      "/soc/clock-a@3000",
+      "/soc/dev-a1@1000",
+      "/soc/dev-a2@1100",
+      "/soc/dev-a3@1200"
+    ]
+  }
+}

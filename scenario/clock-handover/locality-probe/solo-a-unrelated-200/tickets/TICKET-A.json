@@ -1,0 +1,21 @@
+{
+  "ticket_id": "TICKET-A",
+  "work_order_id": "WO-A",
+  "tree_id": "DTB-A",
+  "provider_source_path": "/soc/clock-a@3000",
+  "preserve_phandle": 17,
+  "allowed_phandles": [
+    17
+  ],
+  "authorized_item_ids": [
+    "WO-A-000",
+    "WO-A-001",
+    "WO-A-002",
+    "WO-A-003"
+  ],
+  "status": "approved",
+  "signer": "clock-approval-board",
+  "signed_at": "2026-12-09T17:20:18Z",
+  "note": "设备分支A保号批准：接收树必须为真实时钟 /soc/clock-a@3000 保留 phandle 17",
+  "schema": "gsb1109-clock-approval-ticket/v1"
+}

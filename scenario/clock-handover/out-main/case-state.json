@@ -1,0 +1,83 @@
+{
+  "schema": "gsb1109-case-state/v1",
+  "case_id": "GSB1109-PERSONAL-62384-main",
+  "state": "signed",
+  "created_at": "2026-12-09T17:20:18Z",
+  "updated_at": "2026-12-09T17:20:18Z",
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-09T17:20:18Z",
+      "type": "product_produced",
+      "product_id": "P1",
+      "dtb_sha256": "35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-09T17:20:18Z",
+      "type": "product_signed",
+      "product_id": "P1",
+      "signer": "clock-approval-board",
+      "seal_digest": "fa7b00b538808e1d28d638c6da189c60a8466a2cc95607d17f124312b4c8980a"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-09T17:20:18Z",
+      "type": "product_reopened",
+      "actor": "reviewer",
+      "reason": "已签成品重开：复核 CS-B-1 局部补签的真实牵连范围并重新出件",
+      "previous_state": "signed"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-09T17:20:18Z",
+      "type": "product_produced",
+      "product_id": "P2",
+      "dtb_sha256": "35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-09T17:20:18Z",
+      "type": "product_signed",
+      "product_id": "P2",
+      "signer": "clock-approval-board",
+      "seal_digest": "c485995bdb8094ff51a0849305eea2d45adb49ca389064c3ad1a07a9af328aea"
+    }
+  ],
+  "products": [
+    {
+      "product_id": "P1",
+      "manifest": "manifest.json",
+      "dtb": "receive.handover.dtb",
+      "dtb_sha256": "35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22",
+      "status": "signed",
+      "produced_at": "2026-12-09T17:20:18Z",
+      "seal": {
+        "signer": "clock-approval-board",
+        "signed_at": "2026-12-09T17:20:18Z",
+        "algorithm": "sha256-canonical-json",
+        "digest": "fa7b00b538808e1d28d638c6da189c60a8466a2cc95607d17f124312b4c8980a",
+        "output_dtb_sha256": "35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22"
+      },
+      "signed_at": "2026-12-09T17:20:18Z",
+      "signer": "clock-approval-board"
+    },
+    {
+      "product_id": "P2",
+      "manifest": "manifest.json",
+      "dtb": "receive.handover.dtb",
+      "dtb_sha256": "35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22",
+      "status": "signed",
+      "produced_at": "2026-12-09T17:20:18Z",
+      "seal": {
+        "signer": "clock-approval-board",
+        "signed_at": "2026-12-09T17:20:18Z",
+        "algorithm": "sha256-canonical-json",
+        "digest": "c485995bdb8094ff51a0849305eea2d45adb49ca389064c3ad1a07a9af328aea",
+        "output_dtb_sha256": "35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22"
+      },
+      "signed_at": "2026-12-09T17:20:18Z",
+      "signer": "clock-approval-board"
+    }
+  ]
+}

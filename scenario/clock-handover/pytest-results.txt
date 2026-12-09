@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.5, pytest-9.0.3, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.14/bin/python3
+cachedir: .pytest_cache
+hypothesis profile 'default'
+Test order randomisation NOT enabled. Enable with --random-order or --random-order-bucket=<bucket_type>
+rootdir: /Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62384/workspace
+plugins: mock-3.15.1, docker-3.2.5, hypothesis-6.155.2, kind-22.11.1, xdist-3.8.0, random-order-1.2.0, timeout-2.4.0, asyncio-1.3.0, aiohttp-1.1.1, logfire-4.32.1, dependency-0.6.1, looptime-0.7, cov-7.0.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 14 items
+
+tests/test_clock_handover.py::test_work_order_items_list_exact_coordinates_and_param_cells PASSED [  7%]
+tests/test_clock_handover.py::test_single_branch_a_keeps_17_and_shared_clock PASSED [ 14%]
+tests/test_clock_handover.py::test_single_branch_b_keeps_17_with_two_param_cells PASSED [ 21%]
+tests/test_clock_handover.py::test_two_independent_tickets_conflict_report_shows_both_orders_and_origins PASSED [ 28%]
+tests/test_clock_handover.py::test_simultaneous_transfer_after_countersign_uses_two_distinct_numbers PASSED [ 35%]
+tests/test_clock_handover.py::test_collision_with_unlocked_same_number_blocks_then_countersign_uses_allowed PASSED [ 42%]
+tests/test_clock_handover.py::test_locked_same_number_occupant_is_reported_locked PASSED [ 50%]
+tests/test_clock_handover.py::test_local_closure_expands_to_shared_clock_consumers_only PASSED [ 57%]
+tests/test_clock_handover.py::test_access_count_invariant_under_unrelated_branch_growth PASSED [ 64%]
+tests/test_clock_handover.py::test_sign_reopen_resign_lifecycle_and_seal PASSED [ 71%]
+tests/test_clock_handover.py::test_tampered_work_order_is_detected_as_invalid PASSED [ 78%]
+tests/test_clock_handover.py::test_package_without_tickets_is_invalid PASSED [ 85%]
+tests/test_clock_handover.py::test_cli_conflict_plan_apply_blocked_then_countersign_apply_verify PASSED [ 92%]
+tests/test_clock_handover.py::test_committed_demo_artifacts_verify_when_present PASSED [100%]
+
+============================== 14 passed in 1.56s ==============================

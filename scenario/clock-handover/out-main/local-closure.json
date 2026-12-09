@@ -1,0 +1,54 @@
+{
+  "schema": "gsb1109-local-countersign-closure/v1",
+  "countersign_id": "CS-B-1",
+  "ticket_id": "TICKET-B",
+  "seed_provider_identities": [
+    "DTB-B:/other/clock-b@2000"
+  ],
+  "seed_item_ids": [
+    "WO-B-000"
+  ],
+  "affected_item_ids": [
+    "WO-B-000"
+  ],
+  "affected_order_ids": [
+    "WO-B"
+  ],
+  "affected_branch_ids": [
+    "BR-B"
+  ],
+  "affected_valid_branch_ids": [
+    "BR-B"
+  ],
+  "shared_clock_expansion_item_ids": [],
+  "invalid_item_ids": [],
+  "scope_rule": "局部补签只影响真实牵连的有效分支；共用同一真实时钟的其它引用随提供者一并纳入，未关联的其它树枝不进入本次判断的访问集合",
+  "touched_paths": [
+    {
+      "tree_id": "DTB-B",
+      "role": "provider",
+      "path": "/other/clock-b@2000",
+      "found": "True"
+    },
+    {
+      "tree_id": "DTB-B",
+      "role": "consumer",
+      "path": "/other/dev-b@200",
+      "found": "True"
+    }
+  ],
+  "access": {
+    "event_count": 21,
+    "child_inspections": 19,
+    "resolved_path_count": 2,
+    "resolved_paths": [
+      "/other/clock-b@2000",
+      "/other/dev-b@200"
+    ],
+    "entered_paths": [
+      "/other",
+      "/other/clock-b@2000",
+      "/other/dev-b@200"
+    ]
+  }
+}

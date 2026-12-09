@@ -1,0 +1,14 @@
+{
+  "countersign_id": "CS-B-1",
+  "ticket_id": "TICKET-B",
+  "scope_item_ids": [
+    "WO-B-000"
+  ],
+  "add_allowed_phandles": [
+    18
+  ],
+  "signer": "local-counter-signer",
+  "signed_at": "2026-12-09T17:20:18Z",
+  "reason": "两份独立批准票同时要求 phandle 17；真实源节点 DTB-A:/soc/clock-a@3000 与 DTB-B:/other/clock-b@2000 不同，不能共用 17。本补签仅授权 BR-B 的 WO-B 条目使用批准扩展编号 18，BR-A 继续保 17。",
+  "schema": "gsb1109-clock-countersign/v1"
+}

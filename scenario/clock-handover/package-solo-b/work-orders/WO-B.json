@@ -1,0 +1,30 @@
+{
+  "schema": "gsb1109-clock-work-order/v1",
+  "work_order_id": "WO-B",
+  "tree_id": "DTB-B",
+  "source_dtb": "sources/source-b.dtb",
+  "branch_root": "/other",
+  "generated_at": "2026-12-09T17:20:18Z",
+  "items": [
+    {
+      "item_id": "WO-B-000",
+      "work_order_id": "WO-B",
+      "tree_id": "DTB-B",
+      "source_dtb": "sources/source-b.dtb",
+      "consumer_source_path": "/other/dev-b@200",
+      "source_node_path": "/other/clock-b@2000",
+      "property": "clocks",
+      "cell_position": 0,
+      "entry_index": 0,
+      "phandle_offset": 0,
+      "phandle": 17,
+      "provider_param_cells": 2,
+      "param_values": [
+        1,
+        2
+      ],
+      "reference_kind": "clocks",
+      "resolved": true
+    }
+  ]
+}

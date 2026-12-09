@@ -1,0 +1,10 @@
+{
+  "schema": "gsb1109-receive-locks/v1",
+  "locked_node_paths": [
+    "/secure/locked-clock@800"
+  ],
+  "locked_phandles": [
+    15
+  ],
+  "note": "锁定的接收节点不参与任何批准编号分配；未列入的同号节点视为未锁。"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "gsb1109-clock-work-order/v1",
+  "work_order_id": "WO-A",
+  "tree_id": "DTB-A",
+  "source_dtb": "sources/source-a.dtb",
+  "branch_root": "/soc",
+  "generated_at": "2026-12-09T17:20:18Z",
+  "items": [
+    {
+      "item_id": "WO-A-000",
+      "work_order_id": "WO-A",
+      "tree_id": "DTB-A",
+      "source_dtb": "sources/source-a.dtb",
+      "consumer_source_path": "/soc/dev-a1@1000",
+      "source_node_path": "/soc/clock-a@3000",
+      "property": "clocks",
+      "cell_position": 0,
+      "entry_index": 0,
+      "phandle_offset": 0,
+      "phandle": 17,
+      "provider_param_cells": 1,
+      "param_values": [
+        3
+      ],
+      "reference_kind": "clocks",
+      "resolved": true
+    },
+    {
+      "item_id": "WO-A-001",
+      "work_order_id": "WO-A",
+      "tree_id": "DTB-A",
+      "source_dtb": "sources/source-a.dtb",
+      "consumer_source_path": "/soc/dev-a2@1100",
+      "source_node_path": "/soc/clock-a@3000",
+      "property": "clocks",
+      "cell_position": 0,
+      "entry_index": 0,
+      "phandle_offset": 0,
+      "phandle": 17,
+      "provider_param_cells": 1,
+      "param_values": [
+        4
+      ],
+      "reference_kind": "clocks",
+      "resolved": true
+    },
+    {
+      "item_id": "WO-A-002",
+      "work_order_id": "WO-A",
+      "tree_id": "DTB-A",
+      "source_dtb": "sources/source-a.dtb",
+      "consumer_source_path": "/soc/dev-a3@1200",
+      "source_node_path": "/soc/clock-a@3000",
+      "property": "clocks",
+      "cell_position": 0,
+      "entry_index": 0,
+      "phandle_offset": 0,
+      "phandle": 17,
+      "provider_param_cells": 1,
+      "param_values": [
+        5
+      ],
+      "reference_kind": "clocks",
+      "resolved": true
+    },
+    {
+      "item_id": "WO-A-003",
+      "work_order_id": "WO-A",
+      "tree_id": "DTB-A",
+      "source_dtb": "sources/source-a.dtb",
+      "consumer_source_path": "/soc/dev-a3@1200",
+      "source_node_path": "/soc/clock-a@3000",
+      "property": "clocks",
+      "cell_position": 2,
+      "entry_index": 1,
+      "phandle_offset": 0,
+      "phandle": 17,
+      "provider_param_cells": 1,
+      "param_values": [
+        6
+      ],
+      "reference_kind": "clocks",
+      "resolved": true
+    }
+  ]
+}

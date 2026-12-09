@@ -1,0 +1,17 @@
+{
+  "countersign_id": "CS-A-1",
+  "ticket_id": "TICKET-A",
+  "scope_item_ids": [
+    "WO-A-000",
+    "WO-A-001",
+    "WO-A-002",
+    "WO-A-003"
+  ],
+  "add_allowed_phandles": [
+    19
+  ],
+  "signer": "local-counter-signer",
+  "signed_at": "2026-12-09T17:20:18Z",
+  "reason": "接收树未锁节点 /legacy/clock-old@600 已占用 phandle 17；本批准原仅允许 17，局部补签仅对 WO-A 真实牵连条目追加编号 19，不得改写既有未锁节点或授权外位置。",
+  "schema": "gsb1109-clock-countersign/v1"
+}

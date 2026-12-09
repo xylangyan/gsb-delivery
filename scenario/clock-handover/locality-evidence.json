@@ -1,0 +1,72 @@
+{
+  "schema": "gsb1109-locality-growth-probe/v1",
+  "sizes": [
+    10,
+    200,
+    4000
+  ],
+  "runs": [
+    {
+      "unrelated_node_count": 10,
+      "child_inspections": 81,
+      "event_count": 89,
+      "resolved_path_count": 8,
+      "entered_path_count": 5,
+      "entered_paths": [
+        "/soc",
+        "/soc/clock-a@3000",
+        "/soc/dev-a1@1000",
+        "/soc/dev-a2@1100",
+        "/soc/dev-a3@1200"
+      ],
+      "touched_unrelated_paths": [],
+      "affected_branch_ids": [
+        "BR-A"
+      ],
+      "affected_item_count": 4,
+      "shared_expansion_item_ids": []
+    },
+    {
+      "unrelated_node_count": 200,
+      "child_inspections": 81,
+      "event_count": 89,
+      "resolved_path_count": 8,
+      "entered_path_count": 5,
+      "entered_paths": [
+        "/soc",
+        "/soc/clock-a@3000",
+        "/soc/dev-a1@1000",
+        "/soc/dev-a2@1100",
+        "/soc/dev-a3@1200"
+      ],
+      "touched_unrelated_paths": [],
+      "affected_branch_ids": [
+        "BR-A"
+      ],
+      "affected_item_count": 4,
+      "shared_expansion_item_ids": []
+    },
+    {
+      "unrelated_node_count": 4000,
+      "child_inspections": 81,
+      "event_count": 89,
+      "resolved_path_count": 8,
+      "entered_path_count": 5,
+      "entered_paths": [
+        "/soc",
+        "/soc/clock-a@3000",
+        "/soc/dev-a1@1000",
+        "/soc/dev-a2@1100",
+        "/soc/dev-a3@1200"
+      ],
+      "touched_unrelated_paths": [],
+      "affected_branch_ids": [
+        "BR-A"
+      ],
+      "affected_item_count": 4,
+      "shared_expansion_item_ids": []
+    }
+  ],
+  "access_independent_of_unrelated_growth": true,
+  "rule": "局部补签判断只解析真实牵连闭包内的路径；未关联树枝从 N 增长到 M 不改变 child_inspections/event_count/entered_paths"
+}

@@ -1,0 +1,123 @@
+{
+  "schema": "gsb1109-product-verification/v1",
+  "ok": true,
+  "out_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62384/workspace/scenario/clock-handover/out-main",
+  "checks": [
+    {
+      "id": "artifact_files",
+      "title": "成品 DTB 与 manifest 存在且哈希一致",
+      "passed": true,
+      "detail": "dtb=/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62384/workspace/scenario/clock-handover/out-main/receive.handover.dtb sha256=35d6bccfe920162f5e4ebfbe31c0e572dd0514b2d6bf85d61f1fe1b9aaf68c22"
+    },
+    {
+      "id": "dtb_parseable",
+      "title": "输出 DTB 可被 pyfdt 重新解析",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "receive_base_untouched",
+      "title": "接收树原有节点与全部属性（含容量字 17）逐值保持",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "phandle_unique",
+      "title": "输出树内每个 phandle 值唯一（两个提供者不借同一号）",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "id": "coverage_bijection",
+      "title": "每条活动引用恰好出现一次改写并唯一对上获准提供者",
+      "passed": true,
+      "detail": "active=5 rewrites=5"
+    },
+    {
+      "id": "rewrite_cells_exact",
+      "title": "仅授权 phandle 单元被改写，参数单元与其余字原值保留且引用可回查",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "provider_identity_and_sharing",
+      "title": "同源真实时钟的多条引用共享同一接收提供者；提供者其余属性随源保值",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "bidirectional_traceability",
+      "title": "源路径与接收路径在成品 manifest 中双向可回查",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "ordinary_capacity_words",
+      "title": "普通容量字（含恰好等于 17 者）保持原值且未被当作 phandle 改写",
+      "passed": true,
+      "detail": "all capacity properties preserved"
+    }
+  ],
+  "access": {
+    "event_count": 616,
+    "child_inspections": 449,
+    "resolved_path_count": 39,
+    "resolved_paths": [
+      "/imported/DTB-A/soc/dev-a1@1000",
+      "/soc/dev-a1@1000",
+      "/imported/DTB-A/soc/clock-a@3000",
+      "/imported/DTB-A/soc/dev-a2@1100",
+      "/soc/dev-a2@1100",
+      "/imported/DTB-A/soc/dev-a3@1200",
+      "/soc/dev-a3@1200",
+      "/imported/DTB-B/other/dev-b@200",
+      "/other/dev-b@200",
+      "/imported/DTB-B/other/clock-b@2000",
+      "/soc/clock-a@3000",
+      "/other/clock-b@2000"
+    ],
+    "entered_paths": [
+      "/",
+      "/imported",
+      "/imported/DTB-A",
+      "/imported/DTB-A/soc",
+      "/imported/DTB-A/soc/clock-a@3000",
+      "/imported/DTB-A/soc/dev-a1@1000",
+      "/imported/DTB-A/soc/dev-a2@1100",
+      "/imported/DTB-A/soc/dev-a3@1200",
+      "/imported/DTB-B",
+      "/imported/DTB-B/other",
+      "/imported/DTB-B/other/clock-b@2000",
+      "/imported/DTB-B/other/dev-b@200",
+      "/monitor",
+      "/monitor/capacity-box@700",
+      "/other",
+      "/other/cap-b@5000",
+      "/other/clock-b@2000",
+      "/other/dev-b@200",
+      "/secure",
+      "/secure/locked-clock@800",
+      "/soc",
+      "/soc/clock-a@3000",
+      "/soc/clock-existing@900",
+      "/soc/dev-a1@1000",
+      "/soc/dev-a2@1100",
+      "/soc/dev-a3@1200",
+      "/soc/power-cap@4000",
+      "/soc/uart@100",
+      "/unrelated",
+      "/unrelated/grow-0000@8000",
+      "/unrelated/grow-0001@8001",
+      "/unrelated/grow-0002@8002",
+      "/unrelated/grow-0003@8003",
+      "/unrelated/grow-0004@8004",
+      "/unrelated/grow-0005@8005",
+      "/unrelated/grow-0006@8006",
+      "/unrelated/grow-0007@8007",
+      "/unrelated/grow-0008@8008",
+      "/unrelated/grow-0009@8009",
+      "/unrelated/grow-0010@800a",
+      "/unrelated/grow-0011@800b"
+    ]
+  }
+}

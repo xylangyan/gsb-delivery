@@ -1,0 +1,91 @@
+{
+  "schema": "gsb1109-product-verification/v1",
+  "ok": true,
+  "out_dir": "scenario/clock-handover/out-solo-b",
+  "checks": [
+    {
+      "id": "artifact_files",
+      "title": "成品 DTB 与 manifest 存在且哈希一致",
+      "passed": true,
+      "detail": "dtb=scenario/clock-handover/out-solo-b/receive.handover.dtb sha256=ba7418f03aafaaa94774e2762f43c359276f646264bd9ed075a90b5ccb66c74c"
+    },
+    {
+      "id": "dtb_parseable",
+      "title": "输出 DTB 可被 pyfdt 重新解析",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "receive_base_untouched",
+      "title": "接收树原有节点与全部属性（含容量字 17）逐值保持",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "phandle_unique",
+      "title": "输出树内每个 phandle 值唯一（两个提供者不借同一号）",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "id": "coverage_bijection",
+      "title": "每条活动引用恰好出现一次改写并唯一对上获准提供者",
+      "passed": true,
+      "detail": "active=1 rewrites=1"
+    },
+    {
+      "id": "rewrite_cells_exact",
+      "title": "仅授权 phandle 单元被改写，参数单元与其余字原值保留且引用可回查",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "provider_identity_and_sharing",
+      "title": "同源真实时钟的多条引用共享同一接收提供者；提供者其余属性随源保值",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "bidirectional_traceability",
+      "title": "源路径与接收路径在成品 manifest 中双向可回查",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "id": "ordinary_capacity_words",
+      "title": "普通容量字（含恰好等于 17 者）保持原值且未被当作 phandle 改写",
+      "passed": true,
+      "detail": "all capacity properties preserved"
+    }
+  ],
+  "access": {
+    "event_count": 195,
+    "child_inspections": 117,
+    "resolved_path_count": 11,
+    "resolved_paths": [
+      "/imported/DTB-B/other/dev-b@200",
+      "/other/dev-b@200",
+      "/imported/DTB-B/other/clock-b@2000",
+      "/other/clock-b@2000"
+    ],
+    "entered_paths": [
+      "/",
+      "/imported",
+      "/imported/DTB-B",
+      "/imported/DTB-B/other",
+      "/imported/DTB-B/other/clock-b@2000",
+      "/imported/DTB-B/other/dev-b@200",
+      "/monitor",
+      "/monitor/capacity-box@700",
+      "/other",
+      "/other/cap-b@5000",
+      "/other/clock-b@2000",
+      "/other/dev-b@200",
+      "/secure",
+      "/secure/locked-clock@800",
+      "/soc",
+      "/soc/clock-existing@900",
+      "/soc/uart@100"
+    ]
+  }
+}

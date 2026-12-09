@@ -1,0 +1,178 @@
+{
+  "schema": "gsb1109-clock-transfer-plan/v1",
+  "case_id": "package-solo-b",
+  "generated_at": "2026-12-09T17:20:18Z",
+  "status": "ready",
+  "receive_dtb": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62384/workspace/scenario/clock-handover/package-solo-b/receive.dtb",
+  "receive_phandle_occupancy": [
+    {
+      "receive_path": "/soc/clock-existing@900",
+      "phandle": 16,
+      "locked": false
+    },
+    {
+      "receive_path": "/secure/locked-clock@800",
+      "phandle": 15,
+      "locked": true
+    }
+  ],
+  "assignments": [
+    {
+      "provider_identity": "DTB-B:/other/clock-b@2000",
+      "tree_id": "DTB-B",
+      "source_dtb": "sources/source-b.dtb",
+      "provider_source_path": "/other/clock-b@2000",
+      "receive_provider_path": "/imported/DTB-B/other/clock-b@2000",
+      "source_phandle": 17,
+      "preserve_phandle": 17,
+      "assigned_phandle": 17,
+      "assignment_kind": "preserved",
+      "allowed_numbers": [
+        17
+      ],
+      "candidate_numbers": [
+        17
+      ],
+      "ticket_ids": [
+        "TICKET-B"
+      ],
+      "countersign_ids": [],
+      "number_authority_ticket_ids": [
+        "TICKET-B"
+      ],
+      "provider_param_cells": 2,
+      "item_ids": [
+        "WO-B-000"
+      ],
+      "consumer_source_paths": [
+        "/other/dev-b@200"
+      ],
+      "work_order_ids": [
+        "WO-B"
+      ],
+      "branch_ids": [
+        "BR-B"
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "item_id": "WO-B-000",
+      "work_order_id": "WO-B",
+      "branch_id": "BR-B",
+      "tree_id": "DTB-B",
+      "consumer_source_path": "/other/dev-b@200",
+      "receive_consumer_path": "/imported/DTB-B/other/dev-b@200",
+      "source_node_path": "/other/clock-b@2000",
+      "provider_identity": "DTB-B:/other/clock-b@2000",
+      "receive_provider_path": "/imported/DTB-B/other/clock-b@2000",
+      "property": "clocks",
+      "cell_position": 0,
+      "entry_index": 0,
+      "old_phandle": 17,
+      "new_phandle": 17,
+      "param_values_preserved": [
+        1,
+        2
+      ],
+      "provider_param_cells": 2,
+      "authorized_by_ticket_ids": [
+        "TICKET-B"
+      ],
+      "countersign_ids": []
+    }
+  ],
+  "projected_rewrites": [
+    {
+      "item_id": "WO-B-000",
+      "work_order_id": "WO-B",
+      "branch_id": "BR-B",
+      "tree_id": "DTB-B",
+      "consumer_source_path": "/other/dev-b@200",
+      "receive_consumer_path": "/imported/DTB-B/other/dev-b@200",
+      "source_node_path": "/other/clock-b@2000",
+      "provider_identity": "DTB-B:/other/clock-b@2000",
+      "receive_provider_path": "/imported/DTB-B/other/clock-b@2000",
+      "property": "clocks",
+      "cell_position": 0,
+      "entry_index": 0,
+      "old_phandle": 17,
+      "new_phandle": 17,
+      "param_values_preserved": [
+        1,
+        2
+      ],
+      "provider_param_cells": 2,
+      "authorized_by_ticket_ids": [
+        "TICKET-B"
+      ],
+      "countersign_ids": []
+    }
+  ],
+  "path_map": [
+    {
+      "kind": "provider",
+      "tree_id": "DTB-B",
+      "source_dtb": "sources/source-b.dtb",
+      "source_path": "/other/clock-b@2000",
+      "receive_path": "/imported/DTB-B/other/clock-b@2000",
+      "provider_identity": "DTB-B:/other/clock-b@2000",
+      "assigned_phandle": 17
+    },
+    {
+      "kind": "consumer",
+      "tree_id": "DTB-B",
+      "source_dtb": "sources/source-b.dtb",
+      "source_path": "/other/dev-b@200",
+      "receive_path": "/imported/DTB-B/other/dev-b@200",
+      "work_order_id": "WO-B",
+      "branch_id": "BR-B"
+    }
+  ],
+  "conflicts": [],
+  "blockers": [],
+  "issues": [],
+  "warnings": [],
+  "order_checks": [
+    {
+      "work_order_id": "WO-B",
+      "source_dtb": "sources/source-b.dtb",
+      "item_count": 1,
+      "mismatch_count": 0,
+      "mismatches": []
+    }
+  ],
+  "access": {
+    "event_count": 64,
+    "child_inspections": 14,
+    "resolved_path_count": 2,
+    "resolved_paths": [
+      "/other",
+      "/other/clock-b@2000"
+    ],
+    "entered_paths": [
+      "/",
+      "/monitor",
+      "/monitor/capacity-box@700",
+      "/other",
+      "/other/cap-b@5000",
+      "/other/clock-b@2000",
+      "/other/dev-b@200",
+      "/secure",
+      "/secure/locked-clock@800",
+      "/soc",
+      "/soc/clock-existing@900",
+      "/soc/uart@100"
+    ]
+  },
+  "counts": {
+    "work_orders": 1,
+    "reference_items": 1,
+    "provider_groups": 1,
+    "rewrites": 1,
+    "projected_rewrites": 1,
+    "conflicts": 0,
+    "blockers": 0,
+    "issues": 0
+  }
+}
