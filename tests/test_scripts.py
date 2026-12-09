@@ -158,6 +158,10 @@ class TestExampleScripts(ScriptsTestCase):
     def test_cpu_distribution(self):
         self.assert_syntax('cpu_distribution.py')
 
+    def test_sampling_archive_demo(self):
+        out = self.assert_stdout('sampling_archive_demo.py')
+        assert "All acceptance checks passed." in out
+
     @skipif(not HAS_SENSORS_TEMPERATURES, reason="not supported")
     def test_temperatures(self):
         if not psutil.sensors_temperatures():
