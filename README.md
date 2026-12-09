@@ -93,6 +93,31 @@ a=db.getDb("db.json")
 
 See more Documentation [here](https://pysondb.github.io/pysonDB/)
 
+## Approval Work Orders (type-strict batch approval)
+
+`getByQuery`/`updateByQuery` now compare by actual JSON type, so a query for
+the boolean `false` no longer matches the number `0` or a missing field. The
+new `pysondb.approvals.ApprovalWorkflow` layer provides frozen approval
+tickets with a stable request number, the typed condition, the frozen
+matching identities and old field versions, whole-batch conflict detection
+(no partial publication), idempotent request receipts, attempt journaling
+and receipt recovery, plus budget-scoped status-only corrections.
+
+```python
+from pysondb import ApprovalWorkflow, BatchConflictError
+
+workflow = ApprovalWorkflow("orders.json")
+ticket = workflow.freeze("REQ-1", query={"checked": False}, changes={"state": "approved"})
+try:
+    receipt = workflow.approve("REQ-1")
+except BatchConflictError as conflict:
+    print(conflict.report.to_dict())
+```
+
+See [`docs/approvals.md`](docs/approvals.md), the runnable scenario
+[`example/approval_workflow_demo.py`](example/approval_workflow_demo.py) and
+`tests/test_approval_workflow.py` for the full contract.
+
 ## What makes pysonDB different
 
 * CLI support to create,delete and display database.

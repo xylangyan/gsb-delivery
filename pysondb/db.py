@@ -14,6 +14,8 @@ from pysondb.errors.db_errors import SchemaError
 
 from filelock import FileLock
 
+from pysondb.conditions import record_matches_query
+
 # constants
 EMPTY_DATA: Dict[str, Any] = {"data": []}
 
@@ -196,7 +198,7 @@ class JsonDatabase:
             with open(self.filename, "r", encoding='utf-8') as db_file:
                 db_data = self._get_load_function()(db_file)
                 for d in db_data["data"]:
-                    if all(x in d and d[x] == query[x] for x in query):
+                    if record_matches_query(d, query):
                         result.append(d)
             return (
                 result
@@ -289,7 +291,7 @@ class JsonDatabase:
                     new_dataset.keys()
                 ).issubset(db_data["data"][0].keys()):
                     for d in db_data["data"]:
-                        if all(x in d and d[x] == db_dataset[x] for x in db_dataset):
+                        if record_matches_query(d, db_dataset):
                             if set(new_dataset.keys()).issubset(
                                 db_data["data"][0].keys()
                             ):
