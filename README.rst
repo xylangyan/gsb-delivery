@@ -124,3 +124,32 @@ Non exhaustive list of things that are currently not supported:
 -  Writing (out of scope)
 
 
+Evidence based auditing
+------------------------
+
+The ``pyxlsb2.audit`` package adds a read only verification layer. It never
+recalculates a formula and never changes a cached value. Cells are addressed by
+a stable workbook identity plus a stable sheet identity instead of the literal
+sheet name, so a renamed sheet or a different workbook reusing the same sheet
+name cannot be confused with the attested one.
+
+.. code:: python
+
+   from pyxlsb2.audit import AuditEngine, AuditReport, PackageReader
+
+   external = PackageReader('other_book.xlsb')
+   with AuditEngine('book.xlsb', manifest, {'WB-EXT': external}) as engine:
+       report = AuditReport(engine.audit_targets([
+           ('10', 0, 0),  # stable sheet id, zero based row and column
+           ('10', 0, 1),
+       ]))
+
+Each :class:`~pyxlsb2.audit.EvidenceRecord` reports the stored origin kind
+(constant, formula cache, formula error cache or stored blank), the original
+part qualified address, the cell revision and the resolved dependency
+versions. A cell is ``verified`` only when its provenance matches the approval
+manifest and every revision still matches. A changed cell or dependency
+revision makes it ``stale`` while the cached value is returned untouched, and
+an origin absent from the manifest stays ``unapproved``.
+
+
