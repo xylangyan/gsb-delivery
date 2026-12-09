@@ -1,0 +1,38 @@
+{
+  "archive_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/sealed-archive.ber",
+  "archive_size": 37966,
+  "approved_slice": [
+    10,
+    14
+  ],
+  "target_info": {
+    "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+    "unit_range": [
+      10,
+      14
+    ]
+  },
+  "accounting": {
+    "bytes_total": 37966,
+    "bytes_read": 4,
+    "read_calls": 1,
+    "nodes_header_inspected": 0,
+    "nodes_full_expanded": 1,
+    "peak_buffer_bytes": 4,
+    "ranges_read_count": 1,
+    "ranges_read": [
+      [
+        10,
+        14
+      ]
+    ],
+    "fraction_of_volume_read": 0.000105
+  },
+  "extracted_unit_count": 1,
+  "extracted_unit_ranges": [
+    [
+      10,
+      14
+    ]
+  ]
+}

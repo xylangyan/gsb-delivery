@@ -1,0 +1,66 @@
+{
+  "schema": "berdiff.structure-manifest/v1",
+  "description": "Synthetic GSB1109 BER segment-diff scenario (validated fixture)",
+  "volumes": {
+    "A": {
+      "edition": "working-v1",
+      "path": "volumes/measurement-v1.ber",
+      "role": "working"
+    },
+    "B": {
+      "edition": "working-v2",
+      "path": "volumes/measurement-v2.ber",
+      "role": "working"
+    },
+    "ARCH": {
+      "edition": "sealed-archive-r3",
+      "path": "volumes/sealed-archive.ber",
+      "role": "sealed-archive"
+    }
+  },
+  "nodes": [
+    {
+      "id": "count",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+      "type": "INTEGER",
+      "label": "同标签计数（两侧相同）"
+    },
+    {
+      "id": "pressure",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+      "type": "INTEGER",
+      "label": "压力读数（值变更）"
+    },
+    {
+      "id": "coefficient",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+      "type": "REAL",
+      "label": "系数（REAL 两种合法编码同值）"
+    },
+    {
+      "id": "drift",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1",
+      "type": "REAL",
+      "label": "漂移（两个确切值普通浮点输出相同）"
+    },
+    {
+      "id": "checksum",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#0",
+      "type": "OCTET STRING",
+      "label": "净荷校验串（按原净荷相等）"
+    },
+    {
+      "id": "segmented",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#1",
+      "type": "OCTET STRING",
+      "label": "分段八位串（编码改变净荷相同）"
+    },
+    {
+      "id": "extension",
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "type": "SEQUENCE",
+      "label": "允许未知扩展的附着容器",
+      "allow_unknown_extensions": true
+    }
+  ]
+}

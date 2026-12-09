@@ -1,0 +1,33 @@
+{
+  "schema": "gsb1109.legacy-comparison/v1",
+  "report_id": "old-comparison-2026-12-08",
+  "generated_at": "2026-12-08T22:00:00Z",
+  "method": "naive recursive expansion; float REAL rendering; unknown extensions expanded as known measurements",
+  "findings": [
+    {
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+      "label": "count",
+      "value": 42,
+      "classification": "known_measurement_equal"
+    },
+    {
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+      "label": "coefficient",
+      "value": 1.5,
+      "classification": "known_measurement_equal"
+    },
+    {
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0/U:2:INTEGER#0",
+      "label": "extCount",
+      "value": 42,
+      "classification": "known_measurement_expansion",
+      "note": "旧对照把未知扩展内数字当已知测量展开"
+    },
+    {
+      "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0/U:9:REAL#0",
+      "label": "extCoeff",
+      "value": 1.5,
+      "classification": "known_measurement_expansion"
+    }
+  ]
+}

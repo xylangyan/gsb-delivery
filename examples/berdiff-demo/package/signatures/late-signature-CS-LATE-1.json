@@ -1,0 +1,32 @@
+{
+  "schema": "gsb1109.late-signature/v1",
+  "query_id": "CS-LATE-1",
+  "kind": "late_signature",
+  "late": true,
+  "status": "approved",
+  "signer": "late-scope-reviewer",
+  "signed_at": "2026-12-10T01:30:00Z",
+  "corrects": "Q-INITIAL-SCOPE",
+  "note": "晚签仅更正本次真正批准的范围：分段八位串原片与封存卷获准小片；不回溯改写旧出件。",
+  "scope": {
+    "volume": "B",
+    "slices": [
+      {
+        "start": 109,
+        "end": 145
+      }
+    ]
+  },
+  "additional_scopes": [
+    {
+      "volume": "ARCH",
+      "slices": [
+        {
+          "start": 10,
+          "end": 14
+        }
+      ],
+      "note": "大型封存卷仅批准的目标小片"
+    }
+  ]
+}

@@ -1,0 +1,1280 @@
+{
+  "schema": "berdiff.segment-diff-report/v1",
+  "report_revision": "v2",
+  "package_root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package",
+  "tool": {
+    "name": "berdiff",
+    "version": "1.0.0"
+  },
+  "manifest": {
+    "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/manifest.json",
+    "schema": "berdiff.structure-manifest/v1",
+    "nodes_declared": 7,
+    "known_nodes": 6,
+    "extension_containers": 1
+  },
+  "volumes": {
+    "A": {
+      "edition": "working-v1",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "role": "working",
+      "size": 121,
+      "access_mode": "full",
+      "sha256": "2962d88a5a714411a07b99845b7c08b3ee337d1924fbdf34df9d763547ef85ff"
+    },
+    "B": {
+      "edition": "working-v2",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "role": "working",
+      "size": 180,
+      "access_mode": "full",
+      "sha256": "23f41fe8b438304825d4e3da783035a6ac35dabd881f8f83d8cc578df91aa6c5"
+    }
+  },
+  "scope": {
+    "queries": [
+      {
+        "query_id": "Q-PRESSURE",
+        "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/approvals/queries-initial.json",
+        "status": "approved",
+        "signer": "measurement-approval-board",
+        "signed_at": "2026-12-09T10:00:00Z",
+        "is_late": false,
+        "corrects": null,
+        "note": "批准比较 pressure 原片",
+        "volume_scopes": {
+          "B": [
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        "path_scopes": {}
+      },
+      {
+        "query_id": "Q-COEFFICIENT",
+        "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/approvals/queries-initial.json",
+        "status": "approved",
+        "signer": "measurement-approval-board",
+        "signed_at": "2026-12-09T10:00:00Z",
+        "is_late": false,
+        "corrects": null,
+        "note": "批准比较 coefficient 两种 REAL 编码原片",
+        "volume_scopes": {
+          "B": [
+            [
+              12,
+              17
+            ]
+          ]
+        },
+        "path_scopes": {}
+      },
+      {
+        "query_id": "Q-DRIFT-A",
+        "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/approvals/queries-initial.json",
+        "status": "approved",
+        "signer": "measurement-approval-board",
+        "signed_at": "2026-12-09T10:00:00Z",
+        "is_late": false,
+        "corrects": null,
+        "note": "漂移原片批准查询 A（范围相接）",
+        "volume_scopes": {
+          "B": [
+            [
+              17,
+              77
+            ]
+          ]
+        },
+        "path_scopes": {}
+      },
+      {
+        "query_id": "Q-DRIFT-B",
+        "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/approvals/queries-initial.json",
+        "status": "approved",
+        "signer": "secondary-review-board",
+        "signed_at": "2026-12-09T10:05:00Z",
+        "is_late": false,
+        "corrects": null,
+        "note": "漂移原片批准查询 B（与 A 相接/重叠，同指一个原片）",
+        "volume_scopes": {
+          "B": [
+            [
+              18,
+              79
+            ]
+          ]
+        },
+        "path_scopes": {}
+      },
+      {
+        "query_id": "CS-LATE-1",
+        "source_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/signatures/late-signature-CS-LATE-1.json",
+        "status": "approved",
+        "signer": "late-scope-reviewer",
+        "signed_at": "2026-12-10T01:30:00Z",
+        "is_late": true,
+        "corrects": "Q-INITIAL-SCOPE",
+        "note": "晚签仅更正本次真正批准的范围：分段八位串原片与封存卷获准小片；不回溯改写旧出件。",
+        "volume_scopes": {
+          "B": [
+            [
+              109,
+              145
+            ]
+          ],
+          "ARCH": [
+            [
+              10,
+              14
+            ]
+          ]
+        },
+        "path_scopes": {}
+      }
+    ],
+    "errors": []
+  },
+  "scope_expansion": {
+    "path_intervals": {
+      "A": {},
+      "B": {}
+    },
+    "effective_coalesced": {
+      "A": [],
+      "B": [
+        [
+          9,
+          79
+        ],
+        [
+          109,
+          145
+        ]
+      ]
+    },
+    "scope_clusters": [
+      {
+        "volume": "B",
+        "coalesced_interval": [
+          9,
+          79
+        ],
+        "queries": [
+          "Q-PRESSURE",
+          "Q-COEFFICIENT",
+          "Q-DRIFT-A",
+          "Q-DRIFT-B"
+        ],
+        "query_count": 4
+      },
+      {
+        "volume": "B",
+        "coalesced_interval": [
+          109,
+          145
+        ],
+        "queries": [
+          "CS-LATE-1"
+        ],
+        "query_count": 1
+      }
+    ],
+    "scope_dedup_events": [
+      {
+        "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1#0:17-77",
+        "record_id": "S0004",
+        "classification": "value_changed",
+        "covering_queries": [
+          "Q-DRIFT-A",
+          "Q-DRIFT-B"
+        ],
+        "admitted_change_count": 1,
+        "rule": "多个范围相接/重叠的批准查询同指同一原片，只承认一个实际改动"
+      }
+    ]
+  },
+  "scope_clusters": [
+    {
+      "volume": "B",
+      "coalesced_interval": [
+        9,
+        79
+      ],
+      "queries": [
+        "Q-PRESSURE",
+        "Q-COEFFICIENT",
+        "Q-DRIFT-A",
+        "Q-DRIFT-B"
+      ],
+      "query_count": 4
+    },
+    {
+      "volume": "B",
+      "coalesced_interval": [
+        109,
+        145
+      ],
+      "queries": [
+        "CS-LATE-1"
+      ],
+      "query_count": 1
+    }
+  ],
+  "stats": {
+    "segments_total": 12,
+    "business_value_equal": 2,
+    "encoding_changed": 2,
+    "value_changed": 2,
+    "unknown_extension_unverified": 6,
+    "out_of_scope": 0,
+    "change_records_total": 4,
+    "changes_admitted": 4,
+    "changes_not_admitted": 0,
+    "admitted_changes_after_dedup": 4,
+    "dedup_events": 1,
+    "multi_query_single_slice_events": 1,
+    "legacy_audit_items": 4
+  },
+  "records": [
+    {
+      "record_id": "S0001",
+      "classification": "business_value_equal",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+      "node_type": "INTEGER",
+      "label": "同标签计数（两侧相同）",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+        "unit_range": [
+          4,
+          7
+        ],
+        "value_range": [
+          6,
+          7
+        ],
+        "header_range": [
+          4,
+          6
+        ],
+        "unit_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+        "payload_sha256": null,
+        "unit_hex_head": "02012a",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+        "unit_range": [
+          6,
+          9
+        ],
+        "value_range": [
+          8,
+          9
+        ],
+        "header_range": [
+          6,
+          8
+        ],
+        "unit_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+        "payload_sha256": null,
+        "unit_hex_head": "02012a",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "value_left": {
+        "type": "INTEGER",
+        "exact": "42",
+        "encoding_family": "two-complement",
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_right": {
+        "type": "INTEGER",
+        "exact": "42",
+        "encoding_family": "two-complement",
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_relation": "equal_exact",
+      "encoding_relation": "identical_unit_bytes",
+      "exact_value_equal": true,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": true,
+      "scope_note": null,
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0#0:6-9",
+      "observed_numeric_forms": [],
+      "evidence_status": null,
+      "legacy_match": null,
+      "notes": []
+    },
+    {
+      "record_id": "S0002",
+      "classification": "value_changed",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+      "node_type": "INTEGER",
+      "label": "压力读数（值变更）",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+        "unit_range": [
+          7,
+          10
+        ],
+        "value_range": [
+          9,
+          10
+        ],
+        "header_range": [
+          7,
+          9
+        ],
+        "unit_sha256": "08a5cda812597fcd52a5811faaefde28215dc6c19c4c1615fb2a6e41cc5d91df",
+        "payload_sha256": null,
+        "unit_hex_head": "020164",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+        "unit_range": [
+          9,
+          12
+        ],
+        "value_range": [
+          11,
+          12
+        ],
+        "header_range": [
+          9,
+          11
+        ],
+        "unit_sha256": "aadc844b04238001cd001ea16748bc301b74124d53a18f7705fcbe74f6ed3d79",
+        "payload_sha256": null,
+        "unit_hex_head": "020165",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "value_left": {
+        "type": "INTEGER",
+        "exact": "100",
+        "encoding_family": "two-complement",
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_right": {
+        "type": "INTEGER",
+        "exact": "101",
+        "encoding_family": "two-complement",
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_relation": "different_exact",
+      "encoding_relation": "different_bytes_value_differs",
+      "exact_value_equal": false,
+      "naive_float_collision": false,
+      "approved_by": [
+        "Q-PRESSURE"
+      ],
+      "in_scope": true,
+      "scope_note": "change unit contained in coalesced approved scope of volume(s) B; approved by Q-PRESSURE",
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1#0:9-12",
+      "observed_numeric_forms": [],
+      "evidence_status": null,
+      "legacy_match": null,
+      "notes": []
+    },
+    {
+      "record_id": "S0003",
+      "classification": "encoding_changed",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+      "node_type": "REAL",
+      "label": "系数（REAL 两种合法编码同值）",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+        "unit_range": [
+          10,
+          16
+        ],
+        "value_range": [
+          12,
+          16
+        ],
+        "header_range": [
+          10,
+          12
+        ],
+        "unit_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a",
+        "payload_sha256": null,
+        "unit_hex_head": "090402312e35",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+        "unit_range": [
+          12,
+          17
+        ],
+        "value_range": [
+          14,
+          17
+        ],
+        "header_range": [
+          12,
+          14
+        ],
+        "unit_sha256": "a8ce231f038c5221ba02ad166382d228e1e0a24a3fedb8b88303b7b3aaca8fd3",
+        "payload_sha256": null,
+        "unit_hex_head": "090380ff03",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "value_left": {
+        "type": "REAL",
+        "exact": "3/2",
+        "encoding_family": "decimal",
+        "original_text": "1.5",
+        "naive_float_text": "1.5",
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_right": {
+        "type": "REAL",
+        "exact": "3/2",
+        "encoding_family": "binary",
+        "original_text": null,
+        "naive_float_text": "1.5",
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_relation": "equal_exact",
+      "encoding_relation": "different_encoding_same_exact_value",
+      "exact_value_equal": true,
+      "naive_float_collision": false,
+      "approved_by": [
+        "Q-COEFFICIENT"
+      ],
+      "in_scope": true,
+      "scope_note": "change unit contained in coalesced approved scope of volume(s) B; approved by Q-COEFFICIENT",
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0#0:12-17",
+      "observed_numeric_forms": [],
+      "evidence_status": null,
+      "legacy_match": null,
+      "notes": [
+        "REAL has two legal BER encodings of one exact value; equality is judged on the Fraction, not float rendering."
+      ]
+    },
+    {
+      "record_id": "S0004",
+      "classification": "value_changed",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1",
+      "node_type": "REAL",
+      "label": "漂移（两个确切值普通浮点输出相同）",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1",
+        "unit_range": [
+          16,
+          22
+        ],
+        "value_range": [
+          18,
+          22
+        ],
+        "header_range": [
+          16,
+          18
+        ],
+        "unit_sha256": "d3de908a6dc284f7a6daf3189127452b9b10d20b693ab56e2239404dff1c4b24",
+        "payload_sha256": null,
+        "unit_hex_head": "090402302e31",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1",
+        "unit_range": [
+          17,
+          77
+        ],
+        "value_range": [
+          19,
+          77
+        ],
+        "header_range": [
+          17,
+          19
+        ],
+        "unit_sha256": "027973daecd77116481a2cac384aa37996d102aec2659dc0497ba9daed02faf5",
+        "payload_sha256": null,
+        "unit_hex_head": "093a02302e313030303030303030303030303030303035353531313135313233...",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "value_left": {
+        "type": "REAL",
+        "exact": "1/10",
+        "encoding_family": "decimal",
+        "original_text": "0.1",
+        "naive_float_text": "0.1",
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_right": {
+        "type": "REAL",
+        "exact": "3602879701896397/36028797018963968",
+        "encoding_family": "decimal",
+        "original_text": "0.1000000000000000055511151231257827021181583404541015625",
+        "naive_float_text": "0.1",
+        "payload_sha256": null,
+        "payload_hex": null,
+        "payload_length": null,
+        "special": null
+      },
+      "value_relation": "different_exact",
+      "encoding_relation": "different_bytes_value_differs",
+      "exact_value_equal": false,
+      "naive_float_collision": true,
+      "approved_by": [
+        "Q-DRIFT-A",
+        "Q-DRIFT-B"
+      ],
+      "in_scope": true,
+      "scope_note": "change unit contained in coalesced approved scope of volume(s) B; approved by Q-DRIFT-A, Q-DRIFT-B",
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1#0:17-77",
+      "observed_numeric_forms": [],
+      "evidence_status": null,
+      "legacy_match": null,
+      "notes": [
+        "The two exact REAL values are distinct but their ordinary float output is identical; exact encoding value proves a value change."
+      ]
+    },
+    {
+      "record_id": "S0005",
+      "classification": "business_value_equal",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#0",
+      "node_type": "OCTET_STRING",
+      "label": "净荷校验串（按原净荷相等）",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#0",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#0",
+        "unit_range": [
+          22,
+          54
+        ],
+        "value_range": [
+          24,
+          54
+        ],
+        "header_range": [
+          22,
+          24
+        ],
+        "unit_sha256": "bb905c224c5423642ef4a81b5b138929780cad9d3437f94575c57f3157ba3d73",
+        "payload_sha256": "024e7f22e04dab334c30697f40dfd4a972e6cc8c7a775c7eb57085b3897bfd99",
+        "unit_hex_head": "041e6d6561737572656d656e742d7061796c6f61642d30313233343536373839",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#0",
+        "unit_range": [
+          77,
+          109
+        ],
+        "value_range": [
+          79,
+          109
+        ],
+        "header_range": [
+          77,
+          79
+        ],
+        "unit_sha256": "bb905c224c5423642ef4a81b5b138929780cad9d3437f94575c57f3157ba3d73",
+        "payload_sha256": "024e7f22e04dab334c30697f40dfd4a972e6cc8c7a775c7eb57085b3897bfd99",
+        "unit_hex_head": "041e6d6561737572656d656e742d7061796c6f61642d30313233343536373839",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "value_left": {
+        "type": "OCTET_STRING",
+        "exact": null,
+        "encoding_family": null,
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": "024e7f22e04dab334c30697f40dfd4a972e6cc8c7a775c7eb57085b3897bfd99",
+        "payload_hex": "6d6561737572656d656e742d7061796c6f61642d30313233343536373839",
+        "payload_length": 30,
+        "special": null
+      },
+      "value_right": {
+        "type": "OCTET_STRING",
+        "exact": null,
+        "encoding_family": null,
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": "024e7f22e04dab334c30697f40dfd4a972e6cc8c7a775c7eb57085b3897bfd99",
+        "payload_hex": "6d6561737572656d656e742d7061796c6f61642d30313233343536373839",
+        "payload_length": 30,
+        "special": null
+      },
+      "value_relation": "equal_exact",
+      "encoding_relation": "identical_unit_bytes",
+      "exact_value_equal": true,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": true,
+      "scope_note": null,
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#0#0:77-109",
+      "observed_numeric_forms": [],
+      "evidence_status": null,
+      "legacy_match": null,
+      "notes": []
+    },
+    {
+      "record_id": "S0006",
+      "classification": "encoding_changed",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#1",
+      "node_type": "OCTET_STRING",
+      "label": "分段八位串（编码改变净荷相同）",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#1",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#1",
+        "unit_range": [
+          54,
+          86
+        ],
+        "value_range": [
+          56,
+          86
+        ],
+        "header_range": [
+          54,
+          56
+        ],
+        "unit_sha256": "37ef1d12c5f70b420aa9282c4e243f484ac76ee9ede32a78a7491e9be3fb6839",
+        "payload_sha256": "d1b8c37b2664261bfde2f39e1779f4225ff158208d438ee4fdc68d1d19c236d3",
+        "unit_hex_head": "041e7365676d656e7465642d6f637465742d7061796c6f61642d616263646566",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#1",
+        "unit_range": [
+          109,
+          145
+        ],
+        "value_range": [
+          111,
+          145
+        ],
+        "header_range": [
+          109,
+          111
+        ],
+        "unit_sha256": "032471528617ec56b35f6f32b3740565a2c7b41bc489e8255489677df4e7eedd",
+        "payload_sha256": "d1b8c37b2664261bfde2f39e1779f4225ff158208d438ee4fdc68d1d19c236d3",
+        "unit_hex_head": "2422040f7365676d656e7465642d6f63746574040f2d7061796c6f61642d6162...",
+        "access_mode": "full",
+        "container_range": null
+      },
+      "value_left": {
+        "type": "OCTET_STRING",
+        "exact": null,
+        "encoding_family": null,
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": "d1b8c37b2664261bfde2f39e1779f4225ff158208d438ee4fdc68d1d19c236d3",
+        "payload_hex": "7365676d656e7465642d6f637465742d7061796c6f61642d616263646566",
+        "payload_length": 30,
+        "special": null
+      },
+      "value_right": {
+        "type": "OCTET_STRING",
+        "exact": null,
+        "encoding_family": null,
+        "original_text": null,
+        "naive_float_text": null,
+        "payload_sha256": "d1b8c37b2664261bfde2f39e1779f4225ff158208d438ee4fdc68d1d19c236d3",
+        "payload_hex": "7365676d656e7465642d6f637465742d7061796c6f61642d616263646566",
+        "payload_length": 30,
+        "special": null
+      },
+      "value_relation": "equal_exact",
+      "encoding_relation": "different_encoding_same_exact_value",
+      "exact_value_equal": true,
+      "naive_float_collision": false,
+      "approved_by": [
+        "CS-LATE-1"
+      ],
+      "in_scope": true,
+      "scope_note": "change unit contained in coalesced approved scope of volume(s) B; approved by CS-LATE-1",
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:4:OCTET_STRING#1#0:109-145",
+      "observed_numeric_forms": [],
+      "evidence_status": null,
+      "legacy_match": null,
+      "notes": []
+    },
+    {
+      "record_id": "R-U001-A-0",
+      "classification": "unknown_extension_unverified",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "node_type": null,
+      "label": "允许未知扩展的附着容器",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+        "unit_range": [
+          88,
+          91
+        ],
+        "value_range": [
+          90,
+          91
+        ],
+        "header_range": [
+          88,
+          90
+        ],
+        "unit_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+        "payload_sha256": null,
+        "unit_hex_head": "02012a",
+        "access_mode": "full",
+        "container_range": [
+          86,
+          121
+        ]
+      },
+      "right": null,
+      "value_left": null,
+      "value_right": null,
+      "value_relation": null,
+      "encoding_relation": null,
+      "exact_value_equal": null,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": null,
+      "scope_note": null,
+      "slice_key": "A:working-v1:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0#0:88-91",
+      "observed_numeric_forms": [
+        {
+          "kind": "INTEGER",
+          "exact": "42",
+          "range": [
+            88,
+            91
+          ],
+          "tag": "INTEGER"
+        }
+      ],
+      "evidence_status": "insufficient_semantic_evidence",
+      "legacy_match": null,
+      "notes": [
+        "节点为清单声明的未知扩展承载节点：不宣称语义等价（no semantic equivalence claimed across volumes or known fields）。",
+        "原 BER 完整单元及其附着容器均保留绝对字节区间，可供独立重开核验。"
+      ]
+    },
+    {
+      "record_id": "R-U001-A-1",
+      "classification": "unknown_extension_unverified",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "node_type": null,
+      "label": "允许未知扩展的附着容器",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+        "unit_range": [
+          91,
+          97
+        ],
+        "value_range": [
+          93,
+          97
+        ],
+        "header_range": [
+          91,
+          93
+        ],
+        "unit_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a",
+        "payload_sha256": null,
+        "unit_hex_head": "090402312e35",
+        "access_mode": "full",
+        "container_range": [
+          86,
+          121
+        ]
+      },
+      "right": null,
+      "value_left": null,
+      "value_right": null,
+      "value_relation": null,
+      "encoding_relation": null,
+      "exact_value_equal": null,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": null,
+      "scope_note": null,
+      "slice_key": "A:working-v1:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0#0:91-97",
+      "observed_numeric_forms": [
+        {
+          "kind": "REAL",
+          "exact": "3/2",
+          "float_text": "1.5",
+          "range": [
+            91,
+            97
+          ],
+          "tag": "REAL"
+        }
+      ],
+      "evidence_status": "insufficient_semantic_evidence",
+      "legacy_match": null,
+      "notes": [
+        "节点为清单声明的未知扩展承载节点：不宣称语义等价（no semantic equivalence claimed across volumes or known fields）。",
+        "原 BER 完整单元及其附着容器均保留绝对字节区间，可供独立重开核验。"
+      ]
+    },
+    {
+      "record_id": "R-U001-A-2",
+      "classification": "unknown_extension_unverified",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "node_type": null,
+      "label": "允许未知扩展的附着容器",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "left": {
+        "volume_key": "A",
+        "edition": "working-v1",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+        "unit_range": [
+          97,
+          121
+        ],
+        "value_range": [
+          99,
+          121
+        ],
+        "header_range": [
+          97,
+          99
+        ],
+        "unit_sha256": "ec9a4f9c431352253e2142fd4e8b048bd5da18a6f5159ad54e8415a71b9ae0d0",
+        "payload_sha256": "32b5a2031c4348cb9212f0e702f1aa6b7e5ddecd44105975f8d6a29bcc932629",
+        "unit_hex_head": "041673616d652d657874656e73696f6e2d7061796c6f6164",
+        "access_mode": "full",
+        "container_range": [
+          86,
+          121
+        ]
+      },
+      "right": null,
+      "value_left": null,
+      "value_right": null,
+      "value_relation": null,
+      "encoding_relation": null,
+      "exact_value_equal": null,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": null,
+      "scope_note": null,
+      "slice_key": "A:working-v1:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0#0:97-121",
+      "observed_numeric_forms": [],
+      "evidence_status": "insufficient_semantic_evidence",
+      "legacy_match": null,
+      "notes": [
+        "节点为清单声明的未知扩展承载节点：不宣称语义等价（no semantic equivalence claimed across volumes or known fields）。",
+        "原 BER 完整单元及其附着容器均保留绝对字节区间，可供独立重开核验。"
+      ]
+    },
+    {
+      "record_id": "R-U002-B-0",
+      "classification": "unknown_extension_unverified",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "node_type": null,
+      "label": "允许未知扩展的附着容器",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "left": null,
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+        "unit_range": [
+          147,
+          150
+        ],
+        "value_range": [
+          149,
+          150
+        ],
+        "header_range": [
+          147,
+          149
+        ],
+        "unit_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+        "payload_sha256": null,
+        "unit_hex_head": "02012a",
+        "access_mode": "full",
+        "container_range": [
+          145,
+          180
+        ]
+      },
+      "value_left": null,
+      "value_right": null,
+      "value_relation": null,
+      "encoding_relation": null,
+      "exact_value_equal": null,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": null,
+      "scope_note": null,
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0#0:147-150",
+      "observed_numeric_forms": [
+        {
+          "kind": "INTEGER",
+          "exact": "42",
+          "range": [
+            147,
+            150
+          ],
+          "tag": "INTEGER"
+        }
+      ],
+      "evidence_status": "insufficient_semantic_evidence",
+      "legacy_match": null,
+      "notes": [
+        "节点为清单声明的未知扩展承载节点：不宣称语义等价（no semantic equivalence claimed across volumes or known fields）。",
+        "原 BER 完整单元及其附着容器均保留绝对字节区间，可供独立重开核验。"
+      ]
+    },
+    {
+      "record_id": "R-U002-B-1",
+      "classification": "unknown_extension_unverified",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "node_type": null,
+      "label": "允许未知扩展的附着容器",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "left": null,
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+        "unit_range": [
+          150,
+          156
+        ],
+        "value_range": [
+          152,
+          156
+        ],
+        "header_range": [
+          150,
+          152
+        ],
+        "unit_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a",
+        "payload_sha256": null,
+        "unit_hex_head": "090402312e35",
+        "access_mode": "full",
+        "container_range": [
+          145,
+          180
+        ]
+      },
+      "value_left": null,
+      "value_right": null,
+      "value_relation": null,
+      "encoding_relation": null,
+      "exact_value_equal": null,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": null,
+      "scope_note": null,
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0#0:150-156",
+      "observed_numeric_forms": [
+        {
+          "kind": "REAL",
+          "exact": "3/2",
+          "float_text": "1.5",
+          "range": [
+            150,
+            156
+          ],
+          "tag": "REAL"
+        }
+      ],
+      "evidence_status": "insufficient_semantic_evidence",
+      "legacy_match": null,
+      "notes": [
+        "节点为清单声明的未知扩展承载节点：不宣称语义等价（no semantic equivalence claimed across volumes or known fields）。",
+        "原 BER 完整单元及其附着容器均保留绝对字节区间，可供独立重开核验。"
+      ]
+    },
+    {
+      "record_id": "R-U002-B-2",
+      "classification": "unknown_extension_unverified",
+      "manifest_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "node_type": null,
+      "label": "允许未知扩展的附着容器",
+      "ordinal": 0,
+      "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+      "left": null,
+      "right": {
+        "volume_key": "B",
+        "edition": "working-v2",
+        "file_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+        "container_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0",
+        "unit_range": [
+          156,
+          180
+        ],
+        "value_range": [
+          158,
+          180
+        ],
+        "header_range": [
+          156,
+          158
+        ],
+        "unit_sha256": "ec9a4f9c431352253e2142fd4e8b048bd5da18a6f5159ad54e8415a71b9ae0d0",
+        "payload_sha256": "32b5a2031c4348cb9212f0e702f1aa6b7e5ddecd44105975f8d6a29bcc932629",
+        "unit_hex_head": "041673616d652d657874656e73696f6e2d7061796c6f6164",
+        "access_mode": "full",
+        "container_range": [
+          145,
+          180
+        ]
+      },
+      "value_left": null,
+      "value_right": null,
+      "value_relation": null,
+      "encoding_relation": null,
+      "exact_value_equal": null,
+      "naive_float_collision": false,
+      "approved_by": [],
+      "in_scope": null,
+      "scope_note": null,
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0#0:156-180",
+      "observed_numeric_forms": [],
+      "evidence_status": "insufficient_semantic_evidence",
+      "legacy_match": null,
+      "notes": [
+        "节点为清单声明的未知扩展承载节点：不宣称语义等价（no semantic equivalence claimed across volumes or known fields）。",
+        "原 BER 完整单元及其附着容器均保留绝对字节区间，可供独立重开核验。"
+      ]
+    }
+  ],
+  "admitted_changes": [
+    "S0002",
+    "S0003",
+    "S0004",
+    "S0006"
+  ],
+  "changes_not_admitted": [],
+  "dedup_events": [
+    {
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1#0:17-77",
+      "record_id": "S0004",
+      "classification": "value_changed",
+      "covering_queries": [
+        "Q-DRIFT-A",
+        "Q-DRIFT-B"
+      ],
+      "admitted_change_count": 1,
+      "rule": "多个范围相接/重叠的批准查询同指同一原片，只承认一个实际改动"
+    }
+  ],
+  "scope_dedup_events": [
+    {
+      "slice_key": "B:working-v2:/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#1#0:17-77",
+      "record_id": "S0004",
+      "classification": "value_changed",
+      "covering_queries": [
+        "Q-DRIFT-A",
+        "Q-DRIFT-B"
+      ],
+      "admitted_change_count": 1,
+      "rule": "多个范围相接/重叠的批准查询同指同一原片，只承认一个实际改动"
+    }
+  ],
+  "legacy_audit": [
+    {
+      "legacy_index": 0,
+      "legacy_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#0",
+      "legacy_value": 42,
+      "legacy_assumption": "known_measurement_equal",
+      "inside_unknown_extension": false,
+      "matched_unknown_slice": null,
+      "problem": "legacy item references a known structural path; value judged by the same exact rules",
+      "corrected_classification": null,
+      "action": "keep as known-field comparison; cross-check against the new report"
+    },
+    {
+      "legacy_index": 1,
+      "legacy_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:9:REAL#0",
+      "legacy_value": 1.5,
+      "legacy_assumption": "known_measurement_equal",
+      "inside_unknown_extension": false,
+      "matched_unknown_slice": null,
+      "problem": "legacy item references a known structural path; value judged by the same exact rules",
+      "corrected_classification": null,
+      "action": "keep as known-field comparison; cross-check against the new report"
+    },
+    {
+      "legacy_index": 2,
+      "legacy_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0/U:2:INTEGER#0",
+      "legacy_value": 42,
+      "legacy_assumption": "known_measurement_expansion",
+      "inside_unknown_extension": true,
+      "matched_unknown_slice": {
+        "record_id": "R-U001-A-0",
+        "kind": "INTEGER",
+        "exact": "42",
+        "range": [
+          88,
+          91
+        ],
+        "tag": "INTEGER"
+      },
+      "problem": "legacy comparison expanded a number inside a manifest-declared unknown extension as a known measurement",
+      "corrected_classification": "unknown_extension_unverified",
+      "action": "quarantine as unknown_extension_unverified; retain unit+container locators; do not claim semantic equivalence"
+    },
+    {
+      "legacy_index": 3,
+      "legacy_path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/C:2#0/U:9:REAL#0",
+      "legacy_value": 1.5,
+      "legacy_assumption": "known_measurement_expansion",
+      "inside_unknown_extension": true,
+      "matched_unknown_slice": {
+        "record_id": "R-U001-A-1",
+        "kind": "REAL",
+        "exact": "3/2",
+        "float_text": "1.5",
+        "range": [
+          91,
+          97
+        ],
+        "tag": "REAL"
+      },
+      "problem": "legacy comparison expanded a number inside a manifest-declared unknown extension as a known measurement",
+      "corrected_classification": "unknown_extension_unverified",
+      "action": "quarantine as unknown_extension_unverified; retain unit+container locators; do not claim semantic equivalence"
+    }
+  ],
+  "expansion": {
+    "access_mode": "full_parse_for_working_volumes",
+    "working_volumes": {
+      "A": {
+        "bytes_total": 121,
+        "bytes_read": 121,
+        "read_calls": 1,
+        "nodes_header_inspected": 0,
+        "nodes_full_expanded": 0,
+        "peak_buffer_bytes": 121,
+        "ranges_read_count": 0,
+        "ranges_read": [],
+        "fraction_of_volume_read": 1.0
+      },
+      "B": {
+        "bytes_total": 180,
+        "bytes_read": 180,
+        "read_calls": 1,
+        "nodes_header_inspected": 0,
+        "nodes_full_expanded": 0,
+        "peak_buffer_bytes": 180,
+        "ranges_read_count": 0,
+        "ranges_read": [],
+        "fraction_of_volume_read": 1.0
+      }
+    },
+    "large_sealed_volumes": "use `berdiff` bounded slicing (see package slice-audit.json / slicewalk)"
+  },
+  "reopen": {
+    "verify_command": "python -m berdiff.cli verify --report <report.json> --package-root <package>",
+    "guarantee": "Every locator references absolute half-open byte intervals; verify re-reads each unit and recomputes sha256."
+  }
+}

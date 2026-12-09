@@ -1,0 +1,224 @@
+{
+  "overall_ok": true,
+  "checked_refs": 18,
+  "mismatches": [],
+  "permission_errors": [],
+  "checks": [
+    {
+      "record_id": "S0001",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        4,
+        7
+      ],
+      "expected_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+      "ok": true,
+      "actual_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3"
+    },
+    {
+      "record_id": "S0001",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        6,
+        9
+      ],
+      "expected_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+      "ok": true,
+      "actual_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3"
+    },
+    {
+      "record_id": "S0002",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        7,
+        10
+      ],
+      "expected_sha256": "08a5cda812597fcd52a5811faaefde28215dc6c19c4c1615fb2a6e41cc5d91df",
+      "ok": true,
+      "actual_sha256": "08a5cda812597fcd52a5811faaefde28215dc6c19c4c1615fb2a6e41cc5d91df"
+    },
+    {
+      "record_id": "S0002",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        9,
+        12
+      ],
+      "expected_sha256": "aadc844b04238001cd001ea16748bc301b74124d53a18f7705fcbe74f6ed3d79",
+      "ok": true,
+      "actual_sha256": "aadc844b04238001cd001ea16748bc301b74124d53a18f7705fcbe74f6ed3d79"
+    },
+    {
+      "record_id": "S0003",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        10,
+        16
+      ],
+      "expected_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a",
+      "ok": true,
+      "actual_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a"
+    },
+    {
+      "record_id": "S0003",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        12,
+        17
+      ],
+      "expected_sha256": "a8ce231f038c5221ba02ad166382d228e1e0a24a3fedb8b88303b7b3aaca8fd3",
+      "ok": true,
+      "actual_sha256": "a8ce231f038c5221ba02ad166382d228e1e0a24a3fedb8b88303b7b3aaca8fd3"
+    },
+    {
+      "record_id": "S0004",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        16,
+        22
+      ],
+      "expected_sha256": "d3de908a6dc284f7a6daf3189127452b9b10d20b693ab56e2239404dff1c4b24",
+      "ok": true,
+      "actual_sha256": "d3de908a6dc284f7a6daf3189127452b9b10d20b693ab56e2239404dff1c4b24"
+    },
+    {
+      "record_id": "S0004",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        17,
+        77
+      ],
+      "expected_sha256": "027973daecd77116481a2cac384aa37996d102aec2659dc0497ba9daed02faf5",
+      "ok": true,
+      "actual_sha256": "027973daecd77116481a2cac384aa37996d102aec2659dc0497ba9daed02faf5"
+    },
+    {
+      "record_id": "S0005",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        22,
+        54
+      ],
+      "expected_sha256": "bb905c224c5423642ef4a81b5b138929780cad9d3437f94575c57f3157ba3d73",
+      "ok": true,
+      "actual_sha256": "bb905c224c5423642ef4a81b5b138929780cad9d3437f94575c57f3157ba3d73"
+    },
+    {
+      "record_id": "S0005",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        77,
+        109
+      ],
+      "expected_sha256": "bb905c224c5423642ef4a81b5b138929780cad9d3437f94575c57f3157ba3d73",
+      "ok": true,
+      "actual_sha256": "bb905c224c5423642ef4a81b5b138929780cad9d3437f94575c57f3157ba3d73"
+    },
+    {
+      "record_id": "S0006",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        54,
+        86
+      ],
+      "expected_sha256": "37ef1d12c5f70b420aa9282c4e243f484ac76ee9ede32a78a7491e9be3fb6839",
+      "ok": true,
+      "actual_sha256": "37ef1d12c5f70b420aa9282c4e243f484ac76ee9ede32a78a7491e9be3fb6839"
+    },
+    {
+      "record_id": "S0006",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        109,
+        145
+      ],
+      "expected_sha256": "032471528617ec56b35f6f32b3740565a2c7b41bc489e8255489677df4e7eedd",
+      "ok": true,
+      "actual_sha256": "032471528617ec56b35f6f32b3740565a2c7b41bc489e8255489677df4e7eedd"
+    },
+    {
+      "record_id": "R-U001-A-0",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        88,
+        91
+      ],
+      "expected_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+      "ok": true,
+      "actual_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3"
+    },
+    {
+      "record_id": "R-U001-A-1",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        91,
+        97
+      ],
+      "expected_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a",
+      "ok": true,
+      "actual_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a"
+    },
+    {
+      "record_id": "R-U001-A-2",
+      "side": "left",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "unit_range": [
+        97,
+        121
+      ],
+      "expected_sha256": "ec9a4f9c431352253e2142fd4e8b048bd5da18a6f5159ad54e8415a71b9ae0d0",
+      "ok": true,
+      "actual_sha256": "ec9a4f9c431352253e2142fd4e8b048bd5da18a6f5159ad54e8415a71b9ae0d0"
+    },
+    {
+      "record_id": "R-U002-B-0",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        147,
+        150
+      ],
+      "expected_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3",
+      "ok": true,
+      "actual_sha256": "77a82a9cddd518edfe671c1d8f9afb5b8ea0eac66cdc8c591e4ae7985828f9f3"
+    },
+    {
+      "record_id": "R-U002-B-1",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        150,
+        156
+      ],
+      "expected_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a",
+      "ok": true,
+      "actual_sha256": "9da229aff0c8eaa77c76d72ab417c325cd44b38c9a6e205aea2c2e3232d73d7a"
+    },
+    {
+      "record_id": "R-U002-B-2",
+      "side": "right",
+      "file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "unit_range": [
+        156,
+        180
+      ],
+      "expected_sha256": "ec9a4f9c431352253e2142fd4e8b048bd5da18a6f5159ad54e8415a71b9ae0d0",
+      "ok": true,
+      "actual_sha256": "ec9a4f9c431352253e2142fd4e8b048bd5da18a6f5159ad54e8415a71b9ae0d0"
+    }
+  ]
+}

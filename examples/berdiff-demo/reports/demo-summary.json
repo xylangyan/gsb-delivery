@@ -1,0 +1,163 @@
+{
+  "package": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package",
+  "generated": {
+    "root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package",
+    "paths": {
+      "manifest": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/manifest.json",
+      "volume_a": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v1.ber",
+      "volume_b": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/measurement-v2.ber",
+      "archive": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/sealed-archive.ber",
+      "initial_queries": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/approvals/queries-initial.json",
+      "late_signature": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/signatures/late-signature-CS-LATE-1.json",
+      "legacy": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/legacy/old-comparison.json",
+      "slice_audit": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/slice-audit.json"
+    },
+    "ranges": {
+      "pressure": [
+        9,
+        12
+      ],
+      "coefficient": [
+        12,
+        17
+      ],
+      "drift": [
+        17,
+        77
+      ],
+      "segmented": [
+        109,
+        145
+      ],
+      "archive_target": [
+        10,
+        14
+      ]
+    },
+    "slice_audit": {
+      "archive_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/package/volumes/sealed-archive.ber",
+      "archive_size": 37966,
+      "approved_slice": [
+        10,
+        14
+      ],
+      "target_info": {
+        "path": "/U:16:SEQUENCE#0/U:16:SEQUENCE#0/U:2:INTEGER#1",
+        "unit_range": [
+          10,
+          14
+        ]
+      },
+      "accounting": {
+        "bytes_total": 37966,
+        "bytes_read": 4,
+        "read_calls": 1,
+        "nodes_header_inspected": 0,
+        "nodes_full_expanded": 1,
+        "peak_buffer_bytes": 4,
+        "ranges_read_count": 1,
+        "ranges_read": [
+          [
+            10,
+            14
+          ]
+        ],
+        "fraction_of_volume_read": 0.000105
+      },
+      "extracted_unit_count": 1,
+      "extracted_unit_ranges": [
+        [
+          10,
+          14
+        ]
+      ]
+    }
+  },
+  "reports": [
+    {
+      "revision": "v1",
+      "json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/reports/berdiff-report-v1.json",
+      "markdown": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/reports/berdiff-report-v1.md",
+      "verify": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/reports/berdiff-verify-v1.json",
+      "stats": {
+        "segments_total": 12,
+        "business_value_equal": 2,
+        "encoding_changed": 2,
+        "value_changed": 2,
+        "unknown_extension_unverified": 6,
+        "out_of_scope": 0,
+        "change_records_total": 4,
+        "changes_admitted": 3,
+        "changes_not_admitted": 1,
+        "admitted_changes_after_dedup": 3,
+        "dedup_events": 1,
+        "multi_query_single_slice_events": 1,
+        "legacy_audit_items": 4
+      },
+      "verification_ok": true,
+      "permission_errors": [],
+      "approval_query_ids": [
+        "Q-PRESSURE",
+        "Q-COEFFICIENT",
+        "Q-DRIFT-A",
+        "Q-DRIFT-B"
+      ],
+      "legacy_items_audited": 4
+    },
+    {
+      "revision": "v2",
+      "json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/reports/berdiff-report-v2.json",
+      "markdown": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/reports/berdiff-report-v2.md",
+      "verify": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409/workspace/examples/berdiff-demo/reports/berdiff-verify-v2.json",
+      "stats": {
+        "segments_total": 12,
+        "business_value_equal": 2,
+        "encoding_changed": 2,
+        "value_changed": 2,
+        "unknown_extension_unverified": 6,
+        "out_of_scope": 0,
+        "change_records_total": 4,
+        "changes_admitted": 4,
+        "changes_not_admitted": 0,
+        "admitted_changes_after_dedup": 4,
+        "dedup_events": 1,
+        "multi_query_single_slice_events": 1,
+        "legacy_audit_items": 4
+      },
+      "verification_ok": true,
+      "permission_errors": [],
+      "approval_query_ids": [
+        "Q-PRESSURE",
+        "Q-COEFFICIENT",
+        "Q-DRIFT-A",
+        "Q-DRIFT-B",
+        "CS-LATE-1"
+      ],
+      "legacy_items_audited": 4
+    }
+  ],
+  "expectations": {
+    "four_classes_present": true,
+    "dual_real_encoding_equal_value": "coefficient -> encoding_changed exact 3/2",
+    "float_collision_value_change": "drift -> value_changed naive_float_collision",
+    "multi_query_single_change": "drift admitted once with Q-DRIFT-A+Q-DRIFT-B",
+    "late_signature_scope_only": "segmented admitted only in v2 via CS-LATE-1",
+    "old_reports_immutable": "berdiff-report-v1.* remains after v2 generation",
+    "bounded_archive_slice": {
+      "bytes_total": 37966,
+      "bytes_read": 4,
+      "read_calls": 1,
+      "nodes_header_inspected": 0,
+      "nodes_full_expanded": 1,
+      "peak_buffer_bytes": 4,
+      "ranges_read_count": 1,
+      "ranges_read": [
+        [
+          10,
+          14
+        ]
+      ],
+      "fraction_of_volume_read": 0.000105
+    }
+  }
+}

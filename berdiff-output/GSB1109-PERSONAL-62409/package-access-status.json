@@ -1,0 +1,6 @@
+{
+  "package": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409",
+  "accessible": false,
+  "error": "PermissionError: [Errno 1] Operation not permitted: '/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62409'",
+  "diagnosis": "The agent process runs under the GSB worker seatbelt profile which denies file-read-data outside the workspace and the worker home. The question package is readable by the unsandboxed collector/reviewer; rerun this command outside the confined worker (or grant the package path) to emit the authoritative report."
+}

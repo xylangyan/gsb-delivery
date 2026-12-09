@@ -1,0 +1,73 @@
+{
+  "schema": "gsb1109.approved-query-set/v1",
+  "queries": [
+    {
+      "schema": "gsb1109.approved-query/v1",
+      "query_id": "Q-PRESSURE",
+      "status": "approved",
+      "signer": "measurement-approval-board",
+      "signed_at": "2026-12-09T10:00:00Z",
+      "note": "批准比较 pressure 原片",
+      "scope": {
+        "volume": "B",
+        "slices": [
+          {
+            "start": 9,
+            "end": 12
+          }
+        ]
+      }
+    },
+    {
+      "schema": "gsb1109.approved-query/v1",
+      "query_id": "Q-COEFFICIENT",
+      "status": "approved",
+      "signer": "measurement-approval-board",
+      "signed_at": "2026-12-09T10:00:00Z",
+      "note": "批准比较 coefficient 两种 REAL 编码原片",
+      "scope": {
+        "volume": "B",
+        "slices": [
+          {
+            "start": 12,
+            "end": 17
+          }
+        ]
+      }
+    },
+    {
+      "schema": "gsb1109.approved-query/v1",
+      "query_id": "Q-DRIFT-A",
+      "status": "approved",
+      "signer": "measurement-approval-board",
+      "signed_at": "2026-12-09T10:00:00Z",
+      "note": "漂移原片批准查询 A（范围相接）",
+      "scope": {
+        "volume": "B",
+        "slices": [
+          {
+            "start": 17,
+            "end": 77
+          }
+        ]
+      }
+    },
+    {
+      "schema": "gsb1109.approved-query/v1",
+      "query_id": "Q-DRIFT-B",
+      "status": "approved",
+      "signer": "secondary-review-board",
+      "signed_at": "2026-12-09T10:05:00Z",
+      "note": "漂移原片批准查询 B（与 A 相接/重叠，同指一个原片）",
+      "scope": {
+        "volume": "B",
+        "slices": [
+          {
+            "start": 18,
+            "end": 79
+          }
+        ]
+      }
+    }
+  ]
+}
