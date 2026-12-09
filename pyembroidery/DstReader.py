@@ -41,7 +41,15 @@ def process_header_info(out, prefix, value):
         out.metadata("copyright", value)
     elif prefix == "TC":
         values = [x.strip() for x in value.split(",")]
-        out.add_thread({"hex": values[0], "description": values[1], "catalog": values[2]})
+        while len(values) < 3:
+            values.append("")
+        out.add_thread(
+            {
+                "hex": values[0],
+                "description": values[1] if values[1] else None,
+                "catalog": values[2] if values[2] else None,
+            }
+        )
     else:
         out.metadata(prefix, value)
 

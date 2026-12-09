@@ -142,8 +142,6 @@ def write_stitch(f, dx, dy):
 
 def pec_encode(pattern, f):
     color_two = True
-    jumping = True
-    init = True
     stitches = pattern.stitches
     xx = 0
     yy = 0
@@ -156,21 +154,10 @@ def pec_encode(pattern, f):
         xx += dx
         yy += dy
         if data == STITCH:
-            if jumping:
-                if dx != 0 and dy != 0:
-                    write_stitch(f, 0, 0)
-                jumping = False
             write_stitch(f, dx, dy)
         elif data == JUMP:
-            jumping = True
-            if init:
-                write_jump(f, dx, dy)
-            else:
-                write_trimjump(f, dx, dy)
+            write_jump(f, dx, dy)
         elif data == COLOR_CHANGE:
-            if jumping:
-                write_stitch(f, 0, 0)
-                jumping = False
             f.write(b"\xfe\xb0")
             if color_two:
                 f.write(b"\x02")
@@ -180,8 +167,7 @@ def pec_encode(pattern, f):
         elif data == STOP:
             pass  # These will already be processed into duplicate colors.
         elif data == TRIM:
-            pass
+            write_trimjump(f, dx, dy)
         elif data == END:
             f.write(b"\xff")
             break
-        init = False

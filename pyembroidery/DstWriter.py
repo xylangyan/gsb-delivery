@@ -156,7 +156,13 @@ def write(pattern, f, settings=None):
                 write_string_utf8(
                     f,
                     "TC:%s,%s,%s\r"
-                    % (thread.hex_color(), thread.description, thread.catalog_number),
+                    % (
+                        thread.hex_color(),
+                        thread.description if thread.description is not None else "",
+                        thread.catalog_number
+                        if thread.catalog_number is not None
+                        else "",
+                    ),
                 )
     f.write(b"\x1a")
     for i in range(f.tell(), DSTHEADERSIZE):

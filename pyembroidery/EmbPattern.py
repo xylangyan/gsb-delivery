@@ -623,7 +623,7 @@ class EmbPattern:
             if dy is None:
                 dy = 0
             self.add_command(MATRIX_TRANSLATE, dx, dy)
-        if sx is not None or sx is not None:
+        if sx is not None or sy is not None:
             if sx is None:
                 sx = sy
             if sy is None:
@@ -838,20 +838,23 @@ class EmbPattern:
     def get_pattern_merge_jumps(self):
         """Returns a pattern with all multiple jumps merged."""
         new_pattern = EmbPattern()
-        i = -1
-        ie = len(self.stitches) - 1
-        stitch_break = False
+        i = 0
+        ie = len(self.stitches)
         while i < ie:
-            i += 1
             stitch = self.stitches[i]
             command = stitch[2] & COMMAND_MASK
             if command == JUMP:
-                if stitch_break:
-                    continue
-                new_pattern.add_command(STITCH_BREAK)
-                stitch_break = True
+                last_jump = stitch
+                i += 1
+                while i < ie and (self.stitches[i][2] & COMMAND_MASK) == JUMP:
+                    last_jump = self.stitches[i]
+                    i += 1
+                new_pattern.add_stitch_absolute(
+                    STITCH_BREAK, last_jump[0], last_jump[1]
+                )
                 continue
             new_pattern.add_stitch_absolute(stitch[2], stitch[0], stitch[1])
+            i += 1
         new_pattern.threadlist.extend(self.threadlist)
         new_pattern.extras.update(self.extras)
         return new_pattern

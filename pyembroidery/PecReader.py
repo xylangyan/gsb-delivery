@@ -151,7 +151,8 @@ def read_pec_stitches(f, out):
             out.move(x, y)
         elif trim:
             out.trim()
-            out.move(x, y)
+            if x != 0 or y != 0:
+                out.move(x, y)
         else:
             out.stitch(x, y)
     out.end()
