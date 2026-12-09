@@ -1,4 +1,6 @@
 from . import biff12
+from .blank import BLANK
+from .cells import CellRecord
 from collections import namedtuple
 
 class Handler(object):
@@ -98,8 +100,6 @@ class RowHandler(Handler):
 
 
 class CellHandler(Handler):
-  cls = namedtuple('c', ['c', 'v', 'f', 'style'])
-
   def __init__(self):
     super(CellHandler, self).__init__()
 
@@ -107,25 +107,86 @@ class CellHandler(Handler):
     col = reader.read_int()
     style = reader.read_int()
     val = None
-    if recid == biff12.NUM:
-      val = reader.read_float()
+    kind = None
+    formula = False
+    raw = None
+    stored_form = None
+    exact = None
+    formula_bytes = None
+    unresolved = False
+    if recid == biff12.BLANK:
+      val = BLANK
+      kind = 'blank'
+    elif recid == biff12.NUM:
+      val, raw, evidence = reader.read_rk()
+      if evidence is None:
+        unresolved = True
+        kind = 'number'
+      else:
+        kind = 'number'
+        stored_form = evidence['form']
+        exact = evidence['exact']
     elif recid == biff12.BOOLERR:
-      val = hex(reader.read_byte())
+      code = reader.read_byte()
+      flag = reader.read_byte()
+      if flag is None:
+        unresolved = True
+        val = hex(code) if code is not None else None
+        kind = 'error'
+      elif flag:
+        val = hex(code) if code is not None else None
+        kind = 'error'
+      else:
+        val = (code != 0) if code is not None else None
+        kind = 'bool'
     elif recid == biff12.BOOL:
-      val = reader.read_byte() != 0
+      byte = reader.read_byte()
+      val = byte != 0 if byte is not None else None
+      kind = 'bool'
     elif recid == biff12.FLOAT:
       val = reader.read_double()
+      kind = 'number'
+      stored_form = 'float64'
+      exact = val
     elif recid == biff12.STRING:
+      reader.skip(1)
       val = reader.read_int()
+      kind = 'string'
     elif recid == biff12.FORMULA_STRING:
       val = reader.read_string()
+      kind = 'formula_string'
+      formula = True
+      formula_bytes = reader.read_remaining(reclen)
     elif recid == biff12.FORMULA_FLOAT:
       val = reader.read_double()
+      kind = 'formula_number'
+      formula = True
+      stored_form = 'float64'
+      exact = val
+      formula_bytes = reader.read_remaining(reclen)
     elif recid == biff12.FORMULA_BOOL:
-      val = reader.read_byte() != 0
+      byte = reader.read_byte()
+      val = byte != 0 if byte is not None else None
+      kind = 'formula_bool'
+      formula = True
+      formula_bytes = reader.read_remaining(reclen)
     elif recid == biff12.FORMULA_BOOLERR:
-      val = hex(reader.read_byte())
-    return self.cls._make([col, val, None, style])
+      code = reader.read_byte()
+      flag = reader.read_byte()
+      formula = True
+      if flag is None:
+        unresolved = True
+        val = hex(code) if code is not None else None
+        kind = 'formula_error'
+      elif flag:
+        val = hex(code) if code is not None else None
+        kind = 'formula_error'
+      else:
+        val = (code != 0) if code is not None else None
+        kind = 'formula_bool'
+      formula_bytes = reader.read_remaining(reclen)
+    return CellRecord(col, val, None, style, kind, formula, raw, unresolved,
+                      formula_bytes, stored_form, exact)
 
 
 class HyperlinkHandler(Handler):

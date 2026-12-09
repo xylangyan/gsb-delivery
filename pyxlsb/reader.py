@@ -3,12 +3,15 @@ import os
 import struct
 from . import biff12
 from .handlers import *
+from collections import namedtuple
 
 uint8_t = struct.Struct('<B')
 uint16_t = struct.Struct('<H')
 int32_t = struct.Struct('<i')
 uint32_t = struct.Struct('<I')
 double_t = struct.Struct('<d')
+
+Record = namedtuple('Record', ['recid', 'value', 'start', 'data_start', 'length', 'payload'])
 
 class RecordReader(object):
   def __init__(self, buf, enc='utf-16'):
@@ -51,19 +54,35 @@ class RecordReader(object):
       return None
     return uint8_t.unpack(byte)[0]
 
-  def read_float(self):
+  def read_rk(self):
     buff = self._fp.read(4)
     if len(buff) < 4:
-      return None
-    v = 0.0
+      return None, None, None
+    raw = buff
     intval = int32_t.unpack(buff)[0]
     if intval & 0x02 != 0:
       v = float(intval >> 2)
+      form = 'integer'
+      exact = intval >> 2
     else:
       v = double_t.unpack(b'\x00\x00\x00\x00' + uint32_t.pack(intval & 0xFFFFFFFC))[0]
+      form = 'double'
+      exact = v
     if intval & 0x01 != 0:
       v /= 100
+      exact = exact / 100.0 if isinstance(exact, float) else exact / 100.0
+      form = form + '-100'
+    return v, raw, {'form': form, 'exact': exact, 'word': intval}
+
+  def read_float(self):
+    v, _, _ = self.read_rk()
     return v
+
+  def read_remaining(self, reclen):
+    pos = self._fp.tell()
+    if reclen <= pos:
+      return b''
+    return self._fp.read(reclen - pos)
 
   def read_double(self):
     buff = self._fp.read(8)
@@ -182,6 +201,53 @@ class BIFF12Reader(object):
       if self._debug:
         print('{:08X}  {:04X}  {:<6} {} {}'.format(pos, recid, reclen, ' '.join('{:02X}'.format(b) for b in recdata), ret))
     return (recid, ret)
+
+  def records(self, start=None, stop=None):
+    """Yield decoded records, with byte offsets, from ``start`` to ``stop``."""
+    if start is not None:
+      self.seek(start)
+    while True:
+      if stop is not None and self.tell() >= stop:
+        return
+      start_pos = self.tell()
+      recid = self.read_id()
+      reclen = self.read_len()
+      if recid is None or reclen is None:
+        return
+      data_start = self.tell()
+      if stop is not None and data_start > stop:
+        return
+      recdata = self._fp.read(reclen)
+      if len(recdata) < reclen:
+        return
+      with RecordReader(recdata) as reader:
+        value = (self.handlers.get(recid) or Handler()).read(reader, recid, reclen)
+      yield Record(recid, value, start_pos, data_start, reclen, recdata)
+
+  def scan(self, start=None, stop=None):
+    """Yield ``(recid, length, start, data_start, payload)`` without decoding."""
+    if start is not None:
+      self.seek(start)
+    while True:
+      if stop is not None and self.tell() >= stop:
+        return
+      start_pos = self.tell()
+      recid = self.read_id()
+      reclen = self.read_len()
+      if recid is None or reclen is None:
+        return
+      data_start = self.tell()
+      if stop is not None and data_start + reclen > stop:
+        return
+      payload = self._fp.read(reclen)
+      if len(payload) < reclen:
+        return
+      yield recid, reclen, start_pos, data_start, payload
+
+  def read_row_number(self, payload):
+    if len(payload) < 4:
+      return None
+    return uint32_t.unpack(payload[:4])[0]
 
   def close(self):
     self._fp.close()

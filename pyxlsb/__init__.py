@@ -1,14 +1,25 @@
+from .approval import Approval, ApprovalLedger, make_approval
+from .blank import BLANK
+from .cells import Cell
 from .handlers import Handler
+from .query import (CursorQueryMismatchError, DataChangedError,
+                    LayoutVersionError, RegionPage, RegionQuery,
+                    RegionReceipt, query_pages, region_query)
 from .reader import BIFF12Reader
 from .workbook import Workbook
-from .worksheet import Worksheet
+from .worksheet import HeaderVersion, Layout, RegionReport, SheetIdentity, Worksheet
 
 __version__ = '1.0.11'
 
-def open_workbook(name, debug=False):
+
+def open_workbook(name, debug=False, layouts=None, approved_versions=None,
+                  revision=None):
   from zipfile import ZipFile
   zf = ZipFile(name, 'r')
-  return Workbook(fp=zf, debug=debug)
+  source = name
+  return Workbook(fp=zf, debug=debug, source=source, layouts=layouts,
+                  approved_versions=approved_versions, revision=revision)
+
 
 def convert_date(date):
   if not isinstance(date, int) and not isinstance(date, float):
