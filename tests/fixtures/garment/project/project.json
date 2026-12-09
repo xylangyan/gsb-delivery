@@ -1,0 +1,81 @@
+{
+  "format": "gsb-garment-project/1",
+  "project_id": "GSB1109-PERSONAL-62419-demo",
+  "name": "Two-panel garment with signed center seam",
+  "units": "cm",
+  "current_version": null,
+  "pieces": [
+    {
+      "id": "panel_left",
+      "obj": "pieces/panel_left.obj",
+      "mtl": "pieces/panel_left.mtl",
+      "role": "left-panel",
+      "display_name": "Left panel",
+      "transform": {
+        "matrix": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "units": "cm",
+        "signer": "pattern-room",
+        "signature": "59c11fd551790db0132fbce30bf1f5ef33dbd7e781a1e7084c10aec5db5b3eb8",
+        "note": ""
+      }
+    },
+    {
+      "id": "panel_right",
+      "obj": "pieces/panel_right.obj",
+      "mtl": "pieces/panel_right.mtl",
+      "role": "right-panel",
+      "display_name": "Right panel",
+      "transform": {
+        "matrix": [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "units": "cm",
+        "signer": "pattern-room",
+        "signature": "8aca43489e013d45ff0e649085e445ba34fa9941cae78ab44636684fc69a240a",
+        "note": "mirror across x axis"
+      }
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam_center",
+      "ticket": "tickets/seam_center.json",
+      "connected_to": []
+    }
+  ],
+  "metadata": {
+    "scenario": "two-panels-mirror-colliding-materials"
+  }
+}

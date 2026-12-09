@@ -1,0 +1,41 @@
+{
+  "format": "gsb-garment-seam-ticket/1",
+  "ticket_id": "TKT-center-001",
+  "seam_id": "seam_center",
+  "version": 1,
+  "name": "Signed center seam pairs",
+  "signed_by": "pattern-room",
+  "signature": "90ac6ebd76e0c3f10e154dcefe45e04ef8c6ca0152f5fe871f89c18fee7202bc",
+  "created_at": null,
+  "updated_at": null,
+  "metadata": {
+    "units": "cm",
+    "note": "Only the two true seam endpoints are ticketed."
+  },
+  "pairs": [
+    {
+      "id": "S1-bottom",
+      "a": {
+        "piece": "panel_left",
+        "vertex": 2
+      },
+      "b": {
+        "piece": "panel_right",
+        "vertex": 2
+      },
+      "note": "bottom seam endpoint; shared position, distinct UVs"
+    },
+    {
+      "id": "S2-top",
+      "a": {
+        "piece": "panel_left",
+        "vertex": 3
+      },
+      "b": {
+        "piece": "panel_right",
+        "vertex": 3
+      },
+      "note": "top seam endpoint; shared position, distinct UVs"
+    }
+  ]
+}

@@ -31,7 +31,7 @@ setup(
         'Topic :: Multimedia :: Graphics :: 3D Rendering',
         'Topic :: Software Development :: Libraries :: Python Modules',
     ],
-    packages=['pywavefront'],
+    packages=['pywavefront', 'pywavefront.garment'],
     python_requires='>=3.4',
     extras_require={
         'visualization': ['pyglet'],

@@ -181,6 +181,51 @@ The following presumes you are using [Blender](http://www.blender.org/) to gener
 * Export the mesh from Blender using the Wavefront format, including normals.
 * Reference your `*.obj` file as in the pywavefront example above.
 
+## Garment composition (signed seam tickets)
+
+`pywavefront.garment` composes two or more OBJ cut pieces into one archived
+garment driven by explicit, optionally signed seam tickets. A ticket lists the
+original corners (`piece_id` + 1-based `v` index) that must share one position
+index; coincident corners that are not ticketed keep their own indices. At a
+shared position, per-corner UVs, shading normals and materials are preserved
+along each face's original boundary. Mirrored placements (negative determinant)
+get their face winding reversed and their normals transformed with the
+inverse-transpose matrix, so the finished mesh faces outward. Materials are
+identified by configuration fingerprint: equal display names with different
+`Kd`/map settings are emitted as distinct archive materials with provenance.
+
+The archive is a standard `garment.obj` + `garment.mtl` + `manifest.json` that
+loads with the ordinary `Wavefront` reader; the manifest records shared vertex
+groups, face winding, per-corner UVs, per-piece units/orientation and material
+sources, and every face's original file/line/corners. A ticket that collapses a
+real face raises `DegenerateFaceError` carrying the original face and the
+conflicting geometry; the previous legal archive stays on disk and can be
+reopened. Local ticket edits read/write only the connected seam, the adjacent
+faces' materials and the append-only session history.
+
+```python
+from pywavefront.garment import GarmentSession, write_demo_project
+
+write_demo_project("garment-project")          # canonical two-panel scenario
+session = GarmentSession("garment-project")
+assembly = session.compose()                   # validates tickets, writes archive + version
+report = session.reopen_last_valid()           # last legal total after a rejected ticket
+```
+
+The same workflow is available from the command line:
+
+```bash
+python -m pywavefront.garment demo --out garment-project
+python -m pywavefront.garment build --project garment-project
+python -m pywavefront.garment inspect --archive garment-project/archive
+python -m pywavefront.garment edit --project garment-project --seam seam_center \
+    --add-pair panel_left:5|panel_right:5
+```
+
+See `examples/garment_compose.py` and `tests/test_garment.py` for the full
+scenario (mirrored panel, ticketed vs. accidental coincidence, colliding
+material names, degenerate-ticket rejection and scoped local edits).
+
 ## Tests
 
 All tests can be found in the `tests` directory. To run the tests:
