@@ -441,6 +441,55 @@ class PGNTagPair:
         size - number of characters to read in each read() call
 
         """
+        return self._read_games_legacy(source, size=size)
+
+    def read_results(self, source, size=10000000, move_notification=None):
+        """Extract games from source as GameResult instances.
+
+        Each game is yielded as soon as the text which makes up that game has
+        been read, and is never yielded again.  The result carries the game,
+        the raw source range of the game, and the position of the first error.
+
+        source - file-like object returning text or UTF-8 bytes, or a string
+        size - number of bytes, or characters, read in each read() call
+        move_notification - callable invoked once for each confirmed move
+
+        """
+        from .game_stream import GameStream
+
+        return GameStream(
+            self,
+            TPF_END_TAG,
+            TPF_GAME_TERMINATION,
+            TPF_OTHER_WITH_NON_NEWLINE_WHITESPACE,
+            TPF_COMMENT,
+            TPF_BAD_COMMENT,
+            bad_tag=TPF_BAD_TAG,
+        ).results(
+            source, size=size, move_notification=move_notification
+        )
+
+    def iter_results(self, source, size=10000000, move_notification=None):
+        """Extract games from source as GameResult instances."""
+        return self.read_results(
+            source, size=size, move_notification=move_notification
+        )
+
+    def read_games_incremental(
+        self, source, size=10000000, move_notification=None
+    ):
+        """Extract Game instances from source, one per game, incrementally."""
+        for result in self.read_results(
+            source, size=size, move_notification=move_notification
+        ):
+            yield result.game
+
+    def _read_games_legacy(self, source, size=10000000):
+        """Extract games from file-like source or string (legacy implementation).
+
+        Retained as the implementation of read_games.
+
+        """
         despatch_table = self.despatch_table
         error_despatch_table = self.error_despatch_table
         game_class = self._game_class

@@ -20,6 +20,8 @@ The parser module provides the PGN class and add_token_to_game function.
 
 The PGN.read_games method yields instances of the Game class, or a subclass, generated from a file-like source or string.
 
+The PGN.read_results method, and the equivalent methods on PGNMoveText and PGNTagPair, yields a GameResult for each game.  Each GameResult gives access to the Game instance, the moves confirmed in the game, the character and byte ranges of the game in the source, and the position of the first PGN error.  Games are never yielded more than once, and the result does not depend on the size of the chunks in which the source is read.  A move_notification argument can be given to receive each confirmed move as it is found.  The source may return text or UTF-8 bytes, and long comments are consumed without being retained in memory.
+
 The add_token_to_game function searches for the next PGN token in a string and applies it to an instance of the Game class, or a subclass.
 
 The generate_fen_for_position function returns the Forsyth English Notation (FEN) string for the representation of a position in the Game class, or a subclass.
