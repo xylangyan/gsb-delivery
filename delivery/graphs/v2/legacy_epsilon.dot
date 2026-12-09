@@ -1,0 +1,10 @@
+digraph {
+end [is_start=False, is_final=True, peripheries=2, label=end];
+m [is_start=False, is_final=False, peripheries=1, label=m];
+s [is_start=True, is_final=False, peripheries=1, label=s];
+starting_s [label="", shape=None, height=0.0, width=0.0];
+m -> m [key=0, label=ɛ, pyf_sym=eps, pyf_reading=epsilon];
+m -> end [key=0, label=a, pyf_sym="sym:ImEi", pyf_reading=literal];
+s -> m [key=0, label=ɛ, pyf_sym=eps, pyf_reading=epsilon];
+starting_s -> s [key=0];
+}

@@ -1,0 +1,101 @@
+{
+  "format": "gsb1109-signing-table-1",
+  "categories": [
+    {
+      "category_id": "CAT-OPEN-E-LIT",
+      "name": "字面开E字母（仓票确认件）",
+      "languages": [
+        "zh-CN",
+        "en"
+      ],
+      "effective_date": "2026-01-15",
+      "symbols": [
+        "ɛ"
+      ],
+      "ticket_alias": "ALIAS-OPEN-E-LITERAL",
+      "scope_graphs": [
+        "small_entry_ok"
+      ],
+      "evidence_class": "confirmed_literal",
+      "note": "The entry->ok edge is the single literal U+025B symbol; supplementary evidence EV-SMALL-ENTRY-OK-001 is on file."
+    },
+    {
+      "category_id": "CAT-OPEN-E-LEGACY",
+      "name": "早年图档空转移显示符",
+      "languages": [
+        "legacy"
+      ],
+      "effective_date": "2024-06-01",
+      "symbols": [
+        "ɛ"
+      ],
+      "ticket_alias": "ALIAS-OPEN-E-LEGACY",
+      "scope_graphs": [
+        "legacy_epsilon",
+        "epsilon_to_final"
+      ],
+      "evidence_class": "display_only",
+      "note": "Bare ɛ in early DOT files is the historical epsilon display; no literal-letter confirmation exists."
+    },
+    {
+      "category_id": "CAT-CYCLE-BASE",
+      "name": "三拍长循环普通标签",
+      "languages": [
+        "en"
+      ],
+      "effective_date": "2025-06-01",
+      "symbols": [
+        "a",
+        "b",
+        "c"
+      ],
+      "ticket_alias": "ALIAS-CYCLE-ABC",
+      "scope_graphs": [
+        "rules_v1",
+        "rules_v2"
+      ],
+      "evidence_class": "normal",
+      "note": "Normal labels of the a-b-c long cycle; their admissible range must be preserved."
+    },
+    {
+      "category_id": "CAT-CYCLE-EXT",
+      "name": "扩展循环与多字符环标签",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "effective_date": "2025-07-01",
+      "symbols": [
+        "c",
+        "d",
+        "longloop"
+      ],
+      "ticket_alias": "ALIAS-CYCLE-EXT",
+      "scope_graphs": [
+        "rules_v2"
+      ],
+      "evidence_class": "normal",
+      "note": "Shared exact symbol c with CAT-CYCLE-BASE and the multi-character single symbol longloop self-loop."
+    },
+    {
+      "category_id": "CAT-FST-IAMALONE",
+      "name": "英译法有限状态规则标签",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "effective_date": "2025-09-15",
+      "symbols": [
+        "I",
+        "am",
+        "alone"
+      ],
+      "ticket_alias": "ALIAS-IAM-ALONE",
+      "scope_graphs": [
+        "fst_paper"
+      ],
+      "evidence_class": "normal",
+      "note": "Labels of the two-version FST rule site (paper example)."
+    }
+  ]
+}

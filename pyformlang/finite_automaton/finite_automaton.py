@@ -13,6 +13,14 @@ from pyformlang import finite_automaton
 from .epsilon import Epsilon
 from .state import State
 from .symbol import Symbol
+from .label_codec import (
+    LITERAL_OPEN_E,
+    EPSILON_CANONICAL,
+    MARKER_ATTR,
+    READING_ATTR,
+    encode_symbol,
+    symbol_from_edge_data,
+)
 
 
 class FiniteAutomaton:
@@ -43,6 +51,20 @@ class FiniteAutomaton:
         self._transition_function = None
         self._start_state = set()
         self._final_states = set()
+        #: Provenance records for labels recovered by ``from_networkx``.
+        self._label_evidence = []
+
+    @property
+    def label_evidence(self):
+        """ Provenance records of the labels last imported from a graph.
+
+        Each record is a dictionary describing one edge and how its label was
+        read: ``evidence_marker`` for a canonical ``pyf_sym`` marker written
+        by the current exporter, ``legacy_display`` for an unmarked historical
+        ``ɛ``/``"epsilon"`` display interpreted as an epsilon transition, or
+        ``label`` for an exact literal label.
+        """
+        return self._label_evidence
 
     def add_transition(self, s_from: Any, symb_by: Any,
                        s_to: Any) -> int:
@@ -489,23 +511,43 @@ class FiniteAutomaton:
             if state in self.start_states:
                 add_start_state_to_graph(graph, state)
         for s_from, symbol, s_to in self._transition_function.get_edges():
-            label_ = symbol.value
-            if label_ == 'epsilon':
-                label_ = 'ɛ'
-            graph.add_edge(s_from.value, s_to.value, label=label_)
+            if isinstance(symbol, Epsilon):
+                label_ = LITERAL_OPEN_E
+                reading_ = EPSILON_CANONICAL
+            else:
+                label_ = symbol.value
+                if label_ == EPSILON_CANONICAL:
+                    label_ = LITERAL_OPEN_E
+                reading_ = "literal"
+            graph.add_edge(s_from.value, s_to.value,
+                           label=label_,
+                           **{MARKER_ATTR: encode_symbol(symbol),
+                              READING_ATTR: reading_})
         return graph
 
     @classmethod
-    def from_networkx(cls, graph):
+    def from_networkx(cls, graph, legacy_unmarked_glyph=True):
         """
         Import a networkx graph into an finite state automaton. \
         The imported graph requires to have the good format, i.e. to come \
         from the function to_networkx
 
+        Edge labels written by the current exporter carry a ``pyf_sym``
+        evidence marker that is decoded exactly, so a literal ``ɛ``
+        (``U+025B``) stays a plain :class:`Symbol` and never becomes an
+        epsilon transition.  Unmarked edges keep the historical reading
+        convention: a bare ``ɛ`` or ``"epsilon"`` label is an epsilon
+        transition and the edge is recorded with ``basis="legacy_display"``
+        in :attr:`label_evidence`.  Set ``legacy_unmarked_glyph=False`` to
+        read every unmarked label as an exact literal symbol.
+
         Parameters
         ----------
         graph :
             The graph representation of the automaton
+        legacy_unmarked_glyph : bool, optional
+            Whether unmarked ``ɛ``/``"epsilon"`` labels use the legacy
+            epsilon reading (default) or the exact literal reading.
 
         Returns
         -------
@@ -530,18 +572,33 @@ class FiniteAutomaton:
 
         """
         enfa = finite_automaton.EpsilonNFA()
+        evidence = []
         for s_from in graph:
             for s_to in graph[s_from]:
-                for transition in graph[s_from][s_to].values():
-                    if "label" in transition:
-                        enfa.add_transition(s_from,
-                                            transition["label"],
-                                            s_to)
+                for edge_key, transition in \
+                        _iter_edge_data(graph[s_from][s_to]):
+                    if "label" not in transition \
+                            and MARKER_ATTR not in transition:
+                        continue
+                    symbol, basis = symbol_from_edge_data(
+                        transition,
+                        legacy_unmarked_glyph=legacy_unmarked_glyph)
+                    enfa.add_transition(s_from, symbol, s_to)
+                    evidence.append({
+                        "source": s_from,
+                        "target": s_to,
+                        "key": edge_key,
+                        "display_label": transition.get("label"),
+                        "symbol": str(symbol.value),
+                        "is_epsilon": isinstance(symbol, Epsilon),
+                        "basis": basis,
+                    })
         for node in graph.nodes:
-            if graph.nodes[node].get("is_start", False):
+            if _as_bool(graph.nodes[node].get("is_start", False)):
                 enfa.add_start_state(node)
-            if graph.nodes[node].get("is_final", False):
+            if _as_bool(graph.nodes[node].get("is_final", False)):
                 enfa.add_final_state(node)
+        enfa._label_evidence = evidence
         return enfa
 
     def write_as_dot(self, filename):
@@ -747,6 +804,12 @@ def to_state(given: Any) -> Union[State, None]:
 def to_symbol(given: Any) -> Symbol:
     """ Transforms the input into a symbol
 
+    The canonical epsilon alias is the string ``"epsilon"`` (or an
+    :class:`Epsilon` instance).  The printed glyph ``ɛ`` (``U+025B``) is a
+    normal literal symbol here: historical DOT files that used it as the
+    epsilon display are decoded through the legacy graph reader instead of
+    being silently collapsed by this constructor.
+
     Parameters
     ----------
     given : any
@@ -754,9 +817,54 @@ def to_symbol(given: Any) -> Symbol:
     """
     if isinstance(given, Symbol):
         return given
-    if given in ("epsilon", "ɛ"):
+    if given == EPSILON_CANONICAL:
         return Epsilon()
     return Symbol(given)
+
+
+def to_legacy_symbol(given: Any) -> Symbol:
+    """ Transforms input using the historical label registration.
+
+    Unlike :func:`to_symbol`, this keeps the old convention under which the
+    bare display glyph ``ɛ`` (``U+025B``) and the name ``"epsilon"`` both
+    denote an epsilon transition.  It is only meant for reopening legacy
+    graph files whose edges carry no supplementary evidence.
+    """
+    if isinstance(given, Symbol):
+        return given
+    if given in (EPSILON_CANONICAL, LITERAL_OPEN_E):
+        return Epsilon()
+    return Symbol(given)
+
+
+def _as_bool(value: Any) -> bool:
+    """ Coerce DOT-imported boolean attributes (which may be strings). """
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    if isinstance(value, (int, float)):
+        return value != 0
+    return str(value).strip().lower() in ("true", "1", "yes", "on")
+
+
+def _iter_edge_data(edge_bundle: Any):
+    """ Yield ``(edge_key, edge_data)`` for MultiDiGraph or DiGraph bundles.
+
+    Networkx exposes adjacency/edge mappings through ``AtlasView`` objects,
+    so the check is based on the :class:`~collections.abc.Mapping` protocol
+    rather than the concrete ``dict`` type.
+    """
+    from collections.abc import Mapping
+    if isinstance(edge_bundle, Mapping):
+        values = list(edge_bundle.values())
+        if values and all(isinstance(value, Mapping) for value in values):
+            for edge_key, edge_data in edge_bundle.items():
+                yield edge_key, edge_data
+        else:
+            yield None, edge_bundle
+    else:
+        yield None, edge_bundle
 
 
 def add_start_state_to_graph(graph, state):

@@ -1,0 +1,5 @@
+# Deliverable graph archives are intentional DOT artifacts; the repository
+# root .gitignore ignores *.dot globally, so re-include this bundle's files.
+!graphs/fst_paper.dot
+!graphs/v1/*.dot
+!graphs/v2/*.dot

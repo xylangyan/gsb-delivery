@@ -1,0 +1,76 @@
+{
+  "issuance_id": "ISS-20261210-B-LEGACY-GLYPH-CONFLICT",
+  "feasible": false,
+  "required_categories": [
+    "CAT-OPEN-E-LIT",
+    "CAT-OPEN-E-LEGACY"
+  ],
+  "candidate_ticket_ids": [
+    "T-2601",
+    "T-2602"
+  ],
+  "optimal_ticket_ids": null,
+  "ticket_count": null,
+  "replacement_map": {},
+  "category_coverage": {
+    "CAT-OPEN-E-LIT": [
+      "T-2601"
+    ],
+    "CAT-OPEN-E-LEGACY": [
+      "T-2602"
+    ]
+  },
+  "consistency": {
+    "consistent": false,
+    "replacement_map": {
+      "ɛ": {
+        "target": "ɛ",
+        "to_epsilon": false,
+        "reading": "confirmed_literal",
+        "evidence_id": "EV-SMALL-ENTRY-OK-001",
+        "ticket_ids": [
+          "T-2601",
+          "T-2602"
+        ]
+      }
+    },
+    "conflicts": [
+      {
+        "source": "ɛ",
+        "first_target": "ɛ",
+        "first_reading": "confirmed_literal",
+        "second_ticket": "T-2602",
+        "second_target": "<epsilon>",
+        "second_reading": "epsilon_display",
+        "categories": [
+          "CAT-OPEN-E-LEGACY"
+        ]
+      }
+    ],
+    "overlaps": {
+      "ɛ": [
+        "CAT-OPEN-E-LIT",
+        "CAT-OPEN-E-LEGACY"
+      ]
+    }
+  },
+  "gate": {},
+  "conflicts": [
+    {
+      "source": "ɛ",
+      "first_target": "ɛ",
+      "first_reading": "confirmed_literal",
+      "second_ticket": "T-2602",
+      "second_target": "<epsilon>",
+      "second_reading": "epsilon_display",
+      "categories": [
+        "CAT-OPEN-E-LEGACY"
+      ]
+    }
+  ],
+  "reasons": [
+    "reading-conflict on shared exact symbol(s)"
+  ],
+  "subsets_evaluated": 4,
+  "difference_words": []
+}

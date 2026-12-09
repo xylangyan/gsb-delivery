@@ -1,0 +1,12 @@
+digraph {
+0 [is_start=True, is_final=False, peripheries=1, label=0];
+starting_0 [label="", shape=None, height=0.0, width=0.0];
+1 [is_start=False, is_final=False, peripheries=1, label=1];
+2 [is_start=False, is_final=False, peripheries=1, label=2];
+3 [is_start=False, is_final=True, peripheries=2, label=3];
+0 -> 1 [key=0, label="\"I\" -> [\"Je\"]"];
+starting_0 -> 0 [key=0];
+1 -> 2 [key=0, label="\"am\" -> [\"suis\"]"];
+2 -> 3 [key=0, label="\"alone\" -> [\"tout\", \"seul\"]"];
+2 -> 3 [key=1, label="\"alone\" -> [\"seul\"]"];
+}

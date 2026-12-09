@@ -1,0 +1,249 @@
+{
+  "format": "gsb1109-verification-report-1",
+  "output_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62386/workspace/delivery",
+  "checks": [
+    {
+      "id": "archive-reopen",
+      "ok": true,
+      "details": {
+        "v1_graphs": [
+          "epsilon_to_final",
+          "legacy_epsilon",
+          "rules_v1",
+          "rules_v2",
+          "small_entry_ok"
+        ],
+        "v2_graphs": [
+          "epsilon_to_final",
+          "legacy_epsilon",
+          "rules_v1",
+          "rules_v2",
+          "small_entry_ok"
+        ]
+      }
+    },
+    {
+      "id": "three-way-literal-epsilon-empty",
+      "ok": true,
+      "details": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "literal-open-e",
+            "description": "v2 small_entry_ok keeps the printed ɛ (U+025B) as a confirmed literal Symbol, not as an epsilon transition",
+            "ok": true,
+            "details": {
+              "edge": {
+                "source": "entry",
+                "target": "ok",
+                "key": "0",
+                "display_label": "ɛ",
+                "symbol": "ɛ",
+                "is_epsilon": false,
+                "basis": "evidence_marker"
+              },
+              "accepts_empty": false,
+              "accepts_literal_glyph": true,
+              "accepts_symbol_object": true
+            }
+          },
+          {
+            "id": "literal-open-e-word",
+            "description": "The literal-only graph accepts exactly the single symbol ɛ and rejects the empty string after reopen",
+            "ok": true,
+            "details": {
+              "accepts_['ɛ']": true,
+              "accepts_[]": false,
+              "accepts_['a']": false
+            }
+          },
+          {
+            "id": "epsilon-transition-v2",
+            "description": "v2 legacy_epsilon recovers a genuine Epsilon edge from its marker and closes over it",
+            "ok": true,
+            "details": {
+              "epsilon_edge": {
+                "source": "m",
+                "target": "m",
+                "key": "0",
+                "display_label": "ɛ",
+                "symbol": "epsilon",
+                "is_epsilon": true,
+                "basis": "evidence_marker"
+              },
+              "accepts_['a']": true,
+              "accepts_[]": false
+            }
+          },
+          {
+            "id": "legacy-glyph-still-epsilon",
+            "description": "The v1 legacy file with a bare ɛ is reopened by the old port as an epsilon transition and tagged legacy_display (not confirmed literal)",
+            "ok": true,
+            "details": {
+              "edge": {
+                "source": "m",
+                "target": "m",
+                "key": "0",
+                "display_label": "ɛ",
+                "symbol": "epsilon",
+                "is_epsilon": true,
+                "basis": "legacy_display"
+              },
+              "accepts_['a']": true
+            }
+          },
+          {
+            "id": "empty-string-accepted-via-real-epsilon",
+            "description": "A real epsilon edge into a final state makes the empty word accepted; this is distinct from a literal ɛ edge",
+            "ok": true,
+            "details": {
+              "accepts_[]": true,
+              "accepts_['ɛ']": false
+            }
+          },
+          {
+            "id": "empty-string-contrast",
+            "description": "The literal ɛ graph rejects the empty string while the epsilon-to-final graph accepts it",
+            "ok": true,
+            "details": {
+              "literal_graph_accepts_empty": false,
+              "epsilon_graph_accepts_empty": true
+            }
+          }
+        ],
+        "ports_checked": [
+          "legacy-v1",
+          "evidenced-v2"
+        ]
+      }
+    },
+    {
+      "id": "fst-two-rule-preservation",
+      "ok": true,
+      "details": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62386/workspace/delivery/graphs/fst_paper.dot",
+        "translation": [
+          [
+            "Je",
+            "suis",
+            "seul"
+          ],
+          [
+            "Je",
+            "suis",
+            "tout",
+            "seul"
+          ]
+        ],
+        "expected": [
+          [
+            "Je",
+            "suis",
+            "seul"
+          ],
+          [
+            "Je",
+            "suis",
+            "tout",
+            "seul"
+          ]
+        ],
+        "ok": true
+      }
+    },
+    {
+      "id": "credential-archive-equivalence",
+      "ok": true,
+      "details": {
+        "mismatches": [],
+        "records_checked": 19
+      }
+    },
+    {
+      "id": "credential-is-minimum-ticket-selection",
+      "ok": true,
+      "details": {
+        "delivered": [
+          "T-2601",
+          "T-2603",
+          "T-2605"
+        ],
+        "reoptimized": [
+          "T-2601",
+          "T-2603",
+          "T-2605"
+        ],
+        "ticket_count": 3,
+        "subsets_evaluated": 18
+      }
+    },
+    {
+      "id": "issuance-b-infeasible-as-documented",
+      "ok": true,
+      "details": {
+        "reasons": [
+          "reading-conflict on shared exact symbol(s)"
+        ],
+        "conflicts": [
+          {
+            "source": "ɛ",
+            "first_target": "ɛ",
+            "first_reading": "confirmed_literal",
+            "second_ticket": "T-2602",
+            "second_target": "<epsilon>",
+            "second_reading": "epsilon_display",
+            "categories": [
+              "CAT-OPEN-E-LEGACY"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "difference-words-replay",
+      "ok": true,
+      "details": {
+        "replays": [
+          {
+            "group": "shortest_overall",
+            "word": [],
+            "confirmed": true,
+            "new_port_word": [],
+            "old_accepted": false,
+            "new_accepted": true,
+            "disagrees": true
+          },
+          {
+            "group": "shortest_nonempty",
+            "word": [
+              "ɛ"
+            ],
+            "confirmed": true,
+            "new_port_word": [
+              "ɛ"
+            ],
+            "old_accepted": true,
+            "new_accepted": false,
+            "disagrees": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "difference-words-are-shortest",
+      "ok": true,
+      "details": {
+        "recomputed_overall": [
+          []
+        ],
+        "recomputed_nonempty": [
+          [
+            "ɛ"
+          ]
+        ]
+      }
+    }
+  ],
+  "ok": true,
+  "generated_at": "2026-12-09T17:39:45Z"
+}

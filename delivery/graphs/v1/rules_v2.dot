@@ -1,0 +1,16 @@
+digraph {
+q1 [is_start=False, is_final=False, peripheries=1, label=q1];
+q2 [is_start=False, is_final=False, peripheries=1, label=q2];
+q3 [is_start=False, is_final=True, peripheries=2, label=q3];
+q4 [is_start=False, is_final=False, peripheries=1, label=q4];
+q0 [is_start=True, is_final=False, peripheries=1, label=q0];
+starting_q0 [label="", shape=None, height=0.0, width=0.0];
+q1 -> q2 [key=0, label=b];
+q1 -> q1 [key=0, label=longloop];
+q2 -> q3 [key=0, label=c];
+q3 -> q1 [key=0, label=a];
+q3 -> q4 [key=0, label=d];
+q4 -> q1 [key=0, label=a];
+q0 -> q1 [key=0, label=a];
+starting_q0 -> q0 [key=0];
+}

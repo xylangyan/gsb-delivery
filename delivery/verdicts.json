@@ -1,0 +1,177 @@
+{
+  "format": "gsb1109-verdict-archive-1",
+  "old_port": "authoritative original graphs before DOT conversion",
+  "records": [
+    {
+      "graph": "small_entry_ok",
+      "word": [],
+      "accepted": false,
+      "note": "Literal-only graph rejects the empty string"
+    },
+    {
+      "graph": "small_entry_ok",
+      "word": [
+        "ɛ"
+      ],
+      "accepted": true,
+      "note": "The original graph accepts only this single symbol"
+    },
+    {
+      "graph": "small_entry_ok",
+      "word": [
+        "a"
+      ],
+      "accepted": false,
+      "note": ""
+    },
+    {
+      "graph": "small_entry_ok",
+      "word": [
+        "ɛ",
+        "ɛ"
+      ],
+      "accepted": false,
+      "note": "No cycle on the literal edge"
+    },
+    {
+      "graph": "legacy_epsilon",
+      "word": [],
+      "accepted": false,
+      "note": ""
+    },
+    {
+      "graph": "legacy_epsilon",
+      "word": [
+        "a"
+      ],
+      "accepted": true,
+      "note": "Epsilon closure s -> m"
+    },
+    {
+      "graph": "legacy_epsilon",
+      "word": [
+        "a",
+        "a"
+      ],
+      "accepted": false,
+      "note": ""
+    },
+    {
+      "graph": "epsilon_to_final",
+      "word": [],
+      "accepted": true,
+      "note": "Real epsilon edge into a final state"
+    },
+    {
+      "graph": "epsilon_to_final",
+      "word": [
+        "ɛ"
+      ],
+      "accepted": false,
+      "note": "The glyph is not an input symbol here"
+    },
+    {
+      "graph": "rules_v1",
+      "word": [
+        "a",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": ""
+    },
+    {
+      "graph": "rules_v1",
+      "word": [
+        "a",
+        "b",
+        "c",
+        "a",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": "One traversal of the longer 3-cycle"
+    },
+    {
+      "graph": "rules_v1",
+      "word": [
+        "a",
+        "longloop",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": "Multi-character symbol self-loop"
+    },
+    {
+      "graph": "rules_v1",
+      "word": [
+        "a",
+        "b"
+      ],
+      "accepted": false,
+      "note": ""
+    },
+    {
+      "graph": "rules_v1",
+      "word": [],
+      "accepted": false,
+      "note": ""
+    },
+    {
+      "graph": "rules_v2",
+      "word": [
+        "a",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": ""
+    },
+    {
+      "graph": "rules_v2",
+      "word": [
+        "a",
+        "b",
+        "c",
+        "a",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": "The v1 long cycle remains admissible in v2"
+    },
+    {
+      "graph": "rules_v2",
+      "word": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "a",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": "Extended longer 4-cycle"
+    },
+    {
+      "graph": "rules_v2",
+      "word": [
+        "a",
+        "longloop",
+        "b",
+        "c"
+      ],
+      "accepted": true,
+      "note": ""
+    },
+    {
+      "graph": "rules_v2",
+      "word": [],
+      "accepted": false,
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "format": "gsb1109-two-version-graph-archive",
+  "generated_at": "2026-12-09T17:37:37Z",
+  "ports": {
+    "old": {
+      "version": "v1",
+      "reader": "EpsilonNFA.from_networkx(..., legacy_unmarked_glyph=True)",
+      "rule": "unmarked ɛ/\"epsilon\" -> Epsilon; edges are recorded as legacy_display, never confirmed literal"
+    },
+    "new": {
+      "version": "v2",
+      "reader": "EpsilonNFA.from_networkx",
+      "rule": "pyf_sym marker decodes the exact symbol; literal U+025B stays Symbol('ɛ') distinct from Epsilon"
+    }
+  },
+  "graphs": [
+    {
+      "name": "small_entry_ok",
+      "v1": {
+        "path": "v1/small_entry_ok.dot",
+        "dialect": "pyformlang-legacy-dot-v1",
+        "glyph_policy": "bare U+025B label is the legacy epsilon display; no literal confirmation",
+        "sha256": "28ec42ad7f00249ed7b1fcca68658c9d3e79f48405a12b6a1186a85ee7ceb6c4"
+      },
+      "v2": {
+        "path": "v2/small_entry_ok.dot",
+        "dialect": "gsb1109-label-issuance-v2",
+        "marker": "pyf_sym",
+        "sha256": "7cf7a33ff3e516cef195c3fd824212d198b02e4d1f7f9687fcf815fa653133f4",
+        "reopened_evidence": [
+          {
+            "source": "entry",
+            "target": "ok",
+            "key": "0",
+            "display_label": "ɛ",
+            "symbol": "ɛ",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy_epsilon",
+      "v1": {
+        "path": "v1/legacy_epsilon.dot",
+        "dialect": "pyformlang-legacy-dot-v1",
+        "glyph_policy": "bare U+025B label is the legacy epsilon display; no literal confirmation",
+        "sha256": "bf5a7aa3f1a4538df8109d04a5ae154eb7f7a6fefcb168d3dfa7da335aeb0bbf"
+      },
+      "v2": {
+        "path": "v2/legacy_epsilon.dot",
+        "dialect": "gsb1109-label-issuance-v2",
+        "marker": "pyf_sym",
+        "sha256": "af07b891c888a2db827aa44b47e73171390ef3f77791833377ef80f340208869",
+        "reopened_evidence": [
+          {
+            "source": "m",
+            "target": "m",
+            "key": "0",
+            "display_label": "ɛ",
+            "symbol": "epsilon",
+            "is_epsilon": true,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "m",
+            "target": "end",
+            "key": "0",
+            "display_label": "a",
+            "symbol": "a",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "s",
+            "target": "m",
+            "key": "0",
+            "display_label": "ɛ",
+            "symbol": "epsilon",
+            "is_epsilon": true,
+            "basis": "evidence_marker"
+          }
+        ]
+      }
+    },
+    {
+      "name": "epsilon_to_final",
+      "v1": {
+        "path": "v1/epsilon_to_final.dot",
+        "dialect": "pyformlang-legacy-dot-v1",
+        "glyph_policy": "bare U+025B label is the legacy epsilon display; no literal confirmation",
+        "sha256": "28ec42ad7f00249ed7b1fcca68658c9d3e79f48405a12b6a1186a85ee7ceb6c4"
+      },
+      "v2": {
+        "path": "v2/epsilon_to_final.dot",
+        "dialect": "gsb1109-label-issuance-v2",
+        "marker": "pyf_sym",
+        "sha256": "ef0ad291fcdaef88a4b67045e950026d17650ed38c9eda22e7eb887431bbf760",
+        "reopened_evidence": [
+          {
+            "source": "entry",
+            "target": "ok",
+            "key": "0",
+            "display_label": "ɛ",
+            "symbol": "epsilon",
+            "is_epsilon": true,
+            "basis": "evidence_marker"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rules_v1",
+      "v1": {
+        "path": "v1/rules_v1.dot",
+        "dialect": "pyformlang-legacy-dot-v1",
+        "glyph_policy": "bare U+025B label is the legacy epsilon display; no literal confirmation",
+        "sha256": "6dd54ea9f239c81c3eabe01e1b4866d16387885debc1f6690e45ee374d6a624c"
+      },
+      "v2": {
+        "path": "v2/rules_v1.dot",
+        "dialect": "gsb1109-label-issuance-v2",
+        "marker": "pyf_sym",
+        "sha256": "822f5b43a68581450fbef42970adbe608ca1cb86ebf00570953a3444628a7421",
+        "reopened_evidence": [
+          {
+            "source": "q2",
+            "target": "q3",
+            "key": "0",
+            "display_label": "c",
+            "symbol": "c",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q3",
+            "target": "q1",
+            "key": "0",
+            "display_label": "a",
+            "symbol": "a",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q0",
+            "target": "q1",
+            "key": "0",
+            "display_label": "a",
+            "symbol": "a",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q1",
+            "target": "q2",
+            "key": "0",
+            "display_label": "b",
+            "symbol": "b",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q1",
+            "target": "q1",
+            "key": "0",
+            "display_label": "longloop",
+            "symbol": "longloop",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rules_v2",
+      "v1": {
+        "path": "v1/rules_v2.dot",
+        "dialect": "pyformlang-legacy-dot-v1",
+        "glyph_policy": "bare U+025B label is the legacy epsilon display; no literal confirmation",
+        "sha256": "fd882a96182f2b547024494e4d0bbdef0b45639181204cf61e702f2aef1cdcf7"
+      },
+      "v2": {
+        "path": "v2/rules_v2.dot",
+        "dialect": "gsb1109-label-issuance-v2",
+        "marker": "pyf_sym",
+        "sha256": "796e66557e69693d4daf691286023ffa481e4c7a9472c9de503d6243e50c77c8",
+        "reopened_evidence": [
+          {
+            "source": "q1",
+            "target": "q2",
+            "key": "0",
+            "display_label": "b",
+            "symbol": "b",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q1",
+            "target": "q1",
+            "key": "0",
+            "display_label": "longloop",
+            "symbol": "longloop",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q2",
+            "target": "q3",
+            "key": "0",
+            "display_label": "c",
+            "symbol": "c",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q3",
+            "target": "q1",
+            "key": "0",
+            "display_label": "a",
+            "symbol": "a",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q3",
+            "target": "q4",
+            "key": "0",
+            "display_label": "d",
+            "symbol": "d",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q4",
+            "target": "q1",
+            "key": "0",
+            "display_label": "a",
+            "symbol": "a",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          },
+          {
+            "source": "q0",
+            "target": "q1",
+            "key": "0",
+            "display_label": "a",
+            "symbol": "a",
+            "is_epsilon": false,
+            "basis": "evidence_marker"
+          }
+        ]
+      }
+    }
+  ],
+  "task": "GSB1109-PERSONAL-62386",
+  "issuance_date": "2026-12-10"
+}

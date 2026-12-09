@@ -1,0 +1,6 @@
+category_id,name,languages,effective_date,symbols,ticket_alias,scope_graphs,evidence_class,note
+CAT-OPEN-E-LIT,字面开E字母（仓票确认件）,zh-CN|en,2026-01-15,ɛ,ALIAS-OPEN-E-LITERAL,small_entry_ok,confirmed_literal,The entry->ok edge is the single literal U+025B symbol; supplementary evidence EV-SMALL-ENTRY-OK-001 is on file.
+CAT-OPEN-E-LEGACY,早年图档空转移显示符,legacy,2024-06-01,ɛ,ALIAS-OPEN-E-LEGACY,legacy_epsilon|epsilon_to_final,display_only,Bare ɛ in early DOT files is the historical epsilon display; no literal-letter confirmation exists.
+CAT-CYCLE-BASE,三拍长循环普通标签,en,2025-06-01,a|b|c,ALIAS-CYCLE-ABC,rules_v1|rules_v2,normal,Normal labels of the a-b-c long cycle; their admissible range must be preserved.
+CAT-CYCLE-EXT,扩展循环与多字符环标签,en|fr,2025-07-01,c|d|longloop,ALIAS-CYCLE-EXT,rules_v2,normal,Shared exact symbol c with CAT-CYCLE-BASE and the multi-character single symbol longloop self-loop.
+CAT-FST-IAMALONE,英译法有限状态规则标签,en|fr,2025-09-15,I|am|alone,ALIAS-IAM-ALONE,fst_paper,normal,Labels of the two-version FST rule site (paper example).

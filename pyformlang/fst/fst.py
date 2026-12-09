@@ -9,6 +9,18 @@ from pyformlang.indexed_grammar import DuplicationRule, ProductionRule, \
     EndRule, ConsumptionRule, IndexedGrammar, Rules
 
 
+def _unescape_dot_label(label):
+    """ Remove the quoting/escaping retained by pydot when reading a DOT file.
+
+    In-memory networkx labels are already plain JSON strings and are returned
+    unchanged because they do not carry the surrounding DOT quote pair.
+    """
+    if isinstance(label, str) and len(label) >= 2 \
+            and label[0] == '"' and label[-1] == '"':
+        return label[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return label
+
+
 class FST:
     """ Representation of a Finite State Transducer"""
 
@@ -519,7 +531,8 @@ class FST:
             for s_to in graph[s_from]:
                 for transition in graph[s_from][s_to].values():
                     if "label" in transition:
-                        in_symbol, out_symbols = transition["label"].split(
+                        label = _unescape_dot_label(transition["label"])
+                        in_symbol, out_symbols = label.split(
                             " -> ")
                         in_symbol = json.loads(in_symbol)
                         out_symbols = json.loads(out_symbols)

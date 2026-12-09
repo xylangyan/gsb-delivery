@@ -34,13 +34,15 @@ Available Classes
 
 """
 
-from .finite_automaton import FiniteAutomaton
+from .finite_automaton import FiniteAutomaton, to_symbol, to_legacy_symbol
 from .deterministic_finite_automaton import DeterministicFiniteAutomaton
 from .nondeterministic_finite_automaton import NondeterministicFiniteAutomaton
 from .epsilon_nfa import EpsilonNFA
 from .state import State
 from .symbol import Symbol
 from .epsilon import Epsilon
+from .label_codec import (LITERAL_OPEN_E, EPSILON_CANONICAL,
+                         encode_symbol, decode_symbol_code)
 from .transition_function import (TransitionFunction,
                                   DuplicateTransitionError,
                                   InvalidEpsilonTransition)
@@ -54,6 +56,12 @@ __all__ = ["FiniteAutomaton",
            "State",
            "Symbol",
            "Epsilon",
+           "to_symbol",
+           "to_legacy_symbol",
+           "LITERAL_OPEN_E",
+           "EPSILON_CANONICAL",
+           "encode_symbol",
+           "decode_symbol_code",
            "TransitionFunction",
            "NondeterministicTransitionFunction",
            "DuplicateTransitionError",

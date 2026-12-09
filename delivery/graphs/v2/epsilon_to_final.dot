@@ -1,0 +1,7 @@
+digraph {
+entry [is_start=True, is_final=False, peripheries=1, label=entry];
+starting_entry [label="", shape=None, height=0.0, width=0.0];
+ok [is_start=False, is_final=True, peripheries=2, label=ok];
+entry -> ok [key=0, label=ɛ, pyf_sym=eps, pyf_reading=epsilon];
+starting_entry -> entry [key=0];
+}

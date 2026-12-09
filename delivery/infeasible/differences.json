@@ -1,0 +1,86 @@
+{
+  "format": "gsb1109-difference-words-1",
+  "issuance_id": "ISS-20261210-B-LEGACY-GLYPH-CONFLICT",
+  "infeasibility": {
+    "feasible": false,
+    "reasons": [
+      "reading-conflict on shared exact symbol(s)"
+    ],
+    "conflicts": [
+      {
+        "source": "ɛ",
+        "first_target": "ɛ",
+        "first_reading": "confirmed_literal",
+        "second_ticket": "T-2602",
+        "second_target": "<epsilon>",
+        "second_reading": "epsilon_display",
+        "categories": [
+          "CAT-OPEN-E-LEGACY"
+        ]
+      }
+    ],
+    "subsets_evaluated": 4
+  },
+  "old_port": {
+    "graph": "small_entry_ok",
+    "reading": "authoritative graph with literal Symbol('ɛ') (U+025B)",
+    "archived_accept_empty": false,
+    "archived_accept_glyph": true
+  },
+  "candidate_new_port": {
+    "file": "graphs/v1/small_entry_ok.dot",
+    "port": "legacy-v1",
+    "rule": "unmarked bare U+025B decoded as Epsilon, reproducing the original round-trip corruption",
+    "reopened_evidence": [
+      {
+        "source": "entry",
+        "target": "ok",
+        "key": "0",
+        "display_label": "ɛ",
+        "symbol": "epsilon",
+        "is_epsilon": true,
+        "basis": "legacy_display"
+      }
+    ]
+  },
+  "shortest_overall": [
+    {
+      "word": [],
+      "symbol_count": 0,
+      "old_accepted": false,
+      "new_accepted": true,
+      "replay": {
+        "word": [],
+        "new_port_word": [],
+        "old_accepted": false,
+        "new_accepted": true,
+        "disagrees": true
+      }
+    }
+  ],
+  "shortest_nonempty": [
+    {
+      "word": [
+        "ɛ"
+      ],
+      "symbol_count": 1,
+      "old_accepted": true,
+      "new_accepted": false,
+      "replay": {
+        "word": [
+          "ɛ"
+        ],
+        "new_port_word": [
+          "ɛ"
+        ],
+        "old_accepted": true,
+        "new_accepted": false,
+        "disagrees": true
+      }
+    }
+  ],
+  "recheck_instructions": [
+    "python -m pyformlang.label_issuance verify --output delivery",
+    "or run delivery/verify_delivery.py with the project venv"
+  ]
+}
