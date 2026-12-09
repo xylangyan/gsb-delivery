@@ -435,6 +435,35 @@ So, even though `{'dir1': 'root/parent', 'dir2': 'subdir'}` would also fit
 the pattern, the actual match represents the shortest successful match for
 ``dir1``.
 
+Repeated Fields and Unicode Equivalence
+---------------------------------------
+
+A named field may appear more than once; the later occurrences must repeat the
+value of the first. The comparison is canonical (Unicode NFC) rather than a
+byte-for-byte one, so a label written with a base letter plus a combining mark
+matches the same visual label written as a single precomposed code point. The
+captured value always keeps the original characters of the first occurrence:
+
+.. code-block:: pycon
+
+    >>> combining = 'e' + chr(0x0301)   # 'e' followed by a combining acute
+    >>> precomposed = chr(0x00E9)       # the single precomposed character
+    >>> record = '{' + combining + '}:7:' + precomposed + ';'
+    >>> result = parse('{{{tag}}}:{volume:d}:{tag};', record)
+    >>> result['volume']
+    7
+    >>> result['tag'] == combining
+    True
+
+Labels that merely look alike but are not canonically equivalent still conflict
+and do not match, just as two different labels would.
+
+When ``search()`` or ``findall()`` is given a window (``pos``/``endpos``), only
+records that fall completely inside the window are returned, each with its raw
+captured text and span. If the window opens in the middle of a base character
+and its combining marks, that single incomplete candidate is skipped and the
+search continues from the next character.
+
 Developers
 ----------
 

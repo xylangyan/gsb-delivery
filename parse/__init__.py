@@ -3,6 +3,7 @@ from __future__ import absolute_import
 import logging
 import re
 import sys
+import unicodedata
 from datetime import datetime
 from datetime import time
 from datetime import timedelta
@@ -363,6 +364,58 @@ REGEX_SAFETY = re.compile(r"([?\\.[\]()*+^$!|])")
 ALLOWED_TYPES = set(list("nboxX%fFeEgGwWdDsSl") + ["t" + c for c in "ieahgcts"])
 
 
+def _is_combining(char):
+    return unicodedata.combining(char) != 0
+
+
+def _canonical_key(value, ignore_case):
+    # NFC folds composed and combining forms together, so visually identical
+    # labels compare equal regardless of how their accents were encoded
+    key = unicodedata.normalize("NFC", value)
+    if ignore_case:
+        # mirror the regex IGNORECASE flag used by the backreference before
+        key = key.lower()
+    return key
+
+
+def _values_equivalent(left, right, ignore_case):
+    return _canonical_key(left, ignore_case) == _canonical_key(right, ignore_case)
+
+
+def _search_fully_contained(regex, string, pos, endpos):
+    """Find the first match fully inside [pos, endpos).
+
+    Unlike a plain regex search bounded by endpos, a match is only returned once
+    both its start and end lie within the window. A match whose start lands on
+    a dangling combining mark (the window opened in the middle of a grapheme
+    cluster) is skipped, leaving that cluster intact for the following
+    candidate. The regex itself keeps the lazy scanning cost, so a large prefix
+    before the window does not slow the lookup down.
+    """
+    length = len(string)
+    if pos < 0:
+        pos = 0
+    elif pos > length:
+        pos = length
+    if endpos > length:
+        endpos = length
+
+    scan = pos
+    while True:
+        match = regex.search(string, scan, endpos)
+        if match is None:
+            return None
+        start, end = match.span()
+        if end > endpos:
+            return None
+        if _is_combining(string[start]):
+            # the window opened in the middle of a grapheme cluster; leave
+            # that dangling mark alone and retry from the next code point
+            scan = start + 1
+            continue
+        return match
+
+
 def extract_format(format, extra_types):
     """Pull apart the format [[fill]align][sign][0][width][grouping][.precision][type]"""
     fill = align = None
@@ -439,6 +492,8 @@ class Parser(object):
         # and to sanity check the repeated instances store away the first
         # field type specification for the named field
         self._name_types = {}
+        # counter used to mint unique group names for repeated named fields
+        self._repeat_index = 0
 
         self._format = format
         if extra_types is None:
@@ -452,6 +507,9 @@ class Parser(object):
         self._named_fields = []
         self._group_index = 0
         self._type_conversions = {}
+        # (first occurrence group, repeated occurrence group) pairs whose
+        # captured text must be canonically equivalent rather than identical
+        self._equivalent_groups = []
         self._expression = self._generate_expression()
         self.__search_re = None
         self.__match_re = None
@@ -517,11 +575,19 @@ class Parser(object):
         m = self._match_re.match(string)
         if m is None:
             return None
+        if self._equivalent_groups and not self._match_is_equivalent(m):
+            return None
 
         if evaluate_result:
             return self.evaluate_result(m)
-        else:
-            return Match(self, m)
+        return Match(self, m)
+
+    def _match_is_equivalent(self, match):
+        ignore_case = bool(self._re_flags & re.IGNORECASE)
+        return all(
+            _values_equivalent(match.group(group), match.group(repeat), ignore_case)
+            for group, repeat in self._equivalent_groups
+        )
 
     def search(self, string, pos=0, endpos=None, evaluate_result=True):
         """Search the string for my format.
@@ -530,6 +596,11 @@ class Parser(object):
         search to a maximum index of endpos - equivalent to
         search(string[:endpos]).
 
+        Only a match that falls completely inside [pos, endpos) is returned.
+        If the window opens in the middle of a grapheme cluster, the candidate
+        starting on that dangling combining mark is skipped and the search
+        continues from the next cluster boundary.
+
         If the ``evaluate_result`` argument is set to ``False`` a
         Match instance is returned instead of the actual Result instance.
 
@@ -537,14 +608,32 @@ class Parser(object):
         """
         if endpos is None:
             endpos = len(string)
-        m = self._search_re.search(string, pos, endpos)
+        m = self._find_match(string, pos, endpos)
         if m is None:
             return None
 
         if evaluate_result:
             return self.evaluate_result(m)
-        else:
-            return Match(self, m)
+        return Match(self, m)
+
+    def _find_match(self, string, pos, endpos):
+        """Locate the next acceptable match within [pos, endpos).
+
+        Regex candidates that are out of the window, split on a combining mark
+        or made of non-equivalent repeated fields are skipped here. Only raw
+        field text is compared, so no type converter runs before a match is
+        returned.
+        """
+        while True:
+            match = _search_fully_contained(self._search_re, string, pos, endpos)
+            if match is None:
+                return None
+            if self._match_is_equivalent(match):
+                return match
+            # a failed backreference makes the engine retry from the next
+            # start position; advance one code point so a valid match whose
+            # start lies inside this rejected candidate is still reachable
+            pos = match.start() + 1
 
     def findall(
         self, string, pos=0, endpos=None, extra_types=None, evaluate_result=True
@@ -641,6 +730,14 @@ class Parser(object):
                 e.append(REGEX_SAFETY.sub(self._regex_replace, part))
         return "".join(e)
 
+    def _mint_repeat_group_name(self):
+        # a group name that cannot collide with names derived from field names
+        while True:
+            group = "parse_repeat_%d" % self._repeat_index
+            self._repeat_index += 1
+            if group not in self._group_to_name_map:
+                return group
+
     def _to_group_name(self, field):
         # return a version of field which can be used as capture group, even
         # though it might contain '.'
@@ -689,15 +786,22 @@ class Parser(object):
                         "does not match previous seen type %r"
                         % (format, name, self._name_types[name])
                     )
-                group = self._name_to_group_map[name]
-                # match previously-seen value
-                return r"(?P=%s)" % group
+                # capture this occurrence independently; canonical equivalence
+                # with the first occurrence is checked on the raw captured
+                # text rather than with a backreference that demands identical
+                # code points
+                repeated_group = self._mint_repeat_group_name()
+                self._equivalent_groups.append(
+                    (self._name_to_group_map[name], repeated_group)
+                )
+                group = repeated_group
+                wrap = r"(?P<%s>%%s)" % repeated_group
             else:
                 group = self._to_group_name(name)
                 self._name_types[name] = format
-            self._named_fields.append(group)
-            # this will become a group, which must not contain dots
-            wrap = r"(?P<%s>%%s)" % group
+                self._named_fields.append(group)
+                # this will become a group, which must not contain dots
+                wrap = r"(?P<%s>%%s)" % group
         else:
             self._fixed_fields.append(self._group_index)
             wrap = r"(%s)"
@@ -966,15 +1070,16 @@ class ResultIterator(object):
         return self
 
     def __next__(self):
-        m = self.parser._search_re.search(self.string, self.pos, self.endpos)
+        # _find_match skips out-of-window, split and non-equivalent candidates
+        # before any field conversion runs
+        m = self.parser._find_match(self.string, self.pos, self.endpos)
         if m is None:
             raise StopIteration()
         self.pos = m.end()
 
         if self.evaluate_result:
             return self.parser.evaluate_result(m)
-        else:
-            return Match(self.parser, m)
+        return Match(self.parser, m)
 
     # pre-py3k compat
     next = __next__
