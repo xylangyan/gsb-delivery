@@ -42,6 +42,7 @@ For more information, the github_ project page has examples, tests, and source c
    pyconll/conllu
    pyconll/exception
    pyconll/format
+   pyconll/fragment
    pyconll/schema
    pyconll/sentence
    pyconll/token

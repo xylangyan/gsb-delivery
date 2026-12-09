@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Add the `fragment` module which reviews CoNLL-U sentence fragments against an approved ticket.
+  It reconstructs `DEPS` from the approved original, keeps approved out-of-fragment relations as
+  evidence, marks unconfirmable endpoints as pending, reports multiword range gaps, and lazily
+  reads only the selected version and requested boundaries.
+
 ## [4.1.1] - 2026-07-04
 ### Changed
 - More accurate type hints on write_sentence and write_corpus.
