@@ -1,0 +1,20 @@
+---input---
+<script type="text/plain">
+{"件":false,"量":2}
+</script>
+
+---tokens---
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"text/plain"' Literal.String
+'>'           Punctuation
+'\n{"件":false,"量":2}\n' Text
+
+'<'           Punctuation
+'/'           Punctuation
+'script'      Name.Tag
+'>'           Punctuation
+'\n'          Text

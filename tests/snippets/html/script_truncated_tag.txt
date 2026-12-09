@@ -1,0 +1,11 @@
+---input---
+<script type="application/json"
+
+---tokens---
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"application/json"' Literal.String
+'\n'          Text

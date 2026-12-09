@@ -16,6 +16,7 @@ from pygments.token import Text, Comment, Operator, Keyword, Name, String, \
     Punctuation, Whitespace
 from pygments.util import looks_like_xml, html_doctype_matches
 
+from pygments.lexers.data import JsonLexer, JsonLdLexer
 from pygments.lexers.javascript import JavascriptLexer
 from pygments.lexers.jvm import ScalaLexer
 from pygments.lexers.css import CssLexer, _indentation, _starts_block
@@ -23,6 +24,80 @@ from pygments.lexers.ruby import RubyLexer
 
 __all__ = ['HtmlLexer', 'DtdLexer', 'XmlLexer', 'XsltLexer', 'HamlLexer',
            'ScamlLexer', 'PugLexer', 'VueLexer', 'UrlEncodedLexer']
+
+# MIME types of ``<script>`` elements whose contents are JSON data.
+_JSON_SCRIPT_TYPES = frozenset((
+    'application/json',
+    'application/ld+json',
+))
+
+# MIME types that browsers treat as executable JavaScript.  They mirror
+# the mimetypes declared by the JavaScript lexer.
+_JAVASCRIPT_SCRIPT_TYPES = frozenset((
+    'application/javascript',
+    'application/x-javascript',
+    'text/javascript',
+    'text/x-javascript',
+))
+
+
+def _script_mime_type(value):
+    # Strip the enclosing quotes and any MIME parameters, then normalize
+    # whitespace and case so the value can be compared as a MIME type.
+    type_ = value.strip()
+    if len(type_) >= 2 and type_[0] in '"\'' and type_[-1] == type_[0]:
+        type_ = type_[1:-1]
+    type_ = type_.split(';', 1)[0].strip().lower()
+    return ' '.join(type_.split())
+
+
+def _open_script_tag(lexer, match):
+    # Every script element starts with an unknown type; the type is only
+    # known once the attributes have been scanned.
+    lexer._script_type = None
+    lexer._script_type_seen = False
+    lexer._script_type_conflict = False
+    for index in range(1, 5):
+        data = match.group(index)
+        if data:
+            token = (Punctuation, Text, Name.Tag, Text)[index - 1]
+            yield match.start(index), token, data
+
+
+def _record_script_type(lexer, match):
+    script_type = _script_mime_type(match.group()) or None
+    if lexer._script_type_seen and script_type != lexer._script_type:
+        # Two type attributes with different values contradict each
+        # other; the declared type of this element cannot be trusted.
+        lexer._script_type_conflict = True
+    lexer._script_type_seen = True
+    lexer._script_type = script_type
+    yield match.start(), String, match.group()
+
+
+def _script_content(lexer, match):
+    content = match.group()
+    start = match.start()
+    if getattr(lexer, '_script_type_conflict', False):
+        yield start, Text, content
+        return
+    script_type = getattr(lexer, '_script_type', None)
+    if script_type in _JSON_SCRIPT_TYPES:
+        if script_type == 'application/ld+json':
+            sub_lexer = JsonLdLexer(**lexer.options)
+        else:
+            sub_lexer = JsonLexer(**lexer.options)
+    elif script_type is None or script_type in _JAVASCRIPT_SCRIPT_TYPES:
+        # A missing type attribute defaults to classic JavaScript.
+        sub_lexer = JavascriptLexer(**lexer.options)
+    else:
+        # text/plain and any other unsupported type: the element holds
+        # data rather than an executable script, so the raw text is kept
+        # untouched instead of being highlighted as JavaScript.
+        yield start, Text, content
+        return
+    for index, token, value in sub_lexer.get_tokens_unprocessed(content):
+        yield start + index, token, value
 
 
 class HtmlLexer(RegexLexer):
@@ -48,8 +123,8 @@ class HtmlLexer(RegexLexer):
             (r'<\?.*?\?>', Comment.Preproc),
             ('<![^>]*>', Comment.Preproc),
             (r'(<)(\s*)(script)(\s*)',
-             bygroups(Punctuation, Text, Name.Tag, Text),
-             ('script-content', 'tag')),
+             _open_script_tag,
+             ('script-content', 'script-tag')),
             (r'(<)(\s*)(style)(\s*)',
              bygroups(Punctuation, Text, Name.Tag, Text),
              ('style-content', 'tag')),
@@ -68,17 +143,31 @@ class HtmlLexer(RegexLexer):
             (r'[\w:-]+', Name.Attribute),
             (r'(/?)(\s*)(>)', bygroups(Punctuation, Text, Punctuation), '#pop'),
         ],
+        'script-tag': [
+            (r'\s+', Text),
+            (r'(type\s*)(=)(\s*)', bygroups(Name.Attribute, Operator, Text),
+             'script-type-attr'),
+            (r'([\w:-]+\s*)(=)(\s*)', bygroups(Name.Attribute, Operator, Text),
+             'attr'),
+            (r'[\w:-]+', Name.Attribute),
+            (r'(/?)(\s*)(>)', bygroups(Punctuation, Text, Punctuation), '#pop'),
+        ],
+        'script-type-attr': [
+            ('(".*?")', _record_script_type, '#pop'),
+            ("('.*?')", _record_script_type, '#pop'),
+            (r'[^\s>]+', _record_script_type, '#pop'),
+        ],
         'script-content': [
             (r'(<)(\s*)(/)(\s*)(script)(\s*)(>)',
              bygroups(Punctuation, Text, Punctuation, Text, Name.Tag, Text,
                       Punctuation), '#pop'),
-            (r'.+?(?=<\s*/\s*script\s*>)', using(JavascriptLexer)),
+            (r'.+?(?=<\s*/\s*script\s*>)', _script_content),
             # fallback cases for when there is no closing script tag
             # first look for newline and then go back into root state
             # if that fails just read the rest of the file
             # this is similar to the error handling logic in lexer.py
-            (r'.+?\n', using(JavascriptLexer), '#pop'),
-            (r'.+', using(JavascriptLexer), '#pop'),
+            (r'.+?\n', _script_content, '#pop'),
+            (r'.+', _script_content, '#pop'),
         ],
         'style-content': [
             (r'(<)(\s*)(/)(\s*)(style)(\s*)(>)',

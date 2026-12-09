@@ -1,0 +1,21 @@
+---input---
+<script type="application/x-yaml">
+件: false
+量: 2
+</script>
+
+---tokens---
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"application/x-yaml"' Literal.String
+'>'           Punctuation
+'\n件: false\n量: 2\n' Text
+
+'<'           Punctuation
+'/'           Punctuation
+'script'      Name.Tag
+'>'           Punctuation
+'\n'          Text

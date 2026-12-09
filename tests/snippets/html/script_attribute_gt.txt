@@ -1,0 +1,35 @@
+---input---
+<script data-note="a>b" type="application/json">
+{"件":false,"量":2}
+</script>
+
+---tokens---
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'data-note'   Name.Attribute
+'='           Operator
+'"a>b"'       Literal.String
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"application/json"' Literal.String
+'>'           Punctuation
+'\n'          Text.Whitespace
+
+'{'           Punctuation
+'"件"'         Name.Tag
+':'           Punctuation
+'false'       Keyword.Constant
+','           Punctuation
+'"量"'         Name.Tag
+':'           Punctuation
+'2'           Literal.Number.Integer
+'}'           Punctuation
+'\n'          Text.Whitespace
+
+'<'           Punctuation
+'/'           Punctuation
+'script'      Name.Tag
+'>'           Punctuation
+'\n'          Text

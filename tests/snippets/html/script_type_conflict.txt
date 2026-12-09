@@ -1,0 +1,60 @@
+---input---
+<script type="application/json" type="text/plain">
+{"件":false,"量":2}
+</script>
+<p>父正文保持普通文本</p>
+<script type="application/json">
+{"件":true}
+</script>
+
+---tokens---
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"application/json"' Literal.String
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"text/plain"' Literal.String
+'>'           Punctuation
+'\n{"件":false,"量":2}\n' Text
+
+'<'           Punctuation
+'/'           Punctuation
+'script'      Name.Tag
+'>'           Punctuation
+'\n'          Text
+
+'<'           Punctuation
+'p'           Name.Tag
+'>'           Punctuation
+'父正文保持普通文本'   Text
+'<'           Punctuation
+'/'           Punctuation
+'p'           Name.Tag
+'>'           Punctuation
+'\n'          Text
+
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"application/json"' Literal.String
+'>'           Punctuation
+'\n'          Text.Whitespace
+
+'{'           Punctuation
+'"件"'         Name.Tag
+':'           Punctuation
+'true'        Keyword.Constant
+'}'           Punctuation
+'\n'          Text.Whitespace
+
+'<'           Punctuation
+'/'           Punctuation
+'script'      Name.Tag
+'>'           Punctuation
+'\n'          Text

@@ -1,0 +1,35 @@
+---input---
+<script type="application/ld+json">
+{"@context":"https://example.com","件":true,"量":null}
+</script>
+
+---tokens---
+'<'           Punctuation
+'script'      Name.Tag
+' '           Text
+'type'        Name.Attribute
+'='           Operator
+'"application/ld+json"' Literal.String
+'>'           Punctuation
+'\n'          Text.Whitespace
+
+'{'           Punctuation
+'"@context"'  Name.Decorator
+':'           Punctuation
+'"https://example.com"' Literal.String.Double
+','           Punctuation
+'"件"'         Name.Tag
+':'           Punctuation
+'true'        Keyword.Constant
+','           Punctuation
+'"量"'         Name.Tag
+':'           Punctuation
+'null'        Keyword.Constant
+'}'           Punctuation
+'\n'          Text.Whitespace
+
+'<'           Punctuation
+'/'           Punctuation
+'script'      Name.Tag
+'>'           Punctuation
+'\n'          Text
