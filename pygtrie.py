@@ -67,6 +67,28 @@ class ShortKeyError(KeyError):
     pass
 
 
+class MergeConflict(KeyError):
+    """Raised when a merge places distinct occupants at the same key.
+
+    Attributes:
+        key: Key at which the conflicting occupants meet.
+        occupants: Descriptors of the occupants requesting the same location.
+    """
+
+    def __init__(self, key, occupants=(), message=None):
+        self.key = key
+        self.occupants = tuple(occupants)
+        if message is None:
+            details = ', '.join('%s (%r)' % (kind, identifier)
+                                for kind, identifier in self.occupants)
+            message = 'conflicting occupants at %r: %s' % (key, details)
+        super(MergeConflict, self).__init__(message)
+
+
+TrieMergeConflict = MergeConflict
+CabinetConflict = MergeConflict
+
+
 _SENTINEL = object()
 
 
@@ -281,6 +303,46 @@ _NONE_PAIR = type('NonePair', (tuple,), {
 })((None, None))
 
 
+def _clone_node_tree(node):
+    """Creates an independent copy of a node and its descendants."""
+    clone = _Node()
+    clone.value = node.value
+    stack = [(node, clone)]
+    while stack:
+        source_node, target_node = stack.pop()
+        for step, child in _iteritems(source_node.children):
+            child_clone = _Node()
+            child_clone.value = child.value
+            target_node.children[step] = child_clone
+            stack.append((child, child_clone))
+    return clone
+
+
+def _path_starts_with(path, prefix):
+    return (len(path) >= len(prefix) and
+            all(step == prefix_step
+                for step, prefix_step in zip(path, prefix)))
+
+
+def _clone_path_for_write(trie, key):
+    """Clones nodes on a key path so writes do not affect shared tries."""
+    path = list(trie._path_from_key(key))
+    node = trie._root
+    for step in path:
+        child = node.children.get(step)
+        if child is None:
+            child = _Node()
+            node.children[step] = child
+        else:
+            cloned = _Node()
+            cloned.value = child.value
+            cloned.children = dict(child.children)
+            node.children[step] = cloned
+            child = cloned
+        node = child
+    return node
+
+
 class Trie(_collections.MutableMapping):
     """A trie implementation with dict interface plus some extensions.
 
@@ -364,6 +426,156 @@ class Trie(_collections.MutableMapping):
     def copy(self):
         """Returns a shallow copy of the trie."""
         return self.__class__(self)
+
+    def move_subtree(self, source, destination, replace=False):
+        """Moves a node and its complete subtree to another key.
+
+        The move changes only the path pointers on the source and destination
+        traces.  Nodes outside the moved subtree, including the source node's
+        parent value and sibling branches, are left untouched.
+
+        Args:
+            source: Key of the subtree to move.
+            destination: New key for the moved subtree root.
+            replace: If ``True``, an existing destination node is replaced.
+                Otherwise :class:`MergeConflict` is raised.
+
+        Returns:
+            The moved :class:`_Node`.
+
+        Raises:
+            ValueError: If either key is the root or the move would place a
+                subtree inside itself or its own ancestor.
+            MergeConflict: If the destination is occupied and ``replace`` is
+                false.
+        """
+        source_path = list(self._path_from_key(source))
+        destination_path = list(self._path_from_key(destination))
+        if not source_path or not destination_path:
+            raise ValueError('cannot move the trie root')
+        if source_path == destination_path:
+            node, _ = self._get_node(source)
+            return node
+        if _path_starts_with(destination_path, source_path):
+            raise ValueError('cannot move a subtree into its own descendant')
+        if _path_starts_with(source_path, destination_path):
+            raise ValueError('cannot move a subtree onto its own ancestor')
+
+        source_node, source_trace = self._get_node(source)
+        parent_path = destination_path[:-1]
+        parent_key = (self._key_from_path(parent_path) if parent_path
+                      else _SENTINEL)
+        destination_parent, _ = self._get_node(parent_key, create=True)
+        destination_step = destination_path[-1]
+        existing = destination_parent.children.get(destination_step)
+        if existing is not None and not replace:
+            raise MergeConflict(destination, (
+                ('source', source),
+                ('destination', destination),
+            ))
+
+        source_step, _ = source_trace[-1]
+        _, source_parent = source_trace[-2]
+        del source_parent.children[source_step]
+
+        ancestor_index = len(source_trace) - 2
+        while ancestor_index > 0 and not source_trace[ancestor_index][1]:
+            step, _ = source_trace[ancestor_index]
+            grandparent_step, grandparent = source_trace[ancestor_index - 1]
+            del grandparent.children[step]
+            ancestor_index -= 1
+
+        if existing is not None and replace:
+            del destination_parent.children[destination_step]
+        destination_parent.children[destination_step] = source_node
+        return source_node
+
+    move = move_subtree
+
+    def copy_subtree(self, source, destination, replace=False):
+        """Copies a node and its complete subtree to another key.
+
+        Unlike :func:`Trie.copy`, only the selected subtree is traversed and
+        copied.  The source trie and the copied subtree do not share nodes.
+
+        Args:
+            source: Key of the subtree to copy.
+            destination: Key where the copied subtree is attached.
+            replace: If ``True``, an existing destination node is replaced.
+                Otherwise :class:`MergeConflict` is raised.
+
+        Returns:
+            The copied :class:`_Node`.
+        """
+        source_node, _ = self._get_node(source)
+        copied_node = _clone_node_tree(source_node)
+        destination_path = list(self._path_from_key(destination))
+        if not destination_path:
+            raise ValueError('cannot copy a subtree to the trie root')
+        parent_path = destination_path[:-1]
+        parent_key = (self._key_from_path(parent_path) if parent_path
+                      else _SENTINEL)
+        destination_parent, _ = self._get_node(parent_key, create=True)
+        destination_step = destination_path[-1]
+        existing = destination_parent.children.get(destination_step)
+        if existing is not None and not replace:
+            raise MergeConflict(destination, (
+                ('source', source),
+                ('destination', destination),
+            ))
+        destination_parent.children[destination_step] = copied_node
+        return copied_node
+
+    def merge(self, other, on_conflict='raise', value_merge=None):
+        """Merges values from another trie into this trie.
+
+        Values at keys absent from this trie are copied.  For keys present in
+        both tries, equal values are ignored and distinct values are handled
+        according to ``on_conflict``:
+
+        * ``'raise'`` raises :class:`MergeConflict` (the default).
+        * ``'overwrite'`` replaces the existing value.
+        * ``'keep'`` keeps the existing value.
+        * ``'collect'`` records conflicts and keeps the existing value.
+
+        ``value_merge``, if supplied, is called as
+        ``value_merge(key, existing_value, incoming_value)`` and its return
+        value is stored.
+
+        Args:
+            other: Another :class:`Trie`.
+            on_conflict: Conflict policy.
+            value_merge: Optional callable resolving equal-key values.
+
+        Returns:
+            A list of ``(key, existing_value, incoming_value)`` conflicts when
+            ``on_conflict`` is ``'collect'``, otherwise an empty list.
+        """
+        if not isinstance(other, Trie):
+            raise TypeError('can only merge another Trie')
+        conflicts = []
+        for key, incoming in other.iteritems():
+            if self.has_key(key):
+                existing = self[key]
+                if existing == incoming:
+                    continue
+                if value_merge is not None:
+                    self[key] = value_merge(key, existing, incoming)
+                    continue
+                if on_conflict == 'overwrite':
+                    self[key] = incoming
+                elif on_conflict == 'keep':
+                    continue
+                elif on_conflict == 'collect':
+                    conflicts.append((key, existing, incoming))
+                else:
+                    raise MergeConflict(key, (
+                        ('existing', existing),
+                        ('incoming', incoming),
+                    ))
+            else:
+                self[key] = incoming
+        return conflicts
 
     @classmethod
     def fromkeys(cls, keys, value=None):
@@ -1155,6 +1367,257 @@ class Trie(_collections.MutableMapping):
                              list(self.__path_from_key(prefix)),
                              self._iteritems)
 
+
+class MergeReport(object):
+    """Information about a localized relocated-draft merge."""
+
+    __slots__ = ('relocations', 'retained', 'confirmations', 'conflicts',
+                 'branches')
+
+    def __init__(self):
+        self.relocations = []
+        self.retained = []
+        self.confirmations = []
+        self.conflicts = []
+        self.branches = {}
+
+
+def _attach_node_at_path(trie, path, node, replace=False):
+    """Attaches an existing node at a component path, cloning ancestors."""
+    current = trie._root
+    for step in path[:-1]:
+        child = current.children.get(step)
+        if child is None:
+            child = _Node()
+            current.children[step] = child
+        else:
+            cloned = _Node()
+            cloned.value = child.value
+            cloned.children = dict(child.children)
+            current.children[step] = cloned
+            child = cloned
+        current = child
+
+    last_step = path[-1]
+    existing = current.children.get(last_step)
+    if existing is not None and existing is not node and not replace:
+        raise MergeConflict(trie._key_from_path(path), (
+            ('existing', existing.value),
+            ('incoming', node.value),
+        ))
+    current.children[last_step] = node
+    return existing
+
+
+def merge_relocated_drafts(base, move_branch, edit_branch=None,
+                           foreign_branch=None, source_prefix='A/b',
+                           destination_prefix='Z', retained=(),
+                           cabinet_id=None, on_conflict='raise'):
+    """Merges branch drafts around a single subtree relocation.
+
+    The common ``base`` trie supplies everything outside the affected cabinet.
+    ``move_branch`` contains the source subtree at ``destination_prefix`` after
+    it was relocated.  ``edit_branch`` contains confirmed edits made at the
+    original source addresses.  Paths in ``retained`` name descendant subtrees
+    that have an approved exception and remain at their original addresses.
+    ``foreign_branch`` may contain unrelated content already attached at the
+    destination; a distinct cabinet there is reported as a
+    :class:`MergeConflict`.
+
+    Only the relocated subtree, retained subtrees and edited prefixes are
+    read or copied.  Unrelated large parts of ``base`` are shared and never
+    traversed.  Input tries are not modified.
+
+    Args:
+        base: Common trie before the branch changes.
+        move_branch: Branch in which ``source_prefix`` was moved to
+            ``destination_prefix``.
+        edit_branch: Branch containing edits to descendants of
+            ``source_prefix`` at their original paths.
+        foreign_branch: Optional branch containing unrelated destination
+            occupancy.
+        source_prefix: Original relocated prefix.
+        destination_prefix: New prefix occupied by the relocated cabinet.
+        retained: Full keys or suffixes of descendant prefixes approved to
+            stay at their original addresses.
+        cabinet_id: Stable identifier of the relocated cabinet.  Defaults to
+            ``source_prefix`` when not supplied.
+        on_conflict: ``'raise'`` (default) or ``'collect'``.
+
+    Returns:
+        A trie of the same class as ``base`` with a ``merge_report`` attribute.
+
+    Raises:
+        MergeConflict: If two distinct cabinets claim the same location and
+            ``on_conflict`` is ``'raise'``.
+        ValueError: If ``on_conflict`` is unknown or required branches are
+            missing.
+    """
+    if on_conflict not in ('raise', 'collect'):
+        raise ValueError('unsupported conflict policy: %r' % on_conflict)
+    if move_branch is None:
+        raise ValueError('move_branch is required')
+
+    report = MergeReport()
+    result = base.__class__()
+    if hasattr(base, '_separator'):
+        result._separator = base._separator
+    result._sorted = base._sorted
+    result._root.value = base._root.value
+    result._root.children.update(base._root.children)
+    result.merge_report = report
+
+    source_path = list(base._path_from_key(source_prefix))
+    destination_path = list(result._path_from_key(destination_prefix))
+    cabinet_identifier = (cabinet_id if cabinet_id is not None
+                          else source_prefix)
+
+    def components(trie, key):
+        return list(trie._path_from_key(key))
+
+    def key_from_components(trie, path):
+        return trie._key_from_path(path)
+
+    move_node, _ = move_branch._get_node(destination_prefix)
+    report.relocations.append({
+        'branch': 'move',
+        'cabinet_id': cabinet_identifier,
+        'source': source_prefix,
+        'destination': destination_prefix,
+    })
+    report.branches['move'] = {
+        'prefix': destination_prefix,
+        'keys': len(list(move_branch.iterkeys(prefix=destination_prefix))),
+    }
+
+    occupants = [('move', cabinet_identifier, move_node.value)]
+    base_destination = None
+    try:
+        base_destination, _ = base._get_node(destination_prefix)
+    except KeyError:
+        pass
+    if base_destination is not None and base_destination != move_node:
+        occupants.append(('base', destination_prefix, base_destination.value))
+
+    foreign_node = None
+    if foreign_branch is not None:
+        try:
+            foreign_node, _ = foreign_branch._get_node(destination_prefix)
+        except KeyError:
+            pass
+        if foreign_node is not None:
+            report.branches['foreign'] = {
+                'prefix': destination_prefix,
+                'keys': len(list(foreign_branch.iterkeys(
+                    prefix=destination_prefix))),
+            }
+            if foreign_node != move_node:
+                occupants.append(('foreign', destination_prefix,
+                                 foreign_node.value))
+
+    if len(occupants) > 1:
+        conflict = MergeConflict(destination_prefix, [
+            (kind, identifier) for kind, identifier, _ in occupants
+        ])
+        report.conflicts.append(conflict)
+        if on_conflict == 'raise':
+            raise conflict
+
+    source_for_retained = edit_branch if edit_branch is not None else base
+    retained_paths = []
+    for retained_key in retained:
+        retained_path = components(source_for_retained, retained_key)
+        source_prefix_path = components(source_for_retained, source_prefix)
+        if not _path_starts_with(retained_path, source_prefix_path):
+            retained_path = source_prefix_path + retained_path
+        retained_tuple = tuple(retained_path)
+        if not any(_path_starts_with(retained_tuple, kept)
+                   for kept in retained_paths):
+            retained_paths.append(retained_tuple)
+
+    retained_nodes = []
+    for retained_path in retained_paths:
+        retained_key = key_from_components(source_for_retained,
+                                           list(retained_path))
+        retained_node, _ = source_for_retained._get_node(retained_key)
+        retained_nodes.append((list(retained_path),
+                               _clone_node_tree(retained_node)))
+        report.retained.append(key_from_components(result,
+                                                    list(retained_path)))
+
+    _attach_node_at_path(result, destination_path, move_node, replace=True)
+
+    for retained_path, _ in retained_nodes:
+        retained_suffix = retained_path[len(source_path):]
+        moved_retained_path = destination_path + retained_suffix
+        moved_retained_key = key_from_components(result,
+                                                  moved_retained_path)
+        _clone_path_for_write(result, moved_retained_key)
+        del result[moved_retained_key:]
+
+    _clone_path_for_write(result, source_prefix)
+    del result[source_prefix:]
+
+    for retained_path, retained_clone in retained_nodes:
+        _attach_node_at_path(result, retained_path, retained_clone,
+                             replace=True)
+
+    if edit_branch is not None:
+        report.branches['edit'] = {'source': source_prefix,
+                                   'confirmed_keys': 0}
+        edit_source_path = components(edit_branch, source_prefix)
+        for key, value in edit_branch.iteritems(prefix=source_prefix):
+            key_path = components(edit_branch, key)
+            if any(_path_starts_with(key_path, retained_path)
+                   for retained_path in retained_paths):
+                continue
+
+            suffix = key_path[len(edit_source_path):]
+            target_path = destination_path + suffix
+            target_key = key_from_components(result, target_path)
+            move_target_key = key_from_components(move_branch, target_path)
+            base_source_key = key_from_components(base, key_path)
+
+            move_value = _SENTINEL
+            if move_branch.has_key(move_target_key):
+                move_value = move_branch[move_target_key]
+            base_value = _SENTINEL
+            if base.has_key(base_source_key):
+                base_value = base[base_source_key]
+
+            if base_value is not _SENTINEL and value == base_value:
+                continue
+
+            if (move_value is not _SENTINEL and
+                    base_value is not _SENTINEL and
+                    move_value != base_value and move_value != value):
+                conflict = MergeConflict(target_key, (
+                    ('edit', value),
+                    ('move', move_value),
+                ))
+                report.conflicts.append(conflict)
+                if on_conflict == 'raise':
+                    raise conflict
+                continue
+
+            _clone_path_for_write(result, target_key)
+            result[target_key] = value
+            report.confirmations.append({
+                'branch': 'edit',
+                'source': key,
+                'target': target_key,
+                'value': value,
+            })
+            report.branches['edit']['confirmed_keys'] += 1
+
+    return result
+
+
+merge_cabinet_drafts = merge_relocated_drafts
+merge_trie_drafts = merge_relocated_drafts
+merge_cabinets = merge_relocated_drafts
+
+
 class CharTrie(Trie):
     """A variant of a :class:`pygtrie.Trie` which accepts strings as keys.
 
@@ -1232,6 +1695,10 @@ class StringTrie(Trie):
             raise ValueError('separator can not be empty')
         self._separator = separator
         super(StringTrie, self).__init__(*args, **kwargs)
+
+    def copy(self):
+        """Returns a copy preserving the string path separator."""
+        return self.__class__(self, separator=self._separator)
 
     @classmethod
     def fromkeys(cls, keys, value=None, separator='/'):  # pylint: disable=arguments-differ
