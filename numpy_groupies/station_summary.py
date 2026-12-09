@@ -1,0 +1,46 @@
+"""Compatibility import path for :mod:`numpy_groupies.station_group_summary`."""
+
+from numpy_groupies.station_group_summary import *  # noqa: F401,F403
+from numpy_groupies.station_group_summary import (
+    Correction,
+    CorrectionError,
+    CorrectionResult,
+    DuplicateCorrectionError,
+    GroupPresence,
+    JsonStationArchive,
+    ProductState,
+    ProductTableSummary,
+    StationGroupArchive,
+    StationGroupCorrection,
+    StationGroupProductState,
+    StationGroupSummary,
+    StationReport,
+    StationSummary,
+    StationSummaryError,
+    VersionNotFoundError,
+    build_product_states,
+    merge_station_summaries,
+    signed_integer,
+)
+
+__all__ = [
+    "Correction",
+    "CorrectionError",
+    "CorrectionResult",
+    "DuplicateCorrectionError",
+    "GroupPresence",
+    "JsonStationArchive",
+    "ProductState",
+    "ProductTableSummary",
+    "StationGroupArchive",
+    "StationGroupCorrection",
+    "StationGroupProductState",
+    "StationGroupSummary",
+    "StationReport",
+    "StationSummary",
+    "StationSummaryError",
+    "VersionNotFoundError",
+    "build_product_states",
+    "merge_station_summaries",
+    "signed_integer",
+]
