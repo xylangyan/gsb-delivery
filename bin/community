@@ -7,6 +7,9 @@ from community import best_partition, load_binary, modularity
 
 def main():
     """Main function to mimic C++ version behavior"""
+    if len(sys.argv) > 1 and sys.argv[1] == "lineage":
+        from community.lineage_cli import main as lineage_main
+        return lineage_main(sys.argv[2:])
     try:
         filename = sys.argv[1]
         graph_file = load_binary(filename)
@@ -16,6 +19,7 @@ def main():
             print(str(elem) + " " + str(part))
     except (IndexError, IOError):
         print("Usage : ./community filename")
+        print("or : ./community lineage previous.json current.json")
         print("find the communities in graph filename "
               "and display the dendrogram")
         print("Parameters:")

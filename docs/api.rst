@@ -9,6 +9,10 @@ community API
    :members:
    :imported-members:
 
+.. automodule:: community.lineage
+   :members:
+   :imported-members:
+
 Indices and tables
 ==================
 

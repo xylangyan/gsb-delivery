@@ -15,6 +15,19 @@ from .community_louvain import (
     load_binary,
 )
 
+from .lineage import (
+    Anchor,
+    CommunityLineage,
+    Period,
+    OBSERVED,
+    UNOBSERVED,
+    ISOLATED,
+    EdgeCorrection,
+    Conflict,
+    Plan,
+    Relation,
+)
+
 __version__ = "0.16"
 __author__ = """Thomas Aynaud (thomas.aynaud@lip6.fr)"""
 #    Copyright (C) 2009 by

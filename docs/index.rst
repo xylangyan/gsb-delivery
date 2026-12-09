@@ -79,11 +79,54 @@ As python module :
     plt.show()
 
 
+Comparing two community releases
+--------------------------------
+
+:mod:`community.lineage` reconciles two consecutive releases without relying
+on the numeric community labels.  Louvain labels are arbitrary, so the same
+partition can come back under different numbers; a numeric match alone is
+reported as a *collision*, never as evidence of continuity.
+
+::
+
+    from community.lineage import Anchor, CommunityLineage, Period
+
+    previous = Period(old_partition, name="week-1", evidence={"n": "unobserved"},
+                      edges={(u, v): weight})
+    current = Period(new_partition, name="week-2", edges={(u, v): weight})
+    lineage = CommunityLineage(previous, current, anchors=[
+        Anchor(old_labels=[3], new_community=11, members=[...], signed_by="a")])
+
+    report = lineage.summary()
+    report["continuations"]  # genuine continued communities
+    report["splits"]         # one old community into several branches
+    report["merges"]         # several old communities into one
+    report["missing_evidence"]
+    report["plan"]           # anchor-compliant adoption plan(s)
+
+Rules enforced by :class:`CommunityLineage`:
+
+* An old label is retained by at most one branch, and a new community adopts
+  at most one old label.  Compliance is measured by the number of *confirmed*
+  members that actually keep their previous community identity.
+* When several plans tie for that optimum, the first two complete plans are
+  reported.  A single plan is reported when the optimum is unique.
+* Unsampled nodes (:data:`community.lineage.UNOBSERVED`) are never folded in
+  with nodes confirmed to be isolated (:data:`community.lineage.ISOLATED`).
+* A temporary conflict vote only makes the listed groups pending; one old
+  conclusion can be reopened on its own.
+* An edge correction visits only the communities holding its endpoints and the
+  anchors attached to them, so a ten-fold growth of unrelated communities
+  does not widen the access set.  Native scores are preserved separately from
+  the scores recomputed after corrections.
+
+
 
 
 Changelog :
 ===========
 
+* 2026-12-10 : add two-period community lineage reconciliation
 * 2020-12-27 : 0.16, Fix when using the resolution parameter. Doc fixes
 * 2020-12-27 : 0.15, Stop relabelling stable partitions, tests on power, doc fixes
 * 2020-04-06 : 0.14, bugfixes (on resolution parameter), optimization on random state
