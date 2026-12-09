@@ -1,0 +1,53 @@
+steps:
+  - name: pypyr.steps.contextmerge
+    in:
+      contextMerge:
+        receiving:
+          work_orders:
+            WO-42:
+              branches:
+                A:
+                  required_receipts: [receive, check]
+                  fields: [lot, qty]
+                B:
+                  required_receipts: [check]
+                  fields: [lot, qty]
+              required_fields: [lot, qty]
+              withdrawal_groups:
+                GB: [B]
+  - name: pypyr.steps.receivingreceive
+    in:
+      receivingReceipt:
+        receipt_id: A-receive-1
+        work_order: WO-42
+        step: receive
+        branch: A
+        revision: 1
+        fields:
+          lot: L-7
+          qty: 12
+        material: {label: shared display}
+        source: intake-A
+  - name: pypyr.steps.receivingattempt
+    in:
+      receivingAttempt:
+        receipt_id: A-check-attempt-1
+        work_order: WO-42
+        step: check
+        branch: A
+        revision: 1
+        source: intake-A
+  - name: pypyr.steps.receivingattempt
+    foreach: [1, 2]
+    in:
+      receivingAttempt:
+        receipt_id: A-check-attempt-r{i}
+        work_order: WO-42
+        step: check
+        branch: A
+        revision: 1
+        source: intake-A
+  - name: pypyr.steps.receivingreport
+    in:
+      receivingReport:
+        work_order: WO-42

@@ -1,0 +1,55 @@
+steps:
+  - name: pypyr.steps.contextmerge
+    in:
+      contextMerge:
+        receiving:
+          work_orders:
+            WO-L:
+              branches:
+                A:
+                  required_receipts: [act-p1, act-p2, confirm]
+                  fields: [lot]
+              required_fields: [lot]
+  - name: pypyr.steps.receivingreceive
+    foreach: [p1, p2]
+    in:
+      receivingReceipt:
+        receipt_id: L-a-{i}
+        work_order: WO-L
+        step: act-{i}
+        branch: A
+        revision: 1
+        fields: {lot: L-9}
+        source: intake-{i}
+  - name: pypyr.steps.receivingattempt
+    while:
+      max: 3
+    in:
+      receivingAttempt:
+        receipt_id: L-try-{whileCounter}
+        work_order: WO-L
+        step: confirm
+        branch: A
+        revision: 1
+        source: intake
+        swallowed: true
+  - name: pypyr.steps.receivingcheck
+    in:
+      receivingCheck:
+        work_order: WO-L
+        step: confirm
+        branch: A
+  - name: pypyr.steps.receivingreceive
+    run: false
+    in:
+      receivingReceipt:
+        receipt_id: L-confirm-never
+        work_order: WO-L
+        step: confirm
+        branch: A
+        revision: 1
+  - name: pypyr.steps.receivingreport
+    in:
+      receivingReport:
+        work_order: WO-L
+        history: true

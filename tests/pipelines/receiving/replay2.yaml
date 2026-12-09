@@ -1,0 +1,42 @@
+steps:
+  - name: pypyr.steps.contextmerge
+    in:
+      contextMerge:
+        receiving:
+          work_orders:
+            WO-R:
+              branches:
+                A:
+                  required_receipts: [act, confirm]
+                  fields: [lot]
+              required_fields: [lot]
+  - name: pypyr.steps.receivingcheck
+    in:
+      receivingCheck:
+        work_order: WO-R
+        step: act
+        branch: A
+  - name: pypyr.steps.receivingreceive
+    skip: '{receivingCheckOut[done]}'
+    in:
+      receivingReceipt:
+        receipt_id: R-act-2
+        work_order: WO-R
+        step: act
+        branch: A
+        revision: 1
+        fields: {lot: L-1}
+        source: intake
+  - name: pypyr.steps.receivingreceive
+    in:
+      receivingReceipt:
+        receipt_id: R-confirm-1
+        work_order: WO-R
+        step: confirm
+        branch: A
+        revision: 1
+  - name: pypyr.steps.receivingpublish
+    in:
+      receivingPublish:
+        work_order: WO-R
+        revision: 1

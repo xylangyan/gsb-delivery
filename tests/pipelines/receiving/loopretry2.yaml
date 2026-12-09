@@ -1,0 +1,26 @@
+steps:
+  - name: pypyr.steps.contextmerge
+    in:
+      contextMerge:
+        receiving:
+          work_orders:
+            WO-L:
+              branches:
+                A:
+                  required_receipts: [act-p1, act-p2, confirm]
+                  fields: [lot]
+              required_fields: [lot]
+  - name: pypyr.steps.receivingreceive
+    in:
+      receivingReceipt:
+        receipt_id: L-confirm-1
+        work_order: WO-L
+        step: confirm
+        branch: A
+        revision: 1
+        source: intake
+  - name: pypyr.steps.receivingreport
+    in:
+      receivingReport:
+        work_order: WO-L
+        history: true
