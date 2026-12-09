@@ -15,6 +15,7 @@ current_dir = os.path.dirname(os.path.realpath(__file__))
 packages = [
     'pypinyin',
     'pypinyin.contrib',
+    'pypinyin.permission',
     'pypinyin.seg',
     'pypinyin.style',
     'pypinyin.tools',
