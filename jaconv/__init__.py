@@ -30,6 +30,7 @@ Usage:
     jaconv.kata2alphabet(text)  # カタカナをローマ字入力アルファベットに変換
     jaconv.alphabet2kata(text)  # ローマ字入力アルファベットをカタカナに変換
     jaconv.hiragana2julius(text)  # ひらがなをJuliusの音素表現に変換
+    jaconv.reconcile(manuscript, boundaries, alphabet, julius)  # 二つの転写票を同じ詞界で照合
 """
 
 VERSION = (0, 5, 0)
@@ -52,6 +53,12 @@ __all__ = [
     'hiragana2julius',
     'enlarge_smallkana',
     'enlargesmallkana',
+    'reconcile',
+    'reconcile_tickets',
+    'reconcile_kana_tickets',
+    'reconcile_transliteration',
+    'Reconciler',
+    'ConversionCache',
 ]
 
 hira2kata = jaconv.hira2kata
@@ -71,3 +78,23 @@ alphabet2kata = jaconv.alphabet2kata
 hiragana2julius = jaconv.hiragana2julius
 enlargesmallkana = jaconv.enlargesmallkana  # an alias of enlarge_smallkana
 enlarge_smallkana = jaconv.enlarge_smallkana
+
+
+_TRANSLIT_NAMES = frozenset((
+    'reconcile',
+    'reconcile_tickets',
+    'reconcile_kana_tickets',
+    'reconcile_transliteration',
+    'Reconciler',
+    'ConversionCache',
+))
+
+
+def __getattr__(name):
+    if name in _TRANSLIT_NAMES or name == 'translit':
+        import importlib
+        module = importlib.import_module('.translit', __name__)
+        if name == 'translit':
+            return module
+        return getattr(module, name)
+    raise AttributeError('module jaconv has no attribute {0!r}'.format(name))

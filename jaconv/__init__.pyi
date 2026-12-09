@@ -20,6 +20,12 @@ __all__ = [
     'hiragana2julius',
     'enlargesmallkana',
     'enlarge_smallkana',
+    'reconcile',
+    'reconcile_tickets',
+    'reconcile_kana_tickets',
+    'reconcile_transliteration',
+    'Reconciler',
+    'ConversionCache',
 ]
 
 hira2kata = jaconv.hira2kata
@@ -39,3 +45,11 @@ alphabet2kata = jaconv.alphabet2kata
 hiragana2julius = jaconv.hiragana2julius
 enlargesmallkana = jaconv.enlargesmallkana
 enlarge_smallkana = jaconv.enlarge_smallkana
+
+from . import translit as translit
+reconcile = translit.reconcile
+reconcile_tickets = translit.reconcile_tickets
+reconcile_kana_tickets = translit.reconcile_kana_tickets
+reconcile_transliteration = translit.reconcile_transliteration
+Reconciler = translit.Reconciler
+ConversionCache = translit.ConversionCache

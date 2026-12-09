@@ -206,3 +206,253 @@ def test_enlarge_smallkana():
     assert jaconv.enlarge_smallkana('ショート') == 'シヨート'
     assert jaconv.enlarge_smallkana('きょういっぱい', 'っ') == 'きよういっぱい'
     assert jaconv.enlarge_smallkana('きょういっぱい', 'ょっ') == 'きょういっぱい'
+
+
+def test_reconcile_example_candidates():
+    import jaconv
+
+    result = jaconv.reconcile(
+        ['おうか', 'おおか'],
+        boundaries=[2],
+        alphabet=[{'start': 0, 'end': 2, 'value': 'ou'},
+                  {'start': 2, 'end': 3, 'value': 'ka'}],
+        julius=[{'start': 0, 'end': 2, 'value': 'o:'},
+                {'start': 2, 'end': 3, 'value': 'k a'}],
+    )
+    assert result['status'] == 'confirmed'
+    assert result['manuscript'] == 'おうか'
+    words = result['solutions'][0]['words']
+    assert [word['text'] for word in words] == ['おう', 'か']
+    assert words[0]['alphabet'] == 'ou'
+    assert words[0]['julius'] == 'o:'
+    assert result['confirmed'][0]['boundary_after'] is True
+
+
+def test_reconcile_ambiguous_without_alphabet():
+    import jaconv
+
+    result = jaconv.reconcile(
+        ['おうか', 'おおか'],
+        boundaries=[1, 2],
+        julius=[{'value': 'o:'}, {'value': 'k a'}],
+    )
+    assert result['status'] == 'ambiguous'
+    assert set(solution['manuscript'] for solution in result['solutions']) == {
+        'おうか', 'おおか'}
+    assert result['divergent_position'] == 1
+
+
+def test_reconcile_rejects_alphabet_split_against_julius():
+    import jaconv
+
+    result = jaconv.reconcile(
+        ['おうか', 'おおか'],
+        boundaries=[1, 2],
+        alphabet=[{'value': 'o'}, {'value': 'uka'}],
+        julius=[{'start': 0, 'end': 2, 'value': 'o:'},
+                {'start': 2, 'end': 3, 'value': 'k a'}],
+    )
+    assert result['status'] == 'incompatible'
+    assert 'ou' in result['explanation']
+
+
+def test_reconcile_whole_alphabet_keeps_boundaries():
+    import jaconv
+
+    result = jaconv.reconcile(
+        ['おうか', 'おおか'],
+        boundaries=[1, 2],
+        alphabet='ouka',
+        julius=[{'value': 'o:'}, {'value': 'k a'}],
+    )
+    assert result['status'] == 'ambiguous'
+    assert [solution['boundaries'] for solution in result['solutions']] == [
+        [2], [2]]
+    assert result['solutions'][0]['words'][0]['text'] == 'おう'
+
+
+def test_reconcile_token_positions():
+    import jaconv
+
+    result = jaconv.reconcile(
+        'おうか',
+        boundaries=[1, 2],
+        alphabet='ouka',
+        julius=[{'start': 0, 'end': 2, 'token_count': 1},
+                {'start': 2, 'end': 3, 'token_count': 2}],
+    )
+    assert result['status'] == 'confirmed'
+    assert [solution['boundaries'] for solution in result['solutions']] == [[2]]
+
+
+def test_reconcile_shared_word_card_choices():
+    import jaconv
+
+    cards = [{
+        'card': 'K1',
+        'choices': ['おう', 'おお'],
+        'occurrences': [
+            {'ticket': 'alphabet', 'start': 0, 'end': 2, 'value': 'ou'},
+            {'ticket': 'julius', 'start': 0, 'end': 2, 'value': 'o:'},
+        ],
+    }]
+    result = jaconv.reconcile(
+        'おう', boundaries=[], cards=cards, alphabet='ou', julius='o:')
+    assert result['status'] == 'confirmed'
+    assert result['solutions'][0]['cards'] == {'K1': 'おう'}
+
+
+def test_reconcile_conflicting_cards_reported():
+    import jaconv
+
+    cards = [{
+        'card': 'K1',
+        'choices': ['おう', 'おお'],
+        'occurrences': [
+            {'ticket': 'alphabet', 'start': 0, 'end': 2, 'value': 'ou',
+             'ticket_name': 'first'},
+            {'ticket': 'alphabet', 'start': 0, 'end': 2, 'value': 'oo',
+             'ticket_name': 'second'},
+        ],
+    }]
+    result = jaconv.reconcile(
+        'おお', boundaries=[], cards=cards, alphabet='oo', julius='o:')
+    assert result['status'] == 'incompatible'
+    conflict = result['card_conflicts'][0]
+    assert conflict['reason'] == 'conflict'
+    assert conflict['card'] == 'K1'
+    names = set(ticket['ticket_name'] for ticket in conflict['tickets'])
+    assert names == {'first', 'second'}
+
+
+def test_reconcile_two_lookalike_cards_stay_independent():
+    import jaconv
+
+    cards = [
+        {'card': 'A', 'choices': ['おう', 'おお'],
+         'occurrences': [{'ticket': 'julius', 'value': 'o:'}]},
+        {'card': 'B', 'choices': ['おう', 'おお'],
+         'occurrences': [{'ticket': 'alphabet', 'value': 'oo'}]},
+    ]
+    result = jaconv.reconcile(
+        'おお', boundaries=[], cards=cards, alphabet='oo', julius='o:')
+    assert result['status'] == 'ambiguous'
+    chosen = [solution['cards'] for solution in result['solutions']]
+    assert {'K1': 'おう'} not in chosen
+    assert all(entry['B'] == 'おお' for entry in chosen)
+
+
+def test_reconcile_card_occupied_front_half():
+    import jaconv
+
+    cards = [{
+        'card': 'K1',
+        'choices': ['おう', 'おお'],
+        'occurrences': [{'ticket': 'alphabet', 'start': 0, 'end': 2,
+                         'value': 'ou'}],
+    }]
+    result = jaconv.reconcile(
+        'おうか', boundaries=[], cards=cards, alphabet='ouka',
+        julius='o: k a')
+    assert result['status'] == 'confirmed'
+    assert result['solutions'][0]['cards'] == {'K1': 'おう'}
+
+
+def test_reconcile_incremental_patch_is_smaller():
+    import jaconv
+
+    words = ['とうきょう', 'おうか', 'おおか', 'しんぶん'] * 50
+    manuscript = ''.join(words)
+    starts = []
+    ends = []
+    position = 0
+    for word in words:
+        starts.append(position)
+        position += len(word)
+        ends.append(position)
+    alphabet = [{'start': s, 'end': e, 'value': jaconv.kana2alphabet(w)}
+                for s, e, w in zip(starts, ends, words)]
+    julius = [{'start': s, 'end': e, 'value': jaconv.hiragana2julius(w)}
+              for s, e, w in zip(starts, ends, words)]
+    reconciler = jaconv.Reconciler(max_cache_bytes=64 * 1024 * 1024)
+    first = reconciler.check(
+        manuscript, boundaries=ends[:-1],
+        tickets={'alphabet': alphabet, 'julius': julius})
+    assert first['status'] == 'confirmed'
+    index = 40
+    patched = (manuscript[:starts[index]] + 'か'
+               + manuscript[starts[index] + 1:])
+    replacement = patched[starts[index]:ends[index]]
+    alphabet[index] = {
+        'start': starts[index], 'end': ends[index],
+        'value': jaconv.kana2alphabet(replacement)}
+    julius[index] = {
+        'start': starts[index], 'end': ends[index],
+        'value': jaconv.hiragana2julius(replacement)}
+    second = reconciler.check(
+        patched, boundaries=ends[:-1],
+        tickets={'alphabet': alphabet, 'julius': julius})
+    assert second['status'] == 'confirmed'
+    assert second['solutions'][0]['words'][index]['text'] == replacement
+    assert reconciler.stats['incremental_hits'] == 1
+
+
+def test_reconcile_token_position_mismatch_explained():
+    import jaconv
+
+    result = jaconv.reconcile(
+        'おうか', boundaries=[2],
+        alphabet='ouka',
+        julius=[{'start': 0, 'end': 2, 'token_count': 1,
+                 'token_start': 6}, {'start': 2, 'end': 3, 'token_count': 2}],
+    )
+    assert result['status'] == 'incompatible'
+    assert 'token range' in result['explanation']
+
+
+def test_reconcile_accepts_gap_notes_and_boundary_dicts():
+    import jaconv
+
+    for boundaries in ('gap:2', 'gap:1+', {'2': True, '1': False}, 2):
+        result = jaconv.reconcile(
+            ['おうか', 'おおか'], boundaries=boundaries,
+            alphabet=['ou', 'ka'], julius=['o:', 'k a'])
+        assert result['status'] == 'confirmed'
+        assert result['solutions'][0]['boundaries'] == [2]
+
+
+def test_reconcile_whole_token_count_constraint():
+    import jaconv
+
+    result = jaconv.reconcile(
+        'おうか', boundaries=[1, 2], alphabet='ouka', julius='o:  k a')
+    assert result['status'] == 'confirmed'
+    wrong = jaconv.reconcile(
+        'おうか', boundaries=[1, 2], alphabet='ouka',
+        julius={'whole': 'o:  k a', 'token_count': 1})
+    assert wrong['status'] == 'incompatible'
+
+
+def test_reconcile_incremental_does_not_force_ambiguity():
+    import jaconv
+
+    reconciler = jaconv.Reconciler()
+    first = reconciler.check(
+        ['おうか', 'おおか'], boundaries=[1, 2],
+        alphabet='ouka', julius=[{'value': 'o:'}, {'value': 'k a'}])
+    assert first['status'] == 'ambiguous'
+    second = reconciler.check(
+        ['おうか', 'おおか'], boundaries=[1, 2],
+        alphabet=[{'value': 'ou'}, {'value': 'ka'}],
+        julius=[{'value': 'o:'}, {'value': 'k a'}])
+    assert second['status'] == 'confirmed'
+
+
+def test_reconcile_word_count_mismatch_is_reported():
+    import jaconv
+
+    result = jaconv.reconcile(
+        'おうか', boundaries=[1, 2], alphabet=['ouka'],
+        julius=[{'value': 'o:'}, {'value': 'k a'}])
+    assert result['status'] == 'incompatible'
+    assert 'different word counts' in result['explanation']

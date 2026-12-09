@@ -1,6 +1,15 @@
 CHANGES
 =======
 
+Unreleased
+----------
+- Add ``jaconv.reconcile`` / ``jaconv.Reconciler`` for word-boundary aware
+  reconciliation of a ``kana2alphabet`` ticket and a ``hiragana2julius``
+  ticket over approved manuscript candidates, allowed source gaps, physical
+  word cards, token positions, and ambiguous- or incompatible-ticket reports.
+- Add a bounded conversion cache so batched tickets reuse repeated word
+  conversions and small damage patches can be rechecked incrementally.
+
 0.5.0 (2026-02-08)
 -------------------
 - Add new func. enlarge_smallkana.

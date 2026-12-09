@@ -113,6 +113,10 @@ See also `document <http://ikegami-yukino.github.io/jaconv/jaconv.html>`_
   jaconv.hiragana2julius('てんきすごくいいいいいい')
   # => 't e N k i s u g o k u i:'
 
+  # reconcile a Roman lookup ticket and a Julius phoneme ticket
+  jaconv.reconcile(['おうか', 'おおか'], boundaries=[1, 2],
+                   alphabet=['ou', 'ka'], julius=['o:', 'k a'])
+  # => status 'confirmed', manuscript 'おうか', words 'おう', 'か'
 
 NOTE
 ============
