@@ -14,6 +14,7 @@ Bodies
    Minor
    Moon
    Neptune
+   Observation
    Pluto
    Saturn
    Sun

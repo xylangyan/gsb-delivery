@@ -21,6 +21,7 @@ Usage Examples
    ex-Minor
    ex-Moon
    ex-Neptune
+   ex-Observation
    ex-Pluto
    ex-Saturn
    ex-Sun

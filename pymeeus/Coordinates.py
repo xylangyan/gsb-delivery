@@ -1012,13 +1012,101 @@ def ecliptical2equatorial(longitude, latitude, obliquity):
     return (ra, dec)
 
 
-def equatorial2horizontal(hour_angle, declination, geo_latitude):
+def normalize_azimuth(azimuth):
+    """Normalize an azimuth to the half-open interval ``[0, 360)`` degrees.
+
+    :param azimuth: Azimuth value, as an int, float or :class:`Angle`
+    :type azimuth: int, float, :py:class:`Angle`
+
+    :returns: Azimuth in the ``[0, 360)`` range
+    :rtype: float
+    :raises: TypeError if input value is of wrong type.
+
+    >>> print(normalize_azimuth(-10.0))
+    350.0
+    >>> print(normalize_azimuth(Angle(370.0)))
+    10.0
+    """
+
+    if isinstance(azimuth, Angle):
+        azimuth = float(azimuth)
+    if not isinstance(azimuth, (int, float)):
+        raise TypeError("Invalid input type")
+    return float(azimuth) % 360.0
+
+
+def azimuth_from_north(azimuth):
+    """Convert Meeus' south-based, westward-positive azimuth to the common
+    north-based, eastward-positive display convention.
+
+    Meeus measures azimuth westward from the South.  Therefore the mapping to
+    ``north = 0`` and ``east = 90`` is simply a 180 degree rotation, reduced to
+    the half-open range ``[0, 360)``:
+
+    >>> print(azimuth_from_north(68.034))
+    248.034
+    >>> print(azimuth_from_north(180.0))
+    0.0
+
+    :param azimuth: Azimuth measured westward from the south
+    :type azimuth: int, float, :py:class:`Angle`
+
+    :returns: Azimuth measured eastward from the north
+    :rtype: float
+    :raises: TypeError if input value is of wrong type.
+    """
+
+    return (normalize_azimuth(azimuth) + 180.0) % 360.0
+
+
+def azimuth_in_window(azimuth, start, end):
+    """Test half-open azimuth membership, allowing the window to wrap at zero.
+
+    The interval is ``[start, end)``.  When ``start <= end`` the window does
+    not wrap; when ``start > end`` it crosses the north zero point and covers
+    ``[start, 360)`` together with ``[0, end)``.  ``start = 0`` and
+    ``end = 360`` describe the full circle.  Equal limits denote an empty
+    window.  The azimuth is normalized before testing, so ``-1`` is treated
+    as ``359``.
+
+    :param azimuth: Azimuth to test
+    :type azimuth: int, float, :py:class:`Angle`
+    :param start: Window start, included
+    :type start: int, float, :py:class:`Angle`
+    :param end: Window end, excluded
+    :type end: int, float, :py:class:`Angle`
+
+    :returns: Whether the azimuth belongs to the half-open window
+    :rtype: bool
+    :raises: TypeError if input values are of wrong type.
+
+    >>> azimuth_in_window(0.0, 350.0, 10.0)
+    True
+    >>> azimuth_in_window(10.0, 350.0, 10.0)
+    False
+    >>> azimuth_in_window(350.0, 350.0, 10.0)
+    True
+    """
+
+    az = normalize_azimuth(azimuth)
+    first = float(start)
+    last = float(end)
+    if last - first >= 360.0:
+        return True
+    width = (last - first) % 360.0
+    if width == 0.0:
+        return False
+    return (az - first) % 360.0 < width
+
+
+def equatorial2horizontal(hour_angle, declination, geo_latitude, north=False):
     """This function converts from equatorial coordinates (right ascension and
     declination) to local horizontal coordinates (azimuth and elevation).
 
     Following Meeus' convention, the azimuth is measured westward from the
     SOUTH. If you want the azimuth to be measured from the north (common custom
-    between navigators and meteorologits), you should add 180 degrees.
+    between navigators and meteorologits), pass ``north=True`` (or add 180
+    degrees and reduce to ``[0, 360)``).
 
     The hour angle (H) comprises information about the sidereal time, the
     observer's geodetic longitude (positive west from Greenwich) and the right
@@ -1035,6 +1123,8 @@ def equatorial2horizontal(hour_angle, declination, geo_latitude):
     :type declination: :py:class:`Angle`
     :param geo_latitude: Geodetic latitude of the observer, as an Angle object
     :type geo_latitude: :py:class:`Angle`
+    :param north: Whether to return azimuth from the north, eastward positive
+    :type north: bool
 
     :returns: Local horizontal coordinates (azimuth, elevation, in that order),
         given as two :class:`Angle` objects inside a tuple
@@ -1070,6 +1160,8 @@ def equatorial2horizontal(hour_angle, declination, geo_latitude):
     azi = atan2(sin(h), (cos(h) * sin(lat) - tan(dec) * cos(lat)))
     ele = asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(h))
     azi = Angle(azi, radians=True)
+    if north:
+        azi = Angle(azimuth_from_north(azi))
     ele = Angle(ele, radians=True)
     return (azi, ele)
 

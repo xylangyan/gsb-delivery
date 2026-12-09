@@ -45,6 +45,12 @@ DAY2MIN = 1440.0
 DAY2HOURS = 24.0
 """Number of hours per day"""
 
+US_PER_SEC = 1000000
+"""Number of microseconds per second"""
+
+US_PER_DAY = 86400 * US_PER_SEC
+"""Number of microseconds per day"""
+
 LEAP_TABLE = {
     1972.5: 1,
     1973.0: 2,
@@ -79,6 +85,237 @@ seconds is valid. Given that leap seconds are (so far) always added at
 June 30th or December 31st, a leap second added in 1997/06/30 is represented
 here as '1997.5', while a leap second added in 2005/12/31 appears here as
 '2006.0'."""
+
+
+TAI_UTC_OFFSETS = [
+    (datetime.datetime(1972, 1, 1), 10),
+    (datetime.datetime(1972, 7, 1), 11),
+    (datetime.datetime(1973, 1, 1), 12),
+    (datetime.datetime(1974, 1, 1), 13),
+    (datetime.datetime(1975, 1, 1), 14),
+    (datetime.datetime(1976, 1, 1), 15),
+    (datetime.datetime(1977, 1, 1), 16),
+    (datetime.datetime(1978, 1, 1), 17),
+    (datetime.datetime(1979, 1, 1), 18),
+    (datetime.datetime(1980, 1, 1), 19),
+    (datetime.datetime(1981, 7, 1), 20),
+    (datetime.datetime(1982, 7, 1), 21),
+    (datetime.datetime(1983, 7, 1), 22),
+    (datetime.datetime(1985, 7, 1), 23),
+    (datetime.datetime(1988, 1, 1), 24),
+    (datetime.datetime(1990, 1, 1), 25),
+    (datetime.datetime(1991, 1, 1), 26),
+    (datetime.datetime(1992, 7, 1), 27),
+    (datetime.datetime(1993, 7, 1), 28),
+    (datetime.datetime(1994, 7, 1), 29),
+    (datetime.datetime(1996, 1, 1), 30),
+    (datetime.datetime(1997, 7, 1), 31),
+    (datetime.datetime(1999, 1, 1), 32),
+    (datetime.datetime(2006, 1, 1), 33),
+    (datetime.datetime(2009, 1, 1), 34),
+    (datetime.datetime(2012, 7, 1), 35),
+    (datetime.datetime(2015, 7, 1), 36),
+    (datetime.datetime(2017, 1, 1), 37),
+]
+"""Effective dates of TAI-UTC, in seconds.  The first value includes the
+original 10 second offset, so the corresponding TT-UTC difference is
+``32.184 + value``."""
+
+
+def _datetime_to_usec(value):
+    """Convert a naive datetime to an integer number of microseconds since
+    the ordinal origin used by :class:`datetime.date`."""
+
+    ordinal = value.toordinal()
+    seconds = value.hour * 3600 + value.minute * 60 + value.second
+    return (ordinal * US_PER_DAY + seconds * US_PER_SEC
+            + value.microsecond)
+
+
+def _usec_to_datetime(value):
+    """Convert an integer microsecond instant back to a naive datetime."""
+
+    ordinal, remainder = divmod(value, US_PER_DAY)
+    date = datetime.date.fromordinal(ordinal)
+    seconds, microsecond = divmod(remainder, US_PER_SEC)
+    hour, seconds = divmod(seconds, 3600)
+    minute, second = divmod(seconds, 60)
+    return datetime.datetime(date.year, date.month, date.day, hour, minute,
+                             second, microsecond)
+
+
+def _civil_usec(year, month, day, hours=0, minutes=0, seconds=0.0):
+    """Return the exact microsecond instant for civil calendar fields.
+
+    The result is ``None`` when the fields fall outside the range supported by
+    ``datetime`` (for example, negative Julian-calendar years).  Callers then
+    fall back to the traditional floating point JDE representation.
+    """
+
+    if not (1 <= int(year) <= 9999):
+        return None
+    if not isinstance(day, (int, float)) or not (1 <= float(day) < 32):
+        return None
+    try:
+        base = datetime.datetime(int(year), int(month), int(day), 0, 0, 0, 0)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    elapsed = ((float(day) - int(day)) * DAY2SEC
+               + float(hours) * 3600.0 + float(minutes) * 60.0
+               + float(seconds))
+    return _datetime_to_usec(base) + int(round(elapsed * US_PER_SEC))
+
+
+def _tt_utc_offset_usec(utc_usec, leap_seconds=None):
+    """Return the exact TT-UTC difference, in microseconds, at a UTC instant.
+
+    ``leap_seconds``, when provided, replaces the leap-second part of the
+    difference (the same convention used by :class:`Epoch`).  Before 1972 the
+    correction is disabled, matching the historical behaviour of PyMeeus.
+    """
+
+    if utc_usec is None:
+        return 0
+    if leap_seconds is None:
+        value = _usec_to_datetime(utc_usec)
+        if value < datetime.datetime(1972, 1, 1):
+            return 0
+        offset = 10
+        for effective, tai_utc in TAI_UTC_OFFSETS:
+            if value >= effective:
+                offset = tai_utc
+            else:
+                break
+    else:
+        value = _usec_to_datetime(utc_usec)
+        if value < datetime.datetime(1972, 1, 1):
+            return 0
+        offset = 10 + float(leap_seconds)
+    return int(round((32.184 + offset) * US_PER_SEC))
+
+
+def _tt_usec_to_utc_usec(tt_usec, leap_seconds=None):
+    """Invert :func:`_tt_utc_offset_usec`, accounting for leap-second dates."""
+
+    # The argument is already TT, so its calendar fields are not a valid UTC
+    # probe for the leap-second table.  Start from the nominal offset and
+    # iterate until the UTC candidate and the offset agree.
+    utc_usec = tt_usec - int(round((32.184 + 10.0) * US_PER_SEC))
+    for _ in range(4):
+        candidate = tt_usec - _tt_utc_offset_usec(utc_usec, leap_seconds)
+        if candidate == utc_usec:
+            break
+        utc_usec = candidate
+    return utc_usec
+
+
+def _apply_time_scale_usec(exact, kwargs, force_utc=False):
+    """Apply Epoch's time-scale keywords to an exact civil microsecond value.
+
+    The cached value is stored in TT, mirroring the internal scale of
+    :class:`Epoch`.  Local-time input depends on the machine time zone and
+    therefore cannot be represented exactly; such epochs keep using the
+    floating point JDE path.
+    """
+
+    if exact is not None and kwargs.get("local", False):
+        offset = kwargs.get("local_offset")
+        if offset is None:
+            return None
+        exact = exact - int(round(float(offset) * US_PER_SEC))
+        return exact + _tt_utc_offset_usec(exact, kwargs.get("leap_seconds"))
+    if exact is None:
+        return None
+    utc = force_utc or kwargs.get("utc", False)
+    leap_seconds = kwargs.get("leap_seconds")
+    if utc or leap_seconds is not None:
+        return exact + _tt_utc_offset_usec(exact, leap_seconds)
+    return exact
+
+
+def _to_utc_usec(instant, time_scale="utc", leap_seconds=None):
+    """Convert a public instant to an exact UTC microsecond value.
+
+    ``instant`` can be an :class:`Epoch`, a :class:`datetime`, a date, a
+    sequence of civil calendar fields, an ISO-8601 string or an integer
+    microsecond value.  A :class:`datetime` carrying a ``tzinfo`` is converted
+    to UTC before applying the scale.  This helper is shared by the
+    observation archive so that its identities agree exactly with the
+    :class:`Epoch` identities.
+    """
+
+    if time_scale is None:
+        scale = "utc"
+    else:
+        if not isinstance(time_scale, str):
+            raise TypeError("The time scale must be a string")
+        scale = time_scale.strip().lower()
+        if scale in ("utc", "universal", "ut"):
+            scale = "utc"
+        elif scale in ("tt", "tdt", "terrestrial"):
+            scale = "tt"
+        else:
+            raise ValueError("The time scale must be 'utc' or 'tt'")
+    if isinstance(instant, Epoch):
+        exact = instant.exact_microseconds()
+        if exact is not None:
+            return _tt_usec_to_utc_usec(exact, leap_seconds)
+        fields = instant.get_full_date()
+        value = _civil_usec(*fields)
+        if value is not None:
+            return _tt_usec_to_utc_usec(value, leap_seconds)
+    elif isinstance(instant, str):
+        value = _parse_iso_usec(instant)
+    elif isinstance(instant, datetime.datetime):
+        if instant.tzinfo is not None:
+            instant = instant.astimezone(datetime.timezone.utc).replace(
+                tzinfo=None)
+            scale = "utc"
+        value = _datetime_to_usec(instant)
+    elif isinstance(instant, (datetime.date, tuple, list)):
+        value = _civil_fields_usec(instant)
+    elif isinstance(instant, (int, float)):
+        value = int(round(instant))
+    else:
+        raise TypeError("Invalid instant value")
+    if scale == "tt":
+        value = _tt_usec_to_utc_usec(value, leap_seconds)
+    return value
+
+
+def _parse_iso_usec(value):
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.datetime.fromisoformat(text)
+    except ValueError:
+        parsed = None
+        for pattern in ("%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%d %H:%M:%S.%f",
+                        "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+            try:
+                parsed = datetime.datetime.strptime(text, pattern)
+                break
+            except ValueError:
+                pass
+        if parsed is None:
+            raise ValueError("Invalid ISO datetime: {!r}".format(value))
+    if parsed.tzinfo is not None:
+        parsed = parsed.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return _datetime_to_usec(parsed)
+
+
+def _civil_fields_usec(value):
+    if isinstance(value, datetime.datetime):
+        return _datetime_to_usec(value)
+    if isinstance(value, datetime.date):
+        return _civil_usec(value.year, value.month, value.day)
+    if isinstance(value, (tuple, list)):
+        if len(value) < 3:
+            raise ValueError("A date needs at least year, month and day")
+        fields = list(value) + [0.0] * (6 - len(value))
+        return _civil_usec(*fields[:6])
+    raise TypeError("Invalid instant value")
 
 
 class Epoch(object):
@@ -197,6 +434,7 @@ class Epoch(object):
 
         # Initialize field
         self._jde = 0.0
+        self._usec = None
         self.set(*args, **kwargs)  # Use 'set()' method to handle the setup
 
     def __hash__(self):
@@ -205,6 +443,43 @@ class Epoch(object):
         This method allows Epoch objects to be used as the key in a dictionary.
         """
         return float(self).__hash__()
+
+    def exact_microseconds(self):
+        """Return the exact internal instant in microseconds, when available.
+
+        Epoch objects created from civil calendar fields or from a
+        :class:`datetime` cache an exact microsecond value in TT.  Values
+        created from a bare JDE (or from local civil time) have no exact
+        companion and return ``None``.  Two exact objects with different
+        microsecond samples therefore remain distinct identities, even when
+        their floating point JDEs compare equal.
+
+        :returns: Exact TT instant in microseconds, or ``None``.
+        :rtype: int, None
+        """
+
+        return self._usec
+
+    def utc_microseconds(self, leap_seconds=None):
+        """Return the exact UTC instant in microseconds, when available.
+
+        :param leap_seconds: Optional replacement of the leap-second part.
+        :type leap_seconds: int, float
+
+        :returns: Exact UTC instant in microseconds, or ``None``.
+        :rtype: int, None
+        """
+
+        if self._usec is None:
+            return None
+        return _tt_usec_to_utc_usec(self._usec, leap_seconds)
+
+    def _utc_offset_usec(self, leap_seconds=None):
+        """Exact TT-UTC difference for this instant, in microseconds."""
+
+        if self._usec is None:
+            return None
+        return self._usec - _tt_usec_to_utc_usec(self._usec, leap_seconds)
 
     def set(self, *args, **kwargs):
         """Method used to set the value of this object.
@@ -238,6 +513,11 @@ class Epoch(object):
         to compute the LocalTime-UTC difference. This implies that the
         parameter **utc=True** is automatically set.
 
+        If **local_offset** is provided (in seconds, local time minus UTC),
+        that signed offset replaces the machine time zone. This is useful for
+        processing records from several observatories independently. It
+        implies **local=True** as well.
+
         .. note:: The UTC to TT correction is only carried out for dates after
            January 1st, 1972.
 
@@ -256,7 +536,9 @@ class Epoch(object):
             conversion, instead of taking it from internal leap seconds table.
         :type leap_seconds: int, float
         :param local: Whether the provided epoch is a local time.
-        :type utc: bool
+        :type local: bool
+        :param local_offset: Signed local time minus UTC, in seconds.
+        :type local_offset: int, float
 
         :returns: None.
         :rtype: None
@@ -318,6 +600,7 @@ class Epoch(object):
 
         # Clean up the internal parameters
         self._jde = 0.0
+        self._usec = None
         # If no arguments are given, return. Internal values are 0.0
         if len(args) == 0:
             return
@@ -326,6 +609,9 @@ class Epoch(object):
         elif len(args) == 1:
             if isinstance(args[0], Epoch):
                 self._jde = args[0]._jde
+                exact = args[0]._usec
+                exact = _apply_time_scale_usec(exact, kwargs)
+                self._usec = exact
                 year, month, day, hours, minutes, sec = self.get_full_date()
             elif isinstance(args[0], (int, float)):
                 self._jde = args[0]
@@ -333,8 +619,32 @@ class Epoch(object):
             elif isinstance(args[0], (tuple, list)):
                 year, month, day, hours, minutes, sec = \
                     self._check_values(*args[0])
+                if (isinstance(year, int) and isinstance(month, int)
+                        and isinstance(day, (int, float))
+                        and isinstance(hours, (int, float))
+                        and isinstance(minutes, (int, float))
+                        and isinstance(sec, (int, float))):
+                    exact = _civil_usec(year, month, day, hours, minutes,
+                                        sec)
+                    exact = _apply_time_scale_usec(exact, kwargs)
+                    if exact is not None:
+                        self._usec = exact
             elif isinstance(args[0], datetime.datetime):
                 d = args[0]
+                exact = _datetime_to_usec(d)
+                if d.tzinfo is not None:
+                    exact = _datetime_to_usec(
+                        d.astimezone(datetime.timezone.utc).replace(
+                            tzinfo=None))
+                    d = d.astimezone(datetime.timezone.utc).replace(
+                        tzinfo=None)
+                    # A time zone annotation already supplies the civil scale;
+                    # treat the converted instant as UTC rather than TT.
+                    kwargs = dict(kwargs)
+                    kwargs.pop("local", None)
+                    kwargs.pop("local_offset", None)
+                    if kwargs.get("leap_seconds") is None:
+                        kwargs["utc"] = True
                 year, month, day, hours, minutes, sec = self._check_values(
                     d.year,
                     d.month,
@@ -343,6 +653,11 @@ class Epoch(object):
                     d.minute,
                     d.second + d.microsecond / 1e6,
                 )
+                # Cache the exact instant so that microsecond samples survive
+                # the otherwise lossy floating point JDE representation.
+                exact = _apply_time_scale_usec(exact, kwargs)
+                if exact is not None:
+                    self._usec = exact
             elif isinstance(args[0], datetime.date):
                 d = args[0]
                 year, month, day, hours, minutes, sec = self._check_values(
@@ -355,6 +670,15 @@ class Epoch(object):
             raise ValueError("Invalid number of input values")
         elif len(args) >= 3:  # Year, month, day
             year, month, day, hours, minutes, sec = self._check_values(*args)
+            if (isinstance(year, int) and isinstance(month, int)
+                    and isinstance(day, (int, float))
+                    and isinstance(hours, (int, float))
+                    and isinstance(minutes, (int, float))
+                    and isinstance(sec, (int, float))):
+                exact = _civil_usec(year, month, day, hours, minutes, sec)
+                exact = _apply_time_scale_usec(exact, kwargs)
+                if exact is not None:
+                    self._usec = exact
         day += hours / DAY2HOURS + minutes / DAY2MIN + sec / DAY2SEC
         # Handle the 'leap_seconds' argument, if pressent
         if "leap_seconds" in kwargs:
@@ -362,7 +686,8 @@ class Epoch(object):
                 self._jde = self._compute_jde(
                     year, month, day, utc2tt=False,
                     leap_seconds=kwargs["leap_seconds"],
-                    local=kwargs["local"])
+                    local=kwargs["local"],
+                    local_offset=kwargs.get("local_offset"))
             else:
                 self._jde = self._compute_jde(
                     year, month, day, utc2tt=False,
@@ -370,14 +695,16 @@ class Epoch(object):
         elif "utc" in kwargs:
             self._jde = self._compute_jde(year, month, day,
                                           utc2tt=kwargs["utc"])
-        elif "local" in kwargs:
+        elif "local" in kwargs or "local_offset" in kwargs:
             self._jde = self._compute_jde(year, month, day,
-                                          local=kwargs["local"])
+                                          local=kwargs.get("local", False),
+                                          local_offset=kwargs.get(
+                                              "local_offset"))
         else:
             self._jde = self._compute_jde(year, month, day, utc2tt=False)
 
     def _compute_jde(self, y, m, d, utc2tt=False, leap_seconds=0.0,
-                     local=False):
+                     local=False, local_offset=None):
         """Method to compute the Julian Ephemeris Day (JDE).
 
         .. note:: The UTC to TT correction is only carried out for dates after
@@ -413,7 +740,10 @@ class Epoch(object):
         # If enabled, let's convert from UTC to TT, adding the needed seconds
         deltasec = 0.0
         if local:
-            deltasec = -Epoch.utc2local()
+            if local_offset is None:
+                deltasec = -Epoch.utc2local()
+            else:
+                deltasec = -float(local_offset)
             if not utc2tt and leap_seconds == 0.0:
                 utc2tt = True
         # In this case, UTC to TT correction is applied automatically
@@ -1291,6 +1621,9 @@ class Epoch(object):
         to compute the LocalTime-UTC difference. This implies that the
         parameter **utc=True** is automatically set.
 
+        A signed **local_offset**, in seconds (local time minus UTC), can
+        replace the machine time zone when converting back to local time.
+
         .. note:: Please bear in mind that, in order for the method
            :meth:`utc2local()` to work, your operative system must be correctly
            configured, with the right time and corresponding time zone.
@@ -1300,7 +1633,9 @@ class Epoch(object):
         :param leap_seconds: Optional value for leap seconds.
         :type leap_seconds: int, float
         :param local: Whether the retrieved epoch is converted to local time.
-        :type utc: bool
+        :type local: bool
+        :param local_offset: Signed local time minus UTC, in seconds.
+        :type local_offset: int, float
 
         :returns: Year, month, day in a tuple
         :rtype: tuple
@@ -1323,6 +1658,27 @@ class Epoch(object):
         -584/5/28.63
         """
 
+        if self._usec is not None:
+            usec = self._usec
+            if kwargs.get("local", False):
+                offset = kwargs.get("local_offset")
+                if offset is None:
+                    offset = Epoch.utc2local()
+                utc = _tt_usec_to_utc_usec(usec, kwargs.get("leap_seconds"))
+                usec = utc + int(round(float(offset) * US_PER_SEC))
+            elif kwargs.get("utc", False) or kwargs.get("leap_seconds"):
+                usec = _tt_usec_to_utc_usec(usec, kwargs.get("leap_seconds"))
+            try:
+                value = _usec_to_datetime(usec)
+            except (ValueError, OverflowError):
+                value = None
+            if value is not None:
+                fraction = (
+                    value.hour * 3600.0 + value.minute * 60.0
+                    + value.second + value.microsecond / 1e6) / DAY2SEC
+                if fraction == 0.0:
+                    return value.year, value.month, value.day
+                return value.year, value.month, value.day + fraction
         jd = self._jde + 0.5
         z = iint(jd)
         f = jd % 1
@@ -1402,6 +1758,9 @@ class Epoch(object):
         to compute the LocalTime-UTC difference. This implies that the
         parameter **utc=True** is automatically set.
 
+        A signed **local_offset**, in seconds (local time minus UTC), can
+        replace the machine time zone when converting back to local time.
+
         .. note:: Please bear in mind that, in order for the method
            :meth:`utc2local()` to work, your operative system must be correctly
            configured, with the right time and corresponding time zone.
@@ -1411,7 +1770,9 @@ class Epoch(object):
         :param leap_seconds: Optional value for leap seconds.
         :type leap_seconds: int, float
         :param local: Whether the retrieved epoch is converted to local time.
-        :type utc: bool
+        :type local: bool
+        :param local_offset: Signed local time minus UTC, in seconds.
+        :type local_offset: int, float
 
         :returns: Year, month, day, hours, minutes, seconds in a tuple
         :rtype: tuple
@@ -1434,6 +1795,24 @@ class Epoch(object):
         -584/5/28 15:7:12.0
         """
 
+        if self._usec is not None:
+            usec = self._usec
+            if "local" in kwargs and kwargs["local"]:
+                offset = kwargs.get("local_offset")
+                if offset is None:
+                    offset = Epoch.utc2local()
+                utc = _tt_usec_to_utc_usec(usec, kwargs.get("leap_seconds"))
+                usec = utc + int(round(float(offset) * US_PER_SEC))
+            elif kwargs.get("utc", False) or kwargs.get("leap_seconds"):
+                usec = _tt_usec_to_utc_usec(usec, kwargs.get("leap_seconds"))
+            try:
+                value = _usec_to_datetime(usec)
+            except (ValueError, OverflowError):
+                value = None
+            if value is not None:
+                return (value.year, value.month, value.day, value.hour,
+                        value.minute,
+                        value.second + value.microsecond / 1e6)
         y, m, d = self.get_date(**kwargs)
         r = d % 1
         d = int(d)
@@ -1892,7 +2271,10 @@ class Epoch(object):
         """
 
         if isinstance(b, (int, float)):
-            return Epoch(self._jde + float(b))
+            result = Epoch(self._jde + float(b))
+            if self._usec is not None:
+                result._usec = self._usec + int(round(float(b) * US_PER_DAY))
+            return result
         else:
             raise TypeError("Wrong operand type")
 
@@ -1925,8 +2307,13 @@ class Epoch(object):
         """
 
         if isinstance(b, (int, float)):
-            return Epoch(self._jde - b)
+            result = Epoch(self._jde - b)
+            if self._usec is not None:
+                result._usec = self._usec - int(round(float(b) * US_PER_DAY))
+            return result
         elif isinstance(b, Epoch):
+            if self._usec is not None and b._usec is not None:
+                return (self._usec - b._usec) / float(US_PER_DAY)
             return float(self._jde - b._jde)
         else:
             raise TypeError("Invalid operand type")
@@ -2050,6 +2437,8 @@ class Epoch(object):
         if isinstance(b, (int, float)):
             return abs(self._jde - float(b)) < TOL
         elif isinstance(b, Epoch):
+            if self._usec is not None and b._usec is not None:
+                return self._usec == b._usec
             return abs(self._jde - b._jde) < TOL
         else:
             raise TypeError("Wrong operand type")
@@ -2093,6 +2482,8 @@ class Epoch(object):
         if isinstance(b, (int, float)):
             return self._jde < float(b)
         elif isinstance(b, Epoch):
+            if self._usec is not None and b._usec is not None:
+                return self._usec < b._usec
             return self._jde < b._jde
         else:
             raise TypeError("Wrong operand type")
@@ -2132,6 +2523,8 @@ class Epoch(object):
         if isinstance(b, (int, float)):
             return self._jde > float(b)
         elif isinstance(b, Epoch):
+            if self._usec is not None and b._usec is not None:
+                return self._usec > b._usec
             return self._jde > b._jde
         else:
             raise TypeError("Wrong operand type")
