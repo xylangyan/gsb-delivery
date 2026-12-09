@@ -43,3 +43,24 @@
       members:
         - on
         - evented
+
+
+## pyee.event_bridge
+
+### ::: pyee.event_bridge
+    options:
+      members:
+        - EventBridge
+        - Bridge
+        - Cabinet
+        - Event
+        - Receipt
+        - EventLedger
+        - RegistrationPolicy
+        - RegistrationRegistry
+        - DispatchGate
+        - BatchReport
+        - Collector
+        - EventBridgeError
+        - BridgePermissionDenied
+      show_root_heading: false
