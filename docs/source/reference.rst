@@ -109,6 +109,23 @@ Utilities
 
 .. autofunction:: kerchunk.df.refs_to_dataframe
 
+Delivery
+--------
+
+.. autosummary::
+    kerchunk.delivery.rename_variables
+    kerchunk.delivery.rename_variable
+    kerchunk.delivery.publish_renamed_references
+    kerchunk.delivery.verify_both_modes
+
+.. autofunction:: kerchunk.delivery.rename_variables
+
+.. autofunction:: kerchunk.delivery.rename_variable
+
+.. autofunction:: kerchunk.delivery.publish_renamed_references
+
+.. autofunction:: kerchunk.delivery.verify_both_modes
+
 .. raw:: html
 
     <script data-goatcounter="https://kerchunk.goatcounter.com/count"

@@ -115,6 +115,17 @@ def class_factory(func):
     return FunctionWrapper
 
 
+def rename_vars(refs, renames, **kwargs):
+    """Rename variables in a reference set (delegates to :mod:`kerchunk.delivery`).
+
+    Kept as a top-level convenience so callers can migrate a variable without
+    reaching into the delivery module.  Chunk bodies are never read.
+    """
+    from kerchunk.delivery import rename_variables
+
+    return rename_variables(refs, renames, **kwargs)
+
+
 def consolidate(refs):
     """Turn raw references into output"""
     out = {}
