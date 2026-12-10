@@ -3,7 +3,7 @@ module PgSync
     include Utils
 
     attr_reader :source, :destination, :config, :table, :opts
-    attr_accessor :from_columns, :to_columns, :from_sequences, :to_sequences, :to_primary_key
+    attr_accessor :from_columns, :to_columns, :from_sequences, :to_sequences, :to_primary_key, :from_primary_key
 
     def initialize(source:, destination:, config:, table:, opts:)
       @source = source
@@ -13,6 +13,7 @@ module PgSync
       @opts = opts
       @from_sequences = []
       @to_sequences = []
+      @from_primary_key = []
     end
 
     def quoted_table
@@ -75,16 +76,51 @@ module PgSync
       notes
     end
 
+    def sql_clause
+      clause = String.new("")
+      clause << " #{opts[:sql]}" if opts[:sql]
+      clause
+    end
+
+    def copy_fields
+      bad_fields = opts[:no_rules] ? [] : config["data_rules"]
+      primary_key = to_primary_key
+      shared_fields.map { |f| f2 = bad_fields.to_a.find { |bf, _| rule_match?(table, f, bf) }; f2 ? "#{apply_strategy(f2[1], table, f, primary_key)} AS #{quote_ident(f)}" : "#{quoted_table}.#{quote_ident(f)}" }.join(", ")
+    end
+
+    def fields
+      shared_fields.map { |f| quote_ident(f) }.join(", ")
+    end
+
+    # The legacy --in-batches mode walks one integer key range. It cannot
+    # express filters or a composite (store, sequence) key without skipping
+    # eligible rows, so those runs use the resumable work-order mode instead.
+    # Plain append-only runs with a single integer key keep the legacy mode.
+    def work_order_mode?
+      return true if opts[:batch_rows] || opts[:work_order] || opts[:stores]
+      return false unless opts[:in_batches]
+      !opts[:sql].to_s.strip.empty? || primary_key.size > 1
+    end
+
+    def primary_key
+      from_primary_key.empty? ? to_primary_key : from_primary_key
+    end
+
     def sync_data
       raise Error, "This should never happen. Please file a bug." if shared_fields.empty?
 
-      sql_clause = String.new("")
-      sql_clause << " #{opts[:sql]}" if opts[:sql]
+      if work_order_mode?
+        result = WorkOrderSync.new(task: self, opts: opts).perform
+        if result.is_a?(Hash) && result[:status] == "error"
+          raise Error, result[:message]
+        end
+        return result
+      end
 
-      bad_fields = opts[:no_rules] ? [] : config["data_rules"]
+      sql_clause = self.sql_clause
+      copy_fields = self.copy_fields
+      fields = self.fields
       primary_key = to_primary_key
-      copy_fields = shared_fields.map { |f| f2 = bad_fields.to_a.find { |bf, _| rule_match?(table, f, bf) }; f2 ? "#{apply_strategy(f2[1], table, f, primary_key)} AS #{quote_ident(f)}" : "#{quoted_table}.#{quote_ident(f)}" }.join(", ")
-      fields = shared_fields.map { |f| quote_ident(f) }.join(", ")
 
       copy_to_command = "COPY (SELECT #{copy_fields} FROM #{quoted_table}#{sql_clause}) TO STDOUT"
       if opts[:in_batches]
@@ -281,6 +317,13 @@ module PgSync
     end
 
     def maybe_disable_triggers
+      if work_order_mode?
+        if opts[:disable_integrity] || opts[:disable_integrity_v2] || opts[:disable_user_triggers]
+          warning "--disable-integrity and --disable-user-triggers are ignored with row batches"
+        end
+        return yield
+      end
+
       if opts[:disable_integrity] || opts[:disable_integrity_v2] || opts[:disable_user_triggers]
         destination.transaction do
           triggers = destination.triggers(table)

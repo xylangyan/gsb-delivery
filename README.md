@@ -258,6 +258,45 @@ Note: This requires the table to have a numeric, increasing primary key
 
 The script will resume where it left off when run again, making it great for backfills.
 
+## Resumable Row Batches
+
+The legacy `--in-batches` mode walks a single integer key range. For tables
+whose primary key combines a store and a per-store sequence (`(store,
+sequence)`) and for filtered syncs, use row-count batches:
+
+```sh
+pgsync deliveries "WHERE ready OR urgent" --work-order WO-1 --batch-rows 2
+```
+
+Row-count batches:
+
+- freeze the approved rows in the destination on the first run, so later source
+  edits never change an earlier approval
+- sort approved rows by the full primary-key order and never let one batch
+  cross a store boundary
+- cap each batch by the number of eligible rows (`--batch-rows`), not by an
+  integer key range, so sequence gaps and stores that restart at 1 are safe
+- commit business rows, the batch's first/last composite key, and its ledger
+  entry in one transaction
+- issue exactly one business receipt per work order and skip already committed
+  batches on resume, even if the process died after `COPY` but before printing
+  it
+- accept `--stores store1,store2` to resume only the stores that still need
+  work; unrelated stores are not recopied
+- accept `--stream name` (or `--cabinet`) when one work order covers several
+  tables/groups, each with its own filter, shared columns, and batch size
+
+Receipts and approved scopes can be inspected without re-reading data:
+
+```sh
+pgsync --audit --audit-work-order WO-1
+```
+
+The audit reports the frozen source version per stream, the exact row ranges
+written so far, per-store written counts, any pending batches, and the one
+business receipt for the work order. Ledger objects live in the destination's
+`pgsync_internal` schema.
+
 ## Connection Security
 
 Always make sure your [connection is secure](https://ankane.org/postgres-sslmode-explained) when connecting to a database over a network you don’t fully trust. Your best option is to connect over SSH or a VPN. Another option is to use `sslmode=verify-full`. If you don’t do this, your database credentials can be compromised.

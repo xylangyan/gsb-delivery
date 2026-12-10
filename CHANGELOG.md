@@ -1,3 +1,9 @@
+## Unreleased
+
+- Added resumable row-count batches (`--batch-rows`, `--work-order`, `--stores`, `--stream`)
+- Added a destination work-order ledger with a single receipt per work order and an `--audit` report
+- Fixed filtered batches selecting rows by an integer key range when the primary key is composite
+
 ## 0.8.1 (2025-09-12)
 
 - Fixed local destination detection when no host present with pg 1.6+

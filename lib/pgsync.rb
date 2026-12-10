@@ -5,6 +5,7 @@ require "slop"
 require "tty-spinner"
 
 # stdlib
+require "json"
 require "open3"
 require "set"
 require "shellwords"
@@ -24,6 +25,9 @@ require_relative "pgsync/table"
 require_relative "pgsync/table_sync"
 require_relative "pgsync/task"
 require_relative "pgsync/task_resolver"
+require_relative "pgsync/work_order_planner"
+require_relative "pgsync/work_order_ledger"
+require_relative "pgsync/work_order_sync"
 require_relative "pgsync/version"
 
 module PgSync

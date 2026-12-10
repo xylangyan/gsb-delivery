@@ -15,8 +15,15 @@ module PgSync
 
       raise Error, "Specify either --db or --config, not both" if options[:db] && options[:config]
       raise Error, "Cannot use --overwrite with --in-batches" if options[:overwrite] && options[:in_batches]
+      if options[:work_order] || options[:batch_rows]
+        raise Error, "Cannot use --truncate with row batches" if options[:truncate]
+        raise Error, "Cannot use --overwrite with row batches" if options[:overwrite]
+        raise Error, "Cannot use --in-batches with --batch-rows" if options[:in_batches] && options[:batch_rows]
+      end
 
-      if options[:version]
+      if options[:audit]
+        Sync.new(arguments, options.merge(audit_only: true)).perform
+      elsif options[:version]
         log VERSION
       elsif options[:help]
         log slop_options
@@ -101,6 +108,18 @@ module PgSync
       o.boolean "--in-batches", "sync in batches", default: false, help: false
       o.integer "--batch-size", "batch size", default: 10000, help: false
       o.float "--sleep", "time to sleep between batches", default: 0, help: false
+
+      o.separator ""
+      o.separator "Resumable batch options:"
+      # Slop uses the last long alias as the option key; keep the canonical
+      # name last so the code keys stay work_order/stream/batch_rows/stores.
+      o.string "--work-order-id", "--work-order", "work order id for resumable batches"
+      o.string "--cabinet", "--stream", "stream name within a work order"
+      o.integer "--rows-per-batch", "--batch-rows", "maximum eligible rows per batch"
+      o.string "--store", "--stores", "comma-separated stores to resume"
+      o.boolean "--continue-on-error", "continue with later batches after a failed one", default: false
+      o.boolean "--audit", "print the approved source version, written scope, and receipt for a work order"
+      o.string "--audit-work-order", "work order to audit", help: false
 
       o.separator ""
       o.separator "Other commands:"

@@ -14,7 +14,8 @@ module PgSync
       opts = @options
 
       # only resolve commands from config, not CLI arguments
-      [:to, :from].each do |opt|
+      resolve_opts = opts[:audit_only] ? [:to] : [:to, :from]
+      resolve_opts.each do |opt|
         opts[opt] ||= resolve_source(config[opt.to_s])
       end
 
@@ -27,6 +28,22 @@ module PgSync
         raise Error, "Usage:\n    pgsync [options]"
       end
 
+      if opts[:audit_only]
+        raise Error, "No destination" unless destination.exists?
+        unless opts[:to_safe] || destination.local?
+          raise Error, "Danger! Add `to_safe: true` to `.pgsync.yml` if the destination is not localhost or 127.0.0.1"
+        end
+
+        work_order_id = opts[:audit_work_order] || args[0]
+        if work_order_id.to_s.empty? || %w[true false].include?(work_order_id.to_s)
+          raise Error, "Specify a work order to audit: pgsync --audit --audit-work-order WO-1"
+        end
+        print_description("To", destination)
+        result = WorkOrderAudit.new(destination).perform(work_order_id)
+        log JSON.pretty_generate(result)
+        return result
+      end
+
       raise Error, "No source" unless source.exists?
       raise Error, "No destination" unless destination.exists?
 
@@ -36,6 +53,10 @@ module PgSync
 
       print_description("From", source)
       print_description("To", destination)
+
+      if opts[:schema_first] && (opts[:batch_rows] || opts[:work_order])
+        raise Error, "Cannot use --schema-first with row batches; recreated tables invalidate committed batches"
+      end
 
       if (opts[:preserve] || opts[:overwrite]) && destination.server_version_num < 90500
         raise Error, "Postgres 9.5+ is required for --preserve and --overwrite"
@@ -47,8 +68,14 @@ module PgSync
           Task.new(source: source, destination: destination, config: config, table: task[:table], opts: opts.merge(sql: task[:sql]))
         end
 
-      if opts[:in_batches] && tasks.size > 1
+      if opts[:in_batches] && tasks.size > 1 && !opts[:work_order]
         raise Error, "Cannot use --in-batches with multiple tables"
+      end
+      if (opts[:batch_rows] || opts[:work_order] || opts[:stores]) && tasks.size > 1 && !opts[:work_order]
+        raise Error, "Cannot use row batches with multiple tables without --work-order"
+      end
+      if opts[:stores] && !(opts[:batch_rows] || opts[:in_batches] || opts[:work_order])
+        raise Error, "--stores requires --batch-rows or --work-order"
       end
 
       confirm_tables_exist(source, tasks, "source")

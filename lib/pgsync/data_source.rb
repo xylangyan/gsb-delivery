@@ -46,7 +46,7 @@ module PgSync
             information_schema.tables
           WHERE
             table_type = 'BASE TABLE' AND
-            table_schema NOT IN ('information_schema', 'pg_catalog')
+            table_schema NOT IN ('information_schema', 'pg_catalog', 'pgsync_internal')
           ORDER BY 1, 2
         SQL
         execute(query).map { |row| Table.new(row["schema"], row["table"]) }
@@ -147,16 +147,28 @@ module PgSync
       conn.exec_params(query, params).to_a
     end
 
-    def transaction
+    def transaction(isolation: nil)
       if conn.transaction_status == 0
         # not currently in transaction
-        log_sql "BEGIN"
-        result =
-          conn.transaction do
-            yield
+        if isolation
+          conn.exec("BEGIN ISOLATION LEVEL #{isolation}")
+          begin
+            result = yield
+            conn.exec("COMMIT")
+            result
+          rescue
+            conn.exec("ROLLBACK") unless conn.transaction_status == PG::PQTRANS_IDLE
+            raise
           end
-        log_sql "COMMIT"
-        result
+        else
+          log_sql "BEGIN"
+          result =
+            conn.transaction do
+              yield
+            end
+          log_sql "COMMIT"
+          result
+        end
       else
         yield
       end

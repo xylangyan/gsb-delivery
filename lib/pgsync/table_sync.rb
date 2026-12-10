@@ -17,6 +17,8 @@ module PgSync
 
       add_columns
 
+      add_source_primary_keys
+
       add_primary_keys
 
       add_sequences unless opts[:no_sequences]
@@ -35,6 +37,14 @@ module PgSync
       tasks.each do |task|
         task.from_columns = source_columns[task.table] || []
         task.to_columns = destination_columns[task.table] || []
+      end
+    end
+
+    def add_source_primary_keys
+      source_primary_keys = primary_keys(source)
+
+      tasks.each do |task|
+        task.from_primary_key = source_primary_keys[task.table] || []
       end
     end
 
@@ -172,7 +182,7 @@ module PgSync
       failed_tables = []
       started_at = {}
 
-      show_spinners = output.tty? && !opts[:in_batches] && !opts[:debug]
+      show_spinners = output.tty? && !opts[:in_batches] && !work_order_batches? && !opts[:debug]
       if show_spinners
         spinners = TTY::Spinner::Multi.new(format: :dots, output: output)
         task_spinners = {}
@@ -185,7 +195,7 @@ module PgSync
           spinner = spinners.register(message)
           spinner.auto_spin
           task_spinners[task] = spinner
-        elsif opts[:in_batches]
+        elsif opts[:in_batches] || work_order_batches?
           log message.sub(":spinner", "⠋")
         end
 
@@ -230,7 +240,7 @@ module PgSync
 
       # disable multiple jobs for defer constraints and disable integrity
       # so we can use a transaction to ensure a consistent snapshot
-      if opts[:debug] || opts[:in_batches] || opts[:defer_constraints_v1] || opts[:defer_constraints_v2] || opts[:disable_integrity] || opts[:disable_integrity_v2]
+      if opts[:debug] || opts[:in_batches] || work_order_batches? || opts[:defer_constraints_v1] || opts[:defer_constraints_v2] || opts[:disable_integrity] || opts[:disable_integrity_v2]
         warning "--jobs ignored" if jobs
         jobs = 0
       end
@@ -262,6 +272,16 @@ module PgSync
 
     # TODO add option to open transaction on source when manually specifying order of tables
     def maybe_defer_constraints
+      if work_order_batches?
+        # Work-order batches commit one at a time by design. An outer
+        # destination transaction would undo that, so constraint handling is
+        # left to the caller's schema rather than silently rolled back.
+        if opts[:defer_constraints_v1] || opts[:defer_constraints_v2] || opts[:disable_integrity] || opts[:disable_integrity_v2]
+          warning "--defer-constraints and --disable-integrity are ignored with row batches"
+        end
+        return yield
+      end
+
       if opts[:disable_integrity] || opts[:disable_integrity_v2]
         # create a transaction on the source
         # to ensure we get a consistent snapshot
@@ -315,6 +335,10 @@ module PgSync
       messages << task_name(item)
       messages << item.opts[:sql] if item.opts[:sql]
       messages.join(" ")
+    end
+
+    def work_order_batches?
+      !!(opts[:batch_rows] || opts[:work_order] || opts[:stores])
     end
 
     def windows?
