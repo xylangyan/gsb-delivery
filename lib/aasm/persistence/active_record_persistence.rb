@@ -34,6 +34,7 @@ module AASM
         base.extend AASM::Persistence::ActiveRecordPersistence::ClassMethods
 
         base.after_initialize :aasm_ensure_initial_state
+        base.after_destroy :aasm_forget_receipt_manifest
 
         # ensure state is in the list of states
         base.validate :aasm_validate_states
@@ -145,6 +146,12 @@ module AASM
             if aasm_column_is_blank?(state_machine_name)
               aasm(state_machine_name).enter_initial_state
             end
+          end
+        end
+
+        def aasm_forget_receipt_manifest
+          AASM::StateMachineStore.fetch(self.class, true).machine_names.each do |state_machine_name|
+            AASM::ReceiptManifest.forget_record!(self, state_machine_name)
           end
         end
 

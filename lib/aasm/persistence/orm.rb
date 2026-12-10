@@ -118,6 +118,16 @@ module AASM
         AASM::StateMachineStore.fetch(self.class, true).machine(state_machine_name).config.requires_lock
       end
 
+      def aasm_receipt_manifest_transaction_required?(state_machine_name, event_name, args)
+        return false unless defined?(AASM::ReceiptManifest)
+
+        event = AASM::StateMachineStore.fetch(self.class, true)
+                  .machine(state_machine_name).events[event_name]
+        AASM::ReceiptManifest.requires_transaction?(self, state_machine_name, event, args)
+      rescue StandardError
+        false
+      end
+
       # Returns true if event was fired successfully and transaction completed.
       def aasm_fire_event(state_machine_name, name, options, *args, &block)
         return super unless aasm_supports_transactions? && options[:persist]
@@ -127,7 +137,9 @@ module AASM
         event.fire_global_callbacks(:before_all_transactions, self, *args)
 
         begin
-          success = if options[:persist] && use_transactions?(state_machine_name)
+          success = if options[:persist] &&
+                       (use_transactions?(state_machine_name) ||
+                        aasm_receipt_manifest_transaction_required?(state_machine_name, name, args))
             aasm_transaction(requires_new?(state_machine_name), requires_lock?(state_machine_name)) do
               super
             end

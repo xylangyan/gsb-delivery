@@ -54,6 +54,41 @@ module AASM
       # Configure a logger, with default being a Logger to STDERR
       configure :logger, Logger.new(STDERR)
 
+      # Opt into recording successful persisted transitions in a receipt manifest.
+      # May be true or an options Hash (table:, key:, auto_create:, ...).
+      configure :receipt_manifest, false
+      configure :receipt_manifest_key, nil
+      configure :receipt_manifest_table, nil
+
+      # Recognize manifest-related aliases from machine-level options.
+      %w[
+        receipt_manifest enabled archive_manifest handoff_manifest handoff_sheet
+        receipt_sheet manifest
+      ].each do |key|
+        key_sym = key.to_sym
+        next unless @options.key?(key_sym)
+        @state_machine.config.receipt_manifest = @options[key_sym]
+      end
+
+      %w[
+        receipt_manifest_key handoff_key item_key original_number identity
+        handoff_identity receipt_identity manifest_key archive_key
+      ].each do |key|
+        key_sym = key.to_sym
+        next unless @options.key?(key_sym)
+        next unless @state_machine.config.receipt_manifest_key.nil?
+        @state_machine.config.receipt_manifest_key = @options[key_sym]
+      end
+
+      %w[
+        receipt_manifest_table manifest_table handoff_table receipt_table archive_table
+      ].each do |key|
+        key_sym = key.to_sym
+        next unless @options.key?(key_sym)
+        next unless @state_machine.config.receipt_manifest_table.nil?
+        @state_machine.config.receipt_manifest_table = @options[key_sym]
+      end
+
       # setup timestamp-setting callback if enabled
       setup_timestamps(@name)
 

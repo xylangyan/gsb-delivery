@@ -80,6 +80,10 @@ module AASM
 
 private
 
+  def aasm_record_receipt_manifest(state_machine_name, event, old_state, new_state, *args)
+    AASM::ReceiptManifest.record_transition!(self, state_machine_name, event, old_state, new_state, args)
+  end
+
   # Takes args and a from state and removes the first
   # element from args if it is a valid to_state for
   # the event given the from_state
@@ -112,6 +116,11 @@ private
         aasm_failed(state_machine_name, event_name, old_state, event.failed_callbacks)
       end
     rescue StandardError => e
+      # A manifest write is part of persistence itself. It must not be
+      # swallowed by a user-defined error callback, otherwise the business
+      # state could commit without the corresponding receipt entry.
+      raise if defined?(AASM::ReceiptManifestError) && e.is_a?(AASM::ReceiptManifestError)
+
       event.fire_callbacks(:error, self, e, *process_args(event, aasm(state_machine_name).current_state, *args)) ||
       event.fire_global_callbacks(:error_on_all_events, self, e, *process_args(event, aasm(state_machine_name).current_state, *args)) ||
       raise(e)
@@ -156,6 +165,7 @@ private
     if persist
       persist_successful = aasm(state_machine_name).set_current_state_with_persistence(new_state_name)
       if persist_successful
+        aasm_record_receipt_manifest(state_machine_name, event, old_state, new_state, *args)
         yield if block_given?
         event.fire_callbacks(:before_success, self, *callback_args)
         event.fire_transition_callbacks(self, *process_args(event, old_state.name, *args))

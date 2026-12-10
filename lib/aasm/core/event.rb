@@ -27,6 +27,45 @@ module AASM::Core
         :error,
         :before_success,
         :success,
+        :receipt,
+        :receipts,
+        :receipt_id,
+        :receipt_ids,
+        :receipt_number,
+        :receipt_no,
+        :receipt_code,
+        :receipt_value,
+        :vendor_receipt,
+        :vendor_receipts,
+        :vendor_receipt_id,
+        :vendor_receipt_number,
+        :vendor_receipt_no,
+        :supplier_receipt,
+        :supplier_receipts,
+        :supplier_receipt_id,
+        :supplier_receipt_number,
+        :supplier_receipt_no,
+        :handoff_receipt,
+        :handoff_receipts,
+        :handoff_receipt_id,
+        :handoff_receipt_number,
+        :handoff_receipt_no,
+        :external_receipt,
+        :external_receipts,
+        :external_receipt_id,
+        :external_receipt_number,
+        :source_receipt,
+        :source_receipts,
+        :source_receipt_id,
+        :source_receipt_number,
+        :receipt_manifest,
+        :manifest,
+        :handoff_manifest,
+        :manifest_key,
+        :item_key,
+        :batch,
+        :batch_number,
+        :lot
       ], &block) if block
     end
 
@@ -75,6 +114,32 @@ module AASM::Core
       # strip out the first element in args if it's a valid to_state
       # #given where we're coming from, this condition implies args not empty
       invoke_callbacks(@options[callback_name], record, args)
+    end
+
+    # Receipt options may be declared on an event or on one of its transitions.
+    # Returns the options merged for the transition that actually fired.
+    def receipt_options_for(obj)
+      state = obj.aasm(state_machine.name).current_state
+      transition = @valid_transitions[obj.object_id][state]
+      options = @options.dup
+
+      if transition
+        %i[
+          receipt receipts receipt_id receipt_ids receipt_number receipt_no
+          vendor_receipt vendor_receipts vendor_receipt_id vendor_receipt_number
+          supplier_receipt supplier_receipts supplier_receipt_id supplier_receipt_number
+          handoff_receipt handoff_receipts handoff_receipt_id handoff_receipt_number
+          external_receipt external_receipts external_receipt_id external_receipt_number
+          source_receipt source_receipts source_receipt_id source_receipt_number
+          receipt_manifest manifest handoff_manifest
+          batch batch_number lot
+          manifest_key item_key
+        ].each do |key|
+          options[key] = transition.opts[key] if transition.opts.key?(key)
+        end
+      end
+
+      options
     end
 
     def fire_transition_callbacks(obj, *args)

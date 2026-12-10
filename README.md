@@ -30,6 +30,7 @@
   - [Redis](#redis)
   - [Automatic Scopes](#automatic-scopes)
   - [Transaction support](#transaction-support)
+  - [Receipt manifests](#receipt-manifests)
   - [Pessimistic Locking](#pessimistic-locking)
   - [Column name & migration](#column-name--migration)
   - [Log State Changes](#log-state-changes)
@@ -1107,6 +1108,102 @@ class Job < ActiveRecord::Base
 
   ...
 end
+```
+
+### Receipt manifests
+
+When a receiving/handoff service needs committed evidence of a successful
+archive transition, opt a state machine into the receipt manifest:
+
+```ruby
+class ArchiveItem < ActiveRecord::Base
+  include AASM
+
+  aasm receipt_manifest: { key: :original_number } do
+    state :waiting, initial: true
+    state :staged
+    state :indexed
+
+    event :stage do
+      transitions from: :waiting, to: :staged
+    end
+
+    event :index do
+      transitions from: :staged, to: :indexed
+    end
+
+    event :unstage do
+      transitions from: :staged, to: :waiting
+    end
+  end
+end
+```
+
+A receipt is supplied per event call:
+
+```ruby
+item.stage!(vendor_receipt: 's1')
+item.index!(vendor_receipt: 'i1')
+```
+
+`receipt`, `receipt_id`, `receipt_number`, `vendor_receipt`, `supplier_receipt`,
+`handoff_receipt` and similar keys are accepted. Options can also be declared in
+the DSL, either globally on the state machine or on an event/transition.
+
+```ruby
+aasm receipt_manifest: { key: :original_number } do
+  event :stage, receipt: -> { params[:receipt] } do
+    transitions from: :waiting, to: :staged
+  end
+end
+```
+
+The manifest table is auto-created if it does not exist (opt out with
+`auto_create: false`):
+
+```ruby
+aasm receipt_manifest: { table: 'aasm_receipt_manifests', auto_create: false } do
+  ...
+end
+```
+
+If you prefer to create the table yourself:
+
+```ruby
+create_table :aasm_receipt_manifests do |t|
+  t.string :transaction_id, null: false
+  t.string :item_key, null: false
+  t.string :record_type
+  t.string :record_id
+  t.string :from_state
+  t.string :to_state
+  t.text :receipts
+  t.string :batch
+  t.integer :sequence
+  t.timestamps
+end
+```
+
+Manifest entries are written through the state machine's database connection and
+inside the same transaction or savepoint as the business state change:
+
+* the recorded start state is the state before the first successful change in
+  that outer transaction;
+* the recorded end state is the net state at commit;
+* only receipts from transitions that actually committed are listed, in
+  transition order;
+* items whose net state did not change are omitted;
+* the whole sheet disappears when the outer transaction rolls back and is
+  invisible to other connections until the outer transaction commits;
+* separate transactions never share a sheet, even if they use the same batch.
+
+Read entries back:
+
+```ruby
+AASM::ReceiptManifest.entries            # all committed entries
+AASM::ReceiptManifest.sheets             # grouped by outer transaction
+AASM::ReceiptManifest.sheets(batch: 'LOT-1')
+AASM::ReceiptManifest.for_item('A-1')    # entries for one handoff identity
 ```
 
 ### Pessimistic Locking

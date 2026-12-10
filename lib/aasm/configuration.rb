@@ -41,6 +41,16 @@ module AASM
     # Configure a logger, with default being a Logger to STDERR
     attr_accessor :logger
 
+    # for ActiveRecord: record successful state changes in a receipt manifest
+    # (true, or a Hash of receipt-manifest options)
+    attr_accessor :receipt_manifest
+
+    # optional method/column/proc used as the item's handoff identity
+    attr_accessor :receipt_manifest_key
+
+    # optional table name for receipt manifest rows
+    attr_accessor :receipt_manifest_table
+
     class << self
       attr_accessor :hide_warnings
     end

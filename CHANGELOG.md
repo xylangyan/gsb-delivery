@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## unreleased
+* Add opt-in receipt manifests for ActiveRecord archive transitions.
 * typo fixes, thanks @kumar-mithlesh [#870](https://github.com/aasm/aasm/pull/870)
 
 ## 6.0.0 (5 July 2026)

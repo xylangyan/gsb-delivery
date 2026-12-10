@@ -54,4 +54,9 @@ ActiveRecord::Migration.suppress_messages do
     t.string "aasm_state"
     t.datetime "opened_at"
   end
+
+  ActiveRecord::Migration.create_table "receipt_manifest_items", :force => true do |t|
+    t.string "aasm_state"
+    t.string "original_number"
+  end
 end
