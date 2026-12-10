@@ -172,6 +172,23 @@ module DBF
 
     alias row record
 
+    # Retrieves the raw, type-cast-free bytes of one record, with the leading
+    # deletion flag removed. Returns nil for a deleted or missing record, the
+    # same cases #record turns into nil. Callers that need to distinguish a
+    # blank logical cell from a recorded F use this instead of the boolean
+    # cast, which renders both as false.
+    #
+    # @param [Integer] index
+    # @return [String, NilClass] binary record body
+    def raw_record(index)
+      return nil unless index >= 0 && index < record_count
+
+      seek_to_record(index)
+      return nil if deleted_record?
+
+      @data.read(record_length - 1)
+    end
+
     # Dumps all records to a CSV file.  If no filename is given then CSV is
     # output to STDOUT.
     #

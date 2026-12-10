@@ -158,6 +158,46 @@ Or custom sorting:
 widgets.sort_by { |w| w.created_date }
 ```
 
+## Auditing two-shift logical checkpoints
+
+A logical (L) column records `T`/`Y` for a pass, `F`/`N` for a failure, and a
+space when no conclusion was written. The ordinary boolean cast renders both a
+recorded `F` and a blank cell as `false`, so audits that must keep those apart
+read the raw byte instead:
+
+```ruby
+DBF::Audit::LogicalCell.read(table, row, gate)      # :true, :false, or :blank
+DBF::Audit::LogicalCell.false_reason(table, row, 1) # :recorded_false or :blank
+table.raw_record(row)                               # bytes without the type cast
+```
+
+`DBF::Audit::Ledger` reconciles the per-shift DBF readings with paper manifest
+slips and re-inspection permissions. A gate without re-inspection permission
+carries its prior shift result forward, even when both tables left it blank;
+new inspections never rewrite an earlier shift. Recopies sharing an item number
+count as one physical item.
+
+```ruby
+ledger = DBF::Audit.ledger(gates: 2, shifts: [:early, :late])
+ledger.register_item('A', 4, source: {roll: 'roll-1', physical_row: 0})
+ledger.add_table_entry(table, shift: :early, item_number: 'A', row: 0,
+                       source: {roll: 'roll-1', physical_row: 0})
+ledger.add_entry(shift: :late, item_number: 'A', cells: [:true, :blank])
+ledger.add_slip(shift: :early, gate: 1, count: 2)            # count-only manifest
+ledger.add_slip(shift: :early, gate: 1, items: ['C'], result: :fail)
+ledger.permit_reinspection('A', 1)                           # the second gate may change later
+
+result = ledger.reconcile
+result.feasible?                       # one history explains every shift
+result.classification(:early)          # :both_pass, :must_fail, :pending item sets
+result.unit_range(:early)              # min/max passing units, each with a witness
+result.standalone(:early)              # this shift solved without carry-over
+result.blockers                        # field, slip, or re-inspection scope conflicts
+```
+
+Every extreme and every pending item is witnessed by a full `History` spanning
+all shifts, so the same real experience accounts for each shift at once.
+
 ## Encodings (Code Pages)
 
 dBase supports encoding non-english characters with different character sets. Unfortunately, the character set used may not be set explicitly. In that case, you will have to specify it manually. For example, if you know the dbf file is encoded with 'Russian OEM':

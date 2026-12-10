@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `DBF::Audit`: reconciles multi-shift ledgers whose logical columns record inspection checkpoints. `LogicalCell.read` keeps a recorded `F` distinct from a blank cell (the boolean cast renders both as false); `Ledger` joins per-shift DBF readings with paper manifests and re-inspection permissions so an unpermitted gate carries its prior result forward, and reports per-shift both-pass/must-fail/pending classifications, min/max passing units, and the minimal conflicting fields or slips when no shared history exists
+- `DBF::Table#raw_record`: the type-cast-free record bytes without the deletion flag, returning nil for a deleted or missing record
+
 ### Fixed
 
 - Security (CWE-248): `DBF::Database::Foxpro.new` raises `DBF::FileNotFoundError` for a path containing a null byte instead of `ArgumentError`, as `Table.new` already did
