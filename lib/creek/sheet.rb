@@ -18,7 +18,8 @@ module Creek
                 :visible,
                 :rid,
                 :index,
-                :headers
+                :headers,
+                :sheetfile
 
     def initialize(book, name, sheetid, state, visible, rid, sheetfile)
       @book = book

@@ -108,6 +108,25 @@ creek = Creek::Book.new file.path, with_headers: true
 ```
 
 
+## Inventory reconciliation volume
+
+Creek now ships a stream-driven reconciliation layer for comparing two inventory
+workbooks across the 1900/1904 date systems, keyed by the dispatch register's
+permanent worksheet numbers (`sheetId`) and original order numbers. It produces a
+Creek-reopenable XLSX 核对卷 with side-by-side before/after identity, cell address,
+type and value evidence, duplicate-hold and revision (sign-off) handling, plus a
+scope/unconfirmed-cell report. See [`RECONCILIATION.md`](RECONCILIATION.md) and the
+runnable example under `examples/gsb1109_inventory/`.
+
+```ruby
+require 'creek/reconciliation'
+Creek::Reconciliation.run_job('examples/gsb1109_inventory/job.json')
+```
+
+```bash
+bundle exec bin/creek-reconcile examples/gsb1109_inventory/job.json
+```
+
 ## Contributing
 
 Contributions are welcomed. You can fork a repository, add your code changes to the forked branch, ensure all existing unit tests pass, create new unit tests which cover your new changes and finally create a pull request.

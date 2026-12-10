@@ -1,0 +1,2340 @@
+{
+  "tool": "creek-reconciliation",
+  "tool_version": "2.6.3",
+  "case_id": "GSB1109-PERSONAL-62448",
+  "title": "库存盘点两版差异核对卷（甲1900/乙1904）",
+  "generated_at": "2026-12-11T02:53:03+08:00",
+  "semantics": {
+    "date_systems": "甲=1900(epoch 1899-12-30); 乙=1904(epoch 1904-01-01); 同日历日序号差 1462",
+    "zero_rule": "显式 0 始终作为数值/日期序号保留，不得重开为空白",
+    "identity_rule": "以发件登记的工作表永久编号(sheetId)归属，表可重排改名；其他永久编号下同号不合并"
+  },
+  "job": {
+    "case_id": "GSB1109-PERSONAL-62448",
+    "title": "库存盘点两版差异核对卷（甲1900/乙1904）",
+    "base_dir": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory",
+    "jia": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+    "yi": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+    "register": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/发件登记.csv",
+    "changes": [
+      "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/变动单-第一轮.csv"
+    ],
+    "signoffs": [
+      "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/签收记录-第二轮.csv"
+    ],
+    "out": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/out/核对卷.xlsx",
+    "json": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/out/核对卷.json",
+    "first_label": "第一次出件",
+    "revision_label": "修订卷"
+  },
+  "summary": {
+    "rounds": 2,
+    "latest_status_counts": {
+      "unchanged": 3,
+      "corrected": 1,
+      "missing_incoming": 2,
+      "format_only": 1,
+      "pending_inaccessible": 1
+    },
+    "revision_changed_records": 2
+  },
+  "revision_diff": [
+    {
+      "record_id": "BD-001",
+      "order_no": "YD-2026-001",
+      "field": "盘点日期",
+      "first_status": "unchanged",
+      "first_status_label": "未改（跨日期系统同日）",
+      "revision_status": "unchanged",
+      "revision_status_label": "未改（跨日期系统同日）",
+      "status_changed": false,
+      "evidence_changed": true,
+      "actions": [
+        {
+          "type": "revoke_sheet_occurrence",
+          "signoff_id": "QS-2026-01",
+          "permanent_id": "3",
+          "sheet_name": "库存盘点表",
+          "cell": "B2",
+          "detail": "签收记录撤销工作表永久编号 3，该重复位置不计入本轮有效归属"
+        },
+        {
+          "type": "supplement_cell",
+          "signoff_id": "QS-2026-04",
+          "permanent_id": "2",
+          "cell": "C2",
+          "value": "0",
+          "detail": "签收补证可读格 2!C2=0（QS-2026-04），与档案扫描证据核对一致"
+        }
+      ],
+      "first_summary": "字段 盘点日期 日期保持一致：甲沿 1900 系统：序号 1462 + 格式 fmt14(m/d/yyyy)；乙沿 1904 系统：序号 0 + 格式 fmt14(m/d/yyyy)。两序号按各自纪元归一为同一日 1904-01-01，跨系统同日视为未改（两纪元相差 1462 天）",
+      "revision_summary": "字段 盘点日期 日期保持一致：甲沿 1900 系统：序号 1462 + 格式 fmt14(m/d/yyyy)；乙沿 1904 系统：序号 0 + 格式 fmt14(m/d/yyyy)。两序号按各自纪元归一为同一日 1904-01-01，跨系统同日视为未改（两纪元相差 1462 天）"
+    },
+    {
+      "record_id": "BD-002",
+      "order_no": "YD-2026-001",
+      "field": "箱数",
+      "first_status": "hold_duplicate",
+      "first_status_label": "重复归属冲突·暂缓",
+      "revision_status": "corrected",
+      "revision_status_label": "真实更正",
+      "status_changed": true,
+      "evidence_changed": true,
+      "actions": [
+        {
+          "type": "revoke_sheet_occurrence",
+          "signoff_id": "QS-2026-01",
+          "permanent_id": "3",
+          "sheet_name": "库存盘点表",
+          "cell": "C2",
+          "detail": "签收记录撤销工作表永久编号 3，该重复位置不计入本轮有效归属"
+        },
+        {
+          "type": "supplement_cell",
+          "signoff_id": "QS-2026-03",
+          "permanent_id": "2",
+          "cell": "B2",
+          "value": "0",
+          "detail": "签收补证可读格 2!B2=0（QS-2026-03），与档案扫描证据核对一致"
+        }
+      ],
+      "first_summary": "乙册有 2 个实际工作表位置重复原单号 YD-2026-001 且箱数不一致：2!B2=0(普通数值·fmt0(General))；3!C2=99(普通数值·fmt0(General))。列实际两处并暂缓该行，其余行照常发布",
+      "revision_summary": "箱数按数量另行核对（不按日期换算）：甲 1/C2 普通数值 1462（原始 1462，General）→ 乙 2/B2 普通数值 0（原始 0，General），显示真实更正"
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "label": "第一次出件",
+      "signoff_records": [],
+      "findings": [
+        {
+          "record_id": "BD-001",
+          "round": 1,
+          "change_item_id": "BD-001",
+          "order_no": "YD-2026-001",
+          "field": "盘点日期",
+          "field_key": "date",
+          "status": "unchanged",
+          "status_label": "未改（跨日期系统同日）",
+          "comparison_kind": "date_system_identity",
+          "summary": "字段 盘点日期 日期保持一致：甲沿 1900 系统：序号 1462 + 格式 fmt14(m/d/yyyy)；乙沿 1904 系统：序号 0 + 格式 fmt14(m/d/yyyy)。两序号按各自纪元归一为同一日 1904-01-01，跨系统同日视为未改（两纪元相差 1462 天）",
+          "notes": [
+            "同一原单号在乙册另有实际位置: 3/B2，均已逐处列证"
+          ],
+          "duplicate_order": true,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "B2",
+              "row": 2,
+              "column": "B",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 2,
+              "num_fmt_id": 14,
+              "format_code": "m/d/yyyy",
+              "style_kind": "date",
+              "raw_value": "1462",
+              "value": "1904-01-01",
+              "value_kind": "date",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "C2",
+                "row": 2,
+                "column": "C",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 2,
+                "num_fmt_id": 14,
+                "format_code": "m/d/yyyy",
+                "style_kind": "date",
+                "raw_value": "0",
+                "value": "1904-01-01",
+                "value_kind": "date",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": true
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            },
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "3",
+                "sheet_name": "库存盘点表",
+                "rid": "rId2",
+                "sheet_part": "worksheets/sheet3.xml",
+                "cell": "B2",
+                "row": 2,
+                "column": "B",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 2,
+                "num_fmt_id": 14,
+                "format_code": "m/d/yyyy",
+                "style_kind": "date",
+                "raw_value": "0",
+                "value": "1904-01-01",
+                "value_kind": "date",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": true
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-002",
+          "round": 1,
+          "change_item_id": "BD-002",
+          "order_no": "YD-2026-001",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "hold_duplicate",
+          "status_label": "重复归属冲突·暂缓",
+          "comparison_kind": "duplicate_order_conflict",
+          "summary": "乙册有 2 个实际工作表位置重复原单号 YD-2026-001 且箱数不一致：2!B2=0(普通数值·fmt0(General))；3!C2=99(普通数值·fmt0(General))。列实际两处并暂缓该行，其余行照常发布",
+          "notes": [
+            "按发件登记永久编号归属，其他永久编号下的同号不合并",
+            "找不到唯一归属时保留各原表证据，等待签收撤销或补证"
+          ],
+          "duplicate_order": true,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "C2",
+              "row": 2,
+              "column": "C",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 0,
+              "num_fmt_id": 0,
+              "format_code": "General",
+              "style_kind": "string",
+              "raw_value": "1462",
+              "value": 1462,
+              "value_kind": "number",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "B2",
+                "row": 2,
+                "column": "B",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 0,
+                "num_fmt_id": 0,
+                "format_code": "General",
+                "style_kind": "string",
+                "raw_value": "0",
+                "value": 0,
+                "value_kind": "number",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": true
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            },
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "3",
+                "sheet_name": "库存盘点表",
+                "rid": "rId2",
+                "sheet_part": "worksheets/sheet3.xml",
+                "cell": "C2",
+                "row": 2,
+                "column": "C",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 0,
+                "num_fmt_id": 0,
+                "format_code": "General",
+                "style_kind": "string",
+                "raw_value": "99",
+                "value": 99,
+                "value_kind": "number",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-003",
+          "round": 1,
+          "change_item_id": "BD-003",
+          "order_no": "YD-2026-002",
+          "field": "盘点日期",
+          "field_key": "date",
+          "status": "missing_incoming",
+          "status_label": "缺来件值（原表证据保留）",
+          "comparison_kind": "incoming_value_absent",
+          "summary": "原表 1/B3 有值 2025-01-01（日期·fmt14(m/d/yyyy)），乙册对应格 2/C3 真的没有来件值，保留原表证据并列入未确认格位",
+          "notes": [
+            "不按日期变更处理；不臆造来件值"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "B3",
+              "row": 3,
+              "column": "B",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 2,
+              "num_fmt_id": 14,
+              "format_code": "m/d/yyyy",
+              "style_kind": "date",
+              "raw_value": "45658",
+              "value": "2025-01-01",
+              "value_kind": "date",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "C3",
+                "row": 3,
+                "column": "C",
+                "exists": false,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": null,
+                "num_fmt_id": null,
+                "format_code": null,
+                "style_kind": null,
+                "raw_value": null,
+                "value": null,
+                "value_kind": "missing",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-004",
+          "round": 1,
+          "change_item_id": "BD-004",
+          "order_no": "YD-2026-003",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "missing_incoming",
+          "status_label": "缺来件值（原表证据保留）",
+          "comparison_kind": "incoming_value_absent",
+          "summary": "原表 1/C4 有值 24（普通数值·fmt0(General)），乙册对应格 2/B4 真的没有来件值，保留原表证据并列入未确认格位",
+          "notes": [
+            "不按日期变更处理；不臆造来件值"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "C4",
+              "row": 4,
+              "column": "C",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 0,
+              "num_fmt_id": 0,
+              "format_code": "General",
+              "style_kind": "string",
+              "raw_value": "24",
+              "value": 24,
+              "value_kind": "number",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "B4",
+                "row": 4,
+                "column": "B",
+                "exists": false,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": null,
+                "num_fmt_id": null,
+                "format_code": null,
+                "style_kind": null,
+                "raw_value": null,
+                "value": null,
+                "value_kind": "missing",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-005",
+          "round": 1,
+          "change_item_id": "BD-005",
+          "order_no": "YD-2026-004",
+          "field": "格式留痕",
+          "field_key": "format_trace",
+          "status": "format_only",
+          "status_label": "仅格式变动（空格留格式）",
+          "comparison_kind": "format_change_on_empty",
+          "summary": "空格 2/F5 仅存在非默认格式变动（甲 默认 → 乙 yyyy\"年\"m\"月\"d\"日\"），无可核实的值变更",
+          "notes": [
+            "乙册 2/F5 为空格但保留日期类格式 fmt164（yyyy\"年\"m\"月\"d\"日\"）；空值不经过日期换算，该格式变动可核查但不虚构日期",
+            "甲格式签名 fmt0(General/默认)；乙格式签名 fmt164(yyyy\"年\"m\"月\"d\"日\")"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "F5",
+              "row": 5,
+              "column": "F",
+              "exists": false,
+              "has_value": false,
+              "raw_type": null,
+              "style_index": null,
+              "num_fmt_id": null,
+              "format_code": null,
+              "style_kind": null,
+              "raw_value": null,
+              "value": null,
+              "value_kind": "absent",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": "该格在工作表中不存在（默认格式）",
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "F5",
+                "row": 5,
+                "column": "F",
+                "exists": true,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": 5,
+                "num_fmt_id": 164,
+                "format_code": "yyyy\"年\"m\"月\"d\"日\"",
+                "style_kind": "date_time",
+                "raw_value": null,
+                "value": null,
+                "value_kind": "empty",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": "空格仅保留日期类非默认格式，不生成日期值",
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-006",
+          "round": 1,
+          "change_item_id": "BD-006",
+          "order_no": "YD-2026-005",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "pending_inaccessible",
+          "status_label": "表暂不可访问·继续待核",
+          "comparison_kind": "sheet_inaccessible",
+          "summary": "已登记工作表 4（worksheets/sheet4.xml）本轮不可访问且未被撤销，YD-2026-005/箱数 继续待核",
+          "notes": [
+            "只要求已登记工作表可访问；不重取整本源卷"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": null,
+              "sheet_name": null,
+              "rid": null,
+              "sheet_part": null,
+              "cell": null,
+              "row": null,
+              "column": null,
+              "exists": false,
+              "has_value": false,
+              "raw_type": null,
+              "style_index": null,
+              "num_fmt_id": null,
+              "format_code": null,
+              "style_kind": null,
+              "raw_value": null,
+              "value": null,
+              "value_kind": "not_registered",
+              "readable": false,
+              "revoked": false,
+              "supplementary": false,
+              "note": "该档案的发件登记中没有此单号归属",
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "none"
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "4",
+                "sheet_name": "待核附表",
+                "rid": "rId3",
+                "sheet_part": "worksheets/sheet4.xml",
+                "cell": "B2",
+                "row": 2,
+                "column": "B",
+                "exists": false,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": null,
+                "num_fmt_id": null,
+                "format_code": null,
+                "style_kind": null,
+                "raw_value": null,
+                "value": null,
+                "value_kind": "inaccessible",
+                "readable": false,
+                "revoked": false,
+                "supplementary": false,
+                "note": "已登记工作表部件在源卷中不可访问",
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-007",
+          "round": 1,
+          "change_item_id": "BD-007",
+          "order_no": "YD-2026-004",
+          "field": "盘点日期",
+          "field_key": "date",
+          "status": "unchanged",
+          "status_label": "未改（跨日期系统同日）",
+          "comparison_kind": "date_system_identity",
+          "summary": "字段 盘点日期 日期保持一致：甲沿 1900 系统：序号 45717 + 格式 fmt14(m/d/yyyy)；乙沿 1904 系统：序号 44255 + 格式 fmt14(m/d/yyyy)。两序号按各自纪元归一为同一日 2025-03-01，跨系统同日视为未改（两纪元相差 1462 天）",
+          "notes": [],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "B5",
+              "row": 5,
+              "column": "B",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 2,
+              "num_fmt_id": 14,
+              "format_code": "m/d/yyyy",
+              "style_kind": "date",
+              "raw_value": "45717",
+              "value": "2025-03-01",
+              "value_kind": "date",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "C5",
+                "row": 5,
+                "column": "C",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 2,
+                "num_fmt_id": 14,
+                "format_code": "m/d/yyyy",
+                "style_kind": "date",
+                "raw_value": "44255",
+                "value": "2025-03-01",
+                "value_kind": "date",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-008",
+          "round": 1,
+          "change_item_id": "BD-008",
+          "order_no": "YD-2026-002",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "unchanged",
+          "status_label": "未改（跨日期系统同日）",
+          "comparison_kind": "value_equal",
+          "summary": "字段 箱数 两版语义一致：30（普通数值·fmt0(General)） ＝ 30（普通数值·fmt0(General)）",
+          "notes": [],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "C3",
+              "row": 3,
+              "column": "C",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 0,
+              "num_fmt_id": 0,
+              "format_code": "General",
+              "style_kind": "string",
+              "raw_value": "30",
+              "value": 30,
+              "value_kind": "number",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "B3",
+                "row": 3,
+                "column": "B",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 0,
+                "num_fmt_id": 0,
+                "format_code": "General",
+                "style_kind": "string",
+                "raw_value": "30",
+                "value": 30,
+                "value_kind": "number",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        }
+      ],
+      "scope": {
+        "round": 1,
+        "label": "第一次出件",
+        "generated_at": "2026-12-11T02:53:03+08:00",
+        "books": [
+          {
+            "role": "jia",
+            "label": "甲册(1900)",
+            "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+            "exists": true,
+            "available": true,
+            "date_system": 1900,
+            "open_error": null,
+            "sheet_count": 1
+          },
+          {
+            "role": "yi",
+            "label": "乙册(1904)",
+            "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+            "exists": true,
+            "available": true,
+            "date_system": 1904,
+            "open_error": null,
+            "sheet_count": 3
+          }
+        ],
+        "register": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/发件登记.csv",
+          "entry_count": 10,
+          "uniqueness_violations": []
+        },
+        "signoffs": {
+          "path": [
+            "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/签收记录-第二轮.csv"
+          ],
+          "records": [],
+          "revoked_permanent_ids": [],
+          "retain_directives": [],
+          "evidence_cells": []
+        },
+        "registered_sheets": [
+          {
+            "role": "jia",
+            "permanent_id": "1",
+            "registered_name": "库存盘点表",
+            "register_order_numbers": [
+              "YD-2026-001",
+              "YD-2026-002",
+              "YD-2026-003",
+              "YD-2026-004"
+            ],
+            "state": "scanned",
+            "sheet_name": "库存盘点表",
+            "sheet_id": "1",
+            "rid": "rId1",
+            "part": "worksheets/sheet1.xml",
+            "accessible": true,
+            "error": null,
+            "stats": {
+              "cell_elements": 25,
+              "valued_cells": 25,
+              "style_only_cells": 0,
+              "rows_seen": 5
+            },
+            "order_rows_indexed": 4,
+            "round": 1
+          },
+          {
+            "role": "yi",
+            "permanent_id": "2",
+            "registered_name": "接收台盘点新版",
+            "register_order_numbers": [
+              "YD-2026-001",
+              "YD-2026-002",
+              "YD-2026-003",
+              "YD-2026-004"
+            ],
+            "state": "scanned",
+            "sheet_name": "接收台盘点新版",
+            "sheet_id": "2",
+            "rid": "rId1",
+            "part": "worksheets/sheet2.xml",
+            "accessible": true,
+            "error": null,
+            "stats": {
+              "cell_elements": 25,
+              "valued_cells": 24,
+              "style_only_cells": 1,
+              "rows_seen": 5
+            },
+            "order_rows_indexed": 4,
+            "round": 1
+          },
+          {
+            "role": "yi",
+            "permanent_id": "3",
+            "registered_name": "库存盘点表（重复页）",
+            "register_order_numbers": [
+              "YD-2026-001"
+            ],
+            "state": "scanned",
+            "sheet_name": "库存盘点表",
+            "sheet_id": "3",
+            "rid": "rId2",
+            "part": "worksheets/sheet3.xml",
+            "accessible": true,
+            "error": null,
+            "stats": {
+              "cell_elements": 8,
+              "valued_cells": 8,
+              "style_only_cells": 0,
+              "rows_seen": 2
+            },
+            "order_rows_indexed": 1,
+            "round": 1
+          },
+          {
+            "role": "yi",
+            "permanent_id": "4",
+            "registered_name": "待核附表",
+            "register_order_numbers": [
+              "YD-2026-005"
+            ],
+            "state": "inaccessible_part",
+            "sheet_name": "待核附表",
+            "sheet_id": "4",
+            "rid": "rId3",
+            "part": "worksheets/sheet4.xml",
+            "accessible": false,
+            "error": null,
+            "stats": {
+              "cell_elements": 0,
+              "valued_cells": 0,
+              "style_only_cells": 0,
+              "rows_seen": 0
+            },
+            "order_rows_indexed": 0,
+            "round": 1
+          }
+        ],
+        "unregistered_physical_sheets": [],
+        "totals": {
+          "change_items": 8,
+          "registered_sheets": 4,
+          "accessible_sheets": 3,
+          "inaccessible_sheets": 1,
+          "cells_scanned": 58,
+          "style_only_cells": 1,
+          "findings": 8
+        },
+        "findings_by_status": {
+          "unchanged": 3,
+          "hold_duplicate": 1,
+          "missing_incoming": 2,
+          "format_only": 1,
+          "pending_inaccessible": 1
+        },
+        "unconfirmed_positions": [
+          {
+            "record_id": "BD-002",
+            "order_no": "YD-2026-001",
+            "field": "箱数",
+            "status": "hold_duplicate",
+            "role": "yi",
+            "permanent_id": "2",
+            "sheet_name": "接收台盘点新版",
+            "cell": "B2",
+            "reason": "乙册有 2 个实际工作表位置重复原单号 YD-2026-001 且箱数不一致：2!B2=0(普通数值·fmt0(General))；3!C2=99(普通数值·fmt0(General))。列实际两处并暂缓该行，其余行照常发布",
+            "value": "0"
+          },
+          {
+            "record_id": "BD-002",
+            "order_no": "YD-2026-001",
+            "field": "箱数",
+            "status": "hold_duplicate",
+            "role": "yi",
+            "permanent_id": "3",
+            "sheet_name": "库存盘点表",
+            "cell": "C2",
+            "reason": "乙册有 2 个实际工作表位置重复原单号 YD-2026-001 且箱数不一致：2!B2=0(普通数值·fmt0(General))；3!C2=99(普通数值·fmt0(General))。列实际两处并暂缓该行，其余行照常发布",
+            "value": "99"
+          },
+          {
+            "record_id": "BD-003",
+            "order_no": "YD-2026-002",
+            "field": "盘点日期",
+            "status": "missing_incoming",
+            "role": "yi",
+            "permanent_id": "2",
+            "sheet_name": "接收台盘点新版",
+            "cell": "C3",
+            "reason": "原表 1/B3 有值 2025-01-01（日期·fmt14(m/d/yyyy)），乙册对应格 2/C3 真的没有来件值，保留原表证据并列入未确认格位",
+            "value": "<无来件值>"
+          },
+          {
+            "record_id": "BD-004",
+            "order_no": "YD-2026-003",
+            "field": "箱数",
+            "status": "missing_incoming",
+            "role": "yi",
+            "permanent_id": "2",
+            "sheet_name": "接收台盘点新版",
+            "cell": "B4",
+            "reason": "原表 1/C4 有值 24（普通数值·fmt0(General)），乙册对应格 2/B4 真的没有来件值，保留原表证据并列入未确认格位",
+            "value": "<无来件值>"
+          },
+          {
+            "record_id": "BD-006",
+            "order_no": "YD-2026-005",
+            "field": "箱数",
+            "status": "pending_inaccessible",
+            "role": "yi",
+            "permanent_id": "4",
+            "sheet_name": "待核附表",
+            "cell": "B2",
+            "reason": "已登记工作表 4（worksheets/sheet4.xml）本轮不可访问且未被撤销，YD-2026-005/箱数 继续待核",
+            "value": "<表不可访问>"
+          }
+        ],
+        "duplicate_groups": [
+          {
+            "record_id": "BD-001",
+            "order_no": "YD-2026-001",
+            "field": "盘点日期",
+            "status": "unchanged",
+            "locations": [
+              {
+                "role": "yi",
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "cell": "C2",
+                "value": "1904-01-01",
+                "type": "日期·fmt14(m/d/yyyy)",
+                "revoked": false
+              },
+              {
+                "role": "yi",
+                "permanent_id": "3",
+                "sheet_name": "库存盘点表",
+                "cell": "B2",
+                "value": "1904-01-01",
+                "type": "日期·fmt14(m/d/yyyy)",
+                "revoked": false
+              }
+            ]
+          },
+          {
+            "record_id": "BD-002",
+            "order_no": "YD-2026-001",
+            "field": "箱数",
+            "status": "hold_duplicate",
+            "locations": [
+              {
+                "role": "yi",
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "cell": "B2",
+                "value": "0",
+                "type": "普通数值·fmt0(General)",
+                "revoked": false
+              },
+              {
+                "role": "yi",
+                "permanent_id": "3",
+                "sheet_name": "库存盘点表",
+                "cell": "C2",
+                "value": "99",
+                "type": "普通数值·fmt0(General)",
+                "revoked": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "label": "修订卷",
+      "signoff_records": [
+        {
+          "signoff_id": "QS-2026-01",
+          "action": "revoke",
+          "permanent_id": "3",
+          "order_no": "",
+          "retain_permanent_id": "",
+          "cell": null,
+          "value": "",
+          "value_type": "",
+          "note": "明确撤销乙册重复工作表编号3（与甲同名库存盘点表的重复页）",
+          "row": 2
+        },
+        {
+          "signoff_id": "QS-2026-02",
+          "action": "retain",
+          "permanent_id": "2",
+          "order_no": "YD-2026-001",
+          "retain_permanent_id": "2",
+          "cell": null,
+          "value": "",
+          "value_type": "",
+          "note": "递交应保留的原件编号 YD-2026-001，归属永久编号2",
+          "row": 3
+        },
+        {
+          "signoff_id": "QS-2026-03",
+          "action": "evidence",
+          "permanent_id": "2",
+          "order_no": "YD-2026-001",
+          "retain_permanent_id": "2",
+          "cell": "B2",
+          "value": "0",
+          "value_type": "n",
+          "note": "可读格补证：乙主表箱数显式零，重开不得空白",
+          "row": 4
+        },
+        {
+          "signoff_id": "QS-2026-04",
+          "action": "evidence",
+          "permanent_id": "2",
+          "order_no": "YD-2026-001",
+          "retain_permanent_id": "2",
+          "cell": "C2",
+          "value": "0",
+          "value_type": "n",
+          "note": "可读格补证：乙主表日期1904序号0、格式14",
+          "row": 5
+        }
+      ],
+      "findings": [
+        {
+          "record_id": "BD-001",
+          "round": 2,
+          "change_item_id": "BD-001",
+          "order_no": "YD-2026-001",
+          "field": "盘点日期",
+          "field_key": "date",
+          "status": "unchanged",
+          "status_label": "未改（跨日期系统同日）",
+          "comparison_kind": "date_system_identity",
+          "summary": "字段 盘点日期 日期保持一致：甲沿 1900 系统：序号 1462 + 格式 fmt14(m/d/yyyy)；乙沿 1904 系统：序号 0 + 格式 fmt14(m/d/yyyy)。两序号按各自纪元归一为同一日 1904-01-01，跨系统同日视为未改（两纪元相差 1462 天）",
+          "notes": [],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": true,
+          "revision_actions": [
+            {
+              "type": "revoke_sheet_occurrence",
+              "signoff_id": "QS-2026-01",
+              "permanent_id": "3",
+              "sheet_name": "库存盘点表",
+              "cell": "B2",
+              "detail": "签收记录撤销工作表永久编号 3，该重复位置不计入本轮有效归属"
+            },
+            {
+              "type": "supplement_cell",
+              "signoff_id": "QS-2026-04",
+              "permanent_id": "2",
+              "cell": "C2",
+              "value": "0",
+              "detail": "签收补证可读格 2!C2=0（QS-2026-04），与档案扫描证据核对一致"
+            }
+          ],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "B2",
+              "row": 2,
+              "column": "B",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 2,
+              "num_fmt_id": 14,
+              "format_code": "m/d/yyyy",
+              "style_kind": "date",
+              "raw_value": "1462",
+              "value": "1904-01-01",
+              "value_kind": "date",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "C2",
+                "row": 2,
+                "column": "C",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 2,
+                "num_fmt_id": 14,
+                "format_code": "m/d/yyyy",
+                "style_kind": "date",
+                "raw_value": "0",
+                "value": "1904-01-01",
+                "value_kind": "date",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": true
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            },
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "3",
+                "sheet_name": "库存盘点表",
+                "rid": "rId2",
+                "sheet_part": "worksheets/sheet3.xml",
+                "cell": "B2",
+                "row": 2,
+                "column": "B",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 2,
+                "num_fmt_id": 14,
+                "format_code": "m/d/yyyy",
+                "style_kind": "date",
+                "raw_value": "0",
+                "value": "1904-01-01",
+                "value_kind": "date",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": true
+              },
+              "revoked": true,
+              "origin": {
+                "source": "register",
+                "signoff_id": "QS-2026-01"
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-002",
+          "round": 2,
+          "change_item_id": "BD-002",
+          "order_no": "YD-2026-001",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "corrected",
+          "status_label": "真实更正",
+          "comparison_kind": "value_correction",
+          "summary": "箱数按数量另行核对（不按日期换算）：甲 1/C2 普通数值 1462（原始 1462，General）→ 乙 2/B2 普通数值 0（原始 0，General），显示真实更正",
+          "notes": [
+            "乙侧值为显式零（<v>0</v>），重开不得变成空白",
+            "甲侧 1462 是普通箱数，与日期序号 1462 仅数字巧合"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": true,
+          "revision_touched": true,
+          "revision_actions": [
+            {
+              "type": "revoke_sheet_occurrence",
+              "signoff_id": "QS-2026-01",
+              "permanent_id": "3",
+              "sheet_name": "库存盘点表",
+              "cell": "C2",
+              "detail": "签收记录撤销工作表永久编号 3，该重复位置不计入本轮有效归属"
+            },
+            {
+              "type": "supplement_cell",
+              "signoff_id": "QS-2026-03",
+              "permanent_id": "2",
+              "cell": "B2",
+              "value": "0",
+              "detail": "签收补证可读格 2!B2=0（QS-2026-03），与档案扫描证据核对一致"
+            }
+          ],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "C2",
+              "row": 2,
+              "column": "C",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 0,
+              "num_fmt_id": 0,
+              "format_code": "General",
+              "style_kind": "string",
+              "raw_value": "1462",
+              "value": 1462,
+              "value_kind": "number",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "B2",
+                "row": 2,
+                "column": "B",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 0,
+                "num_fmt_id": 0,
+                "format_code": "General",
+                "style_kind": "string",
+                "raw_value": "0",
+                "value": 0,
+                "value_kind": "number",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": true
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            },
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "3",
+                "sheet_name": "库存盘点表",
+                "rid": "rId2",
+                "sheet_part": "worksheets/sheet3.xml",
+                "cell": "C2",
+                "row": 2,
+                "column": "C",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 0,
+                "num_fmt_id": 0,
+                "format_code": "General",
+                "style_kind": "string",
+                "raw_value": "99",
+                "value": 99,
+                "value_kind": "number",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": true,
+              "origin": {
+                "source": "register",
+                "signoff_id": "QS-2026-01"
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-003",
+          "round": 2,
+          "change_item_id": "BD-003",
+          "order_no": "YD-2026-002",
+          "field": "盘点日期",
+          "field_key": "date",
+          "status": "missing_incoming",
+          "status_label": "缺来件值（原表证据保留）",
+          "comparison_kind": "incoming_value_absent",
+          "summary": "原表 1/B3 有值 2025-01-01（日期·fmt14(m/d/yyyy)），乙册对应格 2/C3 真的没有来件值，保留原表证据并列入未确认格位",
+          "notes": [
+            "不按日期变更处理；不臆造来件值"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "B3",
+              "row": 3,
+              "column": "B",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 2,
+              "num_fmt_id": 14,
+              "format_code": "m/d/yyyy",
+              "style_kind": "date",
+              "raw_value": "45658",
+              "value": "2025-01-01",
+              "value_kind": "date",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "C3",
+                "row": 3,
+                "column": "C",
+                "exists": false,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": null,
+                "num_fmt_id": null,
+                "format_code": null,
+                "style_kind": null,
+                "raw_value": null,
+                "value": null,
+                "value_kind": "missing",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-004",
+          "round": 2,
+          "change_item_id": "BD-004",
+          "order_no": "YD-2026-003",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "missing_incoming",
+          "status_label": "缺来件值（原表证据保留）",
+          "comparison_kind": "incoming_value_absent",
+          "summary": "原表 1/C4 有值 24（普通数值·fmt0(General)），乙册对应格 2/B4 真的没有来件值，保留原表证据并列入未确认格位",
+          "notes": [
+            "不按日期变更处理；不臆造来件值"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "C4",
+              "row": 4,
+              "column": "C",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 0,
+              "num_fmt_id": 0,
+              "format_code": "General",
+              "style_kind": "string",
+              "raw_value": "24",
+              "value": 24,
+              "value_kind": "number",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "B4",
+                "row": 4,
+                "column": "B",
+                "exists": false,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": null,
+                "num_fmt_id": null,
+                "format_code": null,
+                "style_kind": null,
+                "raw_value": null,
+                "value": null,
+                "value_kind": "missing",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-005",
+          "round": 2,
+          "change_item_id": "BD-005",
+          "order_no": "YD-2026-004",
+          "field": "格式留痕",
+          "field_key": "format_trace",
+          "status": "format_only",
+          "status_label": "仅格式变动（空格留格式）",
+          "comparison_kind": "format_change_on_empty",
+          "summary": "空格 2/F5 仅存在非默认格式变动（甲 默认 → 乙 yyyy\"年\"m\"月\"d\"日\"），无可核实的值变更",
+          "notes": [
+            "乙册 2/F5 为空格但保留日期类格式 fmt164（yyyy\"年\"m\"月\"d\"日\"）；空值不经过日期换算，该格式变动可核查但不虚构日期",
+            "甲格式签名 fmt0(General/默认)；乙格式签名 fmt164(yyyy\"年\"m\"月\"d\"日\")"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "F5",
+              "row": 5,
+              "column": "F",
+              "exists": false,
+              "has_value": false,
+              "raw_type": null,
+              "style_index": null,
+              "num_fmt_id": null,
+              "format_code": null,
+              "style_kind": null,
+              "raw_value": null,
+              "value": null,
+              "value_kind": "absent",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": "该格在工作表中不存在（默认格式）",
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "F5",
+                "row": 5,
+                "column": "F",
+                "exists": true,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": 5,
+                "num_fmt_id": 164,
+                "format_code": "yyyy\"年\"m\"月\"d\"日\"",
+                "style_kind": "date_time",
+                "raw_value": null,
+                "value": null,
+                "value_kind": "empty",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": "空格仅保留日期类非默认格式，不生成日期值",
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-006",
+          "round": 2,
+          "change_item_id": "BD-006",
+          "order_no": "YD-2026-005",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "pending_inaccessible",
+          "status_label": "表暂不可访问·继续待核",
+          "comparison_kind": "sheet_inaccessible",
+          "summary": "已登记工作表 4（worksheets/sheet4.xml）本轮不可访问且未被撤销，YD-2026-005/箱数 继续待核",
+          "notes": [
+            "只要求已登记工作表可访问；不重取整本源卷"
+          ],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": null,
+              "sheet_name": null,
+              "rid": null,
+              "sheet_part": null,
+              "cell": null,
+              "row": null,
+              "column": null,
+              "exists": false,
+              "has_value": false,
+              "raw_type": null,
+              "style_index": null,
+              "num_fmt_id": null,
+              "format_code": null,
+              "style_kind": null,
+              "raw_value": null,
+              "value": null,
+              "value_kind": "not_registered",
+              "readable": false,
+              "revoked": false,
+              "supplementary": false,
+              "note": "该档案的发件登记中没有此单号归属",
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "none"
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "4",
+                "sheet_name": "待核附表",
+                "rid": "rId3",
+                "sheet_part": "worksheets/sheet4.xml",
+                "cell": "B2",
+                "row": 2,
+                "column": "B",
+                "exists": false,
+                "has_value": false,
+                "raw_type": null,
+                "style_index": null,
+                "num_fmt_id": null,
+                "format_code": null,
+                "style_kind": null,
+                "raw_value": null,
+                "value": null,
+                "value_kind": "inaccessible",
+                "readable": false,
+                "revoked": false,
+                "supplementary": false,
+                "note": "已登记工作表部件在源卷中不可访问",
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-007",
+          "round": 2,
+          "change_item_id": "BD-007",
+          "order_no": "YD-2026-004",
+          "field": "盘点日期",
+          "field_key": "date",
+          "status": "unchanged",
+          "status_label": "未改（跨日期系统同日）",
+          "comparison_kind": "date_system_identity",
+          "summary": "字段 盘点日期 日期保持一致：甲沿 1900 系统：序号 45717 + 格式 fmt14(m/d/yyyy)；乙沿 1904 系统：序号 44255 + 格式 fmt14(m/d/yyyy)。两序号按各自纪元归一为同一日 2025-03-01，跨系统同日视为未改（两纪元相差 1462 天）",
+          "notes": [],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "B5",
+              "row": 5,
+              "column": "B",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 2,
+              "num_fmt_id": 14,
+              "format_code": "m/d/yyyy",
+              "style_kind": "date",
+              "raw_value": "45717",
+              "value": "2025-03-01",
+              "value_kind": "date",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "C5",
+                "row": 5,
+                "column": "C",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 2,
+                "num_fmt_id": 14,
+                "format_code": "m/d/yyyy",
+                "style_kind": "date",
+                "raw_value": "44255",
+                "value": "2025-03-01",
+                "value_kind": "date",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        },
+        {
+          "record_id": "BD-008",
+          "round": 2,
+          "change_item_id": "BD-008",
+          "order_no": "YD-2026-002",
+          "field": "箱数",
+          "field_key": "cartons",
+          "status": "unchanged",
+          "status_label": "未改（跨日期系统同日）",
+          "comparison_kind": "value_equal",
+          "summary": "字段 箱数 两版语义一致：30（普通数值·fmt0(General)） ＝ 30（普通数值·fmt0(General)）",
+          "notes": [],
+          "duplicate_order": false,
+          "changed_vs_first": false,
+          "revision_touched": false,
+          "revision_actions": [],
+          "jia": {
+            "evidence": {
+              "role": "jia",
+              "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+              "date_system": 1900,
+              "permanent_id": "1",
+              "sheet_name": "库存盘点表",
+              "rid": "rId1",
+              "sheet_part": "worksheets/sheet1.xml",
+              "cell": "C3",
+              "row": 3,
+              "column": "C",
+              "exists": true,
+              "has_value": true,
+              "raw_type": null,
+              "style_index": 0,
+              "num_fmt_id": 0,
+              "format_code": "General",
+              "style_kind": "string",
+              "raw_value": "30",
+              "value": 30,
+              "value_kind": "number",
+              "readable": true,
+              "revoked": false,
+              "supplementary": false,
+              "note": null,
+              "zero_value": false
+            },
+            "revoked": false,
+            "origin": {
+              "source": "register",
+              "signoff_id": null
+            }
+          },
+          "yi_locations": [
+            {
+              "evidence": {
+                "role": "yi",
+                "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+                "date_system": 1904,
+                "permanent_id": "2",
+                "sheet_name": "接收台盘点新版",
+                "rid": "rId1",
+                "sheet_part": "worksheets/sheet2.xml",
+                "cell": "B3",
+                "row": 3,
+                "column": "B",
+                "exists": true,
+                "has_value": true,
+                "raw_type": null,
+                "style_index": 0,
+                "num_fmt_id": 0,
+                "format_code": "General",
+                "style_kind": "string",
+                "raw_value": "30",
+                "value": 30,
+                "value_kind": "number",
+                "readable": true,
+                "revoked": false,
+                "supplementary": false,
+                "note": null,
+                "zero_value": false
+              },
+              "revoked": false,
+              "origin": {
+                "source": "register",
+                "signoff_id": null
+              }
+            }
+          ]
+        }
+      ],
+      "scope": {
+        "round": 2,
+        "label": "修订卷",
+        "generated_at": "2026-12-11T02:53:03+08:00",
+        "books": [
+          {
+            "role": "jia",
+            "label": "甲册(1900)",
+            "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/甲册-库存盘点-1900.xlsx",
+            "exists": true,
+            "available": true,
+            "date_system": 1900,
+            "open_error": null,
+            "sheet_count": 1
+          },
+          {
+            "role": "yi",
+            "label": "乙册(1904)",
+            "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/乙册-库存盘点-1904-新版.xlsx",
+            "exists": true,
+            "available": true,
+            "date_system": 1904,
+            "open_error": null,
+            "sheet_count": 3
+          }
+        ],
+        "register": {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/发件登记.csv",
+          "entry_count": 10,
+          "uniqueness_violations": []
+        },
+        "signoffs": {
+          "path": [
+            "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62448/workspace/examples/gsb1109_inventory/data/签收记录-第二轮.csv"
+          ],
+          "records": [
+            {
+              "signoff_id": "QS-2026-01",
+              "action": "revoke",
+              "permanent_id": "3",
+              "order_no": "",
+              "retain_permanent_id": "",
+              "cell": null,
+              "value": "",
+              "value_type": "",
+              "note": "明确撤销乙册重复工作表编号3（与甲同名库存盘点表的重复页）",
+              "row": 2
+            },
+            {
+              "signoff_id": "QS-2026-02",
+              "action": "retain",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": null,
+              "value": "",
+              "value_type": "",
+              "note": "递交应保留的原件编号 YD-2026-001，归属永久编号2",
+              "row": 3
+            },
+            {
+              "signoff_id": "QS-2026-03",
+              "action": "evidence",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": "B2",
+              "value": "0",
+              "value_type": "n",
+              "note": "可读格补证：乙主表箱数显式零，重开不得空白",
+              "row": 4
+            },
+            {
+              "signoff_id": "QS-2026-04",
+              "action": "evidence",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": "C2",
+              "value": "0",
+              "value_type": "n",
+              "note": "可读格补证：乙主表日期1904序号0、格式14",
+              "row": 5
+            }
+          ],
+          "revoked_permanent_ids": [
+            "3"
+          ],
+          "retain_directives": [
+            {
+              "signoff_id": "QS-2026-02",
+              "action": "retain",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": null,
+              "value": "",
+              "value_type": "",
+              "note": "递交应保留的原件编号 YD-2026-001，归属永久编号2",
+              "row": 3
+            },
+            {
+              "signoff_id": "QS-2026-03",
+              "action": "evidence",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": "B2",
+              "value": "0",
+              "value_type": "n",
+              "note": "可读格补证：乙主表箱数显式零，重开不得空白",
+              "row": 4
+            },
+            {
+              "signoff_id": "QS-2026-04",
+              "action": "evidence",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": "C2",
+              "value": "0",
+              "value_type": "n",
+              "note": "可读格补证：乙主表日期1904序号0、格式14",
+              "row": 5
+            }
+          ],
+          "evidence_cells": [
+            {
+              "signoff_id": "QS-2026-03",
+              "action": "evidence",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": "B2",
+              "value": "0",
+              "value_type": "n",
+              "note": "可读格补证：乙主表箱数显式零，重开不得空白",
+              "row": 4
+            },
+            {
+              "signoff_id": "QS-2026-04",
+              "action": "evidence",
+              "permanent_id": "2",
+              "order_no": "YD-2026-001",
+              "retain_permanent_id": "2",
+              "cell": "C2",
+              "value": "0",
+              "value_type": "n",
+              "note": "可读格补证：乙主表日期1904序号0、格式14",
+              "row": 5
+            }
+          ]
+        },
+        "registered_sheets": [
+          {
+            "role": "jia",
+            "permanent_id": "1",
+            "registered_name": "库存盘点表",
+            "register_order_numbers": [
+              "YD-2026-001",
+              "YD-2026-002",
+              "YD-2026-003",
+              "YD-2026-004"
+            ],
+            "state": "scanned",
+            "sheet_name": "库存盘点表",
+            "sheet_id": "1",
+            "rid": "rId1",
+            "part": "worksheets/sheet1.xml",
+            "accessible": true,
+            "error": null,
+            "stats": {
+              "cell_elements": 25,
+              "valued_cells": 25,
+              "style_only_cells": 0,
+              "rows_seen": 5
+            },
+            "order_rows_indexed": 4,
+            "round": 2
+          },
+          {
+            "role": "yi",
+            "permanent_id": "2",
+            "registered_name": "接收台盘点新版",
+            "register_order_numbers": [
+              "YD-2026-001",
+              "YD-2026-002",
+              "YD-2026-003",
+              "YD-2026-004"
+            ],
+            "state": "scanned",
+            "sheet_name": "接收台盘点新版",
+            "sheet_id": "2",
+            "rid": "rId1",
+            "part": "worksheets/sheet2.xml",
+            "accessible": true,
+            "error": null,
+            "stats": {
+              "cell_elements": 25,
+              "valued_cells": 24,
+              "style_only_cells": 1,
+              "rows_seen": 5
+            },
+            "order_rows_indexed": 4,
+            "round": 2
+          },
+          {
+            "role": "yi",
+            "permanent_id": "3",
+            "registered_name": "库存盘点表（重复页）",
+            "register_order_numbers": [
+              "YD-2026-001"
+            ],
+            "state": "scanned",
+            "sheet_name": "库存盘点表",
+            "sheet_id": "3",
+            "rid": "rId2",
+            "part": "worksheets/sheet3.xml",
+            "accessible": true,
+            "error": null,
+            "stats": {
+              "cell_elements": 8,
+              "valued_cells": 8,
+              "style_only_cells": 0,
+              "rows_seen": 2
+            },
+            "order_rows_indexed": 1,
+            "round": 2
+          },
+          {
+            "role": "yi",
+            "permanent_id": "4",
+            "registered_name": "待核附表",
+            "register_order_numbers": [
+              "YD-2026-005"
+            ],
+            "state": "inaccessible_part",
+            "sheet_name": "待核附表",
+            "sheet_id": "4",
+            "rid": "rId3",
+            "part": "worksheets/sheet4.xml",
+            "accessible": false,
+            "error": null,
+            "stats": {
+              "cell_elements": 0,
+              "valued_cells": 0,
+              "style_only_cells": 0,
+              "rows_seen": 0
+            },
+            "order_rows_indexed": 0,
+            "round": 2
+          }
+        ],
+        "unregistered_physical_sheets": [],
+        "totals": {
+          "change_items": 8,
+          "registered_sheets": 4,
+          "accessible_sheets": 3,
+          "inaccessible_sheets": 1,
+          "cells_scanned": 58,
+          "style_only_cells": 1,
+          "findings": 8
+        },
+        "findings_by_status": {
+          "unchanged": 3,
+          "corrected": 1,
+          "missing_incoming": 2,
+          "format_only": 1,
+          "pending_inaccessible": 1
+        },
+        "unconfirmed_positions": [
+          {
+            "record_id": "BD-003",
+            "order_no": "YD-2026-002",
+            "field": "盘点日期",
+            "status": "missing_incoming",
+            "role": "yi",
+            "permanent_id": "2",
+            "sheet_name": "接收台盘点新版",
+            "cell": "C3",
+            "reason": "原表 1/B3 有值 2025-01-01（日期·fmt14(m/d/yyyy)），乙册对应格 2/C3 真的没有来件值，保留原表证据并列入未确认格位",
+            "value": "<无来件值>"
+          },
+          {
+            "record_id": "BD-004",
+            "order_no": "YD-2026-003",
+            "field": "箱数",
+            "status": "missing_incoming",
+            "role": "yi",
+            "permanent_id": "2",
+            "sheet_name": "接收台盘点新版",
+            "cell": "B4",
+            "reason": "原表 1/C4 有值 24（普通数值·fmt0(General)），乙册对应格 2/B4 真的没有来件值，保留原表证据并列入未确认格位",
+            "value": "<无来件值>"
+          },
+          {
+            "record_id": "BD-006",
+            "order_no": "YD-2026-005",
+            "field": "箱数",
+            "status": "pending_inaccessible",
+            "role": "yi",
+            "permanent_id": "4",
+            "sheet_name": "待核附表",
+            "cell": "B2",
+            "reason": "已登记工作表 4（worksheets/sheet4.xml）本轮不可访问且未被撤销，YD-2026-005/箱数 继续待核",
+            "value": "<表不可访问>"
+          }
+        ],
+        "duplicate_groups": []
+      }
+    }
+  ]
+}

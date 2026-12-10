@@ -1,0 +1,15 @@
+{
+  "case_id": "GSB1109-PERSONAL-62448",
+  "title": "库存盘点两版差异核对卷（甲1900/乙1904）",
+  "jia": "data/甲册-库存盘点-1900.xlsx",
+  "yi": "data/乙册-库存盘点-1904-新版.xlsx",
+  "register": "data/发件登记.csv",
+  "changes": [
+    "data/变动单-第一轮.csv"
+  ],
+  "signoffs": [
+    "data/签收记录-第二轮.csv"
+  ],
+  "out": "out/核对卷.xlsx",
+  "json": "out/核对卷.json"
+}

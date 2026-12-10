@@ -44,7 +44,7 @@ module Creek
           sheet = Sheet.new(
             self,
             sheet.attr('name'),
-            sheet.attr('sheetid'),
+            sheet.attr('sheetId') || sheet.attr('sheetid'),
             sheet.attr('state'),
             sheet.attr('visible'),
             sheet.attr('r:id'),
