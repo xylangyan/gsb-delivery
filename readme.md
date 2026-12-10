@@ -142,6 +142,56 @@ headers = {
 }
 ```
 
+### Dual-desk manifest uploads
+
+Some receivers index attachments only by the ASCII-safe `filename` parameter
+(letters, digits, dots and underscores, at most 16 bytes, compared case
+insensitively), while others must reconcile the original UTF-8 filenames,
+including names that contain quotes and semicolons and names that look identical
+but are built from different Unicode codepoints. `Multipart::Post::Manifest`
+plans one request that both desks can open.
+
+Each entry lists an original id, the verbatim original filename, its approved
+short names (slots) and its upload. The planner assigns a distinct cabinet to
+as many entries as possible, retains already issued slots, avoids cabinets
+occupied by parallel work orders and respects an optional header-byte budget.
+
+``` ruby
+require 'multipart/post'
+
+result = Multipart::Post::Manifest.compile(
+  [
+    {
+      id: "DOC-1",
+      original_filename: %Q{quote";semi.txt},
+      candidates: ["safe1.bin", "safe2.bin"],
+      upload: Multipart::Post::UploadIO.new(file, "text/plain", %Q{quote";semi.txt"})
+    },
+    {
+      id: "DOC-2",
+      original_filename: "Café.txt".unicode_normalize(:nfd),
+      candidates: ["cafe2.bin"],
+      upload: second_file
+    }
+  ],
+  issued: {"DOC-3" => "kept.bin"},      # already published cabinets are retained
+  occupied: other_orders_cabinets,       # never reused by parallel work orders
+  header_limit: 4096                     # total attachment header byte capacity
+)
+
+result.receipt          # UTF-8, tab-separated: id, original filename, slot
+result.assignments      # original id => slot actually carried in the request
+result.content_length   # exact byte length of the streamed body
+result.body_stream      # CompositeReadIO; large payloads are never loaded whole
+result.to_request(Net::HTTP::Post::Multipart, "/inbox")
+```
+
+The `receipt` form field carries one row per dispatched original, so the modern
+desk can recover every original id and original filename even when two names
+display identically. When no legal dispatch exists, `Manifest.compile` raises
+`Multipart::Post::Manifest::Conflict`; its `retained` and `conflicts` describe
+the kept volumes and what each desk can observe.
+
 ### Debugging
 
 You can debug requests and responses (e.g. status codes) for all requests by adding the following code:
