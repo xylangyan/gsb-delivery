@@ -1,0 +1,2 @@
+version,comparison,dataset_id,period,region,series,issued_value,issued_text,issued_kind,issued_source,rebuilt_value,rebuilt_text,rebuilt_kind,rebuilt_source,value_changed,source_changed
+v2,as_issued_vs_pinned_replay,DF-A,2026-10,SH,P,102.5,102.5,VALUE,SITE_DEFAULT:DEF-A-SH-P-10,102.5,102.5,VALUE,OBSERVATION:OCC-A-202610-SH-P-01,False,True

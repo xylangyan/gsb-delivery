@@ -1,0 +1,4 @@
+version,comparison,dataset_id,period,region,series,issued_value,issued_text,issued_kind,issued_source,rebuilt_value,rebuilt_text,rebuilt_kind,rebuilt_source,value_changed,source_changed
+v3,as_issued_vs_current_reconciled,DF-A,2026-11,SH,Q,100.0,100.0,VALUE,SITE_DEFAULT:DEF-A-SH-Q-11,102.2,102.2,VALUE,OBSERVATION:OCC-A-202611-SH-Q-02,True,True
+v3,as_issued_vs_current_reconciled,DF-A,2026-11,GZ,Q,97.0,97.0,VALUE,SITE_DEFAULT:DEF-A-GZ-Q-11,98.0,98.0,VALUE,APPROVED_GROUP:DF-A:GRP-NARROW-01,True,True
+v3,as_issued_vs_current_reconciled,DF-A,2026-11,CD,Q,99.5,99.5,VALUE,OBSERVATION:OCC-A-202611-CD-Q-01,98.0,98.0,VALUE,APPROVED_GROUP:DF-A:GRP-NARROW-01,True,True

@@ -1,0 +1,22 @@
+{
+  "native_csv_files": [
+    {
+      "dataset_id": "DF-A",
+      "file": "current_monthly.sdmx-v2_DF-A.csv",
+      "rows_written": 26,
+      "readback_observations": 26,
+      "roundtrip_ok": true
+    },
+    {
+      "dataset_id": "DF-B",
+      "file": "current_monthly.sdmx-v2_DF-B.csv",
+      "rows_written": 3,
+      "readback_observations": 3,
+      "roundtrip_ok": true
+    }
+  ],
+  "rows_written": 29,
+  "explicit_null_rows": 1,
+  "library_readback_observations": 29,
+  "library_roundtrip_ok": true
+}

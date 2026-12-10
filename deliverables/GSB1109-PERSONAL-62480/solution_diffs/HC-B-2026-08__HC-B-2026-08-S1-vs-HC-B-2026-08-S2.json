@@ -1,0 +1,65 @@
+{
+  "handover_id": "HC-B-2026-08",
+  "scheme_a": "HC-B-2026-08-S1",
+  "scheme_b": "HC-B-2026-08-S2",
+  "assignment_diffs": [
+    {
+      "occurrence_id": "OCC-HCB-01",
+      "original_doc_id": "DOC-HCB-01",
+      "series": "Q",
+      "value": 101.0,
+      "region_a": "BJ",
+      "region_b": "SH",
+      "region_name_a": "北京",
+      "region_name_b": "上海"
+    },
+    {
+      "occurrence_id": "OCC-HCB-02",
+      "original_doc_id": "DOC-HCB-02",
+      "series": "Q",
+      "value": 101.0,
+      "region_a": "SH",
+      "region_b": "BJ",
+      "region_name_a": "上海",
+      "region_name_b": "北京"
+    }
+  ],
+  "cell_diffs": [
+    {
+      "dataset_id": "DF-A",
+      "period": "2026-08",
+      "region": "BJ",
+      "region_name": "北京",
+      "series": "Q",
+      "scheme_a": "HC-B-2026-08-S1",
+      "a_value": "101.0",
+      "a_value_kind": "VALUE",
+      "a_source": "OBSERVATION:OCC-HCB-01",
+      "b_value": "101.0",
+      "b_value_kind": "VALUE",
+      "b_source": "OBSERVATION:OCC-HCB-02",
+      "value_changed": false,
+      "source_changed": true
+    },
+    {
+      "dataset_id": "DF-A",
+      "period": "2026-08",
+      "region": "SH",
+      "region_name": "上海",
+      "series": "Q",
+      "scheme_a": "HC-B-2026-08-S1",
+      "a_value": "101.0",
+      "a_value_kind": "VALUE",
+      "a_source": "OBSERVATION:OCC-HCB-02",
+      "b_value": "101.0",
+      "b_value_kind": "VALUE",
+      "b_source": "OBSERVATION:OCC-HCB-01",
+      "value_changed": false,
+      "source_changed": true
+    }
+  ],
+  "displayed_value_grid_identical": true,
+  "assignment_diff_count": 2,
+  "cell_diff_count": 2,
+  "pair_kind": "jointly_consistent"
+}

@@ -1,0 +1,34 @@
+{
+  "groups": [
+    {
+      "group_id": "GRP-NARROW-01",
+      "dataset_id": "DF-A",
+      "name": "窄组说明-01（桂蓉物量片）",
+      "approval_id": "APPROVAL-A-NARROW-202611-01",
+      "approved_by": "月报批准组（A 套）",
+      "approved_at": "2026-11-20T10:00:00+08:00",
+      "submitted_at": "2026-12-05T09:20:00+08:00",
+      "available_at": "2026-12-05T09:20:00+08:00",
+      "valid_months": ["2026-11"],
+      "selector": {"regions": ["GZ", "CD"], "series": ["Q"]},
+      "rule": {"kind": "fixed_value", "value": 98.0, "reading": "按批准窄组口径取 98.0，保留 1 位小数"},
+      "evidence_receipts": ["RCP-11-GZ-Q-GRP", "RCP-11-CD-Q-GRP"],
+      "note": "晚交窄组说明：有效期仅 2026-11。旧管线按处理月份误盖到 2026-10（见 legacy_interim_wrong_month.csv）；新管线严格按 valid_months 与数据集作用域生效"
+    },
+    {
+      "group_id": "GRP-NARROW-01",
+      "dataset_id": "DF-B",
+      "name": "窄组说明-01（B 套价格片）",
+      "approval_id": "APPROVAL-B-NARROW-202611-01",
+      "approved_by": "月报批准组（B 套）",
+      "approved_at": "2026-11-18T10:00:00+08:00",
+      "submitted_at": "2026-11-25T10:00:00+08:00",
+      "available_at": "2026-11-25T10:00:00+08:00",
+      "valid_months": ["2026-11"],
+      "selector": {"regions": ["GZ"], "series": ["P"]},
+      "rule": {"kind": "fixed_value", "value": 77.7, "reading": "B 套自有批准读数 77.7"},
+      "evidence_receipts": [],
+      "note": "与 A 套组同名（均叫“窄组说明-01”且 group_id 相同），但 dataset_id 不同、批准与读数独立；任何 A 套格不得引用本规则"
+    }
+  ]
+}

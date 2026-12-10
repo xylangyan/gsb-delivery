@@ -1,0 +1,4 @@
+dataset_id,period,region,region_name,series,scheme_a,a_value,a_value_kind,a_source,scheme_b,b_value,b_value_kind,b_source,value_changed,source_changed
+DF-A,2026-09,BJ,北京,P,HC-A-2026-09-S3,NA,EXPLICIT_NULL,OBSERVATION:OCC-HCA-H5,,100.0,VALUE,OBSERVATION:OCC-HCA-H1,True,True
+DF-A,2026-09,GZ,广州,P,HC-A-2026-09-S3,104.0,VALUE,OBSERVATION:OCC-HCA-H2,,NA,EXPLICIT_NULL,OBSERVATION:OCC-HCA-H5,True,True
+DF-A,2026-09,SH,上海,P,HC-A-2026-09-S3,100.0,VALUE,OBSERVATION:OCC-HCA-H1,,104.0,VALUE,OBSERVATION:OCC-HCA-H2,True,True

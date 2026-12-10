@@ -1,0 +1,41 @@
+{
+  "rich_traceability_csv": "sdmx/current_monthly.sdmx.csv",
+  "raw_sdmx_rows": 16,
+  "raw_occurrence_ids": [
+    "OCC-A-202610-BJ-P-01",
+    "OCC-A-202610-BJ-Q-01",
+    "OCC-A-202610-CD-P-01",
+    "OCC-A-202610-CD-Q-01",
+    "OCC-A-202610-GZ-P-01",
+    "OCC-A-202610-GZ-Q-01",
+    "OCC-A-202610-SH-P-01",
+    "OCC-A-202610-SH-Q-01",
+    "OCC-A-202611-BJ-P-01",
+    "OCC-A-202611-BJ-Q-01",
+    "OCC-A-202611-CD-Q-01",
+    "OCC-A-202611-GZ-P-01",
+    "OCC-A-202611-SH-P-01",
+    "OCC-A-202611-SH-Q-02",
+    "OCC-B-202611-BJ-P-01",
+    "OCC-B-202611-SH-P-01"
+  ],
+  "overlap_with_ledger": [
+    "OCC-A-202610-BJ-P-01",
+    "OCC-A-202610-BJ-Q-01",
+    "OCC-A-202610-CD-P-01",
+    "OCC-A-202610-CD-Q-01",
+    "OCC-A-202610-GZ-P-01",
+    "OCC-A-202610-GZ-Q-01",
+    "OCC-A-202610-SH-P-01",
+    "OCC-A-202610-SH-Q-01",
+    "OCC-A-202611-BJ-P-01",
+    "OCC-A-202611-BJ-Q-01",
+    "OCC-A-202611-CD-Q-01",
+    "OCC-A-202611-GZ-P-01",
+    "OCC-A-202611-SH-P-01",
+    "OCC-A-202611-SH-Q-02",
+    "OCC-B-202611-BJ-P-01",
+    "OCC-B-202611-SH-P-01"
+  ],
+  "missing_from_ledger": []
+}

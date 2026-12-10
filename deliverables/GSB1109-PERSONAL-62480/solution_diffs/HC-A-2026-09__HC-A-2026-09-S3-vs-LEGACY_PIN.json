@@ -1,0 +1,91 @@
+{
+  "handover_id": "HC-A-2026-09",
+  "scheme_a": "HC-A-2026-09-S3",
+  "scheme_b": "HC-A-2026-09-S1",
+  "assignment_diffs": [
+    {
+      "occurrence_id": "OCC-HCA-H1",
+      "original_doc_id": "DOC-HCA-07",
+      "series": "P",
+      "value": 100.0,
+      "region_a": "SH",
+      "region_b": "BJ",
+      "region_name_a": "上海",
+      "region_name_b": "北京"
+    },
+    {
+      "occurrence_id": "OCC-HCA-H2",
+      "original_doc_id": "DOC-HCA-08",
+      "series": "P",
+      "value": 104.0,
+      "region_a": "GZ",
+      "region_b": "SH",
+      "region_name_a": "广州",
+      "region_name_b": "上海"
+    },
+    {
+      "occurrence_id": "OCC-HCA-H5",
+      "original_doc_id": "DOC-HCA-11",
+      "series": "P",
+      "value": "",
+      "region_a": "BJ",
+      "region_b": "GZ",
+      "region_name_a": "北京",
+      "region_name_b": "广州"
+    }
+  ],
+  "cell_diffs": [
+    {
+      "dataset_id": "DF-A",
+      "period": "2026-09",
+      "region": "BJ",
+      "region_name": "北京",
+      "series": "P",
+      "scheme_a": "HC-A-2026-09-S3",
+      "a_value": "NA",
+      "a_value_kind": "EXPLICIT_NULL",
+      "a_source": "OBSERVATION:OCC-HCA-H5",
+      "b_value": "100.0",
+      "b_value_kind": "VALUE",
+      "b_source": "OBSERVATION:OCC-HCA-H1",
+      "value_changed": true,
+      "source_changed": true
+    },
+    {
+      "dataset_id": "DF-A",
+      "period": "2026-09",
+      "region": "GZ",
+      "region_name": "广州",
+      "series": "P",
+      "scheme_a": "HC-A-2026-09-S3",
+      "a_value": "104.0",
+      "a_value_kind": "VALUE",
+      "a_source": "OBSERVATION:OCC-HCA-H2",
+      "b_value": "NA",
+      "b_value_kind": "EXPLICIT_NULL",
+      "b_source": "OBSERVATION:OCC-HCA-H5",
+      "value_changed": true,
+      "source_changed": true
+    },
+    {
+      "dataset_id": "DF-A",
+      "period": "2026-09",
+      "region": "SH",
+      "region_name": "上海",
+      "series": "P",
+      "scheme_a": "HC-A-2026-09-S3",
+      "a_value": "100.0",
+      "a_value_kind": "VALUE",
+      "a_source": "OBSERVATION:OCC-HCA-H1",
+      "b_value": "104.0",
+      "b_value_kind": "VALUE",
+      "b_source": "OBSERVATION:OCC-HCA-H2",
+      "value_changed": true,
+      "source_changed": true
+    }
+  ],
+  "displayed_value_grid_identical": false,
+  "assignment_diff_count": 3,
+  "cell_diff_count": 3,
+  "pair_kind": "winner_vs_legacy"
+}

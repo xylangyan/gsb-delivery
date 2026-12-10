@@ -1,0 +1,55 @@
+{
+  "defects": [
+    {
+      "defect_id": "DEFECT-SOURCE-SWAP-202610-SHP",
+      "class": "SOURCE_LABEL_SWAP",
+      "severity": "AUDIT_FINDING",
+      "period": "2026-10",
+      "dataset_id": "DF-A",
+      "cell": {"region": "SH", "series": "P"},
+      "legacy_evidence_files": [
+        "issued/legacy_duplicate_rows_2026-10_SH-P.csv",
+        "issued/v2_2026-10.csv"
+      ],
+      "facts": "同一月同一格存在两条同读数 102.5 的来源行：OCC-A-202610-SH-P-01（观测原填，原件 DOC-202610-SH-P-1）与 DEF-A-SH-P-10（上海站站点默认台账）。发布表只显示一个 102.5，合并后来源标签被串成 SITE_DEFAULT。",
+      "correct_basis": "存在有效观测时，该格唯一生效来源为 OBSERVATION:OCC-A-202610-SH-P-01；站点默认规则登记但标记 not_effective=observation_present。回单 RCP-10-SH-P-OBS 与 RCP-10-SH-P-DEF 共同留痕，后者判为 SUPERSEDED_SOURCE_PROOF。",
+      "detector": "provenance.precedence + receipt proof evaluation"
+    },
+    {
+      "defect_id": "DEFECT-WRONG-MONTH-GROUP-202610-GZQ",
+      "class": "GROUP_APPLIED_WRONG_MONTH",
+      "severity": "AUDIT_FINDING",
+      "period": "2026-10",
+      "dataset_id": "DF-A",
+      "cell": {"region": "GZ", "series": "Q"},
+      "legacy_evidence_files": ["issued/legacy_interim_wrong_month.csv"],
+      "facts": "晚交获准组 GRP-NARROW-01@DF-A（窄组说明-01 桂蓉物量片）有效期仅 2026-11，旧管线在 2026-12-05 收到后按处理月份误盖到 2026-10 GZ-Q，把观测值 95.0 覆盖为组读数 98.0。",
+      "correct_basis": "2026-10 GZ-Q 生效来源为 OBSERVATION:OCC-A-202610-GZ-Q-01=95.0；组规则只在 valid_months 命中的 2026-11 且无有效观测时生效。",
+      "detector": "group validity month gate + event scope"
+    },
+    {
+      "defect_id": "DEFECT-WRONG-MONTH-GROUP-202610-CDQ",
+      "class": "GROUP_APPLIED_WRONG_MONTH",
+      "severity": "AUDIT_FINDING",
+      "period": "2026-10",
+      "dataset_id": "DF-A",
+      "cell": {"region": "CD", "series": "Q"},
+      "legacy_evidence_files": ["issued/legacy_interim_wrong_month.csv"],
+      "facts": "同一错误覆盖的第二格：2026-10 CD-Q 观测值 99.1 被误盖为组读数 98.0。",
+      "correct_basis": "2026-10 CD-Q 生效来源为 OBSERVATION:OCC-A-202610-CD-Q-01=99.1。",
+      "detector": "group validity month gate + event scope"
+    },
+    {
+      "defect_id": "DEFECT-CROSS-DATASET-GROUP-RCP-XD01",
+      "class": "SAME_NAME_GROUP_CROSS_DATASET",
+      "severity": "CONFLICT",
+      "period": "2026-11",
+      "dataset_id": "DF-A",
+      "cell": {"region": "GZ", "series": "Q"},
+      "legacy_evidence_files": ["receipts.jsonl:RCP-XD-01", "groups.json"],
+      "facts": "回单 RCP-XD-01 对 DF-A/GZ-Q/2026-11 显示 77.7 并引用 group_id=GRP-NARROW-01；77.7 是 DF-B 同名同 id 组“窄组说明-01（B 套价格片）”的读数，而 DF-A 自有组读数为 98.0。旧按名称解析会从另一套数据集搬组。",
+      "correct_basis": "组解析键为 (dataset_id, group_id)；回单所属数据集 DF-A 锚定 A 套组 → 98.0；RCP-XD-01 判为 CROSS_DATASET_GROUP_REFERENCE 冲突并列入冲突回单，B 套组永不作用于 A 套格。",
+      "detector": "dataset-scoped group resolution + receipt value/proof cross-check"
+    }
+  ]
+}

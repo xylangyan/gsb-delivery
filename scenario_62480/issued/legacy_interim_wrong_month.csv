@@ -1,0 +1,3 @@
+export_id,created_at,dataset_id,period,region,series,wrong_value,wrong_source_kind,wrong_source_ref,group_dataset_id,correct_value,correct_source_kind,correct_source_ref,defect_code,detail
+LEG-INTERIM-WM-GZQ,2026-12-05T20:10:00+08:00,DF-A,2026-10,GZ,Q,98.0,APPROVED_GROUP,GRP-NARROW-01,DF-A,95.0,OBSERVATION,OCC-A-202610-GZ-Q-01,WRONG_MONTH_GROUP,晚交窄组说明 valid_months=[2026-11] 被旧管线按处理月份误盖到 2026-10；同数据集组作用域本身正确但月份越界
+LEG-INTERIM-WM-CDQ,2026-12-05T20:10:00+08:00,DF-A,2026-10,CD,Q,98.0,APPROVED_GROUP,GRP-NARROW-01,DF-A,99.1,OBSERVATION,OCC-A-202610-CD-Q-01,WRONG_MONTH_GROUP,同一错误覆盖的第二格；正确来源为 10 月观测原填

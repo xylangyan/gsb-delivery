@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "check_id": "HC-A_unique_winner_assignment",
+      "ok": true,
+      "detail": "{\"OCC-HCA-H1\": \"SH\", \"OCC-HCA-H2\": \"GZ\", \"OCC-HCA-H3\": \"CD\", \"OCC-HCA-H4\": \"BJ\", \"OCC-HCA-H5\": \"BJ\", \"OCC-HCA-H6\": \"SH\"}"
+    },
+    {
+      "check_id": "HC-B_two_schemes_value_grid_identical",
+      "ok": true,
+      "detail": "consistent=2"
+    },
+    {
+      "check_id": "HC-C_infeasible_with_conflicting_receipts",
+      "ok": true,
+      "detail": "count_feasible=1"
+    },
+    {
+      "check_id": "SH-P-2026-10_effective_observation",
+      "ok": true,
+      "detail": "{'displayed_value': '102.5', 'effective_source_kind': 'OBSERVATION', 'effective_source_ref': 'OCC-A-202610-SH-P-01'}"
+    },
+    {
+      "check_id": "wrong_month_group_reverted_2026-10",
+      "ok": true,
+      "detail": "GZ-Q=95.0 OBS; CD-Q=99.1 OBS"
+    },
+    {
+      "check_id": "v4_november_event_chain",
+      "ok": true,
+      "detail": "GZ-Q/CD-Q=GROUP98.0; SH-Q=lateOBS102.2; CD-P=DEFAULT100.6"
+    },
+    {
+      "check_id": "dataset_B_own_same_name_group",
+      "ok": true,
+      "detail": "DF-B GZ-P=77.7 DF-B:GRP-NARROW-01"
+    },
+    {
+      "check_id": "conflicting_receipts_registered",
+      "ok": true,
+      "detail": "XD=CROSS_DATASET_SAME_NAME_GROUP; SWAP=SOURCE_PROOF_SUPERSEDED_BY_OBSERVATION; C1=ATTRIBUTION_INFEASIBLE_OR_DUPLICATE"
+    },
+    {
+      "check_id": "all_published_cells_have_approved_source",
+      "ok": true,
+      "detail": "unresolved=0"
+    }
+  ]
+}

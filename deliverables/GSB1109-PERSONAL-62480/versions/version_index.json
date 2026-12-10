@@ -1,0 +1,50 @@
+{
+  "case_id": "GSB1109-PERSONAL-62480",
+  "current_version": "v4",
+  "versions": [
+    {
+      "version": "v1",
+      "publication_id": "MONTHLY-A-2026-09-v1",
+      "title": "2026年9月各地区 SDMX 月报（第 1 版，已签发封存）",
+      "published_at": "2026-10-08T12:00:00+08:00",
+      "covers_periods": [
+        "2026-09"
+      ],
+      "integrity_ok": true
+    },
+    {
+      "version": "v2",
+      "publication_id": "MONTHLY-A-2026-10-v2",
+      "title": "2026年10月各地区 SDMX 月报（第 2 版，含串源缺陷，已签发封存）",
+      "published_at": "2026-11-06T10:00:00+08:00",
+      "covers_periods": [
+        "2026-10"
+      ],
+      "integrity_ok": true
+    },
+    {
+      "version": "v3",
+      "publication_id": "MONTHLY-A-2026-11-v3",
+      "title": "2026年11月各地区 SDMX 月报（第 3 版，晚交/撤回/补证前口径，已签发封存）",
+      "published_at": "2026-12-02T18:00:00+08:00",
+      "covers_periods": [
+        "2026-11"
+      ],
+      "integrity_ok": true
+    },
+    {
+      "version": "v4",
+      "publication_id": "MONTHLY-A-2026-11-v4",
+      "title": "2026年11月各地区 SDMX 月报（第 4 版，稽核重开后现行有效依据）",
+      "published_at": "2026-12-11T18:00:00+08:00",
+      "covers_periods": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+      ],
+      "integrity_ok": true
+    }
+  ]
+}

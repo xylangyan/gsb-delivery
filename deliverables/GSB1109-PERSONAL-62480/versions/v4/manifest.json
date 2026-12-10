@@ -1,0 +1,147 @@
+{
+  "publication_id": "MONTHLY-A-2026-11-v4",
+  "version": "v4",
+  "title": "2026年11月各地区 SDMX 月报（第 4 版，稽核重开后现行有效依据）",
+  "dataset_id": "DF-A",
+  "covers_periods": [
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11"
+  ],
+  "published_at": "2026-12-11T18:00:00+08:00",
+  "cutoff_at": "2026-12-11T18:00:00+08:00",
+  "pipeline_generation": "corrected-recon",
+  "attribution_pins": {},
+  "signoffs": [
+    {
+      "region": "BJ",
+      "period": "2026-11",
+      "signed_by": "北京统计科",
+      "signed_at": "2026-12-11T17:00:00+08:00",
+      "convention_id": "CONV-2026-11",
+      "status": "RESIGNED_AFTER_SUPPLEMENT"
+    },
+    {
+      "region": "SH",
+      "period": "2026-11",
+      "signed_by": "上海统计科",
+      "signed_at": "2026-12-11T17:05:00+08:00",
+      "convention_id": "CONV-2026-11",
+      "status": "RESIGNED_AFTER_LATE_OCC"
+    },
+    {
+      "region": "GZ",
+      "period": "2026-11",
+      "signed_by": "广州统计科",
+      "signed_at": "2026-12-11T17:10:00+08:00",
+      "convention_id": "CONV-2026-11",
+      "status": "RESIGNED_AFTER_GROUP_LATE"
+    },
+    {
+      "region": "CD",
+      "period": "2026-11",
+      "signed_by": "成都统计科",
+      "signed_at": "2026-12-11T17:15:00+08:00",
+      "convention_id": "CONV-2026-11",
+      "status": "RESIGNED_AFTER_WITHDRAWAL_AND_GROUP"
+    }
+  ],
+  "reopen_command": "python -m monthly_recon reopen --case scenario_62480 --version v4",
+  "integrity": {
+    "artifacts": {
+      "current_table_csv": "33563f3cc22641f4c7e4cacbd0d4bf8eda1951600cca1e90311f2bff6f89782b"
+    },
+    "input_bundle_sha256": {
+      "case.json": "0db737d531970f05aa05ac26e6ff83ac9b397ccf855315c8acad1044dd68c682",
+      "occurrences.jsonl": "345dee467baf5b2f7e36901f32d7f564d8616e857b5873c8755eea6d2b98cac3",
+      "groups.json": "251956fb0bf8d7580b6861e8d5891dea619089e79bfbc47653f812a5dc68d12a",
+      "default_rules.json": "e9a5c5e018529db5da5fabf129690b38ea7fb40964286d668d6419e24cb7758f",
+      "handover.json": "bddd316e3a5ab45acd09f1167c1874f74743adb65c05c2dba7cf56c241f6e56a",
+      "receipts.jsonl": "940a537a60d7affd51ddee17c744bfd8edd241cc516b56c4a6d60e02a7b29d63",
+      "events.jsonl": "be2b4351d191bcd8a4367b246ccf948dd428abc05d3dbdf2e584552bbf6dfe4e",
+      "publications.json": "0e329da4bfd869889f7d464dd36347847107ac825181fbe5eb6a9355db66672d",
+      "legacy_defects.json": "2662881f54ab6dc40abac010889c789695a23ae5de023328b0c6cf9330eb09e3"
+    }
+  },
+  "reopen_note": "v4 由 monthly_recon 引擎按最新有效依据确定性生成；当前导出 monthly_table.csv 即 v4 全量月表",
+  "package_verification": {
+    "manifest": {
+      "publication_id": "MONTHLY-A-2026-11-v4",
+      "version": "v4",
+      "title": "2026年11月各地区 SDMX 月报（第 4 版，稽核重开后现行有效依据）",
+      "dataset_id": "DF-A",
+      "covers_periods": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+      ],
+      "published_at": "2026-12-11T18:00:00+08:00",
+      "cutoff_at": "2026-12-11T18:00:00+08:00",
+      "pipeline_generation": "corrected-recon",
+      "attribution_pins": {},
+      "signoffs": [
+        {
+          "region": "BJ",
+          "period": "2026-11",
+          "signed_by": "北京统计科",
+          "signed_at": "2026-12-11T17:00:00+08:00",
+          "convention_id": "CONV-2026-11",
+          "status": "RESIGNED_AFTER_SUPPLEMENT"
+        },
+        {
+          "region": "SH",
+          "period": "2026-11",
+          "signed_by": "上海统计科",
+          "signed_at": "2026-12-11T17:05:00+08:00",
+          "convention_id": "CONV-2026-11",
+          "status": "RESIGNED_AFTER_LATE_OCC"
+        },
+        {
+          "region": "GZ",
+          "period": "2026-11",
+          "signed_by": "广州统计科",
+          "signed_at": "2026-12-11T17:10:00+08:00",
+          "convention_id": "CONV-2026-11",
+          "status": "RESIGNED_AFTER_GROUP_LATE"
+        },
+        {
+          "region": "CD",
+          "period": "2026-11",
+          "signed_by": "成都统计科",
+          "signed_at": "2026-12-11T17:15:00+08:00",
+          "convention_id": "CONV-2026-11",
+          "status": "RESIGNED_AFTER_WITHDRAWAL_AND_GROUP"
+        }
+      ],
+      "reopen_command": "python -m monthly_recon reopen --case scenario_62480 --version v4",
+      "integrity": {
+        "artifacts": {
+          "current_table_csv": "33563f3cc22641f4c7e4cacbd0d4bf8eda1951600cca1e90311f2bff6f89782b"
+        },
+        "input_bundle_sha256": {
+          "case.json": "0db737d531970f05aa05ac26e6ff83ac9b397ccf855315c8acad1044dd68c682",
+          "occurrences.jsonl": "345dee467baf5b2f7e36901f32d7f564d8616e857b5873c8755eea6d2b98cac3",
+          "groups.json": "251956fb0bf8d7580b6861e8d5891dea619089e79bfbc47653f812a5dc68d12a",
+          "default_rules.json": "e9a5c5e018529db5da5fabf129690b38ea7fb40964286d668d6419e24cb7758f",
+          "handover.json": "bddd316e3a5ab45acd09f1167c1874f74743adb65c05c2dba7cf56c241f6e56a",
+          "receipts.jsonl": "940a537a60d7affd51ddee17c744bfd8edd241cc516b56c4a6d60e02a7b29d63",
+          "events.jsonl": "be2b4351d191bcd8a4367b246ccf948dd428abc05d3dbdf2e584552bbf6dfe4e",
+          "publications.json": "0e329da4bfd869889f7d464dd36347847107ac825181fbe5eb6a9355db66672d",
+          "legacy_defects.json": "2662881f54ab6dc40abac010889c789695a23ae5de023328b0c6cf9330eb09e3"
+        }
+      },
+      "reopen_note": "v4 由 monthly_recon 引擎按最新有效依据确定性生成；当前导出 monthly_table.csv 即 v4 全量月表"
+    },
+    "verification": {
+      "current_table_csv": {
+        "exists": true,
+        "sha256_match": true
+      }
+    },
+    "ok": true
+  }
+}

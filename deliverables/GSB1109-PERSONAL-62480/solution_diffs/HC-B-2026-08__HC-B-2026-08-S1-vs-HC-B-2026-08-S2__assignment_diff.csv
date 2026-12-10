@@ -1,0 +1,3 @@
+occurrence_id,original_doc_id,series,value,region_a,region_name_a,region_b,region_name_b
+OCC-HCB-01,DOC-HCB-01,Q,101.0,BJ,北京,SH,上海
+OCC-HCB-02,DOC-HCB-02,Q,101.0,SH,上海,BJ,北京

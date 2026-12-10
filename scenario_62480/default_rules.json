@@ -1,0 +1,52 @@
+{
+  "default_rules": [
+    {
+      "rule_id": "DEF-A-SH-P-10",
+      "dataset_id": "DF-A",
+      "region": "SH",
+      "series": "P",
+      "periods": ["2026-10"],
+      "value": 102.5,
+      "registered_null": false,
+      "source_name": "站点默认台账（上海站）",
+      "available_at": "2026-10-01T00:00:00+08:00",
+      "note": "与观测 OCC-A-202610-SH-P-01 同读数；观测有效时本规则不得成为生效来源，旧发布串源即误把本规则标签贴到观测格"
+    },
+    {
+      "rule_id": "DEF-A-SH-Q-11",
+      "dataset_id": "DF-A",
+      "region": "SH",
+      "series": "Q",
+      "periods": ["2026-11"],
+      "value": 100.0,
+      "registered_null": false,
+      "source_name": "站点默认台账（上海站）",
+      "available_at": "2026-11-01T00:00:00+08:00",
+      "note": "v3 发布时 SH-Q-11 无观测，本规则生效为 100.0；晚交观测 OCC-A-202611-SH-Q-02 到达后本规则转为非生效"
+    },
+    {
+      "rule_id": "DEF-A-GZ-Q-11",
+      "dataset_id": "DF-A",
+      "region": "GZ",
+      "series": "Q",
+      "periods": ["2026-11"],
+      "value": 97.0,
+      "registered_null": false,
+      "source_name": "站点默认台账（广州站）",
+      "available_at": "2026-11-01T00:00:00+08:00",
+      "note": "v3 时本规则生效 97.0；12-05 同数据集获准组 GRP-NARROW-01(DF-A) 生效后，按优先级由获准组 98.0 接续"
+    },
+    {
+      "rule_id": "DEF-A-CD-P-11",
+      "dataset_id": "DF-A",
+      "region": "CD",
+      "series": "P",
+      "periods": ["2026-11"],
+      "value": 100.6,
+      "registered_null": false,
+      "source_name": "站点默认台账（成都站）",
+      "available_at": "2026-11-01T00:00:00+08:00",
+      "note": "CD-P-11 始终无有效观测且不被窄组选择器覆盖，v4 仍由本站点默认生效"
+    }
+  ]
+}

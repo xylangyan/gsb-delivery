@@ -1,0 +1,4 @@
+occurrence_id,original_doc_id,series,value,region_a,region_name_a,region_b,region_name_b
+OCC-HCA-H1,DOC-HCA-07,P,100.0,SH,上海,BJ,北京
+OCC-HCA-H2,DOC-HCA-08,P,104.0,GZ,广州,SH,上海
+OCC-HCA-H5,DOC-HCA-11,P,,BJ,北京,GZ,广州

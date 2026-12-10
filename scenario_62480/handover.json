@@ -1,0 +1,76 @@
+{
+  "handover_cases": [
+    {
+      "handover_id": "HC-A-2026-09",
+      "title": "2026年9月交接单：六件缺原地区归属的历史观测",
+      "period": "2026-09",
+      "dataset_id": "DF-A",
+      "handover_date": "2026-10-05T16:00:00+08:00",
+      "convention_id": "CONV-2026-09",
+      "unattributed_occ_ids": [
+        "OCC-HCA-H1",
+        "OCC-HCA-H2",
+        "OCC-HCA-H3",
+        "OCC-HCA-H4",
+        "OCC-HCA-H5",
+        "OCC-HCA-H6"
+      ],
+      "candidates": {
+        "OCC-HCA-H1": ["BJ", "SH"],
+        "OCC-HCA-H2": ["SH", "GZ"],
+        "OCC-HCA-H3": ["GZ", "CD"],
+        "OCC-HCA-H4": ["CD", "BJ"],
+        "OCC-HCA-H5": ["BJ", "GZ"],
+        "OCC-HCA-H6": ["SH", "CD"]
+      },
+      "region_doc_counts": {"BJ": 2, "SH": 2, "GZ": 1, "CD": 1},
+      "count_basis": "交接单登记各区当时签出的原件数（含六件缺归属原件 DOC-HCA-07..12）；每件缺归属观测对应唯一原件，分配到某区即占用该区一个签出额度",
+      "legacy_pinned_assignment": {
+        "OCC-HCA-H1": "BJ",
+        "OCC-HCA-H2": "SH",
+        "OCC-HCA-H3": "CD",
+        "OCC-HCA-H4": "BJ",
+        "OCC-HCA-H5": "GZ",
+        "OCC-HCA-H6": "SH"
+      },
+      "legacy_pin_note": "v1 已签发月报采用的旧归属（计数可行但与签下回单来源不符）：BJ-P 被填 100.0，GZ-P 被登记 NA；稽核后由 RCP-A1/A2/A3 纠正为唯一一致方案"
+    },
+    {
+      "handover_id": "HC-B-2026-08",
+      "title": "2026年8月交接单：两件同月同读数 101.0 的可交换归属",
+      "period": "2026-08",
+      "dataset_id": "DF-A",
+      "handover_date": "2026-09-06T16:00:00+08:00",
+      "convention_id": "CONV-2026-08",
+      "unattributed_occ_ids": ["OCC-HCB-01", "OCC-HCB-02"],
+      "candidates": {
+        "OCC-HCB-01": ["BJ", "SH"],
+        "OCC-HCB-02": ["SH", "BJ"]
+      },
+      "region_doc_counts": {"BJ": 1, "SH": 1},
+      "count_basis": "两区各签出一件原件；两件读数同为 101.0，交换归属后月表显示值完全相同",
+      "legacy_pinned_assignment": {
+        "OCC-HCB-01": "BJ",
+        "OCC-HCB-02": "SH"
+      },
+      "legacy_pin_note": "v1 之前的 8 月对账按首件归 BJ、次件归 SH 固定；两套归属均满足全部证据，需分别保留并可查差别"
+    },
+    {
+      "handover_id": "HC-C-2026-07",
+      "title": "2026年7月交接单：来源与原件数凑不齐的冲突批",
+      "period": "2026-07",
+      "dataset_id": "DF-A",
+      "handover_date": "2026-08-05T16:00:00+08:00",
+      "convention_id": "CONV-2026-07",
+      "unattributed_occ_ids": ["OCC-HCC-C1", "OCC-HCC-C2"],
+      "candidates": {
+        "OCC-HCC-C1": ["GZ", "CD"],
+        "OCC-HCC-C2": ["GZ", "CD"]
+      },
+      "region_doc_counts": {"GZ": 2, "CD": 0},
+      "count_basis": "交接单登记 GZ 签出 2 件、CD 签出 0 件；计数要求两件都归 GZ，但旧回单 RCP-C1 由 CD 签出并证明 C1 属 CD",
+      "legacy_pinned_assignment": {"OCC-HCC-C1": "GZ", "OCC-HCC-C2": "GZ"},
+      "legacy_pin_note": "旧系统只按原件数把两件都压到 GZ，与 CD 回单直接冲突；本批无任何共同成立的归属方案，须作为冲突回单交付"
+    }
+  ]
+}

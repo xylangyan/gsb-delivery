@@ -1,0 +1,456 @@
+{
+  "handover_id": "HC-C-2026-07",
+  "title": "2026年7月交接单：来源与原件数凑不齐的冲突批",
+  "period": "2026-07",
+  "dataset_id": "DF-A",
+  "convention_id": "CONV-2026-07",
+  "occurrence_ids": [
+    "OCC-HCC-C1",
+    "OCC-HCC-C2"
+  ],
+  "candidates": {
+    "OCC-HCC-C1": [
+      "GZ",
+      "CD"
+    ],
+    "OCC-HCC-C2": [
+      "GZ",
+      "CD"
+    ]
+  },
+  "region_doc_counts": {
+    "GZ": 2,
+    "CD": 0
+  },
+  "legacy_pinned_assignment": {
+    "OCC-HCC-C1": "GZ",
+    "OCC-HCC-C2": "GZ"
+  },
+  "all_combos": 4,
+  "count_feasible_count": 1,
+  "consistent_count": 0,
+  "consistent_schemes": [],
+  "unique_winner_id": null,
+  "infeasible": true,
+  "schemes": [
+    {
+      "scheme_key": "OCC-HCC-C1=GZ|OCC-HCC-C2=GZ",
+      "assignment": {
+        "OCC-HCC-C1": "GZ",
+        "OCC-HCC-C2": "GZ"
+      },
+      "region_loads": {
+        "GZ": 2
+      },
+      "count_details": {
+        "CD": {
+          "signed_out": 0,
+          "assigned": 0
+        },
+        "GZ": {
+          "signed_out": 2,
+          "assigned": 2
+        }
+      },
+      "count_ok": true,
+      "receipt_evaluations": [
+        {
+          "receipt_id": "RCP-C1",
+          "ok": false,
+          "reasons": [
+            "TARGET_CELL_MISSING"
+          ],
+          "checks": []
+        },
+        {
+          "receipt_id": "RCP-C2",
+          "ok": false,
+          "reasons": [
+            "displayed_value",
+            "source_proof_observation"
+          ],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "False",
+              "detail": "receipt=51.0 cell=CONFLICT"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "False",
+              "detail": "expected OBSERVATION:OCC-HCC-C2 actual CONFLICT:OCC-HCC-C1|OCC-HCC-C2"
+            }
+          ]
+        }
+      ],
+      "limit_evaluations": [],
+      "receipts_ok": false,
+      "limits_ok": true,
+      "consistent": false,
+      "violations": [
+        "RECEIPT_FAILED:RCP-C1",
+        "RECEIPT_FAILED:RCP-C2"
+      ],
+      "cell_signature": {
+        "DF-A|2026-07|GZ|Q": {
+          "value": null,
+          "displayed_text": "CONFLICT",
+          "value_kind": "CONFLICT",
+          "source_kind": "CONFLICT",
+          "source_ref": "OCC-HCC-C1|OCC-HCC-C2",
+          "occurrence_ids": [
+            "OCC-HCC-C1",
+            "OCC-HCC-C2"
+          ],
+          "warnings": [
+            "DUPLICATE_OCCURRENCES:2 active observations map to one cell"
+          ]
+        }
+      },
+      "scheme_id": "HC-C-2026-07-S1"
+    }
+  ],
+  "all_schemes_including_count_failures": [
+    {
+      "scheme_key": "OCC-HCC-C1=GZ|OCC-HCC-C2=GZ",
+      "assignment": {
+        "OCC-HCC-C1": "GZ",
+        "OCC-HCC-C2": "GZ"
+      },
+      "region_loads": {
+        "GZ": 2
+      },
+      "count_details": {
+        "CD": {
+          "signed_out": 0,
+          "assigned": 0
+        },
+        "GZ": {
+          "signed_out": 2,
+          "assigned": 2
+        }
+      },
+      "count_ok": true,
+      "receipt_evaluations": [
+        {
+          "receipt_id": "RCP-C1",
+          "ok": false,
+          "reasons": [
+            "TARGET_CELL_MISSING"
+          ],
+          "checks": []
+        },
+        {
+          "receipt_id": "RCP-C2",
+          "ok": false,
+          "reasons": [
+            "displayed_value",
+            "source_proof_observation"
+          ],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "False",
+              "detail": "receipt=51.0 cell=CONFLICT"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "False",
+              "detail": "expected OBSERVATION:OCC-HCC-C2 actual CONFLICT:OCC-HCC-C1|OCC-HCC-C2"
+            }
+          ]
+        }
+      ],
+      "limit_evaluations": [],
+      "receipts_ok": false,
+      "limits_ok": true,
+      "consistent": false,
+      "violations": [
+        "RECEIPT_FAILED:RCP-C1",
+        "RECEIPT_FAILED:RCP-C2"
+      ],
+      "cell_signature": {
+        "DF-A|2026-07|GZ|Q": {
+          "value": null,
+          "displayed_text": "CONFLICT",
+          "value_kind": "CONFLICT",
+          "source_kind": "CONFLICT",
+          "source_ref": "OCC-HCC-C1|OCC-HCC-C2",
+          "occurrence_ids": [
+            "OCC-HCC-C1",
+            "OCC-HCC-C2"
+          ],
+          "warnings": [
+            "DUPLICATE_OCCURRENCES:2 active observations map to one cell"
+          ]
+        }
+      },
+      "scheme_id": "HC-C-2026-07-S1"
+    },
+    {
+      "scheme_key": "OCC-HCC-C1=GZ|OCC-HCC-C2=CD",
+      "assignment": {
+        "OCC-HCC-C1": "GZ",
+        "OCC-HCC-C2": "CD"
+      },
+      "region_loads": {
+        "CD": 1,
+        "GZ": 1
+      },
+      "count_details": {
+        "CD": {
+          "signed_out": 0,
+          "assigned": 1
+        },
+        "GZ": {
+          "signed_out": 2,
+          "assigned": 1
+        }
+      },
+      "count_ok": false,
+      "receipt_evaluations": [
+        {
+          "receipt_id": "RCP-C1",
+          "ok": false,
+          "reasons": [
+            "displayed_value",
+            "source_proof_observation"
+          ],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "False",
+              "detail": "receipt=50.0 cell=51.0"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "False",
+              "detail": "expected OBSERVATION:OCC-HCC-C1 actual OBSERVATION:OCC-HCC-C2"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-C2",
+          "ok": false,
+          "reasons": [
+            "displayed_value",
+            "source_proof_observation"
+          ],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "False",
+              "detail": "receipt=51.0 cell=50.0"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "False",
+              "detail": "expected OBSERVATION:OCC-HCC-C2 actual OBSERVATION:OCC-HCC-C1"
+            }
+          ]
+        }
+      ],
+      "limit_evaluations": [],
+      "receipts_ok": false,
+      "limits_ok": true,
+      "consistent": false,
+      "violations": [
+        "DOCUMENT_COUNT_MISMATCH",
+        "RECEIPT_FAILED:RCP-C1",
+        "RECEIPT_FAILED:RCP-C2"
+      ],
+      "cell_signature": {
+        "DF-A|2026-07|CD|Q": {
+          "value": 51.0,
+          "displayed_text": "51.0",
+          "value_kind": "VALUE",
+          "source_kind": "OBSERVATION",
+          "source_ref": "OCC-HCC-C2",
+          "occurrence_ids": [
+            "OCC-HCC-C2"
+          ],
+          "warnings": []
+        },
+        "DF-A|2026-07|GZ|Q": {
+          "value": 50.0,
+          "displayed_text": "50.0",
+          "value_kind": "VALUE",
+          "source_kind": "OBSERVATION",
+          "source_ref": "OCC-HCC-C1",
+          "occurrence_ids": [
+            "OCC-HCC-C1"
+          ],
+          "warnings": []
+        }
+      },
+      "scheme_id": "COUNT_INFEASIBLE"
+    },
+    {
+      "scheme_key": "OCC-HCC-C1=CD|OCC-HCC-C2=GZ",
+      "assignment": {
+        "OCC-HCC-C1": "CD",
+        "OCC-HCC-C2": "GZ"
+      },
+      "region_loads": {
+        "CD": 1,
+        "GZ": 1
+      },
+      "count_details": {
+        "CD": {
+          "signed_out": 0,
+          "assigned": 1
+        },
+        "GZ": {
+          "signed_out": 2,
+          "assigned": 1
+        }
+      },
+      "count_ok": false,
+      "receipt_evaluations": [
+        {
+          "receipt_id": "RCP-C1",
+          "ok": true,
+          "reasons": [],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "True",
+              "detail": "receipt=50.0 cell=50.0"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "True",
+              "detail": "expected OBSERVATION:OCC-HCC-C1 actual OBSERVATION:OCC-HCC-C1"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-C2",
+          "ok": true,
+          "reasons": [],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "True",
+              "detail": "receipt=51.0 cell=51.0"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "True",
+              "detail": "expected OBSERVATION:OCC-HCC-C2 actual OBSERVATION:OCC-HCC-C2"
+            }
+          ]
+        }
+      ],
+      "limit_evaluations": [],
+      "receipts_ok": true,
+      "limits_ok": true,
+      "consistent": false,
+      "violations": [
+        "DOCUMENT_COUNT_MISMATCH"
+      ],
+      "cell_signature": {
+        "DF-A|2026-07|CD|Q": {
+          "value": 50.0,
+          "displayed_text": "50.0",
+          "value_kind": "VALUE",
+          "source_kind": "OBSERVATION",
+          "source_ref": "OCC-HCC-C1",
+          "occurrence_ids": [
+            "OCC-HCC-C1"
+          ],
+          "warnings": []
+        },
+        "DF-A|2026-07|GZ|Q": {
+          "value": 51.0,
+          "displayed_text": "51.0",
+          "value_kind": "VALUE",
+          "source_kind": "OBSERVATION",
+          "source_ref": "OCC-HCC-C2",
+          "occurrence_ids": [
+            "OCC-HCC-C2"
+          ],
+          "warnings": []
+        }
+      },
+      "scheme_id": "COUNT_INFEASIBLE"
+    },
+    {
+      "scheme_key": "OCC-HCC-C1=CD|OCC-HCC-C2=CD",
+      "assignment": {
+        "OCC-HCC-C1": "CD",
+        "OCC-HCC-C2": "CD"
+      },
+      "region_loads": {
+        "CD": 2
+      },
+      "count_details": {
+        "CD": {
+          "signed_out": 0,
+          "assigned": 2
+        },
+        "GZ": {
+          "signed_out": 2,
+          "assigned": 0
+        }
+      },
+      "count_ok": false,
+      "receipt_evaluations": [
+        {
+          "receipt_id": "RCP-C1",
+          "ok": false,
+          "reasons": [
+            "displayed_value",
+            "source_proof_observation"
+          ],
+          "checks": [
+            {
+              "check": "displayed_value",
+              "ok": "False",
+              "detail": "receipt=50.0 cell=CONFLICT"
+            },
+            {
+              "check": "source_proof_observation",
+              "ok": "False",
+              "detail": "expected OBSERVATION:OCC-HCC-C1 actual CONFLICT:OCC-HCC-C1|OCC-HCC-C2"
+            }
+          ]
+        },
+        {
+          "receipt_id": "RCP-C2",
+          "ok": false,
+          "reasons": [
+            "TARGET_CELL_MISSING"
+          ],
+          "checks": []
+        }
+      ],
+      "limit_evaluations": [],
+      "receipts_ok": false,
+      "limits_ok": true,
+      "consistent": false,
+      "violations": [
+        "DOCUMENT_COUNT_MISMATCH",
+        "RECEIPT_FAILED:RCP-C1",
+        "RECEIPT_FAILED:RCP-C2"
+      ],
+      "cell_signature": {
+        "DF-A|2026-07|CD|Q": {
+          "value": null,
+          "displayed_text": "CONFLICT",
+          "value_kind": "CONFLICT",
+          "source_kind": "CONFLICT",
+          "source_ref": "OCC-HCC-C1|OCC-HCC-C2",
+          "occurrence_ids": [
+            "OCC-HCC-C1",
+            "OCC-HCC-C2"
+          ],
+          "warnings": [
+            "DUPLICATE_OCCURRENCES:2 active observations map to one cell"
+          ]
+        }
+      },
+      "scheme_id": "COUNT_INFEASIBLE"
+    }
+  ]
+}

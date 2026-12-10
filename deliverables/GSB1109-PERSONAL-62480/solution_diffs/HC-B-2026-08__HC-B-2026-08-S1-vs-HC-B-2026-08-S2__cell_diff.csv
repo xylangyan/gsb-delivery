@@ -1,0 +1,3 @@
+dataset_id,period,region,region_name,series,scheme_a,a_value,a_value_kind,a_source,scheme_b,b_value,b_value_kind,b_source,value_changed,source_changed
+DF-A,2026-08,BJ,北京,Q,HC-B-2026-08-S1,101.0,VALUE,OBSERVATION:OCC-HCB-01,,101.0,VALUE,OBSERVATION:OCC-HCB-02,False,True
+DF-A,2026-08,SH,上海,Q,HC-B-2026-08-S1,101.0,VALUE,OBSERVATION:OCC-HCB-02,,101.0,VALUE,OBSERVATION:OCC-HCB-01,False,True

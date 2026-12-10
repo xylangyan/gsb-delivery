@@ -1,0 +1,89 @@
+{
+  "case_id": "GSB1109-PERSONAL-62480",
+  "title": "各地区月度 SDMX 观测：发生号回溯、来源稽核与地区归属重开案",
+  "scenario_family": "gsb1109-de-bao-20261127",
+  "owner": "月报稽核与重签组",
+  "as_of": "2026-12-11T18:00:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "reporting_months": ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"],
+  "monthly_grid_months": ["2026-09", "2026-10", "2026-11"],
+  "current_period": "2026-11",
+  "conventions": {
+    "CONV-2026-07": {
+      "id": "CONV-2026-07",
+      "name": "2026年7月历史件读取口径",
+      "round_decimals": 1,
+      "rounding": "HALF_UP",
+      "explicit_null_token": "NA",
+      "null_policy": "观测明确登记空值时保留空值，不得用默认说明回填",
+      "default_label": "默认说明"
+    },
+    "CONV-2026-08": {
+      "id": "CONV-2026-08",
+      "name": "2026年8月历史件读取口径",
+      "round_decimals": 1,
+      "rounding": "HALF_UP",
+      "explicit_null_token": "NA",
+      "null_policy": "观测明确登记空值时保留空值，不得用默认说明回填",
+      "default_label": "默认说明"
+    },
+    "CONV-2026-09": {
+      "id": "CONV-2026-09",
+      "name": "2026年9月交接时公布的读取口径",
+      "round_decimals": 1,
+      "rounding": "HALF_UP",
+      "explicit_null_token": "NA",
+      "null_policy": "NA 为观测原填登记空值；默认/获准组说明只在无有效观测时生效",
+      "default_label": "默认说明"
+    },
+    "CONV-2026-10": {
+      "id": "CONV-2026-10",
+      "name": "2026年10月月报读取口径",
+      "round_decimals": 1,
+      "rounding": "HALF_UP",
+      "explicit_null_token": "NA",
+      "null_policy": "NA 为观测原填登记空值；默认/获准组说明只在无有效观测时生效",
+      "default_label": "站点默认"
+    },
+    "CONV-2026-11": {
+      "id": "CONV-2026-11",
+      "name": "2026年11月月报读取口径（v4 现行）",
+      "round_decimals": 1,
+      "rounding": "HALF_UP",
+      "explicit_null_token": "NA",
+      "null_policy": "NA 为观测原填登记空值；来源优先级：有效观测 > 同数据集获准组 > 站点默认",
+      "default_label": "默认说明"
+    }
+  },
+  "datasets": [
+    {
+      "id": "DF-A",
+      "name": "地区月度 SDMX 观测 A 套（主月报数据集）",
+      "sdmx_flow": "GSB:MONTHLY_REGION_A",
+      "description": "月报主表所用数据集；获准组一律按本数据集限定作用域"
+    },
+    {
+      "id": "DF-B",
+      "name": "地区月度 SDMX 观测 B 套（另一套数据集）",
+      "sdmx_flow": "GSB:MONTHLY_REGION_B",
+      "description": "与 A 套存在同名获准组，但审批与读数各自独立，禁止跨集搬用"
+    }
+  ],
+  "regions": [
+    {"id": "BJ", "name": "北京", "sdmx_code": "BJ"},
+    {"id": "SH", "name": "上海", "sdmx_code": "SH"},
+    {"id": "GZ", "name": "广州", "sdmx_code": "GZ"},
+    {"id": "CD", "name": "成都", "sdmx_code": "CD"}
+  ],
+  "series": [
+    {"id": "P", "name": "价格指数", "sdmx_code": "PRICE_IDX", "unit": "点"},
+    {"id": "Q", "name": "物量指数", "sdmx_code": "VOLUME_IDX", "unit": "点"}
+  ],
+  "source_kinds": {
+    "OBSERVATION": "观测原填：值来自带发生号的 SDMX 观测及其签出原件",
+    "APPROVED_GROUP": "获准组说明：值来自本数据集内已批准的窄组规则",
+    "SITE_DEFAULT": "站点默认：无有效观测时站点按默认台账填入",
+    "UNRESOLVED": "无任一有效批准来源，不得出数",
+    "CONFLICT": "证据互相冲突或归属无解，显式登记待稽核"
+  }
+}

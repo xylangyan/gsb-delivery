@@ -1,0 +1,4 @@
+version,comparison,dataset_id,period,region,series,issued_value,issued_text,issued_kind,issued_source,rebuilt_value,rebuilt_text,rebuilt_kind,rebuilt_source,value_changed,source_changed
+v1,as_issued_vs_current_reconciled,DF-A,2026-09,BJ,P,100.0,100.0,VALUE,OBSERVATION:OCC-HCA-H1,,NA,EXPLICIT_NULL,OBSERVATION:OCC-HCA-H5,True,True
+v1,as_issued_vs_current_reconciled,DF-A,2026-09,SH,P,104.0,104.0,VALUE,OBSERVATION:OCC-HCA-H2,100.0,100.0,VALUE,OBSERVATION:OCC-HCA-H1,True,True
+v1,as_issued_vs_current_reconciled,DF-A,2026-09,GZ,P,,NA,EXPLICIT_NULL,OBSERVATION:OCC-HCA-H5,104.0,104.0,VALUE,OBSERVATION:OCC-HCA-H2,True,True

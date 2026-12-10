@@ -1,0 +1,3 @@
+row_id,dataset_id,period,region,series,value,source_kind,source_ref,occurrence_id,rule_id,doc_id,ingest_order,publication_merge
+LEG-ROW-OBS-SHP,DF-A,2026-10,SH,P,102.5,OBSERVATION,OCC-A-202610-SH-P-01,OCC-A-202610-SH-P-01,,DOC-202610-SH-P-1,1,值被发布格采用（显示 102.5）
+LEG-ROW-DEF-SHP,DF-A,2026-10,SH,P,102.5,SITE_DEFAULT,DEF-A-SH-P-10,,DEF-A-SH-P-10,,2,发布合并时来源标签被串贴到发布格（稽核认定来源被串）
