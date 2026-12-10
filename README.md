@@ -84,6 +84,32 @@ Access it with ParseConfig:
 
 ```
 
+## Two-separator publications (`ParseConfigRelease`)
+
+Two cabinets can share one rule set but read different separators: one cabinet
+is constructed with `'='` and the other with `':'`. `ParseConfigRelease`
+(see `lib/parseconfig_release.rb`) builds shared publications from immutable
+source materials and validates every decision against real `ParseConfig`
+readbacks, rather than a second parser.
+
+- A `Material` is one immutable source line; its raw bytes (including a UTF-8
+  BOM) are queryable and never rewritten.
+- A `Manifest` lists the alternative texts approved for each editable splice
+  boundary, plus the per-cabinet group-seam decision signed for each
+  occurrence. Unapproved positions keep their signed text.
+- `Planner#resolve` returns the minimum-quota common legal publication (one
+  line edit counts once even when the material occurs in several releases; a
+  seam change is charged per cabinet whose signed seam changes), including the
+  groups, key/value pairs and bare alarm types each cabinet reads back.
+- When no common publication exists, `#resolve` reports the involved source
+  lines, the disagreeing seams, the affected signed fields, and proves the
+  previously legal releases still parse on both cabinets.
+- `#incremental_read` re-reads only the releases containing an edited
+  material, so a single preview stays well under a full re-issue.
+
+A leading UTF-8 BOM is stripped on every line while parsing, so a material
+embedded between release lines reads back identically to a standalone file.
+
 ## Development
 
 ### Docker

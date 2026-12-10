@@ -1,4 +1,18 @@
 
+Unreleased
+- Fix UTF-8 BOM stripping so a material embedded at any line of an assembled
+  release reads back identically to a standalone material. The old guard only
+  ran on the physical first line and was dead code because `i.eql? 0 && ...`
+  parses as `i.eql?((0 && ...))` on modern Ruby.
+- Add ParseConfigRelease: a manifest-driven planner that builds shared
+  publications from immutable source materials and validates every decision
+  against real ParseConfig readbacks for both the '=' and ':' separators.
+  It tracks per-material text edits and per-cabinet group-seam changes under
+  one quota, reports minimum-cost common legal publications (or the affected
+  source lines, seams and signed fields when none exist), keeps previously
+  legal releases readable, and supports incremental previews that re-read only
+  the releases containing an edited material.
+
 Wed Sep 29, 2021 - v1.1.2
 - Dev and test against recent versions of Ruby (2.6+, 3.0+)
 - Docker development support
