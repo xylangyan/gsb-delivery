@@ -6,6 +6,7 @@ Rosbags namespace
 
    rosbags.convert
    rosbags.highlevel
+   rosbags.replay
    rosbags.rosbag1
    rosbags.rosbag2
    rosbags.serde
