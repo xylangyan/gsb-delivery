@@ -1,0 +1,26 @@
+#!/usr/bin/env ruby
+# Local, network-free replay of a coastal survey dossier.
+#
+# Usage:
+#   ruby bin/survey_audit.rb path/to/dossier.json [--apply-corrections] [--save report.json]
+require "json"
+require File.expand_path("../../lib/geocoder/survey", __FILE__)
+
+path = ARGV.shift or abort "usage: survey_audit DOSSIER.json [--apply-corrections] [--save OUT.json]"
+apply_corrections = ARGV.delete("--apply-corrections")
+save_at = ARGV.delete("--save") && ARGV.shift
+
+dossier = Geocoder::Survey::Dossier.load_file(path)
+current = dossier
+current.audit!("pre-correction")
+
+if apply_corrections
+  dossier.corrections.each do |correction|
+    current = current.apply_correction(correction)
+    current.audit!("post-correction-#{correction.id}")
+  end
+end
+
+output = current.to_h
+puts JSON.pretty_generate(output)
+current.save_json(save_at) if save_at

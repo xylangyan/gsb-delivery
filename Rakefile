@@ -1,6 +1,8 @@
 require 'bundler'
 Bundler::GemHelper.install_tasks
 
+Dir.glob('lib/tasks/*.rake').each { |rake_file| load rake_file }
+
 ACCEPTED_DB_VALUES = %w(sqlite postgres mysql)
 DATABASE_CONFIG_FILE = 'test/database.yml'
 

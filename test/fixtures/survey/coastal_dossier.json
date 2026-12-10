@@ -1,0 +1,77 @@
+{
+  "id": "coastal-survey-1888",
+  "devices": [
+    { "id": "dev-lin", "calibration": "linear" },
+    { "id": "dev-sph", "calibration": "spherical" }
+  ],
+  "origins": [
+    { "id": "A1", "place_id": "A", "coordinates": [0.0, 179.0], "device_id": "dev-lin", "source": "landmark-spire" },
+
+    { "id": "B1", "place_id": "B", "coordinates": [0.0, -179.0], "device_id": "dev-lin", "source": "atoll-survey-1884" },
+    { "id": "B3", "place_id": "B", "coordinates": [0.0, -179.0], "device_id": "dev-sph", "source": "replica-log-1885" },
+    { "id": "B2", "place_id": "B", "coordinates": [0.5, -178.5], "device_id": "dev-lin", "source": "atoll-survey-1884" },
+    { "id": "B4", "place_id": "B", "coordinates": [0.0, 90.0], "device_id": "dev-sph", "source": "chart-1888" },
+
+    { "id": "C1", "place_id": "C", "coordinates": [10.0, 179.5], "device_id": "dev-lin", "source": "reef-buoy" },
+    { "id": "D1", "place_id": "D", "coordinates": [11.0, -179.5], "device_id": "dev-lin", "source": "dead-reckoning" },
+    { "id": "E1", "place_id": "E", "coordinates": [0.0, -179.0], "device_id": "dev-sph", "source": "atoll-survey-1884" }
+  ],
+  "journals": [
+    {
+      "id": "J1",
+      "date": "1888-06-02",
+      "receipts": [
+        { "id": "r1", "sequence": 1, "from_place": "A", "to_place": "B", "octant": "W", "back_octant": "E", "note": "outbound across the date line, back-look registered" },
+        { "id": "r2", "sequence": 2, "from_place": "C", "to_place": "D", "octant": "W", "note": "date-line crossing" },
+        { "id": "r6", "sequence": 3, "from_place": "D", "to_place": "C", "octant": "E", "note": "revisit of reef buoy" }
+      ]
+    },
+    {
+      "id": "J2",
+      "date": "1888-06-03",
+      "receipts": [
+        { "id": "r3", "sequence": 1, "from_place": "E", "to_place": "C", "octant": "N", "note": "northward fix only spherical equipment prints" },
+        { "id": "r4", "sequence": 2, "from_place": "D", "to_place": "B", "octant": "S" }
+      ]
+    },
+    {
+      "id": "J3",
+      "date": "1888-06-04",
+      "receipts": [
+        { "id": "r5", "sequence": 1, "from_place": "B", "to_place": "A", "octant": "E", "back_octant": "W", "note": "return leg with registered back-look; closed loop" }
+      ]
+    }
+  ],
+  "route": {
+    "id": "grand-tour",
+    "legs": [
+      { "journal_id": "J1", "sequence": 1, "from_place": "A", "to_place": "B" },
+      { "journal_id": "J1", "sequence": 2, "from_place": "C", "to_place": "D" },
+      { "journal_id": "J1", "sequence": 3, "from_place": "D", "to_place": "C" },
+      { "journal_id": "J2", "sequence": 1, "from_place": "E", "to_place": "C" },
+      { "journal_id": "J2", "sequence": 2, "from_place": "D", "to_place": "B" },
+      { "journal_id": "J3", "sequence": 1, "from_place": "B", "to_place": "A" }
+    ]
+  },
+  "frozen_ledger": [
+    {
+      "from_place": "B",
+      "to_place": "A",
+      "octant": "E",
+      "back_octant": "W",
+      "device": "dev-lin",
+      "source": "grand-independent-roll-1887"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "corr-1889-d2",
+      "place_id": "D",
+      "origin_id": "D2",
+      "coordinates": [12.0, 90.0],
+      "device_id": "dev-sph",
+      "source": "harbor-office-1889",
+      "affected_receipt_ids": ["r2", "r4", "r6"]
+    }
+  ]
+}

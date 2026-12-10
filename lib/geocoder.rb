@@ -8,6 +8,7 @@ require "geocoder/cache"
 require "geocoder/request"
 require "geocoder/lookup"
 require "geocoder/ip_address"
+require "geocoder/survey"
 require "geocoder/models/active_record" if defined?(::ActiveRecord)
 require "geocoder/models/mongoid" if defined?(::Mongoid)
 require "geocoder/models/mongo_mapper" if defined?(::MongoMapper)
