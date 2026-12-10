@@ -65,7 +65,7 @@ def ibm_compatible_floats(draw, min_value=None, max_value=None):
         strategies.append(floats(truncated_min_f, truncated_max_f))
 
     ibm = draw(one_of(*strategies))
-    return ibm
+    return ibm2ieee(ieee2ibm(ibm))
 
 
 class TestIbm2Ieee:

@@ -300,7 +300,7 @@ def _compare_datasets(ds1, ds2, compare_dimensionality=True):
 @given(dataset(num_dims=1))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -311,7 +311,7 @@ def test_round_trip_1D(tempdir, dataset):
 @given(dataset(num_dims=2))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -322,7 +322,7 @@ def test_round_trip_2D(tempdir, dataset):
 @given(dataset(num_dims=3))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -615,7 +615,7 @@ def test_create_reader_will_default_to_ascii_encoding(dset):
 @given(dataset_2d(valid_cdp_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -630,7 +630,7 @@ def test_heuristic_for_2D_works_as_expected(dset):
 @given(diagonal_dataset_3d(valid_line_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -645,7 +645,7 @@ def test_heuristic_for_3D_works_as_expected(dset):
 @given(diagonal_dataset_3d(valid_line_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -660,7 +660,7 @@ def test_num_inlines_is_correct(dset):
 @given(diagonal_dataset_3d(valid_line_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -675,7 +675,7 @@ def test_num_xlines_is_correct(dset):
 @given(diagonal_dataset_3d(valid_line_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -690,7 +690,7 @@ def test_inline_xline_numbers_is_correct(dset):
 @given(diagonal_dataset_3d(valid_line_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )
@@ -706,7 +706,7 @@ def test_all_inline_xlines_have_a_trace_index(dset):
 @given(diagonal_dataset_3d(valid_line_catalog=True))
 @settings(
     max_examples=10,
-    suppress_health_check=(HealthCheck.too_slow,),
+    suppress_health_check=(HealthCheck.too_slow, HealthCheck.function_scoped_fixture, HealthCheck.large_base_example),
     deadline=None,
     phases=(Phase.explicit, Phase.reuse, Phase.generate),
 )

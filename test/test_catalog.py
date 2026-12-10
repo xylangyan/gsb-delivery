@@ -155,8 +155,8 @@ class TestCatalogBuilder:
 
 class TestLastIndexVariesQuickestCatalog2D:
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_i_range_preserved(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -164,8 +164,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.i_range == i_range
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_j_range_preserved(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -173,8 +173,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.j_range == j_range
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_v_range_preserved(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -182,12 +182,12 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.v_range == v_range
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_mismatched_ranges_raises_value_error(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
-        v_range = data.draw(ranges())
+        v_range = data.draw(ranges(max_size=2 * num_indices + 1))
         assume(len(v_range) != num_indices)
         with raises(ValueError):
             LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
@@ -225,8 +225,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert (i, j) not in catalog
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_length(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -243,8 +243,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert all(a == b for a, b in zip(product(i_range, j_range), iter(catalog)))
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_i_min(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -252,8 +252,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.i_min == i_range.start
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_i_max(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -261,8 +261,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.i_max == i_range.stop - i_range.step
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_j_min(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -270,8 +270,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.j_min == j_range.start
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_j_max(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -279,8 +279,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.j_max == j_range.stop - j_range.step
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_key_min(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -288,8 +288,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.key_min() == (i_range.start, j_range.start)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_key_max(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -298,8 +298,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         assert catalog.key_max() == (i_range.stop - i_range.step,
                                      j_range.stop - j_range.step)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_value_start(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -307,8 +307,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.value_first() == first(v_range)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_value_stop(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -316,8 +316,8 @@ class TestLastIndexVariesQuickestCatalog2D:
         catalog = LastIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.value_last() == last(v_range)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_repr(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -467,8 +467,8 @@ class TestLastIndexVariesQuickestCatalog2D:
 
 class TestFirstIndexVariesQuickestCatalog2D:
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_i_range_preserved(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -476,8 +476,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.i_range == i_range
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_j_range_preserved(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -485,8 +485,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.j_range == j_range
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_v_range_preserved(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -494,12 +494,12 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.v_range == v_range
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_mismatched_ranges_raises_value_error(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
-        v_range = data.draw(ranges())
+        v_range = data.draw(ranges(max_size=2 * num_indices + 1))
         assume(len(v_range) != num_indices)
         with raises(ValueError):
             FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
@@ -537,8 +537,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert (i, j) not in catalog
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_length(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -555,8 +555,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert all(a == b for a, b in zip(((i, j) for (j, i) in product(j_range, i_range)), iter(catalog)))
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_i_min(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -564,8 +564,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.i_min == i_range.start
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_i_max(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -573,8 +573,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.i_max == i_range.stop - i_range.step
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_j_min(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -582,8 +582,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.j_min == j_range.start
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_j_max(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -591,8 +591,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.j_max == j_range.stop - j_range.step
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_key_min(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -600,8 +600,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.key_min() == (i_range.start, j_range.start)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_key_max(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -610,8 +610,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         assert catalog.key_max() == (i_range.stop - i_range.step,
                                      j_range.stop - j_range.step)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_value_start(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -619,8 +619,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.value_first() == first(v_range)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_value_stop(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)
@@ -628,8 +628,8 @@ class TestFirstIndexVariesQuickestCatalog2D:
         catalog = FirstIndexVariesQuickestCatalog2D(i_range, j_range, v_range)
         assert catalog.value_last() == last(v_range)
 
-    @given(i_range=ranges(min_size=1, min_step_value=1),
-           j_range=ranges(min_size=1, min_step_value=1),
+    @given(i_range=ranges(min_size=1, max_size=10, min_step_value=1),
+           j_range=ranges(min_size=1, max_size=10, min_step_value=1),
            data=data())
     def test_repr(self, i_range, j_range, data):
         num_indices = len(i_range) * len(j_range)

@@ -232,7 +232,8 @@ def dataset(draw, num_dims, trace_headers=None):
                       min_size=num_dims,
                       max_size=num_dims))
     text_header = draw(textual_reel_header())
-    binary_header = draw(header(BinaryReelHeader))
+    binary_header = draw(header(BinaryReelHeader,
+                                num_extended_textual_headers=integers(min_value=-1, max_value=10)))
     ext_text_headers = draw(extended_textual_header(binary_header.num_extended_textual_headers))
 
     # TODO: We need to look at making sure `sample_interval` is set

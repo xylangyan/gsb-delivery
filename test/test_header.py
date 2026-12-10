@@ -105,6 +105,7 @@ class TestHeader:
            c=integers(*LIMITS[SegYType.INT32]))
     def test_inequality(self, a, b, c):
         assume(a != 0)
+        assume(a != LIMITS[SegYType.INT32][0])
         lhs = ExampleHeader(-a, b, c)
         rhs = ExampleHeader(a, b, c)
         assert not are_equal(lhs, rhs)

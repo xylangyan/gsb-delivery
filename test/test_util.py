@@ -207,6 +207,7 @@ class TestIsMagicName:
     @given(root=text(alphabet=PRINTABLE_ASCII_ALPHABET, min_size=1))
     def test_is_magic_name_negative(self, root):
         muggle_name = root
+        assume(not (muggle_name.startswith('__') and muggle_name.endswith('__')))
         assert not is_magic_name(muggle_name)
 
 

@@ -3,7 +3,7 @@ from itertools import accumulate, starmap, product
 
 import sys
 from hypothesis import assume
-from hypothesis.strategies import integers, just, fixed_dictionaries, lists, text, composite, sampled_from, floats
+from hypothesis.strategies import SearchStrategy, integers, just, fixed_dictionaries, lists, text, composite, sampled_from, floats
 from segpy.util import batched
 
 PRINTABLE_ASCII_RANGE = (32, 127)
@@ -64,7 +64,8 @@ def header(header_class, **kwargs):
     field_strategies = {}
     for field_name in header_class.ordered_field_names():
         if field_name in kwargs:
-            field_strategy = just(kwargs.pop(field_name))
+            override = kwargs.pop(field_name)
+            field_strategy = override if isinstance(override, SearchStrategy) else just(override)
         else:
             value_type = getattr(header_class, field_name).value_type
             if hasattr(value_type, 'ENUM'):
@@ -147,6 +148,8 @@ def sequences(draw, elements=None, min_size=None, max_size=None, average_size=No
     """
     seq_type = draw(sampled_from(SEQUENCE_TYPES))  # Work ranges and string and bytes in here
     elements = integers() if elements is None else elements
-    items = draw(lists(elements=elements, min_size=min_size, max_size=max_size,
-                       average_size=average_size, unique_by=unique_by, unique=unique))
+    items = draw(lists(elements=elements,
+                       min_size=0 if min_size is None else min_size,
+                       max_size=max_size,
+                       unique_by=unique_by, unique=unique))
     return seq_type(items)
