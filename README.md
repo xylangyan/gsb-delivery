@@ -109,6 +109,52 @@ end
 puts rss
 ```
 
+### Running an intake desk
+
+`RSS::Intake::Desk` receives several RSS 2.0 feeds per shift, tracks every
+item by its source and guid, and publishes at most one volume per batch.  A
+volume is a single RSS 2.0 file encoded as Windows-31J; characters the old
+reader machine cannot represent (emoji, some punctuation) are emitted as
+numeric character references, so a reader that honors the declared encoding
+still decodes the exact signed text.
+
+```ruby
+require "rss/intake"
+
+desk = RSS::Intake::Desk.new(item_byte_limit: 4_096,
+                             file_byte_limit: 65_536,
+                             max_columns: 3)
+
+sign_off = {
+  "wire-a" => {
+    "guid-1" => {columns: ["国内", "速報"],
+                 correction: "http://radio.example.com/corr/guid-1"},
+  },
+}
+
+# A source mapped to nil is offline: its last published volume stays on
+# record, but nothing from it counts as freshly received.
+receipt = desk.receive({"wire-a" => feed_document, "wire-b" => nil}, sign_off)
+
+receipt.items(:new)        # newly arrived items
+receipt.items(:changed)    # same guid, edited content
+receipt.items(:duplicate)  # already recorded, not counted again
+receipt.source_status("wire-b") # => :offline
+receipt.volume.data        # the Windows-31J encoded volume, if published
+
+desk.receipts              # every confirmed batch, for auditing
+desk.latest_receipt        # the most recent intake result
+desk.volume(id)            # reopens a previously published volume
+desk.item_state("wire-a", "guid-1") # tracked intake state
+```
+
+Each published volume announces its enabled columns as channel categories,
+registers one column per item as the item's category, and carries the
+item's signed correction link as its comments link.  When the column rule
+(at most three distinct columns) or the on-site byte limits cannot be
+satisfied together, the batch is blocked and reported per source via
+`receipt.blocked_sources`; previously published volumes remain reopenable.
+
 ## Development
 
 After checking out the repo, run `rake test` to run the tests.
