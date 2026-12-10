@@ -13,6 +13,21 @@ describe Hashdiff do
     decoded.should == ['a', 'b', 0, 'c', 'city', 5]
   end
 
+  it 'decodes paths with consecutive array indices' do
+    decoded = described_class.send(:decode_property_path, '[0][1]')
+    decoded.should == [0, 1]
+  end
+
+  it 'decodes keys followed by several array indices' do
+    decoded = described_class.send(:decode_property_path, 'a[2][0]')
+    decoded.should == ['a', 2, 0]
+  end
+
+  it 'decodes mixed hash and array path segments' do
+    decoded = described_class.send(:decode_property_path, 'a[0].b[1][2]')
+    decoded.should == ['a', 0, 'b', 1, 2]
+  end
+
   it 'is able to tell similiar hash' do
     a = { 'a' => 1, 'b' => 2, 'c' => 3, 'd' => 4, 'e' => 5 }
     b = { 'a' => 1, 'b' => 2, 'c' => 3, 'e' => 5 }

@@ -206,4 +206,32 @@ describe Hashdiff do
     b = { 'a' => %w[a a a] }
     described_class.unpatch!(b, diff).should == a
   end
+
+  it 'is able to patch changes nested inside arrays' do
+    a = [[1, 2], [3]]
+    b = [[1, 2, 9], [3], [4]]
+    diff = described_class.diff(a, b)
+
+    expect(described_class.patch!(Marshal.load(Marshal.dump(a)), diff)).to eq(b)
+    described_class.unpatch!(Marshal.load(Marshal.dump(b)), diff).should == a
+  end
+
+  it 'is able to patch deletions nested inside arrays' do
+    a = [[1, 2, 9], [3], [4]]
+    b = [[1, 2], [3]]
+    diff = described_class.diff(a, b)
+
+    expect(described_class.patch!(Marshal.load(Marshal.dump(a)), diff)).to eq(b)
+    described_class.unpatch!(Marshal.load(Marshal.dump(b)), diff).should == a
+  end
+
+  it 'round trips a diff of mixed nested arrays and hashes' do
+    a = [[true, nil], [nil, 'c'], 3.0, ['d', 3.0], { 'k' => true, 'j' => 3 }, 0.0]
+    b = [{ 'k' => 'c', 'j' => 0 }, 'd', { 'k' => true, 'j' => 'd' }, [nil, true],
+         { 'k' => true, 'j' => 'c' }, [nil, 1]]
+    diff = described_class.diff(a, b)
+
+    expect(described_class.patch!(Marshal.load(Marshal.dump(a)), diff)).to eq(b)
+    described_class.unpatch!(Marshal.load(Marshal.dump(b)), diff).should == a
+  end
 end

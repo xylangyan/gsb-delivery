@@ -56,16 +56,17 @@ module Hashdiff
   #
   # e.g. "a.b[3].c" => ['a', 'b', 3, 'c']
   def self.decode_property_path(path, delimiter = '.')
-    path.split(delimiter).inject([]) do |memo, part|
-      if part =~ /^(.*)\[(\d+)\]$/
-        if !Regexp.last_match(1).empty?
-          memo + [Regexp.last_match(1), Regexp.last_match(2).to_i]
-        else
-          memo + [Regexp.last_match(2).to_i]
-        end
-      else
-        memo + [part]
-      end
+    path.split(delimiter).flat_map do |part|
+      next [part] if part.empty?
+
+      match = part.match(/\A([^\[\]]*)((?:\[\d+\])*)\z/)
+      next [part] unless match
+
+      key, indexes = match.captures
+      decoded = []
+      decoded << key unless key.empty?
+      indexes.scan(/\d+/) { |digits| decoded << digits.to_i }
+      decoded
     end
   end
 
