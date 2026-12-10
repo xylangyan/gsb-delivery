@@ -118,6 +118,18 @@ class CSV
     attr_reader :row
     protected   :row
 
+    # Internal quoted-field information used to preserve quoting on generation.
+    attr_reader :quoted_fields
+    protected   :quoted_fields
+
+    def quoted_fields=(quoted_fields)
+      @quoted_fields = quoted_fields
+    end
+
+    def quoted_field?(index)
+      @quoted_fields and @quoted_fields[index]
+    end
+
     ### Array Delegation ###
 
     extend Forwardable
@@ -130,6 +142,7 @@ class CSV
     def initialize_copy(other)
       super_return_value = super
       @row = @row.collect(&:dup)
+      @quoted_fields = @quoted_fields.dup if @quoted_fields
       super_return_value
     end
 
@@ -716,9 +729,26 @@ class CSV
     #   row = table[0]
     #   row.to_csv # => "foo,0\n"
     def to_csv(**options)
+      if quoted_fields and quoted_fields.any? and !options[:force_quotes]
+        options = options.merge(force_quotes: force_quotes_from_quoted_fields(options))
+      end
       fields.to_csv(**options)
     end
     alias_method :to_s, :to_csv
+
+    def force_quotes_from_quoted_fields(options)
+      force_quotes = options[:force_quotes]
+      indices = []
+      quoted_fields.each_with_index do |quoted, index|
+        indices << index if quoted
+      end
+      if force_quotes.is_a?(Array)
+        indices + force_quotes
+      else
+        indices
+      end
+    end
+    private :force_quotes_from_quoted_fields
 
     # :call-seq:
     #   row.dig(index_or_header, *identifiers) -> object

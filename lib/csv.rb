@@ -902,12 +902,40 @@ class CSV
   # This \Hash is intentionally left unfrozen, and may be extended with
   # custom field converters.
   # See {Custom Field Converters}[#class-CSV-label-Custom+Field+Converters].
+  # A \Proc that determines whether a field that numeric converters would
+  # otherwise turn into a number must instead be kept verbatim because it is
+  # a quoted identifier with significant leading zeroes.
+  QuotedIdentifierDetector = lambda do |encoded, info|
+    info and info.quoted? and
+      encoded.match?(/\A[+-]?0\d+\z/) and
+      not encoded.match?(/\A[+-]?0\z/)
+  end
+  private_constant :QuotedIdentifierDetector
+
   Converters  = {
-    integer:   lambda { |f|
-      Integer(f.encode(ConverterEncoding)) rescue f
+    integer:   lambda { |f, info=nil|
+      begin
+        encoded = f.encode(ConverterEncoding)
+        if QuotedIdentifierDetector.call(encoded, info)
+          f
+        else
+          Integer(encoded)
+        end
+      rescue
+        f
+      end
     },
-    float:     lambda { |f|
-      Float(f.encode(ConverterEncoding)) rescue f
+    float:     lambda { |f, info=nil|
+      begin
+        encoded = f.encode(ConverterEncoding)
+        if QuotedIdentifierDetector.call(encoded, info)
+          f
+        else
+          Float(encoded)
+        end
+      rescue
+        f
+      end
     },
     numeric:   [:integer, :float],
     date:      lambda { |f|
@@ -1286,12 +1314,22 @@ class CSV
         first_row = input.shift
         if first_row
           if first_row.is_a?(Row)
-            headers = first_row.headers
-            yield headers
+            if first_row.header_row?
+              headers = first_row.fields
+              yield first_row
+            else
+              headers = first_row.headers
+              yield headers
+            end
             output << headers
+            unless first_row.header_row?
+              yield first_row
+              output << first_row
+            end
+          else
+            yield first_row
+            output << first_row
           end
-          yield first_row
-          output << first_row
         end
       end
 

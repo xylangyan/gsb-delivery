@@ -412,7 +412,8 @@ class CSV
     def parse(&block)
       return to_enum(__method__) unless block_given?
 
-      if @return_headers and @headers and @raw_headers
+      if @return_headers and @headers and @raw_headers and not @headers_returned
+        @headers_returned = true
         headers = Row.new(@headers, @raw_headers, true)
         if @unconverted_fields
           headers = add_unconverted_fields(headers, [])
@@ -1287,6 +1288,10 @@ class CSV
       else
         # convert fields, if needed...
         row = @fields_converter.convert(raw_row, nil, @lineno, quoted_fields)
+      end
+
+      if row.is_a?(Row)
+        row.quoted_fields = quoted_fields
       end
 
       # inject unconverted fields and accessor, if requested...

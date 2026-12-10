@@ -20,7 +20,7 @@ class CSV
       @fields_converter = nil
       prepare
       if @options[:write_headers] and @headers
-        self << @headers
+        write_header_row
       end
       @fields_converter = @options[:fields_converter]
     end
@@ -29,6 +29,7 @@ class CSV
     # Adds a new row
     #
     def <<(row)
+      header_row = row.is_a?(Row) and row.header_row?
       case row
       when Row
         row = row.fields
@@ -36,11 +37,37 @@ class CSV
         row = @headers.collect {|header| row[header]}
       end
 
-      @headers ||= row if @use_headers
+      if @use_headers and @headers.nil?
+        @headers = row
+        resolve_force_quotes_names
+        if @options[:write_headers]
+          write_header_row
+          return self
+        end
+      end
+      write_row(row, header_row: header_row)
+    end
+
+    #
+    # Winds back to the beginning
+    #
+    def rewind
+      @lineno = 0
+      @headers = nil if @options[:headers].nil?
+    end
+
+    private
+    def write_header_row
+      write_row(@headers, header_row: true)
+    end
+
+    def write_row(row, header_row: false)
       @lineno += 1
 
-      if @fields_converter
-        row = @fields_converter.convert(row, nil, lineno)
+      unless header_row
+        if @fields_converter
+          row = @fields_converter.convert(row, nil, lineno)
+        end
       end
 
       i = -1
@@ -104,22 +131,14 @@ class CSV
 
     def prepare_force_quotes_fields(force_quotes)
       @force_quotes_fields = {}
+      @force_quotes_names = []
+      @force_quotes_values = force_quotes
       force_quotes.each do |name_or_index|
         case name_or_index
         when Integer
-          index = name_or_index
-          @force_quotes_fields[index] = true
+          @force_quotes_fields[name_or_index] = true
         when String, Symbol
-          name = name_or_index.to_s
-          if @headers.nil?
-            message = ":headers is required when you use field name " +
-                      "in :force_quotes: " +
-                      "#{name_or_index.inspect}: #{force_quotes.inspect}"
-            raise ArgumentError, message
-          end
-          index = @headers.index(name)
-          next if index.nil?
-          @force_quotes_fields[index] = true
+          @force_quotes_names << name_or_index
         else
           message = ":force_quotes element must be " +
                     "field index or field name: " +
@@ -127,6 +146,41 @@ class CSV
           raise ArgumentError, message
         end
       end
+      resolve_force_quotes_names unless @headers.nil?
+      if @headers.nil? and not @use_headers and not @force_quotes_names.empty?
+        message = ":headers is required when you use field name " +
+                  "in :force_quotes: " +
+                  "#{@force_quotes_names.first.inspect}: " +
+                  "#{@force_quotes_values.inspect}"
+        raise ArgumentError, message
+      end
+    end
+
+    def resolve_force_quotes_names
+      names = @force_quotes_names
+      return if names.nil? or names.empty?
+      if @headers.nil?
+        message = ":headers is required when you use field name " +
+                  "in :force_quotes: " +
+                  "#{names.first.inspect}: #{@force_quotes_values.inspect}"
+        raise ArgumentError, message
+      end
+      names.each do |name_or_index|
+        index = header_occurrence_index(name_or_index.to_s)
+        if index.nil?
+          message = ":headers is required when you use field name " +
+                    "in :force_quotes: " +
+                    "#{name_or_index.inspect}: #{@force_quotes_values.inspect}"
+          raise ArgumentError, message
+        end
+        @force_quotes_fields[index] = true
+      end
+      names.clear
+    end
+
+    def header_occurrence_index(name)
+      return nil if @headers.nil?
+      @headers.index { |header| header.to_s == name }
     end
 
     def prepare_format
@@ -144,9 +198,11 @@ class CSV
         @force_quotes = false
       elsif force_quotes
         @force_quotes_fields = nil
+        @force_quotes_names = []
         @force_quotes = true
       else
         @force_quotes_fields = nil
+        @force_quotes_names = []
         @force_quotes = false
       end
       unless @force_quotes
