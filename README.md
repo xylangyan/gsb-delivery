@@ -24,6 +24,28 @@ gem 'bson'
 
 Each release of the BSON library for Ruby after version 5.0.0 has been automatically built and signed using the team's GPG key.
 
+### Timestamp prefixes
+
+A BSON Timestamp is encoded as its increment followed by its seconds, both
+in little-endian order. `BSON::TimestampPrefix` names a byte prefix of that
+eight-byte encoding. `BSON::TimestampPrefixPlan` builds a signed exact cover
+of inclusive Timestamp intervals:
+
+```ruby
+plan = BSON::TimestampPrefixPlan.build(
+  [[BSON::Timestamp.new(1, 255), BSON::Timestamp.new(1, 256)]]
+)
+plan.prefixes.map(&:to_hex)
+# => ["0001000001000000", "ff00000001000000"]
+```
+
+Pass `:all` as the permitted set to cover the whole Timestamp space, and
+pass prior signatures as the second argument to retain them byte for byte.
+`revoked:` withdraws intervals. `plan.ticket_for(timestamp)` returns the
+covering ticket, `plan.ticket(n)` returns the n-th ticket in prefix byte
+order, and `plan.receipt` produces a compact serializable plan that answers
+the same queries without materializing every ticket.
+
 To verify the bson gem file:
 
 1. [Download the GPG key](https://pgp.mongodb.com/ruby-driver.asc).
