@@ -32,7 +32,7 @@ class GraphqlSchema < GraphQL::Schema
   use BatchLoader::GraphQL
 end
 
-if defined?(GraphQL::Execution::Interpreter)
+if defined?(GraphQL::Execution::Interpreter) && GraphQL::Execution::Interpreter.respond_to?(:use)
   class GraphqlSchemaWithInterpreter < GraphQL::Schema
     use GraphQL::Execution::Interpreter
     use GraphQL::Analysis::AST

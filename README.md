@@ -30,6 +30,7 @@ Developers from these companies use `BatchLoader`:
   * [How it works](#how-it-works)
   * [RESTful API example](#restful-api-example)
   * [GraphQL example](#graphql-example)
+  * [Coordinated reviews](#coordinated-reviews)
   * [Loading multiple items](#loading-multiple-items)
   * [Batch key](#batch-key)
   * [Caching](#caching)
@@ -344,6 +345,63 @@ class Types::PreloadableField < Types::BaseField
   end
 end
 ```
+
+### Coordinated reviews
+
+Sometimes several groups of lazy fields belong to one logical operation (for example two columns
+of a GraphQL query whose terms depend on each other). Values from one group must never become
+effective before every group in the operation has settled. `BatchLoader::Review` coordinates the
+groups: each review gets its own isolated `Executor`, terms track three states
+(`delivered`, `missing`, `failed`), and the review only commits when every group is effective.
+
+```ruby
+def device_lazy(id)
+  BatchLoader::GraphQL.for(id).batch(
+    key: :device,
+    review_group: :device,
+    depends_on: [{group: :unit, item: "u1"}]
+  ) do |ids, loader|
+    DeviceSource.fetch(ids).each { |id, value| loader.call(id, value) }
+  end
+end
+
+def unit_lazy(id)
+  BatchLoader::GraphQL.for(id).batch(key: :unit, review_group: :unit) do |ids, loader|
+    UnitSource.fetch(ids).each { |id, value| loader.call(id, value) }
+  end
+end
+
+BatchLoader::Review.open(:check, groups: [:device, :unit]) do |review|
+  device = device_lazy("d1")
+  unit = unit_lazy("u1")
+
+  # already loaded values stay readable even if another group fails
+  device.sync rescue nil
+  unit.sync   rescue nil
+
+  if review.commit!
+    review.group_effective?(:device) # => true, values are now official
+  else
+    # a group failed; dependent terms carry their concrete dependency chain
+    review.dependency_chain_for(device_key, "d1")
+    # repair the source and retry: only failed terms are refetched
+    review.activate { |r| r.reopen!; r.commit! }
+  end
+end
+```
+
+Key guarantees:
+
+* Groups become effective together, only after `commit!` succeeds.
+* `term_result` / `TermResult` distinguish an explicitly approved `nil` (`delivered`) from a term
+  the source never returned (`missing`) and from a term that failed this round (`failed`).
+* A failed group does not poison independent standing batches that use no `review_group`.
+* After a failure the previously loaded values remain readable, and `reopen!` re-fetches only the
+  failed terms, so a successful source is never queried twice for the same batch.
+* Each concurrent client opens its own review with an isolated executor and fetch counter
+  (`fetch_count`, `fetches_for_attempt`).
+* `commit!(timeout:)` raises `BatchLoader::Review::Timeout` naming the groups that never settled;
+  a later `commit!` can still finish once they resolve.
 
 ### Loading multiple items
 

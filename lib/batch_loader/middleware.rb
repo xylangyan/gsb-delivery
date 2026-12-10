@@ -10,6 +10,7 @@ class BatchLoader
       begin
         @app.call(env)
       ensure
+        BatchLoader::Review.current&.close!
         BatchLoader::Executor.clear_current
       end
     end

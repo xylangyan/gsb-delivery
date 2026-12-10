@@ -75,5 +75,9 @@ class BatchLoader
     def sync
       @batch_loader.__sync
     end
+
+    def term_result
+      @batch_loader.term_result
+    end
   end
 end

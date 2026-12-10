@@ -20,5 +20,20 @@ RSpec.describe BatchLoader::Middleware do
         BatchLoader::Executor.current
       }.to(nil)
     end
+
+    it 'closes the current Review without touching other reviews' do
+      app = ->(_) do
+        BatchLoader::Review.open(:other, groups: [:device])
+        BatchLoader::Review.open(:request, groups: [:device])
+      end
+      middleware = BatchLoader::Middleware.new(app)
+
+      middleware.call(nil)
+
+      expect(BatchLoader::Review.find(:request)).to be_nil
+      expect(BatchLoader::Review.find(:other)).not_to be_nil
+    ensure
+      BatchLoader::Review.clear_registry!
+    end
   end
 end

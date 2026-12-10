@@ -6,11 +6,11 @@ class BatchLoader
   class ExecutorProxy
     attr_reader :default_value, :block, :global_executor
 
-    def initialize(default_value, key, &block)
+    def initialize(default_value, key, executor: nil, &block)
       @default_value = default_value
       @block = block
       @block_hash_key = [block.source_location, key]
-      @global_executor = BatchLoader::Executor.ensure_current
+      @global_executor = executor || BatchLoader::Executor.ensure_current
     end
 
     def add(item:)
