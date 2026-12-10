@@ -88,6 +88,76 @@ The OAI-PMH client shell allows OAI Harvesting to be configured in an interactiv
 
 See {OAI::Harvester::Shell} for more details
 
+Batch Harvest Ledger
+--------------------
+
+When several archives are harvested at once from one local client, `OAI::BatchHarvest`
+keeps an independent, append-only record book for every business batch. It is built on
+top of the OAI client/XML parsing but uses an injectable transport seam, so the whole
+segmented-collection and recovery flow can be exercised with scripted pages (no network
+or WEBrick required).
+
+The ledger records four kinds of evidence as separate objects:
+
+- `OAI::BatchHarvest::BatchInfo` — the immutable original constraints of a batch
+  (archive endpoint, `:day` or `:second` granularity, original `from`/`until`,
+  metadata prefix/set). Day values stay `YYYY-MM-DD`; second values keep one absolute
+  instant across local midnight and preserve an explicit offset literal on the wire.
+- `OAI::BatchHarvest::DispatchRecord` — every query actually handed to the transport
+  with the exact frozen address/parameters. Initial queries, continuation pages and
+  each retry are separate rows; a retry reuses the failed dispatch's address.
+- `OAI::BatchHarvest::PageRecord` / `EntryRecord` — every page really obtained and its
+  original entries (identifier, datestamp, raw XML and content digest), with the
+  resumption token stored exactly as returned. Paging follows token presence, not entry
+  count: an empty page may still carry a token, and a page with new entries may be the
+  last page.
+- `OAI::BatchHarvest::FailureRecord` and `OAI::BatchHarvest::ConfirmationRecord` —
+  failed attempts and downstream acceptance receipts. A confirmation binds the entry's
+  physical occurrence (`archive_id`/`identifier`/`datestamp`/digest) to its business
+  `batch_id`; the same occurrence in two batches is confirmed independently.
+
+Resumption tokens are scoped per batch/archive (`BatchInfo#token_scope`), so two
+archives returning the same token literal can never cross pages, even after a retry.
+
+```ruby
+require 'oai/batch_harvest'
+
+transport = OAI::BatchHarvest::ScriptedTransport.new
+transport.for('day-archive').page(first_page_xml, token: 'SHARED-TOKEN').page(last_page_xml)
+transport.for('second-archive').page(first_page_xml, token: 'SHARED-TOKEN')
+                               .fail(RuntimeError, 'reset').page(retry_page_xml)
+
+session = OAI::BatchHarvest::Session.new(transport: transport)
+day = session.start('day-archive', base_url: 'http://day.example/oai', batch_id: 'day-1',
+                    granularity: :day, from: '2026-12-10', until: '2026-12-10')
+sec = session.start('second-archive', base_url: 'http://sec.example/oai', batch_id: 'sec-1',
+                     granularity: :second,
+                     from: '2026-12-10T23:59:00+08:00', until: '2026-12-11T00:01:00+08:00')
+session.run_all(sink: OAI::BatchHarvest::AcknowledgingSink.new)
+
+day.summary          # original constraints, addresses sent, pages, confirmations, position
+day.addresses        # every frozen dispatch address for the batch
+day.unconfirmed_entries
+day.confirm(entry, receipt: 'downstream-receipt-id')
+```
+
+After a partial acknowledgement and a client abort, reopen the same batch from a JSON
+snapshot (or the optional ActiveRecord/SQLite store in
+`oai/batch_harvest/active_record_store`):
+
+```ruby
+session.save_json('ledger.json')
+reopened = OAI::BatchHarvest::Session.load_json('ledger.json', transport: new_transport)
+batch = reopened.batch('day-1')
+batch.address_for_page(1)   # the address originally used for the received page
+batch.resume(sink: sink)    # replays only unconfirmed entries, then continues the cursor
+```
+
+Successful pages are never requested again; one archive's failure and recovery never
+touch another batch's confirmed entries or position. The self-contained Test::Unit
+suite lives in `test/batch` (`bundle exec ruby -Ilib test/batch/run_all.rb`, or
+`bundle exec rake test:batch`).
+
 Installation
 ------------
 

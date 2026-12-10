@@ -17,9 +17,9 @@ task :default => ["test", "yard"]
 Rake::TestTask.new('test') do |t|
   t.description = "Run all Test::Unit tests"
 
-  t.libs << ['lib', 'test/client', 'test/provider', 'test/activerecord_provider']
+  t.libs << ['lib', 'test/client', 'test/provider', 'test/activerecord_provider', 'test/batch']
 
-  t.pattern = 'test/{client,provider,activerecord_provider}/tc_*.rb'
+  t.pattern = 'test/{client,provider,activerecord_provider,batch}/tc_*.rb'
   #t.verbose = true
   t.warning = false
 end
@@ -54,6 +54,14 @@ namespace :test do
     t.libs << ['lib', 'test/activerecord_provider']
     t.pattern = 'test/activerecord_provider/tc_*.rb'
     #t.verbose = true
+    t.warning = false
+  end
+
+  Rake::TestTask.new('batch') do |t|
+    t.description = "Batch harvesting ledger tests"
+
+    t.libs << ['lib', 'test/batch']
+    t.pattern = 'test/batch/tc_*.rb'
     t.warning = false
   end
 end
