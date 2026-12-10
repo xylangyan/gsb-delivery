@@ -1,0 +1,86 @@
+{
+  "description": "大批补一类新书时的增量场景：V1 是已经封卷的旧短本，G1《旧志》的已确认首条 S1 与出处必须原样保留，无关封卷组 G0 的 U1 也不得重读或改动；本批新增 G2《新志》N1/N2，其中 M2 只能命中 N2，N2 同时覆盖 M1 的 G2 检索。",
+  "groups": [
+    { "id": "G0", "name": "无关旧封卷组" },
+    { "id": "G1", "name": "旧志·已封卷登记组" },
+    { "id": "G2", "name": "新志·本批补入登记组" }
+  ],
+  "records": [
+    {
+      "id": "N1", "group": "G2", "order": 0, "cost": 4,
+      "type": "book", "bibkey": "xinzhi_volume_only",
+      "title": "新志", "volume": "卷一", "year": null,
+      "source": "仓库 E 区 / 本批补入册 G2 / 第 1 条",
+      "fields": { "title": "新志", "volume": "卷一" }
+    },
+    {
+      "id": "N2", "group": "G2", "order": 1, "cost": 1,
+      "type": "book", "bibkey": "xinzhi_complete",
+      "title": "新志", "volume": "卷一", "year": "2024",
+      "source": "仓库 E 区 / 本批补入册 G2 / 第 2 条",
+      "fields": { "title": "新志", "volume": "卷一", "year": "2024" }
+    }
+  ],
+  "sealed_volumes": [
+    {
+      "id": "V1-2026-09",
+      "batch": "2026 年 9 月封卷",
+      "groups": [
+        {
+          "group_id": "G0",
+          "locked_record": "U1",
+          "selected_record_ids": ["U1"],
+          "records": [
+            {
+              "id": "U1", "group": "G0", "order": 0, "cost": 8,
+              "type": "book", "bibkey": "wuguan_fengjuan",
+              "title": "无关旧书", "year": "1979",
+              "source": "仓库 Z 区 / 封卷 V1 / G0 / 第 1 条（出处封存）",
+              "fields": { "title": "无关旧书", "year": "1979" }
+            }
+          ]
+        },
+        {
+          "group_id": "G1",
+          "machine": "M1",
+          "locked_record": "S1",
+          "selected_record_ids": ["S1", "S2"],
+          "records": [
+            {
+              "id": "S1", "group": "G1", "order": 0, "cost": 5,
+              "type": "book", "bibkey": "jiuzhi_first",
+              "title": "旧志", "year": "1980",
+              "source": "仓库 F 区 / 封卷 V1 / G1 / 第 1 条（已签认首条）",
+              "fields": { "title": "旧志", "year": "1980" }
+            },
+            {
+              "id": "S2", "group": "G1", "order": 1, "cost": 2,
+              "type": "book", "bibkey": "jiuzhi_second",
+              "title": "旧志", "volume": "卷一", "year": "1980",
+              "source": "仓库 F 区 / 封卷 V1 / G1 / 第 2 条",
+              "fields": { "title": "旧志", "volume": "卷一", "year": "1980" }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "id": "M1",
+      "label": "年份+卷号查阅机（跨旧组与本批新组）",
+      "searches": [
+        { "id": "M1-G1", "group": "G1", "fields": { "title": "旧志", "year": "1980" } },
+        { "id": "M1-G2", "group": "G2", "fields": { "title": "新志", "volume": "卷一" } }
+      ]
+    },
+    {
+      "id": "M2",
+      "label": "新全字段查阅机（本批新组唯一结果）",
+      "searches": [
+        { "id": "M2-G2", "group": "G2", "fields": { "title": "新志", "volume": "卷一", "year": "2024" } }
+      ]
+    }
+  ],
+  "options": { "normalization": "smart" }
+}

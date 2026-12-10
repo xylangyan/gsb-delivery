@@ -1,0 +1,121 @@
+{
+  "status": "complete",
+  "instance_summary": {
+    "machine_count": 2,
+    "record_count": 3,
+    "group_count": 1,
+    "search_count": 2,
+    "reachable_search_count": 2,
+    "active_lock_count": 0,
+    "suspended_lock_count": 1,
+    "blocking_lock_count": 0
+  },
+  "edition": {
+    "record_ids": [
+      "X1"
+    ],
+    "records": [
+      {
+        "id": "X1",
+        "group": "GX",
+        "order": 0,
+        "cost": 1,
+        "approved": true,
+        "source": "仓库 D 区 / 登记册 GX / 第 1 条",
+        "type": "book",
+        "bibkey": "chongtu_complete",
+        "fields": {
+          "title": "冲突书",
+          "volume": "卷一",
+          "year": "1990"
+        }
+      }
+    ],
+    "cost_items": [
+      {
+        "record_id": "X1",
+        "cost": 1
+      }
+    ],
+    "total_cost": 1,
+    "record_count": 1,
+    "bibtex": "@book{chongtu_complete,\n  title = {冲突书},\n  volume = {卷一},\n  year = {1990},\n  source = {仓库 D 区 / 登记册 GX / 第 1 条}\n}\n"
+  },
+  "verification": [
+    {
+      "search_id": "MA-GX",
+      "machine_id": "M_A",
+      "machine_label": "早年卷号查阅机（沿用各自缩编时的签认首条）",
+      "group_id": "GX",
+      "reachable": true,
+      "original_first": "X1",
+      "original_hits": [
+        "X1",
+        "X2"
+      ],
+      "edition_hits": [
+        "X1"
+      ],
+      "edition_first": "X1",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    },
+    {
+      "search_id": "MB-GX",
+      "machine_id": "M_B",
+      "machine_label": "新全字段查阅机（第三台，唯一结果）",
+      "group_id": "GX",
+      "reachable": true,
+      "original_first": "X1",
+      "original_hits": [
+        "X1"
+      ],
+      "edition_hits": [
+        "X1"
+      ],
+      "edition_first": "X1",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    }
+  ],
+  "unfindable_groups": [],
+  "locks": [
+    {
+      "id": "L_A",
+      "machine_id": "M_A",
+      "group_id": "GX",
+      "search_id": "MA-GX",
+      "record_id": "X2",
+      "state": "suspended",
+      "sealed": false,
+      "computed_first": "X1",
+      "predecessor_ids": [
+        "X1"
+      ],
+      "issues": [
+        {
+          "kind": "first_mismatch",
+          "message": "签认首条 X2 不是该检索的真实首条 X1",
+          "computed_first": "X1"
+        }
+      ]
+    }
+  ],
+  "blockers": [],
+  "optimization": {
+    "method": "exact_weighted_set_cover_branch_and_bound",
+    "exact": true,
+    "nodes_explored": 0,
+    "optimal_cost": 1,
+    "solver_lower_bound_at_root": 1
+  },
+  "batch": {
+    "sealed_volumes_preserved": [],
+    "sealed_record_ids": [],
+    "incremental": false
+  }
+}

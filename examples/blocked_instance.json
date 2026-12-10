@@ -1,0 +1,56 @@
+{
+  "description": "阻碍共同出件的真实签单场景：M_B 在 GX 下按卷号+年份只有唯一结果 X1；而 M_A 早年单独缩编时签认的首条是 X2（ canonical 组内次序中 X1 才是 M_A 的真实首条，签单要求排除前置 X1）。两张约束在同一卷中冲突，求解器给出可打开的覆盖成品 {X1} 并把 L_A 列为阻断签单；柜台挂起 L_A 后即可得到完整短本。",
+  "groups": [
+    { "id": "GX", "name": "冲突书·登记组" }
+  ],
+  "records": [
+    {
+      "id": "X1", "group": "GX", "order": 0, "cost": 1,
+      "type": "book", "bibkey": "chongtu_complete",
+      "title": "冲突书", "volume": "卷一", "year": "1990",
+      "source": "仓库 D 区 / 登记册 GX / 第 1 条",
+      "fields": { "title": "冲突书", "volume": "卷一", "year": "1990" }
+    },
+    {
+      "id": "X2", "group": "GX", "order": 1, "cost": 1,
+      "type": "book", "bibkey": "chongtu_volume_only",
+      "title": "冲突书", "volume": "卷一", "year": null,
+      "source": "仓库 D 区 / 登记册 GX / 第 2 条",
+      "fields": { "title": "冲突书", "volume": "卷一" }
+    },
+    {
+      "id": "X3", "group": "GX", "order": 2, "cost": 1,
+      "type": "book", "bibkey": "chongtu_year_only",
+      "title": "冲突书", "volume": null, "year": "1990",
+      "source": "仓库 D 区 / 登记册 GX / 第 3 条",
+      "fields": { "title": "冲突书", "year": "1990" }
+    }
+  ],
+  "machines": [
+    {
+      "id": "M_A",
+      "label": "早年卷号查阅机（沿用各自缩编时的签认首条）",
+      "searches": [
+        { "id": "MA-GX", "group": "GX", "fields": { "title": "冲突书", "volume": "卷一" } }
+      ]
+    },
+    {
+      "id": "M_B",
+      "label": "新全字段查阅机（第三台，唯一结果）",
+      "searches": [
+        { "id": "MB-GX", "group": "GX", "fields": { "title": "冲突书", "volume": "卷一", "year": "1990" } }
+      ]
+    }
+  ],
+  "locks": [
+    {
+      "id": "L_A",
+      "machine": "M_A",
+      "group": "GX",
+      "search": "MA-GX",
+      "record": "X2",
+      "note": "M_A 单独缩编时已签认的首条；与仓内 canonical 真实首条 X1 不一致，且其首条保全要求排除 X1"
+    }
+  ],
+  "options": { "normalization": "smart" }
+}

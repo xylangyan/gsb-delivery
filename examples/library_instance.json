@@ -1,0 +1,81 @@
+{
+  "description": "馆里三台不同年代查阅机共用的缩编书目输入：M1 按题名+卷号检索，M2 按题名+年份检索，M3 按题名+卷号+年份检索。G1 为同题《甲书》的三个登记记录（部分只填卷号或年份），G2 为《乙书》。L1 是 M1 在 G1 已签认的真实首条 R-A。",
+  "groups": [
+    { "id": "G1", "name": "甲书·登记组一" },
+    { "id": "G2", "name": "乙书·登记组二" },
+    { "id": "G3", "name": "丙书·本次无人检索的无关组" }
+  ],
+  "records": [
+    {
+      "id": "R-A", "group": "G1", "order": 0, "cost": 4,
+      "type": "book", "bibkey": "jiashu_juan1_partial",
+      "title": "甲书", "volume": "卷一", "year": null,
+      "source": "仓库 A 区 / 登记册 G1 / 第 1 条",
+      "fields": { "title": "甲书", "volume": "卷一" }
+    },
+    {
+      "id": "R-B", "group": "G1", "order": 1, "cost": 6,
+      "type": "book", "bibkey": "jiashu_complete",
+      "title": "甲书", "volume": "卷一", "year": "1990",
+      "source": "仓库 A 区 / 登记册 G1 / 第 2 条",
+      "fields": { "title": "甲书", "volume": "卷一", "year": "1990" }
+    },
+    {
+      "id": "R-C", "group": "G1", "order": 2, "cost": 2,
+      "type": "book", "bibkey": "jiashu_year_only",
+      "title": "甲书", "volume": null, "year": "1990",
+      "source": "仓库 A 区 / 登记册 G1 / 第 3 条",
+      "fields": { "title": "甲书", "year": "1990" }
+    },
+    {
+      "id": "R-D", "group": "G2", "order": 0, "cost": 7,
+      "type": "book", "bibkey": "yishu_complete",
+      "title": "乙书", "volume": "卷二", "year": "2001",
+      "source": "仓库 B 区 / 登记册 G2 / 第 1 条",
+      "fields": { "title": "乙书", "volume": "卷二", "year": "2001" }
+    },
+    {
+      "id": "R-E", "group": "G2", "order": 1, "cost": 3,
+      "type": "book", "bibkey": "yishu_volume_only",
+      "title": "乙书", "volume": "卷二", "year": null,
+      "source": "仓库 B 区 / 登记册 G2 / 第 2 条",
+      "fields": { "title": "乙书", "volume": "卷二" }
+    },
+    {
+      "id": "R-F", "group": "G3", "order": 0, "cost": 9,
+      "type": "book", "bibkey": "bingshu_unrelated",
+      "title": "丙书", "volume": "卷三", "year": "1988",
+      "source": "仓库 C 区 / 登记册 G3 / 第 1 条",
+      "fields": { "title": "丙书", "volume": "卷三", "year": "1988" }
+    }
+  ],
+  "machines": [
+    {
+      "id": "M1",
+      "label": "1990 年代卷号查阅机",
+      "searches": [
+        { "id": "M1-G1", "group": "G1", "fields": { "title": "甲书", "volume": "卷一" } },
+        { "id": "M1-G2", "group": "G2", "fields": { "title": "乙书", "volume": "卷二" } }
+      ]
+    },
+    {
+      "id": "M2",
+      "label": "2000 年代年份查阅机",
+      "searches": [
+        { "id": "M2-G1", "group": "G1", "fields": { "title": "甲书", "year": "1990" } }
+      ]
+    },
+    {
+      "id": "M3",
+      "label": "2020 年代全字段查阅机",
+      "searches": [
+        { "id": "M3-G2", "group": "G2", "fields": { "title": "乙书", "volume": "卷二", "year": "2001" } }
+      ]
+    }
+  ],
+  "locks": [
+    { "id": "L1", "machine": "M1", "group": "G1", "search": "M1-G1", "record": "R-A",
+      "note": "柜台已签认的 M1/G1 真实首条" }
+  ],
+  "options": { "normalization": "smart" }
+}

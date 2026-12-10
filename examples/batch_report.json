@@ -1,0 +1,226 @@
+{
+  "status": "complete",
+  "instance_summary": {
+    "machine_count": 2,
+    "record_count": 5,
+    "group_count": 3,
+    "search_count": 3,
+    "reachable_search_count": 3,
+    "active_lock_count": 2,
+    "suspended_lock_count": 0,
+    "blocking_lock_count": 0
+  },
+  "edition": {
+    "record_ids": [
+      "U1",
+      "S1",
+      "S2",
+      "N2"
+    ],
+    "records": [
+      {
+        "id": "U1",
+        "group": "G0",
+        "order": 0,
+        "cost": 8,
+        "approved": true,
+        "source": "仓库 Z 区 / 封卷 V1 / G0 / 第 1 条（出处封存）",
+        "type": "book",
+        "bibkey": "wuguan_fengjuan",
+        "fields": {
+          "title": "无关旧书",
+          "year": "1979"
+        }
+      },
+      {
+        "id": "S1",
+        "group": "G1",
+        "order": 0,
+        "cost": 5,
+        "approved": true,
+        "source": "仓库 F 区 / 封卷 V1 / G1 / 第 1 条（已签认首条）",
+        "type": "book",
+        "bibkey": "jiuzhi_first",
+        "fields": {
+          "title": "旧志",
+          "year": "1980"
+        }
+      },
+      {
+        "id": "S2",
+        "group": "G1",
+        "order": 1,
+        "cost": 2,
+        "approved": true,
+        "source": "仓库 F 区 / 封卷 V1 / G1 / 第 2 条",
+        "type": "book",
+        "bibkey": "jiuzhi_second",
+        "fields": {
+          "title": "旧志",
+          "volume": "卷一",
+          "year": "1980"
+        }
+      },
+      {
+        "id": "N2",
+        "group": "G2",
+        "order": 1,
+        "cost": 1,
+        "approved": true,
+        "source": "仓库 E 区 / 本批补入册 G2 / 第 2 条",
+        "type": "book",
+        "bibkey": "xinzhi_complete",
+        "fields": {
+          "title": "新志",
+          "volume": "卷一",
+          "year": "2024"
+        }
+      }
+    ],
+    "cost_items": [
+      {
+        "record_id": "U1",
+        "cost": 8
+      },
+      {
+        "record_id": "S1",
+        "cost": 5
+      },
+      {
+        "record_id": "S2",
+        "cost": 2
+      },
+      {
+        "record_id": "N2",
+        "cost": 1
+      }
+    ],
+    "total_cost": 16,
+    "record_count": 4,
+    "bibtex": "@book{wuguan_fengjuan,\n  title = {无关旧书},\n  year = {1979},\n  source = {仓库 Z 区 / 封卷 V1 / G0 / 第 1 条（出处封存）}\n}\n\n@book{jiuzhi_first,\n  title = {旧志},\n  year = {1980},\n  source = {仓库 F 区 / 封卷 V1 / G1 / 第 1 条（已签认首条）}\n}\n\n@book{jiuzhi_second,\n  title = {旧志},\n  volume = {卷一},\n  year = {1980},\n  source = {仓库 F 区 / 封卷 V1 / G1 / 第 2 条}\n}\n\n@book{xinzhi_complete,\n  title = {新志},\n  volume = {卷一},\n  year = {2024},\n  source = {仓库 E 区 / 本批补入册 G2 / 第 2 条}\n}\n"
+  },
+  "verification": [
+    {
+      "search_id": "M1-G1",
+      "machine_id": "M1",
+      "machine_label": "年份+卷号查阅机（跨旧组与本批新组）",
+      "group_id": "G1",
+      "reachable": true,
+      "original_first": "S1",
+      "original_hits": [
+        "S1",
+        "S2"
+      ],
+      "edition_hits": [
+        "S1",
+        "S2"
+      ],
+      "edition_first": "S1",
+      "found": true,
+      "locked_record": "S1",
+      "lock_id": "SEALED-LOCK-V1-2026-09-G1",
+      "lock_state": "satisfied"
+    },
+    {
+      "search_id": "M1-G2",
+      "machine_id": "M1",
+      "machine_label": "年份+卷号查阅机（跨旧组与本批新组）",
+      "group_id": "G2",
+      "reachable": true,
+      "original_first": "N1",
+      "original_hits": [
+        "N1",
+        "N2"
+      ],
+      "edition_hits": [
+        "N2"
+      ],
+      "edition_first": "N2",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    },
+    {
+      "search_id": "M2-G2",
+      "machine_id": "M2",
+      "machine_label": "新全字段查阅机（本批新组唯一结果）",
+      "group_id": "G2",
+      "reachable": true,
+      "original_first": "N2",
+      "original_hits": [
+        "N2"
+      ],
+      "edition_hits": [
+        "N2"
+      ],
+      "edition_first": "N2",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    }
+  ],
+  "unfindable_groups": [],
+  "locks": [
+    {
+      "id": "SEALED-LOCK-V1-2026-09-G0",
+      "machine_id": null,
+      "group_id": "G0",
+      "search_id": null,
+      "record_id": "U1",
+      "state": "satisfied",
+      "sealed": true,
+      "computed_first": "U1",
+      "predecessor_ids": [],
+      "issues": []
+    },
+    {
+      "id": "SEALED-LOCK-V1-2026-09-G1",
+      "machine_id": "M1",
+      "group_id": "G1",
+      "search_id": "M1-G1",
+      "record_id": "S1",
+      "state": "satisfied",
+      "sealed": true,
+      "computed_first": "S1",
+      "predecessor_ids": [],
+      "issues": []
+    }
+  ],
+  "blockers": [],
+  "optimization": {
+    "method": "exact_weighted_set_cover_branch_and_bound",
+    "exact": true,
+    "nodes_explored": 0,
+    "optimal_cost": 16,
+    "solver_lower_bound_at_root": 16
+  },
+  "batch": {
+    "sealed_volumes_preserved": [
+      {
+        "volume_id": "V1-2026-09",
+        "group_id": "G0",
+        "record_ids": [
+          "U1"
+        ],
+        "locked_record": "U1"
+      },
+      {
+        "volume_id": "V1-2026-09",
+        "group_id": "G1",
+        "record_ids": [
+          "S1",
+          "S2"
+        ],
+        "locked_record": "S1"
+      }
+    ],
+    "sealed_record_ids": [
+      "S1",
+      "S2",
+      "U1"
+    ],
+    "incremental": true
+  }
+}

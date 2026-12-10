@@ -1,0 +1,191 @@
+{
+  "status": "complete",
+  "instance_summary": {
+    "machine_count": 3,
+    "record_count": 6,
+    "group_count": 3,
+    "search_count": 4,
+    "reachable_search_count": 4,
+    "active_lock_count": 1,
+    "suspended_lock_count": 0,
+    "blocking_lock_count": 0
+  },
+  "edition": {
+    "record_ids": [
+      "R-A",
+      "R-C",
+      "R-D"
+    ],
+    "records": [
+      {
+        "id": "R-A",
+        "group": "G1",
+        "order": 0,
+        "cost": 4,
+        "approved": true,
+        "source": "仓库 A 区 / 登记册 G1 / 第 1 条",
+        "type": "book",
+        "bibkey": "jiashu_juan1_partial",
+        "fields": {
+          "title": "甲书",
+          "volume": "卷一"
+        }
+      },
+      {
+        "id": "R-C",
+        "group": "G1",
+        "order": 2,
+        "cost": 2,
+        "approved": true,
+        "source": "仓库 A 区 / 登记册 G1 / 第 3 条",
+        "type": "book",
+        "bibkey": "jiashu_year_only",
+        "fields": {
+          "title": "甲书",
+          "year": "1990"
+        }
+      },
+      {
+        "id": "R-D",
+        "group": "G2",
+        "order": 0,
+        "cost": 7,
+        "approved": true,
+        "source": "仓库 B 区 / 登记册 G2 / 第 1 条",
+        "type": "book",
+        "bibkey": "yishu_complete",
+        "fields": {
+          "title": "乙书",
+          "volume": "卷二",
+          "year": "2001"
+        }
+      }
+    ],
+    "cost_items": [
+      {
+        "record_id": "R-A",
+        "cost": 4
+      },
+      {
+        "record_id": "R-C",
+        "cost": 2
+      },
+      {
+        "record_id": "R-D",
+        "cost": 7
+      }
+    ],
+    "total_cost": 13,
+    "record_count": 3,
+    "bibtex": "@book{jiashu_juan1_partial,\n  title = {甲书},\n  volume = {卷一},\n  source = {仓库 A 区 / 登记册 G1 / 第 1 条}\n}\n\n@book{jiashu_year_only,\n  title = {甲书},\n  year = {1990},\n  source = {仓库 A 区 / 登记册 G1 / 第 3 条}\n}\n\n@book{yishu_complete,\n  title = {乙书},\n  volume = {卷二},\n  year = {2001},\n  source = {仓库 B 区 / 登记册 G2 / 第 1 条}\n}\n"
+  },
+  "verification": [
+    {
+      "search_id": "M1-G1",
+      "machine_id": "M1",
+      "machine_label": "1990 年代卷号查阅机",
+      "group_id": "G1",
+      "reachable": true,
+      "original_first": "R-A",
+      "original_hits": [
+        "R-A",
+        "R-B"
+      ],
+      "edition_hits": [
+        "R-A"
+      ],
+      "edition_first": "R-A",
+      "found": true,
+      "locked_record": "R-A",
+      "lock_id": "L1",
+      "lock_state": "satisfied"
+    },
+    {
+      "search_id": "M1-G2",
+      "machine_id": "M1",
+      "machine_label": "1990 年代卷号查阅机",
+      "group_id": "G2",
+      "reachable": true,
+      "original_first": "R-D",
+      "original_hits": [
+        "R-D",
+        "R-E"
+      ],
+      "edition_hits": [
+        "R-D"
+      ],
+      "edition_first": "R-D",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    },
+    {
+      "search_id": "M2-G1",
+      "machine_id": "M2",
+      "machine_label": "2000 年代年份查阅机",
+      "group_id": "G1",
+      "reachable": true,
+      "original_first": "R-B",
+      "original_hits": [
+        "R-B",
+        "R-C"
+      ],
+      "edition_hits": [
+        "R-C"
+      ],
+      "edition_first": "R-C",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    },
+    {
+      "search_id": "M3-G2",
+      "machine_id": "M3",
+      "machine_label": "2020 年代全字段查阅机",
+      "group_id": "G2",
+      "reachable": true,
+      "original_first": "R-D",
+      "original_hits": [
+        "R-D"
+      ],
+      "edition_hits": [
+        "R-D"
+      ],
+      "edition_first": "R-D",
+      "found": true,
+      "locked_record": null,
+      "lock_id": null,
+      "lock_state": null
+    }
+  ],
+  "unfindable_groups": [],
+  "locks": [
+    {
+      "id": "L1",
+      "machine_id": "M1",
+      "group_id": "G1",
+      "search_id": "M1-G1",
+      "record_id": "R-A",
+      "state": "satisfied",
+      "sealed": false,
+      "computed_first": "R-A",
+      "predecessor_ids": [],
+      "issues": []
+    }
+  ],
+  "blockers": [],
+  "optimization": {
+    "method": "exact_weighted_set_cover_branch_and_bound",
+    "exact": true,
+    "nodes_explored": 1,
+    "optimal_cost": 13,
+    "solver_lower_bound_at_root": 13
+  },
+  "batch": {
+    "sealed_volumes_preserved": [],
+    "sealed_record_ids": [],
+    "incremental": false
+  }
+}
