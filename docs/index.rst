@@ -221,6 +221,7 @@ Delete items from the database:
    repos/index
    crud
    operations
+   acceptance
    sql/index
    logging_handler
    examples/index
