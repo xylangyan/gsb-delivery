@@ -250,6 +250,44 @@ External references are fixed too, and supposed to be in sequence in `refdata`.
 
 Note that if the added structures have different byte order marks, the resulting structure will always retain the byte order of the left operand.
 
+### Joining adjacent pieces
+
+```python
+Struct.join(*structures, flat=None, wrap=None, wrap_order=None, externals=None, names=None)
+```
+
+`Struct.join` (aliases: `merge`, `combine`, `from_structs`) describes several adjacent pieces of a binary volume with one structure. Each piece keeps its own fields, fixed sizes, groups and internal references; the returned `JoinedStruct` is also a normal `Struct`, so it can be reopened from its `format` string and used with `unpack`, `pack`, `calcsize`, etc.
+
+- `flat` : optional per-piece list of booleans. `True` keeps the piece’s fields at the top level; `False`/`None` allows wrapping the whole piece in one ordinary group `(…)`.
+- `wrap` : optional per-piece list forcing a group.
+- `wrap_order` : work order used to break ties between equally small numbers of new groups.
+- `externals` : optional mapping of local `#n` indices to joint indices. By default the same local index in several pieces means one joint external connection; providing conflicting joint indices for the same meter raises `JoinError`.
+
+The join adds as few groups as possible. Only a variable-width top-level field (for example `B /0B`) makes a later flat piece impossible, because its absolute index would change per record; wrapping that piece keeps its references local and fixes the layout. If two pieces both must stay flat in that situation, join raises `JoinError` naming the conflicting original count and the flat requirement.
+
+Alignment is run from the actual start of each piece, never from the previous piece’s end. A non-consuming `|` marker is inserted where needed for a flat piece that uses `a`.
+
+`JoinedStruct` also provides the reverse mapping:
+
+```python
+joined = Struct.join(Struct("B /0B"), Struct("B /0(B) 4a B"))
+data = b"\x02\x0b\x0c\x02\x07\x08\x00\x63"
+values = joined.unpack(data, refdata=(2, ))
+# [[2, 11, 12], 2, [7, 8], 99]
+joined.split(values, refdata=(2, ))
+# [[2, 11, 12], [2, [7, 8], 99]]
+slices, bounds = joined.splits_at(data, refdata=(2, ))
+# bounds -> [(0, 3), (3, 8)] : (start, end) of each original piece
+```
+
+- `split(values, refdata=())` returns each piece’s original value list, unwrapping a wrapped piece.
+- `splits_at(data, offset=None, refdata=(), getptr=False)` / `split_at(...)` unpack and return `(slices, bounds)`.
+- `bounds(data, ...)` returns only the byte bounds.
+- `tokens_at(data, ...)` returns the joined values plus `(start, end)` byte bounds for every token path.
+- `pieces` lists each original `Struct`, whether it was wrapped, its external index mapping, its first joined value offset (`joint_index`) and its top-level token range (`start_index`, `end_index`).
+
+`refdata` is only needed by `split` when a flat piece’s own local count must be replayed; wrapped pieces need none.
+
 ### Utility functions
 
 ```python

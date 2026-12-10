@@ -757,6 +757,141 @@ class StructureTestCase (unittest.TestCase):
 		with self.assertRaises(rawutil.FormatError):
 			multiplied = rawutil.Struct("B /0B") * 5
 
+	def test_struct_join_basic(self):
+		left = rawutil.Struct("B /0B")
+		right = rawutil.Struct("B /0(B) 4a B")
+		joined = rawutil.Struct.join(left, right)
+		left_value = [2, 11, 12]
+		right_value = [2, [7, 8], 99]
+		left_bytes = left.pack(*left_value)
+		right_bytes = right.pack(*right_value, refdata=[2])
+		data = left_bytes + right_bytes
+
+		with self.subTest(part="reopen"):
+			reopened = rawutil.Struct(joined.format)
+			self.assertEqual(reopened.unpack(data, refdata=[2]), joined.unpack(data, refdata=[2]))
+
+		with self.subTest(part="values"):
+			values = joined.unpack(data, refdata=[2])
+			self.assertEqual(joined.split(values, refdata=[2]), [left_value, right_value])
+
+		with self.subTest(part="bounds"):
+			slices, bounds = joined.splits_at(data, refdata=[2])
+			self.assertEqual(slices, [left_value, right_value])
+			self.assertEqual(bounds, [(0, len(left_bytes)), (len(left_bytes), len(data))])
+
+		with self.subTest(part="pack roundtrip"):
+			self.assertEqual(joined.pack(*values, refdata=[2]), data)
+
+	def test_struct_join_relative_piece(self):
+		left = rawutil.Struct("B /0B")
+		right = rawutil.Struct("B B /p1B /0(B) 4a B")
+		joined = rawutil.Struct.join(left, right)
+		left_value = [2, 11, 12]
+		right_value = [2, 1, 22, [30, 31], 99]
+		data = left.pack(*left_value) + right.pack(*right_value, refdata=[2])
+		values = joined.unpack(data, refdata=[2])
+		self.assertEqual(joined.split(values, refdata=[2]), [left_value, right_value])
+		self.assertEqual(joined.splits_at(data, refdata=[2])[1], [(0, 3), (3, 12)])
+
+	def test_struct_join_template_multiple_counts(self):
+		left = rawutil.Struct("B /0B")
+		right = rawutil.Struct("B /0(B) 4a B")
+		joined = rawutil.Struct.join(left, right)
+		for left_value, right_value in [
+			([2, 11, 12], [2, [7, 8], 99]),
+			([1, 11], [2, [11, 12], 99]),
+			([3, 11, 12, 13], [1, [4], 7]),
+		]:
+			with self.subTest(left=left_value, right=right_value):
+				data = left.pack(*left_value) + right.pack(*right_value, refdata=[right_value[0]])
+				slices, bounds = joined.splits_at(data, refdata=[left_value[0]])
+				self.assertEqual(slices, [left_value, right_value])
+				self.assertEqual(bounds, [(0, len(left.pack(*left_value))), (len(left.pack(*left_value)), len(data))])
+				self.assertEqual(joined.split(joined.unpack(data, refdata=[left_value[0]]), refdata=[left_value[0]]), [left_value, right_value])
+
+	def test_struct_join_flat_requirements(self):
+		left = rawutil.Struct("B /0B")
+		right = rawutil.Struct("B /0(B) 4a B")
+		left_value = [2, 11, 12]
+		right_value = [2, [7, 8], 99]
+		data = left.pack(*left_value) + right.pack(*right_value, refdata=[2])
+
+		with self.subTest(part="left wrapped, right flat"):
+			joined = rawutil.Struct.join(left, right, flat=[False, True])
+			self.assertTrue(joined.pieces[0].wrapped)
+			self.assertFalse(joined.pieces[1].wrapped)
+			self.assertEqual(joined.split(joined.unpack(data, refdata=[2]), refdata=[2]), [left_value, right_value])
+
+		with self.subTest(part="left flat, right wrapped"):
+			joined = rawutil.Struct.join(left, right, flat=[True, False])
+			self.assertFalse(joined.pieces[0].wrapped)
+			self.assertTrue(joined.pieces[1].wrapped)
+			self.assertEqual(joined.split(joined.unpack(data, refdata=[2]), refdata=[2]), [left_value, right_value])
+
+		with self.subTest(part="both flat"):
+			with self.assertRaises(rawutil.JoinError):
+				rawutil.Struct.join(left, right, flat=[True, True])
+
+	def test_struct_join_alignment_isolation(self):
+		left = rawutil.Struct("B /0B")
+		right = rawutil.Struct("B 4a B")
+		left_value = [2, 11, 12]
+		right_value = [1, 99]
+		data = left.pack(*left_value) + right.pack(*right_value)
+		joined = rawutil.Struct.join(left, right)
+		slices, bounds = joined.splits_at(data, refdata=[2])
+		self.assertEqual(slices, [left_value, right_value])
+		self.assertEqual(bounds, [(0, 3), (3, len(data))])
+		self.assertEqual(data[3:], right.pack(*right_value))
+
+	def test_struct_join_shared_external(self):
+		left = rawutil.Struct("B #0(B)")
+		right = rawutil.Struct("2B #0(B)")
+		joined = rawutil.Struct.join(left, right)
+		data = left.pack(2, [1, 2], refdata=[2]) + right.pack(3, 4, [5, 6], refdata=[2])
+		values = joined.unpack(data, refdata=[2])
+		self.assertEqual(joined.split(values, refdata=[2]), [[2, [1, 2]], [3, 4, [5, 6]]])
+		self.assertEqual(joined.format.count("#0"), 2)
+
+	def test_struct_join_byteorder_and_reopen(self):
+		left = rawutil.Struct(">B /0B")
+		right = rawutil.Struct(">B /0(B) 4a B")
+		joined = rawutil.Struct.join(left, right)
+		self.assertEqual(joined.byteorder, "big")
+		self.assertTrue(joined.format.startswith(">"))
+		reopened = rawutil.Struct(joined.format)
+		self.assertEqual(reopened.byteorder, "big")
+		data = left.pack(2, 11, 12) + right.pack(2, [7, 8], 99, refdata=[2])
+		self.assertEqual(joined.unpack(data, refdata=[2]), reopened.unpack(data, refdata=[2]))
+
+	def test_struct_join_wrap_order(self):
+		first = rawutil.Struct("B /0B")
+		middle = rawutil.Struct("2B")
+		last = rawutil.Struct("2B /0B")
+		data = first.pack(2, 11, 12) + middle.pack(3, 4) + last.pack(1, 2, 3)
+
+		with self.subTest(part="last first"):
+			joined = rawutil.Struct.join(first, middle, last, wrap_order=(2, 0, 1))
+			self.assertEqual(joined.format, "B /0B 2B (2B /0B)")
+			self.assertEqual(joined.unpack(data, refdata=[2]), [2, 11, 12, 3, 4, [1, 2, 3]])
+
+		with self.subTest(part="first first"):
+			joined = rawutil.Struct.join(first, middle, last, wrap_order=(0, 2, 1))
+			self.assertEqual(joined.format, "(B /0B) 2B 2B /3B")
+			self.assertEqual(joined.split(joined.unpack(data, refdata=[2]), refdata=[2]), [[2, 11, 12], [3, 4], [1, 2, 3]])
+
+	def test_struct_join_nested(self):
+		left = rawutil.Struct("2B (B [2H] B)")
+		right = rawutil.Struct("B 3[B] 4a B")
+		left_value = [1, 2, [3, [[4, 5]], 8]]
+		right_value = [9, [[10], [11], [12]], 13]
+		data = left.pack(*left_value) + right.pack(*right_value)
+		joined = rawutil.Struct.join(left, right)
+		slices, bounds = joined.splits_at(data)
+		self.assertEqual(slices, [left_value, right_value])
+		self.assertEqual(bounds, [(0, len(left.pack(*left_value))), (len(left.pack(*left_value)), len(data))])
+
 	def test_same_element_reduction(self):
 		self.assertSequenceEqual(rawutil.unpack("BBB", b"xxx"), rawutil.unpack("3B", b"xxx"))
 		self.assertSequenceEqual(rawutil.unpack("<BH", b"\x01\x02\x03"), [1, 0x302])

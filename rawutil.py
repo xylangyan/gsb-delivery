@@ -98,6 +98,7 @@ import sys
 import math
 import copy
 import collections
+import itertools
 
 __version__ = "2.9.0"
 
@@ -122,6 +123,12 @@ def padding_to_multiple(initial_size, alignment):
 
 
 class FormatError (Exception):
+	pass
+
+
+class JoinError (FormatError):
+	"""Raised when several structures cannot be described in a single
+	structure while keeping the requested top-level constraints"""
 	pass
 
 
@@ -729,11 +736,16 @@ class Struct (object):
 		return sign, exponent, mantissa
 
 
-	def _unpack_file(self, data, tokens, refdata, byteorder):
+	def _unpack_file(self, data, tokens, refdata, byteorder, marks=None, spans=None, paths=None, path=()):
 		alignref = data.tell()
 		unpacked = []
 
-		for token in tokens:
+		for token_index, token in enumerate(tokens):
+			token_start = data.tell()
+			value_start = len(unpacked)
+			token_path = path + (token_index,)
+			if marks is not None:
+				marks[token_index] = token_start
 			count = self._resolve_count(token, unpacked, refdata)
 			character = _STRUCTURE_CHARACTERS[token.type]
 
@@ -742,20 +754,20 @@ class Struct (object):
 				if token.type == "(":
 					multigroup = []
 					for i in range(count):
-						subgroup = self._unpack_file(data, token.content, refdata, byteorder)
+						subgroup = self._unpack_file(data, token.content, refdata, byteorder, paths=paths, path=token_path)
 						multigroup.extend(subgroup)
 					unpacked.append(multigroup)
 				elif token.type == "[":
 					sublist = []
 					for i in range(count):
-						subgroup = self._unpack_file(data, token.content, refdata, byteorder)
+						subgroup = self._unpack_file(data, token.content, refdata, byteorder, paths=paths, path=token_path)
 						sublist.append(subgroup)
 					unpacked.append(sublist)
 				elif token.type == "{":
 					sublist = []
 					while True:
 						try:
-							subgroup = self._unpack_file(data, token.content, refdata, byteorder)
+							subgroup = self._unpack_file(data, token.content, refdata, byteorder, paths=paths, path=token_path)
 						except DataError:
 							break
 						sublist.append(subgroup)
@@ -806,6 +818,11 @@ class Struct (object):
 					unpacked.append(elementdata.hex())
 			except IndexError:
 				raise DataError(_error_context(f"No data remaining to read element '{token.type}'", self.format, token.position))
+
+			if spans is not None:
+				spans[token_path] = (token_start, data.tell(), value_start, len(unpacked))
+			if paths is not None:
+				paths[token_path] = (token_start, data.tell())
 
 		return unpacked
 
@@ -1186,6 +1203,545 @@ class Struct (object):
 
 	def __str__(self):
 		return self.__repr__()
+
+	@staticmethod
+	def join(*structures, flat=None, wrap=None, wrap_order=None, externals=None, names=None):
+		"""Build one structure describing adjacent pieces of a binary volume
+
+		- structures : Struct objects, format strings, or a single iterable of
+		        them. Every piece keeps the byte order, fields and references of
+		        its original structure. Pieces are laid out one after another in
+		        the given order
+		- flat : optional per-piece top-level constraint. True means the piece
+		        must stay at the top level, as it was in its original format.
+		        False or None means the piece may be wrapped in an ordinary
+		        group `(…)`
+		- wrap : optional per-piece flag to force a piece into a group
+		- wrap_order : optional iterable of piece indices, giving the work
+		        order to use when several minimal layouts add the same number of
+		        groups
+		- externals : optional external-reference registration. By default, a
+		        local external index `#n` is registered globally at the same
+		        index in every piece, so `#n` in several pieces is one joint
+		        connection. A per-piece dict or sequence can map local indices
+		        to other joint indices
+		- names : optional names for the values returned by the joint structure
+
+		The result is a `JoinedStruct`, which is a normal `Struct` (and can be
+		reopened from its `format` string) plus piece metadata and splitting
+		helpers. If the constraints cannot be met, a `JoinError` names the
+		offending original count and top-level requirement.
+		"""
+		return _join_structs(structures, flat=flat, wrap=wrap, wrap_order=wrap_order, externals=externals, names=names)
+
+	@staticmethod
+	def merge(*structures, flat=None, wrap=None, wrap_order=None, externals=None, names=None):
+		"""Alias for `Struct.join`"""
+		return _join_structs(structures, flat=flat, wrap=wrap, wrap_order=wrap_order, externals=externals, names=names)
+
+	@staticmethod
+	def combine(*structures, flat=None, wrap=None, wrap_order=None, externals=None, names=None):
+		"""Alias for `Struct.join`"""
+		return _join_structs(structures, flat=flat, wrap=wrap, wrap_order=wrap_order, externals=externals, names=names)
+
+	@staticmethod
+	def from_structs(*structures, flat=None, wrap=None, wrap_order=None, externals=None, names=None):
+		"""Alias for `Struct.join`"""
+		return _join_structs(structures, flat=flat, wrap=wrap, wrap_order=wrap_order, externals=externals, names=names)
+
+
+class Piece (object):
+	"""Description of one original slice in a joined structure
+
+	- index : slice index in the joined structure
+	- struct : original Struct object
+	- wrapped : whether the slice is wrapped in a top-level group
+	- external_refs : mapping of local external indices to joint indices
+	- joint_index : index of the enclosing token in the joined structure
+	"""
+
+	__slots__ = ("index", "struct", "wrapped", "external_refs", "joint_index", "start_index", "end_index")
+
+	def __init__(self, index, struct, wrapped, external_refs, joint_index=None, start_index=None, end_index=None):
+		self.index = index
+		self.struct = struct
+		self.wrapped = wrapped
+		self.external_refs = external_refs
+		self.joint_index = joint_index
+		self.start_index = joint_index if start_index is None else start_index
+		self.end_index = joint_index if end_index is None else end_index
+
+	def __repr__(self):
+		return f"Piece({self.index}, {self.struct.format!r}, wrapped={self.wrapped})"
+
+
+class JoinedStruct (Struct):
+	"""A normal Struct that describes several adjacent original slices
+
+	It can be used exactly like any other Struct (unpack, pack, calcsize, …),
+	and reopening it from its `format` string gives the same structure. It
+	also knows how to split its unpacked values back into the original
+	slices, and where each slice starts, ends and puts its fields.
+	"""
+
+	__slots__ = ("pieces", "original_structs")
+
+	def split(self, values, refdata=()):
+		"""Split joined unpacked `values` back into a list of original slices
+
+		Each result is the value list of the corresponding original Struct,
+		with its original group shape (a wrapped slice is unwrapped again).
+		`refdata` is used only when replaying a flat piece with local counts.
+		"""
+		return _join_split(self, values, refdata)
+
+	def splits_at(self, data, offset=None, refdata=(), byteorder=None, getptr=False):
+		"""Unpack `data`, split into original slices, and report byte bounds
+
+		Returns `(slices, bounds)` where `bounds` holds `(start, end)` for each
+		original slice, relative to the beginning of the data (or offset).
+		With `getptr=True`, also returns the end position of the joined read.
+		"""
+		if byteorder is None:
+			byteorder = self.byteorder
+
+		if hasattr(data, "read") and hasattr(data, "tell"):
+			buffer = data
+			if offset is not None:
+				buffer.seek(offset)
+			start = buffer.tell()
+		elif offset is not None:
+			buffer = io.BytesIO(data)
+			buffer.seek(offset)
+			start = offset
+		else:
+			buffer = io.BytesIO(data)
+			start = 0
+
+		marks = {}
+		spans = {}
+		values = self._unpack_file(buffer, self.tokens, refdata, byteorder, marks=marks, spans=spans)
+		values = self._build_result_converter(None)(*values)
+		slices = _join_split(self, values, refdata)
+		bounds = _join_bounds(self, marks, spans, start)
+		if getptr:
+			return slices, bounds, buffer.tell()
+		return slices, bounds
+
+	def split_at(self, data, offset=None, refdata=(), byteorder=None, getptr=False):
+		"""Alias for `splits_at`"""
+		return self.splits_at(data, offset=offset, refdata=refdata, byteorder=byteorder, getptr=getptr)
+
+	def bounds(self, data, offset=None, refdata=(), byteorder=None):
+		"""Report `(start, end)` byte bounds for each original slice"""
+		return self.splits_at(data, offset=offset, refdata=refdata, byteorder=byteorder)[1]
+
+	def tokens_at(self, data, offset=None, refdata=(), byteorder=None):
+		"""Report byte bounds of each field token in the joined structure"""
+		if byteorder is None:
+			byteorder = self.byteorder
+
+		if hasattr(data, "read") and hasattr(data, "tell"):
+			buffer = data
+			if offset is not None:
+				buffer.seek(offset)
+			start = buffer.tell()
+		elif offset is not None:
+			buffer = io.BytesIO(data)
+			buffer.seek(offset)
+			start = offset
+		else:
+			buffer = io.BytesIO(data)
+			start = 0
+
+		marks = {}
+		spans = {}
+		paths = {}
+		values = self._unpack_file(buffer, self.tokens, refdata, byteorder, marks=marks, spans=spans, paths=paths)
+		values = self._build_result_converter(None)(*values)
+		field_bounds = {path: (span[0] - start, span[1] - start) for path, span in paths.items()}
+		return values, field_bounds
+
+	def _splitter(self, values, refdata=()):
+		return _join_split(self, values, refdata)
+
+
+def _join_pieces(structures):
+	if len(structures) == 1 and not isinstance(structures[0], (Struct, str, bytes, bytearray)):
+		try:
+			structures = tuple(structures[0])
+		except TypeError:
+			pass
+	return [Struct(structure) for structure in structures]
+
+
+def _join_options(option, count, default, name):
+	if option is None:
+		return [default] * count
+	if isinstance(option, dict):
+		return [option.get(index, default) for index in range(count)]
+	if isinstance(option, (str, bytes, bytearray)) or not hasattr(option, "__iter__"):
+		return [option] * count
+	values = list(option)
+	if len(values) != count:
+		raise ValueError(f"{name} must give one value for each of the {count} pieces")
+	return values
+
+
+def _join_walk(tokens, path=()):
+	"""Yield `(container_path, token_index, token)` for every token"""
+	for index, token in enumerate(tokens):
+		yield path, index, token
+		if token.content is not None:
+			yield from _join_walk(token.content, path + (index,))
+
+
+def _join_alignment_prefix(tokens):
+	if tokens and tokens[0].type == "|":
+		return []
+	if any(token.type == "a" for token in tokens):
+		return [_Token(1, "|", None, 0)]
+	return []
+
+
+def _join_wrap_tokens(tokens):
+	group = _Token(1, "(", None, 0)
+	group.content = [copy.deepcopy(token) for token in tokens]
+	return [group]
+
+
+def _join_piece_tokens(piece, wrapped):
+	tokens = copy.deepcopy(piece.tokens)
+	if wrapped:
+		return _join_wrap_tokens(tokens)
+	prefix = _join_alignment_prefix(tokens)
+	if not prefix:
+		return tokens
+	return prefix + tokens
+
+
+def _join_relocate(token, absolute_shift, external_map, relative_shift=0, top_level=True):
+	"""Relocate a piece token into the joint structure
+
+	Absolute references only move at the piece's top level, because references
+	inside a group are local to that group. External references are global and
+	are mapped at every nesting level.
+	"""
+	newtoken = copy.deepcopy(token)
+	stack = [(newtoken, top_level)]
+	while stack:
+		current, is_top = stack.pop()
+		if isinstance(current.count, _Reference):
+			if current.count.type == _Reference.Absolute:
+				if is_top:
+					current.count.value += absolute_shift or 0
+			elif current.count.type == _Reference.Relative:
+				if is_top:
+					current.count.value += relative_shift
+			elif current.count.type == _Reference.External:
+				current.count.value = external_map.get(current.count.value, current.count.value)
+		if current.content is not None:
+			stack.extend((child, False) for child in current.content)
+	return newtoken
+
+
+def _join_external_indices(tokens):
+	result = set()
+	for _, _, token in _join_walk(tokens):
+		if isinstance(token.count, _Reference) and token.count.type == _Reference.External:
+			result.add(token.count.value)
+	return sorted(result)
+
+
+def _join_declare_externals(pieces, external_maps):
+	"""Reject two different meters crammed into the same joint #n slot"""
+	declared = {}
+	for index, piece in enumerate(pieces):
+		for local in _join_external_indices(piece.tokens):
+			joint = external_maps[index].get(local, local)
+			declared.setdefault(joint, set()).add(local)
+	for joint, locals_ in declared.items():
+		if len(locals_) > 1:
+			raise JoinError(
+				f"External reference #{joint} would be fed by different original meters {sorted(locals_)}; "
+				"registering them at one joint index is ambiguous"
+			)
+
+
+def _join_external_map(piece, pieceindex, externals, total):
+	indices = _join_external_indices(piece.tokens)
+	if isinstance(externals, dict):
+		if any(isinstance(key, int) for key in externals) and pieceindex not in externals and (not indices or max(indices) >= total):
+			spec = externals
+		else:
+			spec = externals.get(pieceindex, {})
+	elif isinstance(externals, (list, tuple)) and len(externals) == total and any(isinstance(item, dict) for item in externals):
+		spec = externals[pieceindex]
+	else:
+		spec = externals
+
+	external_map = {}
+	for index in indices:
+		if spec is None:
+			joint = index
+		elif isinstance(spec, dict):
+			joint = spec.get(index, index)
+		elif isinstance(spec, int):
+			joint = index + spec
+		else:
+			values = list(spec)
+			joint = values[index] if index < len(values) else index
+		if not isinstance(joint, int) or joint < 0:
+			raise ValueError(f"Invalid joint external reference index for piece {pieceindex}, local #{index}")
+		external_map[index] = joint
+	return external_map
+
+
+def _join_piece_variable(tokens):
+	"""Whether this piece can change its number of top-level values"""
+	for token in tokens:
+		character = _STRUCTURE_CHARACTERS[token.type]
+		if not character.has_output:
+			continue
+		if token.type == "$":
+			return True
+		if character.is_direct_count and isinstance(token.count, _Reference):
+			return True
+	return False
+
+
+def _join_piece_size(tokens):
+	"""Fixed number of top-level values contributed by a piece, or None"""
+	size = 0
+	for token in tokens:
+		character = _STRUCTURE_CHARACTERS[token.type]
+		if not character.has_output:
+			continue
+		if token.type == "$":
+			return None
+		if character.is_direct_count:
+			if isinstance(token.count, _Reference):
+				return None
+			size += token.count
+		else:
+			size += 1
+	return size
+
+
+def _join_top_level_absolute(tokens):
+	return any(
+		path == () and isinstance(token.count, _Reference) and token.count.type == _Reference.Absolute
+		for path, index, token in _join_walk(tokens)
+	)
+
+
+def _join_finalizing(tokens):
+	return any(token.type in ("{", "$") for token in tokens)
+
+
+def _join_choose(pieces, flat, forced, wrap_order):
+	"""Choose the fewest additional groups that make one common structure
+
+	Only the top-level variable-width token matters: wrapping a piece collapses
+	all its fields into one top-level group value, which gives every later
+	piece a constant absolute element index. Ties are broken by `wrap_order`.
+	"""
+	allowed = [index for index in range(len(pieces)) if flat[index] is not True and not forced[index]]
+	base = [bool(forced[index]) for index in range(len(pieces))]
+	order = list(wrap_order) if wrap_order is not None else list(range(len(pieces)))
+	if len(order) != len(pieces) or set(order) != set(range(len(pieces))):
+		raise ValueError("wrap_order must contain every piece index exactly once")
+
+	allowed.sort(key=order.index)
+	for n in range(len(allowed) + 1):
+		for subset in itertools.combinations(allowed, n):
+			candidate = list(base)
+			for index in subset:
+				candidate[index] = True
+			if _join_wraps_needed(pieces, candidate, flat):
+				return candidate
+	raise JoinError(_join_no_common_format(pieces, base, flat))
+
+
+def _join_wraps_needed(pieces, wraps, flat):
+	"""Whether no later flat piece needs a constant absolute reference shift
+
+	A variable-width flat piece only prevents joining when a later flat piece
+	has a top-level absolute reference: such a reference would need a shift
+	that changes from record to record. Wrapping the later piece keeps its
+	references local, and a later piece without absolute references is
+	unaffected by the shift.
+	"""
+	for index, piece in enumerate(pieces):
+		tokens = _join_piece_tokens(piece, wraps[index])
+		size = 1 if wraps[index] else _join_piece_size(tokens)
+		if size is None and index != len(pieces) - 1:
+			for later in range(index + 1, len(pieces)):
+				if not wraps[later] and _join_top_level_absolute(_join_piece_tokens(pieces[later], False)):
+					return False
+	return True
+
+
+def _join_no_common_format(pieces, wraps, flat):
+	for index, piece in enumerate(pieces):
+		if flat[index]:
+			for path, token_index, token in _join_walk(piece.tokens):
+				if path == () and isinstance(token.count, _Reference) and token.count.type == _Reference.Absolute:
+					return (
+						f"Piece {index} is required to stay at the top level, but its original count "
+						f"'{_reference_text(token.count)}' changes the number of top-level fields; "
+						"a later piece cannot keep a constant absolute index in one common structure"
+					)
+	return "The pieces cannot be expressed in a single structure under the requested top-level constraints"
+
+
+def _reference_text(reference):
+	return reference.type.format + str(reference.value)
+
+
+def _join_structs(structures, flat=None, wrap=None, wrap_order=None, externals=None, names=None):
+	pieces = _join_pieces(structures)
+	count = len(pieces)
+	if count == 0:
+		return JoinedStruct("")
+
+	flat_values = _join_options(flat, count, False, "flat")
+	wrap_values = _join_options(wrap, count, False, "wrap")
+	for index in range(count):
+		if flat_values[index] and wrap_values[index]:
+			raise JoinError(f"Piece {index} is required to stay flat and to be wrapped at the same time")
+		if flat_values[index] and _join_finalizing(pieces[index].tokens):
+			raise JoinError(f"Piece {index} must stay at the top level, but it ends the structure and cannot be followed by another piece")
+		if not flat_values[index] and _join_finalizing(pieces[index].tokens):
+			wrap_values[index] = True
+
+	external_maps = [_join_external_map(piece, index, externals, count) for index, piece in enumerate(pieces)]
+	_join_declare_externals(pieces, external_maps)
+
+	for index, piece in enumerate(pieces):
+		if piece.forcebyteorder and piece.byteorder != pieces[0].byteorder:
+			raise JoinError(
+				f"Piece {index} has byte order '{piece.byteorder}', which differs from the joint byte order "
+				f"'{pieces[0].byteorder}'; only one numeric byte order may be used in the joint declaration"
+			)
+
+	wraps = _join_choose(pieces, flat_values, wrap_values, wrap_order)
+
+	outtokens = []
+	piece_ranges = []
+	base = 0
+	for index, piece in enumerate(pieces):
+		tokens = _join_piece_tokens(piece, wraps[index])
+		if wraps[index]:
+			shift = 0
+		else:
+			shift = base
+		start_index = len(outtokens)
+		for token in tokens:
+			outtokens.append(_join_relocate(token, shift, external_maps[index]))
+		piece_ranges.append((start_index, len(outtokens)))
+		size = 1 if wraps[index] else _join_piece_size(tokens)
+		if size is None:
+			base = None
+		elif base is not None:
+			base += size
+
+	result = JoinedStruct()
+	result.tokens = outtokens
+	result.byteorder = pieces[0].byteorder
+	result.forcebyteorder = pieces[0].forcebyteorder
+	if pieces[0].forcebyteorder:
+		result.setbyteorder(pieces[0].byteorder)
+	result.format = result._tokens_to_format(outtokens)
+	if pieces[0].forcebyteorder:
+		mark = ENDIANMARKS[pieces[0].byteorder]
+		if not result.format.startswith(tuple(ENDIANNAMES.keys())):
+			result.format = mark + result.format
+		else:
+			result.format = mark + result.format[1:]
+	result.names = result._build_result_converter(names)
+	result.original_structs = pieces
+	result.pieces = []
+	cursor = 0
+	for index, piece in enumerate(pieces):
+		size = 1 if wraps[index] else _join_piece_size(_join_piece_tokens(piece, wraps[index]))
+		start_index, end_index = piece_ranges[index]
+		result.pieces.append(Piece(index, pieces[index], wraps[index], external_maps[index], cursor, start_index, end_index))
+		cursor += 1 if size is None else size
+	return result
+
+
+def _join_split(struct, values, refdata=()):
+	"""Re-extract original slice values from joined values
+
+	Wrapped pieces are unwrapped; flat pieces are replayed token by token with
+	their original local references, so variable-length slices can be split
+	without regenerating a format per record.
+	"""
+	result = []
+	cursor = 0
+	for piece in struct.pieces:
+		if piece.wrapped:
+			piece_values = list(values[cursor])
+			cursor += 1
+		else:
+			piece_values, cursor = _join_replay(piece.struct.tokens, values, cursor, refdata=refdata)
+		result.append(piece_values)
+	return result
+
+
+def _join_replay(tokens, values, cursor, refdata=()):
+	"""Reconstruct a group-shaped piece from joined values and consume it"""
+	result = []
+	for token in tokens:
+		character = _STRUCTURE_CHARACTERS[token.type]
+		if not character.has_output:
+			continue
+		if token.content is not None:
+			if token.type == "(":
+				result.append(list(values[cursor]))
+				cursor += 1
+			elif token.type == "[":
+				result.append([list(group) for group in values[cursor]])
+				cursor += 1
+			elif token.type == "{":
+				result.append([list(group) for group in values[cursor]])
+				cursor += 1
+		elif character.is_direct_count:
+			if isinstance(token.count, _Reference):
+				count = _join_replay_count(token, result, refdata)
+			else:
+				count = token.count
+			result.extend(values[cursor: cursor + count])
+			cursor += count
+		else:
+			result.append(values[cursor])
+			cursor += 1
+	return result, cursor
+
+
+def _join_replay_count(token, previous, refdata):
+	if not isinstance(token.count, _Reference):
+		return token.count
+	if token.count.type == _Reference.External:
+		return refdata[token.count.value]
+	if token.count.type == _Reference.Absolute:
+		return previous[token.count.value]
+	if token.count.type == _Reference.Relative:
+		return previous[-token.count.value]
+	raise JoinError("Cannot replay a piece with an unsupported reference")
+
+
+def _join_bounds(struct, marks, spans, start):
+	"""One `(start, end)` byte span per original slice"""
+	bounds = []
+	for piece in struct.pieces:
+		token_index = piece.start_index
+		end_index = piece.end_index - 1
+		start_byte = marks[token_index]
+		end_span = spans[(end_index,)]
+		bounds.append((start_byte - start, end_span[1] - start))
+	return bounds
 
 
 def unpack(structure, data, names=None, refdata=(), byteorder=None):
