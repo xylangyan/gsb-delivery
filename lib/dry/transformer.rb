@@ -29,5 +29,6 @@ module Dry
     end
 
     loader.setup
+    require_relative "transformer/rename_keys_comparison"
   end
 end

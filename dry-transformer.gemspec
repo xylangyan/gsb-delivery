@@ -16,7 +16,7 @@ Gem::Specification.new do |spec|
   spec.summary       = "Data transformation toolkit"
   spec.description   = spec.summary
   spec.homepage      = "https://dry-rb.org/gems/dry-transformer"
-  spec.files         = Dir["CHANGELOG.md", "LICENSE", "README.md", "dry-transformer.gemspec", "lib/**/*"]
+  spec.files         = Dir["CHANGELOG.md", "LICENSE", "README.md", "dry-transformer.gemspec", "lib/**/*", "exe/**/*"]
   spec.bindir        = "exe"
   spec.executables   = Dir["exe/*"].map { |f| File.basename(f) }
   spec.require_paths = ["lib"]

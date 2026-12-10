@@ -1,0 +1,141 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+
+lib_directory = File.expand_path("../lib", __dir__)
+$LOAD_PATH.unshift(lib_directory) unless $LOAD_PATH.include?(lib_directory)
+require "dry-transformer"
+
+module DryTransformerCompareCli
+  module_function
+
+  def run(argv)
+    json_output = argv.delete("--json")
+    input_path = argv.first
+
+    payload = read_payload(input_path)
+    key_format = payload.delete("key_format") || payload.delete("key_style") || "string"
+    data = payload.slice("columns", "old_chain", "new_chain", "mode")
+
+    if key_format == "symbol"
+      data = symbolize_deep(data)
+    elsif key_format != "string"
+      warn "Unsupported key_format: #{key_format.inspect} (expected \"string\" or \"symbol\")"
+      return 3
+    end
+
+    columns = data.fetch(:columns) do
+      warn "JSON rule sheet must contain \"columns\""
+      return 3
+    end
+    old_chain = data.fetch(:old_chain) do
+      warn "JSON rule sheet must contain \"old_chain\""
+      return 3
+    end
+    new_chain = data.fetch(:new_chain) do
+      warn "JSON rule sheet must contain \"new_chain\""
+      return 3
+    end
+    mode = data[:mode]
+
+    result = Dry::Transformer::RenameKeysComparison.compare(
+      old_chain,
+      new_chain,
+      columns,
+      mode
+    )
+
+    if json_output
+      puts JSON.pretty_generate(jsonable(result.to_h))
+    else
+      print_human(result)
+    end
+
+    exit_code_for(result.status)
+  rescue JSON::ParserError => error
+    warn "Invalid JSON rule sheet: #{error.message}"
+    3
+  rescue ArgumentError => error
+    warn error.message
+    3
+  end
+
+  def read_payload(input_path)
+    raw =
+      if input_path && input_path != "-"
+        File.read(input_path)
+      else
+        $stdin.read
+      end
+
+    JSON.parse(raw)
+  end
+
+  def symbolize_deep(value)
+    case value
+    when Hash
+      value.each_with_object({}) do |(key, nested), result|
+        result[key.to_sym] = symbolize_deep(nested)
+      end
+    when Array
+      value.map { |item| symbolize_deep(item) }
+    when String
+      value.to_sym
+    else
+      value
+    end
+  end
+
+  def jsonable(value)
+    case value
+    when Hash
+      value.each_with_object({}) do |(key, nested), result|
+        result[key.to_s] = jsonable(nested)
+      end
+    when Array
+      value.map { |item| jsonable(item) }
+    when Symbol
+      value.to_s
+    when Integer, Float, TrueClass, FalseClass, NilClass, String
+      value
+    else
+      value.to_s
+    end
+  end
+
+  def print_human(result)
+    puts "status=#{result.status}"
+    puts "reason=#{result.reason}" if result.reason
+
+    witness = result.witness
+    return unless witness
+
+    puts "mask=#{witness.mask}"
+    puts "original_row=#{witness.original_row.inspect}"
+    puts "old_output=#{witness.old_output.inspect}"
+    puts "new_output=#{witness.new_output.inspect}"
+    puts "lineage_old=#{witness.lineage_old.inspect}"
+    puts "lineage_new=#{witness.lineage_new.inspect}"
+
+    witness.differences.each_with_index do |difference, index|
+      puts "difference_#{index}=#{difference.inspect}"
+    end
+
+    puts "replay_script:"
+    puts witness.replay_script
+  end
+
+  def exit_code_for(status)
+    case status
+    when :compatible then 0
+    when :incompatible then 1
+    when :invalid_pattern then 2
+    else 3
+    end
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  exit DryTransformerCompareCli.run(ARGV)
+end
