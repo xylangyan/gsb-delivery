@@ -165,6 +165,17 @@ MessagePack::DefaultFactory.register_type(
 
 See [API reference](http://ruby.msgpack.org/) for details.
 
+## Archive consolidation
+
+For multi-volume archives whose old terminals used conflicting extension
+registrations, `lib/msgpack/archive.rb` provides a signed-manifest driven
+consolidation tool. It preserves exact source frame boundaries, builds one
+formal registry, records retained unknown originals, enforces signed capacity
+and payload-range limits, and reports conflicts with frame-level coordinates
+instead of overwriting the previous release.
+
+See `doclib/msgpack/archive.md` and `examples/archive/build.rb`.
+
 ## Extension Types
 
 Packer and Unpacker support [Extension types of MessagePack](https://github.com/msgpack/msgpack/blob/master/spec.md#types-extension-type).
