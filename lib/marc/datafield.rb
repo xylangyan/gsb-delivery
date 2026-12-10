@@ -1,3 +1,5 @@
+require_relative "tag_change_notifications"
+
 module MARC
   # MARC records contain data fields, each of which has a tag,
   # indicators and subfields. Tags for data fields must are all
@@ -18,9 +20,10 @@ module MARC
 
   class DataField
     include Enumerable
+    include TagChangeNotifications
 
-    # The tag for the field
-    attr_accessor :tag
+    # The tag for the field (set via the notifying #tag= setter)
+    attr_reader :tag
 
     # The first indicator
     attr_accessor :indicator1
@@ -30,6 +33,13 @@ module MARC
 
     # A list of MARC::Subfield objects
     attr_accessor :subfields
+
+    # Stable identity of the original field within a catalog, used to keep
+    # a shared original distinct from an equal-content replacement.
+    attr_accessor :uid
+
+    # Physical provenance of the field (a MARC::Source or compatible Hash).
+    attr_accessor :source
 
     # Create a new field with tag, indicators and subfields.
     # Subfields are passed in as comma separated list of
@@ -80,6 +90,30 @@ module MARC
             "invalid subfield type #{subfield.class}"
         end
       end
+    end
+
+    # Normalize a tag the same way the constructor does: short all-numeric
+    # tags are padded with leading zeros.
+    def self.normalize_tag(tag)
+      if tag && tag.length < 3 && /^[0-9]+$/ =~ tag
+        "%03d" % tag
+      else
+        tag
+      end
+    end
+
+    # Relabel the field. Unlike a plain attribute write, changing the tag
+    # notifies every FieldMap index that references this (possibly shared)
+    # field so old-tag lookups stop reporting it and new-tag lookups find
+    # it immediately.
+    def tag=(new_tag)
+      normalized = DataField.normalize_tag(new_tag)
+      old_tag = @tag
+      return normalized if old_tag == normalized
+
+      @tag = normalized
+      notify_tag_change(old_tag, normalized)
+      normalized
     end
 
     # Returns true if there are no error messages associated with the field

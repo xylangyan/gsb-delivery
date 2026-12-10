@@ -1,4 +1,5 @@
 require "set"
+require_relative "tag_change_notifications"
 
 module MARC
   # MARC records contain control fields, each of which has a
@@ -6,6 +7,8 @@ module MARC
   # 001-009 range or be specially added to the @@control_tags Set
 
   class ControlField
+    include TagChangeNotifications
+
     # Initially, control tags are the numbers 1 through 9 or the string '000'
     @@control_tags = Set.new(%w[000 001 002 003 004 005 006 007 008 009])
 
@@ -18,11 +21,14 @@ module MARC
       @@control_tags.include? tag.to_s
     end
 
-    # the tag value (007, 008, etc)
-    attr_accessor :tag
+    # The tag value (007, 008, etc); relabel through the notifying #tag= setter.
+    attr_reader :tag
 
     # the value of the control field
     attr_accessor :value
+
+    # Stable identity and physical provenance, shared with DataField.
+    attr_accessor :uid, :source
 
     # The constructor which must be passed a tag value and
     # an optional value for the field.
@@ -30,6 +36,17 @@ module MARC
     def initialize(tag, value = +"")
       @tag = tag
       @value = value
+    end
+
+    # Relabel the control field and keep referencing FieldMap indexes in
+    # sync, mirroring MARC::DataField#tag=.
+    def tag=(new_tag)
+      old_tag = @tag
+      return new_tag if old_tag == new_tag
+
+      @tag = new_tag
+      notify_tag_change(old_tag, new_tag)
+      new_tag
     end
 
     # Returns true if there are no error messages associated with the field

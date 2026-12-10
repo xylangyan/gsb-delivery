@@ -177,6 +177,100 @@ Note that * `record.to_xml`, for historical reasons, returns an REXML document o
 the XML serialization and _not_ an XML string as one might expect. 
 
 
+### Tag consistency for shared and reordered fields
+
+The by-tag index (`MARC::FieldMap`) stays consistent when fields are relabeled,
+reordered or shared between records:
+
+* Assigning `field.tag = "651"` notifies every `FieldMap` that references the
+  field, so old-tag lookups stop reporting it and new-tag lookups find it
+  immediately. The index is updated in place (row positions never move during a
+  relabel), which also works after `record.fields.freeze` /
+  `record.freeze_order` has fixed the row order.
+* Every mutating `Array` operation on a `FieldMap` (`push`, `<<`, `[]=`,
+  `sort!`, `delete_at`, ...) invalidates the cached index; the next tag query
+  rebuilds it.
+* The same field object pushed twice (or referenced by two records) is found at
+  every occurrence. Relabeling changes only that shared identity; independent
+  fields that happen to share the old tag are untouched.
+* Integer or short numeric query tags are normalized (`record[245]`,
+  `record.fields("1")`).
+
+See `test/tc_catalog.rb` and `spec/catalog_spec.rb` for coverage.
+
+### Catalogs, publish previews and the content store
+
+`MARC::Catalog` models a working catalog as an ordered set of volumes
+(`MARC::Record` or `MARC::Volume` with `id`/`name`) and adds versioned publish
+previews, per-occurrence physical provenance and a refcounted,
+content-addressed `MARC::FieldStore`.
+
+```ruby
+catalog = MARC::Catalog.new(name: "working")
+jia = MARC::Volume.new(id: "JIA", name: "甲册")
+yi  = MARC::Volume.new(id: "YI",  name: "乙册")
+
+shared = MARC::DataField.new("650", "0", "0", ["a", "shared original"])
+jia << shared          # the very same field reference is shared by
+yi  << shared          # two volumes; equal-content copies are NOT the same item
+catalog.add_volume(jia, id: "JIA")
+catalog.add_volume(yi,  id: "YI")
+
+# Identity-based, order-preserving edits.
+catalog.move_field(jia, some_field, 0)
+catalog.correct_tag(shared, "651")                 # approved relabel of the one shared original
+# correction = catalog.propose_tag_change(field, "651"); catalog.approve_tag_change(correction)
+replacement = MARC::DataField.new("500", "0", "0", ["a", "same content, new item"])
+catalog.replace_field(jia, shared_in_jia_position, replacement)  # new uid + replacement source
+
+# Retain several isolated publish previews while the live catalog keeps changing.
+old_preview = catalog.preview
+pager = old_preview.pager(page_size: 50)
+page = pager.next_page            # flip through the old preview; can stop halfway
+# ...live edits happen here...
+pager.each_page { |page| render(page.fields) }   # old order/state preserved to the end
+
+new_preview = catalog.preview    # captures the current corrections
+old_preview.close                # releases content versions unique to that preview
+```
+
+Preview traversal: `preview.fields`, `preview.each`, `preview.records`,
+`preview.each_record`, `preview.pager(page_size:)`, `preview.each_page`,
+`preview.page(n, page_size:)`, and `preview.source_for(field)`. Each captured
+occurrence carries an `MARC::Source` (`path`, `volume_id`, `record_index`,
+`field_index`, `kind`, `replaced_uid`) resolved per physical occurrence, so a
+shared original's Jia and Yi rows never cross-wire, and an equal-content
+replacement keeps its own identity and source.
+
+The store deduplicates unchanged field state by a SHA-256 content key: no matter
+how many live volumes or active previews reference it, one resident
+`MARC::FieldStore::Entry` exists. Each owner (the live catalog and every open
+preview) pins the keys its version needs; relabeling/editing creates new
+content copies for active versions, and `Preview#close` releases entries whose
+last pin is gone. Inspect liveness with `catalog.store.size`,
+`catalog.store.contents`, `catalog.store.refcount(key)`,
+`catalog.store.stats` and `catalog.verify_store!`.
+
+Provenance and identity survive the catalog JSON bundle:
+
+```ruby
+catalog.save_json("catalog.json")          # or catalog.write("catalog.json")
+reread = MARC::Catalog.load_json("catalog.json")   # / .read / .open
+reread.fields_for_tag("651")
+reread.field_source(reread.all_fields.first)
+
+catalog.write_marc("catalog.mrc")          # standard MARC21 output
+from_marc = MARC::Catalog.from_marc("catalog.mrc")
+from_marc.field_source(from_marc.fields_for_tag("245").first)
+# => #<MARC::Source catalog.mrc:0:0 kind=marc-field>
+MARC::Catalog.open("catalog.mrc")          # dispatches JSON vs MARC by extension
+```
+
+A runnable end-to-end scenario (all narrative invariants, 55 checks) is
+`examples/catalog_preview_demo.rb`; the 10,000-row rotation/liveness probe is
+`examples/catalog_scale_check.rb`.
+
+
 ## Benchmarking reading MARC in various formats
 
 A simple benchmark run on a single thread on a 2017-era x64 Macintosh 

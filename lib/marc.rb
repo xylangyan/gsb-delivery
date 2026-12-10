@@ -32,6 +32,7 @@
 
 require_relative "marc/version"
 require_relative "marc/constants"
+require_relative "marc/tag_change_notifications"
 require_relative "marc/record"
 require_relative "marc/datafield"
 require_relative "marc/controlfield"
@@ -46,3 +47,4 @@ require_relative "marc/dublincore"
 require_relative "marc/xml_parsers"
 require_relative "marc/jsonl_reader"
 require_relative "marc/jsonl_writer"
+require_relative "marc/catalog"

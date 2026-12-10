@@ -5,19 +5,23 @@ module MARC
   class FieldMap < Array
     attr_reader :tags
     attr_accessor :clean
+    attr_reader :reindex_count
 
     def initialize
       @tags = {}
       @clean = true
+      @reindex_count = 0
     end
 
     # Rebuild the HashWithChecksumAttribute with the current
     # values of the fields Array
     def reindex
       @tags = {}
+      @reindex_count += 1
       each_with_index do |field, i|
-        @tags[field.tag] ||= []
-        @tags[field.tag] << i
+        @tags[tag_key(field.tag)] ||= []
+        @tags[tag_key(field.tag)] << i
+        field.add_tag_observer(self) if field.respond_to?(:add_tag_observer)
       end
       @clean = true
     end
@@ -26,6 +30,51 @@ module MARC
     def tag_list
       reindex unless @clean
       @tags.keys
+    end
+
+    # Called by a field when its tag changes. The index stores positions, and
+    # a relabel does not move rows, so the index can be updated in place --
+    # even when the Array (and therefore the fixed row order) has been frozen.
+    def __marc_field_tag_changed(field, old_tag, new_tag)
+      return unless @clean
+
+      key_old = tag_key(old_tag)
+      key_new = tag_key(new_tag)
+      return if key_old == key_new
+
+      positions = []
+      each_with_index do |candidate, index|
+        positions << index if candidate.equal?(field)
+      end
+
+      positions.each do |position|
+        old_indices = @tags[key_old]
+        if old_indices
+          old_indices.delete(position)
+          @tags.delete(key_old) if old_indices.empty?
+        end
+        @tags[key_new] ||= []
+        @tags[key_new] << position
+      end
+      @tags[key_new]&.sort!
+    end
+
+    # Identity-based removal, unlike Array#delete which compares fields by
+    # value (DataField#== compares tag and content). A shared original and an
+    # equal-content replacement must never be removed or swapped by content
+    # equality.
+    def delete_identity(field)
+      index = index_of_identity(field)
+      return nil if index.nil?
+
+      deleted = delete_at(index)
+      @clean = false
+      deleted
+    end
+
+    def index_of_identity(field)
+      each_with_index { |candidate, index| return index if candidate.equal?(field) }
+      nil
     end
 
     # Returns an array of fields, in the order they appear, according to their tag.
@@ -37,7 +86,8 @@ module MARC
       indices = []
       # Get all the indices associated with the tags
       Array(tags).each do |t|
-        indices.concat @tags[t] if @tags[t]
+        key = tag_key(t)
+        indices.concat @tags[key] if @tags[key]
       end
 
       # Remove any nils
@@ -59,6 +109,65 @@ module MARC
       reindex unless @clean
       super
     end
+
+    # Duplicated maps start with an unbuilt index; field observer lists still
+    # contain the source map, and the new map registers itself on next reindex.
+    def initialize_copy(source)
+      super
+      @tags = {}
+      @clean = false
+      @reindex_count = 0
+    end
+
+    private
+
+    # Index keys are always the string form of a three-character MARC tag.
+    # Coercing integers (e.g. 245) keeps integer and string filters equivalent.
+    def tag_key(tag)
+      tag.to_s
+    end
+
+    # Structural mutations invalidate the cached position index. Overriding the
+    # common Array mutators means direct manipulation of the FieldMap can never
+    # leave tag lookups reporting stale positions.
+    def mark_dirty
+      @clean = false
+    end
+
+    %i[push append << unshift prepend insert concat replace].each do |mutator|
+      define_method(mutator) do |*args, &block|
+        mark_dirty
+        super(*args, &block)
+      end
+    end
+
+    %i[[]= delete_at delete delete_if keep_if select! reject! sort! reverse!
+       rotate! shuffle! compact! flatten! uniq! map! collect! fill slice!].each do |mutator|
+      define_method(mutator) do |*args, &block|
+        mark_dirty
+        super(*args, &block)
+      end
+    end
+
+    def clear
+      mark_dirty
+      super
+    end
+
+    def pop(*args)
+      mark_dirty
+      super(*args)
+    end
+
+    def shift
+      mark_dirty
+      super
+    end
+
+    public :push, :append, :<<, :unshift, :prepend, :insert, :concat, :replace, :[]=,
+           :delete_at, :delete, :delete_if, :keep_if, :select!, :reject!,
+           :sort!, :reverse!, :rotate!, :shuffle!, :compact!, :flatten!,
+           :uniq!, :map!, :collect!, :fill, :slice!, :clear, :pop, :shift
   end
 
   # A class that represents an individual MARC record. Every record
@@ -172,9 +281,13 @@ module MARC
 
     # You can lookup fields using this shorthand:
     #   title = record['245']
+    #
+    # A numeric tag may be passed as an Integer or a short String; it is
+    # normalized to the three-character tag used by the fields.
 
     def [](tag)
-      find { |f| f.tag == tag }
+      key = normalize_query_tag(tag)
+      find { |f| f.tag == key }
     end
 
     # Provides a backwards compatible means to access the FieldMap.
@@ -183,10 +296,10 @@ module MARC
     # in the order they appear in the record.
     def fields(filter = nil)
       unless filter
-        # Since we're returning the FieldMap object, which the caller
-        # may mutate, we precautionarily mark dirty -- unless it's frozen
-        # immutable.
-        @fields.clean = false unless @fields.frozen?
+        # Returning the FieldMap does not invalidate the by-tag index: FieldMap
+        # marks itself dirty from every mutating Array operation. Read-only
+        # traversal (including preview capture and reconciliation) therefore
+        # keeps a warm index for repeated tag queries.
         return @fields
       end
       @fields.reindex unless @fields.clean
@@ -195,18 +308,46 @@ module MARC
         @fields.tags[filter].each do |idx|
           flds << @fields[idx]
         end
+      elsif filter.is_a?(Integer) && @fields.tags[normalize_query_tag(filter)]
+        @fields.tags[normalize_query_tag(filter)].each do |idx|
+          flds << @fields[idx]
+        end
       elsif filter.is_a?(Array) || filter.is_a?(Range)
         @fields.each_by_tag(filter) do |tag|
           flds << tag
         end
+      elsif filter.is_a?(String) || filter.is_a?(Integer)
+        key = normalize_query_tag(filter)
+        @fields.each_by_tag([key]) { |tag| flds << tag }
       end
       flds
+    end
+
+    # Normalize a query tag to the three-character form stored on fields.
+    def normalize_query_tag(tag)
+      if tag.is_a?(Integer)
+        "%03d" % tag
+      elsif tag.is_a?(String) && tag.length < 3 && /^[0-9]+$/ =~ tag
+        "%03d" % tag
+      else
+        tag.to_s
+      end
     end
 
     # Returns an array of all of the tags that appear in the record (not necessarily in the order they appear).
     def tags
       @fields.tag_list
     end
+
+    # Fix the current row order of the record's fields. This freezes the
+    # FieldMap array and bakes the by-tag index, but does not freeze the field
+    # objects themselves: a shared field that later receives an approved tag
+    # correction is still reported under its new tag through this fixed order.
+    def freeze_order
+      @fields.freeze
+      self
+    end
+    alias freeze_row_order freeze_order
 
     # Factory method for creating a MARC::Record from MARC21 in
     # transmission format.
