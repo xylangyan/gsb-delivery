@@ -5,6 +5,9 @@ require "numo/narray/alt"
 require_relative "rover/data_frame"
 require_relative "rover/group"
 require_relative "rover/vector"
+require_relative "rover/incremental_group"
+require_relative "rover/report_archive"
+require_relative "rover/inventory_workbench"
 require_relative "rover/version"
 
 module Rover

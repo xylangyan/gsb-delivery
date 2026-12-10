@@ -33,23 +33,23 @@ module Rover
 
     private
 
-    # TODO make more efficient
+    # Groups are rebuilt on every aggregation so a Group kept open while the
+    # underlying data frame is edited (row values or replaced columns) always
+    # reflects the current rows. Memoizing the grouped slices would freeze the
+    # membership, keys and aggregates at the first calculation.
     def grouped_dfs
-      # cache here so we can reuse for multiple calculations if needed
-      @grouped_dfs ||= begin
-        groups = Hash.new { |hash, key| hash[key] = [] }
-        i = 0
-        @df.each_row do |row|
-          groups[row.slice(*@columns)] << i
-          i += 1
-        end
-
-        result = {}
-        groups.keys.each do |k|
-          result[k] = @df[groups[k]]
-        end
-        result
+      groups = Hash.new { |hash, key| hash[key] = [] }
+      i = 0
+      @df.each_row do |row|
+        groups[row.slice(*@columns)] << i
+        i += 1
       end
+
+      result = {}
+      groups.keys.each do |k|
+        result[k] = @df[groups[k]]
+      end
+      result
     end
 
     def check_columns

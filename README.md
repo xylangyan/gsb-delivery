@@ -287,6 +287,61 @@ Multiple groups
 df.group(:a, :b).count
 ```
 
+A `Group` always groups the data frame's current rows, so a grouping kept open while rows are edited or a column is replaced returns fresh counts, ordering, and subtotals on every call. Aggregate results returned by `count`, `sum`, and the other statistics are independent data frames.
+
+## Incremental Grouping
+
+For large tables where only a few rows change, `Rover::IncrementalGroup` keeps per-group counts and sums and applies corrections to specific row indexes as deltas. Groups that do not own a changed row are never rescanned, and result rows use the same key columns, `count` and `sum_<column>` names, and first-appearance ordering as `group`.
+
+```ruby
+tracker = Rover::IncrementalGroup.new(df, [:location, :shift], value: :qty)
+
+# rows were corrected through the detail reference
+df[:location][3] = "A-02"
+df[:qty][3] = 45
+tracker.sync!([3])
+
+tracker.to_df
+# => location, shift, count, sum_qty
+```
+
+Pass no indexes to `sync!` to reconcile every row; a replaced grouping or value column is detected by reference and the bookkeeping is rebuilt from the frame's current columns.
+
+## Report Archives
+
+`Rover::ReportArchive` stores reports that were actually issued as independent value snapshots, so later corrections never change them and they can be reopened for reconciliation or persisted to CSV.
+
+```ruby
+archive = Rover::ReportArchive.new
+archive.publish("location-subtotals", df.group(:location).sum(:qty))
+
+# later corrections do not affect the archived report
+archive.fetch("location-subtotals").to_a
+
+archive.save_csv("location-subtotals", "reports/location.csv")
+archive.load_csv("location-subtotals", "reports/location.csv")
+```
+
+## Analysis Workbench
+
+`Rover::InventoryWorkbench` coordinates one original detail frame with multiple active analysis tables that share its column references through the public `Rover::DataFrame.new(detail)` entry point. It provides the `:location` and `:location_shift` calibers (or any explicit columns), batch and single-row corrections with targeted incremental sync, and archived reports. Replacing a column on one frame with `frame[:location] = new_values` swaps only that frame's reference; the detail and other frames keep using the original column.
+
+```ruby
+workbench = Rover::InventoryWorkbench.new(detail)
+frame_a = workbench.add_frame("A")
+frame_b = workbench.add_frame("B")
+
+workbench.correct_rows([
+  {index: 3, "location" => "A-01", "qty" => 45},
+  {index: 7, "location" => "B-02", "qty" => 14}
+])
+
+workbench.subtotals("A", :location)
+workbench.incremental_subtotals("B", :location_shift)
+workbench.publish_report("A-location-v1", "A", :location)
+workbench.report("A-location-v1")
+```
+
 ## Visualization
 
 Add [Vega](https://github.com/ankane/vega) to your application’s Gemfile:
