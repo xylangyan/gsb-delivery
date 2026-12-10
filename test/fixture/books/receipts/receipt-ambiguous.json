@@ -1,0 +1,21 @@
+{
+  "id": "history-ambiguous",
+  "format": "mime-types-book-receipt/1",
+  "description": "One receipt looks identical from two counters; the returned label does not name the counter.",
+  "entries": [
+    {
+      "seq": 1,
+      "kind": "query",
+      "checkpoint": "counter-receipt",
+      "action": { "type_for": "bpk" },
+      "result": ["application/x-gsb-bundle"]
+    },
+    {
+      "seq": 2,
+      "kind": "query",
+      "checkpoint": "shared-checkpoint",
+      "action": { "type_for": "shr" },
+      "result": ["application/x-gsb-shared"]
+    }
+  ]
+}

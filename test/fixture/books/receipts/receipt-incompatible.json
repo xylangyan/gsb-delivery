@@ -1,0 +1,14 @@
+{
+  "id": "history-incompatible",
+  "format": "mime-types-book-receipt/1",
+  "description": "Historical receipt records a result that no opened book can reproduce.",
+  "entries": [
+    {
+      "seq": 1,
+      "kind": "query",
+      "checkpoint": "lost-checkpoint",
+      "action": { "type_for": "ghostcat" },
+      "result": ["application/x-gsb-ghost"]
+    }
+  ]
+}

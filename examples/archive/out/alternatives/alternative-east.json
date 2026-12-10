@@ -1,0 +1,31 @@
+[
+  {
+    "content-type": "application/x-gsb-shared",
+    "encoding": "base64",
+    "extensions": [
+      "shr"
+    ],
+    "registered": true,
+    "sort-priority": 15
+  },
+  {
+    "content-type": "application/x-gsb-bundle",
+    "encoding": "base64",
+    "extensions": [
+      "bpk",
+      "bp2"
+    ],
+    "preferred-extension": "bp2",
+    "registered": false,
+    "sort-priority": 46
+  },
+  {
+    "content-type": "application/x-gsb-east",
+    "encoding": "base64",
+    "extensions": [
+      "eastcat"
+    ],
+    "registered": false,
+    "sort-priority": 47
+  }
+]

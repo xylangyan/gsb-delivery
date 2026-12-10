@@ -1,0 +1,38 @@
+[
+  {
+    "id": "east",
+    "name": "east",
+    "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-east.json",
+    "records": [
+      {
+        "content-type": "application/x-gsb-shared",
+        "encoding": "base64",
+        "extensions": [
+          "shr"
+        ],
+        "registered": true,
+        "sort-priority": 15
+      },
+      {
+        "content-type": "application/x-gsb-bundle",
+        "encoding": "base64",
+        "extensions": [
+          "bpk",
+          "bp2"
+        ],
+        "preferred-extension": "bp2",
+        "registered": false,
+        "sort-priority": 46
+      },
+      {
+        "content-type": "application/x-gsb-east",
+        "encoding": "base64",
+        "extensions": [
+          "eastcat"
+        ],
+        "registered": false,
+        "sort-priority": 47
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "id": "history-common",
+  "format": "mime-types-book-receipt/1",
+  "description": "Historical receipt whose actions have unique or evidenced-shared attribution.",
+  "entries": [
+    {
+      "seq": 1,
+      "kind": "query",
+      "checkpoint": "checkpoint-shared",
+      "action": { "type_for": "shr" },
+      "result": ["application/x-gsb-shared"]
+    },
+    {
+      "seq": 2,
+      "kind": "query",
+      "checkpoint": "checkpoint-west",
+      "action": { "type_for": "westcat" },
+      "result": ["application/x-gsb-west"]
+    },
+    {
+      "seq": 3,
+      "kind": "query",
+      "checkpoint": "checkpoint-east",
+      "action": { "type_for": "eastcat" },
+      "result": ["application/x-gsb-east"]
+    }
+  ]
+}

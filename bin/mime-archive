@@ -1,0 +1,174 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "pathname"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+$LOAD_PATH.unshift(ROOT.join("lib").to_s)
+
+require "json"
+require "mime/types"
+require "mime/types/books"
+
+FIXTURE_BOOKS = ROOT.join("test", "fixture", "books")
+RECEIPTS = FIXTURE_BOOKS.join("receipts")
+
+def write_json(path, value)
+  require "fileutils"
+  FileUtils.mkdir_p(File.dirname(path)) unless File.directory?(File.dirname(path))
+  File.write(path, JSON.pretty_generate(value))
+end
+
+def run_demo(out_dir)
+  require "fileutils"
+  FileUtils.mkdir_p(out_dir)
+
+  puts "== GSB1109-PERSONAL-62466: reopening the handed-over classification books =="
+  puts "books: #{FIXTURE_BOOKS}"
+
+  # 1. Normal counter queries against the archive opened from both counters.
+  session = MIME::Types::Archive.new(id: "work-session")
+  session.add_book(MIME::Types::Book.load(FIXTURE_BOOKS.join("counter-west.json").to_s, id: "west"))
+  session.add_book(MIME::Types::Book.load(FIXTURE_BOOKS.join("counter-east.json").to_s, id: "east"))
+
+  puts "\n[query] merged extension lookups across both books"
+  [["foo.shr", "shared"], ["foo.bpk", "ambiguous label"], ["westcat", "west only"], ["eastcat", "east only"]].each do |filename, note|
+    types = session.type_for(filename)
+    preferred = types.first
+    provenance = preferred ? session.provenance(preferred).map(&:ref) : []
+    puts "  #{filename.inspect} (#{note}) -> #{types.map(&:to_s).inspect} preferred=#{preferred&.content_type} provenance=#{provenance.inspect}"
+  end
+
+  # 2. Continuing to receive one independent category (new book, one read).
+  new_book = session.add_book(
+    MIME::Types::Book.load(FIXTURE_BOOKS.join("ledger-new.json").to_s, id: "ledger-new")
+  )
+  new_types = session.type_for("newcat")
+  puts "\n[intake] new independent category #{new_book.id}: #{new_types.map(&:to_s).inspect}"
+
+  verification = session.cross_check
+  work_receipt = session.receipt
+  work_receipt_path = File.join(out_dir, "work-receipt.json")
+  work_receipt.write(work_receipt_path)
+  write_json(File.join(out_dir, "work-verification.json"), verification.to_h)
+  puts "\n[receipt] wrote #{work_receipt_path}"
+  puts "[burden] #{JSON.generate(work_receipt.stats)}"
+  puts "[verify] work receipt replays against current books: #{verification.ok?}"
+
+  # 3. Historical succession reconstruction for the three evidence shapes.
+  book_sources = [
+    MIME::Types::Book.load(FIXTURE_BOOKS.join("counter-west.json").to_s, id: "west"),
+    MIME::Types::Book.load(FIXTURE_BOOKS.join("counter-east.json").to_s, id: "east")
+  ]
+
+  scenarios = {
+    "succession-common" => "receipt-common.json",
+    "succession-ambiguous" => "receipt-ambiguous.json",
+    "succession-incompatible" => "receipt-incompatible.json"
+  }
+
+  scenarios.each do |artifact, receipt_file|
+    receipt = MIME::Types::Receipt.load(RECEIPTS.join(receipt_file).to_s)
+    outcome = MIME::Types::Reconciler.new(
+      MIME::Types::Archive.new(id: "reconcile-#{artifact}", books: book_sources.map { |book| duplicate_book(book) }),
+      receipt
+    ).reconcile
+
+    path = File.join(out_dir, "#{artifact}.json")
+    outcome.write(path)
+    puts "\n[reconcile] #{receipt.id} -> #{outcome.status} (wrote #{path})"
+
+    case outcome
+    when MIME::Types::Succession::Adopted
+      puts "  adopted canonical archive with #{outcome.archive.count} variants; shared: #{outcome.archive.shared_definitions.size}"
+    when MIME::Types::Succession::Ambiguous
+      alt_dir = File.join(out_dir, "alternatives")
+      outcome.write_alternatives(alt_dir)
+      outcome.alternatives.each do |alternative|
+        catalog = File.join(alt_dir, "alternative-#{alternative.label}.json")
+        reopened = MIME::Types::Book.load(catalog, id: alternative.label)
+        chosen = reopened.type_for("bpk").first
+        puts "  alternative #{alternative.label}: reopen #{catalog}"
+        puts "    bpk preferred state: #{chosen.content_type} registered=#{chosen.registered?} " \
+             "extensions=#{chosen.extensions.inspect} preferred=#{chosen.preferred_extension}"
+      end
+    when MIME::Types::Succession::Incompatible
+      outcome.reasons.each { |reason| puts "  incompatible seq #{reason["seq"]}: #{reason["reason"]}" }
+    end
+  end
+
+  puts "\nDone. Artifacts in #{out_dir}"
+end
+
+# Books are value objects backed by files; reconciliation archives need their
+# own occurrence graph, so reload a fresh book for each reconciler archive.
+def duplicate_book(book)
+  MIME::Types::Book.load(book.source, id: book.id)
+end
+
+def run_reconcile(receipt_path, book_paths, out_dir)
+  outcome = MIME::Types::Reconciler.reconcile(books: book_paths, receipt: receipt_path)
+  puts outcome.to_json
+  if outcome.ambiguous? && out_dir
+    outcome.write_alternatives(out_dir)
+    puts "Alternatives written to #{out_dir}", $stderr
+  end
+  exit(outcome.incompatible? ? 2 : 0)
+end
+
+def run_query(books_dir, extension)
+  archive = MIME::Types::Archive.open(dir: books_dir)
+  types = archive.type_for(extension)
+  puts JSON.pretty_generate(types.map { |type|
+    {
+      content_type: type.content_type,
+      registered: type.registered?,
+      extensions: type.extensions,
+      preferred_extension: type.preferred_extension,
+      provenance: archive.provenance(type).map(&:ref)
+    }
+  })
+end
+
+command = ARGV.shift || "demo"
+
+case command
+when "demo"
+  options = { out: ROOT.join("examples", "archive", "out").to_s }
+  while ARGV.any?
+    arg = ARGV.shift
+    case arg
+    when "--out" then options[:out] = ARGV.shift
+    when "-h", "--help"
+      puts "Usage: mime-archive [demo] [--out DIR] | reconcile RECEIPT BOOK... [--out DIR] | query BOOKS_DIR EXT"
+      exit 0
+    else
+      warn "Unknown argument: #{arg}"
+      exit 1
+    end
+  end
+  run_demo(options[:out])
+when "reconcile"
+  receipt_path = ARGV.shift || abort("receipt path required")
+  book_paths = []
+  out_dir = nil
+  while ARGV.any?
+    arg = ARGV.shift
+    if arg == "--out"
+      out_dir = ARGV.shift
+    else
+      book_paths << arg
+    end
+  end
+  abort("at least one book path required") if book_paths.empty?
+  run_reconcile(receipt_path, book_paths, out_dir)
+when "query"
+  books_dir = ARGV.shift || abort("books directory required")
+  extension = ARGV.shift || abort("extension required")
+  run_query(books_dir, extension)
+when "-h", "--help"
+  puts "Usage: mime-archive [demo] [--out DIR] | reconcile RECEIPT BOOK... [--out DIR] | query BOOKS_DIR EXT"
+else
+  warn "Unknown command: #{command}"
+  exit 1
+end

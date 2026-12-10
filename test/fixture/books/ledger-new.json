@@ -1,0 +1,9 @@
+[
+  {
+    "content-type": "application/x-gsb-ledger-new",
+    "encoding": "base64",
+    "extensions": ["newcat"],
+    "registered": true,
+    "docs": "Independent category appended to the long ledger"
+  }
+]

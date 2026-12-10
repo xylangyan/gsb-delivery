@@ -1,0 +1,17 @@
+{
+  "status": "incompatible",
+  "reason": "No compatible succession path exists for the recorded receipt.",
+  "reasons": [
+    {
+      "seq": 1,
+      "checkpoint": "lost-checkpoint",
+      "action": {
+        "type_for": "ghostcat"
+      },
+      "expected": [
+        "application/x-gsb-ghost"
+      ],
+      "reason": "No opened book reproduces the recorded result from its own classification."
+    }
+  ]
+}

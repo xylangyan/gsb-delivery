@@ -163,6 +163,44 @@ the types normally and then saves the registry to the cache file.
 The caching works with both full stores and columnar stores. Only the data that
 has been loaded prior to saving the cache will be stored.
 
+### Multi-Book Archives and Receipts
+
+When several handed-over classification books (independent JSON or YAML
+catalogs from different counters) are opened from one archive,
+`MIME::Types::Archive` merges them into one deterministic registry: identical
+complete definitions are stored once as a shared `MIME::Type`, while every book
+occurrence keeps its book id and original 1-based occurrence number
+(`MIME::Types::Book::Entry#number`). Extension and content-type queries cover
+every opened book, and the priority-sorted preferred result is independent of
+book opening order.
+
+```ruby
+archive = MIME::Types::Archive.new(books: [
+  MIME::Types::Book.load("counter-west.json", id: "west"),
+  MIME::Types::Book.load("counter-east.json", id: "east")
+])
+
+archive.type_for("foo.bpk")          # all variants from every book, priority sorted
+archive.provenance(archive.preferred("bpk")) # occurrence links with book id and number
+archive.receipt.stats                # files/bytes/records read and items issued
+archive.cross_check                  # replay recorded actions against the current books
+```
+
+A historical receipt that records only the returned values (not the counter) is
+reconciled with `MIME::Types::Reconciler`. It returns an
+`MIME::Types::Succession::Adopted` history when the evidence is unique or the
+shared records are identical, an `MIME::Types::Succession::Ambiguous` result
+with exactly two complete, JSON-reopenable alternatives when attribution cannot
+be proven, or an `MIME::Types::Succession::Incompatible` result when no
+compatible succession exists. `MIME::Types::Ledger` appends one independent
+category at a time without re-reading verified books; the read and issue burden
+remains auditable on its receipt.
+
+A worked scenario with two counters, a shared definition, an ambiguous
+receipt, and an incompatible receipt is provided under
+[`examples/archive`](examples/archive/README.md) and can be replayed with
+`ruby bin/mime-archive demo`.
+
 ## mime-types Modified Semantic Versioning
 
 The mime-types library has one version number, but this single version number

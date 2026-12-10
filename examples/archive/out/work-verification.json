@@ -1,0 +1,115 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "seq": 3,
+      "kind": "query",
+      "action": {
+        "type_for": "foo.shr"
+      },
+      "expected": [
+        "application/x-gsb-shared"
+      ],
+      "current": [
+        "application/x-gsb-shared"
+      ],
+      "ok": true,
+      "error": null
+    },
+    {
+      "seq": 4,
+      "kind": "query",
+      "action": {
+        "type_for": "foo.bpk"
+      },
+      "expected": [
+        "application/x-gsb-bundle",
+        "application/x-gsb-bundle"
+      ],
+      "current": [
+        "application/x-gsb-bundle",
+        "application/x-gsb-bundle"
+      ],
+      "ok": true,
+      "error": null
+    },
+    {
+      "seq": 5,
+      "kind": "query",
+      "action": {
+        "type_for": "westcat"
+      },
+      "expected": [
+        "application/x-gsb-west"
+      ],
+      "current": [
+        "application/x-gsb-west"
+      ],
+      "ok": true,
+      "error": null
+    },
+    {
+      "seq": 6,
+      "kind": "query",
+      "action": {
+        "type_for": "eastcat"
+      },
+      "expected": [
+        "application/x-gsb-east"
+      ],
+      "current": [
+        "application/x-gsb-east"
+      ],
+      "ok": true,
+      "error": null
+    },
+    {
+      "seq": 8,
+      "kind": "query",
+      "action": {
+        "type_for": "newcat"
+      },
+      "expected": [
+        "application/x-gsb-ledger-new"
+      ],
+      "current": [
+        "application/x-gsb-ledger-new"
+      ],
+      "ok": true,
+      "error": null
+    }
+  ],
+  "intake_checks": [
+    {
+      "seq": 1,
+      "kind": "open",
+      "action": {
+        "add_book": "west",
+        "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-west.json"
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "seq": 2,
+      "kind": "open",
+      "action": {
+        "add_book": "east",
+        "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-east.json"
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "seq": 7,
+      "kind": "open",
+      "action": {
+        "add_book": "ledger-new",
+        "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/ledger-new.json"
+      },
+      "ok": true,
+      "error": null
+    }
+  ],
+  "missing_provenance": []
+}

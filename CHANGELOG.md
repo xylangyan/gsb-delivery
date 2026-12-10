@@ -2,6 +2,22 @@
 
 ## NEXT / YYYY-MM-DD
 
+### Added
+
+- Added a multi-book archive workflow for reopening several handed-over
+  classification catalogs from one archive (`MIME::Types::Book`,
+  `MIME::Types::Archive`, `MIME::Types::Receipt`, `MIME::Types::Reconciler`,
+  `MIME::Types::Ledger` under `lib/mime/types/books.rb`). Identical shared
+  definitions are stored once while each book keeps its lookup state and
+  original occurrence numbers; merged extension and content-type queries are
+  deterministic and cover every opened book. Work receipts record actions,
+  provenance, and read/issue burden and can be replayed for cross-checking.
+  Historical receipts are reconciled into an adopted common history, exactly
+  two complete reopenable alternatives when attribution is ambiguous, or an
+  explicit incompatible-succession result. Includes the `bin/mime-archive`
+  demo/CLI, a worked scenario under `examples/archive/`, and
+  `test/test_mime_books.rb`.
+
 ### Governance
 
 As of 2025-10-15, all contribution commits require `Signed-off-by` trailers to

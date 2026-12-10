@@ -1,0 +1,167 @@
+{
+  "id": "work-session-work",
+  "format": "mime-types-book-receipt/1",
+  "entries": [
+    {
+      "seq": 1,
+      "kind": "open",
+      "action": {
+        "add_book": "west",
+        "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-west.json"
+      },
+      "result": {
+        "entries": 3,
+        "fingerprint": "b7498f70dcb2df3ba34646c568016c2100da974eed9dfa74648bd937e9e9e0f5"
+      },
+      "io": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-west.json",
+        "kind": "file",
+        "bytes": 439,
+        "reads": 1,
+        "records": 3
+      },
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 2,
+      "kind": "open",
+      "action": {
+        "add_book": "east",
+        "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-east.json"
+      },
+      "result": {
+        "entries": 3,
+        "fingerprint": "224edb5b49114f5ea429576ecf883ef81172b21f3268cd2c58bb9986436852af"
+      },
+      "io": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/counter-east.json",
+        "kind": "file",
+        "bytes": 447,
+        "reads": 1,
+        "records": 3
+      },
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 3,
+      "kind": "query",
+      "action": {
+        "type_for": "foo.shr"
+      },
+      "result": [
+        "application/x-gsb-shared"
+      ],
+      "provenance": [
+        {
+          "book_id": "west",
+          "number": 1,
+          "content_type": "application/x-gsb-shared"
+        },
+        {
+          "book_id": "east",
+          "number": 1,
+          "content_type": "application/x-gsb-shared"
+        }
+      ],
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 4,
+      "kind": "query",
+      "action": {
+        "type_for": "foo.bpk"
+      },
+      "result": [
+        "application/x-gsb-bundle",
+        "application/x-gsb-bundle"
+      ],
+      "provenance": [
+        {
+          "book_id": "west",
+          "number": 2,
+          "content_type": "application/x-gsb-bundle"
+        },
+        {
+          "book_id": "east",
+          "number": 2,
+          "content_type": "application/x-gsb-bundle"
+        }
+      ],
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 5,
+      "kind": "query",
+      "action": {
+        "type_for": "westcat"
+      },
+      "result": [
+        "application/x-gsb-west"
+      ],
+      "provenance": [
+        {
+          "book_id": "west",
+          "number": 3,
+          "content_type": "application/x-gsb-west"
+        }
+      ],
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 6,
+      "kind": "query",
+      "action": {
+        "type_for": "eastcat"
+      },
+      "result": [
+        "application/x-gsb-east"
+      ],
+      "provenance": [
+        {
+          "book_id": "east",
+          "number": 3,
+          "content_type": "application/x-gsb-east"
+        }
+      ],
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 7,
+      "kind": "open",
+      "action": {
+        "add_book": "ledger-new",
+        "source": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/ledger-new.json"
+      },
+      "result": {
+        "entries": 1,
+        "fingerprint": "0258e8086ab821e3d0b3e68512088613cac6781e0fe7ac3e4ba13a3a2185a03c"
+      },
+      "io": {
+        "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-62466/workspace/test/fixture/books/ledger-new.json",
+        "kind": "file",
+        "bytes": 207,
+        "reads": 1,
+        "records": 1
+      },
+      "at": "2026-12-10T21:02:51Z"
+    },
+    {
+      "seq": 8,
+      "kind": "query",
+      "action": {
+        "type_for": "newcat"
+      },
+      "result": [
+        "application/x-gsb-ledger-new"
+      ],
+      "provenance": [
+        {
+          "book_id": "ledger-new",
+          "number": 1,
+          "content_type": "application/x-gsb-ledger-new"
+        }
+      ],
+      "at": "2026-12-10T21:02:51Z"
+    }
+  ]
+}
