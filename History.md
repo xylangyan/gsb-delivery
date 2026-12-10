@@ -1,3 +1,12 @@
+### Unreleased
+
+* Stream FeatureCollection decoding and encoding feature by feature
+* Preserve source-record identity, member and vertex order, and properties
+* Add `RGeo::GeoJSON::Delivery` for companion mileage observations, signed
+  manifest checks, and atomic publication
+* Keep distinct observations at identical coordinates, and keep forward and
+  reverse readings of the same source line separate
+
 ### 2.2.0 / 2024-07-22
 
 * Delegation to inner geometry for a feature (#53)

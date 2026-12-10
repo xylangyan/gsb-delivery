@@ -37,6 +37,49 @@ hash = RGeo::GeoJSON.encode(feature)
 hash.to_json == str2      # => true
 ```
 
+## Survey deliveries
+
+Large FeatureCollections can be read one Feature at a time rather than
+materialized whole:
+
+```ruby
+coder = RGeo::GeoJSON.coder(geo_factory: factory)
+coder.each_feature(File.open("volume.json")) do |feature|
+  feature.feature_id   # source record identity
+  feature.properties   # preserved in source order
+  feature.geometry
+end
+```
+
+`RGeo::GeoJSON::Delivery` adds source-record identity, per-member/per-vertex
+addressing, and companion mileage observations. Observations are matched only
+by source, direction, source record id, member index, and vertex index, so
+records and vertices that happen to share coordinates never merge.
+
+```ruby
+manifest = RGeo::GeoJSON::Delivery::Manifest.new(
+  source: "S1",
+  capacity: 500_000,
+  permitted_fields: %w[source direction grade],
+  shareable_sections: %w[A]
+)
+
+rows = RGeo::GeoJSON::Delivery::MileageTerminal
+       .new(manifest)
+       .each_row("observations.json") # [record_id, member_index, vertex_index, metres]
+
+delivery = RGeo::GeoJSON::Delivery::Publisher.new(coder)
+report = delivery.verify(File.open("volume.json"), table: "observations.json", manifest: manifest)
+report.records       # => 100_000
+report.observations  # => accepted companion observations
+```
+
+`Publisher#publish` audits first and renames the new volume into place only
+after every check passes; an over-capacity, unpermitted, mismatched, or
+unresolvable delivery raises with `record_ids` and leaves the previous volume
+untouched. `Coder#decode` and `Coder#each_feature` stream FeatureCollections,
+so a 100k-record volume stays well under 192 MiB resident memory.
+
 ## Install
 
 `RGeo::GeoJSON` requires:

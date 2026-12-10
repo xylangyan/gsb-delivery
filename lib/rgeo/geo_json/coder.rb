@@ -29,6 +29,24 @@ module RGeo
         @num_coordinates += 1 if @geo_factory.property(:has_m_coordinate)
       end
 
+      # Core: Streams a FeatureCollection to JSON without materializing the
+      # complete collection. Geometries are encoded one feature at a time.
+      def encode_to_io(object, io)
+        if @entity_factory.is_feature_collection?(object)
+          io.write('{"type":"FeatureCollection","features":[')
+          first = true
+          @entity_factory.map_feature_collection(object) do |feature|
+            io.write(",") unless first
+            io.write(JsonIO.generate(encode_feature(feature)))
+            first = false
+          end
+          io.write("]}")
+        else
+          io.write(JsonIO.generate(encode(object)))
+        end
+        io
+      end
+
       # Encode the given object as GeoJSON. The object may be one of the
       # geometry objects specified in RGeo::Feature, or an appropriate
       # GeoJSON wrapper entity supported by this coder's entity factory.
@@ -58,15 +76,66 @@ module RGeo
       # Decode an object from GeoJSON. The input may be a JSON hash, a
       # String, or an IO object from which to read the JSON string.
       # If an error occurs, nil is returned.
+      #
+      # Feature collections are scanned incrementally, so large volumes do not
+      # require materializing the complete JSON document.
       def decode(input)
-        if input.is_a?(IO)
-          input = input.read rescue nil
+        if input.is_a?(Hash)
+          return decode_hash(input)
         end
-        if input.is_a?(String)
-          input = MultiJson.load(input)
-        end
-        return unless input.is_a?(Hash)
 
+        stream = FeatureStream.new(input, coder: self)
+        decoded_features = []
+        stream.each_feature do |feature|
+          decoded = decode_feature(feature)
+          decoded_features << decoded if decoded
+        end
+        if stream.feature_collection?
+          @entity_factory.feature_collection(decoded_features)
+        else
+          decode_hash(stream.to_h)
+        end
+      rescue RGeo::Error::ParseError
+        nil
+      end
+
+      # Yields each Feature decoded from the input, in source order, without
+      # retaining the complete volume. Returns an Enumerator when no block is
+      # given.
+      def each_feature(input)
+        return enum_for(:each_feature, input) unless block_given?
+
+        if input.is_a?(FeatureCollection)
+          input.each { |feature| yield feature }
+          return self
+        end
+
+        stream = FeatureStream.new(input, coder: self)
+        stream.each_feature do |feature|
+          decoded = decode_feature(feature)
+          yield decoded if decoded
+        end
+        self
+      end
+
+      # Decodes a single GeoJSON Feature hash. Returns nil when its geometry
+      # cannot be decoded.
+      def decode_feature_hash(input)
+        decode_feature(input)
+      end
+
+      # Returns the RGeo::Feature::Factory used to generate geometry objects.
+
+      attr_reader :geo_factory
+
+      # Returns the RGeo::GeoJSON::EntityFactory used to generate GeoJSON
+      # wrapper entities.
+
+      attr_reader :entity_factory
+
+      private
+
+      def decode_hash(input)
         case input["type"]
         when "FeatureCollection"
           features = input["features"]
@@ -84,17 +153,6 @@ module RGeo
           decode_geometry(input)
         end
       end
-
-      # Returns the RGeo::Feature::Factory used to generate geometry objects.
-
-      attr_reader :geo_factory
-
-      # Returns the RGeo::GeoJSON::EntityFactory used to generate GeoJSON
-      # wrapper entities.
-
-      attr_reader :entity_factory
-
-      private
 
       def encode_feature(object)
         json = {
