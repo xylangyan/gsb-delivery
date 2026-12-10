@@ -371,6 +371,78 @@ Conversion rate
 Searchjoy::Search.rollup("Search conversion rate") { |r| r.average("(converted_at IS NOT NULL)::int") }
 ```
 
+## Day Ledger Reconciliation
+
+In addition to numeric rollups, the gem ships a UTC day-ledger reconciliation
+layer (`Rollup::Ledger`) for inventory-style daily accounts built from signed
+receipts and time-slice evidence. It keeps four published outcomes distinct:
+
+- `empty` — the UTC day genuinely has no details and no evidence; a stale
+  published amount is cleared instead of retained.
+- `explicit_null` — a signed receipt explicitly declares the day value absent.
+- `zero` — the jointly verified day total is exactly `0`.
+- `pending` — part of the day is still unverified, or the surviving evidence
+  is compatible with several day values; the report carries the feasible
+  range and the verified/unverified periods.
+- `confirmed` — the valid signed receipts and physical tickets jointly determine
+  one actual day value, with the true source chain attached.
+- `conflict` — the records have no common explanation; the conflicting
+  receipts and constraints are listed.
+
+Overlapping receipts are interval count/amount constraints against the same
+day ledger and apply jointly; they are never summed as separate transactions.
+Revocation cancels only the named real tickets (and, for a withdrawn slice, the
+receipt that names them); reconciliation is recomputed from the current set of
+valid signed evidence. Re-posting an identical signed receipt is idempotent and
+does not advance the latest published version. A cross-day correction publishes
+atomically, in one transaction, only the UTC days and coverage segments it
+actually proves; unaffected dates are not rewritten. Published day accounts
+can be reopened from the original signed receipts.
+
+```ruby
+ledger = Rollup::Ledger::DailyLedger.new(
+  zone: "inventory",
+  store: Rollup::Ledger::MemoryStore.new,          # or ActiveRecordStore::Store
+  mirror: Rollup::Ledger::MemoryRollupMirror.new   # or ActiveRecordStore::RollupMirror
+)
+
+day = Date.new(2026, 1, 3)
+
+# A signed time-slice receipt covering the first half of the UTC day.
+ledger.submit_receipt(
+  Rollup::Ledger::Receipt.slice(
+    id: "R-MORNING", date: day, start_hour: 0, end_hour: 12,
+    count: 1, amount: 100
+  )
+)
+
+report = ledger.recalculate(day)
+report.state          # :pending (the afternoon is still unverified)
+report.feasible_range # [100, Float::INFINITY]
+report.unverified_periods
+# => [{start: "2026-01-03T12:00:00Z", end: "2026-01-04T00:00:00Z"}]
+
+# Two overlapping historical receipts jointly prove the same full-day total.
+ledger.submit_receipt(Rollup::Ledger::Receipt.historical(id: "H1", date: day, count: 2, amount: 600))
+ledger.submit_receipt(Rollup::Ledger::Receipt.historical(id: "H2", date: day, count: 2, amount: 600))
+ledger.recalculate(day).state # :confirmed
+```
+
+With Active Record, create the ledger tables once and mirror definitive values
+into the standard `rollups` day buckets:
+
+```ruby
+Rollup::Ledger::ActiveRecordStore::Schema.create!
+ledger = Rollup::Ledger::DailyLedger.new(
+  store: Rollup::Ledger::ActiveRecordStore::Store.new,
+  mirror: Rollup::Ledger::ActiveRecordStore::RollupMirror.new
+)
+ledger.audit(day) # cross-checks publications, day buckets, receipts and physical storage
+```
+
+The full behavior is covered by `test/ledger_test.rb` and
+`test/ledger_active_record_test.rb` (SQLite).
+
 ## History
 
 View the [changelog](https://github.com/ankane/rollup/blob/master/CHANGELOG.md)
