@@ -228,9 +228,12 @@ def convert_vector(
         conversion_function(o) for o in r_vec.value
     ]
 
-    # If it has the name attribute, use a dict instead
+    # If it has the name attribute, use a dict instead. Duplicated names
+    # cannot be represented in a dictionary without losing the extra
+    # occurrences, so the positional list is kept in that case; the
+    # dataframe constructor restores the original labels positionally.
     field_names = attrs.get("names")
-    if field_names is not None:
+    if field_names is not None and len(set(field_names)) == len(field_names):
         value = dict(zip(field_names, value, strict=True))
 
     return value
@@ -445,9 +448,17 @@ def _dataframe_column_transform(source: Any) -> Any:  # noqa: ANN401
 
 
 def dataframe_constructor(
-    obj: Mapping[str, Any],
+    obj: Mapping[str, Any] | Sequence[Any],
     attrs: Mapping[str, Any],
 ) -> pd.DataFrame:
+
+    field_names = attrs.get("names")
+    duplicated_names = (
+        isinstance(obj, Sequence)
+        and not isinstance(obj, (str, bytes))
+        and field_names is not None
+        and len(field_names) == len(obj)
+    )
 
     match obj:
         case {}:
@@ -457,10 +468,21 @@ def dataframe_constructor(
                 for key, val in obj.items()
             }
         case [*_]:
-            columns = None
-            obj = [
-                _dataframe_column_transform(val) for val in obj
-            ]
+            if duplicated_names:
+                # Duplicated names cannot be held in a dictionary, so the
+                # converted vector keeps its positional order. Build the
+                # frame with unique placeholder keys to preserve the column
+                # dtypes and restore the original labels afterwards.
+                columns = None
+                obj = {
+                    position: _dataframe_column_transform(val)
+                    for position, val in enumerate(obj)
+                }
+            else:
+                columns = None
+                obj = [
+                    _dataframe_column_transform(val) for val in obj
+                ]
 
     row_names = attrs["row.names"]
 
@@ -476,7 +498,14 @@ def dataframe_constructor(
         else row_names
     )
 
-    return pd.DataFrame(obj, columns=columns, index=index)
+    dataframe = pd.DataFrame(obj, columns=columns, index=index)
+
+    # Restore the original, possibly duplicated, column labels occurrence
+    # by occurrence.
+    if duplicated_names:
+        dataframe.columns = pd.Index(list(field_names))
+
+    return dataframe
 
 
 def _factor_constructor_internal(
@@ -646,6 +675,13 @@ class UnresolvedReference:
     index: int
 
 
+class _ConversionInProgress:
+    """Sentinel marking an object whose conversion has not finished."""
+
+
+_CONVERSION_IN_PROGRESS: Final = _ConversionInProgress()
+
+
 class SimpleConverter(Converter):
     """
     Class converting R objects to Python objects.
@@ -705,6 +741,15 @@ class SimpleConverter(Converter):
     def _reset(self) -> None:
         self.references: MutableMapping[int, Any] = {}
         self.default_encoding_used = self.default_encoding
+        # Identifiers of the objects whose conversion, including the
+        # application of their constructors, has already finished. While an
+        # object is being built, its identifier is held in ``references`` as
+        # a placeholder so that shared references are not converted twice.
+        self._converted_ids: set[int] = set()
+        # Identifiers of the objects whose class constructors have already
+        # been entered, so a nested conversion of the same object does not
+        # run them a second time.
+        self._constructed_ids: set[int] = set()
 
     @override
     def convert(
@@ -727,15 +772,22 @@ class SimpleConverter(Converter):
         else:
             obj = data
 
-        attrs = convert_attrs(obj, self._convert_next)
-
         reference_id = id(obj)
 
-        # Return the value if previously referenced
-        value: Any = self.references.get(id(obj))
-        if value is not None:
-            pass
+        # A shared reference points to an object whose conversion, including
+        # its constructors, is already complete. Reusing its value keeps the
+        # shared dictionary and type semantics of the original object.
+        if reference_id in self._converted_ids:
+            return self.references[reference_id]
 
+        # Mark the object as being converted before recursing into its
+        # attributes and contents, so that shared references reuse this
+        # conversion instead of producing independent copies.
+        self.references[reference_id] = _CONVERSION_IN_PROGRESS
+
+        attrs = convert_attrs(obj, self._convert_next)
+
+        value: Any
         if obj.info.type == parser.RObjectType.SYM:
 
             # Return the internal string
@@ -867,16 +919,25 @@ class SimpleConverter(Converter):
 
         elif obj.info.type == parser.RObjectType.REF:
 
-            # Return the referenced value
-            value = self.references.get(id(obj.referenced_object))
-            if value is None:
-                reference_id = id(obj.referenced_object)
-                assert obj.referenced_object is not None
-                self.references[reference_id] = UnresolvedReference(
+            referenced = obj.referenced_object
+            assert referenced is not None
+            referenced_id = id(referenced)
+
+            if referenced_id in self._converted_ids:
+                # Reuse the published conversion of the shared object
+                value = self.references[referenced_id]
+            elif (
+                self.references.get(referenced_id)
+                is _CONVERSION_IN_PROGRESS
+            ):
+                # Reference cycle: the target object is still being built
+                value = UnresolvedReference(
                     self.references,
-                    reference_id,
+                    referenced_id,
                 )
-                value = self._convert_next(obj.referenced_object)
+            else:
+                self.references[referenced_id] = _CONVERSION_IN_PROGRESS
+                value = self._convert_next(referenced)
 
         elif obj.info.type == parser.RObjectType.NILVALUE:
 
@@ -886,44 +947,69 @@ class SimpleConverter(Converter):
             msg = f"Type {obj.info.type} not implemented"
             raise NotImplementedError(msg)
 
-        if obj.info.object and attrs is not None:
-            classname = attrs.get("class", ())
-            for i, c in enumerate(classname):
-
-                constructor = self.constructor_dict.get(c, None)
-
-                new_value = (
-                    constructor(value, attrs)
-                    if constructor
-                    else NotImplemented
-                )
-
-                if new_value is NotImplemented:
-                    missing_msg = (
-                        f"Missing constructor for R class \"{c}\". "
-                    )
-
-                    if len(classname) > (i + 1):
-                        solution_msg = (
-                            f"The constructor for class "
-                            f"\"{classname[i+1]}\" will be "
-                            f"used instead."
-                        )
-                    else:
-                        solution_msg = (
-                            "The underlying R object is "
-                            "returned instead."
-                        )
-
-                    warnings.warn(
-                        missing_msg + solution_msg,
-                        stacklevel=1,
-                    )
-                else:
-                    value = new_value
-                    break
+        value = self._apply_constructors(obj, attrs, value)
 
         self.references[reference_id] = value
+        self._converted_ids.add(reference_id)
+
+        return value
+
+    def _apply_constructors(
+        self,
+        obj: parser.RObject,
+        attrs: Mapping[str, Any],
+        value: Any,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        """Apply the class constructors declared for an R object."""
+        if not obj.info.object or attrs is None:
+            return value
+
+        reference_id = id(obj)
+
+        # A shared occurrence reaches the published value through the
+        # references table. If the in-house constructor of this occurrence
+        # was already entered during this conversion, never run it again:
+        # nested conversions keep the value produced by the original
+        # declaration and its attributes.
+        if reference_id in self._constructed_ids:
+            return value
+
+        self._constructed_ids.add(reference_id)
+
+        classname = attrs.get("class", ())
+        for i, c in enumerate(classname):
+
+            constructor = self.constructor_dict.get(c, None)
+
+            new_value = (
+                constructor(value, attrs)
+                if constructor
+                else NotImplemented
+            )
+
+            if new_value is NotImplemented:
+                missing_msg = (
+                    f"Missing constructor for R class \"{c}\". "
+                )
+
+                if len(classname) > (i + 1):
+                    solution_msg = (
+                        f"The constructor for class "
+                        f"\"{classname[i+1]}\" will be "
+                        f"used instead."
+                    )
+                else:
+                    solution_msg = (
+                        "The underlying R object is "
+                        "returned instead."
+                    )
+
+                warnings.warn(
+                    missing_msg + solution_msg,
+                    stacklevel=1,
+                )
+            else:
+                return new_value
 
         return value
 

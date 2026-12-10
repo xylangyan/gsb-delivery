@@ -13,7 +13,14 @@ import pytest
 import xarray
 
 import rdata
-from rdata.missing import R_FLOAT_NA
+from rdata.conversion._conversion import (  # noqa: SLF001
+    dataframe_constructor as _dataframe_constructor,
+    ordered_constructor as _ordered_constructor,
+)
+from rdata.conversion.to_r import build_r_char, build_r_list, build_r_object
+from rdata.missing import R_FLOAT_NA, R_INT_NA
+from rdata.parser import RData, RObject
+from rdata.unparser import unparse_data
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -1045,6 +1052,382 @@ def test_dataframe_float_with_na_nan(
         index=index,
     )
     pd.testing.assert_frame_equal(dataset_object, reference)
+
+
+# ---------------------------------------------------------------------------
+# Helpers for building valid in-memory R objects without requiring R itself.
+# ---------------------------------------------------------------------------
+
+def _r_symbol(name: str) -> RObject:
+    return build_r_object(
+        rdata.parser.RObjectType.SYM,
+        value=build_r_char(name, encoding="utf-8"),
+    )
+
+
+def _r_str_vec(values: list[str]) -> RObject:
+    return build_r_object(
+        rdata.parser.RObjectType.STR,
+        value=[build_r_char(v, encoding="utf-8") for v in values],
+    )
+
+
+def _r_int_vec(
+    values: list[int],
+    mask: list[bool] | None = None,
+) -> RObject:
+    return build_r_object(
+        rdata.parser.RObjectType.INT,
+        value=np.ma.array(
+            data=values,
+            mask=mask,
+            fill_value=R_INT_NA,
+            dtype=np.int32,
+        ),
+    )
+
+
+def _r_ordered_factor(
+    codes: list[int],
+    mask: list[bool],
+    levels: list[str],
+    levels_object: RObject | None = None,
+) -> RObject:
+    attributes = build_r_list([
+        (_r_symbol("levels"), levels_object or _r_str_vec(levels)),
+        (_r_symbol("class"), _r_str_vec(["ordered"])),
+    ])
+    return build_r_object(
+        rdata.parser.RObjectType.INT,
+        value=np.ma.array(
+            data=codes,
+            mask=mask,
+            fill_value=R_INT_NA,
+            dtype=np.int32,
+        ),
+        is_object=True,
+        attributes=attributes,
+    )
+
+
+def _default_row_names(n_rows: int) -> RObject:
+    return _r_int_vec([R_INT_NA, -n_rows], mask=[True, False])
+
+
+def _grade_dataframe_object() -> RObject:
+    # Two columns share the literal label "grade": a nullable integer one
+    # and an ordered manual rating, followed by "grade.1".
+    integer_grade = _r_int_vec([7, 0], mask=[False, True])
+    ordered_grade = _r_ordered_factor(
+        [2, 0],
+        [False, True],
+        ["Low", "High", "Hold"],
+    )
+    third_column = _r_int_vec([1, 2])
+    attributes = build_r_list([
+        (_r_symbol("names"), _r_str_vec(["grade", "grade", "grade.1"])),
+        (_r_symbol("class"), _r_str_vec(["data.frame"])),
+        (_r_symbol("row.names"), _default_row_names(2)),
+    ])
+    return build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[integer_grade, ordered_grade, third_column],
+        is_object=True,
+        attributes=attributes,
+    )
+
+
+def _serialize_and_parse(r_object: RObject) -> RData:
+    r_data = rdata.parser.RData(
+        rdata.parser.RVersions(3, 0x30500, 0x30500),
+        rdata.parser.RExtraInfo("UTF-8"),
+        r_object,
+    )
+    raw = unparse_data(r_data, file_format="xdr", file_type="rds")
+    return rdata.parser.parse_data(raw, extension=".rds")
+
+
+def test_dataframe_duplicate_column_names() -> None:
+    """All occurrences of duplicated column labels, rows and dtypes survive."""
+    parsed = _serialize_and_parse(_grade_dataframe_object())
+    dataframe = rdata.conversion.convert(parsed)
+
+    assert list(dataframe.columns) == ["grade", "grade", "grade.1"]
+    assert isinstance(dataframe.index, pd.RangeIndex)
+    assert list(dataframe.index) == [1, 2]
+
+    integer_grade = dataframe.iloc[:, 0]
+    ordered_grade = dataframe.iloc[:, 1]
+    third_column = dataframe.iloc[:, 2]
+
+    assert integer_grade.dtype == pd.Int32Dtype()
+    assert integer_grade.tolist() == [7, pd.NA]
+
+    assert isinstance(ordered_grade.dtype, pd.CategoricalDtype)
+    assert ordered_grade.cat.ordered is True
+    # The never observed "Hold" level is still part of the dictionary
+    assert list(ordered_grade.cat.categories) == ["Low", "High", "Hold"]
+    assert ordered_grade.iloc[0] == "High"
+    assert pd.isna(ordered_grade.iloc[1])
+
+    assert third_column.dtype == pd.Int32Dtype()
+    assert third_column.tolist() == [1, 2]
+
+
+def test_dataframe_duplicate_column_names_reopen_and_rewrite() -> None:
+    """The read frame and an edited rewrite reopen with the current library."""
+    parsed = _serialize_and_parse(_grade_dataframe_object())
+    dataframe = rdata.conversion.convert(parsed)
+
+    # Editing one occurrence must not touch the other same-named column.
+    dataframe.iloc[0, 0] = 9
+    r_data = rdata.conversion.convert_python_to_r_data(dataframe)
+    raw = unparse_data(r_data, file_format="xdr", file_type="rds")
+    rewritten = rdata.conversion.convert(
+        rdata.parser.parse_data(raw, extension=".rds"),
+    )
+
+    assert list(rewritten.columns) == ["grade", "grade", "grade.1"]
+    assert rewritten.iloc[:, 0].tolist() == [9, pd.NA]
+    assert rewritten.iloc[:, 0].dtype == pd.Int32Dtype()
+
+    ordered_grade = rewritten.iloc[:, 1]
+    assert ordered_grade.cat.ordered is True
+    assert list(ordered_grade.cat.categories) == ["Low", "High", "Hold"]
+    assert ordered_grade.iloc[0] == "High"
+    assert pd.isna(ordered_grade.iloc[1])
+
+    assert rewritten.iloc[:, 2].tolist() == [1, 2]
+    assert list(rewritten.index) == [1, 2]
+
+
+def test_named_vector_with_duplicate_names_stays_positional() -> None:
+    """Duplicated names keep positional order instead of a dict."""
+    duplicated = build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[_r_int_vec([1]), _r_int_vec([2])],
+        attributes=build_r_list([
+            (_r_symbol("names"), _r_str_vec(["x", "x"])),
+        ]),
+    )
+    duplicated_value = rdata.conversion.convert(
+        rdata.parser.RData(
+            rdata.parser.RVersions(3, 0x30500, 0x30500),
+            rdata.parser.RExtraInfo("UTF-8"),
+            duplicated,
+        ),
+    )
+    assert isinstance(duplicated_value, list)
+    assert len(duplicated_value) == 2
+
+    unique = build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[_r_int_vec([1]), _r_int_vec([2])],
+        attributes=build_r_list([
+            (_r_symbol("names"), _r_str_vec(["x", "y"])),
+        ]),
+    )
+    unique_value = rdata.conversion.convert(
+        rdata.parser.RData(
+            rdata.parser.RVersions(3, 0x30500, 0x30500),
+            rdata.parser.RExtraInfo("UTF-8"),
+            unique,
+        ),
+    )
+    assert isinstance(unique_value, dict)
+    assert list(unique_value.keys()) == ["x", "y"]
+
+
+def test_shared_factor_dictionary_is_converted_once() -> None:
+    """Shared factor occurrences reuse one conversion and stay independent."""
+    shared_levels = _r_str_vec(["Low", "High", "Hold"])
+    first = _r_ordered_factor(
+        [2, 0], [False, True], ["Low", "High", "Hold"], shared_levels,
+    )
+    second = _r_ordered_factor(
+        [1, 3], [False, False], ["Low", "High", "Hold"], shared_levels,
+    )
+
+    calls = {"ordered": 0}
+
+    def counting_ordered(
+        obj: Any,  # noqa: ANN401
+        attrs: Any,  # noqa: ANN401
+    ) -> pd.Categorical:
+        calls["ordered"] += 1
+        return _ordered_constructor(obj, attrs)
+
+    constructor_dict = {
+        **rdata.conversion.DEFAULT_CLASS_MAP,
+        "ordered": counting_ordered,
+    }
+
+    # The same parsed factor object is referenced from two positions.
+    vector = build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[first, first],
+    )
+    converter = rdata.conversion.SimpleConverter(constructor_dict)
+    converted = converter.convert(
+        rdata.parser.RData(
+            rdata.parser.RVersions(3, 0x30500, 0x30500),
+            rdata.parser.RExtraInfo("UTF-8"),
+            vector,
+        ),
+    )
+
+    assert converted[0] is converted[1]
+    assert calls["ordered"] == 1
+
+    # Two distinct factors share the dictionary but keep independent values.
+    dataframe_attributes = build_r_list([
+        (_r_symbol("names"), _r_str_vec(["grade", "grade"])),
+        (_r_symbol("class"), _r_str_vec(["data.frame"])),
+        (_r_symbol("row.names"), _default_row_names(2)),
+    ])
+    dataframe_object = build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[first, second],
+        is_object=True,
+        attributes=dataframe_attributes,
+    )
+    dataframe = converter.convert(
+        rdata.parser.RData(
+            rdata.parser.RVersions(3, 0x30500, 0x30500),
+            rdata.parser.RExtraInfo("UTF-8"),
+            dataframe_object,
+        ),
+    )
+    assert list(dataframe.iloc[:, 0].cat.categories) == ["Low", "High", "Hold"]
+    assert list(dataframe.iloc[:, 1].cat.categories) == ["Low", "High", "Hold"]
+    assert dataframe.iloc[0, 0] == "High"
+    assert pd.isna(dataframe.iloc[1, 0])
+    assert dataframe.iloc[:, 1].tolist() == ["Low", "Hold"]
+
+
+def test_notimplemented_outer_constructor_keeps_inner_construction() -> None:
+    """A NotImplemented outer class falls back without re-running columns."""
+    ordered_grade = _r_ordered_factor(
+        [2, 0],
+        [False, True],
+        ["Low", "High", "Hold"],
+    )
+    integer_grade = _r_int_vec([7, 0], mask=[False, True])
+    attributes = build_r_list([
+        (_r_symbol("names"), _r_str_vec(["grade", "grade.1"])),
+        (
+            _r_symbol("class"),
+            _r_str_vec(["factory_subclass", "data.frame"]),
+        ),
+        (_r_symbol("row.names"), _default_row_names(2)),
+    ])
+    dataframe_object = build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[ordered_grade, integer_grade],
+        is_object=True,
+        attributes=attributes,
+    )
+
+    ordered_calls = {"ordered": 0}
+    dataframe_calls = {"data.frame": 0}
+    holder: dict[str, rdata.conversion.SimpleConverter] = {}
+
+    def counting_ordered(
+        obj: Any,  # noqa: ANN401
+        attrs: Any,  # noqa: ANN401
+    ) -> pd.Categorical:
+        ordered_calls["ordered"] += 1
+        return _ordered_constructor(obj, attrs)
+
+    def counting_dataframe(
+        obj: Any,  # noqa: ANN401
+        attrs: Any,  # noqa: ANN401
+    ) -> pd.DataFrame:
+        # Force re-entry of the column already converted in-house.
+        converter_ = holder["converter"]
+        re_entered = converter_._convert_next(ordered_grade)  # noqa: SLF001
+        assert isinstance(re_entered, pd.Categorical)
+        dataframe_calls["data.frame"] += 1
+        return _dataframe_constructor(obj, attrs)
+
+    def not_implemented_constructor(
+        obj: Any,  # noqa: ANN401
+        attrs: Any,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        # The first column was already converted before this outer class
+        # constructor was entered; re-entering it must not convert it again.
+        converter_ = holder["converter"]
+        re_entered = converter_._convert_next(ordered_grade)  # noqa: SLF001
+        assert isinstance(re_entered, pd.Categorical)
+        return NotImplemented
+
+    converter = rdata.conversion.SimpleConverter({
+        "factory_subclass": not_implemented_constructor,
+        "data.frame": counting_dataframe,
+        "ordered": counting_ordered,
+    })
+    holder["converter"] = converter
+
+    with pytest.warns(UserWarning, match="Missing constructor"):
+        converted = converter.convert(
+            rdata.parser.RData(
+                rdata.parser.RVersions(3, 0x30500, 0x30500),
+                rdata.parser.RExtraInfo("UTF-8"),
+                dataframe_object,
+            ),
+        )
+
+    assert isinstance(converted, pd.DataFrame)
+    assert list(converted.columns) == ["grade", "grade.1"]
+    assert dataframe_calls["data.frame"] == 1
+    # The column conversion ran exactly once despite being re-entered twice.
+    assert ordered_calls["ordered"] == 1
+    assert converted.iloc[0, 0] == "High"
+    assert pd.isna(converted.iloc[1, 0])
+
+
+def test_successful_outer_constructor_is_kept() -> None:
+    """A successful in-house outer constructor keeps its own result."""
+    ordered_grade = _r_ordered_factor(
+        [2, 0],
+        [False, True],
+        ["Low", "High", "Hold"],
+    )
+    integer_grade = _r_int_vec([7, 0], mask=[False, True])
+    attributes = build_r_list([
+        (_r_symbol("names"), _r_str_vec(["grade", "grade.1"])),
+        (
+            _r_symbol("class"),
+            _r_str_vec(["factory_subclass", "data.frame"]),
+        ),
+        (_r_symbol("row.names"), _default_row_names(2)),
+    ])
+    dataframe_object = build_r_object(
+        rdata.parser.RObjectType.VEC,
+        value=[ordered_grade, integer_grade],
+        is_object=True,
+        attributes=attributes,
+    )
+
+    def factory_constructor(
+        obj: Any,  # noqa: ANN401
+        attrs: Any,  # noqa: ANN401
+    ) -> dict[str, str]:
+        return {"factory": "in-house result"}
+
+    converted = rdata.conversion.SimpleConverter({
+        "factory_subclass": factory_constructor,
+        "data.frame": _dataframe_constructor,
+        "ordered": _ordered_constructor,
+    }).convert(
+        rdata.parser.RData(
+            rdata.parser.RVersions(3, 0x30500, 0x30500),
+            rdata.parser.RExtraInfo("UTF-8"),
+            dataframe_object,
+        ),
+    )
+
+    assert converted == {"factory": "in-house result"}
 
 
 @pytest.mark.read_test("test_factor")

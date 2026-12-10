@@ -86,12 +86,26 @@ def categorical_constructor(
     """
     r_attributes = converter.convert_to_r_attributes({
         "levels": data.categories.to_numpy(),
-        "class": "factor",
+        "class": "ordered" if data.ordered else "factor",
     })
+
+    # Pandas marks missing observations with the code -1. R stores them as
+    # an integer NA instead of a valid level code.
+    codes = data.codes.astype(np.int32) + 1
+    missing = data.codes < 0
+    value: npt.NDArray[Any]
+    if np.any(missing):
+        value = np.ma.array(  # type: ignore[no-untyped-call]
+            data=codes,
+            mask=missing,
+            fill_value=R_INT_NA,
+        )
+    else:
+        value = codes
 
     return build_r_object(
         RObjectType.INT,
-        value=data.codes + 1,
+        value=value,
         is_object=True,
         attributes=r_attributes,
     )

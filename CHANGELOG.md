@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+### Fixed
+
+- ![R to Python conversion] `data.frame` and named vectors with duplicated
+  column names now keep every occurrence, preserving the original labels,
+  row names and column dtypes instead of collapsing the duplicated names in a
+  dictionary.
+- ![R to Python conversion] Shared R objects referenced several times in one
+  file are converted only once and reuse the published conversion, keeping a
+  shared factor dictionary while letting each occurrence keep its own values.
+- ![R to Python conversion] A nested re-entry of an object whose in-house
+  constructor already ran no longer runs that constructor again; an outer
+  class constructor returning `NotImplemented` still falls back to the inner
+  class construction.
+- ![Python to R conversion] Ordered pandas categoricals are now written as R
+  `ordered` factors, and missing categorical observations are written as R
+  integer `NA` instead of an invalid level code.
+
 
 ## [1.1.0] - 2026-06-11
 

@@ -13,6 +13,7 @@ import pytest
 
 import rdata
 from rdata.conversion import ConverterFromPythonToR, convert_python_to_r_object
+from rdata.missing import R_INT_NA
 from rdata.parser._parser import (
     FileTypes,
     RdataFormats,
@@ -385,3 +386,83 @@ def test_write_file(
                 compression=compression,
             )
             assert py_data == read(fpath)
+
+
+def _attribute_value(
+    r_object: Any,  # noqa: ANN401
+    name: str,
+) -> Any:  # noqa: ANN401
+    pairlist = r_object.attributes
+    while pairlist.info.type == rdata.parser.RObjectType.LIST:
+        tag = pairlist.tag.value.value.decode("ascii")
+        if tag == name:
+            return pairlist.value[0]
+        pairlist = pairlist.value[1]
+    msg = f"attribute {name} not found"
+    raise AssertionError(msg)
+
+
+def test_convert_ordered_categorical_preserves_class() -> None:
+    """Ordered categoricals serialize as R ordered factors."""
+    ordered = pd.Categorical(
+        ["High", None],
+        categories=["Low", "High", "Hold"],
+        ordered=True,
+    )
+    r_object = convert_python_to_r_object(ordered)
+
+    class_attribute = _attribute_value(r_object, "class")
+    assert [char.value for char in class_attribute.value] == [b"ordered"]
+
+    levels_attribute = _attribute_value(r_object, "levels")
+    assert [char.value for char in levels_attribute.value] == [
+        b"Low", b"High", b"Hold",
+    ]
+
+    plain = pd.Categorical(["a", "b"], categories=["a", "b"])
+    plain_object = convert_python_to_r_object(plain)
+    plain_class = _attribute_value(plain_object, "class")
+    assert [char.value for char in plain_class.value] == [b"factor"]
+
+
+def test_convert_categorical_missing_becomes_r_na() -> None:
+    """Pandas missing categorical codes become masked R integer NAs."""
+    categorical = pd.Categorical(
+        ["High", None],
+        categories=["Low", "High", "Hold"],
+        ordered=True,
+    )
+    r_object = convert_python_to_r_object(categorical)
+
+    assert np.ma.is_masked(r_object.value)
+    assert list(r_object.value.mask) == [False, True]
+    # The mask is what reaches the file: filling it yields the R NA code.
+    assert np.ma.filled(r_object.value, fill_value=R_INT_NA).tolist() == [
+        2, R_INT_NA,
+    ]
+
+
+def test_ordered_categorical_round_trip() -> None:
+    """An ordered categorical with a missing value reopens unchanged."""
+    categorical = pd.Categorical(
+        ["High", None],
+        categories=["Low", "High", "Hold"],
+        ordered=True,
+    )
+    index = pd.RangeIndex(1, 3)
+    dataframe = pd.DataFrame(
+        {"grade": pd.Series(categorical, index=index)},
+        index=index,
+    )
+
+    r_data = rdata.conversion.convert_python_to_r_data(dataframe)
+    raw = unparse_data(r_data, file_format="xdr", file_type="rds")
+    reopened = rdata.conversion.convert(
+        rdata.parser.parse_data(raw, extension=".rds"),
+    )
+
+    column = reopened.iloc[:, 0]
+    assert column.cat.ordered is True
+    assert list(column.cat.categories) == ["Low", "High", "Hold"]
+    assert column.iloc[0] == "High"
+    assert pd.isna(column.iloc[1])
