@@ -1,0 +1,650 @@
+[
+  {
+    "receipt_id": "RCPT-v2-T-001-4412a8c5c9",
+    "ticket_id": "T-001",
+    "version_id": "v2",
+    "batch_id": "GSB1109-PERSONAL-62439",
+    "status": "accepted",
+    "issued_at": "2026-12-10T17:34:45Z",
+    "fingerprint": "4412a8c5c928edf5db59052ffb7f016fd61aa6ccc3ea83678943a77ce621690a",
+    "replayed": false,
+    "related_receipt_id": null,
+    "request": {
+      "method": "POST",
+      "path": "classify",
+      "address_query": "cat=%E5%9B%BE%E4%B9%A6&kw=%E7%A7%91%E5%B9%BB+%E5%B0%8F%E8%AF%B4",
+      "body": "tag=%E7%83%AD%E9%97%A8",
+      "address_bytes": 63,
+      "body_bytes": 22
+    },
+    "violations": [],
+    "round_trip_ok": true,
+    "reconstruction": {
+      "address_pairs": [
+        [
+          "cat",
+          "图书"
+        ],
+        [
+          "kw",
+          "科幻 小说"
+        ]
+      ],
+      "body_pairs": [
+        [
+          "tag",
+          "热门"
+        ]
+      ],
+      "merged_pairs": [
+        [
+          "cat",
+          "图书"
+        ],
+        [
+          "kw",
+          "科幻 小说"
+        ],
+        [
+          "tag",
+          "热门"
+        ]
+      ],
+      "key_counts": {
+        "cat": 1,
+        "kw": 1,
+        "tag": 1
+      }
+    },
+    "profile": {
+      "id": "expanded",
+      "label": "正文扩容后",
+      "address_bytes": 300,
+      "body_bytes": 260
+    },
+    "configuration": {
+      "cat": {
+        "id": "cat-base",
+        "key": "cat",
+        "cap": 2,
+        "fee": 10
+      },
+      "tag": {
+        "id": "tag-base",
+        "key": "tag",
+        "cap": 2,
+        "fee": 8
+      },
+      "kw": {
+        "id": "kw-base",
+        "key": "kw",
+        "cap": 2,
+        "fee": 12
+      }
+    }
+  },
+  {
+    "receipt_id": "RCPT-v2-T-002-6db57b0dac",
+    "ticket_id": "T-002",
+    "version_id": "v2",
+    "batch_id": "GSB1109-PERSONAL-62439",
+    "status": "accepted",
+    "issued_at": "2026-12-10T17:34:45Z",
+    "fingerprint": "6db57b0dacf75f70bccc724d832c845ddcd310a0946d060c45c60ffd195eee3b",
+    "replayed": false,
+    "related_receipt_id": null,
+    "request": {
+      "method": "POST",
+      "path": "classify",
+      "address_query": "cat=%E6%95%B0%E7%A0%81+%E9%85%8D%E4%BB%B6&tag=%E6%96%B0%E5%93%81",
+      "body": "kw=%E6%97%A0%E7%BA%BF+%E8%80%B3%E6%9C%BA&tag=%E6%96%B0%E5%93%81",
+      "address_bytes": 64,
+      "body_bytes": 63
+    },
+    "violations": [],
+    "round_trip_ok": true,
+    "reconstruction": {
+      "address_pairs": [
+        [
+          "cat",
+          "数码 配件"
+        ],
+        [
+          "tag",
+          "新品"
+        ]
+      ],
+      "body_pairs": [
+        [
+          "kw",
+          "无线 耳机"
+        ],
+        [
+          "tag",
+          "新品"
+        ]
+      ],
+      "merged_pairs": [
+        [
+          "cat",
+          "数码 配件"
+        ],
+        [
+          "tag",
+          "新品"
+        ],
+        [
+          "kw",
+          "无线 耳机"
+        ],
+        [
+          "tag",
+          "新品"
+        ]
+      ],
+      "key_counts": {
+        "cat": 1,
+        "tag": 2,
+        "kw": 1
+      }
+    },
+    "profile": {
+      "id": "expanded",
+      "label": "正文扩容后",
+      "address_bytes": 300,
+      "body_bytes": 260
+    },
+    "configuration": {
+      "cat": {
+        "id": "cat-base",
+        "key": "cat",
+        "cap": 2,
+        "fee": 10
+      },
+      "tag": {
+        "id": "tag-base",
+        "key": "tag",
+        "cap": 2,
+        "fee": 8
+      },
+      "kw": {
+        "id": "kw-base",
+        "key": "kw",
+        "cap": 2,
+        "fee": 12
+      }
+    }
+  },
+  {
+    "receipt_id": "RCPT-v2-T-003-6028262fa6",
+    "ticket_id": "T-003",
+    "version_id": "v2",
+    "batch_id": "GSB1109-PERSONAL-62439",
+    "status": "accepted",
+    "issued_at": "2026-12-10T17:34:45Z",
+    "fingerprint": "6028262fa642677acfbfd60853b9fb3aeba25b70864b43d839e6021da250d653",
+    "replayed": false,
+    "related_receipt_id": null,
+    "request": {
+      "method": "POST",
+      "path": "classify",
+      "address_query": "kw=%E5%88%86%E7%B1%BB+%E6%9F%A5%E8%AF%A2&cat=%E6%96%87%E5%AD%A6+%E5%B0%8F%E8%AF%B4&cat=%E5%8E%86%E5%8F%B2+%E8%AF%BB%E7%89%A9&tag=%E7%B2%BE%E9%80%89",
+      "body": "cat=%E8%AF%97%E6%AD%8C+%E6%95%A3%E6%96%87&cat=%E7%A7%91%E5%B9%BB+%E5%A5%87%E5%B9%BB&kw=%E6%B1%89%E5%AD%97+%E6%A3%80%E7%B4%A2&cat=%E5%84%BF%E7%AB%A5+%E7%BB%98%E6%9C%AC&tag=%E6%8E%A8%E8%8D%90&cat=%E7%A7%91%E6%99%AE+%E7%99%BE%E7%A7%91",
+      "address_bytes": 147,
+      "body_bytes": 231
+    },
+    "violations": [],
+    "round_trip_ok": true,
+    "reconstruction": {
+      "address_pairs": [
+        [
+          "kw",
+          "分类 查询"
+        ],
+        [
+          "cat",
+          "文学 小说"
+        ],
+        [
+          "cat",
+          "历史 读物"
+        ],
+        [
+          "tag",
+          "精选"
+        ]
+      ],
+      "body_pairs": [
+        [
+          "cat",
+          "诗歌 散文"
+        ],
+        [
+          "cat",
+          "科幻 奇幻"
+        ],
+        [
+          "kw",
+          "汉字 检索"
+        ],
+        [
+          "cat",
+          "儿童 绘本"
+        ],
+        [
+          "tag",
+          "推荐"
+        ],
+        [
+          "cat",
+          "科普 百科"
+        ]
+      ],
+      "merged_pairs": [
+        [
+          "kw",
+          "分类 查询"
+        ],
+        [
+          "cat",
+          "文学 小说"
+        ],
+        [
+          "cat",
+          "历史 读物"
+        ],
+        [
+          "tag",
+          "精选"
+        ],
+        [
+          "cat",
+          "诗歌 散文"
+        ],
+        [
+          "cat",
+          "科幻 奇幻"
+        ],
+        [
+          "kw",
+          "汉字 检索"
+        ],
+        [
+          "cat",
+          "儿童 绘本"
+        ],
+        [
+          "tag",
+          "推荐"
+        ],
+        [
+          "cat",
+          "科普 百科"
+        ]
+      ],
+      "key_counts": {
+        "kw": 2,
+        "cat": 6,
+        "tag": 2
+      }
+    },
+    "profile": {
+      "id": "expanded",
+      "label": "正文扩容后",
+      "address_bytes": 300,
+      "body_bytes": 260
+    },
+    "configuration": {
+      "cat": {
+        "id": "cat-base",
+        "key": "cat",
+        "cap": 2,
+        "fee": 10
+      },
+      "tag": {
+        "id": "tag-base",
+        "key": "tag",
+        "cap": 2,
+        "fee": 8
+      },
+      "kw": {
+        "id": "kw-base",
+        "key": "kw",
+        "cap": 2,
+        "fee": 12
+      }
+    }
+  },
+  {
+    "receipt_id": "RCPT-v2-T-004-c9e07fc4af",
+    "ticket_id": "T-004",
+    "version_id": "v2",
+    "batch_id": "GSB1109-PERSONAL-62439",
+    "status": "accepted",
+    "issued_at": "2026-12-10T17:34:45Z",
+    "fingerprint": "c9e07fc4af1423be0753249d7ee345ef23982b6a902d475f884d313d705ebdee",
+    "replayed": false,
+    "related_receipt_id": null,
+    "request": {
+      "method": "POST",
+      "path": "classify",
+      "address_query": "cat=%E5%AE%B6%E5%B1%85&tag=%E5%8E%A8%E6%88%BF+%E7%94%A8%E5%85%B7&tag=%E5%8D%AB%E6%B5%B4+%E6%94%B6%E7%BA%B3&kw=%E7%A9%BA%E9%97%B4+%E6%95%B4%E7%90%86",
+      "body": "tag=%E7%81%AF%E9%A5%B0+%E7%85%A7%E6%98%8E&cat=%E5%AE%B6%E7%BA%BA&tag=%E9%A4%90%E5%85%B7+%E5%99%A8%E7%9A%BF&kw=%E5%A5%BD%E7%89%A9+%E6%8E%A8%E8%8D%90&tag=%E6%B8%85%E6%B4%81+%E5%B7%A5%E5%85%B7&tag=%E8%A3%85%E9%A5%B0+%E6%91%86%E4%BB%B6",
+      "address_bytes": 147,
+      "body_bytes": 231
+    },
+    "violations": [],
+    "round_trip_ok": true,
+    "reconstruction": {
+      "address_pairs": [
+        [
+          "cat",
+          "家居"
+        ],
+        [
+          "tag",
+          "厨房 用具"
+        ],
+        [
+          "tag",
+          "卫浴 收纳"
+        ],
+        [
+          "kw",
+          "空间 整理"
+        ]
+      ],
+      "body_pairs": [
+        [
+          "tag",
+          "灯饰 照明"
+        ],
+        [
+          "cat",
+          "家纺"
+        ],
+        [
+          "tag",
+          "餐具 器皿"
+        ],
+        [
+          "kw",
+          "好物 推荐"
+        ],
+        [
+          "tag",
+          "清洁 工具"
+        ],
+        [
+          "tag",
+          "装饰 摆件"
+        ]
+      ],
+      "merged_pairs": [
+        [
+          "cat",
+          "家居"
+        ],
+        [
+          "tag",
+          "厨房 用具"
+        ],
+        [
+          "tag",
+          "卫浴 收纳"
+        ],
+        [
+          "kw",
+          "空间 整理"
+        ],
+        [
+          "tag",
+          "灯饰 照明"
+        ],
+        [
+          "cat",
+          "家纺"
+        ],
+        [
+          "tag",
+          "餐具 器皿"
+        ],
+        [
+          "kw",
+          "好物 推荐"
+        ],
+        [
+          "tag",
+          "清洁 工具"
+        ],
+        [
+          "tag",
+          "装饰 摆件"
+        ]
+      ],
+      "key_counts": {
+        "cat": 2,
+        "tag": 6,
+        "kw": 2
+      }
+    },
+    "profile": {
+      "id": "expanded",
+      "label": "正文扩容后",
+      "address_bytes": 300,
+      "body_bytes": 260
+    },
+    "configuration": {
+      "cat": {
+        "id": "cat-base",
+        "key": "cat",
+        "cap": 2,
+        "fee": 10
+      },
+      "tag": {
+        "id": "tag-base",
+        "key": "tag",
+        "cap": 2,
+        "fee": 8
+      },
+      "kw": {
+        "id": "kw-base",
+        "key": "kw",
+        "cap": 2,
+        "fee": 12
+      }
+    }
+  },
+  {
+    "receipt_id": "RCPT-v2-T-005-964be23425",
+    "ticket_id": "T-005",
+    "version_id": "v2",
+    "batch_id": "GSB1109-PERSONAL-62439",
+    "status": "accepted",
+    "issued_at": "2026-12-10T17:34:45Z",
+    "fingerprint": "964be234259cd341131453b20010de50285a84a83d0a799c027e67984b44061d",
+    "replayed": false,
+    "related_receipt_id": null,
+    "request": {
+      "method": "POST",
+      "path": "classify",
+      "address_query": "cat=%E8%BF%90%E5%8A%A8&tag=%E6%88%B7%E5%A4%96",
+      "body": "kw=%E8%B7%91%E6%AD%A5+%E8%A3%85%E5%A4%87&tag=%E6%88%B7%E5%A4%96",
+      "address_bytes": 45,
+      "body_bytes": 63
+    },
+    "violations": [],
+    "round_trip_ok": true,
+    "reconstruction": {
+      "address_pairs": [
+        [
+          "cat",
+          "运动"
+        ],
+        [
+          "tag",
+          "户外"
+        ]
+      ],
+      "body_pairs": [
+        [
+          "kw",
+          "跑步 装备"
+        ],
+        [
+          "tag",
+          "户外"
+        ]
+      ],
+      "merged_pairs": [
+        [
+          "cat",
+          "运动"
+        ],
+        [
+          "tag",
+          "户外"
+        ],
+        [
+          "kw",
+          "跑步 装备"
+        ],
+        [
+          "tag",
+          "户外"
+        ]
+      ],
+      "key_counts": {
+        "cat": 1,
+        "tag": 2,
+        "kw": 1
+      }
+    },
+    "profile": {
+      "id": "expanded",
+      "label": "正文扩容后",
+      "address_bytes": 300,
+      "body_bytes": 260
+    },
+    "configuration": {
+      "cat": {
+        "id": "cat-base",
+        "key": "cat",
+        "cap": 2,
+        "fee": 10
+      },
+      "tag": {
+        "id": "tag-base",
+        "key": "tag",
+        "cap": 2,
+        "fee": 8
+      },
+      "kw": {
+        "id": "kw-base",
+        "key": "kw",
+        "cap": 2,
+        "fee": 12
+      }
+    }
+  },
+  {
+    "receipt_id": "RCPT-v2-T-006-a72760961a",
+    "ticket_id": "T-006",
+    "version_id": "v2",
+    "batch_id": "GSB1109-PERSONAL-62439",
+    "status": "accepted",
+    "issued_at": "2026-12-10T17:34:45Z",
+    "fingerprint": "a72760961a81f145a329f3d6b35e8adcdb3858a45a73c90532ded4f529f2961a",
+    "replayed": false,
+    "related_receipt_id": null,
+    "request": {
+      "method": "POST",
+      "path": "classify",
+      "address_query": "kw=%E5%B8%A6%E7%A9%BA%E6%A0%BC+%E7%9A%84%E8%AF%8D&cat=%E6%B1%89%E5%AD%97+%E5%88%86%E7%B1%BB",
+      "body": "tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D",
+      "address_bytes": 91,
+      "body_bytes": 68
+    },
+    "violations": [],
+    "round_trip_ok": true,
+    "reconstruction": {
+      "address_pairs": [
+        [
+          "kw",
+          "带空格 的词"
+        ],
+        [
+          "cat",
+          "汉字 分类"
+        ]
+      ],
+      "body_pairs": [
+        [
+          "tag",
+          "重复"
+        ],
+        [
+          "tag",
+          "重复"
+        ],
+        [
+          "tag",
+          "重复"
+        ]
+      ],
+      "merged_pairs": [
+        [
+          "kw",
+          "带空格 的词"
+        ],
+        [
+          "cat",
+          "汉字 分类"
+        ],
+        [
+          "tag",
+          "重复"
+        ],
+        [
+          "tag",
+          "重复"
+        ],
+        [
+          "tag",
+          "重复"
+        ]
+      ],
+      "key_counts": {
+        "kw": 1,
+        "cat": 1,
+        "tag": 3
+      }
+    },
+    "profile": {
+      "id": "expanded",
+      "label": "正文扩容后",
+      "address_bytes": 300,
+      "body_bytes": 260
+    },
+    "configuration": {
+      "cat": {
+        "id": "cat-base",
+        "key": "cat",
+        "cap": 2,
+        "fee": 10
+      },
+      "tag": {
+        "id": "tag-base",
+        "key": "tag",
+        "cap": 2,
+        "fee": 8
+      },
+      "kw": {
+        "id": "kw-base",
+        "key": "kw",
+        "cap": 2,
+        "fee": 12
+      }
+    }
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "receipt_id": "RCPT-v1-T-006-b8404ff932",
+  "ticket_id": "T-006",
+  "version_id": "v1",
+  "batch_id": "GSB1109-PERSONAL-62439",
+  "status": "accepted",
+  "issued_at": "2026-12-10T17:34:45Z",
+  "fingerprint": "b8404ff9322a15a1bedca789adf337a1a5c0a76911aad733aaf5f5290e2bd466",
+  "replayed": false,
+  "related_receipt_id": null,
+  "request": {
+    "method": "POST",
+    "path": "classify",
+    "address_query": "kw=%E5%B8%A6%E7%A9%BA%E6%A0%BC+%E7%9A%84%E8%AF%8D&cat=%E6%B1%89%E5%AD%97+%E5%88%86%E7%B1%BB",
+    "body": "tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D",
+    "address_bytes": 91,
+    "body_bytes": 68
+  },
+  "violations": [],
+  "round_trip_ok": true,
+  "reconstruction": {
+    "address_pairs": [
+      [
+        "kw",
+        "带空格 的词"
+      ],
+      [
+        "cat",
+        "汉字 分类"
+      ]
+    ],
+    "body_pairs": [
+      [
+        "tag",
+        "重复"
+      ],
+      [
+        "tag",
+        "重复"
+      ],
+      [
+        "tag",
+        "重复"
+      ]
+    ],
+    "merged_pairs": [
+      [
+        "kw",
+        "带空格 的词"
+      ],
+      [
+        "cat",
+        "汉字 分类"
+      ],
+      [
+        "tag",
+        "重复"
+      ],
+      [
+        "tag",
+        "重复"
+      ],
+      [
+        "tag",
+        "重复"
+      ]
+    ],
+    "key_counts": {
+      "kw": 1,
+      "cat": 1,
+      "tag": 3
+    }
+  },
+  "profile": {
+    "id": "original",
+    "label": "原容量",
+    "address_bytes": 300,
+    "body_bytes": 200
+  },
+  "configuration": {
+    "cat": {
+      "id": "cat-base",
+      "key": "cat",
+      "cap": 2,
+      "fee": 10
+    },
+    "tag": {
+      "id": "tag-base",
+      "key": "tag",
+      "cap": 2,
+      "fee": 8
+    },
+    "kw": {
+      "id": "kw-base",
+      "key": "kw",
+      "cap": 2,
+      "fee": 12
+    }
+  }
+}

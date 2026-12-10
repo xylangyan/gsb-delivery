@@ -1,0 +1,1008 @@
+{
+  "profile": {
+    "id": "expanded",
+    "label": "正文扩容后",
+    "address_bytes": 300,
+    "body_bytes": 260
+  },
+  "budget": 60,
+  "submittable": true,
+  "minimum_configuration": {
+    "cat": {
+      "id": "cat-base",
+      "key": "cat",
+      "cap": 2,
+      "fee": 10
+    },
+    "tag": {
+      "id": "tag-base",
+      "key": "tag",
+      "cap": 2,
+      "fee": 8
+    },
+    "kw": {
+      "id": "kw-base",
+      "key": "kw",
+      "cap": 2,
+      "fee": 12
+    }
+  },
+  "minimum_cost": 30,
+  "ticket_plans": [
+    {
+      "ticket_id": "T-001",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "cat=%E5%9B%BE%E4%B9%A6&kw=%E7%A7%91%E5%B9%BB+%E5%B0%8F%E8%AF%B4",
+        "body_string": "tag=%E7%83%AD%E9%97%A8",
+        "address_bytes": 63,
+        "body_bytes": 22,
+        "address_counts": {
+          "cat": 1,
+          "kw": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "图书"
+          ],
+          [
+            "kw",
+            "科幻 小说"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "热门"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-002",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "cat=%E6%95%B0%E7%A0%81+%E9%85%8D%E4%BB%B6&tag=%E6%96%B0%E5%93%81",
+        "body_string": "kw=%E6%97%A0%E7%BA%BF+%E8%80%B3%E6%9C%BA&tag=%E6%96%B0%E5%93%81",
+        "address_bytes": 64,
+        "body_bytes": 63,
+        "address_counts": {
+          "cat": 1,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "数码 配件"
+          ],
+          [
+            "tag",
+            "新品"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "kw",
+            "无线 耳机"
+          ],
+          [
+            "tag",
+            "新品"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-003",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 4,
+        "address_query": "kw=%E5%88%86%E7%B1%BB+%E6%9F%A5%E8%AF%A2&cat=%E6%96%87%E5%AD%A6+%E5%B0%8F%E8%AF%B4&cat=%E5%8E%86%E5%8F%B2+%E8%AF%BB%E7%89%A9&tag=%E7%B2%BE%E9%80%89",
+        "body_string": "cat=%E8%AF%97%E6%AD%8C+%E6%95%A3%E6%96%87&cat=%E7%A7%91%E5%B9%BB+%E5%A5%87%E5%B9%BB&kw=%E6%B1%89%E5%AD%97+%E6%A3%80%E7%B4%A2&cat=%E5%84%BF%E7%AB%A5+%E7%BB%98%E6%9C%AC&tag=%E6%8E%A8%E8%8D%90&cat=%E7%A7%91%E6%99%AE+%E7%99%BE%E7%A7%91",
+        "address_bytes": 147,
+        "body_bytes": 231,
+        "address_counts": {
+          "kw": 1,
+          "cat": 2,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "kw",
+            "分类 查询"
+          ],
+          [
+            "cat",
+            "文学 小说"
+          ],
+          [
+            "cat",
+            "历史 读物"
+          ],
+          [
+            "tag",
+            "精选"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "cat",
+            "诗歌 散文"
+          ],
+          [
+            "cat",
+            "科幻 奇幻"
+          ],
+          [
+            "kw",
+            "汉字 检索"
+          ],
+          [
+            "cat",
+            "儿童 绘本"
+          ],
+          [
+            "tag",
+            "推荐"
+          ],
+          [
+            "cat",
+            "科普 百科"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-004",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 4,
+        "address_query": "cat=%E5%AE%B6%E5%B1%85&tag=%E5%8E%A8%E6%88%BF+%E7%94%A8%E5%85%B7&tag=%E5%8D%AB%E6%B5%B4+%E6%94%B6%E7%BA%B3&kw=%E7%A9%BA%E9%97%B4+%E6%95%B4%E7%90%86",
+        "body_string": "tag=%E7%81%AF%E9%A5%B0+%E7%85%A7%E6%98%8E&cat=%E5%AE%B6%E7%BA%BA&tag=%E9%A4%90%E5%85%B7+%E5%99%A8%E7%9A%BF&kw=%E5%A5%BD%E7%89%A9+%E6%8E%A8%E8%8D%90&tag=%E6%B8%85%E6%B4%81+%E5%B7%A5%E5%85%B7&tag=%E8%A3%85%E9%A5%B0+%E6%91%86%E4%BB%B6",
+        "address_bytes": 147,
+        "body_bytes": 231,
+        "address_counts": {
+          "cat": 1,
+          "tag": 2,
+          "kw": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "家居"
+          ],
+          [
+            "tag",
+            "厨房 用具"
+          ],
+          [
+            "tag",
+            "卫浴 收纳"
+          ],
+          [
+            "kw",
+            "空间 整理"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "灯饰 照明"
+          ],
+          [
+            "cat",
+            "家纺"
+          ],
+          [
+            "tag",
+            "餐具 器皿"
+          ],
+          [
+            "kw",
+            "好物 推荐"
+          ],
+          [
+            "tag",
+            "清洁 工具"
+          ],
+          [
+            "tag",
+            "装饰 摆件"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-005",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "cat=%E8%BF%90%E5%8A%A8&tag=%E6%88%B7%E5%A4%96",
+        "body_string": "kw=%E8%B7%91%E6%AD%A5+%E8%A3%85%E5%A4%87&tag=%E6%88%B7%E5%A4%96",
+        "address_bytes": 45,
+        "body_bytes": 63,
+        "address_counts": {
+          "cat": 1,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "运动"
+          ],
+          [
+            "tag",
+            "户外"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "kw",
+            "跑步 装备"
+          ],
+          [
+            "tag",
+            "户外"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-006",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "kw=%E5%B8%A6%E7%A9%BA%E6%A0%BC+%E7%9A%84%E8%AF%8D&cat=%E6%B1%89%E5%AD%97+%E5%88%86%E7%B1%BB",
+        "body_string": "tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D",
+        "address_bytes": 91,
+        "body_bytes": 68,
+        "address_counts": {
+          "kw": 1,
+          "cat": 1
+        },
+        "address_pairs": [
+          [
+            "kw",
+            "带空格 的词"
+          ],
+          [
+            "cat",
+            "汉字 分类"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "重复"
+          ],
+          [
+            "tag",
+            "重复"
+          ],
+          [
+            "tag",
+            "重复"
+          ]
+        ]
+      }
+    }
+  ],
+  "required_configuration": {
+    "cat": {
+      "id": "cat-base",
+      "key": "cat",
+      "cap": 2,
+      "fee": 10
+    },
+    "tag": {
+      "id": "tag-base",
+      "key": "tag",
+      "cap": 2,
+      "fee": 8
+    },
+    "kw": {
+      "id": "kw-base",
+      "key": "kw",
+      "cap": 2,
+      "fee": 12
+    }
+  },
+  "required_cost": 30,
+  "budget_overage": 0,
+  "required_ticket_plans": [
+    {
+      "ticket_id": "T-001",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "cat=%E5%9B%BE%E4%B9%A6&kw=%E7%A7%91%E5%B9%BB+%E5%B0%8F%E8%AF%B4",
+        "body_string": "tag=%E7%83%AD%E9%97%A8",
+        "address_bytes": 63,
+        "body_bytes": 22,
+        "address_counts": {
+          "cat": 1,
+          "kw": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "图书"
+          ],
+          [
+            "kw",
+            "科幻 小说"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "热门"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-002",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "cat=%E6%95%B0%E7%A0%81+%E9%85%8D%E4%BB%B6&tag=%E6%96%B0%E5%93%81",
+        "body_string": "kw=%E6%97%A0%E7%BA%BF+%E8%80%B3%E6%9C%BA&tag=%E6%96%B0%E5%93%81",
+        "address_bytes": 64,
+        "body_bytes": 63,
+        "address_counts": {
+          "cat": 1,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "数码 配件"
+          ],
+          [
+            "tag",
+            "新品"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "kw",
+            "无线 耳机"
+          ],
+          [
+            "tag",
+            "新品"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-003",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 4,
+        "address_query": "kw=%E5%88%86%E7%B1%BB+%E6%9F%A5%E8%AF%A2&cat=%E6%96%87%E5%AD%A6+%E5%B0%8F%E8%AF%B4&cat=%E5%8E%86%E5%8F%B2+%E8%AF%BB%E7%89%A9&tag=%E7%B2%BE%E9%80%89",
+        "body_string": "cat=%E8%AF%97%E6%AD%8C+%E6%95%A3%E6%96%87&cat=%E7%A7%91%E5%B9%BB+%E5%A5%87%E5%B9%BB&kw=%E6%B1%89%E5%AD%97+%E6%A3%80%E7%B4%A2&cat=%E5%84%BF%E7%AB%A5+%E7%BB%98%E6%9C%AC&tag=%E6%8E%A8%E8%8D%90&cat=%E7%A7%91%E6%99%AE+%E7%99%BE%E7%A7%91",
+        "address_bytes": 147,
+        "body_bytes": 231,
+        "address_counts": {
+          "kw": 1,
+          "cat": 2,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "kw",
+            "分类 查询"
+          ],
+          [
+            "cat",
+            "文学 小说"
+          ],
+          [
+            "cat",
+            "历史 读物"
+          ],
+          [
+            "tag",
+            "精选"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "cat",
+            "诗歌 散文"
+          ],
+          [
+            "cat",
+            "科幻 奇幻"
+          ],
+          [
+            "kw",
+            "汉字 检索"
+          ],
+          [
+            "cat",
+            "儿童 绘本"
+          ],
+          [
+            "tag",
+            "推荐"
+          ],
+          [
+            "cat",
+            "科普 百科"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-004",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 4,
+        "address_query": "cat=%E5%AE%B6%E5%B1%85&tag=%E5%8E%A8%E6%88%BF+%E7%94%A8%E5%85%B7&tag=%E5%8D%AB%E6%B5%B4+%E6%94%B6%E7%BA%B3&kw=%E7%A9%BA%E9%97%B4+%E6%95%B4%E7%90%86",
+        "body_string": "tag=%E7%81%AF%E9%A5%B0+%E7%85%A7%E6%98%8E&cat=%E5%AE%B6%E7%BA%BA&tag=%E9%A4%90%E5%85%B7+%E5%99%A8%E7%9A%BF&kw=%E5%A5%BD%E7%89%A9+%E6%8E%A8%E8%8D%90&tag=%E6%B8%85%E6%B4%81+%E5%B7%A5%E5%85%B7&tag=%E8%A3%85%E9%A5%B0+%E6%91%86%E4%BB%B6",
+        "address_bytes": 147,
+        "body_bytes": 231,
+        "address_counts": {
+          "cat": 1,
+          "tag": 2,
+          "kw": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "家居"
+          ],
+          [
+            "tag",
+            "厨房 用具"
+          ],
+          [
+            "tag",
+            "卫浴 收纳"
+          ],
+          [
+            "kw",
+            "空间 整理"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "灯饰 照明"
+          ],
+          [
+            "cat",
+            "家纺"
+          ],
+          [
+            "tag",
+            "餐具 器皿"
+          ],
+          [
+            "kw",
+            "好物 推荐"
+          ],
+          [
+            "tag",
+            "清洁 工具"
+          ],
+          [
+            "tag",
+            "装饰 摆件"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-005",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "cat=%E8%BF%90%E5%8A%A8&tag=%E6%88%B7%E5%A4%96",
+        "body_string": "kw=%E8%B7%91%E6%AD%A5+%E8%A3%85%E5%A4%87&tag=%E6%88%B7%E5%A4%96",
+        "address_bytes": 45,
+        "body_bytes": 63,
+        "address_counts": {
+          "cat": 1,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "运动"
+          ],
+          [
+            "tag",
+            "户外"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "kw",
+            "跑步 装备"
+          ],
+          [
+            "tag",
+            "户外"
+          ]
+        ]
+      }
+    },
+    {
+      "ticket_id": "T-006",
+      "feasible": true,
+      "best_effort": false,
+      "violations": [],
+      "route": {
+        "boundary": 2,
+        "address_query": "kw=%E5%B8%A6%E7%A9%BA%E6%A0%BC+%E7%9A%84%E8%AF%8D&cat=%E6%B1%89%E5%AD%97+%E5%88%86%E7%B1%BB",
+        "body_string": "tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D",
+        "address_bytes": 91,
+        "body_bytes": 68,
+        "address_counts": {
+          "kw": 1,
+          "cat": 1
+        },
+        "address_pairs": [
+          [
+            "kw",
+            "带空格 的词"
+          ],
+          [
+            "cat",
+            "汉字 分类"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "重复"
+          ],
+          [
+            "tag",
+            "重复"
+          ],
+          [
+            "tag",
+            "重复"
+          ]
+        ]
+      }
+    }
+  ],
+  "single_ticket_requirements": [
+    {
+      "ticket_id": "T-001",
+      "base_feasible": true,
+      "base_violations": [],
+      "minimum_cost_for_ticket": 30,
+      "required_route": {
+        "boundary": 2,
+        "address_query": "cat=%E5%9B%BE%E4%B9%A6&kw=%E7%A7%91%E5%B9%BB+%E5%B0%8F%E8%AF%B4",
+        "body_string": "tag=%E7%83%AD%E9%97%A8",
+        "address_bytes": 63,
+        "body_bytes": 22,
+        "address_counts": {
+          "cat": 1,
+          "kw": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "图书"
+          ],
+          [
+            "kw",
+            "科幻 小说"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "热门"
+          ]
+        ]
+      },
+      "required_tiers": {
+        "cat": {
+          "id": "cat-base",
+          "key": "cat",
+          "cap": 2,
+          "fee": 10
+        },
+        "tag": {
+          "id": "tag-base",
+          "key": "tag",
+          "cap": 2,
+          "fee": 8
+        },
+        "kw": {
+          "id": "kw-base",
+          "key": "kw",
+          "cap": 2,
+          "fee": 12
+        }
+      },
+      "upgrades": []
+    },
+    {
+      "ticket_id": "T-002",
+      "base_feasible": true,
+      "base_violations": [],
+      "minimum_cost_for_ticket": 30,
+      "required_route": {
+        "boundary": 2,
+        "address_query": "cat=%E6%95%B0%E7%A0%81+%E9%85%8D%E4%BB%B6&tag=%E6%96%B0%E5%93%81",
+        "body_string": "kw=%E6%97%A0%E7%BA%BF+%E8%80%B3%E6%9C%BA&tag=%E6%96%B0%E5%93%81",
+        "address_bytes": 64,
+        "body_bytes": 63,
+        "address_counts": {
+          "cat": 1,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "数码 配件"
+          ],
+          [
+            "tag",
+            "新品"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "kw",
+            "无线 耳机"
+          ],
+          [
+            "tag",
+            "新品"
+          ]
+        ]
+      },
+      "required_tiers": {
+        "cat": {
+          "id": "cat-base",
+          "key": "cat",
+          "cap": 2,
+          "fee": 10
+        },
+        "tag": {
+          "id": "tag-base",
+          "key": "tag",
+          "cap": 2,
+          "fee": 8
+        },
+        "kw": {
+          "id": "kw-base",
+          "key": "kw",
+          "cap": 2,
+          "fee": 12
+        }
+      },
+      "upgrades": []
+    },
+    {
+      "ticket_id": "T-003",
+      "base_feasible": true,
+      "base_violations": [],
+      "minimum_cost_for_ticket": 30,
+      "required_route": {
+        "boundary": 4,
+        "address_query": "kw=%E5%88%86%E7%B1%BB+%E6%9F%A5%E8%AF%A2&cat=%E6%96%87%E5%AD%A6+%E5%B0%8F%E8%AF%B4&cat=%E5%8E%86%E5%8F%B2+%E8%AF%BB%E7%89%A9&tag=%E7%B2%BE%E9%80%89",
+        "body_string": "cat=%E8%AF%97%E6%AD%8C+%E6%95%A3%E6%96%87&cat=%E7%A7%91%E5%B9%BB+%E5%A5%87%E5%B9%BB&kw=%E6%B1%89%E5%AD%97+%E6%A3%80%E7%B4%A2&cat=%E5%84%BF%E7%AB%A5+%E7%BB%98%E6%9C%AC&tag=%E6%8E%A8%E8%8D%90&cat=%E7%A7%91%E6%99%AE+%E7%99%BE%E7%A7%91",
+        "address_bytes": 147,
+        "body_bytes": 231,
+        "address_counts": {
+          "kw": 1,
+          "cat": 2,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "kw",
+            "分类 查询"
+          ],
+          [
+            "cat",
+            "文学 小说"
+          ],
+          [
+            "cat",
+            "历史 读物"
+          ],
+          [
+            "tag",
+            "精选"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "cat",
+            "诗歌 散文"
+          ],
+          [
+            "cat",
+            "科幻 奇幻"
+          ],
+          [
+            "kw",
+            "汉字 检索"
+          ],
+          [
+            "cat",
+            "儿童 绘本"
+          ],
+          [
+            "tag",
+            "推荐"
+          ],
+          [
+            "cat",
+            "科普 百科"
+          ]
+        ]
+      },
+      "required_tiers": {
+        "cat": {
+          "id": "cat-base",
+          "key": "cat",
+          "cap": 2,
+          "fee": 10
+        },
+        "tag": {
+          "id": "tag-base",
+          "key": "tag",
+          "cap": 2,
+          "fee": 8
+        },
+        "kw": {
+          "id": "kw-base",
+          "key": "kw",
+          "cap": 2,
+          "fee": 12
+        }
+      },
+      "upgrades": []
+    },
+    {
+      "ticket_id": "T-004",
+      "base_feasible": true,
+      "base_violations": [],
+      "minimum_cost_for_ticket": 30,
+      "required_route": {
+        "boundary": 4,
+        "address_query": "cat=%E5%AE%B6%E5%B1%85&tag=%E5%8E%A8%E6%88%BF+%E7%94%A8%E5%85%B7&tag=%E5%8D%AB%E6%B5%B4+%E6%94%B6%E7%BA%B3&kw=%E7%A9%BA%E9%97%B4+%E6%95%B4%E7%90%86",
+        "body_string": "tag=%E7%81%AF%E9%A5%B0+%E7%85%A7%E6%98%8E&cat=%E5%AE%B6%E7%BA%BA&tag=%E9%A4%90%E5%85%B7+%E5%99%A8%E7%9A%BF&kw=%E5%A5%BD%E7%89%A9+%E6%8E%A8%E8%8D%90&tag=%E6%B8%85%E6%B4%81+%E5%B7%A5%E5%85%B7&tag=%E8%A3%85%E9%A5%B0+%E6%91%86%E4%BB%B6",
+        "address_bytes": 147,
+        "body_bytes": 231,
+        "address_counts": {
+          "cat": 1,
+          "tag": 2,
+          "kw": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "家居"
+          ],
+          [
+            "tag",
+            "厨房 用具"
+          ],
+          [
+            "tag",
+            "卫浴 收纳"
+          ],
+          [
+            "kw",
+            "空间 整理"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "灯饰 照明"
+          ],
+          [
+            "cat",
+            "家纺"
+          ],
+          [
+            "tag",
+            "餐具 器皿"
+          ],
+          [
+            "kw",
+            "好物 推荐"
+          ],
+          [
+            "tag",
+            "清洁 工具"
+          ],
+          [
+            "tag",
+            "装饰 摆件"
+          ]
+        ]
+      },
+      "required_tiers": {
+        "cat": {
+          "id": "cat-base",
+          "key": "cat",
+          "cap": 2,
+          "fee": 10
+        },
+        "tag": {
+          "id": "tag-base",
+          "key": "tag",
+          "cap": 2,
+          "fee": 8
+        },
+        "kw": {
+          "id": "kw-base",
+          "key": "kw",
+          "cap": 2,
+          "fee": 12
+        }
+      },
+      "upgrades": []
+    },
+    {
+      "ticket_id": "T-005",
+      "base_feasible": true,
+      "base_violations": [],
+      "minimum_cost_for_ticket": 30,
+      "required_route": {
+        "boundary": 2,
+        "address_query": "cat=%E8%BF%90%E5%8A%A8&tag=%E6%88%B7%E5%A4%96",
+        "body_string": "kw=%E8%B7%91%E6%AD%A5+%E8%A3%85%E5%A4%87&tag=%E6%88%B7%E5%A4%96",
+        "address_bytes": 45,
+        "body_bytes": 63,
+        "address_counts": {
+          "cat": 1,
+          "tag": 1
+        },
+        "address_pairs": [
+          [
+            "cat",
+            "运动"
+          ],
+          [
+            "tag",
+            "户外"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "kw",
+            "跑步 装备"
+          ],
+          [
+            "tag",
+            "户外"
+          ]
+        ]
+      },
+      "required_tiers": {
+        "cat": {
+          "id": "cat-base",
+          "key": "cat",
+          "cap": 2,
+          "fee": 10
+        },
+        "tag": {
+          "id": "tag-base",
+          "key": "tag",
+          "cap": 2,
+          "fee": 8
+        },
+        "kw": {
+          "id": "kw-base",
+          "key": "kw",
+          "cap": 2,
+          "fee": 12
+        }
+      },
+      "upgrades": []
+    },
+    {
+      "ticket_id": "T-006",
+      "base_feasible": true,
+      "base_violations": [],
+      "minimum_cost_for_ticket": 30,
+      "required_route": {
+        "boundary": 2,
+        "address_query": "kw=%E5%B8%A6%E7%A9%BA%E6%A0%BC+%E7%9A%84%E8%AF%8D&cat=%E6%B1%89%E5%AD%97+%E5%88%86%E7%B1%BB",
+        "body_string": "tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D&tag=%E9%87%8D%E5%A4%8D",
+        "address_bytes": 91,
+        "body_bytes": 68,
+        "address_counts": {
+          "kw": 1,
+          "cat": 1
+        },
+        "address_pairs": [
+          [
+            "kw",
+            "带空格 的词"
+          ],
+          [
+            "cat",
+            "汉字 分类"
+          ]
+        ],
+        "body_pairs": [
+          [
+            "tag",
+            "重复"
+          ],
+          [
+            "tag",
+            "重复"
+          ],
+          [
+            "tag",
+            "重复"
+          ]
+        ]
+      },
+      "required_tiers": {
+        "cat": {
+          "id": "cat-base",
+          "key": "cat",
+          "cap": 2,
+          "fee": 10
+        },
+        "tag": {
+          "id": "tag-base",
+          "key": "tag",
+          "cap": 2,
+          "fee": 8
+        },
+        "kw": {
+          "id": "kw-base",
+          "key": "kw",
+          "cap": 2,
+          "fee": 12
+        }
+      },
+      "upgrades": []
+    }
+  ],
+  "search": {
+    "tier_combinations": 27,
+    "deliverable_configurations": 27,
+    "within_budget_configurations": 4,
+    "budget": 60
+  },
+  "batch_id": "GSB1109-PERSONAL-62439"
+}

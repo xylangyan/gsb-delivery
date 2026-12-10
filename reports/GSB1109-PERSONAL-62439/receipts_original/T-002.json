@@ -1,0 +1,92 @@
+{
+  "receipt_id": "RCPT-v1-T-002-8f247aa0a0",
+  "ticket_id": "T-002",
+  "version_id": "v1",
+  "batch_id": "GSB1109-PERSONAL-62439",
+  "status": "accepted",
+  "issued_at": "2026-12-10T17:34:45Z",
+  "fingerprint": "8f247aa0a0bc00acbb0d98cb32391da9d38adc426aeec027b49bc97230085768",
+  "replayed": false,
+  "related_receipt_id": null,
+  "request": {
+    "method": "POST",
+    "path": "classify",
+    "address_query": "cat=%E6%95%B0%E7%A0%81+%E9%85%8D%E4%BB%B6&tag=%E6%96%B0%E5%93%81",
+    "body": "kw=%E6%97%A0%E7%BA%BF+%E8%80%B3%E6%9C%BA&tag=%E6%96%B0%E5%93%81",
+    "address_bytes": 64,
+    "body_bytes": 63
+  },
+  "violations": [],
+  "round_trip_ok": true,
+  "reconstruction": {
+    "address_pairs": [
+      [
+        "cat",
+        "数码 配件"
+      ],
+      [
+        "tag",
+        "新品"
+      ]
+    ],
+    "body_pairs": [
+      [
+        "kw",
+        "无线 耳机"
+      ],
+      [
+        "tag",
+        "新品"
+      ]
+    ],
+    "merged_pairs": [
+      [
+        "cat",
+        "数码 配件"
+      ],
+      [
+        "tag",
+        "新品"
+      ],
+      [
+        "kw",
+        "无线 耳机"
+      ],
+      [
+        "tag",
+        "新品"
+      ]
+    ],
+    "key_counts": {
+      "cat": 1,
+      "tag": 2,
+      "kw": 1
+    }
+  },
+  "profile": {
+    "id": "original",
+    "label": "原容量",
+    "address_bytes": 300,
+    "body_bytes": 200
+  },
+  "configuration": {
+    "cat": {
+      "id": "cat-base",
+      "key": "cat",
+      "cap": 2,
+      "fee": 10
+    },
+    "tag": {
+      "id": "tag-base",
+      "key": "tag",
+      "cap": 2,
+      "fee": 8
+    },
+    "kw": {
+      "id": "kw-base",
+      "key": "kw",
+      "cap": 2,
+      "fee": 12
+    }
+  }
+}

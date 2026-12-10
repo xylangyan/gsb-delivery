@@ -8,6 +8,7 @@ module RSolr
   autoload :Field, 'rsolr/field'
   autoload :Generator, 'rsolr/generator'
   autoload :HashWithResponse, 'rsolr/response'
+  autoload :Intake, 'rsolr/intake'
   autoload :JSON, 'rsolr/json'
   autoload :Response, 'rsolr/response'
   autoload :Uri, 'rsolr/uri'

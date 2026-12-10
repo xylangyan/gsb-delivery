@@ -1,0 +1,84 @@
+{
+  "receipt_id": "RCPT-v1-T-001-3072a2612b",
+  "ticket_id": "T-001",
+  "version_id": "v1",
+  "batch_id": "GSB1109-PERSONAL-62439",
+  "status": "accepted",
+  "issued_at": "2026-12-10T17:34:45Z",
+  "fingerprint": "3072a2612b933b2ba7f9dc432b90675ef128d608cdab3e65ca4a7e7626d2c318",
+  "replayed": false,
+  "related_receipt_id": null,
+  "request": {
+    "method": "POST",
+    "path": "classify",
+    "address_query": "cat=%E5%9B%BE%E4%B9%A6&kw=%E7%A7%91%E5%B9%BB+%E5%B0%8F%E8%AF%B4",
+    "body": "tag=%E7%83%AD%E9%97%A8",
+    "address_bytes": 63,
+    "body_bytes": 22
+  },
+  "violations": [],
+  "round_trip_ok": true,
+  "reconstruction": {
+    "address_pairs": [
+      [
+        "cat",
+        "图书"
+      ],
+      [
+        "kw",
+        "科幻 小说"
+      ]
+    ],
+    "body_pairs": [
+      [
+        "tag",
+        "热门"
+      ]
+    ],
+    "merged_pairs": [
+      [
+        "cat",
+        "图书"
+      ],
+      [
+        "kw",
+        "科幻 小说"
+      ],
+      [
+        "tag",
+        "热门"
+      ]
+    ],
+    "key_counts": {
+      "cat": 1,
+      "kw": 1,
+      "tag": 1
+    }
+  },
+  "profile": {
+    "id": "original",
+    "label": "原容量",
+    "address_bytes": 300,
+    "body_bytes": 200
+  },
+  "configuration": {
+    "cat": {
+      "id": "cat-base",
+      "key": "cat",
+      "cap": 2,
+      "fee": 10
+    },
+    "tag": {
+      "id": "tag-base",
+      "key": "tag",
+      "cap": 2,
+      "fee": 8
+    },
+    "kw": {
+      "id": "kw-base",
+      "key": "kw",
+      "cap": 2,
+      "fee": 12
+    }
+  }
+}

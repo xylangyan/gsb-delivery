@@ -1,0 +1,92 @@
+{
+  "receipt_id": "RCPT-V1REQ-T-005-7026ebb332",
+  "ticket_id": "T-005",
+  "version_id": "v1-required-upgrade",
+  "batch_id": "GSB1109-PERSONAL-62439",
+  "status": "accepted",
+  "issued_at": "2026-12-10T17:34:45Z",
+  "fingerprint": "7026ebb332d0c1009360f0ec6d4353f3bdfeeaa4fa63fe58277a38886569dfbe",
+  "replayed": false,
+  "related_receipt_id": null,
+  "request": {
+    "method": "POST",
+    "path": "classify",
+    "address_query": "cat=%E8%BF%90%E5%8A%A8&tag=%E6%88%B7%E5%A4%96",
+    "body": "kw=%E8%B7%91%E6%AD%A5+%E8%A3%85%E5%A4%87&tag=%E6%88%B7%E5%A4%96",
+    "address_bytes": 45,
+    "body_bytes": 63
+  },
+  "violations": [],
+  "round_trip_ok": true,
+  "reconstruction": {
+    "address_pairs": [
+      [
+        "cat",
+        "运动"
+      ],
+      [
+        "tag",
+        "户外"
+      ]
+    ],
+    "body_pairs": [
+      [
+        "kw",
+        "跑步 装备"
+      ],
+      [
+        "tag",
+        "户外"
+      ]
+    ],
+    "merged_pairs": [
+      [
+        "cat",
+        "运动"
+      ],
+      [
+        "tag",
+        "户外"
+      ],
+      [
+        "kw",
+        "跑步 装备"
+      ],
+      [
+        "tag",
+        "户外"
+      ]
+    ],
+    "key_counts": {
+      "cat": 1,
+      "tag": 2,
+      "kw": 1
+    }
+  },
+  "profile": {
+    "id": "original",
+    "label": "原容量",
+    "address_bytes": 300,
+    "body_bytes": 200
+  },
+  "configuration": {
+    "cat": {
+      "id": "cat-up",
+      "key": "cat",
+      "cap": 4,
+      "fee": 30
+    },
+    "tag": {
+      "id": "tag-up",
+      "key": "tag",
+      "cap": 4,
+      "fee": 26
+    },
+    "kw": {
+      "id": "kw-base",
+      "key": "kw",
+      "cap": 2,
+      "fee": 12
+    }
+  }
+}
