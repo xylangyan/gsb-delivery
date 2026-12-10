@@ -1,0 +1,55 @@
+# 初版通行签单（获准原件）：逐段列出合法区间与签认口径。
+# work_order: plane=平面工单(只核 x/y)；track=沿轨工单(加核 mileage)；full=完整工单(再加核 height)。
+- id: SIGN-20261211-ORIG
+  kind: original
+  approved: true
+  approval_id: APR-ORIG-20261211
+  issued_at: "2026-12-11T07:30:00+08:00"
+  shift: 2026-12-11 早班
+  entries:
+    - segment: SEG-A
+      name: 一号轨段
+      work_order: full
+      intervals:
+        x: { min: 1, max: 5 }
+        y: { min: 2, max: 7 }
+        height: { min: 90, max: 99 }
+        mileage: { min: 100, max: 140 }
+    - segment: SEG-B
+      name: 二号轨段
+      work_order: full
+      intervals:
+        x: { min: 2, max: 6 }
+        y: { min: 3, max: 8 }
+        height: { min: 91, max: 98 }
+        mileage: { min: 160, max: 180 }
+    - segment: SEG-PLANE
+      name: 平面旧段
+      work_order: plane
+      intervals:
+        x: { min: 10, max: 13 }
+        y: { min: 20, max: 23 }
+    - segment: SEG-NOH
+      name: 缺高段
+      work_order: full
+      intervals:
+        x: { min: 3, max: 5 }
+        y: { min: 4, max: 6 }
+        height: { min: 80, max: 110 }
+        mileage: { min: 115, max: 130 }
+    - segment: SEG-OVER
+      name: 超限段
+      work_order: full
+      intervals:
+        x: { min: 3, max: 5 }
+        y: { min: 4, max: 6 }
+        height: { min: 80, max: 110 }
+        mileage: { min: 160, max: 180 }
+    - segment: SEG-RANGE
+      name: 范围更正段
+      work_order: full
+      intervals:
+        x: { min: 10, max: 12 }
+        y: { min: 30, max: 32 }
+        height: { min: 85, max: 105 }
+        mileage: { min: 160, max: 180 }

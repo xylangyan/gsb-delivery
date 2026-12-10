@@ -1,0 +1,27 @@
+# 后来的补签中真正获准的原测段签单：
+# - 重新确认 SEG-A 自己的合法区间（与抄件拟扩的里程 160 划清界限）；
+# - 更正 SEG-RANGE 的沿轨里程合法区间为 [160,190]（原段延伸经批准）。
+- id: SIGN-20261211-SUP-APPROVED
+  kind: supplementary
+  provenance: original
+  approved: true
+  approval_id: APR-GSB1109-62430
+  issued_at: "2026-12-11T16:20:00+08:00"
+  shift: 2026-12-11 早班
+  entries:
+    - segment: SEG-A
+      name: 一号轨段
+      work_order: full
+      intervals:
+        x: { min: 1, max: 5 }
+        y: { min: 2, max: 7 }
+        height: { min: 90, max: 99 }
+        mileage: { min: 100, max: 140 }
+    - segment: SEG-RANGE
+      name: 范围更正段
+      work_order: full
+      intervals:
+        x: { min: 10, max: 12 }
+        y: { min: 30, max: 32 }
+        height: { min: 85, max: 105 }
+        mileage: { min: 160, max: 190 }

@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.prepend File.expand_path("../lib", __dir__)
+
+require "inspection_report"
+require "inspection_report/cli"
+
+exit InspectionReport::CLI.run(ARGV) || 0

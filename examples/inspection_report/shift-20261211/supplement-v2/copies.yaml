@@ -1,0 +1,16 @@
+# 补签里常见的同名同平面范围抄件：名称与平面范围和获准的 SEG-A 完全相同，
+# 却把沿轨里程区间抄成 [100,160]（人工误签“第一段里程 160 合格”的来源）。
+# 本文件中的签单会被识别为抄件并忽略，绝不参与判定与计数。
+- id: COPY-SIGN-20261211-01
+  kind: supplementary
+  issued_at: "2026-12-11T15:05:00+08:00"
+  shift: 2026-12-11 早班
+  entries:
+    - segment: SEG-A
+      name: 一号轨段
+      work_order: full
+      intervals:
+        x: { min: 1, max: 5 }
+        y: { min: 2, max: 7 }
+        height: { min: 90, max: 99 }
+        mileage: { min: 100, max: 160 }

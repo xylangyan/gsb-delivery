@@ -1,0 +1,20 @@
+# 补签带来的实际原始点：补 SEG-NOH 缺的高度观测；用获准更正原件替换 SEG-OVER 的误读点 P-O2。
+- id: P-N3
+  station: ST-202
+  segment: SEG-NOH
+  name: 缺高段
+  x: 4
+  y: 5
+  height: 92
+  mileage: 122
+  source: 获准补测原件
+- id: P-O2-FIX
+  station: ST-203
+  segment: SEG-OVER
+  name: 超限段
+  x: 4
+  y: 5
+  height: 95
+  mileage: 175
+  supersedes: P-O2
+  source: 获准更正原件

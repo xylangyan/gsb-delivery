@@ -1,0 +1,8 @@
+shift: 2026-12-11 早班
+versions:
+  - id: "1"
+    title: 初版班报
+    packet: intake-v1
+  - id: "2"
+    title: 补签生效版
+    packet: supplement-v2

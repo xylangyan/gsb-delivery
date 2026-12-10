@@ -1,0 +1,10 @@
+# 人工合签范围（多段包络）。仅作对账背景，引擎不会用它替代各原测段自己的签认区间。
+- id: JOINT-20261211-A-B
+  name: 一号、二号轨段合签范围
+  segments: [SEG-A, SEG-B]
+  source: 人工合签汇总（仅背景）
+  intervals:
+    x: { min: 1, max: 6 }
+    y: { min: 2, max: 8 }
+    height: { min: 90, max: 99 }
+    mileage: { min: 100, max: 180 }
