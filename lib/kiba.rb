@@ -1,6 +1,10 @@
 require "kiba/version"
 
+require "kiba/deep_copy"
 require "kiba/control"
+require "kiba/control_derivation"
+require "kiba/control_change_set"
+require "kiba/receipt"
 require "kiba/context"
 require "kiba/parser"
 require "kiba/streaming_runner"

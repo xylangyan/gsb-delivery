@@ -8,22 +8,23 @@ module Kiba
     end
 
     def run(control)
-      run_pre_processes(control)
+      receipt = control.config.fetch(:kiba, {}).fetch(:receipt, nil)
+      run_pre_processes(control, receipt)
       process_rows(
-        to_instances(control.sources),
-        to_instances(control.transforms, true),
-        destinations = to_instances(control.destinations)
+        to_instances(control.sources, false, true, :sources, 0, receipt),
+        to_instances(control.transforms, true, true, :transforms, 0, receipt),
+        destinations = to_instances(control.destinations, false, true, :destinations, 0, receipt)
       )
       close_destinations(destinations)
-      run_post_processes(control)
+      run_post_processes(control, receipt)
     end
 
-    def run_pre_processes(control)
-      to_instances(control.pre_processes, true, false).each(&:call)
+    def run_pre_processes(control, receipt = nil)
+      to_instances(control.pre_processes, true, false, :pre_processes, 0, receipt).each(&:call)
     end
 
-    def run_post_processes(control)
-      to_instances(control.post_processes, true, false).each(&:call)
+    def run_post_processes(control, receipt = nil)
+      to_instances(control.post_processes, true, false, :post_processes, 0, receipt).each(&:call)
     end
 
     def close_destinations(destinations)
@@ -64,12 +65,18 @@ module Kiba
       end
     end
 
-    def to_instances(definitions, allow_block = false, allow_class = true)
-      definitions.map do |definition|
-        to_instance(
+    def to_instances(definitions, allow_block = false, allow_class = true,
+      section = nil, start_index = 0, receipt = nil)
+      definitions.each_with_index.map do |definition, index|
+        instance = to_instance(
           *definition.values_at(:klass, :args, :block),
           allow_block, allow_class
         )
+        next instance unless receipt
+        stage = receipt.record_stage(
+          section, start_index + index, definition, definition.fetch(:args, [])
+        )
+        wrap_for_receipt(section, instance, stage, receipt)
       end
     end
 
@@ -84,6 +91,17 @@ module Kiba
         AliasingProc.new(&block)
       else
         fail "Nil parameters not allowed here"
+      end
+    end
+
+    private
+
+    def wrap_for_receipt(section, instance, stage, receipt)
+      case section
+      when :sources then Receipt::RecordingSource.new(instance, stage, receipt)
+      when :transforms then Receipt::RecordingTransform.new(instance, stage, receipt)
+      when :destinations then Receipt::RecordingDestination.new(instance, stage, receipt)
+      else Receipt::RecordingCallable.new(instance, stage, receipt)
       end
     end
   end

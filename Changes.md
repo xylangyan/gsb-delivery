@@ -1,3 +1,10 @@
+Unreleased
+----------
+
+- New: `Kiba::Control#derive` produces an isolated, independently runnable copy of a parsed job. Mutable option structures shared by several stages keep their in-job sharing in the copy (including across sources/transforms/destinations), while derived jobs and the original are fully detached, so each version can apply and run its own corrections. Keyword-vs-positional parameter passing is preserved.
+- New: `Kiba::Control::ChangeSet` applies validated, atomic handover orders to one job: redirect a single stage argument to another table registered in the same job (keeping its positional or keyword slot) and add business columns to the original or new table. Invalid orders raise `ChangeSet::InvalidChange` and are fully rolled back via inverse operations, never leaving a half-finished job or touching other jobs.
+- New: opt-in `Kiba::Receipt` (configured through `config :kiba, receipt: Kiba::Receipt.new`) records, per stage, a snapshot of the arguments actually received at instantiation time and every emitted/processed/written/close-yielded row as deep copies, with monotonic timestamps and a global sequence. It stays inspectable when a stage raises. Runs without a receipt are unchanged.
+
 4.0.0
 -----
 
