@@ -10,6 +10,7 @@ resfo: Low level IO for res files
    example_usage
    the_file_format
    error_handling
+   splitting
    developer_guide
    api_doc
 

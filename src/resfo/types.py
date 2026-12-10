@@ -97,12 +97,12 @@ def from_np_dtype(array: ArrayValue) -> bytes:
         if max_len == 8:
             return b"CHAR"
         return b"C0" + str(max_len).zfill(2).encode("ascii")
-    if dtype.char == "U" and 0 < dtype.itemsize < 4 * 99:
+    if dtype.char == "U" and 0 < dtype.itemsize <= 4 * 99:
         size = dtype.itemsize // 4
         if size == 8:
             return b"CHAR"
         return b"C0" + str(size).zfill(2).encode("ascii")
-    if dtype.char == "S" and 0 < dtype.itemsize < 99:
+    if dtype.char == "S" and 0 < dtype.itemsize <= 99:
         size = dtype.itemsize
         if size == 8:
             return b"CHAR"

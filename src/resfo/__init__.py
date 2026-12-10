@@ -1,6 +1,13 @@
-from .errors import ResfoParsingError, ResfoWriteError
+from .errors import ResfoParsingError, ResfoSplitError, ResfoWriteError
 from .format import Format
 from .read import lazy_read, read
+from .split import (
+    SplitPlan,
+    SplitPlanError,
+    WorkOrder,
+    plan_split,
+    write_split,
+)
 from .types import MESS, ArrayValue, MessType
 from .version import __version__
 from .write import write
@@ -17,6 +24,12 @@ __all__ = [
     "MessType",
     "ResfoParsingError",
     "ResfoWriteError",
+    "ResfoSplitError",
     "ArrayValue",
+    "WorkOrder",
+    "SplitPlan",
+    "SplitPlanError",
+    "plan_split",
+    "write_split",
     "__version__",
 ]

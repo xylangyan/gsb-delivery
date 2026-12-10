@@ -7,6 +7,19 @@ API-Doc
 
 .. autofunction:: resfo.write
 
+.. autofunction:: resfo.plan_split
+
+.. autofunction:: resfo.write_split
+
+.. autoclass:: resfo.WorkOrder
+
+.. autoclass:: resfo.SplitPlanError
+
+.. autoclass:: resfo.SplitPlan
+   :members:
+
+.. autoexception:: resfo.ResfoSplitError
+
 .. autoclass:: resfo.Format
 
 .. autoclass:: resfo.MESS
