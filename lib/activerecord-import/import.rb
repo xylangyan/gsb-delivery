@@ -601,6 +601,13 @@ class ActiveRecord::Base
           timestamps = add_special_rails_stamps conn, column_names, array_of_attributes, options
         end
 
+        # Resolve the synchronized instances against the database before
+        # the import changes it.
+        deferred_synchronize = ActiveRecord::Import::SynchronizeDeferred.config(options)
+        synchronize_context = if deferred_synchronize
+          ActiveRecord::Import::SynchronizeDeferred.prepare(self, conn, deferred_synchronize)
+        end
+
         return_obj = if is_validating
           import_with_validations( conn, column_names, array_of_attributes, options ) do |failed_instances|
             if models
@@ -615,7 +622,7 @@ class ActiveRecord::Base
 
         return return_obj if options[:all_or_none] && return_obj.failed_instances.any?
 
-        if options[:synchronize]
+        if options[:synchronize] && deferred_synchronize.nil?
           sync_keys = options[:synchronize_keys] || Array(primary_key)
           synchronized_instances = synchronize_imported_instances(options[:synchronize], sync_keys)
         end
@@ -634,6 +641,10 @@ class ActiveRecord::Base
         # apply the changes of synchronized instances that weren't marked clean above,
         # such as when importing columns and values rather than models
         synchronized_instances&.each { |instance| instance.changes_applied if instance.changed? }
+
+        if synchronize_context
+          ActiveRecord::Import::SynchronizeDeferred.finish(synchronize_context, return_obj)
+        end
 
         return_obj
       end

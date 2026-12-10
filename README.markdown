@@ -297,6 +297,8 @@ Key                       | Options               | Default            | Descrip
 :ignore                   | `true`/`false`        | `false`            | Alias for :on_duplicate_key_ignore.
 :on_duplicate_key_update  | :all, `Array`, `Hash` | N/A                | Allows upsert logic to be used. See [here](#duplicate-key-update) for more details.
 :synchronize              | `Array`               | N/A                | An array of ActiveRecord instances. This synchronizes existing instances in memory with updates from the import.
+:synchronize_keys         | `Array`               | primary key        | The columns `:synchronize` matches its instances on.
+:synchronize_deferred     | `true`/`false`        | `false`            | Explicitly defer synchronizing `:synchronize` until the surrounding transaction commits. See [Deferred Synchronization](#deferred-synchronization).
 :timestamps               | `true`/`false`        | `true`             | Enables/disables timestamps on imported records.
 :recursive                | `true`/`false`        | `false`            | Imports has_many/has_one associations (PostgreSQL and MariaDB 10.5+ only).
 :recursive_on_duplicate_key_update | `Hash`       | N/A                | Allows upsert logic to be used for recursive associations. The hash key is the association name and the value has the same options as `:on_duplicate_key_update`. See [here](#duplicate-key-update) for more details.
@@ -438,6 +440,53 @@ book.reload.published_at # => 2017-10-09 (changed)
 ```ruby
 Book.import books, validate_uniqueness: true
 ```
+
+#### Deferred Synchronization
+
+`:synchronize` normally reloads the instances right after the import statement, which is fine when the import runs on its own. When the import runs inside a transaction the caller controls, that would change the instances before the caller knows whether the transaction commits. Pass `synchronize_deferred: true` (or one of its aliases, or `synchronize_mode: :deferred`, or the hash form below) to resolve and reattach the instances only once the transaction that surrounds the import commits. A rollback leaves the instances as they were, and rolling back a savepoint only cancels the imports in that savepoint, while imports that committed to the outer transaction still synchronize.
+
+The instances are matched to their rows before the import writes anything, using `:synchronize_keys` (or the primary key by default). This matters when the import itself moves the columns the instances were found by, such as a display slot, or when the instances were selected without a primary key. Once matched, an instance stays attached to that physical row even if the key columns change in the meantime, and its association cache is cleared so previously loaded associations aren't kept from the old row.
+
+```ruby
+bin = Bin.where(zone: "Z", slot: "A").select(:original_number, :zone, :slot, :quantity).first
+bin.note = "draft"
+
+Bin.transaction do
+  Bin.import [:original_number, :zone, :slot, :quantity],
+    [["U", "Z", "B", 8], ["V", "Z", "A", 7]],
+    validate: false,
+    on_duplicate_key_update: { conflict_target: [:original_number], columns: [:zone, :slot, :quantity] },
+    synchronize: [bin],
+    synchronize_keys: [:original_number],
+    synchronize_deferred: true
+end
+
+# Only now does the instance follow the row to its new slot.
+```
+
+Unsent drafts are kept on top of the final database values, and only fields the instance actually changed keep a draft. When the database ends up holding the value the instance had drafted, that field is aligned and no draft is kept for it. The returned `Result` records what happened:
+
+```ruby
+result.synchronize_receipts # one receipt per drafted field
+result.receipts.first.original_value  # the row's value before the import
+result.receipts.first.database_value  # the row's value after the import
+result.receipts.first.draft_value     # the draft kept on top of it, if any
+result.receipts.first.pending?        # true when that draft still differs
+
+result.synchronize_unresolved # instances whose key matched no row or several rows
+```
+
+A receipt is raised for each field the instance had drafted, with `aligned?` set and no pending draft when the database already holds that value. Fields it hadn't drafted follow the database without a receipt; the change appears in `previous_changes` as usual. Instances whose key matches no row, or matches more than one, aren't synchronized and are listed in `synchronize_unresolved` for review.
+
+The hash form and a few aliases enable the same mode:
+
+```ruby
+Bin.import(values, synchronize: { instances: [bin], keys: [:original_number], mode: :deferred })
+Bin.import(values, synchronize: [bin], synchronize_keys: [:original_number], synchronize_after_commit: true)
+Bin.import(values, synchronize: [bin], synchronize_original_keys: [:original_number])
+```
+
+Without one of these, `:synchronize` and `:synchronize_keys` keep their previous behavior.
 
 ### Return Info
 
