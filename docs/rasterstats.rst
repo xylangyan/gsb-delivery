@@ -13,4 +13,5 @@ Submodules
 
    rasterstats.io
    rasterstats.utils
+   rasterstats.reconcile
 

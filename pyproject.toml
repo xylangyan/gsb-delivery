@@ -63,6 +63,7 @@ dev = ["rasterstats[test,fiona]", "ruff", "twine"]
 [project.entry-points."rasterio.rio_plugins"]
 zonalstats = "rasterstats.cli:zonalstats"
 pointquery = "rasterstats.cli:pointquery"
+reconcile = "rasterstats.cli:reconcile"
 
 [project.urls]
 Documentation = "https://pythonhosted.org/rasterstats/"
@@ -93,6 +94,7 @@ select = [
 ignore = [
   "E501",   # Disable: line too long
   "RUF005", # Disable: Consider iterable unpacking instead of concatenation
+  "RUF001", # Chinese user-facing diagnostics intentionally use CJK punctuation
 ]
 
 [tool.ruff]

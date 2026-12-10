@@ -6,6 +6,7 @@ import simplejson as json
 
 from rasterstats import gen_point_query, gen_zonal_stats
 from rasterstats._version import __version__ as version
+from rasterstats.reconcile import reconcile_zones
 
 SETTINGS = dict(help_option_names=["-h", "--help"])
 
@@ -129,3 +130,87 @@ def pointquery(
             click.echo(json.dumps(feature))
     else:
         click.echo(json.dumps({"type": "FeatureCollection", "features": list(results)}))
+
+
+@click.command(context_settings=SETTINGS)
+@cligj.features_in_arg
+@click.version_option(version=version, message="%(version)s")
+@click.option("--raster", "-r", required=True)
+@click.option("--all-touched/--no-all-touched", default=True,
+              help="Use the all_touched candidate convention (default: True).")
+@click.option("--band", type=int, default=1)
+@click.option("--nodata", type=float, default=None)
+@click.option("--count-field", default=None, help="Property holding confirmed pixel counts.")
+@click.option("--total-field", default=None, help="Property holding signed value totals.")
+@click.option("--priority-field", default=None, help="Property holding numeric priority ranks.")
+@click.option("--parent-field", default=None, help="Property holding the parent zone id.")
+@click.option("--contiguous-field", default=None, help="Property flagging four-edge blocks.")
+@click.option("--priority-order", default=None,
+              help="Comma-separated zone ids in best-first priority order.")
+@click.option("--indent", type=int, default=None)
+@click.option("--geojson/--json", default=False,
+              help="Emit cell/zone GeoJSON instead of the reconciliation report.")
+def reconcile(
+    features,
+    raster,
+    all_touched,
+    band,
+    nodata,
+    count_field,
+    total_field,
+    priority_field,
+    parent_field,
+    contiguous_field,
+    priority_order,
+    indent,
+    geojson,
+):
+    """Reconcile overlapping signed survey zones into one pixel partition.
+
+    Reads zone GeoJSON Features (counts/totals/priority/parent/contiguity may
+    live in properties or be supplied through the dedicated options), solves
+    the quota-first allocation against ``raster`` using the all_touched
+    convention and writes the published reconciliation report (every cell
+    destination plus statistics recomputed from the original pixels).
+
+    Example::
+
+        rio reconcile zones.geojson -r cells.tif --priority-order B,A --count-field cleared --total-field signed_sum > result.json
+    """
+    field_map = {
+        count_field: "count",
+        total_field: "total",
+        priority_field: "priority",
+        parent_field: "parent",
+        contiguous_field: "contiguous",
+    }
+    features = list(features)
+    for feature in features:
+        properties = feature.setdefault("properties", {})
+        for source, target in field_map.items():
+            if source and source in properties and target not in properties:
+                properties[target] = properties[source]
+
+    order = (
+        [part.strip() for part in priority_order.split(",") if part.strip()]
+        if priority_order
+        else None
+    )
+
+    result = reconcile_zones(
+        raster,
+        features,
+        band=band,
+        nodata=nodata,
+        all_touched=all_touched,
+        priority_order=order,
+    )
+
+    if geojson:
+        from rasterstats.reconcile import result_to_geojson
+
+        payload = result_to_geojson(result)
+    else:
+        payload = result
+
+    click.echo(json.dumps(payload, indent=indent))

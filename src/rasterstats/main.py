@@ -7,6 +7,7 @@ from affine import Affine
 from shapely import Geometry
 from shapely.geometry import shape
 
+import rasterstats.reconcile as reconcile_module
 from rasterstats.io import DEFAULT_CHUNK_SIZE, Raster, read_features
 from rasterstats.utils import (
     boxify_points,
@@ -353,3 +354,16 @@ def gen_zonal_stats(
                 yield feat
             else:
                 yield feature_stats
+
+
+# Pixel-to-zone reconciliation (街区汇交), additive to the legacy zonal API.
+# Re-exposed here so ``rasterstats.main`` follows the package's public entry
+# point convention; the canonical implementation lives in rasterstats.reconcile.
+GridCell = reconcile_module.GridCell
+ReconciliationError = reconcile_module.ReconciliationError
+ZoneSpec = reconcile_module.ZoneSpec
+allocate_pixels = reconcile_module.allocate_pixels
+reconcile_cells = reconcile_module.reconcile_cells
+reconcile_zones = reconcile_module.reconcile_zones
+result_to_geojson = reconcile_module.result_to_geojson
+solve_partition = reconcile_module.solve_partition

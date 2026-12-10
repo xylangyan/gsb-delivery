@@ -62,6 +62,7 @@ Next steps
   manual
   cli
   rasterstats
+  reconcile
 
 
 Indices and tables
