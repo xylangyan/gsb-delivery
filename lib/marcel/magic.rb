@@ -329,6 +329,7 @@ module Marcel
   end
 end
 
+require "marcel/archive_range"
 require "marcel/magic/definitions"
 require "marcel/magic/xml"
 require "marcel/magic/zip"

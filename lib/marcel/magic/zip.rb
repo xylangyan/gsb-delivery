@@ -24,7 +24,7 @@ module Marcel
 
       # The end-of-central-directory record sits at most a maximal comment from the end of
       # the file, possibly preceded by a Zip64 locator.
-      MAX_EOCD_SEARCH = EOCD_SIZE + MAX_COMMENT_SIZE + ZIP64_EOCD_LOCATOR_SIZE
+      MAX_EOCD_SEARCH = EOCD_SIZE + MAX_COMMENT_SIZE + ZIP64_EOCD_LOCATOR_SIZE + ZIP64_EOCD_SIZE
 
       # A malformed trailer full of EOCD signature bytes could otherwise force a quadratic
       # backward scan; real archives find the record on the first candidate.
@@ -33,14 +33,20 @@ module Marcel
       CENTRAL_DIRECTORY_HEADER_SIZE = 46
       MAX_CENTRAL_DIRECTORY_READ = 1 << 20
       MAX_ENTRIES = 8192
+      MAX_ZIP64_LOCATOR_CANDIDATES = 64
 
-      # Container types a central directory listing can make more specific.
+      # Container types a central directory listing can make more specific. Macro-enabled
+      # types are included so classification is idempotent; a generic container label can
+      # still gain a family-specific type.
       REFINABLE_TYPES = [
         "application/zip",
         "application/x-tika-ooxml",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.ms-word.document.macroenabled.12",
+        "application/vnd.ms-excel.sheet.macroenabled.12",
+        "application/vnd.ms-powerpoint.presentation.macroenabled.12"
       ].freeze
 
       # Standardised OPC part names identifying each OOXML document family:
@@ -62,7 +68,9 @@ module Marcel
       class << self
         # Returns a more specific type than +base_type+ if the IO's ZIP central directory
         # identifies one, or +base_type+ unchanged. Unseekable IOs, partial reads and
-        # malformed archives refine nothing: the base type stands.
+        # malformed archives refine nothing: the base type stands. A declared archive
+        # range that cannot be read in full is an archive failure and is reported rather
+        # than folded into the base type.
         def refine(io, base_type)
           return base_type unless REFINABLE_TYPES.include?(base_type)
 
@@ -71,6 +79,8 @@ module Marcel
 
           parts = begin
             discriminating_parts(io)
+          rescue ArchiveError
+            raise
           rescue StandardError
             nil
           ensure
@@ -82,6 +92,13 @@ module Marcel
           end
 
           parts ? classify(parts, base_type) : base_type
+        end
+
+        # Reads the ZIP window from an attachment range and restores the range's own
+        # cursor, so a caller's next read continues where it left off.
+        def from_range(range, base_type)
+          stream = range.is_a?(ArchiveRange::Stream) ? range : range.stream
+          refine(stream, base_type)
         end
 
         private
@@ -100,8 +117,7 @@ module Marcel
             return nil unless size.is_a?(Integer) && size >= EOCD_SIZE
 
             tail_size = [size, MAX_EOCD_SEARCH].min
-            io.seek(size - tail_size)
-            tail = io.read(tail_size)
+            tail = read_window(io, size - tail_size, tail_size)
             return nil unless tail && tail.bytesize == tail_size
             tail = tail.dup.force_encoding(Encoding::BINARY)
 
@@ -112,6 +128,23 @@ module Marcel
             return nil unless entries && directory_offset + directory_size <= size
 
             read_parts(io, entries, directory_size, directory_offset)
+          end
+
+          # Reads +length+ bytes beginning at +position+. A reader may hand back only a
+          # bounded piece per call even though more remains; short reads are accumulated
+          # until the window is filled or the reader itself reaches EOF. A reader error is
+          # raised unchanged so an archive-range failure keeps its physical location.
+          def read_window(io, position, length)
+            io.seek(position)
+            data = "".b
+            while data.bytesize < length
+              chunk = io.read(length - data.bytesize)
+              break if chunk.nil? || chunk.empty?
+              chunk = chunk.dup.force_encoding(Encoding::BINARY)
+              chunk = chunk.byteslice(0, length - data.bytesize) if chunk.bytesize > length - data.bytesize
+              data << chunk
+            end
+            data
           end
 
           # Scans backward through the file's tail for the end-of-central-directory record,
@@ -142,15 +175,31 @@ module Marcel
             end
           end
 
+          # The locator normally precedes the classic EOCD record, but a comment or other
+          # trailer bytes may separate them. Search a bounded window immediately before the
+          # EOCD record for the locator instead of assuming a fixed distance.
+          def locate_zip64_locator(tail, eocd_pos)
+            # The locator's 20 bytes must fall wholly before the classic record. Scan at
+            # most the whole tail: a comment may sit between the locator and the record.
+            pos = eocd_pos - ZIP64_EOCD_LOCATOR_SIZE
+            MAX_ZIP64_LOCATOR_CANDIDATES.times do
+              return nil unless pos && pos >= 0 && (pos = tail.rindex(ZIP64_EOCD_LOCATOR_SIGNATURE, pos))
+              return pos if pos + ZIP64_EOCD_LOCATOR_SIZE <= eocd_pos &&
+                tail[pos + 4, 16]&.bytesize == 16
+              pos -= 1
+            end
+            nil
+          end
+
+
           def parse_zip64_eocd(io, tail, eocd_pos)
-            locator_pos = eocd_pos - ZIP64_EOCD_LOCATOR_SIZE
-            return nil if locator_pos < 0 || tail[locator_pos, 4] != ZIP64_EOCD_LOCATOR_SIGNATURE
+            locator_pos = locate_zip64_locator(tail, eocd_pos)
+            return nil unless locator_pos
 
             locator_disk, zip64_eocd_offset, total_disks = tail[locator_pos + 4, 16].unpack("VQ<V")
             return nil unless locator_disk == 0 && total_disks == 1
 
-            io.seek(zip64_eocd_offset)
-            record = io.read(ZIP64_EOCD_SIZE)
+            record = read_window(io, zip64_eocd_offset, ZIP64_EOCD_SIZE)
             return nil unless record && record.bytesize == ZIP64_EOCD_SIZE
             record = record.dup.force_encoding(Encoding::BINARY)
             return nil unless record[0, 4] == ZIP64_EOCD_SIGNATURE
@@ -163,28 +212,26 @@ module Marcel
           end
 
           # Walks central directory entries, collecting the OOXML part names that
-          # discriminate between document families. Reads and entry counts are bounded;
-          # the walk stops early once a family and its macro part are both seen.
+          # discriminate between document families. Entries are read one header at a time
+          # through the same bounded window reader, so a reader capped at a few bytes per
+          # call cannot truncate a name or mistake a cap for the directory's end. Reads and
+          # entry counts are bounded; the walk stops early once a family and its macro part
+          # are both seen.
           def read_parts(io, entries, directory_size, directory_offset)
-            io.seek(directory_offset)
-            directory = io.read([directory_size, MAX_CENTRAL_DIRECTORY_READ].min)
-            return nil unless directory
-            directory = directory.dup.force_encoding(Encoding::BINARY)
-
             parts = []
-            pos = 0
-            [entries, MAX_ENTRIES].min.times do
-              break unless pos + CENTRAL_DIRECTORY_HEADER_SIZE <= directory.bytesize &&
-                directory[pos, 4] == CENTRAL_DIRECTORY_SIGNATURE
+            [ entries, MAX_ENTRIES ].min.times do
+              header = read_window(io, directory_offset, CENTRAL_DIRECTORY_HEADER_SIZE)
+              break unless header.bytesize == CENTRAL_DIRECTORY_HEADER_SIZE &&
+                header[0, 4] == CENTRAL_DIRECTORY_SIGNATURE
 
-              name_size, extra_size, comment_size = directory[pos + 28, 6].unpack("vvv")
-              name = directory[pos + CENTRAL_DIRECTORY_HEADER_SIZE, name_size]
-              break unless name && name.bytesize == name_size
+              name_size, extra_size, comment_size = header[28, 6].unpack("vvv")
+              name = read_window(io, directory_offset + CENTRAL_DIRECTORY_HEADER_SIZE, name_size)
+              break unless name.bytesize == name_size
 
               parts << name if DISCRIMINATING_PARTS.include?(name)
               break if complete?(parts)
 
-              pos += CENTRAL_DIRECTORY_HEADER_SIZE + name_size + extra_size + comment_size
+              directory_offset += CENTRAL_DIRECTORY_HEADER_SIZE + name_size + extra_size + comment_size
             end
             parts
           end

@@ -58,6 +58,31 @@ Marcel::MimeType.for StringIO.new(File.read "unrecognisable-data")
 #  => "application/octet-stream"
 ```
 
+
+### Archive range detection
+
+Attachments stored inside a read-only archive can be labelled in place, without copying
+each payload to a new file:
+
+```ruby
+# A single payload at an absolute archive offset, with its own payload size.
+Marcel::MimeType.for_archive_range(archive_io, payload_offset, payload_size, attachment: "A")
+# => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+# An index entry joining physical runs in logical order. Runs may be reversed or shared
+# with other entries; { sparse: length } supplies sealed zero bytes without reading them.
+runs = [ { offset: 4096, length: 512 }, { offset: 8192, length: 1024 } ]
+Marcel::MimeType.for_archive_index(archive_io, runs, attachment: "B")
+```
+
+Offsets inside the attachment are measured from its first payload byte, its size is its
+EOF, and the archive's own read position is restored after detection, so other readers
+continue where they were. Physical reads that are shorter than requested are filled
+before they count as the attachment's EOF. A declared range that cannot be read in full
+raises `Marcel::ArchiveError`, which reports the attachment and the absolute archive
+offset where the read failed. `for_archive_range` and `for_archive_index` return a
+string-comparable type label that also exposes `physical_ranges` and `sparse_ranges`.
+
 ## Extending
 
 Custom file types may be added with `Marcel::MimeType.extend`:

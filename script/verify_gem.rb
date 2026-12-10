@@ -17,6 +17,8 @@ module GemVerification
     README.md
     SECURITY.md
     lib/marcel.rb
+    lib/marcel/archive_range.rb
+    lib/marcel/attachment_result.rb
     lib/marcel/magic.rb
     lib/marcel/magic/definitions.rb
     lib/marcel/magic/xml.rb
