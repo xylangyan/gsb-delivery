@@ -25,14 +25,20 @@ module Down
     # Starts retrieving the remote file and returns an IO-like object which
     # downloads the response body on-demand. Accepts HTTPX options via a hash
     # or a block.
-    # : (url url, ?rewindable: bool, **untyped) ?{ (untyped) -> untyped } -> ChunkedIO
-    def open: (url url, ?rewindable: bool, **untyped) ?{ (untyped) -> untyped } -> ChunkedIO
+    # : (url url, ?rewindable: bool, ?max_size: Integer?, **untyped) ?{ (untyped) -> untyped } -> ChunkedIO
+    def open: (url url, ?rewindable: bool, ?max_size: Integer?, **untyped) ?{ (untyped) -> untyped } -> ChunkedIO
 
     private
 
     # Yields chunks of the response body to the block.
     # : (untyped response) { (String) -> void } -> void
     def stream_body: (untyped response) { (String) -> void } -> void
+
+    # Returns whether the response body will be transparently decompressed, in
+    # which case the Content-Length header counts compressed bytes and doesn't
+    # reflect the number of bytes that will be read.
+    # : (untyped response) -> bool
+    def content_encoded?: (untyped response) -> bool
 
     # : (url url, ?method: Symbol | String, **untyped) ?{ (untyped) -> untyped } -> untyped
     def request: (url url, ?method: Symbol | String, **untyped) ?{ (untyped) -> untyped } -> untyped

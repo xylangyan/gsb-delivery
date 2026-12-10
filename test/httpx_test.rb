@@ -186,6 +186,24 @@ describe Down::Httpx do
       assert_equal HTTPX.get("#{$httpbin}/stream-bytes/1000?chunk_size=10&seed=0").to_s, io.read
     end
 
+    it "accepts max size" do
+      assert_raises(Down::TooLarge) do
+        Down::Httpx.open("#{$httpbin}/bytes/10", max_size: 5)
+      end
+
+      io = Down::Httpx.open("#{$httpbin}/stream-bytes/10", max_size: 5)
+      assert_raises(Down::TooLarge) { io.read }
+      io.close
+
+      io = Down::Httpx.open("#{$httpbin}/bytes/10", max_size: 10)
+      assert_equal 10, io.read.bytesize
+      io.close
+
+      io = Down::Httpx.open("#{$httpbin}/stream-bytes/10", max_size: 15)
+      assert_equal 10, io.read.bytesize
+      io.close
+    end
+
     it "follows redirects" do
       io = Down::Httpx.open("#{$httpbin}/redirect/1")
       assert_equal "#{$httpbin}/get", JSON.parse(io.read)["url"]

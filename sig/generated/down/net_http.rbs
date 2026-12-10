@@ -25,8 +25,8 @@ module Down
 
     # Starts retrieving the remote file using Net::HTTP and returns an IO-like
     # object which downloads the response body on-demand.
-    # : (url url, ?rewindable: bool, ?headers: Hash[String, String], ?max_redirects: Integer, ?auth_on_redirect: bool, ?proxy: (String | URI::Generic)?, **untyped) -> ChunkedIO
-    def open: (url url, ?rewindable: bool, ?headers: Hash[String, String], ?max_redirects: Integer, ?auth_on_redirect: bool, ?proxy: (String | URI::Generic)?, **untyped) -> ChunkedIO
+    # : (url url, ?rewindable: bool, ?max_size: Integer?, ?headers: Hash[String, String], ?max_redirects: Integer, ?auth_on_redirect: bool, ?proxy: (String | URI::Generic)?, **untyped) -> ChunkedIO
+    def open: (url url, ?rewindable: bool, ?max_size: Integer?, ?headers: Hash[String, String], ?max_redirects: Integer, ?auth_on_redirect: bool, ?proxy: (String | URI::Generic)?, **untyped) -> ChunkedIO
 
     private
 
@@ -84,6 +84,14 @@ module Down
     # number of bytes read. Decoding conditions mirror Net::HTTPResponse#inflater.
     # : (Net::HTTPResponse response) -> Integer?
     def content_length: (Net::HTTPResponse response) -> Integer?
+
+    # Returns whether the response's Content-Length header will count the same
+    # bytes that get downloaded, which is when Net::HTTP won't transparently
+    # decode the body. Net::HTTP doesn't decode when the caller supplied the
+    # Accept-Encoding or Range request header, mirroring
+    # Net::HTTPGenericRequest#decode_content.
+    # : (Hash[String, String] headers) -> bool
+    def content_length_matches_body?: (Hash[String, String] headers) -> bool
 
     # Checks that the url is a valid URI and that its scheme is http or https.
     # : (untyped url) -> URI::HTTP

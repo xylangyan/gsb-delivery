@@ -21,8 +21,8 @@ module Down
     # Starts retrieving the remote file and returns an IO-like object which
     # downloads the response body on-demand. Accepts HTTP.rb options via a hash
     # or a block.
-    # : (url url, ?rewindable: bool, **untyped) ?{ ((HTTP::Session | HTTP::Client)) -> (HTTP::Session | HTTP::Client) } -> ChunkedIO
-    def open: (url url, ?rewindable: bool, **untyped) ?{ (HTTP::Session | HTTP::Client) -> (HTTP::Session | HTTP::Client) } -> ChunkedIO
+    # : (url url, ?rewindable: bool, ?max_size: Integer?, **untyped) ?{ ((HTTP::Session | HTTP::Client)) -> (HTTP::Session | HTTP::Client) } -> ChunkedIO
+    def open: (url url, ?rewindable: bool, ?max_size: Integer?, **untyped) ?{ (HTTP::Session | HTTP::Client) -> (HTTP::Session | HTTP::Client) } -> ChunkedIO
 
     private
 
@@ -35,6 +35,12 @@ module Down
     # Yields chunks of the response body to the block.
     # : (HTTP::Response response) { (String) -> void } -> void
     def stream_body: (HTTP::Response response) { (String) -> void } -> void
+
+    # Returns whether the response body will be transparently decompressed, in
+    # which case the Content-Length header counts compressed bytes and doesn't
+    # reflect the number of bytes that will be read.
+    # : (HTTP::Response response) -> bool
+    def content_encoded?: (HTTP::Response response) -> bool
 
     # Raises non-sucessful response as a Down::ResponseError.
     # : (HTTP::Response response) -> bot

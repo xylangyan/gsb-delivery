@@ -204,6 +204,24 @@ describe Down::Http do
       assert_equal HTTP.get("#{$httpbin}/stream-bytes/1000?chunk_size=10&seed=0").to_s, io.read
     end
 
+    it "accepts max size" do
+      assert_raises(Down::TooLarge) do
+        Down::Http.open("#{$httpbin}/bytes/10", max_size: 5)
+      end
+
+      io = Down::Http.open("#{$httpbin}/stream-bytes/10", max_size: 5)
+      assert_raises(Down::TooLarge) { io.read }
+      io.close
+
+      io = Down::Http.open("#{$httpbin}/bytes/10", max_size: 10)
+      assert_equal 10, io.read.bytesize
+      io.close
+
+      io = Down::Http.open("#{$httpbin}/stream-bytes/10", max_size: 15)
+      assert_equal 10, io.read.bytesize
+      io.close
+    end
+
     it "follows redirects" do
       io = Down::Http.open("#{$httpbin}/redirect/1")
       assert_equal "#{$httpbin}/get", JSON.parse(io.read)["url"]

@@ -42,7 +42,10 @@ module Down
 
       content_length_proc&.call(content_length) if content_length
 
-      if max_size && content_length && content_length > max_size
+      # The Content-Length is compared with :max_size only when it counts the
+      # same bytes that will be downloaded, which isn't the case when the
+      # response body will be transparently decompressed.
+      if max_size && content_length && content_length > max_size && !content_encoded?(response)
         raise Down::TooLarge, "file is too large (#{content_length/1024/1024}MB, max is #{max_size/1024/1024}MB)"
       end
 
@@ -75,13 +78,23 @@ module Down
     # Starts retrieving the remote file and returns an IO-like object which
     # downloads the response body on-demand. Accepts HTTP.rb options via a hash
     # or a block.
-    #: (url url, ?rewindable: bool, **untyped) ?{ ((HTTP::Session | HTTP::Client)) -> (HTTP::Session | HTTP::Client) } -> ChunkedIO
-    def open(url, rewindable: true, **, &)
+    #: (url url, ?rewindable: bool, ?max_size: Integer?, **untyped) ?{ ((HTTP::Session | HTTP::Client)) -> (HTTP::Session | HTTP::Client) } -> ChunkedIO
+    def open(url, rewindable: true, max_size: nil, **, &)
       response = request(url, **, &)
+
+      content_length = response.content_length
+
+      # Reject the file upfront when the Content-Length reliably reflects the
+      # number of bytes that will be read and it exceeds the maximum size.
+      if max_size && content_length && content_length > max_size && !content_encoded?(response)
+        response.connection&.close unless @client.persistent?
+        raise Down::TooLarge, "file is too large (#{content_length/1024/1024}MB, max is #{max_size/1024/1024}MB)"
+      end
 
       Down::ChunkedIO.new(
         chunks:     enum_for(:stream_body, response),
         size:       response.content_length,
+        max_size:   max_size,
         encoding:   response.content_type.charset,
         rewindable: rewindable,
         data:       {
@@ -122,6 +135,14 @@ module Down
       request_error!(exception)
     ensure
       response.connection&.close unless @client.persistent?
+    end
+
+    # Returns whether the response body will be transparently decompressed, in
+    # which case the Content-Length header counts compressed bytes and doesn't
+    # reflect the number of bytes that will be read.
+    #: (HTTP::Response response) -> bool
+    def content_encoded?(response)
+      %w[gzip x-gzip deflate].include?(response.headers["Content-Encoding"].to_s.downcase)
     end
 
     # Raises non-sucessful response as a Down::ResponseError.

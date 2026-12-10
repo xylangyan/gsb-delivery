@@ -57,14 +57,21 @@ module Down
       # Use open-uri's :content_lenth_proc or :progress_proc to raise an
       # exception early if the file is too large.
       #
+      # The Content-Length is compared with :max_size only when it counts the
+      # same bytes that will be downloaded, which isn't the case when Net::HTTP
+      # might transparently decode the body (it does that when it injected the
+      # Accept-Encoding header itself). The :progress_proc always receives the
+      # number of downloaded (i.e. decoded) bytes, so the limit is still
+      # enforced while downloading.
+      #
       # Also disable following redirects, as we'll provide our own
       # implementation that has the ability to limit the number of redirects.
       open_uri_options = {
         content_length_proc: proc { |size|
-          if size && max_size && size > max_size
+          content_length_proc&.call(size)
+          if size && max_size && size > max_size && content_length_matches_body?(headers)
             raise Down::TooLarge, "file is too large (#{size/1024/1024}MB, max is #{max_size/1024/1024}MB)"
           end
-          content_length_proc&.call(size)
         },
         progress_proc: proc { |current_size|
           if max_size && current_size > max_size
@@ -115,11 +122,12 @@ module Down
 
     # Starts retrieving the remote file using Net::HTTP and returns an IO-like
     # object which downloads the response body on-demand.
-    #: (url url, ?rewindable: bool, ?headers: Hash[String, String], ?max_redirects: Integer, ?auth_on_redirect: bool, ?proxy: (String | URI::Generic)?, **untyped) -> ChunkedIO
+    #: (url url, ?rewindable: bool, ?max_size: Integer?, ?headers: Hash[String, String], ?max_redirects: Integer, ?auth_on_redirect: bool, ?proxy: (String | URI::Generic)?, **untyped) -> ChunkedIO
     def open(url, ...)
       options = merge_options(@options, ...)
 
       uri_normalizer = options.delete(:uri_normalizer)
+      max_size       = options.delete(:max_size)
 
       uri = ensure_uri(normalize_uri(url, uri_normalizer:))
 
@@ -133,12 +141,27 @@ module Down
 
       response = request.resume
 
-      response_error!(response) unless response.is_a?(Net::HTTPSuccess)
+      begin
+        response_error!(response) unless response.is_a?(Net::HTTPSuccess)
+
+        size = content_length(response)
+
+        # Reject the file upfront when the Content-Length reliably reflects
+        # the number of bytes that will be read (i.e. the body won't be
+        # transparently decoded) and it exceeds the maximum size.
+        if max_size && size && size > max_size
+          raise Down::TooLarge, "file is too large (#{size/1024/1024}MB, max is #{max_size/1024/1024}MB)"
+        end
+      rescue
+        request.resume if request.alive? # close the HTTP connection
+        raise
+      end
 
       # Build an IO-like object that will retrieve response body on-demand.
       Down::ChunkedIO.new(
         chunks:     enum_for(:stream_body, response),
-        size:       content_length(response),
+        size:       size,
+        max_size:   max_size,
         encoding:   response.type_params["charset"],
         rewindable: options.fetch(:rewindable, true),
         on_close:   -> { request.resume }, # close HTTP connnection
@@ -404,6 +427,16 @@ module Down
                 DECODED_ENCODINGS.include?(response["Content-Encoding"]&.downcase)
 
       length
+    end
+
+    # Returns whether the response's Content-Length header will count the same
+    # bytes that get downloaded, which is when Net::HTTP won't transparently
+    # decode the body. Net::HTTP doesn't decode when the caller supplied the
+    # Accept-Encoding or Range request header, mirroring
+    # Net::HTTPGenericRequest#decode_content.
+    #: (Hash[String, String] headers) -> bool
+    def content_length_matches_body?(headers)
+      headers.keys.any? { |name| %w[accept-encoding range].include?(name.downcase) }
     end
 
     # Checks that the url is a valid URI and that its scheme is http or https.

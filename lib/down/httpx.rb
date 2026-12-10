@@ -48,7 +48,10 @@ module Down
 
         content_length_proc&.call(content_length)
 
-        if max_size && content_length > max_size
+        # The Content-Length is compared with :max_size only when it counts
+        # the same bytes that will be downloaded, which isn't the case when
+        # the response body will be transparently decompressed.
+        if max_size && content_length > max_size && !content_encoded?(response)
           response.close
           raise Down::TooLarge, "file is too large (#{content_length/1024/1024}MB, max is #{max_size/1024/1024}MB)"
         end
@@ -85,13 +88,25 @@ module Down
     # Starts retrieving the remote file and returns an IO-like object which
     # downloads the response body on-demand. Accepts HTTPX options via a hash
     # or a block.
-    #: (url url, ?rewindable: bool, **untyped) ?{ (untyped) -> untyped } -> ChunkedIO
-    def open(url, rewindable: true, **, &)
+    #: (url url, ?rewindable: bool, ?max_size: Integer?, **untyped) ?{ (untyped) -> untyped } -> ChunkedIO
+    def open(url, rewindable: true, max_size: nil, **, &)
       response = request(url, stream: true, **, &)
+
+      # Reject the file upfront when the Content-Length reliably reflects the
+      # number of bytes that will be read and it exceeds the maximum size.
+      if max_size && response.headers.key?("content-length") && !content_encoded?(response)
+        content_length = response.headers["content-length"].to_i
+
+        if content_length > max_size
+          response.close
+          raise Down::TooLarge, "file is too large (#{content_length/1024/1024}MB, max is #{max_size/1024/1024}MB)"
+        end
+      end
 
       Down::ChunkedIO.new(
         chunks:     enum_for(:stream_body, response),
         size:       response.headers["content-length"]&.to_i,
+        max_size:   max_size,
         encoding:   response.body.encoding,
         rewindable: rewindable,
         data:       {
@@ -118,6 +133,14 @@ module Down
       end
     rescue => exception
       request_error!(exception)
+    end
+
+    # Returns whether the response body will be transparently decompressed, in
+    # which case the Content-Length header counts compressed bytes and doesn't
+    # reflect the number of bytes that will be read.
+    #: (untyped response) -> bool
+    def content_encoded?(response)
+      %w[gzip x-gzip deflate].include?(response.headers["content-encoding"].to_s.downcase)
     end
 
     #: (url url, ?method: Symbol | String, **untyped) ?{ (untyped) -> untyped } -> untyped

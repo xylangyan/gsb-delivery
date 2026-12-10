@@ -1,5 +1,7 @@
 # frozen-string-literal: true
 
+require "down/errors"
+
 require "tempfile"
 require "stringio"
 require "fiber"
@@ -31,6 +33,13 @@ module Down
   # guaranteed to get executed, either when all content has been retrieved or
   # when Down::ChunkedIO is closed. One can also specify an `:on_close`
   # callback that will also get executed in those situations.
+  #
+  # A `:max_size` can be specified to limit the number of bytes retrieved from
+  # the enumerator. When a chunk would push the total over the limit, a
+  # Down::TooLarge exception is raised and the chunk is discarded, so content
+  # retrieved so far stays readable. Content is allowed to be exactly the
+  # maximum size, and bytes are counted only once they're taken from the
+  # enumerator, so rewinding and re-reading doesn't count them again.
   class ChunkedIO
     attr_accessor :size #: Integer?
     attr_accessor :data #: Hash[Symbol, untyped]
@@ -44,21 +53,25 @@ module Down
     # @rbs @store: (File | StringIO)?
     # @rbs @stored_bytes: Integer
     # @rbs @trimmed_bytes: Integer
+    # @rbs @max_size: Integer?
+    # @rbs @received_bytes: Integer
     # @rbs @chunks_fiber: Fiber?
 
-    #: (chunks: _Each[String] & Object, ?size: Integer?, ?on_close: (^() -> void | (_Callable & Object))?, ?data: Hash[Symbol, untyped], ?rewindable: bool, ?encoding: (String | Encoding)?) -> void
-    def initialize(chunks:, size: nil, on_close: nil, data: {}, rewindable: true, encoding: nil)
-      @chunks        = chunks
-      @size          = size
-      @on_close      = on_close
-      @data          = data
-      @encoding      = find_encoding(encoding || "binary")
-      @rewindable    = rewindable
-      @next_chunk    = nil
-      @closed        = false
-      @store         = nil
-      @stored_bytes  = 0 # number of bytes appended to the store
-      @trimmed_bytes = 0 # number of read bytes discarded from the store
+    #: (chunks: _Each[String] & Object, ?size: Integer?, ?max_size: Integer?, ?on_close: (^() -> void | (_Callable & Object))?, ?data: Hash[Symbol, untyped], ?rewindable: bool, ?encoding: (String | Encoding)?) -> void
+    def initialize(chunks:, size: nil, max_size: nil, on_close: nil, data: {}, rewindable: true, encoding: nil)
+      @chunks         = chunks
+      @size           = size
+      @max_size       = max_size
+      @on_close       = on_close
+      @data           = data
+      @encoding       = find_encoding(encoding || "binary")
+      @rewindable     = rewindable
+      @next_chunk     = nil
+      @closed         = false
+      @store          = nil
+      @stored_bytes   = 0 # number of bytes appended to the store
+      @trimmed_bytes  = 0 # number of read bytes discarded from the store
+      @received_bytes = 0 # number of bytes taken from the enumerator
 
       retrieve_chunk # fetch first chunk so that we know whether the file is empty
     end
@@ -485,14 +498,28 @@ module Down
 
     # Returns current chunk and retrieves the next chunk, skipping empty ones.
     # If there are no more chunks, we know we've reached EOF.
+    #
+    # When a :max_size is set and the current chunk would push the total
+    # number of retrieved bytes over the limit, a Down::TooLarge exception is
+    # raised and the chunk is kept pending, so it's neither appended to the
+    # store nor yielded, and any follow-up retrieval raises again.
     #: () -> String?
     def retrieve_chunk
       chunk = @next_chunk
+
+      if chunk && @max_size && @received_bytes + chunk.bytesize > @max_size
+        received_bytes = @received_bytes + chunk.bytesize
+        fail Down::TooLarge, "file is too large (#{received_bytes/1024/1024}MB, max is #{@max_size/1024/1024}MB)"
+      end
 
       loop do
         @next_chunk = chunks_fiber.resume
         break unless chunks_fiber.alive? && @next_chunk == ""
       end
+
+      # count bytes only once they're taken from the enumerator, so that
+      # rewinding and re-reading retrieved content doesn't count them again
+      @received_bytes += chunk.bytesize if chunk
 
       # work with raw bytes, as chunks in other encodings can't be combined
       chunk = chunk.b if chunk && chunk.encoding != Encoding::BINARY

@@ -1,3 +1,15 @@
+## HEAD
+
+* Add `:max_size` option to `Down.open`, which raises `Down::TooLarge` as soon as the retrieved content surpasses the limit; the chunk that exceeds the limit is not yielded, and content retrieved so far stays readable (@janko)
+
+* Reject files upfront in `Down.open` when a reliable `Content-Length` exceeds `:max_size`, closing the HTTP connection (@janko)
+
+* Close the HTTP connection in `Down::NetHttp.open` when the response is an HTTP error (@janko)
+
+* Don't compare `Content-Length` with `:max_size` in `Down.download` when the response body will be transparently decompressed, as the header then counts compressed bytes; this avoids rejecting files whose decompressed size is within the limit (@janko)
+
+* Call `:content_length_proc` with the declared size before raising `Down::TooLarge` in `Down::NetHttp.download`, so the declared size isn't lost when rejecting upfront (@janko)
+
 ## 6.0.0 (2026-11-22)
 
 * Remove deprecated wget backend (@janko)

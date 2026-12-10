@@ -49,6 +49,24 @@ terminates the download very early, as soon as it gets the `Content-Length`
 header. And if the `Content-Length` header is missing, Down will terminate the
 download as soon as the downloaded content surpasses the maximum size.
 
+Note that the `Content-Length` comparison happens only when the header counts
+the same bytes that will be downloaded. When the response body is compressed
+and the HTTP client decompresses it on the fly, the header holds the
+compressed size, so the limit is enforced only while downloading (on the
+decompressed bytes). A file is allowed to be exactly the maximum size.
+
+The `:max_size` option is supported by `Down.open` as well:
+
+```rb
+remote_file = Down.open("http://example.com/image.jpg", max_size: 5 * 1024 * 1024) # 5 MB
+remote_file.read # raises Down::TooLarge once the content surpasses the maximum size
+```
+
+When the `Content-Length` header is reliable (see above), `Down.open` raises
+`Down::TooLarge` immediately, before any content is downloaded. Otherwise the
+exception is raised once the downloaded content surpasses the maximum size,
+and the content retrieved so far remains readable.
+
 ### Destination
 
 By default the remote file will be downloaded into a temporary location and

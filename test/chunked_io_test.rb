@@ -1176,6 +1176,88 @@ describe Down::ChunkedIO do
     end
   end
 
+  describe ":max_size" do
+    it "reads content within the limit" do
+      io = chunked_io(chunks: ["ab", "cd"].each, max_size: 10)
+      assert_equal "abcd", io.read
+      assert_equal true, io.eof?
+    end
+
+    it "accepts content exactly equal to the limit" do
+      io = chunked_io(chunks: ["a" * 5, "b" * 5].each, max_size: 10)
+      assert_equal "a" * 5 + "b" * 5, io.read
+      assert_equal true, io.eof?
+    end
+
+    it "doesn't report end of file when only a prefix within the limit was retrieved" do
+      io = chunked_io(chunks: ["a" * 10, "b"].each, max_size: 10)
+      assert_equal "a" * 10, io.read(10)
+      assert_equal false, io.eof?
+      assert_raises(Down::TooLarge) { io.read(1) }
+    end
+
+    it "raises Down::TooLarge when content exceeds the limit" do
+      io = chunked_io(chunks: ["a" * 5, "b" * 6].each, max_size: 10)
+      error = assert_raises(Down::TooLarge) { io.read }
+      assert_equal "file is too large (0MB, max is 0MB)", error.message
+    end
+
+    it "doesn't append the chunk that exceeds the limit" do
+      io = chunked_io(chunks: ["aaaa", "bbbb", "cc"].each, max_size: 6)
+      assert_equal "aaaa", io.read(4)
+      assert_raises(Down::TooLarge) { io.read }
+
+      io.rewind
+      assert_equal "aaaa", io.read(4)
+      assert_raises(Down::TooLarge) { io.read(1) }
+    end
+
+    it "doesn't count content again when re-read after rewinding" do
+      io = chunked_io(chunks: ["a" * 10].each, max_size: 10)
+      3.times do
+        assert_equal "a" * 10, io.read
+        io.rewind
+      end
+      assert_equal "a" * 10, io.read
+    end
+
+    it "enforces the limit in #each_chunk" do
+      yielded = []
+      io = chunked_io(chunks: ["aa", "bb", "cc"].each, max_size: 4)
+      assert_raises(Down::TooLarge) { io.each_chunk { |chunk| yielded << chunk } }
+      assert_equal ["aa", "bb"], yielded
+    end
+
+    it "enforces the limit in #readpartial" do
+      io = chunked_io(chunks: ["a" * 5, "b" * 6].each, max_size: 10, rewindable: false)
+      assert_equal "a" * 5, io.readpartial(5)
+      assert_raises(Down::TooLarge) { io.readpartial(16 * 1024) }
+    end
+
+    it "enforces the limit in #gets" do
+      io = chunked_io(chunks: ["line1\n", "line2\n"].each, max_size: 6)
+      assert_equal "line1\n", io.gets
+      assert_raises(Down::TooLarge) { io.gets }
+    end
+
+    it "accepts zero limit" do
+      io = chunked_io(chunks: ["a"].each, max_size: 0)
+      assert_raises(Down::TooLarge) { io.read }
+
+      io = chunked_io(chunks: [].each, max_size: 0)
+      assert_equal "", io.read
+    end
+
+    it "executes cleanup on close after the limit was exceeded" do
+      on_close_called = 0
+      io = chunked_io(chunks: ["aa", "bb"].each, max_size: 1, on_close: -> { on_close_called += 1 })
+      assert_raises(Down::TooLarge) { io.read }
+      io.close
+      assert_equal 1, on_close_called
+      assert_equal true, io.closed?
+    end
+  end
+
   describe "when not rewindable" do
     it "discards read content while keeping the position" do
       chunk = "a" * 50_000 + "\n"

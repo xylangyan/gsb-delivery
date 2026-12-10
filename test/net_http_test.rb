@@ -117,6 +117,44 @@ describe Down do
       assert File.exist?(tempfile.path)
     end
 
+    it "rejects on Content-Length before downloading the body when it won't be decoded" do
+      # the server closes the connection without sending the announced body
+      with_raw_server("HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n") do |url|
+        assert_raises(Down::TooLarge) do
+          Down::NetHttp.download(url, max_size: 50, headers: { "Accept-Encoding" => "identity" })
+        end
+      end
+    end
+
+    it "doesn't compare Content-Length with max size when the body will be decoded" do
+      # compressed size (123B) exceeds the max size, but decoded size (100B) doesn't
+      body    = (0...100).map { |i| (i * 37) % 256 }.pack("C*")
+      gzipped = Zlib.gzip(body)
+      assert_operator gzipped.bytesize, :>, body.bytesize
+
+      response = "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: #{gzipped.bytesize}\r\nConnection: close\r\n\r\n".b + gzipped
+
+      with_raw_server(response) do |url|
+        tempfile = Down::NetHttp.download(url, max_size: 100)
+        assert_equal body, tempfile.read.b
+      end
+
+      with_raw_server(response) do |url|
+        assert_raises(Down::TooLarge) do
+          Down::NetHttp.download(url, max_size: 50)
+        end
+      end
+    end
+
+    it "calls content length proc with the declared size when rejecting on Content-Length" do
+      assert_raises(Down::TooLarge) do
+        Down::NetHttp.download("#{$httpbin}/bytes/10", max_size: 5,
+          headers: { "Accept-Encoding" => "identity" },
+          content_length_proc: ->(size) { @content_length = size })
+      end
+      assert_equal 10, @content_length
+    end
+
     it "accepts content length proc" do
       Down::NetHttp.download "#{$httpbin}/bytes/100",
         content_length_proc: ->(n) { @content_length = n }
@@ -444,6 +482,52 @@ describe Down do
       io = Down::NetHttp.open("#{$httpbin}/stream/10", rewindable: false)
       io.read
       assert_raises(IOError) { io.rewind }
+    end
+
+    it "accepts max size" do
+      # rejects upfront when the Content-Length reliably reflects the body size
+      error = assert_raises(Down::TooLarge) do
+        Down::NetHttp.open("#{$httpbin}/bytes/10", max_size: 5)
+      end
+      assert_match "file is too large (0MB, max is 0MB)", error.message
+
+      # enforces the limit while streaming when the size isn't known upfront
+      io = Down::NetHttp.open("#{$httpbin}/stream-bytes/10", max_size: 5)
+      assert_raises(Down::TooLarge) { io.read }
+      io.close
+
+      # content exactly equal to the max size is fully downloaded
+      io = Down::NetHttp.open("#{$httpbin}/bytes/10", max_size: 10)
+      assert_equal 10, io.read.bytesize
+      assert io.eof?
+      io.close
+
+      io = Down::NetHttp.open("#{$httpbin}/stream-bytes/10", max_size: 15)
+      assert_equal 10, io.read.bytesize
+      io.close
+    end
+
+    it "doesn't reject on Content-Length when the body will be decoded" do
+      # compressed size (29B) exceeds the max size, but the limit applies to
+      # the decoded content (1000B), so the Content-Length isn't comparable
+      io = Down::NetHttp.open("#{$httpbin}/encoded-bytes/gzip/1000", max_size: 25)
+      assert_nil io.size
+      assert_raises(Down::TooLarge) { io.read }
+      io.close
+
+      io = Down::NetHttp.open("#{$httpbin}/encoded-bytes/gzip/1000", max_size: 1000)
+      assert_equal "a" * 1000, io.read
+      io.close
+    end
+
+    it "closes the connection when rejecting on Content-Length" do
+      Net::HTTP.any_instance.expects(:do_finish)
+      assert_raises(Down::TooLarge) { Down::NetHttp.open("#{$httpbin}/bytes/100", max_size: 50) }
+    end
+
+    it "closes the connection on HTTP error responses" do
+      Net::HTTP.any_instance.expects(:do_finish)
+      assert_raises(Down::NotFound) { Down::NetHttp.open("#{$httpbin}/status/404") }
     end
 
     it "extracts size from Content-Length" do

@@ -27,6 +27,13 @@ module Down
   # guaranteed to get executed, either when all content has been retrieved or
   # when Down::ChunkedIO is closed. One can also specify an `:on_close`
   # callback that will also get executed in those situations.
+  #
+  # A `:max_size` can be specified to limit the number of bytes retrieved from
+  # the enumerator. When a chunk would push the total over the limit, a
+  # Down::TooLarge exception is raised and the chunk is discarded, so content
+  # retrieved so far stays readable. Content is allowed to be exactly the
+  # maximum size, and bytes are counted only once they're taken from the
+  # enumerator, so rewinding and re-reading doesn't count them again.
   class ChunkedIO
     attr_accessor size: Integer?
 
@@ -35,6 +42,10 @@ module Down
     attr_reader encoding: Encoding
 
     @chunks_fiber: Fiber?
+
+    @received_bytes: Integer
+
+    @max_size: Integer?
 
     @trimmed_bytes: Integer
 
@@ -52,8 +63,8 @@ module Down
 
     @chunks: _Each[String] & Object
 
-    # : (chunks: _Each[String] & Object, ?size: Integer?, ?on_close: (^() -> void | (_Callable & Object))?, ?data: Hash[Symbol, untyped], ?rewindable: bool, ?encoding: (String | Encoding)?) -> void
-    def initialize: (chunks: _Each[String] & Object, ?size: Integer?, ?on_close: (^() -> void | (_Callable & Object))?, ?data: Hash[Symbol, untyped], ?rewindable: bool, ?encoding: (String | Encoding)?) -> void
+    # : (chunks: _Each[String] & Object, ?size: Integer?, ?max_size: Integer?, ?on_close: (^() -> void | (_Callable & Object))?, ?data: Hash[Symbol, untyped], ?rewindable: bool, ?encoding: (String | Encoding)?) -> void
+    def initialize: (chunks: _Each[String] & Object, ?size: Integer?, ?max_size: Integer?, ?on_close: (^() -> void | (_Callable & Object))?, ?data: Hash[Symbol, untyped], ?rewindable: bool, ?encoding: (String | Encoding)?) -> void
 
     # Sets the encoding that read content is returned in.
     # : (String | Encoding encoding) -> void
@@ -226,6 +237,11 @@ module Down
 
     # Returns current chunk and retrieves the next chunk, skipping empty ones.
     # If there are no more chunks, we know we've reached EOF.
+    #
+    # When a :max_size is set and the current chunk would push the total
+    # number of retrieved bytes over the limit, a Down::TooLarge exception is
+    # raised and the chunk is kept pending, so it's neither appended to the
+    # store nor yielded, and any follow-up retrieval raises again.
     # : () -> String?
     def retrieve_chunk: () -> String?
 
