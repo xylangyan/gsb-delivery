@@ -89,6 +89,53 @@ Safe logic to manage relative URLs. [[API doc](http://www.rubydoc.info/gems/hana
 
 URI query string transformation [[API doc](http://www.rubydoc.info/gems/hanami-utils/Hanami/Utils/QueryString)]
 
+### Hanami::Utils::Receiving
+
+Receipt-backed acceptance and on-site inspection. A receipt belongs to one physical item: accepting, querying, and resuming that item all address the same receipt.
+
+```ruby
+require "hanami/utils/receiving"
+
+service = Hanami::Utils::Receiving.service
+
+service.register_recipe(
+  recipe_no: "R1", version: 1,
+  checks: [
+    {check_no: "1", original_no: "A1", name: "称量"},
+    {check_no: "2", original_no: "A2", name: "外观"}
+  ]
+)
+
+receipt = service.accept_item(item_id: "ITEM-1", recipe_no: "R1")
+service.start_check(item_id: "ITEM-1", check: "称量")
+service.complete_check(item_id: "ITEM-1", check: "称量", waiting_external: true)
+service.pause_item(item_id: "ITEM-1")
+
+response = service.response("ITEM-1")
+response.receipt_id                     # => the receipt just accepted
+response.executed_checks.map { |c| c[:name] }
+response.started_checks.map { |c| c[:name] }
+```
+
+Combined inspections accept an array of recipes and run a same-named check once:
+
+```ruby
+service.accept_item(item_id: "ITEM-2", recipes: ["R1", "R2"])
+```
+
+A supervisor approval transfers only the genuinely unstarted tail of an old receipt:
+
+```ruby
+approval = service.register_approval(
+  receipt_id: receipt.id,
+  recipe_no: "R1", version: 2,
+  source: "supervisor"
+)
+service.transfer_item(item_id: "ITEM-1", approval_id: approval.id)
+```
+
+A transfer is refused when the current recipe inserted a check before an already completed check, removed a completed check, moved a completed check under another original item number, or the approval attempted to cover a check that had already started. Refusal raises `Hanami::Utils::Receiving::TransferRejected`, records the reasons on the response without changing the receipt's checks, and leaves the original approval usable.
+
 ### Hanami::Utils::ShellColor
 
 Shell colorizer [[API doc](http://www.rubydoc.info/gems/hanami-utils/Hanami/Utils/ShellColor)]

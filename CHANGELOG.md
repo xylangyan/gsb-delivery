@@ -9,6 +9,8 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Added
 
+- `Hanami::Utils::Receiving` provides receipt-backed acceptance and on-site inspection: combined recipes, per-check reruns, external-paper pause/resume, supervisor approvals, and approval-gated tail transfers.
+
 ### Changed
 
 - To be consistent, lambdas and callables in callbacks no longer enforce function arity (just like procs/blocks). (@ziggythehamster in #421)
