@@ -1,0 +1,134 @@
+{
+  "schema": "shift-check/batch-proof@1",
+  "batch_id": "B-ORPHAN",
+  "fingerprint": "fafd43c79c49",
+  "engine_version": "0.1.0",
+  "run_id": "verify-20261210T194824Z-c93b96",
+  "saved_at": "2026-12-10T19:48:24Z",
+  "batch_result": {
+    "schema": "shift-check/batch-result@1",
+    "batch_id": "B-ORPHAN",
+    "batch_title": "无关 · 已独立证好的批次 BILL-9090",
+    "layer_key": "original",
+    "run_id": "verify-20261210T194824Z-c93b96",
+    "fingerprint": "fafd43c79c49",
+    "execution": "live",
+    "slots": [
+      "M9"
+    ],
+    "pins": {},
+    "rounds_total": 1,
+    "rounds_verified": 1,
+    "rounds": [
+      {
+        "round_index": 0,
+        "run_id": "verify-20261210T194824Z-c93b96",
+        "assignment": {
+          "M9": "I-M9-CONFIG-ORPHAN"
+        },
+        "assignment_digest": "4f5ba71b4384",
+        "ok": true,
+        "stats": {
+          "actions_executed": 2,
+          "fibers_created": 1,
+          "action_ids": [
+            "A-0020",
+            "A-0021"
+          ],
+          "seq_first": 20,
+          "seq_last": 21
+        },
+        "unresolved": [],
+        "shared_refs": [],
+        "receipt_checks": [
+          {
+            "receipt_id": "R9",
+            "shift": "O1",
+            "action_seq": 21,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [],
+            "captured": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "件",
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              },
+              {
+                "path": [
+                  "depot"
+                ],
+                "value": "孤仓",
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-ORPHAN",
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "weight"
+                ],
+                "value": 3,
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "formal_rows": [],
+    "credential_decisions": [
+      {
+        "slot": "M9",
+        "creation": "CRE-9090",
+        "shift": "O1",
+        "batch_id": "B-ORPHAN",
+        "table": "tbl:BILL-9090@orig",
+        "status": "confirmed",
+        "choice_key": "I-M9-CONFIG-ORPHAN",
+        "candidate": {
+          "key": "I-M9-CONFIG-ORPHAN",
+          "kind": "config",
+          "config": "CFG-ORPHAN",
+          "label": "使用登记配置原件 CFG-ORPHAN"
+        },
+        "verified_by_receipts": [
+          "R9"
+        ],
+        "evidence": {
+          "run_id": "verify-20261210T194824Z-c93b96",
+          "round_index": 0,
+          "assignment_digest": "4f5ba71b4384",
+          "actions_touched": {
+            "actions_executed": 2,
+            "fibers_created": 1,
+            "action_ids": [
+              "A-0020",
+              "A-0021"
+            ],
+            "seq_first": 20,
+            "seq_last": 21
+          },
+          "same_round_actual_reads": true
+        }
+      }
+    ],
+    "witnesses": [],
+    "conflicts": [],
+    "trap_analysis": [],
+    "stats_totals": {
+      "rounds": 1,
+      "actions_executed": 2,
+      "fibers_created": 1
+    }
+  }
+}

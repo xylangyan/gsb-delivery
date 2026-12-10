@@ -41,3 +41,17 @@ In order to protect users of this project, we require all contributors to comply
 ### Community Guidelines
 
 This project is best served by a collaborative and respectful environment. Treat each other professionally, respect differing viewpoints, and engage constructively. Harassment, discrimination, or harmful behavior is not tolerated. Communicate clearly, listen actively, and support one another. If any issues arise, please inform the project maintainers.
+
+## Shift handover reconciliation (`shift-check`)
+
+This snapshot additionally ships a reproducible Fiber-replay reconciliation
+entry point for the shift-record evidence task: `bin/shift-check`. It loads a
+case bundle from `examples/handover-case/`, replays the recorded action log in
+real Ruby Fibers, verifies candidate creation credentials against same-round
+read receipts, and writes confirmed formal rows, two complete compatible
+witnesses for unresolved choices, and conflict/dead-end reports into `out/`.
+Correction layers are stored separately from the original records, and
+independently verified batches are cached by content fingerprint.
+
+See [`docs/shift-check.md`](docs/shift-check.md) for the data contract,
+requirement traceability, and commands; run `bundle exec rspec` for the suite.

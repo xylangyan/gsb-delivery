@@ -1,0 +1,34 @@
+{
+  "proofs": [
+    {
+      "batch_id": "B-ORPHAN",
+      "fingerprint": "fafd43c79c49",
+      "file": "proofs/B-ORPHAN-fafd43c79c49.json",
+      "run_id": "verify-20261210T194824Z-c93b96",
+      "saved_at": "2026-12-10T19:48:24Z",
+      "rounds_total": 1,
+      "rounds_verified": 1,
+      "conflicts": 0
+    },
+    {
+      "batch_id": "B-MAIN",
+      "fingerprint": "a8da8575d958",
+      "file": "proofs/B-MAIN-a8da8575d958.json",
+      "run_id": "run-20261210T194824Z-244128",
+      "saved_at": "2026-12-10T19:48:24Z",
+      "rounds_total": 4,
+      "rounds_verified": 2,
+      "conflicts": 0
+    },
+    {
+      "batch_id": "B-MAIN",
+      "fingerprint": "ba08d09d49b0",
+      "file": "proofs/B-MAIN-ba08d09d49b0.json",
+      "run_id": "run-20261210T194824Z-1de605",
+      "saved_at": "2026-12-10T19:48:24Z",
+      "rounds_total": 2,
+      "rounds_verified": 1,
+      "conflicts": 0
+    }
+  ]
+}

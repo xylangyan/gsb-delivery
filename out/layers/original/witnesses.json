@@ -1,0 +1,164 @@
+[
+  {
+    "witness_id": "W-B-MAIN-01",
+    "batch_id": "B-MAIN",
+    "witness_index": 1,
+    "complete_assignment": {
+      "M1": "I-M1-INHERIT",
+      "M2": "I-M2-INHERIT-M1"
+    },
+    "assignment_digest": "27e779ed53b1",
+    "choices": [
+      {
+        "slot": "M1",
+        "choice_key": "I-M1-INHERIT",
+        "kind": "inherit",
+        "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL",
+        "ambiguous": false
+      },
+      {
+        "slot": "M2",
+        "choice_key": "I-M2-INHERIT-M1",
+        "kind": "inherit",
+        "label": "继承父班 S2 中 M1 绑定的那份凭据记录",
+        "ambiguous": true
+      }
+    ],
+    "completed_receipts": {
+      "R0": {
+        "credential_id": "CRD-ALPHA-SEAL",
+        "unit": "吨",
+        "ledger": {
+          "code": "L-ALPHA"
+        }
+      },
+      "R1": {
+        "unit": "吨",
+        "depot": "甲仓",
+        "seal": "SEAL-OK",
+        "ledger": {
+          "code": "L-BETA",
+          "weight": 1
+        }
+      },
+      "R3": {
+        "seal": "SEAL-OK",
+        "unit": "吨",
+        "ledger": {
+          "code": "L-BETA"
+        }
+      }
+    },
+    "differing_slots": [
+      "M2"
+    ],
+    "shared_confirmed_slots": [
+      "M1"
+    ],
+    "compatibility": "两份见证基于同一份动作日志（digest 88e4e461fab1）与同一批已读值；仅在未决凭据选择上不同，各自都是覆盖全部槽位与回执的完整解释。",
+    "evidence": {
+      "run_id": "run-20261210T194824Z-244128",
+      "round_index": 0,
+      "assignment_digest": "27e779ed53b1",
+      "actions_touched": {
+        "actions_executed": 9,
+        "fibers_created": 3,
+        "action_ids": [
+          "A-0001",
+          "A-0002",
+          "A-0003",
+          "A-0004",
+          "A-0005",
+          "A-0006",
+          "A-0007",
+          "A-0008",
+          "A-0009"
+        ],
+        "seq_first": 1,
+        "seq_last": 9
+      },
+      "same_round_actual_reads": true
+    }
+  },
+  {
+    "witness_id": "W-B-MAIN-02",
+    "batch_id": "B-MAIN",
+    "witness_index": 2,
+    "complete_assignment": {
+      "M1": "I-M1-INHERIT",
+      "M2": "I-M2-CONFIG-BETA"
+    },
+    "assignment_digest": "d39d14b82fdc",
+    "choices": [
+      {
+        "slot": "M1",
+        "choice_key": "I-M1-INHERIT",
+        "kind": "inherit",
+        "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL",
+        "ambiguous": false
+      },
+      {
+        "slot": "M2",
+        "choice_key": "I-M2-CONFIG-BETA",
+        "kind": "config",
+        "label": "明确使用同一个登记配置原件 CFG-BETA",
+        "ambiguous": true
+      }
+    ],
+    "completed_receipts": {
+      "R0": {
+        "credential_id": "CRD-ALPHA-SEAL",
+        "unit": "吨",
+        "ledger": {
+          "code": "L-ALPHA"
+        }
+      },
+      "R1": {
+        "unit": "吨",
+        "depot": "甲仓",
+        "seal": "SEAL-OK",
+        "ledger": {
+          "code": "L-BETA",
+          "weight": 1
+        }
+      },
+      "R3": {
+        "seal": "SEAL-OK",
+        "unit": "千克",
+        "ledger": {
+          "code": "L-BETA"
+        }
+      }
+    },
+    "differing_slots": [
+      "M2"
+    ],
+    "shared_confirmed_slots": [
+      "M1"
+    ],
+    "compatibility": "两份见证基于同一份动作日志（digest 88e4e461fab1）与同一批已读值；仅在未决凭据选择上不同，各自都是覆盖全部槽位与回执的完整解释。",
+    "evidence": {
+      "run_id": "run-20261210T194824Z-244128",
+      "round_index": 1,
+      "assignment_digest": "d39d14b82fdc",
+      "actions_touched": {
+        "actions_executed": 9,
+        "fibers_created": 3,
+        "action_ids": [
+          "A-0001",
+          "A-0002",
+          "A-0003",
+          "A-0004",
+          "A-0005",
+          "A-0006",
+          "A-0007",
+          "A-0008",
+          "A-0009"
+        ],
+        "seq_first": 1,
+        "seq_last": 9
+      },
+      "same_round_actual_reads": true
+    }
+  }
+]

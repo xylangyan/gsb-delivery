@@ -1,0 +1,8 @@
+[
+  {"id": "S1", "title": "甲班 · 建档留痕", "parent": null, "batch": "B-MAIN", "order": 1},
+  {"id": "S2", "title": "乙班 · 换班采集", "parent": "S1", "batch": "B-MAIN", "order": 2},
+  {"id": "S3", "title": "丙班 · 复核引用", "parent": "S2", "batch": "B-MAIN", "order": 3},
+  {"id": "S4", "title": "丁班 · 建档留痕", "parent": null, "batch": "B-DELTA", "order": 1},
+  {"id": "S5", "title": "戊班 · 回单断链", "parent": "S4", "batch": "B-DELTA", "order": 2},
+  {"id": "O1", "title": "孤班 · 独立采集", "parent": null, "batch": "B-ORPHAN", "order": 1}
+]

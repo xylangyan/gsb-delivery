@@ -1,0 +1,58 @@
+[
+  {
+    "id": "CFG-ALPHA",
+    "identity": "cfg:REG-ALPHA#sha256:1111aaaa",
+    "title": "甲类登记配置原件",
+    "values": {
+      "unit": "吨",
+      "depot": "甲仓",
+      "seal": "SEAL-OK",
+      "ledger": {
+        "code": "L-ALPHA",
+        "weight": 1000
+      }
+    }
+  },
+  {
+    "id": "CFG-BETA",
+    "identity": "cfg:REG-BETA#sha256:2222bbbb",
+    "title": "乙类登记配置原件",
+    "values": {
+      "unit": "千克",
+      "depot": "乙仓",
+      "seal": "SEAL-OK",
+      "ledger": {
+        "code": "L-BETA",
+        "weight": 1
+      }
+    }
+  },
+  {
+    "id": "CFG-DELTA",
+    "identity": "cfg:REG-DELTA#sha256:4444dddd",
+    "title": "丁类登记配置原件",
+    "values": {
+      "unit": "吨",
+      "depot": "丁仓",
+      "seal": "SEAL-DELTA",
+      "ledger": {
+        "code": "L-DELTA",
+        "weight": 9
+      }
+    }
+  },
+  {
+    "id": "CFG-ORPHAN",
+    "identity": "cfg:REG-ORPHAN#sha256:9999eeee",
+    "title": "独立批次登记配置原件",
+    "values": {
+      "unit": "件",
+      "depot": "孤仓",
+      "seal": "SEAL-ORPHAN",
+      "ledger": {
+        "code": "L-ORPHAN",
+        "weight": 3
+      }
+    }
+  }
+]

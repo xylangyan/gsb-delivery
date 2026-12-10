@@ -1,0 +1,25 @@
+{
+  "schema": "shift-check/layer-diff@1",
+  "correction_id": "CORR-1",
+  "original_run_id": "run-20261210T194824Z-244128",
+  "revision_run_id": "run-20261210T194824Z-1de605",
+  "computed_at": "2026-12-10T19:48:24Z",
+  "credential_changes": [
+    {
+      "slot": "M2",
+      "from_choice": null,
+      "to_choice": "I-M2-CONFIG-BETA"
+    }
+  ],
+  "formal_row_changes": [
+    {
+      "receipt": "R3",
+      "status": "added_formal_row",
+      "detail": "原层该回执仅以见证保留空值解释，更正后获得唯一确认的正式行",
+      "to": "{\"ledger\":{\"code\":\"L-BETA\"},\"seal\":\"SEAL-OK\",\"unit\":\"千克\"}"
+    }
+  ],
+  "resolved_witness_receipts": [
+    "R3"
+  ]
+}

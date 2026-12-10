@@ -1,0 +1,184 @@
+[
+  {
+    "conflict_id": "C-R4",
+    "receipt": "R4",
+    "title": "实际抵触回执：已读值与全部允许候选冲突",
+    "batch_id": "B-DELTA",
+    "shift": "S5",
+    "action_seq": 13,
+    "table": "tbl:BILL-4404@orig",
+    "observed": {
+      "unit": "千克",
+      "depot": "乙仓",
+      "ledger": {
+        "code": null
+      }
+    },
+    "identity_at": {
+      "unit": "cfg:REG-BETA#sha256:2222bbbb",
+      "depot": "cfg:REG-BETA#sha256:2222bbbb"
+    },
+    "contradictions": [
+      {
+        "kind": "value",
+        "assignment": {
+          "M3": "I-M3-INHERIT-REAL"
+        },
+        "assignment_digest": "cab74abe521a",
+        "round_index": 0,
+        "path": [
+          "unit"
+        ],
+        "observed": "千克",
+        "replayed": "吨"
+      },
+      {
+        "kind": "value",
+        "assignment": {
+          "M3": "I-M3-INHERIT-REAL"
+        },
+        "assignment_digest": "cab74abe521a",
+        "round_index": 0,
+        "path": [
+          "depot"
+        ],
+        "observed": "乙仓",
+        "replayed": "丁仓"
+      },
+      {
+        "kind": "identity",
+        "assignment": {
+          "M3": "I-M3-INHERIT-REAL"
+        },
+        "assignment_digest": "cab74abe521a",
+        "round_index": 0,
+        "path": [
+          "unit"
+        ],
+        "expected": "cfg:REG-BETA#sha256:2222bbbb",
+        "actual": "cfg:REG-DELTA#sha256:4444dddd"
+      },
+      {
+        "kind": "identity",
+        "assignment": {
+          "M3": "I-M3-INHERIT-REAL"
+        },
+        "assignment_digest": "cab74abe521a",
+        "round_index": 0,
+        "path": [
+          "depot"
+        ],
+        "expected": "cfg:REG-BETA#sha256:2222bbbb",
+        "actual": "cfg:REG-DELTA#sha256:4444dddd"
+      },
+      {
+        "kind": "value",
+        "assignment": {
+          "M3": "I-M3-CONFIG-GHOST"
+        },
+        "assignment_digest": "b3b3bbf34b0a",
+        "round_index": 1,
+        "path": [
+          "unit"
+        ],
+        "observed": "千克",
+        "replayed": null
+      },
+      {
+        "kind": "value",
+        "assignment": {
+          "M3": "I-M3-CONFIG-GHOST"
+        },
+        "assignment_digest": "b3b3bbf34b0a",
+        "round_index": 1,
+        "path": [
+          "depot"
+        ],
+        "observed": "乙仓",
+        "replayed": null
+      },
+      {
+        "kind": "identity",
+        "assignment": {
+          "M3": "I-M3-CONFIG-GHOST"
+        },
+        "assignment_digest": "b3b3bbf34b0a",
+        "round_index": 1,
+        "path": [
+          "unit"
+        ],
+        "expected": "cfg:REG-BETA#sha256:2222bbbb",
+        "actual": null
+      },
+      {
+        "kind": "identity",
+        "assignment": {
+          "M3": "I-M3-CONFIG-GHOST"
+        },
+        "assignment_digest": "b3b3bbf34b0a",
+        "round_index": 1,
+        "path": [
+          "depot"
+        ],
+        "expected": "cfg:REG-BETA#sha256:2222bbbb",
+        "actual": null
+      }
+    ],
+    "unresolved": [
+      {
+        "stage": "creation",
+        "seq": 12,
+        "action_id": "A-0012",
+        "shift": "S5",
+        "batch": "B-DELTA",
+        "reason": "config_original_missing",
+        "message": "候选 I-M3-CONFIG-GHOST 要求登记配置原件 CFG-GHOST，但原件库中已无该配置",
+        "assignment": {
+          "M3": "I-M3-CONFIG-GHOST"
+        },
+        "assignment_digest": "b3b3bbf34b0a"
+      }
+    ],
+    "dead_end": {
+      "seq": 12,
+      "action_id": "A-0012",
+      "stage": "creation",
+      "shift": "S5",
+      "reason": "config_original_missing",
+      "message": "候选 I-M3-CONFIG-GHOST 要求登记配置原件 CFG-GHOST，但原件库中已无该配置",
+      "lineage": [
+        {
+          "seq": 10,
+          "batch": "B-DELTA",
+          "shift": "S4",
+          "action_id": "A-0010",
+          "type": "seed_credential",
+          "credential": "CRD-DELTA-REAL",
+          "config": "CFG-DELTA",
+          "detail": "S4 按 CFG-DELTA 建立凭据 CRD-DELTA-REAL。"
+        },
+        {
+          "seq": 11,
+          "batch": "B-DELTA",
+          "shift": "S4",
+          "action_id": "A-0011",
+          "type": "handover",
+          "from": "S4",
+          "to": "S5",
+          "detail": "换班到 S5。"
+        },
+        {
+          "seq": 12,
+          "batch": "B-DELTA",
+          "shift": "S5",
+          "action_id": "A-0012",
+          "type": "creation",
+          "creation": "CRE-4404",
+          "table": "tbl:BILL-4404@orig",
+          "slot": "M3",
+          "detail": "CRE-4404 的候选之一要求 CFG-GHOST，但登记原件库中没有该原件；另一候选继承的 CRD-DELTA-REAL 与 R4 已读值抵触。"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "CORR-1",
+    "approved_at": "2026-12-11T09:30:00+08:00",
+    "title": "更正 S3 对 BILL-8848 的创建凭据来源",
+    "scope": "single_credential",
+    "targets": [
+      {"slot": "M2", "creation": "CRE-8848-R", "shift": "S3", "batch": "B-MAIN"}
+    ],
+    "choice": {"candidate_key": "I-M2-CONFIG-BETA"},
+    "rationale": "业务方批准：S3 复核创建 CRE-8848-R 明确沿用 CFG-BETA 登记配置原件。本更正只批准改变 M2 这一份创建凭据，不触及 M1、M3 或其他批次；原始层记录继续独立保留。"
+  }
+]

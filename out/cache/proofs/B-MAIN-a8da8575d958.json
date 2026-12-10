@@ -1,0 +1,1255 @@
+{
+  "schema": "shift-check/batch-proof@1",
+  "batch_id": "B-MAIN",
+  "fingerprint": "a8da8575d958",
+  "engine_version": "0.1.0",
+  "run_id": "run-20261210T194824Z-244128",
+  "saved_at": "2026-12-10T19:48:24Z",
+  "batch_result": {
+    "schema": "shift-check/batch-result@1",
+    "batch_id": "B-MAIN",
+    "batch_title": "长卷 · 同一张原始身份表 BILL-8848 被 S1/S2/S3 三个班次引用",
+    "layer_key": "original",
+    "run_id": "run-20261210T194824Z-244128",
+    "fingerprint": "a8da8575d958",
+    "execution": "live",
+    "slots": [
+      "M1",
+      "M2"
+    ],
+    "pins": {},
+    "rounds_total": 4,
+    "rounds_verified": 2,
+    "rounds": [
+      {
+        "round_index": 0,
+        "run_id": "run-20261210T194824Z-244128",
+        "assignment": {
+          "M1": "I-M1-INHERIT",
+          "M2": "I-M2-INHERIT-M1"
+        },
+        "assignment_digest": "27e779ed53b1",
+        "ok": true,
+        "stats": {
+          "actions_executed": 9,
+          "fibers_created": 3,
+          "action_ids": [
+            "A-0001",
+            "A-0002",
+            "A-0003",
+            "A-0004",
+            "A-0005",
+            "A-0006",
+            "A-0007",
+            "A-0008",
+            "A-0009"
+          ],
+          "seq_first": 1,
+          "seq_last": 9
+        },
+        "unresolved": [],
+        "shared_refs": [
+          {
+            "seq": 5,
+            "action_id": "A-0005",
+            "target_key": "credential_CRD-ALPHA-SEAL",
+            "path": [
+              "ledger"
+            ],
+            "source_config": "CFG-BETA",
+            "source_identity": "cfg:REG-BETA#sha256:2222bbbb"
+          }
+        ],
+        "receipt_checks": [
+          {
+            "receipt_id": "R0",
+            "shift": "S1",
+            "action_seq": 2,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [],
+            "captured": [
+              {
+                "path": [
+                  "credential_id"
+                ],
+                "value": "CRD-ALPHA-SEAL",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-ALPHA",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R1",
+            "shift": "S2",
+            "action_seq": 6,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "depot"
+                ],
+                "value": "甲仓",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "weight"
+                ],
+                "value": 1,
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R3",
+            "shift": "S3",
+            "action_seq": 9,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round_index": 1,
+        "run_id": "run-20261210T194824Z-244128",
+        "assignment": {
+          "M1": "I-M1-INHERIT",
+          "M2": "I-M2-CONFIG-BETA"
+        },
+        "assignment_digest": "d39d14b82fdc",
+        "ok": true,
+        "stats": {
+          "actions_executed": 9,
+          "fibers_created": 3,
+          "action_ids": [
+            "A-0001",
+            "A-0002",
+            "A-0003",
+            "A-0004",
+            "A-0005",
+            "A-0006",
+            "A-0007",
+            "A-0008",
+            "A-0009"
+          ],
+          "seq_first": 1,
+          "seq_last": 9
+        },
+        "unresolved": [],
+        "shared_refs": [
+          {
+            "seq": 5,
+            "action_id": "A-0005",
+            "target_key": "credential_CRD-ALPHA-SEAL",
+            "path": [
+              "ledger"
+            ],
+            "source_config": "CFG-BETA",
+            "source_identity": "cfg:REG-BETA#sha256:2222bbbb"
+          }
+        ],
+        "receipt_checks": [
+          {
+            "receipt_id": "R0",
+            "shift": "S1",
+            "action_seq": 2,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [],
+            "captured": [
+              {
+                "path": [
+                  "credential_id"
+                ],
+                "value": "CRD-ALPHA-SEAL",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-ALPHA",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R1",
+            "shift": "S2",
+            "action_seq": 6,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "depot"
+                ],
+                "value": "甲仓",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "weight"
+                ],
+                "value": 1,
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R3",
+            "shift": "S3",
+            "action_seq": 9,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round_index": 2,
+        "run_id": "run-20261210T194824Z-244128",
+        "assignment": {
+          "M1": "I-M1-CONFIG-BETA",
+          "M2": "I-M2-INHERIT-M1"
+        },
+        "assignment_digest": "3dc3555710de",
+        "ok": false,
+        "stats": {
+          "actions_executed": 9,
+          "fibers_created": 3,
+          "action_ids": [
+            "A-0001",
+            "A-0002",
+            "A-0003",
+            "A-0004",
+            "A-0005",
+            "A-0006",
+            "A-0007",
+            "A-0008",
+            "A-0009"
+          ],
+          "seq_first": 1,
+          "seq_last": 9
+        },
+        "unresolved": [],
+        "shared_refs": [
+          {
+            "seq": 5,
+            "action_id": "A-0005",
+            "target_key": "credential_CRD-ALPHA-SEAL",
+            "path": [
+              "ledger"
+            ],
+            "source_config": "CFG-BETA",
+            "source_identity": "cfg:REG-BETA#sha256:2222bbbb"
+          }
+        ],
+        "receipt_checks": [
+          {
+            "receipt_id": "R0",
+            "shift": "S1",
+            "action_seq": 2,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [],
+            "captured": [
+              {
+                "path": [
+                  "credential_id"
+                ],
+                "value": "CRD-ALPHA-SEAL",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-ALPHA",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R1",
+            "shift": "S2",
+            "action_seq": 6,
+            "ok": false,
+            "value_mismatches": [
+              {
+                "path": [
+                  "depot"
+                ],
+                "observed": "甲仓",
+                "replayed": "乙仓"
+              }
+            ],
+            "identity_mismatches": [
+              {
+                "path": [
+                  "depot"
+                ],
+                "expected": "cfg:REG-ALPHA#sha256:1111aaaa",
+                "actual": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "depot"
+                ],
+                "value": "乙仓",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "weight"
+                ],
+                "value": 1,
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R3",
+            "shift": "S3",
+            "action_seq": 9,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "round_index": 3,
+        "run_id": "run-20261210T194824Z-244128",
+        "assignment": {
+          "M1": "I-M1-CONFIG-BETA",
+          "M2": "I-M2-CONFIG-BETA"
+        },
+        "assignment_digest": "2dcdb6635b0a",
+        "ok": false,
+        "stats": {
+          "actions_executed": 9,
+          "fibers_created": 3,
+          "action_ids": [
+            "A-0001",
+            "A-0002",
+            "A-0003",
+            "A-0004",
+            "A-0005",
+            "A-0006",
+            "A-0007",
+            "A-0008",
+            "A-0009"
+          ],
+          "seq_first": 1,
+          "seq_last": 9
+        },
+        "unresolved": [],
+        "shared_refs": [
+          {
+            "seq": 5,
+            "action_id": "A-0005",
+            "target_key": "credential_CRD-ALPHA-SEAL",
+            "path": [
+              "ledger"
+            ],
+            "source_config": "CFG-BETA",
+            "source_identity": "cfg:REG-BETA#sha256:2222bbbb"
+          }
+        ],
+        "receipt_checks": [
+          {
+            "receipt_id": "R0",
+            "shift": "S1",
+            "action_seq": 2,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [],
+            "captured": [
+              {
+                "path": [
+                  "credential_id"
+                ],
+                "value": "CRD-ALPHA-SEAL",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "吨",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-ALPHA",
+                "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R1",
+            "shift": "S2",
+            "action_seq": 6,
+            "ok": false,
+            "value_mismatches": [
+              {
+                "path": [
+                  "depot"
+                ],
+                "observed": "甲仓",
+                "replayed": "乙仓"
+              }
+            ],
+            "identity_mismatches": [
+              {
+                "path": [
+                  "depot"
+                ],
+                "expected": "cfg:REG-ALPHA#sha256:1111aaaa",
+                "actual": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "depot"
+                ],
+                "value": "乙仓",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "weight"
+                ],
+                "value": 1,
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          },
+          {
+            "receipt_id": "R3",
+            "shift": "S3",
+            "action_seq": 9,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA"
+              }
+            ],
+            "captured": [
+              {
+                "path": [
+                  "seal"
+                ],
+                "value": "SEAL-OK",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "千克",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-BETA",
+                "identity": "cfg:REG-BETA#sha256:2222bbbb"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "formal_rows": [
+      {
+        "row_id": "ROW-R1",
+        "receipt": "R1",
+        "title": "同一份回单多个空值：顶层与内层共享记录来源不同",
+        "batch_id": "B-MAIN",
+        "shift": "S2",
+        "action_seq": 6,
+        "table": "tbl:BILL-8848@orig",
+        "dependent_slots": [
+          "M1"
+        ],
+        "choices": [
+          {
+            "slot": "M1",
+            "choice": {
+              "key": "I-M1-INHERIT",
+              "kind": "inherit",
+              "shift": "S1",
+              "credential": "CRD-ALPHA-SEAL",
+              "storage_key": "credential_CRD-ALPHA-SEAL",
+              "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL"
+            }
+          }
+        ],
+        "completed_values": {
+          "unit": "吨",
+          "depot": "甲仓",
+          "seal": "SEAL-OK",
+          "ledger": {
+            "code": "L-BETA",
+            "weight": 1
+          }
+        },
+        "filled_paths": [
+          [
+            "unit"
+          ],
+          [
+            "ledger",
+            "code"
+          ]
+        ],
+        "identity_trace": [
+          {
+            "path": [
+              "unit"
+            ],
+            "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+          },
+          {
+            "path": [
+              "depot"
+            ],
+            "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+          },
+          {
+            "path": [
+              "seal"
+            ],
+            "identity": "cfg:REG-ALPHA#sha256:1111aaaa"
+          },
+          {
+            "path": [
+              "ledger",
+              "code"
+            ],
+            "identity": "cfg:REG-BETA#sha256:2222bbbb"
+          },
+          {
+            "path": [
+              "ledger",
+              "weight"
+            ],
+            "identity": "cfg:REG-BETA#sha256:2222bbbb"
+          }
+        ],
+        "evidence": {
+          "run_id": "run-20261210T194824Z-244128",
+          "round_index": 0,
+          "assignment_digest": "27e779ed53b1",
+          "actions_touched": {
+            "actions_executed": 9,
+            "fibers_created": 3,
+            "action_ids": [
+              "A-0001",
+              "A-0002",
+              "A-0003",
+              "A-0004",
+              "A-0005",
+              "A-0006",
+              "A-0007",
+              "A-0008",
+              "A-0009"
+            ],
+            "seq_first": 1,
+            "seq_last": 9
+          },
+          "same_round_actual_reads": true
+        }
+      }
+    ],
+    "credential_decisions": [
+      {
+        "slot": "M1",
+        "creation": "CRE-8848",
+        "shift": "S2",
+        "batch_id": "B-MAIN",
+        "table": "tbl:BILL-8848@orig",
+        "status": "confirmed",
+        "choice_key": "I-M1-INHERIT",
+        "candidate": {
+          "key": "I-M1-INHERIT",
+          "kind": "inherit",
+          "shift": "S1",
+          "credential": "CRD-ALPHA-SEAL",
+          "storage_key": "credential_CRD-ALPHA-SEAL",
+          "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL"
+        },
+        "verified_by_receipts": [
+          "R1"
+        ],
+        "evidence": {
+          "run_id": "run-20261210T194824Z-244128",
+          "round_index": 0,
+          "assignment_digest": "27e779ed53b1",
+          "actions_touched": {
+            "actions_executed": 9,
+            "fibers_created": 3,
+            "action_ids": [
+              "A-0001",
+              "A-0002",
+              "A-0003",
+              "A-0004",
+              "A-0005",
+              "A-0006",
+              "A-0007",
+              "A-0008",
+              "A-0009"
+            ],
+            "seq_first": 1,
+            "seq_last": 9
+          },
+          "same_round_actual_reads": true
+        }
+      }
+    ],
+    "witnesses": [
+      {
+        "witness_id": "W-B-MAIN-01",
+        "batch_id": "B-MAIN",
+        "witness_index": 1,
+        "complete_assignment": {
+          "M1": "I-M1-INHERIT",
+          "M2": "I-M2-INHERIT-M1"
+        },
+        "assignment_digest": "27e779ed53b1",
+        "choices": [
+          {
+            "slot": "M1",
+            "choice_key": "I-M1-INHERIT",
+            "kind": "inherit",
+            "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL",
+            "ambiguous": false
+          },
+          {
+            "slot": "M2",
+            "choice_key": "I-M2-INHERIT-M1",
+            "kind": "inherit",
+            "label": "继承父班 S2 中 M1 绑定的那份凭据记录",
+            "ambiguous": true
+          }
+        ],
+        "completed_receipts": {
+          "R0": {
+            "credential_id": "CRD-ALPHA-SEAL",
+            "unit": "吨",
+            "ledger": {
+              "code": "L-ALPHA"
+            }
+          },
+          "R1": {
+            "unit": "吨",
+            "depot": "甲仓",
+            "seal": "SEAL-OK",
+            "ledger": {
+              "code": "L-BETA",
+              "weight": 1
+            }
+          },
+          "R3": {
+            "seal": "SEAL-OK",
+            "unit": "吨",
+            "ledger": {
+              "code": "L-BETA"
+            }
+          }
+        },
+        "differing_slots": [
+          "M2"
+        ],
+        "shared_confirmed_slots": [
+          "M1"
+        ],
+        "compatibility": "两份见证基于同一份动作日志（digest 88e4e461fab1）与同一批已读值；仅在未决凭据选择上不同，各自都是覆盖全部槽位与回执的完整解释。",
+        "evidence": {
+          "run_id": "run-20261210T194824Z-244128",
+          "round_index": 0,
+          "assignment_digest": "27e779ed53b1",
+          "actions_touched": {
+            "actions_executed": 9,
+            "fibers_created": 3,
+            "action_ids": [
+              "A-0001",
+              "A-0002",
+              "A-0003",
+              "A-0004",
+              "A-0005",
+              "A-0006",
+              "A-0007",
+              "A-0008",
+              "A-0009"
+            ],
+            "seq_first": 1,
+            "seq_last": 9
+          },
+          "same_round_actual_reads": true
+        }
+      },
+      {
+        "witness_id": "W-B-MAIN-02",
+        "batch_id": "B-MAIN",
+        "witness_index": 2,
+        "complete_assignment": {
+          "M1": "I-M1-INHERIT",
+          "M2": "I-M2-CONFIG-BETA"
+        },
+        "assignment_digest": "d39d14b82fdc",
+        "choices": [
+          {
+            "slot": "M1",
+            "choice_key": "I-M1-INHERIT",
+            "kind": "inherit",
+            "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL",
+            "ambiguous": false
+          },
+          {
+            "slot": "M2",
+            "choice_key": "I-M2-CONFIG-BETA",
+            "kind": "config",
+            "label": "明确使用同一个登记配置原件 CFG-BETA",
+            "ambiguous": true
+          }
+        ],
+        "completed_receipts": {
+          "R0": {
+            "credential_id": "CRD-ALPHA-SEAL",
+            "unit": "吨",
+            "ledger": {
+              "code": "L-ALPHA"
+            }
+          },
+          "R1": {
+            "unit": "吨",
+            "depot": "甲仓",
+            "seal": "SEAL-OK",
+            "ledger": {
+              "code": "L-BETA",
+              "weight": 1
+            }
+          },
+          "R3": {
+            "seal": "SEAL-OK",
+            "unit": "千克",
+            "ledger": {
+              "code": "L-BETA"
+            }
+          }
+        },
+        "differing_slots": [
+          "M2"
+        ],
+        "shared_confirmed_slots": [
+          "M1"
+        ],
+        "compatibility": "两份见证基于同一份动作日志（digest 88e4e461fab1）与同一批已读值；仅在未决凭据选择上不同，各自都是覆盖全部槽位与回执的完整解释。",
+        "evidence": {
+          "run_id": "run-20261210T194824Z-244128",
+          "round_index": 1,
+          "assignment_digest": "d39d14b82fdc",
+          "actions_touched": {
+            "actions_executed": 9,
+            "fibers_created": 3,
+            "action_ids": [
+              "A-0001",
+              "A-0002",
+              "A-0003",
+              "A-0004",
+              "A-0005",
+              "A-0006",
+              "A-0007",
+              "A-0008",
+              "A-0009"
+            ],
+            "seq_first": 1,
+            "seq_last": 9
+          },
+          "same_round_actual_reads": true
+        }
+      }
+    ],
+    "conflicts": [],
+    "trap_analysis": [
+      {
+        "receipt": "R1",
+        "path": [
+          "unit"
+        ],
+        "draft_value": "吨",
+        "cited_candidate": "I-M1-INHERIT",
+        "candidate_slot": "M1",
+        "note": "业务侧曾按父班继承解释单独补顶层单位。",
+        "reproduced_by_rounds": [
+          {
+            "round_index": 0,
+            "assignment": {
+              "M1": "I-M1-INHERIT",
+              "M2": "I-M2-INHERIT-M1"
+            },
+            "assignment_digest": "27e779ed53b1",
+            "verified": true
+          },
+          {
+            "round_index": 1,
+            "assignment": {
+              "M1": "I-M1-INHERIT",
+              "M2": "I-M2-CONFIG-BETA"
+            },
+            "assignment_digest": "d39d14b82fdc",
+            "verified": true
+          }
+        ],
+        "verified_reproduction": true,
+        "verified_assignments": [
+          {
+            "M1": "I-M1-INHERIT",
+            "M2": "I-M2-INHERIT-M1"
+          },
+          {
+            "M1": "I-M1-INHERIT",
+            "M2": "I-M2-CONFIG-BETA"
+          }
+        ]
+      },
+      {
+        "receipt": "R1",
+        "path": [
+          "ledger",
+          "code"
+        ],
+        "draft_value": "L-BETA",
+        "cited_candidate": "I-M1-CONFIG-BETA",
+        "candidate_slot": "M1",
+        "note": "业务侧曾按同一登记配置 CFG-BETA 单独补内层共享记录编号；该值在真实历史中经由 seq=5 的共享嵌套动作挂到继承凭据上，而非选择 M1=CFG-BETA 这个全局解释。",
+        "reproduced_by_rounds": [
+          {
+            "round_index": 0,
+            "assignment": {
+              "M1": "I-M1-INHERIT",
+              "M2": "I-M2-INHERIT-M1"
+            },
+            "assignment_digest": "27e779ed53b1",
+            "verified": true
+          },
+          {
+            "round_index": 1,
+            "assignment": {
+              "M1": "I-M1-INHERIT",
+              "M2": "I-M2-CONFIG-BETA"
+            },
+            "assignment_digest": "d39d14b82fdc",
+            "verified": true
+          },
+          {
+            "round_index": 2,
+            "assignment": {
+              "M1": "I-M1-CONFIG-BETA",
+              "M2": "I-M2-INHERIT-M1"
+            },
+            "assignment_digest": "3dc3555710de",
+            "verified": false
+          },
+          {
+            "round_index": 3,
+            "assignment": {
+              "M1": "I-M1-CONFIG-BETA",
+              "M2": "I-M2-CONFIG-BETA"
+            },
+            "assignment_digest": "2dcdb6635b0a",
+            "verified": false
+          }
+        ],
+        "verified_reproduction": true,
+        "verified_assignments": [
+          {
+            "M1": "I-M1-INHERIT",
+            "M2": "I-M2-INHERIT-M1"
+          },
+          {
+            "M1": "I-M1-INHERIT",
+            "M2": "I-M2-CONFIG-BETA"
+          }
+        ]
+      },
+      {
+        "receipt": "R1",
+        "path": [
+          "depot"
+        ],
+        "draft_value": "乙仓",
+        "cited_candidate": "I-M1-CONFIG-BETA",
+        "candidate_slot": "M1",
+        "note": "若整体改用 CFG-BETA，顶层 depot 应为乙仓，与回单已读到的甲仓直接抵触。",
+        "reproduced_by_rounds": [
+          {
+            "round_index": 2,
+            "assignment": {
+              "M1": "I-M1-CONFIG-BETA",
+              "M2": "I-M2-INHERIT-M1"
+            },
+            "assignment_digest": "3dc3555710de",
+            "verified": false
+          },
+          {
+            "round_index": 3,
+            "assignment": {
+              "M1": "I-M1-CONFIG-BETA",
+              "M2": "I-M2-CONFIG-BETA"
+            },
+            "assignment_digest": "2dcdb6635b0a",
+            "verified": false
+          }
+        ],
+        "verified_reproduction": false,
+        "verified_assignments": [
+          {
+            "M1": "I-M1-INHERIT",
+            "M2": "I-M2-INHERIT-M1"
+          },
+          {
+            "M1": "I-M1-INHERIT",
+            "M2": "I-M2-CONFIG-BETA"
+          }
+        ]
+      }
+    ],
+    "stats_totals": {
+      "rounds": 4,
+      "actions_executed": 36,
+      "fibers_created": 12
+    }
+  }
+}

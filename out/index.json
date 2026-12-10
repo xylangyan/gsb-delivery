@@ -1,0 +1,75 @@
+{
+  "runs": [
+    {
+      "run_id": "verify-20261210T194824Z-c93b96",
+      "kind": "verify-batch",
+      "at": "2026-12-10T19:48:24Z",
+      "layer": "original",
+      "layer_key": "original",
+      "case_id": "GSB1109-PERSONAL-62456",
+      "report_file": "runs/verify-20261210T194824Z-c93b96.json",
+      "live_replay_rounds": 1,
+      "actions_executed": 2,
+      "fibers_created": 1,
+      "cache_hits": [],
+      "formal_rows": 0,
+      "credential_decisions": 1,
+      "witnesses": 0,
+      "conflict_receipts": []
+    },
+    {
+      "run_id": "run-20261210T194824Z-244128",
+      "kind": "reconcile",
+      "at": "2026-12-10T19:48:24Z",
+      "layer": "original",
+      "layer_key": "original",
+      "case_id": "GSB1109-PERSONAL-62456",
+      "report_file": "runs/run-20261210T194824Z-244128.json",
+      "live_replay_rounds": 6,
+      "actions_executed": 44,
+      "fibers_created": 16,
+      "cache_hits": [
+        "B-ORPHAN"
+      ],
+      "formal_rows": 1,
+      "credential_decisions": 2,
+      "witnesses": 2,
+      "conflict_receipts": [
+        "R4"
+      ]
+    },
+    {
+      "run_id": "run-20261210T194824Z-1de605",
+      "kind": "reconcile",
+      "at": "2026-12-10T19:48:24Z",
+      "layer": "revision:CORR-1",
+      "layer_key": "revision-CORR-1",
+      "case_id": "GSB1109-PERSONAL-62456",
+      "report_file": "runs/run-20261210T194824Z-1de605.json",
+      "live_replay_rounds": 4,
+      "actions_executed": 26,
+      "fibers_created": 10,
+      "cache_hits": [
+        "B-ORPHAN"
+      ],
+      "formal_rows": 2,
+      "credential_decisions": 3,
+      "witnesses": 0,
+      "conflict_receipts": [
+        "R4"
+      ]
+    }
+  ],
+  "layers": {
+    "original": {
+      "latest_run_id": "run-20261210T194824Z-244128",
+      "report": "layers/original/report.json",
+      "updated_at": "2026-12-10T19:48:24Z"
+    },
+    "revision-CORR-1": {
+      "latest_run_id": "run-20261210T194824Z-1de605",
+      "report": "layers/revision-CORR-1/report.json",
+      "updated_at": "2026-12-10T19:48:24Z"
+    }
+  }
+}

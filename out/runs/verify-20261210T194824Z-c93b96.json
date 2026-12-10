@@ -1,0 +1,270 @@
+{
+  "schema": "shift-check/report@1",
+  "kind": "verify-batch",
+  "run_id": "verify-20261210T194824Z-c93b96",
+  "engine_version": "0.1.0",
+  "ruby_version": "4.0.7",
+  "case_id": "GSB1109-PERSONAL-62456",
+  "case_digest": "88e4e461fab1cbd2db9b6c3d3386d4f3f13a2af2adc8a2fc4ee04e21167eacb9",
+  "layer": "original",
+  "layer_key": "original",
+  "corrections_applied": [],
+  "generated_at": "2026-12-10T19:48:24Z",
+  "options": {
+    "use_cache": false
+  },
+  "summary": {
+    "batches_total": 1,
+    "live_replay_rounds": 1,
+    "actions_executed": 2,
+    "fibers_created": 1,
+    "cache_hits": [],
+    "cache_misses": [
+      "B-ORPHAN"
+    ],
+    "formal_rows": 0,
+    "credential_decisions": 1,
+    "witnesses": 0,
+    "conflict_receipts": []
+  },
+  "formal_rows": [],
+  "credential_decisions": [
+    {
+      "slot": "M9",
+      "creation": "CRE-9090",
+      "shift": "O1",
+      "batch_id": "B-ORPHAN",
+      "table": "tbl:BILL-9090@orig",
+      "status": "confirmed",
+      "choice_key": "I-M9-CONFIG-ORPHAN",
+      "candidate": {
+        "key": "I-M9-CONFIG-ORPHAN",
+        "kind": "config",
+        "config": "CFG-ORPHAN",
+        "label": "使用登记配置原件 CFG-ORPHAN"
+      },
+      "verified_by_receipts": [
+        "R9"
+      ],
+      "evidence": {
+        "run_id": "verify-20261210T194824Z-c93b96",
+        "round_index": 0,
+        "assignment_digest": "4f5ba71b4384",
+        "actions_touched": {
+          "actions_executed": 2,
+          "fibers_created": 1,
+          "action_ids": [
+            "A-0020",
+            "A-0021"
+          ],
+          "seq_first": 20,
+          "seq_last": 21
+        },
+        "same_round_actual_reads": true
+      }
+    }
+  ],
+  "witnesses": [],
+  "conflicts": [],
+  "trap_analysis": [],
+  "batch_results": [
+    {
+      "schema": "shift-check/batch-result@1",
+      "batch_id": "B-ORPHAN",
+      "batch_title": "无关 · 已独立证好的批次 BILL-9090",
+      "layer_key": "original",
+      "run_id": "verify-20261210T194824Z-c93b96",
+      "fingerprint": "fafd43c79c49",
+      "execution": "live",
+      "slots": [
+        "M9"
+      ],
+      "pins": {},
+      "rounds_total": 1,
+      "rounds_verified": 1,
+      "rounds": [
+        {
+          "round_index": 0,
+          "run_id": "verify-20261210T194824Z-c93b96",
+          "assignment": {
+            "M9": "I-M9-CONFIG-ORPHAN"
+          },
+          "assignment_digest": "4f5ba71b4384",
+          "ok": true,
+          "stats": {
+            "actions_executed": 2,
+            "fibers_created": 1,
+            "action_ids": [
+              "A-0020",
+              "A-0021"
+            ],
+            "seq_first": 20,
+            "seq_last": 21
+          },
+          "unresolved": [],
+          "shared_refs": [],
+          "receipt_checks": [
+            {
+              "receipt_id": "R9",
+              "shift": "O1",
+              "action_seq": 21,
+              "ok": true,
+              "value_mismatches": [],
+              "identity_mismatches": [],
+              "fills": [],
+              "captured": [
+                {
+                  "path": [
+                    "unit"
+                  ],
+                  "value": "件",
+                  "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+                },
+                {
+                  "path": [
+                    "depot"
+                  ],
+                  "value": "孤仓",
+                  "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+                },
+                {
+                  "path": [
+                    "ledger",
+                    "code"
+                  ],
+                  "value": "L-ORPHAN",
+                  "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+                },
+                {
+                  "path": [
+                    "ledger",
+                    "weight"
+                  ],
+                  "value": 3,
+                  "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "formal_rows": [],
+      "credential_decisions": [
+        {
+          "slot": "M9",
+          "creation": "CRE-9090",
+          "shift": "O1",
+          "batch_id": "B-ORPHAN",
+          "table": "tbl:BILL-9090@orig",
+          "status": "confirmed",
+          "choice_key": "I-M9-CONFIG-ORPHAN",
+          "candidate": {
+            "key": "I-M9-CONFIG-ORPHAN",
+            "kind": "config",
+            "config": "CFG-ORPHAN",
+            "label": "使用登记配置原件 CFG-ORPHAN"
+          },
+          "verified_by_receipts": [
+            "R9"
+          ],
+          "evidence": {
+            "run_id": "verify-20261210T194824Z-c93b96",
+            "round_index": 0,
+            "assignment_digest": "4f5ba71b4384",
+            "actions_touched": {
+              "actions_executed": 2,
+              "fibers_created": 1,
+              "action_ids": [
+                "A-0020",
+                "A-0021"
+              ],
+              "seq_first": 20,
+              "seq_last": 21
+            },
+            "same_round_actual_reads": true
+          }
+        }
+      ],
+      "witnesses": [],
+      "conflicts": [],
+      "trap_analysis": [],
+      "stats_totals": {
+        "rounds": 1,
+        "actions_executed": 2,
+        "fibers_created": 1
+      }
+    }
+  ],
+  "replay_audit": {
+    "rounds_executed": 1,
+    "action_executions": 2,
+    "fibers_created": 1,
+    "rounds": [
+      {
+        "round_index": 0,
+        "run_id": "verify-20261210T194824Z-c93b96",
+        "assignment": {
+          "M9": "I-M9-CONFIG-ORPHAN"
+        },
+        "assignment_digest": "4f5ba71b4384",
+        "ok": true,
+        "stats": {
+          "actions_executed": 2,
+          "fibers_created": 1,
+          "action_ids": [
+            "A-0020",
+            "A-0021"
+          ],
+          "seq_first": 20,
+          "seq_last": 21
+        },
+        "unresolved": [],
+        "shared_refs": [],
+        "receipt_checks": [
+          {
+            "receipt_id": "R9",
+            "shift": "O1",
+            "action_seq": 21,
+            "ok": true,
+            "value_mismatches": [],
+            "identity_mismatches": [],
+            "fills": [],
+            "captured": [
+              {
+                "path": [
+                  "unit"
+                ],
+                "value": "件",
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              },
+              {
+                "path": [
+                  "depot"
+                ],
+                "value": "孤仓",
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "code"
+                ],
+                "value": "L-ORPHAN",
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              },
+              {
+                "path": [
+                  "ledger",
+                  "weight"
+                ],
+                "value": 3,
+                "identity": "cfg:REG-ORPHAN#sha256:9999eeee"
+              }
+            ]
+          }
+        ],
+        "batch_id": "B-ORPHAN"
+      }
+    ]
+  }
+}

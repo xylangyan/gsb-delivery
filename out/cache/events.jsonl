@@ -1,0 +1,7 @@
+{"event":"live","at":"2026-12-10T19:48:24Z","run_id":"verify-20261210T194824Z-c93b96","batch_id":"B-ORPHAN","fingerprint":"fafd43c79c49","layer_key":"original","rounds":1,"verified_rounds":1,"actions_executed":2,"fibers_created":1,"conflicts":0}
+{"event":"live","at":"2026-12-10T19:48:24Z","run_id":"run-20261210T194824Z-244128","batch_id":"B-MAIN","fingerprint":"a8da8575d958","layer_key":"original","rounds":4,"verified_rounds":2,"actions_executed":36,"fibers_created":12,"conflicts":0}
+{"event":"live","at":"2026-12-10T19:48:24Z","run_id":"run-20261210T194824Z-244128","batch_id":"B-DELTA","fingerprint":"ec1e267d14ad","layer_key":"original","rounds":2,"verified_rounds":0,"actions_executed":8,"fibers_created":4,"conflicts":1}
+{"event":"cache_hit","at":"2026-12-10T19:48:24Z","run_id":"run-20261210T194824Z-244128","batch_id":"B-ORPHAN","fingerprint":"fafd43c79c49","layer_key":"original"}
+{"event":"live","at":"2026-12-10T19:48:24Z","run_id":"run-20261210T194824Z-1de605","batch_id":"B-MAIN","fingerprint":"ba08d09d49b0","layer_key":"revision-CORR-1","rounds":2,"verified_rounds":1,"actions_executed":18,"fibers_created":6,"conflicts":0}
+{"event":"live","at":"2026-12-10T19:48:24Z","run_id":"run-20261210T194824Z-1de605","batch_id":"B-DELTA","fingerprint":"ec1e267d14ad","layer_key":"revision-CORR-1","rounds":2,"verified_rounds":0,"actions_executed":8,"fibers_created":4,"conflicts":1}
+{"event":"cache_hit","at":"2026-12-10T19:48:24Z","run_id":"run-20261210T194824Z-1de605","batch_id":"B-ORPHAN","fingerprint":"fafd43c79c49","layer_key":"revision-CORR-1"}

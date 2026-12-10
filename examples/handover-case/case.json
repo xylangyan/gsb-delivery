@@ -1,0 +1,40 @@
+{
+  "schema": "shift-check/case@1",
+  "id": "GSB1109-PERSONAL-62456",
+  "title": "纤程当班记录 · 换班底稿补证核对案卷",
+  "description": "老采集进程把采集单位留在纤程自己的当班记录（Fiber storage）里。本案卷包含真实动作日志、部分读到的回单值、缺失的创建凭据候选、一份批准单点更正的更正单，以及一个已独立证好的无关批次。核对入口必须在本机 Ruby 中用真实 Fiber 重放同一轮动作并比对实际读值。",
+  "locale": "zh-CN",
+  "files": {
+    "configs": "configs.json",
+    "shifts": "shifts.json",
+    "gaps": "gaps.json",
+    "actions": "actions.jsonl",
+    "receipts": "receipts.jsonl",
+    "corrections": "corrections.json",
+    "batches": "batches.json"
+  },
+  "batch_order": ["B-MAIN", "B-DELTA", "B-ORPHAN"],
+  "naive_fills": [
+    {
+      "receipt": "R1",
+      "path": ["unit"],
+      "source_candidate": "I-M1-INHERIT",
+      "draft_value": "吨",
+      "note": "业务侧曾按父班继承解释单独补顶层单位。"
+    },
+    {
+      "receipt": "R1",
+      "path": ["ledger", "code"],
+      "source_candidate": "I-M1-CONFIG-BETA",
+      "draft_value": "L-BETA",
+      "note": "业务侧曾按同一登记配置 CFG-BETA 单独补内层共享记录编号；该值在真实历史中经由 seq=5 的共享嵌套动作挂到继承凭据上，而非选择 M1=CFG-BETA 这个全局解释。"
+    },
+    {
+      "receipt": "R1",
+      "path": ["depot"],
+      "source_candidate": "I-M1-CONFIG-BETA",
+      "draft_value": "乙仓",
+      "note": "若整体改用 CFG-BETA，顶层 depot 应为乙仓，与回单已读到的甲仓直接抵触。"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+row_id,receipt,batch,shift,table,slot_choices,filled_paths,completed_json,evidence_run
+ROW-R1,R1,B-MAIN,S2,tbl:BILL-8848@orig,M1=I-M1-INHERIT,unit;ledger.code,"{""depot"":""甲仓"",""ledger"":{""code"":""L-BETA"",""weight"":1},""seal"":""SEAL-OK"",""unit"":""吨""}",run-20261210T194824Z-244128

@@ -1,0 +1,90 @@
+[
+  {
+    "slot": "M1",
+    "creation": "CRE-8848",
+    "shift": "S2",
+    "batch": "B-MAIN",
+    "table": "tbl:BILL-8848@orig",
+    "description": "CRE-8848 创建带原始身份的表 BILL-8848 时缺失的创建凭据；同一选择必须贯穿 S2 纤程生命周期内的全部回单读取。",
+    "candidates": [
+      {
+        "key": "I-M1-INHERIT",
+        "kind": "inherit",
+        "shift": "S1",
+        "credential": "CRD-ALPHA-SEAL",
+        "storage_key": "credential_CRD-ALPHA-SEAL",
+        "label": "继承当时父班 S1 当班记录里的 CRD-ALPHA-SEAL"
+      },
+      {
+        "key": "I-M1-CONFIG-BETA",
+        "kind": "config",
+        "config": "CFG-BETA",
+        "label": "明确使用同一个登记配置原件 CFG-BETA"
+      }
+    ]
+  },
+  {
+    "slot": "M2",
+    "creation": "CRE-8848-R",
+    "shift": "S3",
+    "batch": "B-MAIN",
+    "table": "tbl:BILL-8848@orig",
+    "description": "S3 复核时再次引用同一张原始身份表 BILL-8848 的创建凭据；允许继承父班 S2 已补证的 M1 记录，或明确沿用 CFG-BETA 原件。两种选择都能解释 R3 的已读值，故原始层保留两份完整相容见证。",
+    "candidates": [
+      {
+        "key": "I-M2-INHERIT-M1",
+        "kind": "inherit",
+        "shift": "S2",
+        "slot": "M1",
+        "storage_key": "slot_M1",
+        "label": "继承父班 S2 中 M1 绑定的那份凭据记录"
+      },
+      {
+        "key": "I-M2-CONFIG-BETA",
+        "kind": "config",
+        "config": "CFG-BETA",
+        "label": "明确使用同一个登记配置原件 CFG-BETA"
+      }
+    ]
+  },
+  {
+    "slot": "M3",
+    "creation": "CRE-4404",
+    "shift": "S5",
+    "batch": "B-DELTA",
+    "table": "tbl:BILL-4404@orig",
+    "description": "回单 R4 对应的创建凭据。继承候选指向 S4 的 CRD-DELTA-REAL（值与 R4 已读值抵触）；配置候选 CFG-GHOST 在登记原件中不存在。",
+    "candidates": [
+      {
+        "key": "I-M3-INHERIT-REAL",
+        "kind": "inherit",
+        "shift": "S4",
+        "credential": "CRD-DELTA-REAL",
+        "storage_key": "credential_CRD-DELTA-REAL",
+        "label": "继承当时父班 S4 当班记录里的 CRD-DELTA-REAL"
+      },
+      {
+        "key": "I-M3-CONFIG-GHOST",
+        "kind": "config",
+        "config": "CFG-GHOST",
+        "label": "明确使用登记配置原件 CFG-GHOST（底稿候选，原件缺失）"
+      }
+    ]
+  },
+  {
+    "slot": "M9",
+    "creation": "CRE-9090",
+    "shift": "O1",
+    "batch": "B-ORPHAN",
+    "table": "tbl:BILL-9090@orig",
+    "description": "独立无关批次 B-ORPHAN 的唯一缺项，只有一个合法候选。",
+    "candidates": [
+      {
+        "key": "I-M9-CONFIG-ORPHAN",
+        "kind": "config",
+        "config": "CFG-ORPHAN",
+        "label": "使用登记配置原件 CFG-ORPHAN"
+      }
+    ]
+  }
+]

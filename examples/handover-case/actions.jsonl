@@ -1,0 +1,15 @@
+{"seq": 1, "batch": "B-MAIN", "shift": "S1", "action_id": "A-0001", "type": "seed_credential", "credential": "CRD-ALPHA-SEAL", "config": "CFG-ALPHA", "detail": "老采集进程按 CFG-ALPHA 原件浅拷贝生成当班凭据记录，顶层字段复制、内层 ledger 与原件共享引用，写入 S1 纤程 storage。"}
+{"seq": 2, "batch": "B-MAIN", "shift": "S1", "action_id": "A-0002", "type": "read", "receipt": "R0", "detail": "S1 当班内回读凭据，此时内层 ledger 仍是 CFG-ALPHA 的 L-ALPHA。"}
+{"seq": 3, "batch": "B-MAIN", "shift": "S1", "action_id": "A-0003", "type": "handover", "from": "S1", "to": "S2", "detail": "换班：S2 纤程在 S1 纤程内创建并继承当班 storage（顶层浅拷贝，嵌套对象共享）。"}
+{"seq": 4, "batch": "B-MAIN", "shift": "S2", "action_id": "A-0004", "type": "creation", "creation": "CRE-8848", "table": "tbl:BILL-8848@orig", "slot": "M1", "detail": "S2 创建带原始身份的表 BILL-8848，创建凭据在底稿中缺失，候选为继承 CRD-ALPHA-SEAL 或改用 CFG-BETA。"}
+{"seq": 5, "batch": "B-MAIN", "shift": "S2", "action_id": "A-0005", "type": "share_nested", "target_key": "credential_CRD-ALPHA-SEAL", "path": ["ledger"], "source_config": "CFG-BETA", "detail": "旧进程组装回单快照时，把 CFG-BETA 原件的内层 ledger 共享记录挂到继承来的 CRD-ALPHA-SEAL 凭据上；顶层单位仍来自 CFG-ALPHA，内层编号/重量改由 CFG-BETA 共享对象提供。"}
+{"seq": 6, "batch": "B-MAIN", "shift": "S2", "action_id": "A-0006", "type": "read", "receipt": "R1", "detail": "回单 R1 同轮实际读值：顶层 depot=甲仓，内层 ledger.weight=1，unit 与 ledger.code 为空。"}
+{"seq": 7, "batch": "B-MAIN", "shift": "S2", "action_id": "A-0007", "type": "handover", "from": "S2", "to": "S3", "detail": "第二次换班：S3 继承 S2 当班记录，slot_M1 绑定的凭据（含被共享替换的 ledger）一并传播。"}
+{"seq": 8, "batch": "B-MAIN", "shift": "S3", "action_id": "A-0008", "type": "creation", "creation": "CRE-8848-R", "table": "tbl:BILL-8848@orig", "slot": "M2", "detail": "S3 复核时再次引用同一张原始身份表 BILL-8848，产生第二处缺失创建凭据 M2。"}
+{"seq": 9, "batch": "B-MAIN", "shift": "S3", "action_id": "A-0009", "type": "read", "receipt": "R3", "detail": "回单 R3 只读到 seal=SEAL-OK；unit 与 ledger.code 为空，两种 M2 全局解释都满足已读值。"}
+{"seq": 10, "batch": "B-DELTA", "shift": "S4", "action_id": "A-0010", "type": "seed_credential", "credential": "CRD-DELTA-REAL", "config": "CFG-DELTA", "detail": "S4 按 CFG-DELTA 建立凭据 CRD-DELTA-REAL。"}
+{"seq": 11, "batch": "B-DELTA", "shift": "S4", "action_id": "A-0011", "type": "handover", "from": "S4", "to": "S5", "detail": "换班到 S5。"}
+{"seq": 12, "batch": "B-DELTA", "shift": "S5", "action_id": "A-0012", "type": "creation", "creation": "CRE-4404", "table": "tbl:BILL-4404@orig", "slot": "M3", "detail": "CRE-4404 的候选之一要求 CFG-GHOST，但登记原件库中没有该原件；另一候选继承的 CRD-DELTA-REAL 与 R4 已读值抵触。"}
+{"seq": 13, "batch": "B-DELTA", "shift": "S5", "action_id": "A-0013", "type": "read", "receipt": "R4", "detail": "抵触回执 R4：已读 unit=千克、depot=乙仓，身份标注指向 CFG-BETA，而 M3 的允许候选不含 CFG-BETA。"}
+{"seq": 20, "batch": "B-ORPHAN", "shift": "O1", "action_id": "A-0020", "type": "creation", "creation": "CRE-9090", "table": "tbl:BILL-9090@orig", "slot": "M9", "detail": "无关批次 O1 直接使用 CFG-ORPHAN 原件创建。"}
+{"seq": 21, "batch": "B-ORPHAN", "shift": "O1", "action_id": "A-0021", "type": "read", "receipt": "R9", "detail": "回单 R9 全部读到，值与 CFG-ORPHAN 一致。"}
