@@ -29,6 +29,13 @@ module Dry
       # @api private
       option :path, optional: true, reader: false
 
+      # A resolved source map describing server-side input adjustments
+      #
+      # @return [SourceMap::Resolved, nil]
+      #
+      # @api public
+      option :source_map, optional: true
+
       # @api private
       def self.new(*, **)
         result = super
@@ -53,6 +60,7 @@ module Dry
           output,
           message_compiler: message_compiler,
           result_ast: result_ast,
+          source_map: source_map,
           **opts,
           &
         )
@@ -174,6 +182,38 @@ module Dry
       # @api public
       def message_set(options = EMPTY_HASH)
         message_compiler.with(options).(result_ast)
+      end
+
+      # Return the source reference for an output path
+      #
+      # Requires the schema to have been called with a source map
+      #
+      # @param path [Symbol, String, Array, Hash, Path]
+      #
+      # @return [SourceMap::SourceRef, nil]
+      #
+      # @api public
+      def source_for(path)
+        source_map&.for(path)
+      end
+
+      # Map every error to the source reference of its output path
+      #
+      # The returned hash is keyed by the same paths the messages point
+      # at. When the schema was called without a source map an empty hash
+      # is returned.
+      #
+      # @param [Hash] options message set options
+      #
+      # @return [Hash{Array => SourceMap::SourceRef}]
+      #
+      # @api public
+      def error_sources(options = EMPTY_HASH)
+        return EMPTY_HASH unless source_map
+
+        message_set(options).each_with_object({}) do |message, sources|
+          sources[message.path] = source_map.for(message.path)
+        end
       end
 
       # Return a string representation of the result

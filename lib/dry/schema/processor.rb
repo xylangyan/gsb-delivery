@@ -70,12 +70,25 @@ module Dry
       # Apply processing steps to the provided input
       #
       # @param [Hash] input
+      # @param [SourceMap, nil] source_map an authorized log of server-side
+      #   adjustments applied to the original input, resolved against the
+      #   actual input of this call
       #
       # @return [Result]
       #
       # @api public
-      def call(input)
-        Result.new(input.dup, message_compiler: message_compiler) do |result|
+      def call(input, source_map = nil)
+        # support keyword-style `call(input, source_map: map)` without
+        # turning bare hashes like `call(name: "Jane")` into keywords
+        if source_map.is_a?(::Hash) && source_map.keys == [:source_map]
+          source_map = source_map[:source_map]
+        end
+
+        Result.new(
+          input.dup,
+          message_compiler: message_compiler,
+          source_map: source_map&.resolve(input)
+        ) do |result|
           steps.call(result)
         end
       end

@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Source maps: an authorized log of server-side input adjustments (moved, copied, deleted and generated fields) that can be passed to `Processor#call` so error locations in the transformed input can be traced back to the original input fields. The processed output, result status and compiled error messages are unchanged.
+
+    ```ruby
+    map = Dry::Schema::SourceMap.new
+    map.move(:scan_qty, :quantity)
+    map.generate(:total, from: %i[price count], reason: "sum")
+
+    result = schema.(adjusted_input, map)
+    result.source_for(:quantity) # => #<SourceRef status=:moved ...>
+    result.error_sources # => {[:quantity] => #<SourceRef ...>}
+    ```
+
 ### Changed
 
 ### Deprecated
