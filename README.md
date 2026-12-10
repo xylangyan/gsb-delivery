@@ -38,6 +38,60 @@ RGeo::Shapefile::Reader.open('myshpfil.shp') do |file|
   puts "First record geometry was: #{record.geometry.as_text}"
 end
 ```
+### Offline junction and endpoint checks
+
+Shapefile geometry from a measured record keeps its Z value, but `Reader#next`
+and `Reader#get` still return the geometry produced by the reader factory, so a
+two-dimensional factory remains suitable for existing display. To reconcile a
+junction registry offline without changing that display path, scan the original
+`.shp`/`.shx` bytes:
+
+```ruby
+require 'rgeo/shapefile'
+
+RGeo::Shapefile::Reader.open('line.shp') do |file|
+  inventory = file.raw_inventory # or RGeo::Shapefile::Inventory.new.add_source('line.shp', 'line')
+  # Every part is one undirected edge. Endpoints carry measured Z, or z == nil
+  # when the record was two-dimensional. XY equality alone never joins them.
+  inventory.endpoints.each do |endpoint|
+    puts "#{endpoint.id}: #{endpoint.point.coordinates.inspect}"
+  end
+end
+```
+
+A junction is an approved location with an optional measured Z and a vertical
+tolerance. Only endpoints explicitly approved for a junction can select it, and
+each endpoint selects exactly one valid junction:
+
+```ruby
+network = RGeo::Shapefile::Network.new(inventory)
+network.add_junction('bridge', endpoints: 'A:0:0:start', x: 0.0, y: 0.0, z: 0.0, tolerance: 0.1)
+network.approve('C:0:0:start', 'bridge')       # C is two-dimensional
+network.connect('C:0:0:start', 'A:0:0:start')  # these must be reachable
+network.separate('A:0:0:end', 'B:0:0:end')    # these must stay apart
+
+audit = network.audit
+case audit.status
+when :ok
+  audit.registry                # one determinate endpoint/junction registration
+  audit.path_between('C:0:0:start', 'A:0:0:end')
+when :ambiguous
+  audit.registries              # two complete, reviewable registrations
+  audit.changing_junctions      # which choices actually differ
+  audit.changing_paths          # which routes actually differ
+when :conflict
+  audit.conflicts               # kind and original line ids involved
+end
+```
+
+Endpoints whose Z was measured can only select a junction at a compatible
+measured level; an endpoint whose Z was absent is never treated as Z = 0.
+Interior vertices, overlapping XY coordinates, and shared adjacent-record
+endpoints do not create nodes. Adjacent records with the same XY but different
+Z remain separate unless an approved junction joins them. Adding a later local
+ticket re-evaluates only the constraint component it touches; each added source
+is scanned once.
+
 ### Skipping validity checks
 
 If you have shapefiles that are failing [rgeo validity checks](https://github.com/rgeo/rgeo/blob/main/doc/Geometry-Validity.md) you can skip validity checks by passing `allow_unsafe: true` to the `RGeo::Shapefile::Reader#open` method:

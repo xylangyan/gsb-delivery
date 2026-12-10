@@ -401,6 +401,28 @@ module RGeo
       end
       alias [] get
 
+      # Scan the original .shp/.shx bytes for each PolyLine part's first and
+      # last point. Unlike #next and #get, this preserves whether a Z value
+      # was actually measured and never fills a missing Z with zero. The
+      # geometry returned by #next and #get is unchanged and still uses the
+      # reader's configured (often two-dimensional) factory.
+      def raw_inventory
+        raise IOError, "File was not open" unless @opened
+        @raw_inventory ||= Inventory.new.add_source(@base_path, ::File.basename(@base_path))
+      end
+      alias endpoint_inventory raw_inventory
+      alias original_parts raw_inventory
+
+      # Return the original parts scanned from the file.
+      def raw_parts
+        raw_inventory.parts
+      end
+
+      # Return the original part endpoints scanned from the file.
+      def raw_endpoints
+        raw_inventory.endpoints
+      end
+
       def _read_next_record # :nodoc:
         length_ = @main_file.read(8).unpack("NN")[1]
         data_ = @main_file.read(length_ * 2)

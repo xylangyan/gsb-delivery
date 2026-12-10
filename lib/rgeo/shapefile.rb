@@ -20,3 +20,5 @@ end
 # Implementation files
 require "rgeo/shapefile/version"
 require "rgeo/shapefile/reader"
+require "rgeo/shapefile/inventory"
+require "rgeo/shapefile/network"

@@ -1,5 +1,9 @@
 ### Current
 
+* Add offline endpoint scanning and junction-network reconciliation. Measured
+  Z is preserved from the original bytes, XY-only records are not filled with
+  zero, and approved junction selection is audited against connection and
+  isolation tickets without changing the existing reader geometry path.
 * Update DBF gem to allow version 5.0 ([#53](https://github.com/rgeo/rgeo-shapefile/pull/53), ilvez)
 
 ### 3.1.0 / 2023-09-30
