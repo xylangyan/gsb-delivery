@@ -1,0 +1,171 @@
+{
+  "scenario": "route-c-point-x4",
+  "point": [
+    "4",
+    "1/2"
+  ],
+  "window": {
+    "x0": "0",
+    "y0": "0",
+    "x1": "10",
+    "y1": "1",
+    "convention": "[x0,x1) x [y0,y1)"
+  },
+  "inside_window": true,
+  "coverage": {
+    "A1": true,
+    "A2": true,
+    "B1": true,
+    "B2": true,
+    "C": true
+  },
+  "active_orders": {
+    "construction": [
+      "A1",
+      "A2",
+      "C"
+    ],
+    "acceptance": [
+      "B1",
+      "B2"
+    ]
+  },
+  "rtree_order_candidates": [
+    "A1",
+    "A2",
+    "B1",
+    "B2",
+    "C"
+  ],
+  "active_edges": [
+    [
+      "A1",
+      "B1"
+    ],
+    [
+      "A1",
+      "B2"
+    ],
+    [
+      "A2",
+      "B1"
+    ],
+    [
+      "A2",
+      "B2"
+    ],
+    [
+      "C",
+      "B1"
+    ]
+  ],
+  "groups": 2,
+  "matching": [
+    [
+      "A1",
+      "B2"
+    ],
+    [
+      "A2",
+      "B1"
+    ]
+  ],
+  "pair_details": [
+    {
+      "edge": [
+        "A1",
+        "B2"
+      ],
+      "construction_id": "A1",
+      "acceptance_id": "B2",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    },
+    {
+      "edge": [
+        "A2",
+        "B1"
+      ],
+      "construction_id": "A2",
+      "acceptance_id": "B1",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    }
+  ]
+}

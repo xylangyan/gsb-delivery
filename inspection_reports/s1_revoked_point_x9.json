@@ -1,0 +1,38 @@
+{
+  "scenario": "s1-revoked-point-x9",
+  "point": [
+    "9",
+    "1/2"
+  ],
+  "window": {
+    "x0": "0",
+    "y0": "0",
+    "x1": "10",
+    "y1": "1",
+    "convention": "[x0,x1) x [y0,y1)"
+  },
+  "inside_window": true,
+  "coverage": {
+    "A1": false,
+    "A2": true,
+    "B1": false,
+    "B2": true
+  },
+  "active_orders": {
+    "construction": [
+      "A2"
+    ],
+    "acceptance": [
+      "B2"
+    ]
+  },
+  "rtree_order_candidates": [
+    "A2",
+    "B1",
+    "B2"
+  ],
+  "active_edges": [],
+  "groups": 0,
+  "matching": [],
+  "pair_details": []
+}

@@ -1,0 +1,1226 @@
+{
+  "scenario": "route-c",
+  "route": {
+    "vertices": [
+      [
+        "0",
+        "1/2"
+      ],
+      [
+        "9",
+        "1/2"
+      ]
+    ],
+    "required_groups": 2,
+    "initial_matching": [
+      [
+        "A1",
+        "B1"
+      ],
+      [
+        "A2",
+        "B2"
+      ]
+    ],
+    "target_matching": [
+      [
+        "A1",
+        "B2"
+      ],
+      [
+        "A2",
+        "B1"
+      ]
+    ],
+    "name": "y=1/2, x:0 -> 9"
+  },
+  "status": "reachable",
+  "atoms": [
+    {
+      "index": 0,
+      "kind": "point",
+      "position": [
+        "0",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "0",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "kind": "interval",
+      "position": [
+        "3/2",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "1/6",
+      "span": [
+        [
+          "0",
+          "1/2"
+        ],
+        [
+          "3",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "point",
+      "position": [
+        "3",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "1/3",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "kind": "interval",
+      "position": [
+        "7/2",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "7/18",
+      "span": [
+        [
+          "3",
+          "1/2"
+        ],
+        [
+          "4",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "point",
+      "position": [
+        "4",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "4/9",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ],
+        [
+          "C",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A2",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "kind": "interval",
+      "position": [
+        "5",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "5/9",
+      "span": [
+        [
+          "4",
+          "1/2"
+        ],
+        [
+          "6",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ],
+        [
+          "C",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A2",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 6,
+      "kind": "point",
+      "position": [
+        "6",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "2/3",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 7,
+      "kind": "interval",
+      "position": [
+        "13/2",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "13/18",
+      "span": [
+        [
+          "6",
+          "1/2"
+        ],
+        [
+          "7",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 8,
+      "kind": "point",
+      "position": [
+        "7",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "7/9",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 9,
+      "kind": "interval",
+      "position": [
+        "8",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "8/9",
+      "span": [
+        [
+          "7",
+          "1/2"
+        ],
+        [
+          "9",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 10,
+      "kind": "point",
+      "position": [
+        "9",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "1",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    }
+  ],
+  "switches": [
+    {
+      "seq": 1,
+      "atom_index": 4,
+      "position": [
+        "4",
+        "1/2"
+      ],
+      "atom_kind": "point",
+      "before": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "after": [
+        [
+          "A2",
+          "B2"
+        ],
+        [
+          "C",
+          "B1"
+        ]
+      ],
+      "replaced_out": [
+        "A1",
+        "B1"
+      ],
+      "replaced_in": [
+        "C",
+        "B1"
+      ],
+      "before_legal": true,
+      "after_legal": true
+    },
+    {
+      "seq": 2,
+      "atom_index": 4,
+      "position": [
+        "4",
+        "1/2"
+      ],
+      "atom_kind": "point",
+      "before": [
+        [
+          "A2",
+          "B2"
+        ],
+        [
+          "C",
+          "B1"
+        ]
+      ],
+      "after": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "C",
+          "B1"
+        ]
+      ],
+      "replaced_out": [
+        "A2",
+        "B2"
+      ],
+      "replaced_in": [
+        "A1",
+        "B2"
+      ],
+      "before_legal": true,
+      "after_legal": true
+    },
+    {
+      "seq": 3,
+      "atom_index": 4,
+      "position": [
+        "4",
+        "1/2"
+      ],
+      "atom_kind": "point",
+      "before": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "C",
+          "B1"
+        ]
+      ],
+      "after": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "replaced_out": [
+        "C",
+        "B1"
+      ],
+      "replaced_in": [
+        "A2",
+        "B1"
+      ],
+      "before_legal": true,
+      "after_legal": true
+    }
+  ],
+  "final_matching": [
+    [
+      "A1",
+      "B2"
+    ],
+    [
+      "A2",
+      "B1"
+    ]
+  ],
+  "reachable_matchings": [
+    [
+      0,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      1,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      2,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      3,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      4,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A2",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ]
+      ]
+    ],
+    [
+      5,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ],
+        [
+          [
+            "A2",
+            "B2"
+          ],
+          [
+            "C",
+            "B1"
+          ]
+        ]
+      ]
+    ],
+    [
+      6,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    ],
+    [
+      7,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    ],
+    [
+      8,
+      [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    ],
+    [
+      9,
+      [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    ],
+    [
+      10,
+      [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "blocked_atom_index": null,
+  "dead_suffix": null,
+  "diagnosis": null,
+  "verification_problems": [],
+  "pair_registry": {
+    "A1|B1": {
+      "edge": [
+        "A1",
+        "B1"
+      ],
+      "construction_id": "A1",
+      "acceptance_id": "B1",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    },
+    "A1|B2": {
+      "edge": [
+        "A1",
+        "B2"
+      ],
+      "construction_id": "A1",
+      "acceptance_id": "B2",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    },
+    "A2|B1": {
+      "edge": [
+        "A2",
+        "B1"
+      ],
+      "construction_id": "A2",
+      "acceptance_id": "B1",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "3",
+          "y0": "0",
+          "x1": "10",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    },
+    "A2|B2": {
+      "edge": [
+        "A2",
+        "B2"
+      ],
+      "construction_id": "A2",
+      "acceptance_id": "B2",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    },
+    "C|B1": {
+      "edge": [
+        "C",
+        "B1"
+      ],
+      "construction_id": "C",
+      "acceptance_id": "B1",
+      "construction_rect": {
+        "x0": "4",
+        "y0": "0",
+        "x1": "6",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "4",
+          "y0": "0",
+          "x1": "6",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "4",
+        "y0": "0",
+        "x1": "6",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "4",
+          "y0": "0",
+          "x1": "6",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    }
+  }
+}

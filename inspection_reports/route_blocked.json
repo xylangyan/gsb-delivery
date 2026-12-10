@@ -1,0 +1,553 @@
+{
+  "scenario": "route-blocked",
+  "route": {
+    "vertices": [
+      [
+        "0",
+        "1/2"
+      ],
+      [
+        "9",
+        "1/2"
+      ]
+    ],
+    "required_groups": 2,
+    "initial_matching": [
+      [
+        "A1",
+        "B1"
+      ],
+      [
+        "A2",
+        "B2"
+      ]
+    ],
+    "target_matching": [
+      [
+        "A1",
+        "B2"
+      ],
+      [
+        "A2",
+        "B1"
+      ]
+    ],
+    "name": "y=1/2, x:0 -> 9"
+  },
+  "status": "blocked",
+  "atoms": [
+    {
+      "index": 0,
+      "kind": "point",
+      "position": [
+        "0",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "0",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "kind": "interval",
+      "position": [
+        "3/2",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "1/6",
+      "span": [
+        [
+          "0",
+          "1/2"
+        ],
+        [
+          "3",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "point",
+      "position": [
+        "3",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "1/3",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "kind": "interval",
+      "position": [
+        "5",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "5/9",
+      "span": [
+        [
+          "3",
+          "1/2"
+        ],
+        [
+          "7",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ],
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "point",
+      "position": [
+        "7",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "7/9",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "kind": "interval",
+      "position": [
+        "8",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "8/9",
+      "span": [
+        [
+          "7",
+          "1/2"
+        ],
+        [
+          "9",
+          "1/2"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    },
+    {
+      "index": 6,
+      "kind": "point",
+      "position": [
+        "9",
+        "1/2"
+      ],
+      "seg_index": 0,
+      "t": "1",
+      "span": null,
+      "active_edges": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "legal_matchings": [
+        [
+          [
+            "A1",
+            "B2"
+          ],
+          [
+            "A2",
+            "B1"
+          ]
+        ]
+      ]
+    }
+  ],
+  "switches": [],
+  "final_matching": null,
+  "reachable_matchings": [
+    [
+      0,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      1,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      2,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      3,
+      [
+        [
+          [
+            "A1",
+            "B1"
+          ],
+          [
+            "A2",
+            "B2"
+          ]
+        ]
+      ]
+    ],
+    [
+      4,
+      []
+    ],
+    [
+      5,
+      []
+    ],
+    [
+      6,
+      []
+    ]
+  ],
+  "blocked_atom_index": 4,
+  "dead_suffix": [
+    [
+      "7",
+      "1/2"
+    ],
+    [
+      "9",
+      "1/2"
+    ]
+  ],
+  "diagnosis": {
+    "all_atoms_have_individual_k_matchings": true,
+    "first_unreachable_atom_index": 4,
+    "blocked_atom_kind": "point",
+    "blocked_position": [
+      "7",
+      "1/2"
+    ],
+    "dead_suffix": [
+      [
+        "7",
+        "1/2"
+      ],
+      [
+        "9",
+        "1/2"
+      ]
+    ],
+    "last_reachable_atom_index": 3,
+    "last_reachable_matchings": [
+      [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B2"
+        ]
+      ]
+    ],
+    "message": "路线各点都能单独配齐固定组数，但不存在从起点实有配对出发、每次只换一组且沿途持续合法的交接链；从首个不可达原子对应的位置起，沿路线到终点没有可继续的实有配对。"
+  },
+  "verification_problems": [],
+  "pair_registry": {
+    "A1|B1": {
+      "edge": [
+        "A1",
+        "B1"
+      ],
+      "construction_id": "A1",
+      "acceptance_id": "B1",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    },
+    "A2|B2": {
+      "edge": [
+        "A2",
+        "B2"
+      ],
+      "construction_id": "A2",
+      "acceptance_id": "B2",
+      "construction_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "acceptance_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "permission_regions": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ],
+      "revocation_regions": [],
+      "co_coverage_rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "allowed_rects": [
+        {
+          "x0": "0",
+          "y0": "0",
+          "x1": "7",
+          "y1": "1",
+          "convention": "[x0,x1) x [y0,y1)"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "scenario": "s1",
+  "window": {
+    "x0": "0",
+    "y0": "0",
+    "x1": "10",
+    "y1": "1",
+    "convention": "[x0,x1) x [y0,y1)"
+  },
+  "xs": [
+    "0",
+    "2",
+    "4",
+    "6",
+    "8",
+    "9",
+    "10"
+  ],
+  "ys": [
+    "0",
+    "1"
+  ],
+  "cells": [
+    {
+      "rect": {
+        "x0": "0",
+        "y0": "0",
+        "x1": "2",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "representative": [
+        "0",
+        "0"
+      ],
+      "groups": 0,
+      "matching": [],
+      "active_edges": []
+    },
+    {
+      "rect": {
+        "x0": "2",
+        "y0": "0",
+        "x1": "4",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "representative": [
+        "2",
+        "0"
+      ],
+      "groups": 1,
+      "matching": [
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ]
+      ]
+    },
+    {
+      "rect": {
+        "x0": "4",
+        "y0": "0",
+        "x1": "6",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "representative": [
+        "4",
+        "0"
+      ],
+      "groups": 1,
+      "matching": [
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ]
+    },
+    {
+      "rect": {
+        "x0": "6",
+        "y0": "0",
+        "x1": "8",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "representative": [
+        "6",
+        "0"
+      ],
+      "groups": 2,
+      "matching": [
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A1",
+          "B1"
+        ],
+        [
+          "A1",
+          "B2"
+        ],
+        [
+          "A2",
+          "B1"
+        ]
+      ]
+    },
+    {
+      "rect": {
+        "x0": "8",
+        "y0": "0",
+        "x1": "9",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "representative": [
+        "8",
+        "0"
+      ],
+      "groups": 1,
+      "matching": [
+        [
+          "A2",
+          "B1"
+        ]
+      ],
+      "active_edges": [
+        [
+          "A2",
+          "B1"
+        ]
+      ]
+    },
+    {
+      "rect": {
+        "x0": "9",
+        "y0": "0",
+        "x1": "10",
+        "y1": "1",
+        "convention": "[x0,x1) x [y0,y1)"
+      },
+      "representative": [
+        "9",
+        "0"
+      ],
+      "groups": 0,
+      "matching": [],
+      "active_edges": []
+    }
+  ],
+  "area_by_groups": {
+    "0": "3",
+    "1": "5",
+    "2": "2"
+  },
+  "catalog_stats": {
+    "order_entries": 4,
+    "permission_entries": 3,
+    "revocation_entries": 0
+  },
+  "rtree_order_candidates": [
+    "A1",
+    "A2",
+    "B1",
+    "B2"
+  ],
+  "rtree_permission_candidates": [
+    [
+      "A1",
+      "B1"
+    ],
+    [
+      "A1",
+      "B2"
+    ],
+    [
+      "A2",
+      "B1"
+    ]
+  ]
+}
