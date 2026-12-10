@@ -30,6 +30,7 @@ work on other versions too).
     - [Architecture][doc-architecture]
     - [Plugins][doc-plugins]
     - [Operations][doc-operations]
+    - [Reopening acceptance sheets][doc-rowfile]
     - [Command-line][doc-cli]
     - [Locale][doc-locale]
 
@@ -50,6 +51,7 @@ work on other versions too).
 [doc-basic-usage]: basic-usage.md
 [doc-operations]: operations.md
 [doc-plugins]: plugins.md
+[doc-rowfile]: rowfile.md
 [doc-locale]: locale.md
 [doc-quick-start]: quick-start.md
 [reference]: reference/

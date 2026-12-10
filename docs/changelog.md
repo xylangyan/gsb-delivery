@@ -21,6 +21,9 @@ to).
 - `rows.Table` now returns a new table when sliced
 - Remove functions `export_data` and `get_filename_and_fobj` (the new `Source`
   implements the features better).
+- Add `rows.rowfile` to reopen retained acceptance pages into confirmed
+  physical records, keeping historical signatures, pending alternatives,
+  missing original numbers and incremental history.
 
 ### Plugins
 
