@@ -272,6 +272,37 @@ Dotenv.parse(".env.local", ".env")
 
 This method returns a hash of the ENV var name/value pairs.
 
+### Reviewing
+
+`Dotenv::Review` inspects `.env` texts as they sit in the repository, tracing every value back to the original bytes it came from. All locations are half-open byte ranges (`start...end`) into the unmodified file — line endings (CRLF included) are preserved.
+
+```ruby
+report = Dotenv::Review.report(text)
+puts report.to_s
+# == Matches ==
+# N [0, 32) = "甲\n# 说明\nK=extra\n尾"
+# == Bad lines ==
+# [33, 39) "BAD ??"
+# == Value content ==
+# N [18, 25) "K=extra"
+# == Resolution errors ==
+# MISSING [63, 78) Line "export MISSING\r" has an unset variable
+```
+
+Revisions can be indexed and compared to tell business value changes apart from mere source boundary corrections, each with the earliest byte position it affects:
+
+```ruby
+board = Dotenv::Review::Board.new
+board.register(:old, old_text)
+board.register(:draft, new_text)
+comparison = board.compare(:old, :draft)
+comparison.value_changes            # keys whose resolved value changed (including via $REFERENCES)
+comparison.source_boundary_changes  # same value, only the source bytes moved
+comparison.earliest_position        # first affected byte in the new revision
+```
+
+For large texts, `Dotenv::Review::Preview` re-reviews a small correction incrementally: only the blocks overlapping the edit (plus anything a multiline value swallows) are rescanned, and affected results stream out before every independent block has been processed. `Dotenv::Review.verify(text)` checks a review item-by-item against `Dotenv::Parser`. Only plain assignments and variable references are resolved; command substitution is out of scope.
+
 ### Templates
 
 You can use the `-t` or `--template` flag on the dotenv cli to create a template of your `.env` file.

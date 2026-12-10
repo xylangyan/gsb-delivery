@@ -3,6 +3,7 @@ require "dotenv/parser"
 require "dotenv/environment"
 require "dotenv/missing_keys"
 require "dotenv/diff"
+require "dotenv/review"
 
 # Shim to load environment variables from `.env files into `ENV`.
 module Dotenv
