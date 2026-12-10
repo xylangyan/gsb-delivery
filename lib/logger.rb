@@ -17,6 +17,7 @@ require 'rbconfig'
 require_relative 'logger/version'
 require_relative 'logger/formatter'
 require_relative 'logger/log_device'
+require_relative 'logger/receipt_store'
 require_relative 'logger/severity'
 require_relative 'logger/errors'
 
@@ -596,10 +597,21 @@ class Logger
   #   when creating a new log file. The default is +false+, meaning
   #   the header will be written as usual.
   #
+  # - +receipt_dir+: If given, every accepted fragment is registered in a
+  #   durable receipt ledger under this directory before it reaches the log
+  #   file, and acknowledged only after it has been flushed.  The ledger
+  #   makes each received line readable again after an endpoint change,
+  #   attributes every byte to an endpoint code, and supports recovery
+  #   without rewriting proven bytes.
+  #
+  # - +writer_code+: Stable code of this receiving endpoint, recorded on
+  #   every receipt.  Defaults to a generated code unique per LogDevice.
+  #
   def initialize(logdev, shift_age = 0, shift_size = 1048576, level: DEBUG,
                  progname: nil, formatter: nil, datetime_format: nil,
                  binmode: false, shift_period_suffix: '%Y%m%d',
-                 reraise_write_errors: [], skip_header: false)
+                 reraise_write_errors: [], skip_header: false,
+                 receipt_dir: nil, writer_code: nil)
     self.level = level
     self.progname = progname
     @default_formatter = Formatter.new
@@ -619,7 +631,9 @@ class Logger
         shift_period_suffix: shift_period_suffix,
         binmode: binmode,
         reraise_write_errors: reraise_write_errors,
-        skip_header: skip_header)
+        skip_header: skip_header,
+        receipt_dir: receipt_dir,
+        writer_code: writer_code)
     end
   end
 

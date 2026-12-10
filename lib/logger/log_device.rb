@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'period'
+require_relative 'receipt_store'
 
 class Logger
   # Device used for logging messages.
@@ -9,19 +10,29 @@ class Logger
 
     attr_reader :dev
     attr_reader :filename
+    attr_reader :receipts
     include MonitorMixin
 
     def initialize(
       log = nil, shift_age: nil, shift_size: nil, shift_period_suffix: nil,
-      binmode: false, reraise_write_errors: [], skip_header: false
+      binmode: false, reraise_write_errors: [], skip_header: false,
+      receipt_dir: nil, writer_code: nil
     )
       @dev = @filename = @shift_age = @shift_size = @shift_period_suffix = nil
       @binmode = binmode
       @reraise_write_errors = reraise_write_errors
       @skip_header = skip_header
+      @line_no = 0
+      @line_seq = 0
+      @write_no = 0
+      @inherited_pending = []
       mon_initialize
       set_dev(log)
       set_file(shift_age, shift_size, shift_period_suffix) if @filename
+      if receipt_dir && @filename
+        @receipts = ReceiptStore.new(receipt_dir, writer: writer_code || WriterIdentity.generate)
+        record_open
+      end
     end
 
     def write(message)
@@ -30,7 +41,11 @@ class Logger
           if @shift_age and @dev.respond_to?(:stat)
             handle_write_errors("shifting") {check_shift_log}
           end
-          handle_write_errors("writing") {@dev.write(message)}
+          if @receipts && @filename
+            durable_write(message.to_s)
+          else
+            handle_write_errors("writing") {@dev.write(message)}
+          end
         end
       end
     end
@@ -57,6 +72,10 @@ class Logger
           end
           set_dev(log)
           set_file(shift_age, shift_size, shift_period_suffix) if @filename
+          if @receipts && @filename
+            record_open
+            handle_write_errors("writing") { drain_queue }
+          end
         end
       end
       self
@@ -153,6 +172,150 @@ class Logger
       warn("log #{mesg} failed. #{$!}")
     end
 
+    def current_inode
+      @dev.stat.ino
+    rescue SystemCallError
+      nil
+    end
+
+    # Record opening a physical file and remember any still-pending bytes a
+    # previous endpoint left on this path.  Those receipts block this
+    # endpoint until settled; receipts created later by other live endpoints
+    # do not.
+    def record_open
+      @receipts.opened(@filename, inode: current_inode)
+      @inherited_pending = @receipts.inherited_pending_ids(@filename, inode: current_inode)
+    end
+
+    def path_blocked?
+      @inherited_pending = @receipts.prune_pending(@inherited_pending)
+      @receipts.path_blocked?(@filename, @inherited_pending)
+    end
+
+    # Split an accepted message into whole-line fragments while keeping a
+    # multibyte character attached to the fragment that starts it, so a
+    # rotation can never leave half a character on either side.
+    def each_fragment(message)
+      return enum_for(__method__, message) unless block_given?
+      bytes = message.b
+      return if bytes.empty?
+      source_encoding = message.encoding
+      pos = 0
+      line_no = @line_no
+      line_seq = @line_seq
+      while pos < bytes.bytesize
+        nl = bytes.index("\n", pos) || bytes.bytesize
+        fragment = bytes.byteslice(pos, nl - pos)
+        fragment << bytes.byteslice(nl, 1) if nl < bytes.bytesize
+        yield fragment.dup, line_no, line_seq, source_encoding
+        pos = nl + (nl < bytes.bytesize ? 1 : 0)
+        if nl < bytes.bytesize
+          line_no += 1
+          line_seq = 0
+        else
+          line_seq += 1
+        end
+      end
+      @line_no = line_no
+      @line_seq = line_seq
+    end
+
+    def encoding_profile(bytes, source_encoding)
+      probe = bytes.dup.force_encoding(source_encoding)
+      valid = probe.valid_encoding?
+      partial = !valid && trailing_partial_multibyte?(probe)
+      [source_encoding.name, valid, partial]
+    end
+
+    # A fragment ends in the middle of a multibyte character when its final
+    # bytes form an incomplete code point rather than a complete invalid
+    # byte.  Encoding raises InvalidByteSequenceError which records the
+    # distinction directly.
+    def trailing_partial_multibyte?(string)
+      begin
+        string.encode(Encoding::UTF_16LE)
+      rescue Encoding::InvalidByteSequenceError => error
+        return error.incomplete_input?
+      rescue EncodingError
+        return false
+      end
+      false
+    end
+
+    def durable_write(message)
+      # Flush anything held from an earlier, blocked call first, so bytes
+      # reach the file in the same order they were received.
+      drain_queue
+      each_fragment(message) do |fragment, line_no, line_seq, source_encoding|
+        @write_no += 1
+        encoding, valid, partial = encoding_profile(fragment, source_encoding)
+        if path_blocked?
+          enqueue_fragment(fragment, line_no, line_seq, encoding, valid, partial)
+          next
+        end
+        write_with_receipt(fragment, line_no, line_seq, encoding, valid, partial)
+      end
+      drain_queue
+    end
+
+    def enqueue_fragment(fragment, line_no, line_seq, encoding, valid, partial)
+      @receipts.register_pending(
+        path: @filename, inode: current_inode, offset: -1, bytes: fragment,
+        line_no: line_no, line_seq: line_seq, write_no: @write_no,
+        encoding: encoding, valid_encoding: valid,
+        partial_multibyte: partial, state: "queued"
+      )
+    end
+
+    def write_with_receipt(fragment, line_no, line_seq, encoding, valid, partial,
+                           receipt_id: nil)
+      offset = @dev.stat.size
+      receipt_id ||= @receipts.register_pending(
+        path: @filename, inode: current_inode, offset: offset, bytes: fragment,
+        line_no: line_no, line_seq: line_seq, write_no: @write_no,
+        encoding: encoding, valid_encoding: valid,
+        partial_multibyte: partial
+      )
+      begin
+        written = @dev.write(fragment)
+        @dev.flush
+        @dev.fsync rescue nil
+        actual_size = @dev.stat.size
+        if written == fragment.bytesize && actual_size >= offset + fragment.bytesize
+          @receipts.confirm(receipt_id, fsync_offset: actual_size)
+        else
+          short = [actual_size - offset, 0].max
+          @receipts.error!(receipt_id, position: short,
+                           message: "short write: #{short}/#{fragment.bytesize} bytes landed")
+        end
+      rescue SystemCallError, IOError => error
+        landed = begin
+                   @dev.stat.size - offset
+                 rescue SystemCallError
+                   0
+                 end
+        @receipts.error!(receipt_id, position: [landed, 0].max, message: error.message)
+        raise
+      end
+    end
+
+    def drain_queue
+      return unless @receipts
+      until (queued = @receipts.queued_records).empty?
+        break if path_blocked?
+        record = queued.first
+        bytes = @receipts.read_bytes(record)
+        offset = @dev.stat.size
+        @receipts.dispatch(record.id, path: @filename, inode: current_inode,
+                           offset: offset, generation: @receipts.generation)
+        write_with_receipt(
+          bytes, record.line_no, record.line_seq,
+          record.encoding, record.valid_encoding, record.partial_multibyte,
+          receipt_id: record.id
+        )
+      end
+    end
+
     def add_log_header(file)
       file.write(
         "# Logfile created on %s by %s\n" % [Time.now.to_s, Logger::ProgName]
@@ -186,6 +349,10 @@ class Logger
             # log shifted by another process (i-node before locking and i-node after locking are different)
             @dev.close rescue nil
             @dev = open_logfile(@filename)
+            if @receipts
+              record_open
+              drain_queue
+            end
           end
         end
         true
@@ -231,9 +398,15 @@ class Logger
 
     def shift_log_file(shifted)
       stat = @dev.stat
+      old_inode = stat.ino
       @dev.close rescue nil
       File.rename(@filename, shifted)
+      if @receipts
+        @receipts.rotated(path: @filename, inode: old_inode,
+                          shifted: shifted, generation: @receipts.generation)
+      end
       @dev = create_logfile(@filename)
+      record_open if @receipts
       mode, uid, gid = stat.mode, stat.uid, stat.gid
       begin
         @dev.chmod(mode) if mode
@@ -247,6 +420,7 @@ class Logger
           retry # to change gid only
         end
       end
+      drain_queue if @receipts
       return true
     end
   end

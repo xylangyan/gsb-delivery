@@ -43,6 +43,45 @@ error_log = Logger.new(STDERR)
 error_log = error_log.error("fatal error")
 ```
 
+## Durable Receipts and Recovery
+
+When several receiving endpoints write to the same path (for example after a
+restart that reopens a log while the previous endpoint may still have bytes on
+disk), pass `receipt_dir` and a stable `writer_code`:
+
+```ruby
+logger = Logger.new('t.log', receipt_dir: 'receipts', writer_code: 'endpoint-a')
+```
+
+Every accepted fragment is registered in an append-only ledger under
+`receipt_dir` *before* it reaches the log file, and acknowledged only after it
+has been flushed. This guarantees:
+
+ * Each received line can be read back complete, including a multibyte
+   character that arrived split across writes.
+ * Every byte is attributed to the endpoint code that received it, with the
+   file inode and generation it was written to.
+ * An endpoint that inherits unacknowledged (or unverifiable) bytes on a path
+   holds its own records in a queue instead of overwriting a possible tail;
+   entries filtered out by log level leave no record at all.
+
+After an incident, fold the ledger and verify it against the bytes actually on
+disk. Proven bytes are never rewritten; anything that cannot be confirmed is
+reported, not overwritten:
+
+```ruby
+store  = Logger::ReceiptStore.new('receipts', writer: 'recovery')
+report = store.recover!
+report.new_bytes_per_writer      # bytes each endpoint actually added
+report.line_write_counts         # how many writes each logical line took
+report.earliest_error_position   # first byte that could not be proven
+report.intake_order              # order in which fragments were received
+report.suspects                  # tails that must not be overwritten
+report.missing                   # receipts whose file inode is gone
+report.unexported                # why each endpoint still has open bytes
+store.join_line(0)               # reassemble one complete line, in order
+```
+
 ## Development
 
 After checking out the repo, run the following to install dependencies.
