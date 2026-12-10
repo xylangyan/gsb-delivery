@@ -681,6 +681,9 @@ class Queue:
         Returns:
             job (Job): The Job
         """
+        if getattr(job, 'purpose_acceptance', None) is not None:
+            return self._setup_purpose_dependency(job, pipeline=pipeline)
+
         if len(job._dependency_ids) > 0:
             orig_status = job.get_status(refresh=False)
             pipe = pipeline if pipeline is not None else self.connection.pipeline()
@@ -727,6 +730,26 @@ class Queue:
             # Ensure pipeline in multi mode before returning to caller (if not set before)
             if not pipeline.explicit_transaction:
                 pipeline.multi()
+        return job
+
+    def _setup_purpose_dependency(self, job: Job, pipeline: Pipeline | None = None) -> Job:
+        """Park a purpose-aware dependent job under the settlement ledger gate.
+
+        The ``PurposeAcceptance`` plan attached via
+        ``Dependency(acceptance=...)`` is authoritative: the job is always
+        registered as DEFERRED (with the classic RQ dependency links and
+        deferred registry entry) so that RQ's own sequence/audit and fetch-job
+        completion triggers keep working, but it is only promoted once the
+        settlement ledger atomically claims the report against signed
+        evidence.  Ordinary dependencies never enter this path.
+        """
+        pipe = pipeline if pipeline is not None else self.connection.pipeline()
+        job.set_status(JobStatus.DEFERRED, pipeline=pipe)
+        job.register_dependency(pipeline=pipe)
+        job.save(pipeline=pipe)
+        job.cleanup(ttl=job.ttl, pipeline=pipe)
+        if pipeline is None:
+            pipe.execute()
         return job
 
     def enqueue_call(

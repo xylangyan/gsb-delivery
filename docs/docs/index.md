@@ -316,6 +316,117 @@ job_2 = queue.enqueue(say_hello, depends_on=dependency)
 """
 ```
 
+### Purpose-aware acceptance (per column use)
+
+Classic dependencies gate a job on the RQ status of another job.  Daily
+settlement reports often need a finer rule: the same store original
+(identified by a **stable original number**) can back several report columns
+(**purposes**), and each purpose has its own acceptance rule:
+
+- `AcceptanceMode.SUCCESS_SIGN` — the column must receive the supervisor's
+  exact **successful warehouse-entry sign**.  A fetch job finishing normally
+  in RQ is not sufficient; the real entry sign has to be in the ledger.
+- `AcceptanceMode.TERMINAL_FAILURE_BLANK` — the column may be left blank only
+  against a supervisor-issued, **confirmed terminal-failure sign**.  Downtime,
+  cancellation, pending retries and unqueryable status are recorded as
+  observations but never count as terminal failure.
+
+The explicit mode is attached to the existing `Dependency` entry point via
+`acceptance=`; ordinary `Dependency` usage is unchanged.  All evidence,
+claims, audit history and (for sealed batches) blank-fill tokens live in a
+Redis ledger (`rq.settlement.SettlementLedger`, also importable as
+`rq.ledger.SettlementLedger`).
+
+```python
+from redis import Redis
+from rq import Queue
+from rq.job import Dependency
+from rq.settlement import (
+    AcceptanceMode, PurposeAcceptance, PurposeRequirement,
+    ReportSpec, SettlementLedger,
+)
+
+redis = Redis()
+queue = Queue('settle', connection=redis)
+ledger = SettlementLedger(redis, namespace='daily-2026-12-11')
+
+# Report 甲: columns on originals A and B may be blank only on confirmed
+# terminal failure. Report 乙 needs a strict warehouse sign for C and a
+# terminal-failure blank for A.
+jia_requirements = (
+    PurposeRequirement('A', 'jia-a', AcceptanceMode.TERMINAL_FAILURE_BLANK),
+    PurposeRequirement('B', 'jia-b', AcceptanceMode.TERMINAL_FAILURE_BLANK),
+)
+yi_requirements = (
+    PurposeRequirement('C', 'yi-c', AcceptanceMode.SUCCESS_SIGN),
+    PurposeRequirement('A', 'yi-a', AcceptanceMode.TERMINAL_FAILURE_BLANK),
+)
+ledger.register_report(ReportSpec('jia', order=1, requirements=jia_requirements,
+                                  queue='settle', job_id='jia-job'))
+ledger.register_report(ReportSpec('yi', order=2, requirements=yi_requirements,
+                                  queue='settle', job_id='yi-job'))
+
+plan = PurposeAcceptance(namespace='daily-2026-12-11', report_id='jia',
+                         queue='settle', job_id='jia-job', requirements=jia_requirements)
+queue.enqueue(open_jia_report, job_id='jia-job', depends_on=Dependency(acceptance=plan))
+
+# Supervisors register the exact fixed signs (immutable sign_id + version).
+ledger.record_terminal_failure('B', 'SUP-B-TERM-001', sign_id='B-TF-1', version=1)
+ledger.record_terminal_failure('A', 'SUP-A-TERM-002', sign_id='A-TF-1', version=1)
+ledger.record_warehouse_sign('C', 'WH-C-ENTRY-003', sign_id='C-WH-1', version=1)
+
+# Each check is an atomic claim: concurrent checks of the same report produce
+# at most one receipt/task. The receipt pins the exact sign versions that
+# established eligibility and promotes the linked RQ job through the ready
+# registry exactly once.
+result = ledger.check_report('yi')
+assert result.ready
+print(result.receipt.usages)   # A failure sign + C success sign, with versions
+```
+
+`check_report()` returns a `CheckResult`; when a purpose cannot be accepted it
+carries `blocked` `BlockedPurpose` entries with the exact
+`(original_id, purpose, reason)` — e.g. a report with one blank-permissive use
+and one strict use on the same original stays blocked on the strict purpose
+when only a terminal-failure sign exists.  Every evaluation, sign registration
+and claim is appended to the per-report audit timeline (`ledger.history(...)`)
+and the RQ sequence is recorded with `ledger.record_rq_event(...)`, so the
+receipt-first, conclusion-first and evidence-missing-then-reopened histories
+are all inspectable locally.
+
+#### Sealed batches and team-lead blank tokens
+
+A class of sealed reports additionally needs a shift-specific team-lead
+**blank-fill token** (`BlankToken`).  Each token declares the exact
+`(original, report, purpose)` scopes it may be assigned to and can be核给 to
+at most one purpose:
+
+```python
+from rq.settlement import BlankToken, TokenScope
+
+ledger.register_token(BlankToken(
+    'T1',
+    (TokenScope('A', 'jia', 'p'), TokenScope('A', 'yi', 'p')),
+    shift='2026-12-11-shift', batch_id='seal-1',
+))
+decision = ledger.seal_batch('seal-1').decision
+```
+
+`seal_batch()` chooses the feasible group that releases the **maximum number of
+whole reports** (bipartite matching of token-backed purposes to tokens), ties
+broken by work-order `order`.  The decision, token assignments, every selected
+report's claim receipt and the RQ promotions are committed in one atomic
+WATCH/MULTI transaction; repeated or concurrent seal calls read back the same
+`SealDecision` without consuming a token or creating a duplicate task.
+`ledger.reconcile('seal-1')` cross-checks decisions, claims, the token account
+and linked RQ job state.
+
+The ledger is Redis-backed and works with any `redis.Redis` connection; the
+test suite ships an in-process `FakeRedis`
+(`tests/settlement_fake.py`) used by `tests/test_settlement.py` and
+`tests/test_purpose_dependency.py`, while
+`tests/test_purpose_dependency_redis.py` exercises a real Redis plus worker.
+
 
 ## Job Callbacks
 _New in version 1.9.0._

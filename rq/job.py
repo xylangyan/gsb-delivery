@@ -8,6 +8,7 @@ import warnings
 import zlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextvars import ContextVar
+from dataclasses import asdict, is_dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 from typing import TYPE_CHECKING, Any, cast
@@ -92,30 +93,79 @@ class Dependency:
 
     def __init__(
         self,
-        jobs: Job | str | Sequence[Job | str],
+        jobs: Job | str | Sequence[Job | str] | None = None,
         allow_failure: bool = False,
         enqueue_at_front: bool = False,
+        acceptance: Any = None,
+        purpose_acceptance: Any = None,
     ):
         """The definition of a Dependency.
 
         Args:
-            jobs (Union[Job, str, Sequence[Union[Job, str]]]): A Job, Job ID, or sequence of Job instances/Job IDs.
-                Anything different will raise a ValueError
+            jobs (Union[Job, str, Sequence[Union[Job, str]]], optional): A Job, Job ID, or
+                sequence of Job instances/Job IDs. Anything different will raise a ValueError.
+                May be empty when ``acceptance`` supplies a purpose-aware acceptance plan
+                backed by the settlement ledger. Defaults to None.
             allow_failure (bool, optional): Whether to allow for failure when running the dependency,
                 meaning, the dependencies should continue running even after one of them failed.
                 Defaults to False.
             enqueue_at_front (bool, optional): Whether this dependency should be enqueued at the front of the queue.
                 Defaults to False.
+            acceptance (Optional[PurposeAcceptance], optional): Explicit per-purpose acceptance mode
+                (see :mod:`rq.settlement`). When provided, the dependent job is held DEFERRED and its
+                dependencies are accepted against the Redis settlement ledger using stable prerequisite
+                original numbers and column purposes, instead of raw RQ job statuses. Ordinary dependencies
+                (``acceptance=None``) keep the classic RQ behavior unchanged. Defaults to None.
+            purpose_acceptance (Optional[PurposeAcceptance], optional): Alias for ``acceptance``.
         """
-        dependent_jobs = ensure_job_list(jobs)
+        if acceptance is None and purpose_acceptance is not None:
+            acceptance = purpose_acceptance
+        dependent_jobs = ensure_job_list(jobs) if jobs is not None else []
         if not all(isinstance(job, Job) or isinstance(job, str) for job in dependent_jobs if job):
             raise ValueError('jobs: must contain objects of type Job and/or strings representing Job ids')
-        elif len(dependent_jobs) < 1:
+        elif len(dependent_jobs) < 1 and acceptance is None:
             raise ValueError('jobs: cannot be empty.')
 
         self.dependencies = dependent_jobs
         self.allow_failure = allow_failure
         self.enqueue_at_front = enqueue_at_front
+        self.acceptance = acceptance
+
+
+def _acceptance_to_dict(acceptance: Any) -> dict[str, Any]:
+    """Normalize a PurposeAcceptance plan (object/dict/JSON string) to a dict."""
+    if acceptance is None:
+        return {}
+    if hasattr(acceptance, 'to_dict') and callable(acceptance.to_dict):
+        return acceptance.to_dict()
+    if isinstance(acceptance, str):
+        return json.loads(acceptance)
+    if isinstance(acceptance, dict):
+        return dict(acceptance)
+    if is_dataclass(acceptance):
+        return asdict(acceptance)
+    raise TypeError(f'Unsupported purpose acceptance plan: {type(acceptance).__name__}')
+
+
+def _merge_purpose_acceptance(plans: Sequence[Any]) -> dict[str, Any]:
+    """Merge several ``Dependency.acceptance`` plans attached to one job.
+
+    The first plan supplies ledger coordinates (namespace/report/batch); its
+    requirement list is extended with the requirements of the remaining plans.
+    """
+    merged: dict[str, Any] | None = None
+    for plan in plans:
+        data = _acceptance_to_dict(plan)
+        if merged is None:
+            merged = data
+            merged.setdefault('requirements', [])
+        else:
+            merged.setdefault('requirements', []).extend(data.get('requirements', []))
+            for key in ('namespace', 'report_id', 'batch_id', 'queue', 'job_id', 'key_prefix', 'job_serializer'):
+                if not merged.get(key) and data.get(key):
+                    merged[key] = data[key]
+            merged['order'] = max(int(merged.get('order', 0) or 0), int(data.get('order', 0) or 0))
+    return merged or {}
 
 
 UNEVALUATED: UnevaluatedType = object()  # type: ignore[assignment]
@@ -232,6 +282,9 @@ class Job:
         self.last_heartbeat: datetime | None = None
         self.allow_dependency_failures: bool | None = None
         self.enqueue_at_front: bool | None = None
+        # Explicit per-purpose acceptance plan (rq.settlement.PurposeAcceptance
+        # as a dict after serialization). None means classic RQ dependencies.
+        self.purpose_acceptance: dict[str, Any] | None = None
         self.group_id: str | None = None
         self.enqueue_at_front_on_retry: bool = False
         self.repeats_left: int | None = None
@@ -1040,6 +1093,13 @@ class Job:
         allow_failures = obj.get('allow_dependency_failures')
         self.allow_dependency_failures = bool(int(allow_failures)) if allow_failures else None
         self.enqueue_at_front = bool(int(obj['enqueue_at_front'])) if 'enqueue_at_front' in obj else None
+        purpose_acceptance = obj.get('purpose_acceptance')
+        if purpose_acceptance:
+            self.purpose_acceptance = json.loads(
+                purpose_acceptance.decode() if isinstance(purpose_acceptance, bytes) else purpose_acceptance
+            )
+        else:
+            self.purpose_acceptance = None
         self.ttl = int(obj['ttl']) if obj.get('ttl') else None
         self._unreadable_meta = None
         try:
@@ -1172,6 +1232,9 @@ class Job:
 
         if self.enqueue_at_front is not None:
             obj['enqueue_at_front'] = int(self.enqueue_at_front)
+
+        if self.purpose_acceptance is not None:
+            obj['purpose_acceptance'] = json.dumps(self.purpose_acceptance)
 
         return obj
 
@@ -1490,6 +1553,7 @@ class Job:
         """
 
         depends_on_list: list[Job | str] = []
+        acceptance_plans: list[Any] = []
         for depends_on_item in ensure_job_list(depends_on):
             if isinstance(depends_on_item, Dependency):
                 # If a Dependency has enqueue_at_front or allow_failure set to True, these behaviors are used for
@@ -1497,6 +1561,8 @@ class Job:
                 self.enqueue_at_front = self.enqueue_at_front or depends_on_item.enqueue_at_front
                 self.allow_dependency_failures = self.allow_dependency_failures or depends_on_item.allow_failure
                 depends_on_list.extend(list(depends_on_item.dependencies))
+                if getattr(depends_on_item, 'acceptance', None) is not None:
+                    acceptance_plans.append(depends_on_item.acceptance)
             elif isinstance(depends_on_item, Job | str):
                 depends_on_list.append(depends_on_item)
             else:
@@ -1504,6 +1570,8 @@ class Job:
                     f'depends_on items must be Job objects or string job IDs, got {type(depends_on_item).__name__}'
                 )
         self._dependency_ids = [dep.id if isinstance(dep, Job) else dep for dep in depends_on_list]
+        if acceptance_plans:
+            self.purpose_acceptance = _merge_purpose_acceptance(acceptance_plans)
 
     def prepare_for_execution(self, worker_name: str, pipeline: Pipeline) -> None:
         """Prepares the job for execution, setting the worker name,
@@ -1837,6 +1905,37 @@ class Job:
         dependencies = self.connection.smembers(self.dependencies_key)
         return [_id.decode() for _id in dependencies]
 
+    def _purpose_acceptance_is_met(self) -> bool:
+        """Evaluate an explicit per-purpose acceptance plan against the
+        settlement ledger.
+
+        This is the purpose-aware mode attached via
+        ``Dependency(acceptance=PurposeAcceptance(...))``.  Eligibility is
+        decided from stable original numbers / column purposes and the
+        supervisor sign ledger, never from raw RQ dependency job status.
+        The ledger performs the atomic unique claim when the report is
+        eligible; failures fail closed (the job stays DEFERRED).
+        """
+        from .settlement import PurposeAcceptance, SettlementLedger
+
+        # A purpose job that has already left DEFERRED was claimed/promoted
+        # (or is running/terminal).  Stale RQ dependency sweeps must not use
+        # the ledger predicate to re-stage it and push a duplicate queue task.
+        if self._status not in (JobStatus.CREATED, JobStatus.DEFERRED, JobStatus.READY_TO_ENQUEUE):
+            return False
+
+        plan_data = self.purpose_acceptance
+        if not isinstance(plan_data, dict):
+            plan_data = _acceptance_to_dict(plan_data)
+        plan = PurposeAcceptance.from_dict(plan_data)
+        ledger = SettlementLedger(self.connection, namespace=plan.namespace, key_prefix=plan.key_prefix)
+        try:
+            result = ledger.check_acceptance(plan, job=self)
+        except Exception:
+            self.log.exception('Purpose acceptance check failed for job %s', self.id)
+            return False
+        return bool(result.ready)
+
     def dependencies_are_met(
         self,
         parent_job: Job | None = None,
@@ -1862,6 +1961,9 @@ class Job:
         Returns:
             are_met (bool): Whether the dependencies were met.
         """
+        if self.purpose_acceptance is not None:
+            return self._purpose_acceptance_is_met()
+
         connection = pipeline if pipeline is not None else self.connection
 
         if pipeline is not None:
