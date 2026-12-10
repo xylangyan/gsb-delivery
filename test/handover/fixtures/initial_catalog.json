@@ -1,0 +1,136 @@
+{
+  "database": "sorting_library",
+  "captured_at": "2026-12-07T00:00:00Z",
+  "source": "initial_catalog",
+  "relations": [
+    {
+      "oid": "1",
+      "schema": "public",
+      "name": "catalogue_refs_v1",
+      "kind": "table",
+      "valid": true
+    },
+    {
+      "oid": "2",
+      "schema": "public",
+      "name": "catalogue_refs_v2",
+      "kind": "table",
+      "valid": true
+    },
+    {
+      "oid": "3",
+      "schema": "public",
+      "name": "inventory_items",
+      "kind": "table",
+      "valid": true
+    },
+    {
+      "oid": "4",
+      "schema": "public",
+      "name": "stock_notes",
+      "kind": "table",
+      "valid": true
+    }
+  ],
+  "indices": [
+    {
+      "oid": "10",
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "idx_inventory_items_catalogue_ref",
+      "columns": [
+        "catalogue_ref"
+      ],
+      "unique": false,
+      "valid": false,
+      "definition": "CREATE INDEX CONCURRENTLY idx_inventory_items_catalogue_ref"
+    },
+    {
+      "oid": "11",
+      "schema": "public",
+      "table": "stock_notes",
+      "name": "idx_stock_notes_catalogue_ref",
+      "columns": [
+        "catalogue_ref"
+      ],
+      "unique": false,
+      "valid": true,
+      "definition": "CREATE INDEX idx_stock_notes_catalogue_ref"
+    }
+  ],
+  "constraints": [],
+  "foreign_keys": [
+    {
+      "oid": "20",
+      "schema": "public",
+      "table": "inventory_items",
+      "name": "inventory_items_catalogue_refs_v1_fk",
+      "to_table": "catalogue_refs_v1",
+      "columns": [
+        "catalogue_ref"
+      ],
+      "ref_columns": [
+        "id"
+      ],
+      "valid": true,
+      "definition": "FOREIGN KEY"
+    },
+    {
+      "oid": "21",
+      "schema": "public",
+      "table": "stock_notes",
+      "name": "stock_notes_catalogue_refs_v1_fk",
+      "to_table": "catalogue_refs_v1",
+      "columns": [
+        "catalogue_ref"
+      ],
+      "ref_columns": [
+        "id"
+      ],
+      "valid": true,
+      "definition": "FOREIGN KEY"
+    }
+  ],
+  "clients": [
+    {
+      "name": "terminal-01",
+      "schema": "public",
+      "state": "active",
+      "last_write": "catalogue_refs_v1"
+    },
+    {
+      "name": "terminal-02",
+      "schema": "public",
+      "state": "active",
+      "last_write": "catalogue_refs_v1"
+    }
+  ],
+  "relation_checks": [
+    {
+      "table": "inventory_items",
+      "parent": "catalogue_refs_v2",
+      "child_columns": [
+        "catalogue_ref"
+      ],
+      "parent_columns": [
+        "id"
+      ],
+      "orphans": 0,
+      "checked_at": "2026-12-14T00:00:00Z",
+      "source": "snapshot"
+    },
+    {
+      "table": "stock_notes",
+      "parent": "catalogue_refs_v2",
+      "child_columns": [
+        "catalogue_ref"
+      ],
+      "parent_columns": [
+        "id"
+      ],
+      "orphans": 0,
+      "checked_at": "2026-12-07T00:00:00Z",
+      "source": "snapshot"
+    }
+  ]
+}

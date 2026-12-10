@@ -1,0 +1,92 @@
+# Sorting-library handover manifest.
+#
+# Two child tables share the parent-reference catalogue. Both are migrated
+# from an old parent to a new parent; the note table may be verified on an
+# early night, the inventory table only on the final night.
+#
+# The ledger records every night. Nothing here writes to the database; the
+# night command only runs when a window legitimately authorizes it.
+
+handover_id: sorting-library-2026-12
+final_night: 2026-12-14
+ledger_dir: examples/handover/sorting/ledger
+
+database:
+  adapter: postgresql
+  database: sorting_library
+
+# Clients still reading the old catalogue are tracked in this table so a
+# retirement can be refused while any of them still write the old reference.
+clients:
+  schema: public
+  name: sorting_clients
+
+retirement:
+  not_before: 2026-12-21
+  reason: old terminals stay on the old catalogue until their replacement date
+
+tables:
+  inventory_items:
+    child_table: inventory_items
+    old_parent: catalogue_refs_v1
+    new_parent: catalogue_refs_v2
+    foreign_key: inventory_items_catalogue_refs_v2_fk
+    index:
+      name: idx_inventory_items_catalogue_ref
+      columns: [catalogue_ref]
+    verification:
+      policy: final_night_only
+    relation_check:
+      child_columns: [catalogue_ref]
+      parent_columns: [id]
+
+  stock_notes:
+    child_table: stock_notes
+    old_parent: catalogue_refs_v1
+    new_parent: catalogue_refs_v2
+    foreign_key: stock_notes_catalogue_refs_v2_fk
+    index:
+      name: idx_stock_notes_catalogue_ref
+      columns: [catalogue_ref]
+    verification:
+      policy: early_when_old_parent_valid
+    relation_check:
+      child_columns: [catalogue_ref]
+      parent_columns: [id]
+
+windows:
+  - id: W-2026-12-07
+    night: 2026-12-07
+    verification_slots: 1
+    sign_off_items: 1
+    authorizations:
+      - id: A-item-prepare-1207
+        table: inventory_items
+        actions: [prepare]
+      - id: A-note-prepare-1207
+        table: stock_notes
+        actions: [prepare]
+      - id: A-note-handover-1207
+        table: stock_notes
+        actions: [handover]
+
+  - id: W-2026-12-14
+    night: 2026-12-14
+    verification_slots: 1
+    sign_off_items: 1
+    authorizations:
+      - id: A-item-handover-1214
+        table: inventory_items
+        actions: [handover]
+      - id: A-note-handover-1214
+        table: stock_notes
+        actions: [handover]
+
+  - id: W-2026-12-21
+    night: 2026-12-21
+    verification_slots: 1
+    sign_off_items: 1
+    authorizations:
+      - id: A-retire-v1-1221
+        parent: catalogue_refs_v1
+        actions: [retire]

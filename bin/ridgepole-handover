@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Standalone entry point for the handover workflow. Kept separate from
+# `bin/ridgepole` so the existing apply/diff/export commands are untouched.
+$LOAD_PATH << File.expand_path('../lib', __dir__)
+
+require 'optparse'
+require 'active_record'
+require 'ridgepole/handover'
+
+Ridgepole::Handover::CLI.new(ARGV).run.tap { |status| exit(status) }
