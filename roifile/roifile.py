@@ -80,6 +80,11 @@ Revisions
 - Fix coordinates of subpixel RECT and OVAL ROIs.
 - Fix various edge cases in reading, writing, and hexcolor.
 - Raise ValueError on oversized data and skip non-ROI ZIP entries (breaking).
+- Raise ValueError instead of silently truncating counters and
+  counter positions that do not fit the format.
+- Refuse duplicate ROI names when writing or appending to ZIP files.
+- Add point annotation volume publishing with PublishOrder, PublishError,
+  publish_pointsheet, and verify_pointsheet.
 - Add text_draw_string_mode field.
 - Improve plotting (closed and filled shapes, colors, pixel offset).
 
@@ -326,21 +331,37 @@ def roiwrite(
 
     import zipfile
 
+    entries: list[tuple[str, bytes]] = []
+    for r in roi:
+        if name is None:
+            n = r.name or r.autoname
+        else:
+            try:
+                n = next(name)
+            except StopIteration:
+                msg = "'name' iterator has fewer items than 'roi'"
+                raise ValueError(msg) from None
+        if not n:
+            n = r.autoname
+        n = n if n[-4:].lower() == '.roi' else n + '.roi'
+        entries.append((n, r.tobytes()))
+
+    existing: list[str] = []
+    if mode == 'a' and os.path.exists(filename):
+        with zipfile.ZipFile(filename) as zf:
+            existing = [info.filename for info in zf.infolist()]
+    names = existing + [n for n, _ in entries]
+    duplicates = sorted({n for n in names if names.count(n) > 1})
+    if duplicates:
+        msg = (
+            'ROI names conflict with existing ZIP entries: '
+            + ', '.join(repr(n) for n in duplicates)
+        )
+        raise ValueError(msg)
+
     with zipfile.ZipFile(filename, mode) as zf:
-        for r in roi:
-            if name is None:
-                n = r.name or r.autoname
-            else:
-                try:
-                    n = next(name)
-                except StopIteration:
-                    msg = "'name' iterator has fewer items than 'roi'"
-                    raise ValueError(msg) from None
-            if not n:
-                n = r.autoname
-            n = n if n[-4:].lower() == '.roi' else n + '.roi'
-            with zf.open(n, 'w') as fh:
-                fh.write(r.tobytes())
+        for n, data in entries:
+            zf.writestr(n, data)
     return None
 
 
@@ -1197,6 +1218,15 @@ class ImagejRoi:
                 mode = 'a' if os.path.exists(filename) else 'w'
             import zipfile
 
+            if mode == 'a' and os.path.exists(filename):
+                with zipfile.ZipFile(filename) as zf:
+                    if name in zf.namelist():
+                        msg = (
+                            f'ROI name conflicts with existing ZIP entry: '
+                            f'{name!r}'
+                        )
+                        raise ValueError(msg)
+
             with (
                 zipfile.ZipFile(filename, mode) as zf,
                 zf.open(name, 'w') as fh,
@@ -1414,8 +1444,14 @@ class ImagejRoi:
                     f'!= n_coordinates {self.n_coordinates}'
                 )
                 raise ValueError(msg)
-            counters = numpy.asarray(
-                self.counters, dtype=self.byteorder + 'u4'
+            counter_values = numpy.asarray(
+                self.counters, dtype=numpy.uint32
+            )
+            if numpy.any(counter_values > 0xFF):
+                msg = 'counters must be in range 0..255'
+                raise ValueError(msg)
+            counters = counter_values.astype(
+                self.byteorder + 'u4', copy=False
             )
             if self.counter_positions is not None:
                 if len(self.counter_positions) != self.n_coordinates:
@@ -1426,9 +1462,14 @@ class ImagejRoi:
                     )
                     raise ValueError(msg)
                 indices = numpy.asarray(
-                    self.counter_positions, dtype=self.byteorder + 'u4'
+                    self.counter_positions, dtype=numpy.uint32
                 )
-                counters = counters & 0xFF | indices << 8
+                if numpy.any(indices > 0xFFFFFF):
+                    msg = 'counter_positions must be in range 0..16777215'
+                    raise ValueError(msg)
+                counters = (
+                    counters & 0xFF | indices.astype(numpy.uint32) << 8
+                )
                 counters = counters.astype(self.byteorder + 'u4', copy=False)
             result.append(counters.tobytes())
 

@@ -13,6 +13,11 @@ Revisions
 - Fix coordinates of subpixel RECT and OVAL ROIs.
 - Fix various edge cases in reading, writing, and hexcolor.
 - Raise ValueError on oversized data and skip non-ROI ZIP entries (breaking).
+- Raise ValueError instead of silently truncating counters and
+  counter positions that do not fit the format.
+- Refuse duplicate ROI names when writing or appending to ZIP files.
+- Add point annotation volume publishing with PublishOrder, PublishError,
+  publish_pointsheet, and verify_pointsheet.
 - Add text_draw_string_mode field.
 - Improve plotting (closed and filled shapes, colors, pixel offset).
 
