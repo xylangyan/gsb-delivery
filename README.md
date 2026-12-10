@@ -251,6 +251,58 @@ The example above shows an example of how you can use all three at the same time
 Notice that we have the attribute "lang" defined twice.
 The `@lang` value takes precedence over the `:attribute![:subtitle]["lang"]` value.
 
+## Namespace-aware nil values
+
+By default, `nil` becomes a literal `xsi:nil="true"` attribute, which assumes
+that the `xsi` prefix is bound to the XML Schema Instance namespace. Some
+documents bind different prefixes (or reuse `xsi` for their own tags), so the
+serializer can optionally resolve prefixes against the namespaces actually in
+scope for each element.
+
+``` ruby
+Gyoku.xml({
+  "root" => {
+    "@xmlns:i" => "http://www.w3.org/2001/XMLSchema-instance",
+    "@xmlns:xsi" => "urn:tags",
+    "reading" => [nil, "", 5],
+    attributes!: {"reading" => {"sample" => ["R1", "R2", "R3"], "xsi:quality" => "q"}}
+  }
+}, namespace_aware: true)
+# => "<root xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsi=\"urn:tags\">" \
+#    "<reading sample=\"R1\" xsi:quality=\"q\" i:nil=\"true\"/>" \
+#    "<reading sample=\"R2\" xsi:quality=\"q\"></reading>" \
+#    "<reading sample=\"R3\" xsi:quality=\"q\">5</reading></root>"
+```
+
+The option is opt-in; without it Gyoku keeps its existing behavior. In this
+mode:
+
+* `nil` and an explicit `:content! => nil` are missing values; `""` and
+  `:content! => ""` are filled-in blank values.
+* Namespace declarations (`xmlns` and `@xmlns:*`) are scoped per element, so a
+  child can rebind a prefix without affecting siblings or later elements.
+* A genuine missing-value marker is written with a prefix bound in the
+  element's effective scope to `http://www.w3.org/2001/XMLSchema-instance`.
+  When no such prefix exists, a deterministic `nil` prefix is declared on that
+  element.
+* Attributes are compared by their expanded name after all `@` attributes and
+  namespace declarations on the element take effect. A business attribute
+  that is also called `nil` but lives in another namespace is preserved.
+* An existing Schema Instance `nil` attribute is reused verbatim when its value
+  is `true` or `1`. An explicit `false` or `0` conflicts with a missing value
+  and raises `Gyoku::NilConflictError`, which reports the element position.
+* `:order!`, `:attributes!`, `@` attributes, `:content!`, `key_converter`,
+  `element_form_default`, `namespace` and `unwrap` continue to work as before.
+
+If the prefixes are already known outside the document, you can pass them as
+an initial scope instead of wrapping every generation in a root element:
+
+``` ruby
+Gyoku.xml({reading: nil}, namespace_aware: true,
+          namespaces: {"i" => "http://www.w3.org/2001/XMLSchema-instance"})
+# => "<reading i:nil=\"true\"/>"
+```
+
 ## Pretty Print
 
 You can prettify the output XML to make it more readable. Use these options:

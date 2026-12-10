@@ -1,6 +1,8 @@
 require "builder"
 require "gyoku/prettifier"
 require "gyoku/array"
+require "gyoku/namespace"
+require "gyoku/namespaced_hash"
 require "gyoku/xml_key"
 require "gyoku/xml_value"
 
@@ -10,6 +12,8 @@ module Gyoku
 
     # Builds XML and prettifies it if +pretty_print+ option is set to +true+
     def to_xml(hash, options = {})
+      return NamespacedHash.to_xml(hash, options) if Namespace.enabled?(options)
+
       xml = build_xml(hash, options)
 
       if options[:pretty_print]

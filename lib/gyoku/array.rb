@@ -1,3 +1,6 @@
+require "gyoku/namespace"
+require "gyoku/namespaced_hash"
+
 module Gyoku
   module Array
     module_function
@@ -6,6 +9,10 @@ module Gyoku
 
     # Builds XML and prettifies it if +pretty_print+ option is set to +true+
     def to_xml(array, key, escape_xml = true, attributes = {}, options = {})
+      if Namespace.enabled?(options)
+        return NamespacedHash.to_xml_array(array, key, escape_xml, attributes, options)
+      end
+
       xml = build_xml(array, key, escape_xml, attributes, options)
 
       if options[:pretty_print] && options[:unwrap]

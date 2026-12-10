@@ -1,4 +1,6 @@
 require "gyoku/version"
+require "gyoku/namespace"
+require "gyoku/namespaced_hash"
 require "gyoku/hash"
 
 module Gyoku
@@ -9,6 +11,8 @@ module Gyoku
 
   # Translates a given +hash+ with +options+ to XML.
   def self.xml(hash, options = {})
+    return NamespacedHash.to_xml(hash, options) if Namespace.enabled?(options)
+
     Hash.to_xml hash.dup, options
   end
 end

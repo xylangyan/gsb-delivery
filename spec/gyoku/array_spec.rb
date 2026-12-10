@@ -2,6 +2,12 @@ require "spec_helper"
 
 describe Gyoku::Array do
   describe ".to_xml" do
+    it "routes namespace-aware serialization when requested" do
+      xml = Gyoku::Array.to_xml([nil], "value", true, {}, namespace_aware: true)
+
+      expect(xml).to include('xmlns:nil="http://www.w3.org/2001/XMLSchema-instance" nil:nil="true"')
+    end
+
     it "returns the XML for an Array of Hashes" do
       array = [{name: "adam"}, {name: "eve"}]
       result = "<user><name>adam</name></user><user><name>eve</name></user>"

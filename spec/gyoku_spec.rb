@@ -78,5 +78,59 @@ describe Gyoku do
       Gyoku.xml(hash)
       expect(original_hash).to eq(hash)
     end
+
+    context "with namespace-aware nil serialization" do
+      it "is opt-in and leaves the default nil behavior unchanged" do
+        expect(Gyoku.xml(some: nil)).to eq('<some xsi:nil="true"/>')
+        expect(Gyoku.xml({some: nil}, namespace_aware: true))
+          .to include('xmlns:nil="http://www.w3.org/2001/XMLSchema-instance" nil:nil="true"')
+      end
+
+      it "does not modify the original Hash" do
+        hash = {
+          "root" => {
+            "@xmlns:i" => "http://www.w3.org/2001/XMLSchema-instance",
+            "reading" => [nil, "", 5],
+            attributes!: {"reading" => {"sample" => %w[R1 R2 R3]}}
+          }
+        }
+        original = Marshal.load(Marshal.dump(hash))
+
+        Gyoku.xml(hash, namespace_aware: true)
+        expect(hash).to eq(original)
+      end
+
+      it "produces the documented deterministic prefix for a bare nil" do
+        expect(Gyoku.xml({some: nil}, namespace_aware: true))
+          .to eq('<some xmlns:nil="http://www.w3.org/2001/XMLSchema-instance" nil:nil="true"/>')
+      end
+
+      it "still applies key_converter and element_form_default qualification" do
+        hash = {reading_value: nil}
+        xml = Gyoku.xml(
+          hash,
+          namespace_aware: true,
+          key_converter: :camelcase,
+          element_form_default: :qualified,
+          namespace: :v1
+        )
+
+        expect(xml).to include("<v1:ReadingValue")
+      end
+
+      it "supports unwrapped arrays" do
+        hash = {"items" => [{name: "a"}, {name: "b"}]}
+        xml = Gyoku.xml(hash, namespace_aware: true, unwrap: true)
+
+        expect(xml).to eq("<items><name>a</name><name>b</name></items>")
+      end
+
+      it "honors :order!" do
+        hash = {"root" => {"b" => 2, "a" => 1, order!: %w[a b]}}
+        xml = Gyoku.xml(hash, namespace_aware: true)
+
+        expect(xml).to eq("<root><a>1</a><b>2</b></root>")
+      end
+    end
   end
 end

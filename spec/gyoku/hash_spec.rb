@@ -2,6 +2,11 @@ require "spec_helper"
 
 describe Gyoku::Hash do
   describe ".to_xml" do
+    it "routes namespace-aware serialization when requested" do
+      expect(described_class.to_xml({some: nil}, namespace_aware: true))
+        .to include('xmlns:nil="http://www.w3.org/2001/XMLSchema-instance" nil:nil="true"')
+    end
+
     describe "returns SOAP request compatible XML" do
       it "for a simple Hash" do
         expect(to_xml(some: "user")).to eq("<some>user</some>")

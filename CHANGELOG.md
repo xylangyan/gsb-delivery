@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## Unreleased
+
+### Added
+
+- Optional namespace-aware nil serialization (`namespace_aware: true`). Prefixes
+  are resolved against each element's effective `xmlns` declarations, existing
+  Schema Instance `nil` values of `true` or `1` are reused verbatim, and
+  conflicting `false`/`0` values raise `Gyoku::NilConflictError` with the
+  offending element position. Legacy serialization is unchanged when the
+  option is absent.
+
 ## 1.4.0 (2022-04-01)
 
 ### Fixed
