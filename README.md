@@ -55,6 +55,53 @@ with open("/some/file", mode="wb") as io:
     rfc8785.dump([1, 2, 3, 4], io)
 ```
 
+## Segmented delivery to multiple receivers
+
+When one canonical document must be pushed to two receivers that may accept
+only part of each offer (or none while busy), use `DeliverySession`. The data
+tree is supplied once when the session is opened; the tree is traversed exactly
+once and the same canonical byte stream is fanned out to every receiver. Each
+receiver is billed by the count its `write` call actually returns, and the
+`lead` parameter caps how far the fastest path may run ahead of the slowest
+accepted prefix (the "handoff lead"). A short write or a zero-byte acceptance
+is ordinary progress, not a document failure; call `pump` again after the
+receiver can continue.
+
+```python
+import rfc8785
+
+document = {"\U0001F517": "中", "\uE000": True}  # 25 canonical bytes; 🔗 sorts first
+
+session = rfc8785.DeliverySession(
+    document,
+    {"front": front_receiver, "back": back_receiver},
+    lead=3,
+)
+while session.report().status is rfc8785.DeliveryStatus.RUNNING:
+    session.pump()
+
+report = session.report()
+report.receipt("front").accepted        # bytes truly accepted by the front device
+report.receipt("front").received_range  # ByteRange(0, accepted)
+report.receipt("front").status           # "completed" | "active" | "exited" | "failed"
+report.receipt("front").digest          # sha256 hex of the full document on completion
+```
+
+Per-path receipts retain the actual received range, a final SHA-256 digest for
+successful paths, the accepted count for paths explicitly exited via
+`session.exit_path(name)`, and the serialization error plus retained prefix
+counts when an invalid document (for example an out-of-domain integer) fails
+late. A failed document never produces a completion digest; opening the next
+document (or using `rfc8785.DeliveryBook`) starts from fresh receipts.
+
+For plain bounded-chunk iteration without fan-out, use
+`rfc8785.canonical_chunks(obj, chunk_size=...)`; the one-call
+`rfc8785.deliver(obj, receivers, lead=...)` runs a session to its terminal
+report. The streaming emitter keeps extra pending memory bounded by
+`max_pending_bytes` (defaulting to `chunk_size`), including for a single very
+large string. The existing `dump` and `dumps` APIs keep their exact behavior
+and error raises.
+
 All APIs raise `rfc8785.CanonicalizationError` or a subclass on serialization failures.
 
 ## Licensing
