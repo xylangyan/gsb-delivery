@@ -39,6 +39,11 @@ extensive set of examples.
 For all slicing operations that segyio provides the underlying buffer is
 reused, so if you want to keep the data between iterations it is necessary to
 manually copy the data, e.g. ``numpy.copy()``. Please refer to the examples.
+
+For read-only evidence about how a volume's labels, headers and samples relate
+at one particular opening, see :mod:`segyio.diagnostics`. It can save that
+evidence as JSON and later compare it with the same volume re-opened, or with
+the same volume under another interpretation, without moving any trace.
 """
 
 

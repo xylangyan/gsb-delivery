@@ -2362,6 +2362,59 @@ def test_interpret_invalid_args():
             xl = [20, 21, 22, 23, 24]
             f.interpret(il, xl, sorting=0)
 
+
+def test_interpret_sorting_names():
+    with segyio.open(testdata / 'small-ps.sgy', ignore_geometry=True) as f:
+        f.interpret([1, 2, 3, 4], [1, 2, 3], [1, 2], sorting='iline')
+        assert 2 == f.sorting
+
+        f.interpret([1, 2, 3, 4], [1, 2, 3], [1, 2], sorting='crossline')
+        assert 1 == f.sorting
+
+        f.interpret([1, 2, 3, 4], [1, 2, 3], [1, 2], sorting='inline')
+        assert 2 == f.sorting
+
+        f.interpret([1, 2, 3, 4], [1, 2, 3], [1, 2], sorting='xl')
+        assert 1 == f.sorting
+
+        for unsupported in (0, 3, None, True, 'unknown'):
+            with pytest.raises(ValueError):
+                f.interpret([1, 2, 3, 4], [1, 2, 3], [1, 2], sorting=unsupported)
+
+
+def test_interpret_drops_cached_views():
+    """Views built before interpret() must not keep the old label table."""
+    with segyio.open(testdata / 'small-ps.sgy') as f:
+        # build the caches against the inferred geometry
+        assert 101.009995 == approx(f.iline[1][0, 0], abs=1e-4)
+        assert [102.03, 202.03] == approx(f.gather[2, 3, :][:, 0], abs=1e-4)
+        f.depth_slice[0]
+
+        # relabel inlines in reverse order. No trace is moved: trace 18 is the
+        # physical trace that really carries inline 1.
+        f.interpret([4, 3, 2, 1], [1, 2, 3], [1, 2], sorting=2)
+
+        assert 104.009995 == approx(f.iline[1][0, 0], abs=1e-4)
+        assert [103.03, 203.03] == approx(f.gather[2, 3, :][:, 0], abs=1e-4)
+        assert 104.009995 == approx(f.trace[18][0], abs=1e-4)
+
+        # the depth cache was built with the previous fast/slow orientation
+        assert f.depth_slice[0][0, 0] == approx(f.trace[0][0], abs=1e-4)
+
+
+def test_interpret_matches_fresh_open():
+    with segyio.open(testdata / 'small-ps.sgy') as f:
+        f.iline[1]
+        f.interpret([4, 3, 2, 1], [1, 2, 3], [1, 2], sorting=2)
+        lines = segyio.tools.collect(f.iline[1, :])
+
+    with segyio.open(testdata / 'small-ps.sgy') as fresh:
+        fresh.interpret([4, 3, 2, 1], [1, 2, 3], [1, 2], sorting=2)
+        expected = segyio.tools.collect(fresh.iline[1, :])
+
+    npt.assert_array_equal(lines, expected)
+
+
 def test_group_single_key():
     with segyio.open(testdata / 'shot-gather.sgy', ignore_geometry = True) as f:
         group = f.group(segyio.su.fldr)

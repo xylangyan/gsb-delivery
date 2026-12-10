@@ -1068,19 +1068,27 @@ class SegyFile(object):
         """
 
         valid_sortings = {
-            1           : TraceSortingFormat.CROSSLINE_SORTING,
-            2           : TraceSortingFormat.INLINE_SORTING,
             'iline'     : TraceSortingFormat.INLINE_SORTING,
             'inline'    : TraceSortingFormat.INLINE_SORTING,
             'xl'        : TraceSortingFormat.CROSSLINE_SORTING,
             'crossline' : TraceSortingFormat.CROSSLINE_SORTING,
-            TraceSortingFormat.INLINE_SORTING    : TraceSortingFormat.INLINE_SORTING,
-            TraceSortingFormat.CROSSLINE_SORTING : TraceSortingFormat.CROSSLINE_SORTING,
         }
+        sorting = valid_sortings.get(sorting, sorting)
 
-        if sorting not in valid_sortings:
+        if isinstance(sorting, bool):
+            sorting = None
+        else:
+            try:
+                sorting = int(sorting)
+            except (TypeError, ValueError):
+                sorting = None
+
+        # int() accepts the TraceSortingFormat enumerators, but unknown
+        # integers must not sneak through as valid sortings.
+        if sorting not in (1, 2):
             error = "Invalid sorting"
-            solution = "valid sorting options are: {}".format(valid_sortings.keys())
+            solution = "valid sorting options are: {}".format(
+                list(valid_sortings.keys()) + [1, 2])
             raise ValueError('{}, {}'.format(error, solution))
 
         if offsets is None:
@@ -1131,6 +1139,16 @@ class SegyFile(object):
         self._offsets = offsets
         self._ilines = ilines
         self._xlines = xlines
+
+        # Geometry-dependent modes cache the labels, strides and offsets they
+        # were built with. Reinterpreting the same file without dropping those
+        # caches makes them keep addressing the old physical traces, so a view
+        # opened before interpret() silently returns different data than one
+        # opened afterwards.
+        self._iline = None
+        self._xline = None
+        self._gather = None
+        self.depth = None
 
         return self
 

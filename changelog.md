@@ -5,6 +5,10 @@
 * Use ASCII-safe defaults for created text headers (#667)
 * Remove confusing line from default created text header (#667)
 * Better guard against malformed custom layouts
+* `interpret` now invalidates cached line, gather and depth views, and accepts
+  the documented string sorting names.
+* Add `segyio.diagnostics`, a read-only JSON snapshot and comparison of trace
+  headers, samples and label -> trace projections that can be re-opened later.
 
 # 1.9.15
 * Distribution of wheels for Python 3.15.
