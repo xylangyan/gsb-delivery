@@ -277,6 +277,48 @@ module Rinda
     end
 
     ##
+    # Atomically takes one tuple for every position in +positions+.  See
+    # TupleSpace#take_all.  The aligned values travel back through a Port so a
+    # delivery interruption cannot lose one of the checked-out originals.
+
+    def take_all(positions, sec=nil, &block)
+      Port.deliver do |port|
+        @ts.move_all(DRbObject.new(port), positions, sec, &block)
+      end
+    end
+
+    ##
+    # Pre-checks candidates for +positions+ without removing anything.  See
+    # TupleSpace#preview.
+
+    def preview(positions)
+      @ts.preview(positions)
+    end
+
+    ##
+    # Renews the live original with the given +identity+.  See TupleSpace#renew.
+
+    def renew(identity, sec_or_renewer)
+      @ts.renew(identity, sec_or_renewer)
+    end
+
+    ##
+    # Provenance helpers.  See TupleSpace#history, #destination and
+    # #shelf_state.
+
+    def history(identity=nil)
+      @ts.history(identity)
+    end
+
+    def destination(identity)
+      @ts.destination(identity)
+    end
+
+    def shelf_state
+      @ts.shelf_state
+    end
+
+    ##
     # Reads +tuple+ from the proxied TupleSpace.  See TupleSpace#read.
 
     def read(tuple, sec=nil, &block)
