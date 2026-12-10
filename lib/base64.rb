@@ -380,3 +380,5 @@ module Base64
     strict_decode64(str)
   end
 end
+
+require_relative "base64/archive"

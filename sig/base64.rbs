@@ -356,4 +356,80 @@ module Base64
   #     # => "KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKg=="
   #
   def self?.urlsafe_encode64: (String bin, ?padding: boolish) -> String
+
+  # <!--
+  #   rdoc-file=lib/base64/archive.rb
+  # -->
+  # A retained Base64 volume together with its correction history: signed
+  # fragments, correction rounds with receipts, conflict reports, and
+  # independently reopenable published versions.
+  class Archive
+    class Error < StandardError
+    end
+
+    Change = Struct.new(:round, :position, :from, :to)
+
+    Difference = Struct.new(:signature_id, :expected, :actual, :offset)
+
+    class Signature
+      attr_reader id: untyped
+      attr_reader range: Range
+      attr_reader reader: Symbol
+      attr_reader bytes: String
+      def revoked?: () -> bool
+    end
+
+    class Receipt
+      attr_reader round: Integer
+      attr_reader changes: Array[Change]
+      attr_reader affected_signatures: Array[untyped]
+      attr_reader revoked: Array[untyped]
+      def positions: () -> Array[Integer]
+    end
+
+    class ConflictReport
+      attr_reader message: String
+      attr_reader signatures: Array[untyped]
+      attr_reader differences: Array[Difference]
+      attr_reader positions: Array[Integer]
+    end
+
+    class Version
+      attr_reader id: Integer
+      attr_reader text: String
+      attr_reader signatures: Array[Signature]
+      attr_reader receipts: Array[Receipt]
+      def transmission: () -> String
+      def read_old: (?Range range) -> String
+      def read_new: () -> String
+      def consistent?: () -> bool
+      def signature: (untyped id) -> Signature?
+      def verify: (untyped id_or_signature) -> bool
+    end
+
+    attr_reader source: String
+    attr_reader text: String
+    attr_reader receipts: Array[Receipt]
+    attr_reader conflict: ConflictReport?
+    attr_reader versions: Array[Version]
+
+    def initialize: (String source)
+    def transmission: () -> String
+    def read_old: (?Range range) -> String
+    def read_new: () -> String
+    def consistent?: () -> bool
+    def sign: (Range range, ?reader: Symbol, ?bytes: String?, ?id: untyped) -> Signature
+    def revoke: (*untyped ids) -> self
+    def signatures: () -> Array[Signature]
+    def valid_signatures: () -> Array[Signature]
+    def signature: (untyped id) -> Signature?
+    def verify: (untyped id_or_signature) -> bool
+    def readback: (untyped id_or_signature) -> String?
+    def correct: (?Hash[Integer, String] | Array[[Integer, String]] edits, ?permits: Array[Integer | Range], ?fold: bool, ?revoke: Array[untyped], ?expect: Hash[untyped, String]?) -> Receipt?
+    def publish: () -> Version
+    def open: (untyped version_id) -> Version
+    def impact: (Range range) -> Array[Receipt]
+    def impact_of: (untyped signature_id) -> Array[Receipt]
+    def changes_at: (Integer position) -> Array[Change]
+  end
 end
