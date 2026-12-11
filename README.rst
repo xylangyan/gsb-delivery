@@ -317,3 +317,36 @@ Boulder, Colorado
 .. |test| image:: https://github.com/tahoe-lafs/zfec/actions/workflows/test.yml/badge.svg
    :alt: Tests
    :target: https://github.com/tahoe-lafs/zfec/actions/workflows/test.yml
+
+
+Recovery Audit API
+------------------
+
+``zfec.recovery_audit`` is a small, deterministic layer for auditing a
+backup-recovery exercise.  It does not change the codec.  It keeps real share
+numbers, the disk each share came from, the few surviving signed bytes, and a
+single incident hypothesis for a whole batch of related volumes.
+
+The rules it enforces:
+
+- One batch uses one incident hypothesis.  A hypothesis marks share numbers as
+  damaged; only shares outside that mark are still trusted.
+- A readable, still-trusted share below ``k`` counts once per distinct share
+  number.  Duplicate copies of one share number do not rescue a segment.
+- Recovered bytes must re-encode to every still-trusted share number, and must
+  match each signed byte.  Any disagreement invalidates that hypothesis.
+- A segment with fewer than ``k`` distinct trusted share numbers is
+  ``pending``; it does not invalidate other segments in the same batch, and a
+  suspect disk is never borrowed to fill it.
+- A short or duplicate-only volume cannot override a segment that is already
+  confirmed.
+
+``plan_checks`` returns a minimax tree of first-byte checks.  A check reveals
+the first original byte of one segment at unit cost.
+
+Worked examples live in ``zfec.recovery_demo``::
+
+    python -m zfec.recovery_demo --out recovery-audit-out
+
+Its ``summary.json`` records selected hypotheses, reopened share numbers, the
+confirmed region, variable positions, and concrete counterexamples.
