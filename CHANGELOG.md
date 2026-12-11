@@ -1,5 +1,12 @@
 ## Changelog
 
+### Unreleased
+ - added exact review support for digests that only retained centroid means and counts:
+   - `TDigest.review_curve()` returns a cached `tdigest.review.PercentileCurve`.
+   - `PercentileCurve.invert()` and `domain_for_values()` return percentile points and intervals with exact open/closed flags and traceable centroid evidence.
+   - `PercentileCurve.compare()`, `shift_publish_groups()` and `joint_publish_domain()` support cross-digest review work orders.
+   - ordinary `percentile()`, `cdf()` and serialized formats are unchanged.
+
 ### 0.5.2.1
  - Fixes pickling error when using PySpark.
 

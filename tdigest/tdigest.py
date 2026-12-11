@@ -39,6 +39,7 @@ class TDigest(object):
         self.n = 0
         self.delta = delta
         self.K = K
+        self._centroid_generation = 0
 
     def __add__(self, other_digest):
         data = list(chain(self.C.values(), other_digest.C.values()))
@@ -137,6 +138,7 @@ class TDigest(object):
         if len(self) > self.K / self.delta:
             self.compress()
 
+        self._centroid_generation += 1
         return
 
     def batch_update(self, values, w=1):
@@ -155,6 +157,7 @@ class TDigest(object):
         for c_i in pyudorandom.items(C):
             T.update(c_i.mean, c_i.count)
         self.C = T.C
+        self._centroid_generation += 1
 
     def percentile(self, p):
         """
@@ -320,6 +323,26 @@ class TDigest(object):
         """
         [self.update(value['m'], value['c']) for value in list_values]
         return self
+
+    def review_curve(self):
+        """
+        Return a cached, exact :class:`tdigest.review.PercentileCurve` built
+        from the current centroid means and counts.
+
+        The cache is keyed on an internal centroid generation counter, so
+        repeated review work orders against the same digest never re-read the
+        centroid store. The float based ``percentile`` and ``cdf`` methods are
+        unaffected.
+        """
+        from .review import PercentileCurve
+
+        cached = getattr(self, '_review_cache', None)
+        if cached is None or cached[0] != self._centroid_generation:
+            curve = PercentileCurve([
+                (centroid.mean, centroid.count)
+                for centroid in self.C.values()])
+            self._review_cache = (self._centroid_generation, curve)
+        return self._review_cache[1]
 
 
 if __name__ == '__main__':

@@ -89,6 +89,37 @@ Then pass the encoder function as the default parameter.
 json.dumps(digest, default=encoder)
 ```
 
+#### Exact review of historical centroids
+
+When only centroid means and counts were retained, `review_curve()` returns a cached
+`PercentileCurve` using the same piecewise-linear convention as `percentile()`, with all
+boundary arithmetic in `fractions.Fraction`. Open and closed endpoints therefore never
+depend on printed float precision.
+
+```
+from fractions import Fraction
+from tdigest import TDigest
+
+digest = TDigest.from_dict({
+    'n': 8, 'K': 25, 'delta': 0.01,
+    'centroids': [{'m': 0, 'c': 2}, {'m': 10, 'c': 4}, {'m': 30, 'c': 2}]})
+curve = digest.review_curve()
+
+curve.value_at_rank(Fraction(1, 2))          # exact interpolated value, -5/3
+curve.invert(20)                             # isolated percentile point with evidence
+curve.invert(30)                             # closed percentile interval [87.5, 100]
+curve.domain_for_values(high=10, high_closed=False)
+```
+
+Each returned `PercentilePoint` or `PercentileInterval` carries `CentroidEvidence` with the
+original centroid mean, count, source and exact interpolation weight (`None` when a whole
+interval participates). For two digests, `compare()` returns the percentiles where a relation
+holds, `shift_publish_groups()` solves directional publication windows and returns
+`(a_percentile, b_percentile - a_percentile)` pairs, and `joint_publish_domain()` intersects
+per-side value constraints even when total counts differ. Repeated work orders against one
+digest reuse the cached curve, so reads of the centroid store do not grow with displayed
+percentile precision.
+
 
 ### API 
 
@@ -104,6 +135,7 @@ json.dumps(digest, default=encoder)
  - `update_from_dict(dict_values)`: update from serialized dictionary values into the TDigest object.
  - `centroids_to_list()`: return a Python list of the TDigest object's internal Centroid values.
  - `update_centroids_from_list(list_values)`: update Centroids from a python list.
+ - `review_curve()`: return a cached, exact `PercentileCurve` for level sets, value domains and cross-digest comparisons. See `tdigest.review` for `invert()`, `domain_for_values()`, `compare()`, `shift_publish_groups()` and `joint_publish_domain()`.
 
  
 
