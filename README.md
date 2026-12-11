@@ -118,6 +118,93 @@ The code function can also return `None`, in which case its output will be ignor
 
 You can drop the original column at the end of the operation by adding `--drop`.
 
+## Warehouse relocation approval engine (`sqlite_transform.warehouse`)
+
+A self-contained SQLite-backed engine for the warehouse reorganization scenario
+(task `GSB1109-PERSONAL-62492`). It models warehouse-scoped location numbers
+(`UNIQUE(warehouse, loc_code)`, so another warehouse may also have location
+`10`), physical originals (`a`–`e`), subordinate tickets linked to an item
+through its original location and following the item's actual location,
+approval orders with pre-switch value conditions, per-item transit-slot
+grants (`b -> W:99`, `e -> W:98`), and work-order precedence chains.
+
+The canonical fixtures are seeded by `seed_prompt_world(engine, scenario="full")`:
+`W:10/20/30` hold `a/b/c` with the approved rotation to `W:20/30/10`;
+`W:40/50` hold `d/e`; transit slots `W:98/99` exist, are marked
+`slot_kind='transit'` and `allow_empty=1`; warehouse `X` also has `X:10` with
+item `x`; every item has subordinate tickets whose `original_location_id` stays
+fixed while `location_id` follows the move.
+
+```python
+from sqlite_transform.warehouse import WarehouseEngine, prompt_spec
+from sqlite_transform.warehouse import seed_prompt_world
+
+engine = WarehouseEngine("warehouse.db")          # creates schema with real constraints
+seed_prompt_world(engine, scenario="full")
+
+receipt = engine.submit(prompt_spec("rotation"))  # atomic complete before/after publish
+receipt = engine.submit(prompt_spec("b99"))        # staged via the granted W:99 for b
+receipt = engine.run_work_orders(prompt_spec("rings-ok"))          # e->98, b->99
+receipt = engine.run_work_orders(prompt_spec("rings-deadlock"))    # only shared W:99
+print(receipt.ok, receipt.wait_cycle)            # False ['b','c','d','e'] on deadlock
+
+engine.get_item_versions("a")
+# {"before": {"warehouse":"W","code":10,...}, "after": {"warehouse":"W","code":20,...},
+#  "tickets": [{"ticket_id":"TICKET-a","original_code":10,"current_code":20, ...}]}
+```
+
+Behavior guarantees implemented by `sqlite_transform/warehouse.py`:
+
+- One transaction per submission: every reader connection sees either the
+  complete pre-switch table or the complete post-switch table; a blocked or
+  invalid submission rolls back and leaves the tables logically unchanged
+  (no partial publication).
+- Original-value conditions and move origins are evaluated against the full
+  pre-switch table, never against intermediate staged states.
+- The schema enforces composite location uniqueness, foreign keys
+  (`PRAGMA foreign_keys=ON`), and `CHECK` rules live; violations surface as
+  `ConstraintViolationError` / `sqlite3.IntegrityError`.
+- The staged planner (BFS over occupancy states) only moves an item into an
+  empty slot, only uses transit slots listed in the approval's grants, and
+  honors work-order precedence (e.g. `d` reaches `W:50` before `c` reaches
+  `W:10`; `a` reaches `W:20` before `e` reaches `W:40`).
+- Infeasible work orders return a blocked receipt (`status="blocked"`) with
+  `stuck_group`, `wait_cycle`, `mutual_wait_items`, `transit_contention` and
+  typed `edges` (target occupancy / precedence / transit contention), so the
+  receipt points at the mutually waiting originals. With only `W:99` shared
+  by `b` and `e`, the reported cycle is `b -> c -> d -> e -> b`.
+- Duplicate target numbers are rejected up front with both item ids and the
+  conflict `(warehouse, code)` (`DuplicateTargetError` in strict mode).
+- Ordinary multi-field writes keep working via
+  `WarehouseEngine.multi_field_write` / `generic_insert` and the module-level
+  `multi_field_write(db_path, table, key_column, key_value, fields)`; all
+  validation rules and unrelated rows/data are untouched.
+
+Built-in specs: `rotation`, `b99`, `blocked`, `rings-ok`, `rings-deadlock`,
+`shared-99-ok`, `duplicate`. Specs are JSON mappings and accept the Chinese
+domain keys (`原件`, `目标库位`, `原库位`, `仓库`, `库位号`, `过渡位许可`,
+`工单`, `原值条件`) as well as string slots like `"W:99"`.
+
+Command line:
+
+```bash
+python -m sqlite_transform.warehouse demo          # runs and self-checks every scenario
+python -m sqlite_transform.warehouse init w.db --scenario full
+python -m sqlite_transform.warehouse apply w.db --spec approval.json --mode planned
+python -m sqlite_transform.warehouse query w.db a
+python -m sqlite_transform.warehouse scenario rings-deadlock
+sqlite-transform warehouse demo                   # same engine via the package CLI
+```
+
+The scenario suite is `tests/test_warehouse_relocation.py` (18 tests covering
+rotation, tickets/versions, preconditions, grants, both two-ring outcomes, the
+deadlock cycle, duplicate targets, reader visibility during an open
+transaction, live constraints, generic writes and the CLI). Run it with:
+
+```bash
+pytest tests/test_warehouse_relocation.py
+```
+
 ## Disabling the progress bar
 
 By default each command will show a progress bar. Pass `-s` or `--silent` to hide that progress bar.

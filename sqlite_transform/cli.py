@@ -332,3 +332,19 @@ def _suggest_column_types(all_column_types):
             t = str
         column_types[key] = t
     return column_types
+
+
+@cli.command(
+    "warehouse",
+    context_settings={"ignore_unknown_options": True},
+)
+@click.argument("warehouse_args", nargs=-1, type=click.UNPROCESSED)
+def warehouse_command(warehouse_args):
+    """Warehouse relocation approval engine (init/apply/query/demo/scenario).
+
+    All arguments after ``warehouse`` are passed to the standalone engine CLI;
+    run ``sqlite-transform warehouse --help`` for details.
+    """
+    from .warehouse import main as warehouse_main
+
+    raise SystemExit(warehouse_main(list(warehouse_args)))
