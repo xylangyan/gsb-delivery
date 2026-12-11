@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Added
+  - `tomli_w.issue` and `tomli_w.issue_file` for calibrated dual-runtime
+    TOML output: one document verified through the 64-bit float reader and
+    the exact `Decimal` reader, choosing the shortest approved literal
+  - `CellSpec`, `Readback`, `Conflict`, `CalibrationError` and related
+    types for per-cell scale, negative-zero and approval requirements
+  - Append-only signed ledger support (`record_path`, `read_record`) that
+    reissues only the cells whose literal changed
+
 ## 1.2.0
 
 - Added

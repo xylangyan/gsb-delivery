@@ -15,6 +15,7 @@
 - [Usage](#usage)
   - [Write to string](#write-to-string)
   - [Write to file](#write-to-file)
+  - [Calibrated dual-runtime output](#calibrated-dual-runtime-output)
 - [FAQ](#faq)
   - [Does Tomli-W sort the document?](#does-tomli-w-sort-the-document)
   - [Does Tomli-W support writing documents with comments?](#does-tomli-w-support-writing-documents-with-comments)
@@ -66,6 +67,46 @@ doc = {"one": 1, "two": 2, "pi": 3}
 with open("path_to_file/conf.toml", "wb") as f:
     tomli_w.dump(doc, f)
 ```
+
+### Calibrated dual-runtime output<a name="calibrated-dual-runtime-output"></a>
+
+Some documents must read correctly through two runtimes at once:
+a legacy reader that turns every number into a 64-bit `float`
+(the `tomllib` semantics), and a review reader that keeps the original
+number token as a `decimal.Decimal`, including its exact value, exponent,
+and negative zero.
+
+The `tomli_w.issue` helper emits one document from per-cell
+`CellSpec`s. Each cell carries the exact review value, the certified
+scale (exponent), and the raw TOML float literals that may be used.
+Only literals the original parser accepts as float tokens are considered,
+the shortest legal literal is emitted (approval order breaks ties), and
+the returned `Readback` evidence records both readers' results.
+
+```python
+from decimal import Decimal
+import tomli_w
+from tomli_w import CellSpec
+
+doc = {"resolution": Decimal("0.30"), "bias": Decimal("-0.00")}
+specs = {
+    ("resolution",): CellSpec(Decimal("0.30"), -2, ("0.3", "30e-2")),
+    ("bias",): CellSpec(Decimal("-0.00"), -2, ("0.00", "-0e-2", "-0.0")),
+}
+report = tomli_w.issue(doc, specs)
+print(report.text)
+# resolution = 0.3
+# bias = -0.0
+```
+
+`relations` expresses signed scale differences between cells
+(`exponent[path_a] - exponent[path_b] == delta`); delta zero means the
+cells share one common scale. If no single document can satisfy every
+cell, a `CalibrationError` lists each conflicting specification and the
+observed reader results instead of producing split files. Passing
+`record_path` keeps an append-only JSON-lines ledger: only cells whose
+signed literal changed are appended, so large arrays reissue just the
+amended entries.
 
 ## FAQ<a name="faq"></a>
 
