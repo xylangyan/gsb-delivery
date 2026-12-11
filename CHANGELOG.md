@@ -5,6 +5,18 @@
 - ❎ Breaking Changes:
   - Drop support for Python 3.8 and below
 
+- New:
+
+  - `Constructor.expand()` / `yaml_include.expand()` for versioned lazy expansion.
+  - `IncludeSnapshotError` and `IncludeCycleError`.
+  - `Constructor.revision_of` to pin file revisions explicitly.
+
+- Fix:
+
+  - `lazy_load()` now yields each completed include slot, preserves YAML anchor
+    identity, handles shared containers and self-references, and resumes after
+    an error without reopening completed slots.
+
 ## 2.2
 
 > 📅 **Date** 2024-11-9

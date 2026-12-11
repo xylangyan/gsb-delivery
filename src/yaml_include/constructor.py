@@ -24,6 +24,7 @@ import fsspec  # type: ignore[import-untyped]
 import yaml
 
 from .data import Data
+from .exceptions import IncludeSnapshotError
 
 if TYPE_CHECKING:  # pragma: no cover
     from yaml.cyaml import _CLoader
@@ -54,7 +55,13 @@ def load_open_file(
     custom_loader: Callable[[str, OpenFileT, LoaderTypeT], Any] | None = None,
 ) -> Any:
     if custom_loader is None:
-        return yaml.load(file, loader_type)
+        try:
+            return yaml.load(file, loader_type)
+        except yaml.YAMLError as exc:
+            for mark in (getattr(exc, "problem_mark", None), getattr(exc, "context_mark", None)):
+                if mark is not None and mark.name in (None, "<file>", "<unicode string>", "<byte string>"):
+                    mark.name = path
+            raise
     return custom_loader(path, file, loader_type)
 
 
@@ -186,6 +193,15 @@ class Constructor:
         typing.Any: The parsed result.
     """
 
+    revision_of: Callable[[fsspec.AbstractFileSystem, str], Any] | None = None
+    """Optional callable returning a comparable revision token for a file.
+
+    Used by :meth:`expand` to pin one directory version during a single
+    expansion.  The callable receives the file-system instance and the
+    resolved path.  By default the token is derived from ``fs.info()``
+    (ETag, then checksum, then modification time and size).
+    """
+
     @contextmanager
     def managed_autoload(self, autoload: bool) -> Iterator[Self]:
         """Context manager for temporarily setting the :attr:`autoload` attribute.
@@ -251,7 +267,96 @@ class Constructor:
         else:
             return data
 
-    def load(self, loader_type: type[_Loader | _CLoader], data: Data) -> Any:
+    def resolve_urlpath(self, data: Data) -> str:
+        """Return the path that would be opened for ``data``."""
+        return self._prepare(data)[0]
+
+    def resolve_source(self, source: str) -> str:
+        """Resolve a ``source`` path the same way include paths are resolved."""
+        return self._prepare(Data(source))[0]
+
+    def _prepare(self, data: Data) -> tuple[str, bool]:
+        base_dir = self.base_dir
+        urlpath = data.urlpath
+        has_scheme = bool(urlsplit(urlpath).scheme)
+
+        if base_dir is not None:
+            if callable(base_dir):
+                base_dir = Path(base_dir())
+            else:
+                base_dir = Path(base_dir)
+            if has_scheme:
+                url_sr = urlsplit(urlpath)
+                urlpath = urlunsplit(chain(url_sr[:2], (base_dir.joinpath(url_sr[2]).as_posix(),), url_sr[3:]))
+            else:
+                urlpath = base_dir.joinpath(urlpath).as_posix()
+        return urlpath, has_scheme
+
+    def _revision_token(self, path: str) -> Any:
+        if self.revision_of is not None:
+            return self.revision_of(self.fs, path)
+        fs = self.fs
+        target = path
+        if urlsplit(path).scheme:
+            try:
+                fs, target = fsspec.core.url_to_fs(path)  # type: ignore[attr-defined]
+            except Exception:  # pragma: no cover - remote filesystems without info
+                return None
+        try:
+            info = fs.info(target)
+        except Exception:  # pragma: no cover - remote filesystems without info
+            return None
+        for key in ("ETag", "etag", "checksum", "md5", "sha256"):
+            if key in info:
+                return (key, info[key])
+        return (info.get("mtime", info.get("created")), info.get("size"))
+
+    def _pin_revision(self, path: str, revisions: dict[str, Any] | None) -> None:
+        if revisions is None:
+            return
+        token = self._revision_token(path)
+        if path in revisions:
+            expected = revisions[path]
+            if token != expected:
+                raise IncludeSnapshotError(path, expected, token)
+        else:
+            revisions[path] = token
+
+    def verify_revision(self, path: str, revisions: dict[str, Any]) -> None:
+        """Confirm that ``path`` still has the revision pinned in ``revisions``."""
+        expected = revisions[path]
+        token = self._revision_token(path)
+        if token != expected:
+            raise IncludeSnapshotError(path, expected, token)
+
+    def _verify_revision(self, path: str, revisions: dict[str, Any] | None) -> None:
+        if revisions is not None:
+            self.verify_revision(path, revisions)
+
+    def expand(
+        self,
+        obj: Any,
+        loader_type: type[_Loader | _CLoader],
+        source: str | None = None,
+    ) -> Any:
+        """Expand all deferred :class:`.Data` placeholders in ``obj``.
+
+        Every included file is read against one pinned revision.  If any file
+        changes during the expansion, or an include chain loops back to a file
+        already being read, the temporary result is discarded and ``obj`` is
+        left untouched.
+        """
+        from .funcs import expand as _expand
+
+        return _expand(obj, loader_type, self, source=source)
+
+    def load(
+        self,
+        loader_type: type[_Loader | _CLoader],
+        data: Data,
+        source: str | None = None,
+        revisions: dict[str, Any] | None = None,
+    ) -> Any:
         """This method is invoked when the PyYAML Loader class encounters an include tag (e.g., ``!inc``).
 
         Args:
@@ -358,22 +463,10 @@ class Constructor:
                       with fs.open(file, compression=gzip) as fp:
                           yaml.load(fp, Loader)
         """
-        base_dir = self.base_dir
-        urlpath = data.urlpath
-
-        url_sr = urlsplit(urlpath)
-        if base_dir is not None:
-            if callable(base_dir):
-                base_dir = Path(base_dir())
-            else:
-                base_dir = Path(base_dir)
-            if url_sr.scheme:
-                urlpath = urlunsplit(chain(url_sr[:2], (base_dir.joinpath(url_sr[2]).as_posix(),), url_sr[3:]))
-            else:
-                urlpath = base_dir.joinpath(urlpath).as_posix()
+        urlpath, has_scheme = self._prepare(data)
 
         # If protocol/scheme in path, we shall open it directly with fs's default open method
-        if url_sr.scheme:
+        if has_scheme:
             if WILDCARDS_PATTERN.match(urlpath):
                 # if wildcards in path, return a Sequence/List
                 result = []
@@ -383,11 +476,13 @@ class Constructor:
                         result.append(loaded_data)
                 return result
             # else if no wildcard, returns a single object
+            self._pin_revision(urlpath, revisions)
             with fsspec.open(urlpath, *data.sequence_params, **data.mapping_params) as of_:
                 if isinstance(of_, list):  # pragma: no cover
                     raise TypeError(f"`fsspec.open()` returns a `list` ({of_})")
                 result = load_open_file(of_, loader_type, urlpath, self.custom_loader)
-                return result
+            self._verify_revision(urlpath, revisions)
+            return result
 
         # if no protocol / scheme in path, we shall use the `fs` object
         if WILDCARDS_PATTERN.match(urlpath):
@@ -442,18 +537,22 @@ class Constructor:
             for file in glob_fn():
                 if not isinstance(file, str):  # pragma: no cover
                     raise TypeError(f"`fs.glob()` function does not return a `str` ({file})")
+                self._pin_revision(file, revisions)
                 with open_fn(file) as of_:
                     loaded_data = load_open_file(of_, loader_type, file, self.custom_loader)
                     result.append(loaded_data)
+                self._verify_revision(file, revisions)
             if data.flatten:
                 return [child for item in result for child in item]
             else:
                 return result
 
         # else if no wildcards, return a single object
+        self._pin_revision(urlpath, revisions)
         with self.fs.open(urlpath, *data.sequence_params, **data.mapping_params) as of_:
             result = load_open_file(of_, loader_type, urlpath, self.custom_loader)
-            return result
+        self._verify_revision(urlpath, revisions)
+        return result
 
 
 def is_kwds(val) -> TypeGuard[Mapping[str, Any]]:

@@ -54,6 +54,7 @@ That's it! Your YAML files are now merged together.
   - [Remote Files (HTTP, S3, SFTP)](#remote-files-http-s3-sftp)
   - [Custom File Formats (JSON, TOML)](#custom-file-formats-json-toml)
   - [Serialization Support](#serialization-support)
+  - [Versioned Lazy Expansion](#versioned-lazy-expansion)
   - [Wildcard Patterns](#wildcard-patterns)
 - [Reference](#reference)
   - [Constructor Options](#constructor-options)
@@ -285,6 +286,70 @@ ctor.autoload = True
 loaded = yaml.load(yaml_str, yaml.Loader)
 ```
 
+### Versioned Lazy Expansion
+
+When a batch of configs must be expanded into memory, parse the main document
+first with `autoload=False`: no child file is opened yet, and every `!inc`
+stays a `yaml_include.Data` placeholder. Expand the lazy object graph later
+with `Constructor.expand()`, which reads every included file against **one
+pinned directory version** in a single transactional pass:
+
+- the first read of a file pins its revision for the whole expansion;
+- if any included file is replaced while the expansion is running,
+  `IncludeSnapshotError` is raised, the temporary expansion is discarded, and
+  the original lazy graph (placeholders and YAML anchors) is left untouched,
+  so the same object can be expanded again against the new version;
+- a chain of `!inc` statements that reaches an already-included file raises
+  `IncludeCycleError` with the real file chain. YAML anchor/alias sharing
+  (`&anchor` / `*alias`) never opens a file, so it is legal and is never
+  mistaken for a file-include cycle;
+- YAML anchor identity is preserved (`west` and `west_backup` sharing one
+  anchor stay the same object), while two independent `!inc` sites pointing at
+  the same file get separately editable sub-graphs.
+
+```python
+import yaml
+import yaml_include
+
+ctor = yaml_include.Constructor(base_dir="/etc/myapp", autoload=False)
+
+class Loader(yaml.SafeLoader):
+    pass
+
+yaml.add_constructor("!inc", ctor, Loader)
+
+# Children stay unread Data placeholders at this point.
+lazy = yaml.load(main_text, Loader)
+
+try:
+    expanded = ctor.expand(lazy, Loader, source="main.yaml")
+except yaml_include.IncludeSnapshotError:
+    # A file changed mid-expansion; `lazy` is still the original lazy graph.
+    expanded = ctor.expand(lazy, Loader, source="main.yaml")  # retry on the new version
+except yaml_include.IncludeCycleError as exc:
+    raise RuntimeError("file include cycle: " + " -> ".join(exc.include_chain))
+```
+
+By default the revision token is derived from the file-system `info()`
+(ETag/checksum, else modification time and size). Supply `revision_of` to pin
+revisions explicitly, for example from a publisher's version table:
+
+```python
+def revision_of(fs, path):
+    return version_table[path]  # opaque, comparable token
+
+ctor = yaml_include.Constructor(
+    base_dir="/etc/myapp", autoload=False, revision_of=revision_of
+)
+```
+
+The package-level `yaml_include.expand(obj, loader_type, ctor)` is equivalent
+to `ctor.expand(...)`. Ordinary `autoload=True` loading is unchanged.
+
+`lazy_load()` remains the generative, in-place variant: it yields each include
+slot as soon as that slot has been installed, keeps YAML alias identity, and
+resumes from previously completed slots after an error.
+
 ### Wildcard Patterns
 
 Supported wildcards (shell-style):
@@ -358,12 +423,18 @@ See [issues #45](https://github.com/tanbro/pyyaml-include/issues/45) and [#53](h
 
 ```python
 yaml_include.Constructor(
-    fs=None,           # fsspec filesystem (default: local filesystem)
-    base_dir=None,     # Base directory for relative paths
-    autoload=True,     # Auto-load included files (False returns Data objects)
-    custom_loader=None # Custom loader function for non-YAML files
+    fs=None,             # fsspec filesystem (default: local filesystem)
+    base_dir=None,       # Base directory for relative paths
+    autoload=True,       # Auto-load included files (False returns Data objects)
+    custom_loader=None,  # Custom loader function for non-YAML files
+    revision_of=None     # Optional (fs, path) -> revision token for snapshots
 )
 ```
+
+With `autoload=False`, call `ctor.expand(obj, loader_type, source=None)` (or
+the package-level `yaml_include.expand(...)`) to resolve all `Data`
+placeholders in one pinned directory version. See
+[Versioned Lazy Expansion](#versioned-lazy-expansion).
 
 **Example:**
 
