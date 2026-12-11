@@ -18,6 +18,8 @@
 * Fix: hook: a CANCEL for an event with no SEQUENCE is sent with SEQUENCE:1. Building that message used to fail
 * Fix: hook: notify on a whole-collection PUT. The prepared items were consumed while the collection was stored, so the hook never saw them
 * Fix: hook: a whole-collection PUT reports a replaced item's previous body as old_content and the uploaded body as content. The filename written for each item was discarded, so every item was reported as new
+* Fix: PUT of a whole calendar or address book answers with the stored collection's ETag instead of an empty value or the If-Match of the request
+* Fix: a whole-collection PUT keeps the history and sync tokens, so a client that synced before the upload gets only the changed and removed resources instead of an invalid token
 
 ## 3.9.2
 * Fix: [server] report an inactive SSL protocol before assigning version 0

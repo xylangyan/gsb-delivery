@@ -18,6 +18,7 @@
 # along with Radicale.  If not, see <http://www.gnu.org/licenses/>.
 
 import os
+import shutil
 from tempfile import TemporaryDirectory
 from typing import Dict, Iterable, List, Optional, Tuple, cast
 
@@ -57,6 +58,28 @@ class StoragePartCreateCollection(StorageBase):
                 continue
 
         return existing_items, new_item_hrefs
+
+    def _carry_collection_cache(self,
+                                dst_path: str,
+                                old_filesystem_path: str,
+                                new_filesystem_path: str) -> None:
+        """Carry cache state over a whole-collection replacement.
+
+        The replacement swaps in a fresh directory, which would otherwise
+        discard the history and sync tokens of the collection it replaces.
+        Keeping them lets a client that synced before the upload receive
+        only the items that changed instead of a forced full resync.
+        """
+        # The replacement already wrote an item cache for every stored item.
+        for subfolder in ("sync-token", "history"):
+            source = self._get_collection_cache_subfolder(
+                old_filesystem_path, ".Radicale.cache", subfolder)
+            target = self._get_collection_cache_subfolder(
+                new_filesystem_path, ".Radicale.cache", subfolder)
+            if (not os.path.isdir(source) or
+                    os.path.abspath(source) == os.path.abspath(target)):
+                continue
+            shutil.copytree(source, target, dirs_exist_ok=True)
 
     def create_collection(self, href: str,
                           items: Optional[Iterable[radicale_item.Item]] = None,
@@ -102,7 +125,32 @@ class StoragePartCreateCollection(StorageBase):
                     replaced_items, new_item_hrefs = self._discover_existing_items_pre_overwrite(
                         tmp_collection=col,
                         dst_path=sane_path)
+                    old_collection = self._collection_class(
+                        cast(multifilesystem.Storage, self),
+                        pathutils.unstrip_path(sane_path, True))
+                    old_hrefs = set(old_collection._list())
+                    new_hrefs = set(col._list())
+                    # Record the removed items as deleted before the exchange
+                    # moves the old cache out of reach of the storage path.
+                    try:
+                        for href in old_hrefs - new_hrefs:
+                            old_collection._update_history_etag(href, None)
+                    except OSError as e:
+                        logger.warning(
+                            "Failed to record deleted items of collection "
+                            "%r: %s", sane_path, e)
                     pathutils.rename_exchange(tmp_filesystem_path, filesystem_path)
+                    # After the exchange the previous collection is the
+                    # temporary directory and the replacement is in place.
+                    try:
+                        self._carry_collection_cache(
+                            sane_path, tmp_filesystem_path, filesystem_path)
+                    except (OSError, shutil.Error) as e:
+                        # The data is already stored. A cache problem must
+                        # not turn the upload into a failure.
+                        logger.warning(
+                            "Failed to carry over cache state of collection "
+                            "%r: %s", sane_path, e)
                 else:
                     # If the destination path does not exist, obviously all items are new
                     new_item_hrefs = list(col._list())

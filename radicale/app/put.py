@@ -323,6 +323,9 @@ class ApplicationPartPut(ApplicationBase):
                         href=path,
                         items=stored_items,
                         props=props)
+                    # The response must describe the stored collection, not
+                    # the If-Match value that guarded the request.
+                    etag = col.etag
                     # Only run the hook if the hook is enabled
                     if self._hook.enabled:
                         for item in stored_items:
