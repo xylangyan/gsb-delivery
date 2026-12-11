@@ -147,7 +147,10 @@ class GxSimpleArrayData(Kmlable):
     def __str__(self):
         buf = [u'<gx:SimpleArrayData name="{0}">'.format(Kmlable._chrconvert(self.name))]
         for value in self.values:
-            buf.append("<gx:value>{0}</gx:value>".format(value))
+            if value is None:
+                buf.append("<gx:value/>")
+            else:
+                buf.append("<gx:value>{0}</gx:value>".format(value))
         buf.append("</gx:SimpleArrayData>")
         return "".join(buf)
 
@@ -320,7 +323,10 @@ class SchemaData(Kmlable):
         return self.gxsimplearraydatas[-1]
 
     def __str__(self):
-        buf = ['<SchemaData schemaUrl="{0}">'.format(self.schemaurl)]
+        if self.schemaurl is not None:
+            buf = ['<SchemaData schemaUrl="{0}">'.format(self.schemaurl)]
+        else:
+            buf = ['<SchemaData>']
         for field in self.simpledatas:
             buf.append(field.__str__())
         for field in self.gxsimplearraydatas:

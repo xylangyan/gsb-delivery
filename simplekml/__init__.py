@@ -17,6 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
 
 from simplekml.abstractview import AbstractView,Camera,GxOption,GxTimeSpan,GxTimeStamp,GxViewerOptions,LookAt
+from simplekml.archive import ABSOLUTE,CONTINUOUS,RELATIVE,STOPPED,ArchiveError,ArchivePlan,ContainerPlan,HeightCheck,Join,Receipt,Sample,Segment,SourceRef,TrackPlan,archive,build_kml,plan,playback,reopen_containers,verify_archive
 from simplekml.base import HotSpot,OverlayXY,RotationXY,ScreenXY,Size,Snippet
 from simplekml.constants import AltitudeMode,Color,ColorMode,DisplayMode,GridOrigin,GxAltitudeMode,ListItemType,RefreshMode,Shape,State,Types,Units,ViewRefreshMode,GxFlyToMode,GxPlayMode
 from simplekml.coordinates import Coordinates

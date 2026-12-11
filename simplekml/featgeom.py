@@ -2341,13 +2341,20 @@ class GxTrack(Geometry):
 
     def __str__(self):
         buf = ['<gx:Track>']
+        for key in ('extrude', 'altitudeMode', 'gx:altitudeMode'):
+            value = self._kml[key]
+            if value is not None:
+                buf.append("<{0}>{1}</{0}>".format(key, value))
         for when in self.whens:
             buf.append("<when>{0}</when>".format(when))
-        for angle in self.gxangles:
-            buf.append("<gx:angles>{0}</gx:angles>".format(angle))
         for gxcoord in self.gxcoords:
             buf.append("<gx:coord>{0}</gx:coord>".format(gxcoord.__str__().replace(',', ' ')))
-        buf.append(super(GxTrack, self).__str__())
+        for angle in self.gxangles:
+            buf.append("<gx:angles>{0}</gx:angles>".format(angle))
+        for key in ('Model_', 'ExtendedData'):
+            value = self._kml[key]
+            if value is not None:
+                buf.append("{0}".format(value))
         buf.append('</gx:Track>')
         return "".join(buf)
 
@@ -2370,20 +2377,57 @@ class GxMultiTrack(Geometry):
     def __init__(self,
                  tracks=(), gxinterpolate=None, **kwargs):
         super(GxMultiTrack, self).__init__(**kwargs)
-        self._kml['gx:interpolate'] = gxinterpolate
+        self._kml['gx:interpolate'] = None
+        self.gxinterpolate = gxinterpolate
         self.tracks = list(tracks)
 
-    def newgxtrack(self, **kwargs):
-        """Creates a new :class:`simplekml.GxTrack` and attaches it to this mutlitrack.
+    @staticmethod
+    def _interpolate_value(value):
+        if value is None:
+            return None
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in ('1', 'true', 'yes', 'on'):
+                return 1
+            if normalized in ('0', 'false', 'no', 'off'):
+                return 0
+            raise ValueError("gxinterpolate accepts 0 or 1")
+        if isinstance(value, bool):
+            return 1 if value else 0
+        if value in (0, 1):
+            return int(value)
+        raise ValueError("gxinterpolate accepts 0 or 1")
+
+    @property
+    def gxinterpolate(self):
+        """Whether adjacent tracks are connected, accepts int 0 or 1, bool or None.
+
+        KML only allows a single value for the whole ``gx:MultiTrack``. All
+        adjacent track joins are connected when this is 1 and disconnected when
+        it is 0. Tracks are always connected internally; separate multitracks
+        are never connected to each other.
+        """
+        return self._kml['gx:interpolate']
+
+    @gxinterpolate.setter
+    def gxinterpolate(self, gxinterpolate):
+        self._kml['gx:interpolate'] = self._interpolate_value(gxinterpolate)
+
+    def newgxtrack(self, track=None, **kwargs):
+        """Creates or attaches a :class:`simplekml.GxTrack` to this multitrack.
+
+        ``track`` may be an existing :class:`simplekml.GxTrack`; otherwise one
+        is created from the same arguments as :class:`simplekml.GxTrack`.
 
         Returns an instance of :class:`simplekml.GxTrack` class.
-
-        Args:
-          * Same as :class:`simplekml.GxTrack`, except arguments that are not applicable in a multitrack grouping
-            will be ignored, such as name, visibility, open, etc.
         """
-        self.tracks.append(GxTrack(**kwargs))
-        return self.tracks[-1]
+        if track is None:
+            track = GxTrack(**kwargs)
+        elif kwargs:
+            for name, value in kwargs.items():
+                setattr(track, name, value)
+        self.tracks.append(track)
+        return track
 
     def __str__(self):
         buf = ['<gx:MultiTrack id="{0}">'.format(self._id),

@@ -1,6 +1,17 @@
 Release History
 ===============
 
+Unreleased
+----------
+**New Features**
+  * Added :mod:`simplekml.archive` for converting signed collector pieces into KML exchange archives with receipts, playback checks and source verification.
+
+**Fixes**
+  * Fixed ``gx:Track`` child ordering so generated tracks follow the KML schema.
+  * Fixed ``gx:MultiTrack`` interpolation handling with a validated 0/1 property.
+  * Fixed empty ``gx:SimpleArrayData`` values serializing as ``None``.
+  * Fixed ``SchemaData`` emitting ``schemaUrl="None"`` when no schema is set.
+
 simplekml 1.3.4 - 02 April 2020
 -------------------------------
 **Fixes**
