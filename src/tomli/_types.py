@@ -6,5 +6,7 @@ from typing import Any, Callable, Tuple
 
 # Type annotations
 ParseFloat = Callable[[str], Any]
+ParseDateTime = Callable[[str], Any]
+ParseLocalTime = Callable[[str], Any]
 Key = Tuple[str, ...]
 Pos = int

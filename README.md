@@ -101,6 +101,54 @@ except tomli.TOMLDecodeError:
 Note that error messages are considered informational only.
 They should not be assumed to stay constant across Tomli versions.
 
+### Calibration windows with sub-microsecond precision
+
+Standard `tomli.loads` returns `datetime.datetime` values, so two starts that
+differ only below a microsecond can look identical. For calibration documents,
+opt in to the lossless reader:
+
+```python
+import tomli
+
+doc = tomli.loads_precise(
+    'start = 1979-05-27T07:32:00.0000001Z\n'
+    'end   = 1979-05-27T07:32:00.0000005Z\n'
+)
+doc.data["start"].epoch_nanoseconds  # exact integer nanoseconds
+doc.byte_slice("start")              # exact original bytes
+doc.get_location("start").span       # character/byte span, line and column
+```
+
+Quoted strings stay strings even when they look like timestamps. Slots are
+resolved over half-open windows `[start, end)` with integer steps; overlapping
+orders are won by approval priority, then by source order. `SlotPlan.ranges()`
+emits resumable same-winner ranges, so billions of slots are never materialized.
+
+```python
+import tomli.calibration as cal
+
+origin = doc.data["start"].epoch_nanoseconds // 10**9 * 10**9
+plan = cal.SlotPlan(
+    [
+        cal.CalibrationOrder("A", origin + 100, origin + 500, unit="nanoseconds"),
+        cal.CalibrationOrder(
+            "B", origin + 400, origin + 700, unit="nanoseconds", priority=1
+        ),
+    ],
+    origin,
+    step=100,
+)
+assert [(r.first_slot, r.end_slot, r.winner.id) for r in plan.ranges()] == [
+    (1, 4, "A"),
+    (4, 7, "B"),
+]
+```
+
+`tomli.calibration.solve_common_origin` finds candidate common origins for
+co-signing cabinets and returns them as resumable ranges rather than an
+expanded list. `tomli.loads(..., precise=True)` is equivalent to
+`tomli.loads_precise`. The standard `loads`/`load` behavior is unchanged.
+
 ### Construct `decimal.Decimal`s from TOML floats<a name="construct-decimaldecimals-from-toml-floats"></a>
 
 ```python

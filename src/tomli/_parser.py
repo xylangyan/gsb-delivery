@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from typing import IO, Any, Final
 
-    from ._types import Key, ParseFloat, Pos
+    from ._types import Key, ParseDateTime, ParseFloat, ParseLocalTime, Pos
 
 # Inline tables/arrays are implemented using recursion. Pathologically
 # nested documents cause pure Python to raise RecursionError (which is OK),
@@ -149,7 +149,14 @@ class TOMLDecodeError(ValueError):
         self.colno = colno
 
 
-def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:
+def load(
+    __fp: IO[bytes],
+    *,
+    parse_float: ParseFloat = float,
+    parse_datetime: ParseDateTime | None = None,
+    parse_localtime: ParseLocalTime | None = None,
+    precise: bool = False,
+) -> Any:
     """Parse TOML from a binary file object."""
     b = __fp.read()
     try:
@@ -158,12 +165,56 @@ def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:
         raise TypeError(
             "File must be opened in binary mode, e.g. use `open('foo.toml', 'rb')`"
         ) from None
-    return loads(s, parse_float=parse_float)
+    return loads(
+        s,
+        parse_float=parse_float,
+        parse_datetime=parse_datetime,
+        parse_localtime=parse_localtime,
+        precise=precise,
+    )
 
 
-def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
-    """Parse TOML from a string."""
+def loads(
+    __s: str,
+    *,
+    parse_float: ParseFloat = float,
+    parse_datetime: ParseDateTime | None = None,
+    parse_localtime: ParseLocalTime | None = None,
+    precise: bool = False,
+) -> Any:
+    """Parse TOML from a string.
 
+    By default this returns a plain ``dict`` of builtin types, exactly as
+    before. ``parse_datetime`` and ``parse_localtime`` are optional hooks
+    that receive the exact source token. ``precise=True`` selects the
+    lossless reader and returns a document that also records source spans.
+    """
+    if precise:
+        from ._precise import parse_precise_datetime, parse_precise_localtime
+        from ._precise_parser import loads_precise
+
+        return loads_precise(
+            __s,
+            parse_float=parse_float,
+            parse_datetime=parse_datetime or parse_precise_datetime,
+            parse_localtime=parse_localtime or parse_precise_localtime,
+        )
+    return _loads(
+        __s,
+        parse_float=parse_float,
+        parse_datetime=parse_datetime,
+        parse_localtime=parse_localtime,
+    ).data.dict
+
+
+def _loads(
+    __s: str,
+    *,
+    parse_float: ParseFloat = float,
+    parse_datetime: ParseDateTime | None = None,
+    parse_localtime: ParseLocalTime | None = None,
+    ctx: Any = None,
+) -> Output:
     # The spec allows converting "\r\n" to "\n", even in string
     # literals. Let's do so to simplify parsing.
     try:
@@ -174,6 +225,10 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
         ) from None
     pos = 0
     out = Output()
+    if ctx is None and (parse_datetime is not None or parse_localtime is not None):
+        from ._precise_parser import TimestampHooks
+
+        ctx = TimestampHooks(parse_datetime, parse_localtime)
     header: Key = ()
     parse_float = make_safe_parse_float(parse_float)
 
@@ -199,7 +254,7 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
             pos += 1
             continue
         if char in KEY_INITIAL_CHARS:
-            pos = key_value_rule(src, pos, out, header, parse_float)
+            pos = key_value_rule(src, pos, out, header, parse_float, ctx=ctx)
             pos = skip_chars(src, pos, TOML_WS)
         elif char == "[":
             try:
@@ -208,9 +263,9 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
                 second_char = None
             out.flags.finalize_pending()
             if second_char == "[":
-                pos, header = create_list_rule(src, pos, out)
+                pos, header = create_list_rule(src, pos, out, ctx=ctx)
             else:
-                pos, header = create_dict_rule(src, pos, out)
+                pos, header = create_dict_rule(src, pos, out, ctx=ctx)
             pos = skip_chars(src, pos, TOML_WS)
         elif char != "#":
             raise TOMLDecodeError("Invalid statement", src, pos)
@@ -229,7 +284,7 @@ def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:
             )
         pos += 1
 
-    return out.data.dict
+    return out
 
 
 class Flags:
@@ -382,7 +437,10 @@ def skip_comments_and_array_ws(src: str, pos: Pos) -> Pos:
             return pos
 
 
-def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
+def create_dict_rule(
+    src: str, pos: Pos, out: Output, *, ctx: Any = None
+) -> tuple[Pos, Key]:
+    start_pos = pos
     pos += 1  # Skip "["
     pos = skip_chars(src, pos, TOML_WS)
     pos, key = parse_key(src, pos)
@@ -391,7 +449,7 @@ def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
         raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
     out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
     try:
-        out.data.get_or_create_nest(key)
+        nest = out.data.get_or_create_nest(key)
     except KeyError:
         raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
 
@@ -399,10 +457,15 @@ def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
         raise TOMLDecodeError(
             "Expected ']' at the end of a table declaration", src, pos
         )
+    if ctx is not None:
+        ctx.register_table(nest, start_pos, pos + 1)
     return pos + 1, key
 
 
-def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
+def create_list_rule(
+    src: str, pos: Pos, out: Output, *, ctx: Any = None
+) -> tuple[Pos, Key]:
+    start_pos = pos
     pos += 2  # Skip "[["
     pos = skip_chars(src, pos, TOML_WS)
     pos, key = parse_key(src, pos)
@@ -422,13 +485,24 @@ def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:
         raise TOMLDecodeError(
             "Expected ']]' at the end of an array declaration", src, pos
         )
+    if ctx is not None:
+        nest = out.data.get_or_create_nest(key)
+        ctx.register_table(nest, start_pos, pos + 2)
     return pos + 2, key
 
 
 def key_value_rule(
-    src: str, pos: Pos, out: Output, header: Key, parse_float: ParseFloat
+    src: str,
+    pos: Pos,
+    out: Output,
+    header: Key,
+    parse_float: ParseFloat,
+    *,
+    ctx: Any = None,
 ) -> Pos:
-    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0)
+    pos, key, value, key_span, value_span = parse_key_value_pair(
+        src, pos, parse_float, nest_lvl=0, ctx=ctx
+    )
     key_parent, key_stem = key[:-1], key[-1]
     abs_key_parent = header + key_parent
 
@@ -455,14 +529,18 @@ def key_value_rule(
     # Mark inline table and array namespaces recursively immutable
     if isinstance(value, (dict, list)):
         out.flags.set(header + key, Flags.FROZEN, recursive=True)
+    if ctx is not None and key_span is not None and value_span is not None:
+        ctx.register_value(nest, key_stem, value, key_span, value_span)
     nest[key_stem] = value
     return pos
 
 
 def parse_key_value_pair(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
-) -> tuple[Pos, Key, Any]:
+    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int, *, ctx: Any = None
+) -> tuple[Pos, Key, Any, tuple[int, int] | None, tuple[int, int] | None]:
+    key_start = pos
     pos, key = parse_key(src, pos)
+    key_end = pos
     try:
         char: str | None = src[pos]
     except IndexError:
@@ -471,8 +549,10 @@ def parse_key_value_pair(
         raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
     pos += 1
     pos = skip_chars(src, pos, TOML_WS)
-    pos, value = parse_value(src, pos, parse_float, nest_lvl)
-    return pos, key, value
+    value_start = pos
+    pos, value = parse_value(src, pos, parse_float, nest_lvl, ctx=ctx)
+    value_end = pos
+    return pos, key, value, (key_start, key_end), (value_start, value_end)
 
 
 def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:
@@ -519,21 +599,29 @@ def parse_one_line_basic_str(src: str, pos: Pos) -> tuple[Pos, str]:
 
 
 def parse_array(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int, *, ctx: Any = None
 ) -> tuple[Pos, list[Any]]:
+    start_pos = pos
     pos += 1
     array: list[Any] = []
 
     pos = skip_comments_and_array_ws(src, pos)
     if src.startswith("]", pos):
+        if ctx is not None:
+            ctx.register_span(array, start_pos, pos + 1)
         return pos + 1, array
     while True:
-        pos, val = parse_value(src, pos, parse_float, nest_lvl)
+        element_start = pos
+        pos, val = parse_value(src, pos, parse_float, nest_lvl, ctx=ctx)
+        if ctx is not None:
+            ctx.record_element(array, len(array), val, element_start, pos)
         array.append(val)
         pos = skip_comments_and_array_ws(src, pos)
 
         c = src[pos : pos + 1]
         if c == "]":
+            if ctx is not None:
+                ctx.register_span(array, start_pos, pos + 1)
             return pos + 1, array
         if c != ",":
             raise TOMLDecodeError("Unclosed array", src, pos)
@@ -541,21 +629,28 @@ def parse_array(
 
         pos = skip_comments_and_array_ws(src, pos)
         if src.startswith("]", pos):
+            if ctx is not None:
+                ctx.register_span(array, start_pos, pos + 1)
             return pos + 1, array
 
 
 def parse_inline_table(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int, *, ctx: Any = None
 ) -> tuple[Pos, dict[str, Any]]:
+    start_pos = pos
     pos += 1
     nested_dict = NestedDict()
     flags = Flags()
 
     pos = skip_comments_and_array_ws(src, pos)
     if src.startswith("}", pos):
+        if ctx is not None:
+            ctx.register_span(nested_dict.dict, start_pos, pos + 1)
         return pos + 1, nested_dict.dict
     while True:
-        pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl)
+        pos, key, value, key_span, value_span = parse_key_value_pair(
+            src, pos, parse_float, nest_lvl, ctx=ctx
+        )
         key_parent, key_stem = key[:-1], key[-1]
         if flags.is_(key, Flags.FROZEN):
             raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
@@ -565,16 +660,28 @@ def parse_inline_table(
             raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
         if key_stem in nest:
             raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
+        if ctx is not None and value_span is not None:
+            ctx.register_value(
+                nest,
+                key_stem,
+                value,
+                key_span or value_span,
+                value_span,
+            )
         nest[key_stem] = value
         pos = skip_comments_and_array_ws(src, pos)
         c = src[pos : pos + 1]
         if c == "}":
+            if ctx is not None:
+                ctx.register_span(nested_dict.dict, start_pos, pos + 1)
             return pos + 1, nested_dict.dict
         if c != ",":
             raise TOMLDecodeError("Unclosed inline table", src, pos)
         pos += 1
         pos = skip_comments_and_array_ws(src, pos)
         if src.startswith("}", pos):
+            if ctx is not None:
+                ctx.register_span(nested_dict.dict, start_pos, pos + 1)
             return pos + 1, nested_dict.dict
         if isinstance(value, (dict, list)):
             flags.set(key, Flags.FROZEN, recursive=True)
@@ -701,7 +808,7 @@ def parse_basic_str(src: str, pos: Pos, *, multiline: bool) -> tuple[Pos, str]:
 
 
 def parse_value(
-    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int
+    src: str, pos: Pos, parse_float: ParseFloat, nest_lvl: int, *, ctx: Any = None
 ) -> tuple[Pos, Any]:
     if nest_lvl > MAX_INLINE_NESTING:
         # Pure Python should have raised RecursionError already.
@@ -740,15 +847,23 @@ def parse_value(
 
     # Arrays
     if char == "[":
-        return parse_array(src, pos, parse_float, nest_lvl + 1)
+        return parse_array(src, pos, parse_float, nest_lvl + 1, ctx=ctx)
 
     # Inline tables
     if char == "{":
-        return parse_inline_table(src, pos, parse_float, nest_lvl + 1)
+        return parse_inline_table(src, pos, parse_float, nest_lvl + 1, ctx=ctx)
 
     # Dates and times
     datetime_match = RE_DATETIME.match(src, pos)
     if datetime_match:
+        parser = ctx.parse_datetime if ctx is not None else None
+        if parser is not None:
+            token = datetime_match.group()
+            try:
+                datetime_obj = parser(token)
+            except ValueError as e:
+                raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
+            return datetime_match.end(), datetime_obj
         try:
             datetime_obj = match_to_datetime(datetime_match)
         except ValueError as e:
@@ -756,6 +871,9 @@ def parse_value(
         return datetime_match.end(), datetime_obj
     localtime_match = RE_LOCALTIME.match(src, pos)
     if localtime_match:
+        parser = ctx.parse_localtime if ctx is not None else None
+        if parser is not None:
+            return localtime_match.end(), parser(localtime_match.group())
         return localtime_match.end(), match_to_localtime(localtime_match)
 
     # Integers and "normal" floats.
