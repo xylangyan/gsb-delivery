@@ -581,6 +581,19 @@ class Connection:
             return cursor(self)
         return self.cursorclass(self)
 
+    def batch_write(
+        self, records, *, max_sql_bytes=1_048_576, table="material", **options
+    ):
+        """Write ``records`` through the byte-budgeted recoverable batch entry.
+
+        See :mod:`pymysql.batch` for the packing, receipt, rejection and
+        recovery semantics.  The regular :meth:`Cursor.execute` path is
+        unaffected.
+        """
+        from .batch import BatchWriter
+
+        return BatchWriter(self, max_sql_bytes, table=table, **options).write(records)
+
     # The following methods are INTERNAL USE ONLY (called from Cursor)
     def query(self, sql, unbuffered=False):
         # if DEBUG:

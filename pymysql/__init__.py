@@ -46,6 +46,16 @@ from .times import (
     Timestamp,
     TimestampFromTicks,
 )
+from .batch import (
+    BatchItem,
+    BatchLedger,
+    BatchResult,
+    BatchWriter,
+    Rejection,
+    WriteReceipt,
+    batch_write,
+    recover_batch,
+)
 
 # PyMySQL version.
 # Used by setuptools and connection_attrs
@@ -76,7 +86,7 @@ threadsafety = 1
 apilevel = "2.0"
 paramstyle = "pyformat"
 
-from . import connections
+from . import connections  # noqa: E402
 
 
 class DBAPISet(frozenset):
@@ -139,6 +149,10 @@ NULL = "NULL"
 
 __all__ = [
     "BINARY",
+    "BatchItem",
+    "BatchLedger",
+    "BatchResult",
+    "BatchWriter",
     "DATE",
     "FIELD_TYPE",
     "NULL",
@@ -168,8 +182,11 @@ __all__ = [
     "Timestamp",
     "TimestampFromTicks",
     "Warning",
+    "Rejection",
+    "WriteReceipt",
     "__version__",
     "apilevel",
+    "batch_write",
     "connect",
     "connections",
     "constants",
@@ -178,6 +195,7 @@ __all__ = [
     "get_client_info",
     "install_as_MySQLdb",
     "paramstyle",
+    "recover_batch",
     "threadsafety",
     "version_info",
 ]

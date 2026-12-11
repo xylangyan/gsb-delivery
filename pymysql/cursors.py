@@ -208,6 +208,20 @@ class Cursor:
         self.rowcount = sum(self.execute(query, arg) for arg in args)
         return self.rowcount
 
+    def batch_write(
+        self, records, *, max_sql_bytes=1_048_576, table="material", **options
+    ):
+        """Write ``records`` through the byte-budgeted recoverable batch entry.
+
+        This is an additive entry point built on :mod:`pymysql.batch`; it does
+        not change :meth:`execute` or :meth:`executemany` behaviour.
+        """
+        from .batch import BatchWriter
+
+        return BatchWriter(self, max_sql_bytes, table=table, **options).write(records)
+
+    write_batch = batch_write
+
     def _do_execute_many(
         self, prefix, values, postfix, args, max_stmt_length, encoding
     ):
