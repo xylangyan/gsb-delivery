@@ -187,6 +187,149 @@ class MultiGroup(StateChart):
 
 The `move` and `greet` events use separate RNGs and don't interfere with each other.
 
+## Eligibility-aware lotteries
+
+The default mode rolls the dice as soon as the first weighted condition is
+evaluated — even during a preview, and even when the selected branch turns out
+to be blocked by a guard. Passing `eligible_only=True` (or an explicit
+{func}`~statemachine.contrib.weighted.WeightedLottery`) switches to a lottery
+that only spends a draw when the event can actually be processed:
+
+- **Draws are lazy.** A draw is consumed only when the event fires and at least
+  one branch is processable. Previews (`enabled_events`) and "cannot process"
+  reports never consume a draw.
+- **Weights are renormalized** over the processable branches — a branch whose
+  guards fail is skipped instead of wasting the draw.
+- **Each machine instance owns its random sequence**, so two machines never
+  borrow each other's draws — not even while one of them is still processing.
+- **Branches stay inside the common region.** On a parallel chart, a branch
+  whose targets would leave the parallel region through a determined
+  (unguarded, eventless) exit is not processable. Multi-target branches
+  (`to((state_a, state_b), weight)`) cover several regions in a single draw.
+
+```py
+>>> from statemachine.contrib.weighted import WeightedLottery, to, weighted_transitions
+
+>>> lottery = WeightedLottery(seed=11)
+
+>>> class MaterialRouting(StateChart):
+...     pending = State(initial=True)
+...     quick_lane = State()
+...     deep_check = State()
+...     manual_desk = State()
+...
+...     route = weighted_transitions(
+...         pending,
+...         to(quick_lane, 1, cond="lane_open"),
+...         to(deep_check, 6, cond="has_note"),
+...         to(manual_desk, 1, cond="on_duty"),
+...         lottery=lottery,
+...     )
+...     finish = quick_lane.to(pending) | deep_check.to(pending) | manual_desk.to(pending)
+...
+...     lane_open = True
+...     has_note = False
+...     on_duty = True
+
+>>> sm = MaterialRouting()
+>>> [e.id for e in sm.enabled_events()]  # preview: is anything processable?
+['route']
+>>> lottery.draws(sm)  # ...but the preview did not spend a draw
+0
+
+>>> sm.send("route")  # deep_check has no note: the 1:1 split lands on quick
+>>> sorted(sm.configuration_values)
+['quick_lane']
+>>> lottery.draws(sm)
+1
+>>> lottery.last_weight(sm)
+1.0
+
+>>> sm.send("finish")
+>>> sm.send("route")  # next draw of the same instance sequence: manual
+>>> sorted(sm.configuration_values)
+['manual_desk']
+
+```
+
+With a note attached, the same sequence takes the deep lane instead, because
+the weights are renormalized over all three branches:
+
+```py
+>>> sm_noted = MaterialRouting()
+>>> sm_noted.has_note = True
+>>> sm_noted.send("route")
+>>> sorted(sm_noted.configuration_values)
+['deep_check']
+
+```
+
+When nothing is processable, the event simply does not fire and no draw is
+consumed:
+
+```py
+>>> sm_blocked = MaterialRouting()
+>>> sm_blocked.lane_open = False
+>>> sm_blocked.on_duty = False
+>>> sm_blocked.send("route")
+>>> sorted(sm_blocked.configuration_values)
+['pending']
+>>> lottery.draws(sm_blocked)
+0
+
+```
+
+### Parallel regions and ticket weights
+
+On a parallel chart, one draw can select a **combo**: a multi-target branch
+that enters states of several regions at once. Each combo carries its own
+ticket weight:
+
+```py
+>>> board_lottery = WeightedLottery(seed=11)
+
+>>> class ReviewBoard(StateChart):
+...     class processing(State.Parallel):
+...         class review(State.Compound):
+...             pending_review = State(initial=True)
+...             quick_checked = State()
+...             deep_checked = State()
+...
+...         class delivery(State.Compound):
+...             pending_receipt = State(initial=True)
+...             signed = State()
+...
+...     returned = State(final=True)
+...
+...     approve = weighted_transitions(
+...         processing.review.pending_review,
+...         to((processing.review.quick_checked, processing.delivery.signed), 3),
+...         to((processing.review.deep_checked, processing.delivery.signed), 6),
+...         lottery=board_lottery,
+...     )
+...     seal = processing.review.pending_review.to(returned)
+...     ship = processing.delivery.pending_receipt.to(returned)
+...     redo = (
+...         processing.review.quick_checked.to(processing.review.pending_review)
+...         | processing.review.deep_checked.to(processing.review.pending_review)
+...         | processing.delivery.signed.to(processing.delivery.pending_receipt)
+...     )
+
+>>> board = ReviewBoard()
+>>> board.send("approve")  # deep check + sign-off selected in a single draw
+>>> {"deep_checked", "signed"} <= set(board.configuration_values)
+True
+>>> board_lottery.last_weight(board)
+6.0
+
+```
+
+```{note}
+Async guards are not supported in the eligibility-aware mode: checking
+eligibility requires inspecting every branch synchronously. Declare
+synchronous guards when using `eligible_only=True`.
+```
+
 ## Validation
 
 `weighted_transitions()` validates inputs at class definition time:
