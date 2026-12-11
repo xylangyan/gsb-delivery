@@ -15,7 +15,7 @@ from collections.abc import Callable
 from io import StringIO
 from types import FrameType
 
-from .contextvars import _ASYNC_CALLING_STACK
+from .contextvars import _ASYNC_CALLING_STACK, _ASYNC_LOG_DEPTH
 from .typing import ExcInfo
 
 
@@ -60,7 +60,16 @@ def _find_first_app_frame_and_name(
         tuple of (frame, name)
     """
     ignores = ("structlog", *tuple(additional_ignores or ()))
-    f = _ASYNC_CALLING_STACK.get(_getframe())
+    # An outermost emission (depth 1) keeps using the calling stack captured
+    # by the async bridge, so an ``a``-prefixed log method is attributed to the
+    # coroutine that scheduled it. A nested emission (depth >= 2), such as an
+    # independent ticket logged from within a processor running on the worker
+    # thread, starts from the real current frame instead so it gets its own
+    # actual callsite rather than borrowing the outer one.
+    if _ASYNC_LOG_DEPTH.get(0) >= 2:
+        f = _getframe()
+    else:
+        f = _ASYNC_CALLING_STACK.get(_getframe())
     name = f.f_globals.get("__name__") or "?"
 
     while name.startswith(ignores):

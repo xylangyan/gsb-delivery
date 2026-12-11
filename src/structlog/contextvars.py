@@ -44,6 +44,19 @@ _ASYNC_CALLING_THREAD: contextvars.ContextVar[tuple[int, str]] = (
     contextvars.ContextVar("_ASYNC_CALLING_THREAD")
 )
 
+# Nesting depth of synchronous log emissions running in the current context.
+#
+# It is incremented by ``BoundLoggerBase._proxy_to_logger`` for every log call
+# and reset afterwards. A value of ``1`` means the outermost emission (which,
+# for an ``a``-prefixed async method, is the call bridged into the executor and
+# must keep using the captured calling stack/thread above). A value of ``2`` or
+# higher means a log call nested inside another one, for example an independent
+# ticket emitted from within a processor in the worker thread, which must be
+# attributed to its own real callsite and thread instead.
+_ASYNC_LOG_DEPTH: contextvars.ContextVar[int] = contextvars.ContextVar(
+    "_ASYNC_LOG_DEPTH"
+)
+
 # For proper isolation, we have to use a dict of ContextVars instead of a
 # single ContextVar with a dict.
 # See https://github.com/hynek/structlog/pull/302 for details.

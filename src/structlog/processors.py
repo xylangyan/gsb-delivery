@@ -40,7 +40,7 @@ from ._frames import (
 )
 from ._log_levels import NAME_TO_LEVEL, add_log_level
 from ._utils import get_processname
-from .contextvars import _ASYNC_CALLING_THREAD
+from .contextvars import _ASYNC_CALLING_THREAD, _ASYNC_LOG_DEPTH
 from .tracebacks import ExceptionDictTransformer
 from .typing import (
     EventDict,
@@ -808,9 +808,21 @@ def _get_callsite_lineno(module: str, frame: FrameType) -> Any:
     return frame.f_lineno
 
 
+def _use_async_calling_thread() -> bool:
+    """
+    Whether to attribute the event to the thread captured by the async bridge.
+
+    Only the outermost emission of an ``a``-prefixed log method keeps the
+    captured calling thread. A nested emission, for example an independent
+    ticket logged from within a processor that runs on the worker thread, is
+    attributed to the thread it is actually emitted in.
+    """
+    return _ASYNC_LOG_DEPTH.get(0) < 2
+
+
 def _get_callsite_thread(module: str, frame: FrameType) -> Any:
     thread_info = _ASYNC_CALLING_THREAD.get(None)
-    if thread_info is None:
+    if thread_info is None or not _use_async_calling_thread():
         return threading.get_ident()
 
     return thread_info[0]
@@ -818,7 +830,7 @@ def _get_callsite_thread(module: str, frame: FrameType) -> Any:
 
 def _get_callsite_thread_name(module: str, frame: FrameType) -> Any:
     thread_info = _ASYNC_CALLING_THREAD.get(None)
-    if thread_info is None:
+    if thread_info is None or not _use_async_calling_thread():
         return threading.current_thread().name
 
     return thread_info[1]

@@ -21,6 +21,13 @@ You can find our backwards-compatibility policy [here](https://github.com/hynek/
   This makes `import structlog` significantly faster.
 
 
+### Fixed
+
+- When an async log method (`await log.ainfo(...)` and the standard library `AsyncBoundLogger`) bridged its work into the executor thread, an independent log entry emitted synchronously from within a processor inherited the outer entry's captured calling stack and thread.
+  Such nested entries are now attributed to their own real callsite and the worker thread they run in, while the outer entry keeps the coroutine's callsite and thread.
+  Filtered or failing nested entries no longer leak the captured location to subsequent entries, parallel coroutines remain isolated, and bound fields as well as the original location of foreign `logging.LogRecord` objects are preserved.
+
+
 ## [26.1.0](https://github.com/hynek/structlog/compare/25.5.0...26.1.0) - 2026-06-06
 
 ### Removed

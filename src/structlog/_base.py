@@ -16,6 +16,7 @@ from typing import Any
 
 from structlog.exceptions import DropEvent
 
+from .contextvars import _ASYNC_CALLING_STACK, _ASYNC_LOG_DEPTH
 from .typing import BindableLogger, Context, Processor, WrappedLogger
 
 
@@ -220,8 +221,24 @@ class BoundLoggerBase:
             See also `custom-wrappers`.
         """
         try:
-            args, kw = self._process_event(method_name, event, event_kw)
-            return getattr(self._logger, method_name)(*args, **kw)
+            # Nesting only needs tracking inside a context bridged from an
+            # ``a``-prefixed async method: that is the only place where the
+            # calling stack/thread are overridden and a nested log call must be
+            # redirected to its real frame. In plain synchronous code the
+            # calling stack is never overridden, so every call already resolves
+            # to its own real frame and thread without any bookkeeping.
+            if _ASYNC_CALLING_STACK.get(None) is not None:
+                depth_token = _ASYNC_LOG_DEPTH.set(
+                    _ASYNC_LOG_DEPTH.get(0) + 1
+                )
+            else:
+                depth_token = None
+            try:
+                args, kw = self._process_event(method_name, event, event_kw)
+                return getattr(self._logger, method_name)(*args, **kw)
+            finally:
+                if depth_token is not None:
+                    _ASYNC_LOG_DEPTH.reset(depth_token)
         except DropEvent:
             return None
 

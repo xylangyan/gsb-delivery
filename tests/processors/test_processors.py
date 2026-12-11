@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import inspect
 import json
@@ -459,6 +460,309 @@ class TestCallsiteParameterAdder:
 
         assert expected_thread == captured["thread"]
         assert expected_thread_name == captured["thread_name"]
+
+    _nested_callsite_parameters = [
+        CallsiteParameter.FILENAME,
+        CallsiteParameter.LINENO,
+        CallsiteParameter.FUNC_NAME,
+        CallsiteParameter.THREAD,
+        CallsiteParameter.THREAD_NAME,
+    ]
+
+    def _nested_adder(self, additional_ignores=None):
+        return CallsiteParameterAdder(
+            parameters=self._nested_callsite_parameters,
+            additional_ignores=additional_ignores,
+        )
+
+    def _make_native(self, processors, context=None):
+        cf = CapturingLoggerFactory()
+        logger = structlog._native.BoundLoggerFilteringAtInfo(
+            cf.logger, processors, context or {}
+        )
+        return logger, cf
+
+    def _make_stdlib(self, file, processors, context=None):
+        return structlog.stdlib.BoundLogger(
+            structlog.PrintLogger(file=file), processors, context or {}
+        )
+
+    @pytest.mark.asyncio
+    async def test_async_nested_native_ticket_own_callsite(self) -> None:
+        """
+        A ticket emitted synchronously from within a processor of an async
+        native log call gets its own real callsite and worker thread, while
+        the outer ticket keeps the coroutine callsite and its bound fields.
+        """
+        sub, sub_cf = self._make_native([self._nested_adder()])
+
+        def emitting_processor(logger, method_name, event_dict):
+            sub.info("sub-ticket")
+            return event_dict
+
+        main, main_cf = self._make_native(
+            [
+                emitting_processor,
+                self._nested_adder(),
+            ],
+            {"bound_key": "bound_value"},
+        )
+
+        coroutine_thread = threading.get_ident()
+        expected = self.get_callsite_parameters()
+        await main.ainfo("main-ticket")
+
+        main_entry = main_cf.logger.calls[0].kwargs
+        sub_entry = sub_cf.logger.calls[0].kwargs
+
+        assert main_entry["lineno"] == expected["lineno"]
+        assert main_entry["func_name"] == (
+            "test_async_nested_native_ticket_own_callsite"
+        )
+        assert main_entry["thread"] == coroutine_thread
+        assert main_entry["bound_key"] == "bound_value"
+
+        assert sub_entry["func_name"] == "emitting_processor"
+        assert sub_entry["lineno"] != main_entry["lineno"]
+        assert sub_entry["thread"] != coroutine_thread
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("wrapper_class", "method_name"),
+        [
+            (structlog.stdlib.BoundLogger, "ainfo"),
+            (structlog.stdlib.AsyncBoundLogger, "info"),
+        ],
+    )
+    async def test_async_nested_stdlib_ticket_own_callsite(
+        self, wrapper_class, method_name
+    ) -> None:
+        """
+        Both standard library async proxies attribute an independent ticket
+        emitted from a processor to the processor's real callsite and the
+        worker thread, while the outer ticket keeps the coroutine callsite.
+        """
+        sub_io = StringIO()
+        sub = self._make_stdlib(
+            sub_io,
+            [self._nested_adder(), JSONRenderer()],
+        )
+
+        def emitting_processor(logger, method_name, event_dict):
+            sub.info("sub-ticket")
+            return event_dict
+
+        processors = [
+            emitting_processor,
+            self._nested_adder(),
+            JSONRenderer(),
+        ]
+        main_io = StringIO()
+        if wrapper_class is structlog.stdlib.AsyncBoundLogger:
+            main = wrapper_class(
+                structlog.PrintLogger(file=main_io), processors, {}
+            )
+        else:
+            main = wrapper_class(
+                structlog.PrintLogger(file=main_io),
+                processors,
+                {"bound_key": "bound_value"},
+            )
+
+        coroutine_thread = threading.get_ident()
+        expected = self.get_callsite_parameters()
+        await getattr(main, method_name)("main-ticket")
+
+        main_entry = json.loads(main_io.getvalue())
+        sub_entry = json.loads(sub_io.getvalue())
+
+        assert main_entry["lineno"] == expected["lineno"]
+        assert main_entry["func_name"] == (
+            "test_async_nested_stdlib_ticket_own_callsite"
+        )
+        assert main_entry["thread"] == coroutine_thread
+        if wrapper_class is not structlog.stdlib.AsyncBoundLogger:
+            assert main_entry["bound_key"] == "bound_value"
+
+        assert sub_entry["func_name"] == "emitting_processor"
+        assert sub_entry["lineno"] != main_entry["lineno"]
+        assert sub_entry["thread"] != coroutine_thread
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("emit_before", [True, False])
+    async def test_async_outer_location_stable_across_sub_timing(
+        self, emit_before: bool
+    ) -> None:
+        """
+        Whether the nested ticket is emitted before or after the outer ticket's
+        callsite is collected, the outer ticket is always attributed to the
+        same coroutine callsite.
+        """
+        sub, _sub_cf = self._make_native([self._nested_adder()])
+
+        def emitting_processor(logger, method_name, event_dict):
+            sub.info("sub-ticket")
+            return event_dict
+
+        adder = self._nested_adder()
+        processors = (
+            [emitting_processor, adder]
+            if emit_before
+            else [adder, emitting_processor]
+        )
+        main, main_cf = self._make_native(processors)
+
+        expected = self.get_callsite_parameters()
+        await main.ainfo("main-ticket")
+
+        assert main_cf.logger.calls[0].kwargs["lineno"] == expected["lineno"]
+
+    @pytest.mark.asyncio
+    async def test_async_nested_filtered_or_failing_ticket_resets_location(
+        self,
+    ) -> None:
+        """
+        A filtered or raising nested ticket must not leak the captured
+        coroutine location to a later ordinary entry emitted on the same
+        thread once the outer processor keeps going.
+        """
+
+        def dropping(logger, method_name, event_dict):
+            raise structlog.DropEvent
+
+        def failing(logger, method_name, event_dict):
+            raise RuntimeError("boom")
+
+        drop_logger, drop_cf = self._make_native([dropping])
+        fail_logger, _fail_cf = self._make_native([failing])
+        normal_logger, normal_cf = self._make_native([self._nested_adder()])
+
+        def emitting_processor(logger, method_name, event_dict):
+            drop_logger.info("filtered")  # DropEvent is swallowed internally
+            with pytest.raises(RuntimeError):
+                fail_logger.info("failing")
+            normal_logger.info("ordinary")
+            return event_dict
+
+        main, main_cf = self._make_native(
+            [emitting_processor, self._nested_adder()]
+        )
+
+        coroutine_thread = threading.get_ident()
+        expected = self.get_callsite_parameters()
+        await main.ainfo("main-ticket")
+
+        main_entry = main_cf.logger.calls[0].kwargs
+        ordinary_entry = normal_cf.logger.calls[0].kwargs
+
+        assert main_entry["lineno"] == expected["lineno"]
+        assert main_entry["thread"] == coroutine_thread
+        assert drop_cf.logger.calls == []
+
+        assert ordinary_entry["func_name"] == "emitting_processor"
+        assert ordinary_entry["lineno"] != main_entry["lineno"]
+        assert ordinary_entry["thread"] != coroutine_thread
+
+    @pytest.mark.asyncio
+    async def test_async_parallel_tickets_keep_distinct_callsites(
+        self,
+    ) -> None:
+        """
+        Main tickets logged concurrently from different coroutines keep their
+        shared coroutine call line, while their nested tickets keep their own
+        processor call line and real worker threads.
+        """
+        sub, sub_cf = self._make_native([self._nested_adder()])
+
+        def emitting_processor(logger, method_name, event_dict):
+            sub.info(event_dict["event"] + "-sub")
+            return event_dict
+
+        main, main_cf = self._make_native(
+            [emitting_processor, self._nested_adder()]
+        )
+
+        async def worker(tag: str) -> None:
+            await main.ainfo(tag)
+
+        await asyncio.gather(worker("alpha"), worker("beta"))
+
+        mains = [call.kwargs for call in main_cf.logger.calls]
+        subs = [call.kwargs for call in sub_cf.logger.calls]
+
+        assert len(mains) == 2
+        assert len(subs) == 2
+        assert {entry["lineno"] for entry in mains} == {
+            mains[0]["lineno"]
+        }
+        assert {entry["func_name"] for entry in mains} == {"worker"}
+        assert {entry["func_name"] for entry in subs} == {
+            "emitting_processor"
+        }
+        assert mains[0]["lineno"] != subs[0]["lineno"]
+        assert {entry["thread"] for entry in subs}.isdisjoint(
+            {entry["thread"] for entry in mains}
+        )
+
+    @pytest.mark.asyncio
+    async def test_async_nested_ticket_honors_additional_ignores(self) -> None:
+        """
+        ``additional_ignores`` keeps applying to a nested ticket emitted from
+        within a processor.
+        """
+        sub_io = StringIO()
+        sub = self._make_stdlib(
+            sub_io,
+            [
+                self._nested_adder(
+                    additional_ignores=["tests.additional_frame"]
+                ),
+                JSONRenderer(),
+            ],
+        )
+        main_io = StringIO()
+        main = self._make_stdlib(main_io, [JSONRenderer()])
+
+        def emitting_processor(logger, method_name, event_dict):
+            additional_frame(functools.partial(sub.info, "sub-ticket"))
+            return event_dict
+
+        main._processors = (emitting_processor, JSONRenderer())
+
+        await main.ainfo("main-ticket")
+
+        sub_entry = json.loads(sub_io.getvalue())
+        assert sub_entry["func_name"] == "emitting_processor"
+
+    def test_sync_nested_ticket_own_callsite(self) -> None:
+        """
+        Outside of an async call the nesting guard is inert: a nested ticket
+        still resolves its real frame and runs on the same thread, while the
+        outer ticket keeps its own callsite.
+        """
+        sub, sub_cf = self._make_native([self._nested_adder()])
+
+        def emitting_processor(logger, method_name, event_dict):
+            sub.info("sub-ticket")
+            return event_dict
+
+        main, main_cf = self._make_native(
+            [emitting_processor, self._nested_adder()]
+        )
+
+        expected = self.get_callsite_parameters()
+        main.info("main-ticket")
+
+        main_entry = main_cf.logger.calls[0].kwargs
+        sub_entry = sub_cf.logger.calls[0].kwargs
+
+        assert main_entry["lineno"] == expected["lineno"]
+        assert (
+            main_entry["func_name"] == "test_sync_nested_ticket_own_callsite"
+        )
+        assert sub_entry["func_name"] == "emitting_processor"
+        assert sub_entry["lineno"] != main_entry["lineno"]
+        assert sub_entry["thread"] == main_entry["thread"]
 
     def test_additional_ignores(self) -> None:
         """
