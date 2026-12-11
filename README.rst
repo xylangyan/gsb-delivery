@@ -472,6 +472,35 @@ Building on the previous example::
         raise Exception('fail')
     Exception: fail
 
+Long dictionary chains and batches
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``from_dict``, ``as_dict``/``to_dict``, ``as_traceback`` and the pickle entry points
+walk the frame chain iteratively, so archives with tens of thousands of frames (for
+example a 20,000-frame tail) complete at the default interpreter recursion limit without
+raising it.  Every frame keeps its real line number, function and file, and a
+dictionary loaded with ``from_dict`` and exported with ``as_dict`` keeps the archived
+field order.  A dictionary that omits ``f_locals`` yields an empty locals mapping, while
+an explicit ``f_locals: null`` keeps the historical ``TypeError`` behaviour.
+
+For a duty batch of tickets whose headers all reference one shared long tail,
+``tblib.Inbox`` opens the batch without materializing a separate copy of the tail for
+each ticket.  The first and a middle frame can be spot-checked directly, and each
+ticket's complete dictionary and native traceback are exported on demand.  A tail that
+contains a back-reference forming a cycle is reported as an unreadable ticket (the
+report carries a ``TracebackCycleError``) while the other tickets keep processing::
+
+    from tblib import Inbox
+
+    inbox = Inbox.open(ticket_dicts)            # 128 distinct heads may share one tail object
+    reports = inbox.inspect_all()               # first/middle frame checks per ticket
+    for report in reports:
+        if not report.ok:
+            print(report.index, report.error)   # cyclic ticket is isolated, others are valid
+    for ticket in inbox:
+        archive_dict = ticket.as_dict()         # complete, independent dictionary
+        native_tb = ticket.as_traceback()        # readable by the stdlib traceback module
+
 tblib.Traceback.from_string
 ```````````````````````````
 
