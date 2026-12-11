@@ -1,0 +1,241 @@
+{
+  "artifact": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-62504/workspace/shelf_archive/out/shelf_archive.tjson",
+    "size": 224,
+    "sha256": "badc8e769629c06bb7f1ca785ea1473b57d6a7eb706768cf434affb815fd198d"
+  },
+  "signed_order": {
+    "ticket": "S1",
+    "fee": 1,
+    "ticket_sequence": [
+      "乙",
+      "甲"
+    ],
+    "locked_old_order": null,
+    "permits": [
+      {
+        "map_name": "weight",
+        "key": "1",
+        "value": 21
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "ticket": "S1",
+      "fee": 1,
+      "conforms": true
+    },
+    {
+      "ticket": "S2",
+      "fee": 2,
+      "conforms": true
+    }
+  ],
+  "write_log": {
+    "segments": [
+      {
+        "label": "length-placeholder",
+        "offset": 0,
+        "nbytes": 4
+      },
+      {
+        "label": "message-head",
+        "offset": 4,
+        "nbytes": 80
+      },
+      {
+        "label": "map-open:quantity",
+        "offset": 84,
+        "nbytes": 12
+      },
+      {
+        "label": "quantity[1]:乙原票",
+        "offset": 96,
+        "nbytes": 21
+      },
+      {
+        "label": "quantity[2]:甲原票",
+        "offset": 117,
+        "nbytes": 23
+      },
+      {
+        "label": "map-close:quantity",
+        "offset": 140,
+        "nbytes": 2
+      },
+      {
+        "label": "map-open:weight",
+        "offset": 142,
+        "nbytes": 10
+      },
+      {
+        "label": "weight[1]:乙原票",
+        "offset": 152,
+        "nbytes": 22
+      },
+      {
+        "label": "weight[2]:甲原票",
+        "offset": 174,
+        "nbytes": 24
+      },
+      {
+        "label": "weight[3]:乙重量补抄@S1",
+        "offset": 198,
+        "nbytes": 23
+      },
+      {
+        "label": "map-close:weight",
+        "offset": 221,
+        "nbytes": 1
+      },
+      {
+        "label": "message-tail",
+        "offset": 222,
+        "nbytes": 2
+      }
+    ],
+    "total_bytes": 224,
+    "passes": 1,
+    "intermediate_rewrites": 0,
+    "backpatch_bytes": 4
+  },
+  "reopen_record": {
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-62504/workspace/shelf_archive/out/shelf_archive.tjson",
+    "size": 224,
+    "sha256": "badc8e769629c06bb7f1ca785ea1473b57d6a7eb706768cf434affb815fd198d",
+    "old_read": {
+      "message": {
+        "name": "shelf_archive",
+        "ttype": 2,
+        "seqid": 1
+      },
+      "quantity": {
+        "1": 9,
+        "01": 7
+      },
+      "weight": {
+        "1": 21,
+        "01": 20
+      }
+    },
+    "new_read": {
+      "message": {
+        "name": "shelf_archive",
+        "ttype": 2,
+        "seqid": 1
+      },
+      "quantity": {
+        "1": 7
+      },
+      "weight": {
+        "1": 21
+      }
+    },
+    "occurrences": {
+      "quantity": [
+        {
+          "pos": 1,
+          "key": "1",
+          "value": 9,
+          "source": "乙原票"
+        },
+        {
+          "pos": 2,
+          "key": "01",
+          "value": 7,
+          "source": "甲原票"
+        }
+      ],
+      "weight": [
+        {
+          "pos": 1,
+          "key": "1",
+          "value": 21,
+          "source": "乙原票"
+        },
+        {
+          "pos": 2,
+          "key": "01",
+          "value": 20,
+          "source": "甲原票"
+        },
+        {
+          "pos": 3,
+          "key": "1",
+          "value": 21,
+          "source": "乙重量补抄"
+        }
+      ]
+    },
+    "old_effective": {
+      "quantity": {
+        "1": {
+          "value": 9,
+          "pos": 1
+        },
+        "01": {
+          "value": 7,
+          "pos": 2
+        }
+      },
+      "weight": {
+        "1": {
+          "value": 21,
+          "pos": 3
+        },
+        "01": {
+          "value": 20,
+          "pos": 2
+        }
+      }
+    },
+    "new_effective": {
+      "quantity": {
+        "1": {
+          "value": 7,
+          "pos": 2
+        }
+      },
+      "weight": {
+        "1": {
+          "value": 21,
+          "pos": 3
+        }
+      }
+    },
+    "contract": {
+      "ok": true,
+      "problems": [],
+      "conflicts": [
+        {
+          "map": "quantity",
+          "int_key": 1,
+          "literal_keys": [
+            "01",
+            "1"
+          ],
+          "positions": [
+            1,
+            2
+          ],
+          "effective_pos": 2
+        },
+        {
+          "map": "weight",
+          "int_key": 1,
+          "literal_keys": [
+            "01",
+            "1"
+          ],
+          "positions": [
+            1,
+            2,
+            3
+          ],
+          "effective_pos": 3
+        }
+      ]
+    }
+  }
+}
