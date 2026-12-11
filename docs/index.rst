@@ -9,4 +9,5 @@ Skosify documentation
 
    background
    api
+   publishing
    changelog

@@ -32,6 +32,9 @@ setup(name='skosify',
       install_requires=['rdflib'],
       setup_requires=['rdflib>=4.2.2', 'pytest-runner>=2.9'],
       tests_require=['pytest', 'pytest-flake8', 'pytest-cov', 'pytest-catchlog'],
-      packages=['skosify', 'skosify.rdftools'],
-      entry_points={'console_scripts': ['skosify=skosify.cli:main']}
+      packages=['skosify', 'skosify.rdftools', 'skosify.publishing'],
+      entry_points={'console_scripts': [
+          'skosify=skosify.cli:main',
+          'skosify-publish=skosify.publishing.cli:main',
+      ]}
       )

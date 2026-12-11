@@ -63,6 +63,14 @@ See `the API Reference <http://skosify.readthedocs.io/en/latest/api.html>`_ for 
 
 Additional documentation can be found `in the GitHub project wiki <https://github.com/NatLibFi/Skosify/wiki>`_
 
+Shared vocabulary publishing
+============================
+
+The ``skosify.publishing`` package publishes one shared SKOS graph to several
+collections with independent lookup indexes, bilingual reader views, signed
+redirect preservation, approved label changes and atomic generations.  See
+``docs/publishing.rst`` and the ``skosify-publish`` command.
+
 
 Additional scripts
 ==================
