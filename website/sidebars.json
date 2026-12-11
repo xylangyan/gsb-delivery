@@ -12,7 +12,8 @@
     "Storage": [
       "storage/file-system",
       "storage/s3",
-      "storage/memory"
+      "storage/memory",
+      "storage/versioned"
     ],
     "Features": [
       "direct-s3",
@@ -105,7 +106,9 @@
       "plugins/instrumentation",
       "plugins/fallback_storage",
       "plugins/keep_files",
-      "plugins/mirroring"
+      "plugins/mirroring",
+      "plugins/reclaim",
+      "plugins/migration"
     ]
   },
   "release_notes": {

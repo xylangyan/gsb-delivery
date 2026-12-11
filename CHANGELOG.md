@@ -1,3 +1,11 @@
+## Unreleased
+
+* Add `versioned` storage which keeps every generation written to a location instead of overwriting it
+
+* `reclaim` – Add reference-aware reclamation of old file generations, with durable orders, idempotent retries and `:unknown`/`:retained`/`:completed` status lookup
+
+* `migration` – Add hot-to-cold generation migration with byte verification, tickets that read the exact committed generation, and reopenable handover/cleanup results
+
 ## 3.11.1 (2026-11-22)
 
 * Allow Down 6.x (@janko)
