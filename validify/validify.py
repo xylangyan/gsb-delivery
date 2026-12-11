@@ -340,3 +340,20 @@ def validate(input_file=None, input_elementtree=None, xmlns_def=None, validation
             log_message("{} ({} occurences)".format(validation_message, aggregated_validation_messages[validation_message]), "info", log_to_console)
 
     return validation_results
+
+
+# Slice-based re-review entry point (named sub-slice + credential).
+# Re-exported here so the new entry is reachable from the core module; the
+# whole-document validate() receipt above remains unchanged.
+from validify.slice_review import (  # noqa: E402
+    SliceCredential,
+    SliceReviewError,
+    reopen_receipt,
+    review_batch,
+    review_cut,
+    review_cuts,
+    review_slice,
+    review_slices,
+    validate_cut,
+    validate_slice,
+)

@@ -82,6 +82,47 @@ The `rule_conditions` definiton can be used when the ruleset should only be appl
 [{'message_id': '0001', 'message_text ': 'Element example_element does not contain any subelements, although one or more subelements are expected.', 'element_name': '{namespace}example_element', 'local_name': 'example_element', 'element_sourceline': '23'}]
 ```
 
+### Slice re-review with credentials (裁片复查)
+
+Besides validating a complete XML roll with `validify.validate`, the package provides a slice entry point for deliveries where the reviewer only receives a **named sub-slice** (the selected element subtree) and a **credential** describing the original context that the slice no longer contains. The old `validate` call and its receipt shape are unchanged; the new entry is `validify.review_slice` (one slice) and `validify.review_slices` (a batch).
+
+```python
+from validify import review_slice
+
+credential = {
+    "node_id": "item-3",                 # original node id, traceable across slices
+    "name": "item",                      # real qualified name of the slice root
+    "namespace": "urn:example:library",  # optional; Clark tags are used for matching
+    "same_name_children": 10,             # same-qualified-name children of the real parent
+    "cut_at": "2026-12-10T08:00:00Z",    # optional cut instant (for rounds/time rules)
+    "round_id": "round-2",               # optional round identifier
+    "ancestors": [                       # nearest parent first; index i == preceding_elements i+1
+        {"node_id": "shelf-1", "name": "shelf", "namespace": "urn:example:library",
+         "attributes": {"id": "shelf-1"}, "same_name_children": 10},
+        {"node_id": "room-1", "name": "room", "namespace": "urn:example:library",
+         "attributes": {"status": "lending"}},
+    ],
+}
+
+receipt = review_slice(slice_xml_or_element, credential, validation_rules=rules,
+                       message_lang="en", log_to_console=False)
+receipt["status"]          # "valid" | "confirmed_violations" | "pending_review"
+receipt["findings"]        # Validify-shaped message dicts, anchored to the slice node
+receipt["pending_checks"]  # evidence gaps that require external verification (待核)
+```
+
+The credential certifies real ancestor names, attributes, fixed depth, stable original node ids and same-name child counts; it never needs ancestor text. Rule conditions keep Validify's exact semantics (`reference_elements[*].preceding_elements` is a fixed level count), with three outcomes for the credential-based reference evaluation:
+
+- `apply`: the fixed level exists, the qualified tag matches (same local name in a different namespace is a different element) and every certified attribute value satisfies the condition; the ruleset is checked with the same message ids and texts as a whole-document run.
+- `skip`: one level is missing relative to `preceding_elements`, the qualified ancestor name differs, or a concrete certified value mismatches; the ruleset is not applied, exactly like Validify's `continue`.
+- `pending`: the required level and name exist but the attribute has no concrete certified value (key absent from the evidence map, `None`, an alternative-value list such as `{"status": ["lending", "closed"]}`, or a timeline that cannot be resolved at `cut_at`). The check is reported in `pending_checks` and the conditional defect is neither confirmed nor silently passed.
+
+`max_occurence` is evaluated from the credential's `same_name_children` count for the slice's exact qualified tag, so a single delivered item can produce its `0007` finding against the original parent's real sibling count without inventing the other siblings as reviewed elements. Findings always carry the admitted slice's `slice_id`/`node_id`; elements absent from the slice are never reported.
+
+`review_slices([(slice, credential), ...], rules)` returns a batch receipt. Slices sharing the same real ancestor node, fixed coordinates and cut time with unresolved attribute evidence are correlated: the receipt enumerates the mutually exclusive reviewable worlds (for example `room@status=lending` makes the `due` rule fire on one slice, while `closed` makes the `closed_at` rule fire on the other) and marks the culprit assignment as ambiguous instead of guessing. Slices whose credentials point to different room nodes are never merged, so opposite concrete evidence yields the clean, re-checkable explanation.
+
+Every receipt embeds its slice XML, normalized credential (real parent nodes, levels, cut time and counts) and rules. `reopen_receipt(receipt)` re-runs the same round coordinates deterministically; `reopen_receipt(receipt, credential_updates={slice_id: {...}})` re-opens a batch with supplementary evidence that resolves prior `pending` checks. The scenario-level behavior is covered by `validify/tests/test_slice_review.py`, including a cross-check that the slice findings for one node equal the filtered findings of a full `validify.validate` run on the original document. `validate_slice(...)` returns only the confirmed findings list, matching the return style of `validate`.
+
 ### XML Schema feature coverage
 For now, a small subset of the [XML Schema](https://www.w3.org/TR/xmlschema11-1/) features is provided:
 - Test if a ruleset applies by checking a reference element's text and attribute values

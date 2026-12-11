@@ -13,3 +13,16 @@ from .helpers.messages import (
 from .tests.prepare_testdata import (
   compile_test_rules,
 )
+
+from .slice_review import (
+  review_slice,
+  review_slices,
+  validate_slice,
+  reopen_receipt,
+  SliceCredential,
+  review_batch,
+  review_cut,
+  review_cuts,
+  validate_cut,
+  SliceReviewError,
+)
