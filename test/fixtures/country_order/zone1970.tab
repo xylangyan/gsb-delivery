@@ -1,0 +1,13 @@
+# Synthetic zone1970.tab for country order tests.
+AA	+0100+01000	Test/A1	own A1
+AA	+0200+02000	Test/A2	own A2
+BB,AA	+0300+03000	Test/S1	shared S1
+BB,AA	+0400+04000	Test/S2	shared S2
+BB	+0500+05000	Test/B1	own B1
+BB	+0600+06000	Test/B2	own B2
+CC,BB	+0700+07000	Test/S3	shared S3
+CC,BB	+0800+08000	Test/S4	shared S4
+CC	+0900+09000	Test/C1	own C1
+CC	+1000+10000	Test/C2	own C2
+AA,CC	+1100+11000	Test/S5	shared S5
+AA,CC	+1200+12000	Test/S6	shared S6

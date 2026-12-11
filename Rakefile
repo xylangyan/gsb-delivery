@@ -397,6 +397,39 @@ task :build_countries => 'env:tzdata' do
   p.execute
 end
 
+desc 'Preview signed per-country zone orders (SIGNOFFS=a.json,b.json)'
+task :order_preview do
+  $LOAD_PATH.unshift(LIB_DIR)
+  require File.join(LIB_DIR, 'tzinfo', 'data', 'country_order')
+  require File.join(LIB_DIR, 'tzinfo', 'data', 'country_order', 'cli')
+
+  args = ['preview']
+  args.concat(['--tzdata', ENV['TZDATA']]) if ENV['TZDATA']
+  args << '--json' if ENV['JSON']
+  (ENV['SIGNOFFS'] || '').split(',').each {|path| args.concat(['--signoff', path])}
+  args.concat(['--signoff', ENV['SIGNOFF']]) if ENV['SIGNOFF']
+
+  exit(TZInfo::Data::CountryOrder::CLI.run(args))
+end
+
+desc 'Apply signed per-country zone orders to OUT/countries.rb and OUT/PO.zone1970.tab'
+task :order_apply do
+  $LOAD_PATH.unshift(LIB_DIR)
+  require File.join(LIB_DIR, 'tzinfo', 'data', 'country_order')
+  require File.join(LIB_DIR, 'tzinfo', 'data', 'country_order', 'cli')
+
+  raise 'OUT is required' unless ENV['OUT']
+
+  args = ['apply']
+  args.concat(['--tzdata', ENV['TZDATA']]) if ENV['TZDATA']
+  (ENV['SIGNOFFS'] || '').split(',').each {|path| args.concat(['--signoff', path])}
+  args.concat(['--signoff', ENV['SIGNOFF']]) if ENV['SIGNOFF']
+  args << ENV['OUT']
+
+  exit(TZInfo::Data::CountryOrder::CLI.run(args))
+end
+
+
 
 
 directory TZDB_DIR

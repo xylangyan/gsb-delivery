@@ -332,14 +332,16 @@ module TZInfo
 
                 description = nil if description == ''
 
-                country_timezone = TZDataCountryTimezone.new(zone, description, location)
+                country_codes = codes.split(',')
 
-                codes = codes.split(',')
+                country_codes.each_with_index do |code, index|
+                  country_timezone = TZDataCountryTimezone.new(zone, description, location)
 
-                (primary_zones[codes.first] ||= []) << country_timezone
-
-                codes[1..-1].each do |code|
-                  (secondary_zones[code] ||= []) << country_timezone
+                  if index == 0
+                    (primary_zones[code] ||= []) << country_timezone
+                  else
+                    (secondary_zones[code] ||= []) << country_timezone
+                  end
                 end
               end
             end
