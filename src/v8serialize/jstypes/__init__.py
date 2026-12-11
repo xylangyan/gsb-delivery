@@ -52,6 +52,12 @@ from v8serialize.jstypes.jsbuffers import create_view as create_view
 from v8serialize.jstypes.jserror import JSError as JSError
 from v8serialize.jstypes.jserror import JSErrorData as JSErrorData
 from v8serialize.jstypes.jsmap import JSMap as JSMap
+from v8serialize.jstypes.jsmapmerge import KeyApproval as KeyApproval
+from v8serialize.jstypes.jsmapmerge import MergeConflict as MergeConflict
+from v8serialize.jstypes.jsmapmerge import MergedSnapshotMap as MergedSnapshotMap
+from v8serialize.jstypes.jsmapmerge import SnapshotEntry as SnapshotEntry
+from v8serialize.jstypes.jsmapmerge import SnapshotMapMerger as SnapshotMapMerger
+from v8serialize.jstypes.jsmapmerge import merge_snapshot_maps as merge_snapshot_maps
 from v8serialize.jstypes.jsobject import JSObject as JSObject
 from v8serialize.jstypes.jsprimitiveobject import (
     FalseJSPrimitiveObject as FalseJSPrimitiveObject,

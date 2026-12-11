@@ -8,7 +8,21 @@ and this project adheres to
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- Merge `JSMap`s captured in independent runtime snapshots into one queryable
+  map with `jstypes.merge_snapshot_maps()` and the incremental
+  `jstypes.SnapshotMapMerger`.
+
+  Object keys from different snapshots share a merged key only where a work
+  order of `jstypes.KeyApproval`s permits the pair, all sources read back the
+  same value, and referenced object keys merge correspondingly. Compliant
+  merges use the fewest object keys, breaking ties by approval cost and
+  work-order order. Disagreeing sources are reported as
+  `jstypes.MergeConflict`s and kept as independent entries. The resulting
+  `jstypes.MergedSnapshotMap` is queryable with any snapshot's original keys
+  and can look back every original entry.
+
 
 ## [0.4.0]
 

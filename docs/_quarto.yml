@@ -257,6 +257,19 @@ quartodoc:
             - jstypes.JSMap
             - jstypes.JSSet
         - kind: page
+          path: "javascript_map_merge"
+          summary:
+            name: Merging Maps across snapshots
+            desc: |
+              Merge `JSMap`s captured in independent runtime snapshots into one queryable map.
+          contents:
+            - jstypes.merge_snapshot_maps
+            - jstypes.SnapshotMapMerger
+            - jstypes.MergedSnapshotMap
+            - jstypes.KeyApproval
+            - jstypes.MergeConflict
+            - jstypes.SnapshotEntry
+        - kind: page
           path: "javascript_object"
           summary:
             name: Object & Array
