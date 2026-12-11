@@ -423,6 +423,7 @@ class Xlsx2csv:
                 sheet.set_ignore_formats(self.options['ignore_formats'])
                 sheet.set_skip_hidden_rows(self.options['skip_hidden_rows'])
                 sheet.set_no_line_breaks(self.options['no_line_breaks'])
+                sheet.set_escape_strings(self.options['escape_strings'])
                 sheet.set_ignore_percentage(self.options['ignore_percentage'])
                 if self.options['escape_strings'] and sheet.filedata:
                     sheet.filedata = re.sub(r"(<v>[^<>]+)&#10;([^<>]+</v>)", r"\1\\n\2",
@@ -653,11 +654,11 @@ class SharedStrings:
 
     def escape_strings(self):
         for i in range(0, len(self.strings)):
-            self.strings[i] = self.strings[i].replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
+            self.strings[i] = escape_control_characters(self.strings[i])
 
     def replace_line_breaks(self):
         for i in range(0, len(self.strings)):
-            self.strings[i] = self.strings[i].replace("\r", " ").replace("\n", " ").replace("\t", " ")
+            self.strings[i] = replace_control_characters(self.strings[i])
 
     def handleCharData(self, data):
         if self.t:
@@ -672,12 +673,15 @@ class SharedStrings:
         if name == 'si':
             self.si = True
             self.value = ""
+            self.rPh = False
+            self.t = False
         elif name == 't' and self.rPh:
             self.t = False
         elif name == 't' and self.si:
             self.t = True
         elif name == 'rPh':
             self.rPh = True
+            self.t = False
 
     def handleEndElement(self, name):
         # ignore namespace
@@ -687,7 +691,7 @@ class SharedStrings:
 
         if name == 'si':
             self.si = False
-            self.strings.append(self.value)
+            self.strings.append(normalize_legacy_line_breaks(self.value))
         elif name == 't':
             self.t = False
         elif name == 'rPh':
@@ -695,6 +699,24 @@ class SharedStrings:
 
 
 XMLPARSER_WINDOWS_NEWLINE_STR = "_x000D_\n"
+LEGACY_X000D_NEWLINE_RE = re.compile(r"_x000D_(?:\r\n|\r|\n)")
+
+
+def normalize_legacy_line_breaks(value):
+    """Collapse Excel's old _x000D_ marker plus a real line break to one break.
+
+    The marker and the break can be adjacent only after all visible runs of a
+    string have been joined, so this must run on the assembled value.
+    """
+    return LEGACY_X000D_NEWLINE_RE.sub("\n", value)
+
+
+def escape_control_characters(value):
+    return value.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
+
+
+def replace_control_characters(value):
+    return value.replace("\r", " ").replace("\n", " ").replace("\t", " ")
 
 
 class Sheet:
@@ -738,7 +760,9 @@ class Sheet:
         self.ignore_formats = []
         self.skip_hidden_rows = False
         self.no_line_breaks = False
+        self.escape_strings = False
         self.ignore_percentage = False
+        self.rPh = False
 
         self.colIndex = 0
         self.colNum = ""
@@ -771,6 +795,9 @@ class Sheet:
 
     def set_no_line_breaks(self, no_line_breaks):
         self.no_line_breaks = no_line_breaks
+
+    def set_escape_strings(self, escape_strings):
+        self.escape_strings = escape_strings
 
     def set_ignore_percentage(self, ignore_percentage):
         self.ignore_percentage = ignore_percentage
@@ -882,30 +909,15 @@ class Sheet:
             self.data += data
             if self.colType == "s":  # shared string
                 format_type = "string"
-                # Out-of-range SST index (missing/corrupt sharedStrings) -> empty cell.
-                try:
-                    sst_idx = int(data)
-                except ValueError:
-                    self.data = ""
-                else:
-                    if 0 <= sst_idx < len(self.sharedStrings):
-                        self.data = self.sharedStrings[sst_idx]
-                    else:
-                        self.data = ""
-
-                # Handle cell string data that has \r\n by changing the value that expat uses for the \r to an empty string.
-                # This happens a lot with older versions of excel, and the character conversion is happening inside expat.
-                if self.data.find(XMLPARSER_WINDOWS_NEWLINE_STR) > -1:
-                    self.data = self.data.replace(XMLPARSER_WINDOWS_NEWLINE_STR, "\n")
+                # Keep the raw SST index here; expat may split <v> into several
+                # chunks, so resolve it only when the cell is complete.
             elif self.colType == "b":  # boolean
                 format_type = "boolean"
                 self.data = (int(data) == 1 and "TRUE") or (int(data) == 0 and "FALSE") or data
-            elif self.colType == "str" or self.colType == "inlineStr":
+            elif self.colType == "str":
                 format_type = "string"
-
-                # Again, check for the \r\n change and clear the apply hack
-                if data.find(XMLPARSER_WINDOWS_NEWLINE_STR) > -1:
-                    self.data = self.data.replace(XMLPARSER_WINDOWS_NEWLINE_STR, "\n")
+            elif self.colType == "inlineStr":
+                format_type = "string"
             elif self.s_attr:
                 s = int(self.s_attr)
 
@@ -1024,6 +1036,16 @@ class Sheet:
                     else:
                         raise XlsxValueError("Error: potential invalid date format.")
 
+    def _shared_string(self, data):
+        # Out-of-range SST index (missing/corrupt sharedStrings) -> empty cell.
+        try:
+            sst_idx = int(data)
+        except ValueError:
+            return ""
+        if 0 <= sst_idx < len(self.sharedStrings):
+            return self.sharedStrings[sst_idx]
+        return ""
+
     def handleStartElement(self, name, attrs):
         has_namespace = name.find(":") > 0
         if self.in_row and (name == 'c' or (has_namespace and name.endswith(':c'))):
@@ -1037,8 +1059,15 @@ class Sheet:
                 self.colIndex += 1
             self.data = ""
             self.in_cell = True
+            self.in_cell_value = False
+            self.rPh = False
         elif self.in_cell and ((name == 'v' or name == 't') or (has_namespace and (name.endswith(':v') or name.endswith(':t')))):
-            self.in_cell_value = True
+            if name == 't' or (has_namespace and name.endswith(':t')):
+                self.in_cell_value = not self.rPh
+            else:
+                self.in_cell_value = True
+        elif self.in_cell and (name == 'rPh' or (has_namespace and name.endswith(':rPh'))):
+            self.rPh = True
         elif self.in_sheet and (name == 'row' or (has_namespace and name.endswith(':row'))) and not (self.skip_hidden_rows and 'hidden' in attrs and attrs['hidden'] in ('1', 'true')):
             self.rowIndex += 1
             if 'r' in attrs:
@@ -1075,7 +1104,11 @@ class Sheet:
         has_namespace = name.find(":") > 0
         if self.in_cell and ((name == 'v' or name == 't') or (has_namespace and (name.endswith(':v') or name.endswith(':t')))):
             self.in_cell_value = False
+        elif self.in_cell and (name == 'rPh' or (has_namespace and name.endswith(':rPh'))):
+            self.rPh = False
         elif self.in_cell and (name == 'c' or (has_namespace and name.endswith(':c'))):
+            if self.colType == "s":
+                self.data = self._shared_string(self.data)
             t = 0
             for i in self.colNum: t = t * 26 + ord(i) - 64
             d = self.data
@@ -1090,8 +1123,13 @@ class Sheet:
                 else:
                     d = self.mergeCells[self.mergeCells[self.colNum + self.rowNum]['copyFrom']]['value']
 
+            if self.colType == "s" or self.colType == "inlineStr" or self.colType == "str":
+                d = d.replace(XMLPARSER_WINDOWS_NEWLINE_STR, "\n")
+                d = normalize_legacy_line_breaks(d)
+                if self.colType != "str" and self.escape_strings:
+                    d = escape_control_characters(d)
             if self.no_line_breaks:
-              d = d.replace("\r", " ").replace("\n", " ").replace("\t", " ")
+                d = replace_control_characters(d)
 
             self.columns[t - 1 + self.colIndex] = d
             self.in_cell = False
