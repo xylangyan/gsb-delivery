@@ -33,6 +33,7 @@ module Stupidedi
   autoload :Interchanges,     "stupidedi/interchanges"
   autoload :Parser,           "stupidedi/parser"
   autoload :Reader,           "stupidedi/reader"
+  autoload :Recovery,         "stupidedi/recovery"
   autoload :Schema,           "stupidedi/schema"
   autoload :Sets,             "stupidedi/sets"
   autoload :TransactionSets,  "stupidedi/transaction_sets"
