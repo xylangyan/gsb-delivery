@@ -10,3 +10,6 @@
 # Local configs
 .claude
 .tool-versions
+
+# Release workflow output
+/release-build/

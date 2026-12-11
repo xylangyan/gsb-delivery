@@ -156,6 +156,25 @@ To manually add a domain to the list:
 PublicSuffix::List.default << PublicSuffix::Rule.factory('onmicrosoft.com')
 ```
 
+## Release rulebook workflow
+
+The `PublicSuffix::Release` subsystem builds an approved-only, minimum-cost
+suffix rulebook that one PSL file can be reopened by both gateway calibers
+(ICANN-only and ICANN-plus-private). It plans the cheapest jointly-consistent
+rule selection against signed-off host expectations, renders a single
+reopenable rulebook, emits per-host receipts (suffix, registrable domain,
+registrability) through the real `PublicSuffix::List` readers, and reconciles
+every row while localizing conflicting hosts and their source rules.
+
+```bash
+bin/rulebook-release run --rules rules.json --signoff signoff.json --batch hosts.txt --out build/release
+bin/rulebook-release receipts --book build/release/rulebook.txt --hosts hosts.txt
+bin/rulebook-release demo
+```
+
+See [RELEASE.md](RELEASE.md) for the input schemas, output artifacts, library
+API and the exact optimization algorithm.
+
 ## What is the public suffix list?
 
 The [Public Suffix List](https://publicsuffix.org) is a cross-vendor initiative to provide an accurate list of domain name suffixes.
