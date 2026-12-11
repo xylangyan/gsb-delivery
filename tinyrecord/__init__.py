@@ -11,3 +11,11 @@
 
 
 from tinyrecord.transaction import transaction, abort
+from tinyrecord.settlement import (DocumentMismatch,
+                                   Identity,
+                                   PaperEvidence,
+                                   Receipt,
+                                   Settlement,
+                                   Ticket,
+                                   replay,
+                                   settle)

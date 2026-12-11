@@ -53,8 +53,9 @@ class Update(Operation):
     ) -> None:
         if query is None and doc_ids is None:
             raise TypeError("query or doc_ids must be specified")
+        self.fields = None if callable(function) else dict(function)
         self.function = function if callable(function) else \
-                        lambda x: x.update(function)
+                        lambda x: x.update(self.fields)
         self.query = query
         self.doc_ids = doc_ids
 
