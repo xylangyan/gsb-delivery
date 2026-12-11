@@ -1,0 +1,1033 @@
+{
+  "created_at": "2026-12-11T20:00:30.817355+00:00",
+  "cursors": {
+    "/duty-empty/": {
+      "token": "http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c",
+      "updated_at": "2026-12-11T20:00:30.889892+00:00",
+      "updated_run": "R2",
+      "verdict": "unchanged"
+    },
+    "/duty-fixed/": {
+      "token": "http://radicale.org/ns/sync/d57a1258fd15d75558e6db4d2b24016d1e43c183777bf1a0f73da01b682a54c6",
+      "updated_at": "2026-12-11T20:00:30.883404+00:00",
+      "updated_run": "R2",
+      "verdict": "unchanged"
+    },
+    "/duty-move/": {
+      "token": "http://radicale.org/ns/sync/1566a315bb3c5dc675b266dbef911fbbea088df0fa9366360b9795849485d36a",
+      "updated_at": "2026-12-11T20:00:30.886216+00:00",
+      "updated_run": "R2",
+      "verdict": "unchanged"
+    },
+    "/duty-rescan/": {
+      "token": "http://radicale.org/ns/sync/7929ea66afc2f8a9a36a25421f891da29f2109c3fbaf9e7ee43459d3fb7f304c",
+      "updated_at": "2026-12-11T20:00:30.893668+00:00",
+      "updated_run": "R2",
+      "verdict": "unchanged"
+    },
+    "/duty-timeout/": {
+      "token": "http://radicale.org/ns/sync/9a261f6d9409f0099de4b8959015000ec987f5345c4f209aaaa64875b1d60f45",
+      "updated_at": "2026-12-11T20:00:30.892113+00:00",
+      "updated_run": "R2",
+      "verdict": "unchanged"
+    }
+  },
+  "evidence": [
+    {
+      "call_seq": 12,
+      "collection": "/duty-fixed/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-fixed/fixed.ics": "\"5f161183ecfafc945400c80b4240e8107967776f0eae06b535d7703fa5847e04\""
+      },
+      "evidence_id": "R0/duty-fixed/W0",
+      "hrefs": [
+        "/duty-fixed/fixed.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-07T16:00:00Z",
+          "href": "/duty-fixed/fixed.ics",
+          "recurrence_id": "20261207T080000Z",
+          "start": "2026-12-07T08:00:00Z",
+          "summary": "值班",
+          "uid": "duty-fixed"
+        }
+      ],
+      "raw_body_bytes": 636,
+      "raw_body_file": "raw/R0__duty-fixed__W0.xml",
+      "raw_body_sha256": "11d1289f175323029cda197b4be48de870b008e4181364930be0630c5088eb09",
+      "recorded_at": "2026-12-11T20:00:30.835461+00:00",
+      "run": "R0",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 14,
+      "collection": "/duty-move/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-move/move.ics": "\"f21769c5a62d56246a9821cf9fb4d69e885616f3cb04035684a73e5afa8ebf15\""
+      },
+      "evidence_id": "R0/duty-move/W0",
+      "hrefs": [
+        "/duty-move/move.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-07T15:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261207T090000Z",
+          "start": "2026-12-07T14:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        },
+        {
+          "end": "2026-12-09T10:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261209T090000Z",
+          "start": "2026-12-09T09:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        }
+      ],
+      "raw_body_bytes": 804,
+      "raw_body_file": "raw/R0__duty-move__W0.xml",
+      "raw_body_sha256": "11798ff03a0bd0f093ad4fbd08761284e3d1dc32485eb60da051670105de4abc",
+      "recorded_at": "2026-12-11T20:00:30.839019+00:00",
+      "run": "R0",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 16,
+      "collection": "/duty-empty/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-empty/old.ics": "\"1193341c93bb68fa1802a608b186bf41f132956184a2bfb2d530c7bef16201fa\""
+      },
+      "evidence_id": "R0/duty-empty/W0",
+      "hrefs": [
+        "/duty-empty/old.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-09T10:00:00Z",
+          "href": "/duty-empty/old.ics",
+          "recurrence_id": null,
+          "start": "2026-12-09T09:00:00Z",
+          "summary": "历史班",
+          "uid": "duty-empty-old"
+        }
+      ],
+      "raw_body_bytes": 609,
+      "raw_body_file": "raw/R0__duty-empty__W0.xml",
+      "raw_body_sha256": "32da060df4e8a7bef56d580d36c980382572f8e4ce8fae5c8e89f1b3c8727bfa",
+      "recorded_at": "2026-12-11T20:00:30.842055+00:00",
+      "run": "R0",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 18,
+      "collection": "/duty-timeout/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-timeout/check.ics": "\"87fb12629768ad0d457044c8f6460fe0249b94d75ca10855fe5abaf9a248b447\""
+      },
+      "evidence_id": "R0/duty-timeout/W0",
+      "hrefs": [
+        "/duty-timeout/check.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-12T10:00:00Z",
+          "href": "/duty-timeout/check.ics",
+          "recurrence_id": "20261212T090000Z",
+          "start": "2026-12-12T09:00:00Z",
+          "summary": "巡检班",
+          "uid": "duty-check"
+        }
+      ],
+      "raw_body_bytes": 641,
+      "raw_body_file": "raw/R0__duty-timeout__W0.xml",
+      "raw_body_sha256": "92b2ef66033a4548bba1f9f8290bec7c353e6851177127807ed311b00b2d7ca7",
+      "recorded_at": "2026-12-11T20:00:30.845497+00:00",
+      "run": "R0",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 20,
+      "collection": "/duty-rescan/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-rescan/rescan.ics": "\"3e858f4aa05f25ea721c2d59368d716d63afe85a4025194f052eaef13d3e40b2\""
+      },
+      "evidence_id": "R0/duty-rescan/W0",
+      "hrefs": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-07T11:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261207T090000Z",
+          "start": "2026-12-07T10:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        },
+        {
+          "end": "2026-12-09T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261209T090000Z",
+          "start": "2026-12-09T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        }
+      ],
+      "raw_body_bytes": 806,
+      "raw_body_file": "raw/R0__duty-rescan__W0.xml",
+      "raw_body_sha256": "68a2a028a2da924f90c86ea5fe3d3d4a69314d2045444b0b06f29344b464a042",
+      "recorded_at": "2026-12-11T20:00:30.848853+00:00",
+      "run": "R0",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 23,
+      "collection": "/duty-fixed/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-fixed/fixed.ics": "\"5f161183ecfafc945400c80b4240e8107967776f0eae06b535d7703fa5847e04\""
+      },
+      "evidence_id": "R1/duty-fixed/W1",
+      "hrefs": [
+        "/duty-fixed/fixed.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-14T16:00:00Z",
+          "href": "/duty-fixed/fixed.ics",
+          "recurrence_id": "20261214T080000Z",
+          "start": "2026-12-14T08:00:00Z",
+          "summary": "值班",
+          "uid": "duty-fixed"
+        }
+      ],
+      "raw_body_bytes": 636,
+      "raw_body_file": "raw/R1__duty-fixed__W1.xml",
+      "raw_body_sha256": "17350828e06a257a03ad5620e65946d7a058cd3b57195d66ad1d6e73d1e6c0b9",
+      "recorded_at": "2026-12-11T20:00:30.854400+00:00",
+      "run": "R1",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-21T00:00:00+00:00",
+      "window_id": "W1",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "call_seq": 25,
+      "collection": "/duty-move/",
+      "coverage": "covered",
+      "decision": "delta-gap-requery",
+      "error": null,
+      "etags": {
+        "/duty-move/move.ics": "\"52d3bc7fdd2bea3a3f2670b5e8ea31ade71dfdb32ad308eb1dd7e76d46ff1625\""
+      },
+      "evidence_id": "R1/duty-move/W0",
+      "hrefs": [
+        "/duty-move/move.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-07T10:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261207T090000Z",
+          "start": "2026-12-07T09:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        },
+        {
+          "end": "2026-12-09T10:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261209T090000Z",
+          "start": "2026-12-09T09:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        }
+      ],
+      "raw_body_bytes": 804,
+      "raw_body_file": "raw/R1__duty-move__W0.xml",
+      "raw_body_sha256": "e10d890394929eff1a2eaee2f3d0330d752eb5f3a802ee461e0f8b188d0f00fe",
+      "recorded_at": "2026-12-11T20:00:30.857991+00:00",
+      "run": "R1",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 26,
+      "collection": "/duty-move/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-move/move.ics": "\"52d3bc7fdd2bea3a3f2670b5e8ea31ade71dfdb32ad308eb1dd7e76d46ff1625\""
+      },
+      "evidence_id": "R1/duty-move/W1",
+      "hrefs": [
+        "/duty-move/move.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-14T10:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261214T090000Z",
+          "start": "2026-12-14T09:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        },
+        {
+          "end": "2026-12-16T15:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261216T090000Z",
+          "start": "2026-12-16T14:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        }
+      ],
+      "raw_body_bytes": 804,
+      "raw_body_file": "raw/R1__duty-move__W1.xml",
+      "raw_body_sha256": "d81e9e0831618eccf0b17adebfd71a6045ded83ddb39aeda7d3cf664df666710",
+      "recorded_at": "2026-12-11T20:00:30.860209+00:00",
+      "run": "R1",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-21T00:00:00+00:00",
+      "window_id": "W1",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "call_seq": 28,
+      "collection": "/duty-empty/",
+      "coverage": "empty",
+      "decision": "new-window",
+      "error": null,
+      "etags": {},
+      "evidence_id": "R1/duty-empty/W1",
+      "hrefs": [],
+      "occurrences": [],
+      "raw_body_bytes": 67,
+      "raw_body_file": "raw/R1__duty-empty__W1.xml",
+      "raw_body_sha256": "0211156b63a59611c4c641ed45e6ec822b801aa124347cbb769d30f8c13fbffe",
+      "recorded_at": "2026-12-11T20:00:30.862438+00:00",
+      "run": "R1",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-21T00:00:00+00:00",
+      "window_id": "W1",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "call_seq": 30,
+      "collection": "/duty-timeout/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-timeout/check.ics": "\"87fb12629768ad0d457044c8f6460fe0249b94d75ca10855fe5abaf9a248b447\""
+      },
+      "evidence_id": "R1/duty-timeout/W1",
+      "hrefs": [
+        "/duty-timeout/check.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-19T10:00:00Z",
+          "href": "/duty-timeout/check.ics",
+          "recurrence_id": "20261219T090000Z",
+          "start": "2026-12-19T09:00:00Z",
+          "summary": "巡检班",
+          "uid": "duty-check"
+        }
+      ],
+      "raw_body_bytes": 641,
+      "raw_body_file": "raw/R1__duty-timeout__W1.xml",
+      "raw_body_sha256": "94bb4a9467ee9f9e11b62b10f1aa94189bf6df1d35689e6667d308ccffaa84f4",
+      "recorded_at": "2026-12-11T20:00:30.865383+00:00",
+      "run": "R1",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-21T00:00:00+00:00",
+      "window_id": "W1",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "call_seq": 32,
+      "collection": "/duty-rescan/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-rescan/rescan.ics": "\"3e858f4aa05f25ea721c2d59368d716d63afe85a4025194f052eaef13d3e40b2\""
+      },
+      "evidence_id": "R1/duty-rescan/W1",
+      "hrefs": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-14T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261214T090000Z",
+          "start": "2026-12-14T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        },
+        {
+          "end": "2026-12-16T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261216T090000Z",
+          "start": "2026-12-16T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        }
+      ],
+      "raw_body_bytes": 806,
+      "raw_body_file": "raw/R1__duty-rescan__W1.xml",
+      "raw_body_sha256": "9f7fbdd68c53baa1c6a9eaea562fdf2d1410175ccab2e8d8eb96edb6a104937e",
+      "recorded_at": "2026-12-11T20:00:30.868642+00:00",
+      "run": "R1",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-21T00:00:00+00:00",
+      "window_id": "W1",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "call_seq": 38,
+      "collection": "/duty-rescan/",
+      "coverage": "covered",
+      "decision": "dead-token-rescan:stored sync token state expired",
+      "error": null,
+      "etags": {
+        "/duty-rescan/rescan.ics": "\"7c1693c24d172d5073492e73393de7122e281a9f4eeb88225856b9ec44de7ced\""
+      },
+      "evidence_id": "REOPEN-E/duty-rescan/W0",
+      "hrefs": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-07T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261207T090000Z",
+          "start": "2026-12-07T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        },
+        {
+          "end": "2026-12-09T15:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261209T090000Z",
+          "start": "2026-12-09T14:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        }
+      ],
+      "raw_body_bytes": 806,
+      "raw_body_file": "raw/REOPEN-E__duty-rescan__W0.xml",
+      "raw_body_sha256": "93c56960143935384ffd6b308a89ea347881e08007fea25b896b09b762adc4ea",
+      "recorded_at": "2026-12-11T20:00:30.878570+00:00",
+      "run": "REOPEN-E",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-14T00:00:00+00:00",
+      "window_id": "W0",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-07T00:00:00+00:00"
+    },
+    {
+      "call_seq": 39,
+      "collection": "/duty-rescan/",
+      "coverage": "covered",
+      "decision": "dead-token-rescan:stored sync token state expired",
+      "error": null,
+      "etags": {
+        "/duty-rescan/rescan.ics": "\"7c1693c24d172d5073492e73393de7122e281a9f4eeb88225856b9ec44de7ced\""
+      },
+      "evidence_id": "REOPEN-E/duty-rescan/W1",
+      "hrefs": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-14T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261214T090000Z",
+          "start": "2026-12-14T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        },
+        {
+          "end": "2026-12-16T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261216T090000Z",
+          "start": "2026-12-16T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        }
+      ],
+      "raw_body_bytes": 806,
+      "raw_body_file": "raw/REOPEN-E__duty-rescan__W1.xml",
+      "raw_body_sha256": "3620566f2ebecebc87353487bafde08a3f9b6c8d436628826b7b6c31eaacab42",
+      "recorded_at": "2026-12-11T20:00:30.881197+00:00",
+      "run": "REOPEN-E",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-21T00:00:00+00:00",
+      "window_id": "W1",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-14T00:00:00+00:00"
+    },
+    {
+      "call_seq": 41,
+      "collection": "/duty-fixed/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-fixed/fixed.ics": "\"5f161183ecfafc945400c80b4240e8107967776f0eae06b535d7703fa5847e04\""
+      },
+      "evidence_id": "R2/duty-fixed/W2",
+      "hrefs": [
+        "/duty-fixed/fixed.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-21T16:00:00Z",
+          "href": "/duty-fixed/fixed.ics",
+          "recurrence_id": "20261221T080000Z",
+          "start": "2026-12-21T08:00:00Z",
+          "summary": "值班",
+          "uid": "duty-fixed"
+        }
+      ],
+      "raw_body_bytes": 636,
+      "raw_body_file": "raw/R2__duty-fixed__W2.xml",
+      "raw_body_sha256": "ea5715d01fcad4e18ecaabdf224262927bddec1451f567634ee33132acf4627b",
+      "recorded_at": "2026-12-11T20:00:30.884788+00:00",
+      "run": "R2",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-28T00:00:00+00:00",
+      "window_id": "W2",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-21T00:00:00+00:00"
+    },
+    {
+      "call_seq": 43,
+      "collection": "/duty-move/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-move/move.ics": "\"52d3bc7fdd2bea3a3f2670b5e8ea31ade71dfdb32ad308eb1dd7e76d46ff1625\""
+      },
+      "evidence_id": "R2/duty-move/W2",
+      "hrefs": [
+        "/duty-move/move.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-21T10:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261221T090000Z",
+          "start": "2026-12-21T09:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        },
+        {
+          "end": "2026-12-23T10:00:00Z",
+          "href": "/duty-move/move.ics",
+          "recurrence_id": "20261223T090000Z",
+          "start": "2026-12-23T09:00:00Z",
+          "summary": "机动班",
+          "uid": "duty-move"
+        }
+      ],
+      "raw_body_bytes": 804,
+      "raw_body_file": "raw/R2__duty-move__W2.xml",
+      "raw_body_sha256": "d118ddf277f1fc305b22ce3eec1a0d70bb5632b3e290ec80f4a8b44cd3f5521b",
+      "recorded_at": "2026-12-11T20:00:30.888106+00:00",
+      "run": "R2",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-28T00:00:00+00:00",
+      "window_id": "W2",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-21T00:00:00+00:00"
+    },
+    {
+      "call_seq": 45,
+      "collection": "/duty-empty/",
+      "coverage": "empty",
+      "decision": "new-window",
+      "error": null,
+      "etags": {},
+      "evidence_id": "R2/duty-empty/W2",
+      "hrefs": [],
+      "occurrences": [],
+      "raw_body_bytes": 67,
+      "raw_body_file": "raw/R2__duty-empty__W2.xml",
+      "raw_body_sha256": "0211156b63a59611c4c641ed45e6ec822b801aa124347cbb769d30f8c13fbffe",
+      "recorded_at": "2026-12-11T20:00:30.890623+00:00",
+      "run": "R2",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-28T00:00:00+00:00",
+      "window_id": "W2",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-21T00:00:00+00:00"
+    },
+    {
+      "call_seq": 47,
+      "collection": "/duty-timeout/",
+      "coverage": "timeout",
+      "decision": "new-window",
+      "error": "timeout: injected endpoint read timeout",
+      "etags": {},
+      "evidence_id": "R2/duty-timeout/W2",
+      "hrefs": [],
+      "occurrences": [],
+      "raw_body_bytes": 0,
+      "raw_body_file": "raw/R2__duty-timeout__W2.xml",
+      "raw_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "recorded_at": "2026-12-11T20:00:30.892185+00:00",
+      "run": "R2",
+      "status": null,
+      "supersedes": null,
+      "window_end": "2026-12-28T00:00:00+00:00",
+      "window_id": "W2",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-21T00:00:00+00:00"
+    },
+    {
+      "call_seq": 49,
+      "collection": "/duty-rescan/",
+      "coverage": "covered",
+      "decision": "new-window",
+      "error": null,
+      "etags": {
+        "/duty-rescan/rescan.ics": "\"7c1693c24d172d5073492e73393de7122e281a9f4eeb88225856b9ec44de7ced\""
+      },
+      "evidence_id": "R2/duty-rescan/W2",
+      "hrefs": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-21T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261221T090000Z",
+          "start": "2026-12-21T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        },
+        {
+          "end": "2026-12-23T10:00:00Z",
+          "href": "/duty-rescan/rescan.ics",
+          "recurrence_id": "20261223T090000Z",
+          "start": "2026-12-23T09:00:00Z",
+          "summary": "值班",
+          "uid": "duty-rescan"
+        }
+      ],
+      "raw_body_bytes": 806,
+      "raw_body_file": "raw/R2__duty-rescan__W2.xml",
+      "raw_body_sha256": "111f9b39f8b9a1d24fc7cb4cbfbe2a4ec465693d0586b5a3fce40f322b7e6362",
+      "recorded_at": "2026-12-11T20:00:30.895611+00:00",
+      "run": "R2",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-28T00:00:00+00:00",
+      "window_id": "W2",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-21T00:00:00+00:00"
+    },
+    {
+      "call_seq": 50,
+      "collection": "/duty-timeout/",
+      "coverage": "covered",
+      "decision": "targeted-gap-reopen",
+      "error": null,
+      "etags": {
+        "/duty-timeout/check.ics": "\"87fb12629768ad0d457044c8f6460fe0249b94d75ca10855fe5abaf9a248b447\""
+      },
+      "evidence_id": "R2-GAP/duty-timeout/W2",
+      "hrefs": [
+        "/duty-timeout/check.ics"
+      ],
+      "occurrences": [
+        {
+          "end": "2026-12-26T10:00:00Z",
+          "href": "/duty-timeout/check.ics",
+          "recurrence_id": "20261226T090000Z",
+          "start": "2026-12-26T09:00:00Z",
+          "summary": "巡检班",
+          "uid": "duty-check"
+        }
+      ],
+      "raw_body_bytes": 641,
+      "raw_body_file": "raw/R2-GAP__duty-timeout__W2.xml",
+      "raw_body_sha256": "048d25c743d31fdffa06e76a4b5a12a153a5acccc6a7a499eb44083aa0b06ee8",
+      "recorded_at": "2026-12-11T20:00:30.897686+00:00",
+      "run": "R2-GAP",
+      "status": 207,
+      "supersedes": null,
+      "window_end": "2026-12-28T00:00:00+00:00",
+      "window_id": "W2",
+      "window_span_days": 7.0,
+      "window_start": "2026-12-21T00:00:00+00:00"
+    }
+  ],
+  "runs": [
+    {
+      "note": "baseline cached Sunday report",
+      "run_id": "R0",
+      "started_at": "2026-12-11T20:00:30.831126+00:00",
+      "target_window": "W0"
+    },
+    {
+      "note": "publish next week",
+      "run_id": "R1",
+      "started_at": "2026-12-11T20:00:30.851697+00:00",
+      "target_window": "W1"
+    },
+    {
+      "note": "dead change number recovery for duty-rescan",
+      "run_id": "REOPEN-E",
+      "started_at": "2026-12-11T20:00:30.871590+00:00",
+      "target_window": "W0+W1"
+    },
+    {
+      "note": "week-after-next; timeout control",
+      "run_id": "R2",
+      "started_at": "2026-12-11T20:00:30.881981+00:00",
+      "target_window": "W2"
+    }
+  ],
+  "schema": "duty-rollover-evidence/1",
+  "sync_evidence": [
+    {
+      "attempt": 1,
+      "call_seq": 11,
+      "changes": [
+        "/duty-fixed/fixed.ics"
+      ],
+      "collection": "/duty-fixed/",
+      "error_kind": null,
+      "evidence_id": "R0/duty-fixed/sync-1",
+      "raw_body_file": "raw/R0__duty-fixed__sync-1.xml",
+      "raw_body_sha256": "62b692188990599d233ffa483181fa489a7d5abc53b471ee32f8dabd6777120f",
+      "recorded_at": "2026-12-11T20:00:30.832584+00:00",
+      "response_token": "http://radicale.org/ns/sync/d57a1258fd15d75558e6db4d2b24016d1e43c183777bf1a0f73da01b682a54c6",
+      "run": "R0",
+      "sent_token_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 207
+    },
+    {
+      "attempt": 1,
+      "call_seq": 13,
+      "changes": [
+        "/duty-move/move.ics"
+      ],
+      "collection": "/duty-move/",
+      "error_kind": null,
+      "evidence_id": "R0/duty-move/sync-1",
+      "raw_body_file": "raw/R0__duty-move__sync-1.xml",
+      "raw_body_sha256": "eb492bcbed777c2883c049534c7b9498fe9ff91856dfebfe5ffbfbfc61375f52",
+      "recorded_at": "2026-12-11T20:00:30.836702+00:00",
+      "response_token": "http://radicale.org/ns/sync/9de04925a1dcdcc3f2ebd3ff777c0437bed422e13375915656037539d7b3e017",
+      "run": "R0",
+      "sent_token_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 207
+    },
+    {
+      "attempt": 1,
+      "call_seq": 15,
+      "changes": [
+        "/duty-empty/old.ics"
+      ],
+      "collection": "/duty-empty/",
+      "error_kind": null,
+      "evidence_id": "R0/duty-empty/sync-1",
+      "raw_body_file": "raw/R0__duty-empty__sync-1.xml",
+      "raw_body_sha256": "8eee5bdc85f5a4bec8513696005251a582a422ed0418e2bf58aef398fec92324",
+      "recorded_at": "2026-12-11T20:00:30.840625+00:00",
+      "response_token": "http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c",
+      "run": "R0",
+      "sent_token_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 207
+    },
+    {
+      "attempt": 1,
+      "call_seq": 17,
+      "changes": [
+        "/duty-timeout/check.ics"
+      ],
+      "collection": "/duty-timeout/",
+      "error_kind": null,
+      "evidence_id": "R0/duty-timeout/sync-1",
+      "raw_body_file": "raw/R0__duty-timeout__sync-1.xml",
+      "raw_body_sha256": "1629753faef7d07bb94722a65e4424451a6b415922e13ff8fb10320fa185cc86",
+      "recorded_at": "2026-12-11T20:00:30.843321+00:00",
+      "response_token": "http://radicale.org/ns/sync/9a261f6d9409f0099de4b8959015000ec987f5345c4f209aaaa64875b1d60f45",
+      "run": "R0",
+      "sent_token_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 207
+    },
+    {
+      "attempt": 1,
+      "call_seq": 19,
+      "changes": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "collection": "/duty-rescan/",
+      "error_kind": null,
+      "evidence_id": "R0/duty-rescan/sync-1",
+      "raw_body_file": "raw/R0__duty-rescan__sync-1.xml",
+      "raw_body_sha256": "69a930258549415894e56579911d50f0ee38b345276a25a5c6ae4377208120be",
+      "recorded_at": "2026-12-11T20:00:30.846724+00:00",
+      "response_token": "http://radicale.org/ns/sync/01d604cb165a6371953f90a6b8629d9cfbab5bed03d5928ccf8597345b14efd6",
+      "run": "R0",
+      "sent_token_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 207
+    },
+    {
+      "attempt": 2,
+      "call_seq": 22,
+      "changes": [],
+      "collection": "/duty-fixed/",
+      "error_kind": null,
+      "evidence_id": "R1/duty-fixed/sync-2",
+      "raw_body_file": "raw/R1__duty-fixed__sync-2.xml",
+      "raw_body_sha256": "fff3b4f8affb43893112fec5f24e675ce9e37a1ed6f2cf6a1a96dd9977d15c84",
+      "recorded_at": "2026-12-11T20:00:30.852562+00:00",
+      "response_token": "http://radicale.org/ns/sync/d57a1258fd15d75558e6db4d2b24016d1e43c183777bf1a0f73da01b682a54c6",
+      "run": "R1",
+      "sent_token_sha256": "0431a8aa8ae13b7d82e19fa4c32957cfc8dd8406e216ad42c20b7851f8dbc87e",
+      "status": 207
+    },
+    {
+      "attempt": 2,
+      "call_seq": 24,
+      "changes": [
+        "/duty-move/move.ics"
+      ],
+      "collection": "/duty-move/",
+      "error_kind": null,
+      "evidence_id": "R1/duty-move/sync-2",
+      "raw_body_file": "raw/R1__duty-move__sync-2.xml",
+      "raw_body_sha256": "80a82df4f74836059aaf9d1e21da1c75d61cb5c0b1be53618fe50f3425e1c230",
+      "recorded_at": "2026-12-11T20:00:30.855661+00:00",
+      "response_token": "http://radicale.org/ns/sync/1566a315bb3c5dc675b266dbef911fbbea088df0fa9366360b9795849485d36a",
+      "run": "R1",
+      "sent_token_sha256": "e46338d111417aff14f1bae067f32fe68048ced2a0686cd5362e676da372250e",
+      "status": 207
+    },
+    {
+      "attempt": 2,
+      "call_seq": 27,
+      "changes": [],
+      "collection": "/duty-empty/",
+      "error_kind": null,
+      "evidence_id": "R1/duty-empty/sync-2",
+      "raw_body_file": "raw/R1__duty-empty__sync-2.xml",
+      "raw_body_sha256": "755d1f164d159b973b2ff1e6d6e1f4e807690b3436d4dceb5b67d82b47569f5e",
+      "recorded_at": "2026-12-11T20:00:30.861204+00:00",
+      "response_token": "http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c",
+      "run": "R1",
+      "sent_token_sha256": "76db992a691e1f839883f077891a8b5a084769cba5ae04407e6362061c2af559",
+      "status": 207
+    },
+    {
+      "attempt": 2,
+      "call_seq": 29,
+      "changes": [],
+      "collection": "/duty-timeout/",
+      "error_kind": null,
+      "evidence_id": "R1/duty-timeout/sync-2",
+      "raw_body_file": "raw/R1__duty-timeout__sync-2.xml",
+      "raw_body_sha256": "552c3e249a8f5a25dc0dbca994a80964e2963ccd53b5d9ec0bf22dcf131c93c1",
+      "recorded_at": "2026-12-11T20:00:30.863335+00:00",
+      "response_token": "http://radicale.org/ns/sync/9a261f6d9409f0099de4b8959015000ec987f5345c4f209aaaa64875b1d60f45",
+      "run": "R1",
+      "sent_token_sha256": "e013525beec5667c721832284e54a9bd3fa63c27e925f325ae2de72aedcc3ed7",
+      "status": 207
+    },
+    {
+      "attempt": 2,
+      "call_seq": 31,
+      "changes": [],
+      "collection": "/duty-rescan/",
+      "error_kind": null,
+      "evidence_id": "R1/duty-rescan/sync-2",
+      "raw_body_file": "raw/R1__duty-rescan__sync-2.xml",
+      "raw_body_sha256": "083a36bd427acccd68a1f89ce0457f87343e0661eb3b55ce4533169931971787",
+      "recorded_at": "2026-12-11T20:00:30.866271+00:00",
+      "response_token": "http://radicale.org/ns/sync/01d604cb165a6371953f90a6b8629d9cfbab5bed03d5928ccf8597345b14efd6",
+      "run": "R1",
+      "sent_token_sha256": "2215a921ac44bc2266828fed5c525b7124e36e3fcd43801d93dd35991b1663f0",
+      "status": 207
+    },
+    {
+      "attempt": 3,
+      "call_seq": 35,
+      "changes": [],
+      "collection": "/duty-rescan/",
+      "error_kind": "valid-sync-token",
+      "evidence_id": "REOPEN-E/duty-rescan/sync-3",
+      "raw_body_file": "raw/REOPEN-E__duty-rescan__sync-3.xml",
+      "raw_body_sha256": "91f690f805acc9b00ca8592f04f2d2994b7ccd590d459e41893c4f41daae8e52",
+      "recorded_at": "2026-12-11T20:00:30.873295+00:00",
+      "response_token": null,
+      "run": "REOPEN-E",
+      "sent_token_sha256": "2215a921ac44bc2266828fed5c525b7124e36e3fcd43801d93dd35991b1663f0",
+      "status": 403
+    },
+    {
+      "attempt": 4,
+      "call_seq": 37,
+      "changes": [
+        "/duty-rescan/rescan.ics"
+      ],
+      "collection": "/duty-rescan/",
+      "error_kind": null,
+      "evidence_id": "REOPEN-E/duty-rescan/sync-4",
+      "raw_body_file": "raw/REOPEN-E__duty-rescan__sync-4.xml",
+      "raw_body_sha256": "138fc11d77aa960c667df9d3a78e86815b07a3dfe53571909320ef3e449d1d94",
+      "recorded_at": "2026-12-11T20:00:30.876078+00:00",
+      "response_token": "http://radicale.org/ns/sync/7929ea66afc2f8a9a36a25421f891da29f2109c3fbaf9e7ee43459d3fb7f304c",
+      "run": "REOPEN-E",
+      "sent_token_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 207
+    },
+    {
+      "attempt": 3,
+      "call_seq": 40,
+      "changes": [],
+      "collection": "/duty-fixed/",
+      "error_kind": null,
+      "evidence_id": "R2/duty-fixed/sync-3",
+      "raw_body_file": "raw/R2__duty-fixed__sync-3.xml",
+      "raw_body_sha256": "fff3b4f8affb43893112fec5f24e675ce9e37a1ed6f2cf6a1a96dd9977d15c84",
+      "recorded_at": "2026-12-11T20:00:30.882922+00:00",
+      "response_token": "http://radicale.org/ns/sync/d57a1258fd15d75558e6db4d2b24016d1e43c183777bf1a0f73da01b682a54c6",
+      "run": "R2",
+      "sent_token_sha256": "0431a8aa8ae13b7d82e19fa4c32957cfc8dd8406e216ad42c20b7851f8dbc87e",
+      "status": 207
+    },
+    {
+      "attempt": 3,
+      "call_seq": 42,
+      "changes": [],
+      "collection": "/duty-move/",
+      "error_kind": null,
+      "evidence_id": "R2/duty-move/sync-3",
+      "raw_body_file": "raw/R2__duty-move__sync-3.xml",
+      "raw_body_sha256": "13aab7e1a5462c9a66b41693972d7fa8182b110585ef8d6c803c9d4d270b83a7",
+      "recorded_at": "2026-12-11T20:00:30.885727+00:00",
+      "response_token": "http://radicale.org/ns/sync/1566a315bb3c5dc675b266dbef911fbbea088df0fa9366360b9795849485d36a",
+      "run": "R2",
+      "sent_token_sha256": "5ef113c112a89a715455d9d371b32bf3b59bd95f3b1126f5894e842028704f5f",
+      "status": 207
+    },
+    {
+      "attempt": 3,
+      "call_seq": 44,
+      "changes": [],
+      "collection": "/duty-empty/",
+      "error_kind": null,
+      "evidence_id": "R2/duty-empty/sync-3",
+      "raw_body_file": "raw/R2__duty-empty__sync-3.xml",
+      "raw_body_sha256": "755d1f164d159b973b2ff1e6d6e1f4e807690b3436d4dceb5b67d82b47569f5e",
+      "recorded_at": "2026-12-11T20:00:30.889342+00:00",
+      "response_token": "http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c",
+      "run": "R2",
+      "sent_token_sha256": "76db992a691e1f839883f077891a8b5a084769cba5ae04407e6362061c2af559",
+      "status": 207
+    },
+    {
+      "attempt": 3,
+      "call_seq": 46,
+      "changes": [],
+      "collection": "/duty-timeout/",
+      "error_kind": null,
+      "evidence_id": "R2/duty-timeout/sync-3",
+      "raw_body_file": "raw/R2__duty-timeout__sync-3.xml",
+      "raw_body_sha256": "552c3e249a8f5a25dc0dbca994a80964e2963ccd53b5d9ec0bf22dcf131c93c1",
+      "recorded_at": "2026-12-11T20:00:30.891587+00:00",
+      "response_token": "http://radicale.org/ns/sync/9a261f6d9409f0099de4b8959015000ec987f5345c4f209aaaa64875b1d60f45",
+      "run": "R2",
+      "sent_token_sha256": "e013525beec5667c721832284e54a9bd3fa63c27e925f325ae2de72aedcc3ed7",
+      "status": 207
+    },
+    {
+      "attempt": 5,
+      "call_seq": 48,
+      "changes": [],
+      "collection": "/duty-rescan/",
+      "error_kind": null,
+      "evidence_id": "R2/duty-rescan/sync-5",
+      "raw_body_file": "raw/R2__duty-rescan__sync-5.xml",
+      "raw_body_sha256": "ba0c12305e00531eebacbc439087a4ba6b4f612a8ee83902f8e70e4ecd619758",
+      "recorded_at": "2026-12-11T20:00:30.893114+00:00",
+      "response_token": "http://radicale.org/ns/sync/7929ea66afc2f8a9a36a25421f891da29f2109c3fbaf9e7ee43459d3fb7f304c",
+      "run": "R2",
+      "sent_token_sha256": "379af5840e3fb0de6a46b3a363e12cac5cdaaab989b12c2b0202859131afe577",
+      "status": 207
+    }
+  ]
+}

@@ -1,0 +1,871 @@
+[
+  {
+    "seq": 1,
+    "category": "seed",
+    "run": "SEED",
+    "method": "MKCALENDAR",
+    "path": "/duty-fixed/",
+    "status": 201,
+    "elapsed_ms": 0,
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": null,
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 2,
+    "category": "seed",
+    "run": "SEED",
+    "method": "MKCALENDAR",
+    "path": "/duty-move/",
+    "status": 201,
+    "elapsed_ms": 0,
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": null,
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 3,
+    "category": "seed",
+    "run": "SEED",
+    "method": "MKCALENDAR",
+    "path": "/duty-empty/",
+    "status": 201,
+    "elapsed_ms": 0,
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": null,
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 4,
+    "category": "seed",
+    "run": "SEED",
+    "method": "MKCALENDAR",
+    "path": "/duty-timeout/",
+    "status": 201,
+    "elapsed_ms": 0,
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": null,
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 5,
+    "category": "seed",
+    "run": "SEED",
+    "method": "MKCALENDAR",
+    "path": "/duty-rescan/",
+    "status": 201,
+    "elapsed_ms": 0,
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": null,
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 6,
+    "category": "seed",
+    "run": "SEED",
+    "method": "PUT",
+    "path": "/duty-fixed/fixed.ics",
+    "status": 201,
+    "elapsed_ms": 2,
+    "request_sha256": "c55da950d5d42d4d8b2053bdaf600729c6cb17bf845607c1786c0110c5276001",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-fixed\nDTSTAMP:20261201T000000Z\nDTSTART:20260105T080000Z\nDTEND:20260105T160000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO\nSUMMARY:值班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 7,
+    "category": "seed",
+    "run": "SEED",
+    "method": "PUT",
+    "path": "/duty-move/move.ics",
+    "status": 201,
+    "elapsed_ms": 1,
+    "request_sha256": "3e22dbd33bf0e7caa26b32c671b46843b83ce1da1c0f35822a32c409b6597cc7",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-move\nDTSTAMP:20261201T000000Z\nDTSTART:20260105T090000Z\nDTEND:20260105T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\nSUMMARY:机动班\nEND:VEVENT\n\nBEGIN:VEVENT\nUID:duty-move\nDTSTAMP:20261201T000000Z\nRECURRENCE-ID:20261207T090000Z\nDTSTART:20261207T140000Z\nDTEND:20261207T150000Z\nSUMMARY:机动班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 8,
+    "category": "seed",
+    "run": "SEED",
+    "method": "PUT",
+    "path": "/duty-empty/old.ics",
+    "status": 201,
+    "elapsed_ms": 1,
+    "request_sha256": "757676114fdbc607bce2b79ad1534e445053266f774172c13d70b0516fd76b88",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-empty-old\nDTSTAMP:20261201T000000Z\nDTSTART:20261209T090000Z\nDTEND:20261209T100000Z\nSUMMARY:历史班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 9,
+    "category": "seed",
+    "run": "SEED",
+    "method": "PUT",
+    "path": "/duty-timeout/check.ics",
+    "status": 201,
+    "elapsed_ms": 1,
+    "request_sha256": "2e772633a26da0105447ba8143032d068a3ed2493ea43a29fb9851a5d08296a6",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-check\nDTSTAMP:20261201T000000Z\nDTSTART:20260103T090000Z\nDTEND:20260103T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=SA\nSUMMARY:巡检班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 10,
+    "category": "seed",
+    "run": "SEED",
+    "method": "PUT",
+    "path": "/duty-rescan/rescan.ics",
+    "status": 201,
+    "elapsed_ms": 2,
+    "request_sha256": "0777ca64cc41eed4dcf3f7f467a4b2d79d34e1ac33e71eb45f646d264e4b4b1b",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-rescan\nDTSTAMP:20261201T000000Z\nDTSTART:20260105T090000Z\nDTEND:20260105T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\nSUMMARY:值班\nEND:VEVENT\n\nBEGIN:VEVENT\nUID:duty-rescan\nDTSTAMP:20261201T000000Z\nRECURRENCE-ID:20261207T090000Z\nDTSTART:20261207T100000Z\nDTEND:20261207T110000Z\nSUMMARY:值班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 11,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "1060b121ca1bad377c30ad68a8a57b965fa0959b7201a96065f6ccc32bf2eaea",
+    "response_sha256": "62b692188990599d233ffa483181fa489a7d5abc53b471ee32f8dabd6777120f",
+    "response_bytes": 402,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 12,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 2,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "11d1289f175323029cda197b4be48de870b008e4181364930be0630c5088eb09",
+    "response_bytes": 636,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 13,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "1060b121ca1bad377c30ad68a8a57b965fa0959b7201a96065f6ccc32bf2eaea",
+    "response_sha256": "eb492bcbed777c2883c049534c7b9498fe9ff91856dfebfe5ffbfbfc61375f52",
+    "response_bytes": 400,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 14,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "11798ff03a0bd0f093ad4fbd08761284e3d1dc32485eb60da051670105de4abc",
+    "response_bytes": 804,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 15,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "1060b121ca1bad377c30ad68a8a57b965fa0959b7201a96065f6ccc32bf2eaea",
+    "response_sha256": "8eee5bdc85f5a4bec8513696005251a582a422ed0418e2bf58aef398fec92324",
+    "response_bytes": 400,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 16,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "32da060df4e8a7bef56d580d36c980382572f8e4ce8fae5c8e89f1b3c8727bfa",
+    "response_bytes": 609,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 17,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "1060b121ca1bad377c30ad68a8a57b965fa0959b7201a96065f6ccc32bf2eaea",
+    "response_sha256": "1629753faef7d07bb94722a65e4424451a6b415922e13ff8fb10320fa185cc86",
+    "response_bytes": 404,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 18,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "92b2ef66033a4548bba1f9f8290bec7c353e6851177127807ed311b00b2d7ca7",
+    "response_bytes": 641,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 19,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "1060b121ca1bad377c30ad68a8a57b965fa0959b7201a96065f6ccc32bf2eaea",
+    "response_sha256": "69a930258549415894e56579911d50f0ee38b345276a25a5c6ae4377208120be",
+    "response_bytes": 404,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 20,
+    "category": "plan",
+    "run": "R0",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "68a2a028a2da924f90c86ea5fe3d3d4a69314d2045444b0b06f29344b464a042",
+    "response_bytes": 806,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 21,
+    "category": "mutation",
+    "run": "M1",
+    "method": "PUT",
+    "path": "/duty-move/move.ics",
+    "status": 204,
+    "elapsed_ms": 2,
+    "request_sha256": "7f0efb5be1e794e2bf8e9669edef15ff763300198c35c7a5b2bbcc2be88c8a03",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-move\nDTSTAMP:20261201T000000Z\nDTSTART:20260105T090000Z\nDTEND:20260105T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\nSUMMARY:机动班\nEND:VEVENT\n\nBEGIN:VEVENT\nUID:duty-move\nDTSTAMP:20261201T000000Z\nRECURRENCE-ID:20261216T090000Z\nDTSTART:20261216T140000Z\nDTEND:20261216T150000Z\nSUMMARY:机动班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 22,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "7c845555716649a7ab36bdd502de92f708cb39a8882f3d5d49834fbc5f5b2ae3",
+    "response_sha256": "fff3b4f8affb43893112fec5f24e675ce9e37a1ed6f2cf6a1a96dd9977d15c84",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/d57a1258fd15d75558e6db4d2b24016d1e43c183777bf1a0f73da01b682a54c6</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 23,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "303320afb8db26d981202cef5aa62683aab9a48b29a8e99cf9277da477d40c25",
+    "response_sha256": "17350828e06a257a03ad5620e65946d7a058cd3b57195d66ad1d6e73d1e6c0b9",
+    "response_bytes": 636,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 24,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "1daab7ea2ebc0a1fe5f5efbc2c283c1d8d1b8e5c8ba90aae8167ab46d2a88cbf",
+    "response_sha256": "80a82df4f74836059aaf9d1e21da1c75d61cb5c0b1be53618fe50f3425e1c230",
+    "response_bytes": 400,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/9de04925a1dcdcc3f2ebd3ff777c0437bed422e13375915656037539d7b3e017</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 25,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "e10d890394929eff1a2eaee2f3d0330d752eb5f3a802ee461e0f8b188d0f00fe",
+    "response_bytes": 804,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 26,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "303320afb8db26d981202cef5aa62683aab9a48b29a8e99cf9277da477d40c25",
+    "response_sha256": "d81e9e0831618eccf0b17adebfd71a6045ded83ddb39aeda7d3cf664df666710",
+    "response_bytes": 804,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 27,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "474c7cec2b934c882ed9745bea3a044db4082425283b6152e28b5cb7532e9737",
+    "response_sha256": "755d1f164d159b973b2ff1e6d6e1f4e807690b3436d4dceb5b67d82b47569f5e",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 28,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "303320afb8db26d981202cef5aa62683aab9a48b29a8e99cf9277da477d40c25",
+    "response_sha256": "0211156b63a59611c4c641ed45e6ec822b801aa124347cbb769d30f8c13fbffe",
+    "response_bytes": 67,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 29,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "2bad0588e76661d1f117554d0dc4a3601a67dd7a9c51f00baff76fb5046bf086",
+    "response_sha256": "552c3e249a8f5a25dc0dbca994a80964e2963ccd53b5d9ec0bf22dcf131c93c1",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/9a261f6d9409f0099de4b8959015000ec987f5345c4f209aaaa64875b1d60f45</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 30,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "303320afb8db26d981202cef5aa62683aab9a48b29a8e99cf9277da477d40c25",
+    "response_sha256": "94bb4a9467ee9f9e11b62b10f1aa94189bf6df1d35689e6667d308ccffaa84f4",
+    "response_bytes": 641,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 31,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "bc504618ce73127ffb93d76084526aca9cbd55644c7e57b82adc8d9e8a8dcee0",
+    "response_sha256": "083a36bd427acccd68a1f89ce0457f87343e0661eb3b55ce4533169931971787",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/01d604cb165a6371953f90a6b8629d9cfbab5bed03d5928ccf8597345b14efd6</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 32,
+    "category": "plan",
+    "run": "R1",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "303320afb8db26d981202cef5aa62683aab9a48b29a8e99cf9277da477d40c25",
+    "response_sha256": "9f7fbdd68c53baa1c6a9eaea562fdf2d1410175ccab2e8d8eb96edb6a104937e",
+    "response_bytes": 806,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 33,
+    "category": "probe",
+    "run": "PROBE-CTAG",
+    "method": "PROPFIND",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "da3fd74fd5e26dd17b7b03572ad1b4a79d66a45c302016fcca46ce82924bf9ce",
+    "response_sha256": "0a5d3004580a03df096501213649bd419f686733c97e27fac46f2ae3ccec6e8d",
+    "response_bytes": 466,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:propfind xmlns:D=\"DAV:\" xmlns:CS=\"http://calendarserver.org/ns/\">\r\n  <D:prop>\r\n    <CS:getctag/>\r\n    <D:sync-token/>\r\n  </D:prop>\r\n</D:propfind>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Depth": "0"
+    }
+  },
+  {
+    "seq": 34,
+    "category": "mutation",
+    "run": "M2",
+    "method": "PUT",
+    "path": "/duty-rescan/rescan.ics",
+    "status": 204,
+    "elapsed_ms": 1,
+    "request_sha256": "66bc026b5626eca540cae315664c391d2f126c84a439b6460faefadd8bad487a",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": null,
+    "request_body": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GSB1109//Duty Rollover Verify//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:duty-rescan\nDTSTAMP:20261201T000000Z\nDTSTART:20260105T090000Z\nDTEND:20260105T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\nSUMMARY:值班\nEND:VEVENT\n\nBEGIN:VEVENT\nUID:duty-rescan\nDTSTAMP:20261201T000000Z\nRECURRENCE-ID:20261209T090000Z\nDTSTART:20261209T140000Z\nDTEND:20261209T150000Z\nSUMMARY:值班\nEND:VEVENT\n\nEND:VCALENDAR\n",
+    "request_headers": {
+      "Content-Type": "text/calendar; charset=utf-8"
+    }
+  },
+  {
+    "seq": 35,
+    "category": "plan",
+    "run": "REOPEN-E",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 403,
+    "elapsed_ms": 1,
+    "request_sha256": "bc504618ce73127ffb93d76084526aca9cbd55644c7e57b82adc8d9e8a8dcee0",
+    "response_sha256": "91f690f805acc9b00ca8592f04f2d2994b7ccd590d459e41893c4f41daae8e52",
+    "response_bytes": 87,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/01d604cb165a6371953f90a6b8629d9cfbab5bed03d5928ccf8597345b14efd6</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 36,
+    "category": "probe",
+    "run": "PROBE-OLD-TOKEN",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 403,
+    "elapsed_ms": 1,
+    "request_sha256": "bc504618ce73127ffb93d76084526aca9cbd55644c7e57b82adc8d9e8a8dcee0",
+    "response_sha256": "91f690f805acc9b00ca8592f04f2d2994b7ccd590d459e41893c4f41daae8e52",
+    "response_bytes": 87,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/01d604cb165a6371953f90a6b8629d9cfbab5bed03d5928ccf8597345b14efd6</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 37,
+    "category": "plan",
+    "run": "REOPEN-E",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "1060b121ca1bad377c30ad68a8a57b965fa0959b7201a96065f6ccc32bf2eaea",
+    "response_sha256": "138fc11d77aa960c667df9d3a78e86815b07a3dfe53571909320ef3e449d1d94",
+    "response_bytes": 404,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 38,
+    "category": "plan",
+    "run": "REOPEN-E",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "3e8e18259afadd337b95fa3ed135acf245a4688816d324ecfbc5d74432792a83",
+    "response_sha256": "93c56960143935384ffd6b308a89ea347881e08007fea25b896b09b762adc4ea",
+    "response_bytes": 806,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261207T000000Z\" end=\"20261214T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 39,
+    "category": "plan",
+    "run": "REOPEN-E",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "303320afb8db26d981202cef5aa62683aab9a48b29a8e99cf9277da477d40c25",
+    "response_sha256": "3620566f2ebecebc87353487bafde08a3f9b6c8d436628826b7b6c31eaacab42",
+    "response_bytes": 806,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261214T000000Z\" end=\"20261221T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 40,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "7c845555716649a7ab36bdd502de92f708cb39a8882f3d5d49834fbc5f5b2ae3",
+    "response_sha256": "fff3b4f8affb43893112fec5f24e675ce9e37a1ed6f2cf6a1a96dd9977d15c84",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/d57a1258fd15d75558e6db4d2b24016d1e43c183777bf1a0f73da01b682a54c6</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 41,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "30178a86036ba41f53f548ee81bcda90cb67c4683c1160fd48428ed5a3a38022",
+    "response_sha256": "ea5715d01fcad4e18ecaabdf224262927bddec1451f567634ee33132acf4627b",
+    "response_bytes": 636,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 42,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "0fd833860b4b7f24af5a35385bf46a0fcb85772970161934154a280358f70aaf",
+    "response_sha256": "13aab7e1a5462c9a66b41693972d7fa8182b110585ef8d6c803c9d4d270b83a7",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/1566a315bb3c5dc675b266dbef911fbbea088df0fa9366360b9795849485d36a</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 43,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "30178a86036ba41f53f548ee81bcda90cb67c4683c1160fd48428ed5a3a38022",
+    "response_sha256": "d118ddf277f1fc305b22ce3eec1a0d70bb5632b3e290ec80f4a8b44cd3f5521b",
+    "response_bytes": 804,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 44,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "474c7cec2b934c882ed9745bea3a044db4082425283b6152e28b5cb7532e9737",
+    "response_sha256": "755d1f164d159b973b2ff1e6d6e1f4e807690b3436d4dceb5b67d82b47569f5e",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 45,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "30178a86036ba41f53f548ee81bcda90cb67c4683c1160fd48428ed5a3a38022",
+    "response_sha256": "0211156b63a59611c4c641ed45e6ec822b801aa124347cbb769d30f8c13fbffe",
+    "response_bytes": 67,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 46,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "2bad0588e76661d1f117554d0dc4a3601a67dd7a9c51f00baff76fb5046bf086",
+    "response_sha256": "552c3e249a8f5a25dc0dbca994a80964e2963ccd53b5d9ec0bf22dcf131c93c1",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/9a261f6d9409f0099de4b8959015000ec987f5345c4f209aaaa64875b1d60f45</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 47,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": null,
+    "elapsed_ms": 0,
+    "request_sha256": "30178a86036ba41f53f548ee81bcda90cb67c4683c1160fd48428ed5a3a38022",
+    "response_sha256": null,
+    "response_bytes": 0,
+    "error": "timeout: injected endpoint read timeout",
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8",
+      "X-Scenario-Fault": "read-timeout"
+    }
+  },
+  {
+    "seq": 48,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 0,
+    "request_sha256": "628e012361eb5d314e7e61b736d50d94d80ae8eae7d407aaf63f481440e0c0c0",
+    "response_sha256": "ba0c12305e00531eebacbc439087a4ba6b4f612a8ee83902f8e70e4ecd619758",
+    "response_bytes": 196,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<D:sync-collection xmlns:D=\"DAV:\">\r\n    <D:prop>\r\n      <D:getetag/>\r\n    </D:prop>\r\n  <D:sync-token>http://radicale.org/ns/sync/7929ea66afc2f8a9a36a25421f891da29f2109c3fbaf9e7ee43459d3fb7f304c</D:sync-token>\r\n</D:sync-collection>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 49,
+    "category": "plan",
+    "run": "R2",
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "30178a86036ba41f53f548ee81bcda90cb67c4683c1160fd48428ed5a3a38022",
+    "response_sha256": "111f9b39f8b9a1d24fc7cb4cbfbe2a4ec465693d0586b5a3fce40f322b7e6362",
+    "response_bytes": 806,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 50,
+    "category": "plan",
+    "run": "R2-GAP",
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "status": 207,
+    "elapsed_ms": 1,
+    "request_sha256": "30178a86036ba41f53f548ee81bcda90cb67c4683c1160fd48428ed5a3a38022",
+    "response_sha256": "048d25c743d31fdffa06e76a4b5a12a153a5acccc6a7a499eb44083aa0b06ee8",
+    "response_bytes": 641,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20261221T000000Z\" end=\"20261228T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  },
+  {
+    "seq": 51,
+    "category": "probe-antipattern",
+    "run": "YEAR-PROBE",
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "status": 207,
+    "elapsed_ms": 9,
+    "request_sha256": "3926b5507ab98947deeacc77f33b108f17b22a8284d5951aab53f5f2ea39f7ed",
+    "response_sha256": "7aee7b67b21f0be0e3fda6eef3ccd9e63031ee6f57b22a121a68ff0700ddf3c7",
+    "response_bytes": 9102,
+    "error": null,
+    "request_body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\">\r\n  <D:prop>\r\n    <D:getetag/>\r\n      <C:calendar-data>\r\n        <C:expand start=\"20260101T000000Z\" end=\"20270101T000000Z\"/>\r\n      </C:calendar-data>\r\n  </D:prop>\r\n  <C:filter>\r\n    <C:comp-filter name=\"VCALENDAR\">\r\n      <C:comp-filter name=\"VEVENT\">\r\n        <C:time-range start=\"20260101T000000Z\" end=\"20270101T000000Z\"/>\r\n      </C:comp-filter>\r\n    </C:comp-filter>\r\n  </C:filter>\r\n</C:calendar-query>\r\n",
+    "request_headers": {
+      "Content-Type": "application/xml; charset=utf-8"
+    }
+  }
+]

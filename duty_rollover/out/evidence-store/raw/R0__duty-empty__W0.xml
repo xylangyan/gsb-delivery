@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<multistatus xmlns="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><response><href>/duty-empty/old.ics</href><propstat><prop><getetag>"1193341c93bb68fa1802a608b186bf41f132956184a2bfb2d530c7bef16201fa"</getetag><C:calendar-data>BEGIN:VCALENDAR
+VERSION:2.0
+CALSCALE:GREGORIAN
+PRODID:-//GSB1109//Duty Rollover Verify//EN
+BEGIN:VEVENT
+UID:duty-empty-old
+DTSTART:20261209T090000Z
+DTEND:20261209T100000Z
+DTSTAMP:20261201T000000Z
+SUMMARY:历史班
+END:VEVENT
+END:VCALENDAR
+</C:calendar-data></prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>

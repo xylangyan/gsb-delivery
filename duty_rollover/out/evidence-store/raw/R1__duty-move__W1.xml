@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<multistatus xmlns="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><response><href>/duty-move/move.ics</href><propstat><prop><getetag>"52d3bc7fdd2bea3a3f2670b5e8ea31ade71dfdb32ad308eb1dd7e76d46ff1625"</getetag><C:calendar-data>BEGIN:VCALENDAR
+VERSION:2.0
+CALSCALE:GREGORIAN
+PRODID:-//GSB1109//Duty Rollover Verify//EN
+BEGIN:VEVENT
+UID:duty-move
+RECURRENCE-ID:20261214T090000Z
+DTSTART:20261214T090000Z
+DTEND:20261214T100000Z
+DTSTAMP:20261201T000000Z
+SUMMARY:机动班
+END:VEVENT
+BEGIN:VEVENT
+UID:duty-move
+RECURRENCE-ID:20261216T090000Z
+DTSTART:20261216T140000Z
+DTEND:20261216T150000Z
+DTSTAMP:20261201T000000Z
+SUMMARY:机动班
+END:VEVENT
+END:VCALENDAR
+</C:calendar-data></prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>

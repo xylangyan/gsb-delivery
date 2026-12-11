@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<multistatus xmlns="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><response><href>/duty-rescan/rescan.ics</href><propstat><prop><getetag>"3e858f4aa05f25ea721c2d59368d716d63afe85a4025194f052eaef13d3e40b2"</getetag><C:calendar-data>BEGIN:VCALENDAR
+VERSION:2.0
+CALSCALE:GREGORIAN
+PRODID:-//GSB1109//Duty Rollover Verify//EN
+BEGIN:VEVENT
+UID:duty-rescan
+RECURRENCE-ID:20261214T090000Z
+DTSTART:20261214T090000Z
+DTEND:20261214T100000Z
+DTSTAMP:20261201T000000Z
+SUMMARY:值班
+END:VEVENT
+BEGIN:VEVENT
+UID:duty-rescan
+RECURRENCE-ID:20261216T090000Z
+DTSTART:20261216T090000Z
+DTEND:20261216T100000Z
+DTSTAMP:20261201T000000Z
+SUMMARY:值班
+END:VEVENT
+END:VCALENDAR
+</C:calendar-data></prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>

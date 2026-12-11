@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<multistatus xmlns="DAV:"><sync-token>http://radicale.org/ns/sync/224cc6328ddd31df4ad322d0044bd44f2a1ca19c3730069880f0c37dbfb4bc5c</sync-token><response><href>/duty-empty/old.ics</href><propstat><prop><getetag>"1193341c93bb68fa1802a608b186bf41f132956184a2bfb2d530c7bef16201fa"</getetag></prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>

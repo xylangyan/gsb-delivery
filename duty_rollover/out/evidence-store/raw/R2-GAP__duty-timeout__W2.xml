@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<multistatus xmlns="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><response><href>/duty-timeout/check.ics</href><propstat><prop><getetag>"87fb12629768ad0d457044c8f6460fe0249b94d75ca10855fe5abaf9a248b447"</getetag><C:calendar-data>BEGIN:VCALENDAR
+VERSION:2.0
+CALSCALE:GREGORIAN
+PRODID:-//GSB1109//Duty Rollover Verify//EN
+BEGIN:VEVENT
+UID:duty-check
+RECURRENCE-ID:20261226T090000Z
+DTSTART:20261226T090000Z
+DTEND:20261226T100000Z
+DTSTAMP:20261201T000000Z
+SUMMARY:巡检班
+END:VEVENT
+END:VCALENDAR
+</C:calendar-data></prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>

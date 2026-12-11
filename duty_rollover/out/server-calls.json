@@ -1,0 +1,410 @@
+[
+  {
+    "seq": 1,
+    "method": "MKCALENDAR",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 2,
+    "method": "MKCALENDAR",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 3,
+    "method": "MKCALENDAR",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 4,
+    "method": "MKCALENDAR",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 5,
+    "method": "MKCALENDAR",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 6,
+    "method": "PUT",
+    "path": "/duty-fixed/fixed.ics",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 7,
+    "method": "PUT",
+    "path": "/duty-move/move.ics",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 8,
+    "method": "PUT",
+    "path": "/duty-empty/old.ics",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 9,
+    "method": "PUT",
+    "path": "/duty-timeout/check.ics",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 10,
+    "method": "PUT",
+    "path": "/duty-rescan/rescan.ics",
+    "fault_header": null,
+    "status": 201,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 11,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 12,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 13,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 14,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 15,
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 16,
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 17,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 18,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 19,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 20,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 21,
+    "method": "PUT",
+    "path": "/duty-move/move.ics",
+    "fault_header": null,
+    "status": 204,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 22,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 23,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 24,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 25,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 26,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 27,
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 28,
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 29,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 30,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 31,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 32,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 33,
+    "method": "PROPFIND",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 34,
+    "method": "PUT",
+    "path": "/duty-rescan/rescan.ics",
+    "fault_header": null,
+    "status": 204,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 35,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 403,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 36,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 403,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 37,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 38,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 39,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 40,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 41,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 42,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 43,
+    "method": "REPORT",
+    "path": "/duty-move/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 44,
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 45,
+    "method": "REPORT",
+    "path": "/duty-empty/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 46,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 47,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": "read-timeout",
+    "status": "TIMEOUT",
+    "transport": "inprocess"
+  },
+  {
+    "seq": 48,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 49,
+    "method": "REPORT",
+    "path": "/duty-rescan/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 50,
+    "method": "REPORT",
+    "path": "/duty-timeout/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  },
+  {
+    "seq": 51,
+    "method": "REPORT",
+    "path": "/duty-fixed/",
+    "fault_header": null,
+    "status": 207,
+    "transport": "inprocess"
+  }
+]
