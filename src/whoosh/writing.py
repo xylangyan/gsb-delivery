@@ -34,8 +34,9 @@ from contextlib import contextmanager
 
 from whoosh import columns
 from whoosh.externalsort import SortingPool
-from whoosh.fields import UnknownFieldError
+from whoosh.fields import SpellField, UnknownFieldError
 from whoosh.index import LockError
+from whoosh.matching import ReadTooFar
 from whoosh.util import fib, random_name
 from whoosh.util.filelock import try_for
 from whoosh.util.text import utf8encode
@@ -44,6 +45,15 @@ from whoosh.util.text import utf8encode
 
 
 class IndexingError(Exception):
+    pass
+
+
+class UpdateConflictError(IndexingError):
+    """Raised when a batch of ``update_document`` calls cannot be applied
+    without violating a unique field. The whole batch is rejected so the
+    committed index keeps its previous, consistent version.
+    """
+
     pass
 
 
@@ -570,6 +580,12 @@ class SegmentWriter(IndexWriter):
         self.mergetype = None
         self._searcher = None
 
+        # Pending renewals for update_document(). They are only materialized
+        # at commit time, after the whole batch has been validated, so cabinet
+        # swaps and multiple renewals of the same device work regardless of
+        # call order and a rejected batch never touches the committed index.
+        self._update_ops = []
+
     def __repr__(self):
         # Author: Ronald Evers
         # Origin bitbucket issue: https://bitbucket.org/mchaput/whoosh/issues/483
@@ -761,58 +777,9 @@ class SegmentWriter(IndexWriter):
         perdocwriter.start_doc(docnum)
         try:
             for fieldname in fieldnames:
-                value = fields.get(fieldname)
-                if value is None:
-                    continue
-                field = schema[fieldname]
-
-                length = 0
-                if field.indexed:
-                    # TODO: Method for adding progressive field values, ie
-                    # setting start_pos/start_char?
-                    fieldboost = self._field_boost(fields, fieldname, docboost)
-                    # Ask the field to return a list of (text, weight, vbytes)
-                    # tuples
-                    items = field.index(value)
-                    # Only store the length if the field is marked scorable
-                    scorable = field.scorable
-                    # Add the terms to the pool
-                    for tbytes, freq, weight, vbytes in items:
-                        weight *= fieldboost
-                        if scorable:
-                            length += freq
-                        add_post((fieldname, tbytes, docnum, weight, vbytes))
-
-                if field.separate_spelling():
-                    spellfield = field.spelling_fieldname(fieldname)
-                    for word in field.spellable_words(value):
-                        word = utf8encode(word)[0]
-
-                        add_post((spellfield, word, 0, 1, vbytes))
-
-                vformat = field.vector
-                if vformat:
-                    analyzer = field.analyzer
-                    # Call the format's word_values method to get posting values
-                    vitems = vformat.word_values(value, analyzer, mode="index")
-                    # Remove unused frequency field from the tuple
-                    vitems = sorted(
-                        (text, weight, vbytes) for text, _, weight, vbytes in vitems
-                    )
-                    perdocwriter.add_vector_items(fieldname, field, vitems)
-
-                # Allow a custom value for stored field/column
-                customval = fields.get(f"_stored_{fieldname}", value)
-
-                # Add the stored value and length for this field to the per-
-                # document writer
-                sv = customval if field.stored else None
-                perdocwriter.add_field(fieldname, field, sv, length)
-
-                column = field.column_type
-                if column and customval is not None:
-                    cv = field.to_column_value(customval)
-                    perdocwriter.add_column_value(fieldname, column, cv)
+                self._add_field_value(
+                    perdocwriter, add_post, fields, fieldname, docnum, docboost
+                )
         except ValueError as ex:
             perdocwriter.cancel_doc()
             raise ex
@@ -820,6 +787,402 @@ class SegmentWriter(IndexWriter):
         perdocwriter.finish_doc()
         self._added = True
         self.docnum += 1
+
+    def _add_field_value(
+        self, perdocwriter, add_post, fields, fieldname, docnum, docboost
+    ):
+        schema = self.schema
+        value = fields.get(fieldname)
+        if value is None:
+            return
+        field = schema[fieldname]
+
+        length = 0
+        if field.indexed:
+            # TODO: Method for adding progressive field values, ie
+            # setting start_pos/start_char?
+            fieldboost = self._field_boost(fields, fieldname, docboost)
+            # Ask the field to return a list of (text, weight, vbytes)
+            # tuples
+            items = field.index(value)
+            # Only store the length if the field is marked scorable
+            scorable = field.scorable
+            # Add the terms to the pool
+            for tbytes, freq, weight, vbytes in items:
+                weight *= fieldboost
+                if scorable:
+                    length += freq
+                add_post((fieldname, tbytes, docnum, weight, vbytes))
+
+        if field.separate_spelling():
+            spellfield = field.spelling_fieldname(fieldname)
+            for word in field.spellable_words(value):
+                word = utf8encode(word)[0]
+
+                add_post((spellfield, word, 0, 1, vbytes))
+
+        vformat = field.vector
+        if vformat:
+            analyzer = field.analyzer
+            # Call the format's word_values method to get posting values
+            vitems = vformat.word_values(value, analyzer, mode="index")
+            # Remove unused frequency field from the tuple
+            vitems = sorted(
+                (text, weight, vbytes) for text, _, weight, vbytes in vitems
+            )
+            perdocwriter.add_vector_items(fieldname, field, vitems)
+
+        # Allow a custom value for stored field/column
+        customval = fields.get(f"_stored_{fieldname}", value)
+
+        # Add the stored value and length for this field to the per-
+        # document writer
+        sv = customval if field.stored else None
+        perdocwriter.add_field(fieldname, field, sv, length)
+
+        column = field.column_type
+        if column and customval is not None:
+            cv = field.to_column_value(customval)
+            perdocwriter.add_column_value(fieldname, column, cv)
+
+    def _ordered_unique_fields(self, fields):
+        # Unique fields supplied by the caller, in call (keyword argument)
+        # order. The first one is treated as the stable identity used to
+        # locate the device being renewed; the others are mutable attributes
+        # (e.g. the cabinet currently holding the device).
+        schema = self.schema
+        return [
+            name
+            for name in fields
+            if not name.startswith("_") and name in schema and schema[name].unique
+        ]
+
+    def _expand_explicit_fields(self, explicit):
+        # A rewritten field also replaces its companion sub-fields (e.g. the
+        # "spell_*" spelling field), otherwise the carried old postings would
+        # be duplicated alongside the freshly analyzed ones.
+        schema = self.schema
+        expanded = set(explicit)
+        for fieldname in explicit:
+            for subname, _ in schema.indexable_fields(fieldname):
+                expanded.add(subname)
+        return expanded
+
+    def update_document(self, **fields):
+        """Renew one document identified by its first supplied unique field.
+
+        Unlike a delete-then-add replacement, fields that are not explicitly
+        passed here are carried over unchanged from the existing document,
+        including its term postings, positions, frequencies, term vectors,
+        per-document lengths, columns and stored values, even when the
+        original field text was never stored. Only the fields written on this
+        call are re-analyzed; ``None`` leaves a field untouched.
+
+        Renewals are buffered until :meth:`commit`. The whole batch is
+        validated against the unique fields first, so two documents may
+        exchange a unique value (for example swap cabinets), while a value
+        claimed by two unrelated documents raises
+        :class:`UpdateConflictError` and the entire batch is discarded,
+        leaving the committed index at its previous complete version.
+        """
+        self._check_state()
+        explicit = [name for name in fields if not name.startswith("_")]
+        # Reject unknown field names up front, so an order with a field the
+        # schema doesn't know about can never be published.
+        self._check_fields(self.schema, explicit)
+
+        unique_fields = self._ordered_unique_fields(fields)
+        if not unique_fields:
+            # Documented behavior: without unique fields this is just an add.
+            self.add_document(**fields)
+            return
+
+        # Defer all work to commit time. Recording the raw renewal here lets
+        # multiple renewals of the same device merge into one replacement and
+        # makes conflict detection independent of call order.
+        self._update_ops.append(
+            {
+                "fields": fields,
+                "explicit": sorted(explicit),
+                "identity": unique_fields[0],
+                "identity_value": fields[unique_fields[0]],
+            }
+        )
+
+    def _group_update_ops(self, searcher):
+        # Merge renewals that address the same device into one group, keeping
+        # the last value written for each field. Brand new documents (no
+        # matching committed identity) get a synthetic, non-numeric group key.
+        groups = {}
+        order = []
+        for op in self._update_ops:
+            identity = op["identity"]
+            source = searcher.document_number(
+                **{identity: op["identity_value"]}
+            )
+            key = (
+                ("doc", source)
+                if source is not None
+                else ("new", identity, op["identity_value"])
+            )
+            if key not in groups:
+                group = {
+                    "key": key,
+                    "source": source,
+                    "assignments": {},
+                    "explicit": set(),
+                    "boosts": {},
+                }
+                groups[key] = group
+                order.append(key)
+
+            group = groups[key]
+            # A None value means "leave this field untouched" (mirroring
+            # add_document(), which skips None), so it is carried from the
+            # source document instead of overriding it.
+            effective = [
+                fieldname
+                for fieldname in op["explicit"]
+                if op["fields"][fieldname] is not None
+            ]
+            group["explicit"].update(effective)
+            for fieldname in effective:
+                # Later renewals win for any field they explicitly write.
+                group["assignments"][fieldname] = op["fields"][fieldname]
+            for keyword in op["fields"]:
+                # Keep boost keywords (_boost, _<field>_boost) for indexing.
+                if keyword.startswith("_"):
+                    group["boosts"][keyword] = op["fields"][keyword]
+
+        return [groups[key] for key in order]
+
+    def _unique_value_map(self, reader, fieldname):
+        # Maps each (global) document number containing the unique field to
+        # its single value. sortable_terms() yields only the full-precision
+        # value tokens (NUMERIC fields also index coarser shift tokens that
+        # must not be treated as distinct values).
+        fieldobj = self.schema[fieldname]
+        values = {}
+        for btext in fieldobj.sortable_terms(reader, fieldname):
+            matcher = reader.postings(fieldname, btext)
+            while matcher.is_active():
+                values[matcher.id()] = btext
+                matcher.next()
+        return values
+
+    def _final_unique_values(self, snapshot, group, unique_fieldnames):
+        # The unique values a replacement document ends up with: explicit
+        # assignments win, otherwise the source document keeps its old value.
+        result = {}
+        source = group["source"]
+        for fieldname in unique_fieldnames:
+            if fieldname in group["assignments"]:
+                result[fieldname] = group["assignments"][fieldname]
+            elif source is not None and source in snapshot[fieldname]:
+                result[fieldname] = self.schema[fieldname].from_bytes(
+                    snapshot[fieldname][source]
+                )
+        return result
+
+    def _validate_groups(self, reader, groups):
+        # Order-independent validation of the final unique-field ownership.
+        # Replaced documents release their old unique values, which their
+        # replacements may legitimately claim (allowing cabinet swaps). Any
+        # value ending up with more than one owner rejects the whole batch.
+        schema = self.schema
+        unique_fieldnames = [name for name in schema.names() if schema[name].unique]
+        snapshot = {name: self._unique_value_map(reader, name) for name in unique_fieldnames}
+        replaced = {g["source"] for g in groups if g["source"] is not None}
+
+        for fieldname in unique_fieldnames:
+            fieldobj = schema[fieldname]
+            owners = {}
+            for docnum, value in snapshot[fieldname].items():
+                if docnum not in replaced:
+                    owners.setdefault(value, set()).add(("old", docnum))
+
+            for index, group in enumerate(groups):
+                values = self._final_unique_values(snapshot, group, [fieldname])
+                if fieldname not in values:
+                    continue
+                btext = fieldobj.to_bytes(values[fieldname])
+                owners.setdefault(btext, set()).add(("new", index))
+
+            for value, claimants in owners.items():
+                if len(claimants) > 1:
+                    raise UpdateConflictError(
+                        f"Unique field {fieldname!r} value "
+                        f"{fieldobj.from_bytes(value)!r} would be assigned to "
+                        "more than one document"
+                    )
+
+    def _materialize_groups(self, reader, groups):
+        for group in groups:
+            source = group["source"]
+            # Field values plus any boost keywords (_boost, _<field>_boost).
+            fields = dict(group["assignments"])
+            fields.update(group["boosts"])
+
+            if source is None:
+                # Brand new document: index the merged field assignments.
+                self.add_document(**fields)
+                continue
+
+            if reader.is_atomic():
+                leaf_reader, leaf_base = reader, 0
+            else:
+                segmentnum, _ = reader._segment_and_docnum(source)
+                leaf_reader, leaf_base = reader.leaf_readers()[segmentnum]
+            local_docnum = source - leaf_base
+
+            target_docnum = self.docnum
+            explicit_set = self._expand_explicit_fields(group["explicit"])
+            docboost = self._doc_boost(fields)
+
+            self.perdocwriter.start_doc(target_docnum)
+            try:
+                self._carry_fields(
+                    leaf_reader, local_docnum, target_docnum, explicit_set
+                )
+                for fieldname in sorted(group["assignments"]):
+                    self._add_field_value(
+                        self.perdocwriter,
+                        self.pool.add,
+                        fields,
+                        fieldname,
+                        target_docnum,
+                        docboost,
+                    )
+            except BaseException:
+                self.perdocwriter.cancel_doc()
+                raise
+            self.perdocwriter.finish_doc()
+            self._added = True
+            self.docnum += 1
+
+            # The old copy keeps its segment but is marked deleted; the marker
+            # is only persisted if this commit completes successfully.
+            self.delete_document(source)
+
+    def _process_updates(self):
+        if not self._update_ops:
+            return
+
+        # A cached writer searcher reads the committed snapshot; documents
+        # added through add_document() in this batch are intentionally not
+        # visible here because update_document() only replaces committed docs.
+        searcher = self.searcher()
+        reader = searcher.reader()
+        groups = self._group_update_ops(searcher)
+        self._validate_groups(reader, groups)
+        self._materialize_groups(reader, groups)
+        self._update_ops = []
+
+    def _carry_fields(self, leaf_reader, local_docnum, target_docnum, explicit_fields):
+        # Re-materialize the fields of one existing document into the currently
+        # open per-document context, preserving every field the caller did not
+        # explicitly rewrite (including term vectors, positions, frequencies,
+        # lengths, columns and stored values), without needing the original,
+        # possibly unstored, field text.
+        schema = self.schema
+        perdocwriter = self.perdocwriter
+        stored_fields = leaf_reader.stored_fields(local_docnum)
+
+        carried = set()
+        for fieldname in schema.names():
+            if fieldname in explicit_fields:
+                continue
+            fieldobj = schema[fieldname]
+            self._carry_field(
+                leaf_reader,
+                local_docnum,
+                target_docnum,
+                fieldname,
+                fieldobj,
+                stored_fields,
+                carried,
+            )
+
+        # Dynamic (glob) fields present in the document but not enumerated
+        # by schema.names() still need their stored values carried over.
+        for fieldname, value in stored_fields.items():
+            if fieldname in explicit_fields or fieldname in carried:
+                continue
+            fieldobj = schema[fieldname]
+            if fieldobj.stored:
+                perdocwriter.add_field(fieldname, fieldobj, value, 0)
+            carried.add(fieldname)
+
+    def _carry_field(
+        self,
+        leaf_reader,
+        local_docnum,
+        target_docnum,
+        fieldname,
+        fieldobj,
+        stored_fields,
+        carried,
+    ):
+        perdocwriter = self.perdocwriter
+        add_post = self.pool.add
+
+        # Spelling companion fields are a document-independent term dictionary:
+        # the normal indexing path records their postings at the fixed docnum
+        # 0, so preserve that convention instead of a per-document docnum.
+        is_spell_field = isinstance(fieldobj, SpellField)
+        posting_docnum = 0 if is_spell_field else target_docnum
+
+        length = 0
+        if fieldobj.indexed and fieldobj.format:
+            for btext in leaf_reader.lexicon(fieldname):
+                matcher = leaf_reader.postings(fieldname, btext)
+                try:
+                    matcher.skip_to(local_docnum)
+                except ReadTooFar:
+                    # The term has no posting at or after this document.
+                    continue
+                if not matcher.is_active() or matcher.id() != local_docnum:
+                    continue
+
+                add_post(
+                    (
+                        fieldname,
+                        btext,
+                        posting_docnum,
+                        matcher.weight(),
+                        matcher.value(),
+                    )
+                )
+
+            if fieldobj.scorable:
+                length = leaf_reader.doc_field_length(
+                    local_docnum, fieldname, default=0
+                )
+
+        if (
+            fieldobj.vector
+            and not is_spell_field
+            and leaf_reader.has_vector(local_docnum, fieldname)
+        ):
+            vector = leaf_reader.vector(local_docnum, fieldname, fieldobj.vector)
+            perdocwriter.add_vector_matcher(fieldname, fieldobj, vector)
+
+        # Mirror add_document(): emit a single add_field() carrying both the
+        # stored value (when the field is stored) and the scorable length.
+        stored_value = stored_fields.get(fieldname) if fieldobj.stored else None
+        if stored_value is not None or length:
+            perdocwriter.add_field(fieldname, fieldobj, stored_value, length)
+        carried.add(fieldname)
+
+        column = fieldobj.column_type
+        if column and not is_spell_field and leaf_reader.has_column(fieldname):
+            column_reader = leaf_reader.column_reader(fieldname, column)
+            if isinstance(column_reader, columns.TranslatingColumnReader):
+                column_reader = column_reader.raw_column()
+            perdocwriter.add_column_value(
+                fieldname, column, column_reader[local_docnum]
+            )
+
 
     def doc_count(self):
         return self.docnum - self.docbase
@@ -970,6 +1333,17 @@ class SegmentWriter(IndexWriter):
         """
 
         self._check_state()
+
+        # Materialize deferred renewals first. If the batch violates a unique
+        # field, abandon everything (no TOC is written) so the committed index
+        # keeps its previous complete version.
+        if self._update_ops:
+            try:
+                self._process_updates()
+            except BaseException:
+                self.cancel()
+                raise
+
         # Merge old segments if necessary
         finalsegments = self._merge_segments(mergetype, optimize, merge)
         if self._added:

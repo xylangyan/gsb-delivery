@@ -281,6 +281,32 @@ updating, ``update_document`` acts just like ``add_document``.
 and adding. Whoosh has no inherent concept of a unique identifier, and in no way
 enforces uniqueness when you use ``add_document``.
 
+Renewals are applied per field. A field you do not pass to ``update_document`` is
+carried over from the existing document unchanged, including its postings, term
+positions, frequencies, term vectors, lengths, columns and stored values - even
+when the original field text was never stored. Only the fields you explicitly
+write are re-analyzed; passing ``None`` for a field leaves it untouched. This lets
+you, for example, move a document to a different unique value (such as a new
+cabinet) or change its title without rebuilding the index data of a large,
+unstored body field.
+
+Renewals made on the same writer are buffered and committed together as one
+atomic batch. The batch is validated against the unique fields before anything
+is published, so two documents may exchange a unique value within the batch,
+while any value that would end up assigned to more than one document makes the
+whole batch fail with ``whoosh.writing.UpdateConflictError`` and leaves the
+committed index at its previous complete version. Searchers opened before the
+commit keep reading the old version; only searchers opened afterwards see the
+new one.
+
+.. note::
+
+    Field-preserving renewals are provided by the standard writer. The parallel
+    writer used when you open a writer with ``procs > 1`` falls back to the
+    classic delete-then-add replacement, which requires re-supplying every
+    field you want the replacement document to contain.
+
+
 
 Incremental indexing
 ====================

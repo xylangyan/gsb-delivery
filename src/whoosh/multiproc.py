@@ -32,7 +32,7 @@ from multiprocessing import Process, Queue, cpu_count
 from whoosh.codec import base
 from whoosh.externalsort import imerge
 from whoosh.util import random_name
-from whoosh.writing import SegmentWriter
+from whoosh.writing import IndexWriter, SegmentWriter
 
 
 def finish_subsegment(writer, k=64):
@@ -239,6 +239,12 @@ class MpWriter(SegmentWriter):
         if not self._grouping and len(self.docbuffer) >= self.batchsize:
             self._enqueue()
         self._added_sub = True
+
+    def update_document(self, **fields):
+        # Documents are fanned out to sub-writers, so the field-carrying
+        # renewal path of SegmentWriter can't run here. Fall back to the
+        # classic delete-then-add replacement semantics.
+        IndexWriter.update_document(self, **fields)
 
     def _read_and_renumber_run(self, path, offset):
         # Note that SortingPool._read_run() automatically deletes the run file
