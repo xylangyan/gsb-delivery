@@ -247,6 +247,38 @@ before anything is written. The same happens for file names those formats do not
 UTF-8, contain characters like `:`, `?` or `*`, have a segment longer than 255 bytes or ending with a `.`,
 or which only differ from another name in the same directory by case or Unicode normalization.
 
+### Reopening members from raw DEFLATE blocks by byte range
+
+`ZipKit::RangeArchive` writes a standard ZIP whose members are reopened from independently-decodable
+raw DEFLATE source blocks along approved half-open byte ranges `[start, finish)`. The ranges of a
+member may overlap, repeat or be out of order, and a range where `start == finish` produces a
+readable zero-byte member. Each source block carries trusted metadata (compressed and expanded
+lengths, CRC32 and its original block number) and a body source that is only read once; blocks no
+approved range uses are never read.
+
+```ruby
+blocks = source_blocks_in_any_order # ZipKit::RangeArchive::SourceBlock, bodies read once
+ZipKit::RangeArchive::Writer.open(socket, blocks: blocks, quota: max_retained_compressed_bytes) do |zip|
+  first  = ZipKit::RangeArchive::WorkOrder.new("first.bin",  [1, 7], [4, 8], [2, 4])
+  second = ZipKit::RangeArchive::WorkOrder.new("second.bin", [0, 1], [8, 8])
+  # Admit every order that shares a block before writing, so the block is held across them
+  zip.admit(first)
+  zip.admit(second)
+  zip.write_member(first)
+  zip.write_member(second)
+end
+```
+
+A member taking a whole block keeps that block's original compressed bytes verbatim; a member with
+any partial slice inflates the block at most once per volume and re-deflates just the slice into a
+spliceable raw DEFLATE segment. Every member ends with one DEFLATE terminator and a data descriptor,
+so the archive stays readable on a write-once, forward-only connection. The writer retains blocks
+only while an admitted but unwritten order still has an approved range on them and enforces the
+explicit compressed-byte `quota` at admission time - an order that would exceed it raises
+`ZipKit::RangeArchive::QuotaExceeded`, is recorded in `manifest.rejections`, and reads no body.
+Each `write_member` returns an `EntryReport` with the exact CRC32, compressed/expanded sizes and the
+real local-header, data, terminator and end offsets.
+
 ### Computing the CRC32 value of a large file
 
 `BlockCRC32` computes the CRC32 checksum of an IO in a streaming fashion.

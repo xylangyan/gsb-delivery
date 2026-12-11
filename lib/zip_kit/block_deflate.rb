@@ -78,6 +78,23 @@ class ZipKit::BlockDeflate
     compressed_blob[2...-6]
   end
 
+  # Compresses a binary string into a raw DEFLATE segment that can be spliced into a
+  # larger raw DEFLATE stream. Unlike {deflate_chunk} the output never carries a zlib
+  # wrapper or an end marker: the deflate stream is flushed at a byte boundary with
+  # `SYNC_FLUSH`, so the returned bytes can be concatenated with other such segments and
+  # completed later with a single {write_terminator} call.
+  #
+  # @param bytes [String] bytes to compress
+  # @param level [Integer] Zlib compression level (defaults to `Zlib::DEFAULT_COMPRESSION`)
+  # @return [String] spliceable raw DEFLATE bytes, without an end marker
+  def self.deflate_spliceable_chunk(bytes, level: Zlib::DEFAULT_COMPRESSION)
+    raise "Invalid Zlib compression level #{level}" unless VALID_COMPRESSIONS.include?(level)
+    z = Zlib::Deflate.new(level, -Zlib::MAX_WBITS)
+    segment = z.deflate(bytes, Zlib::SYNC_FLUSH)
+    z.close
+    segment.b
+  end
+
   # Compress the contents of input_io into output_io, in blocks
   # of block_size. Aligns the parts so that they can be concatenated later.
   # Writes deflate end marker (\x3\x0) into `output_io` as the final step, so

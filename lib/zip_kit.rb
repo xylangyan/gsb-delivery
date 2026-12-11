@@ -20,6 +20,7 @@ module ZipKit
   autoload :PathSet, File.dirname(__FILE__) + "/zip_kit/path_set.rb"
   autoload :StreamCRC32, File.dirname(__FILE__) + "/zip_kit/stream_crc32.rb"
   autoload :BlockWrite, File.dirname(__FILE__) + "/zip_kit/block_write.rb"
+  autoload :RangeArchive, File.dirname(__FILE__) + "/zip_kit/range_archive.rb"
   autoload :WriteBuffer, File.dirname(__FILE__) + "/zip_kit/write_buffer.rb"
   autoload :WriteShovel, File.dirname(__FILE__) + "/zip_kit/write_shovel.rb"
   autoload :RackChunkedBody, File.dirname(__FILE__) + "/zip_kit/rack_chunked_body.rb"

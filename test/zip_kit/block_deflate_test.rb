@@ -61,6 +61,26 @@ class BlockDeflateTest < TestCase
     end
   end
 
+  describe ".deflate_spliceable_chunk" do
+    test "produces raw segments that concatenate and inflate after a single terminator" do
+      parts = ["BCD", "EFG", "EFGH", "CD"]
+      body = parts.map { |part| ZipKit::BlockDeflate.deflate_spliceable_chunk(part) }.join
+      body << ZipKit::BlockDeflate::END_MARKER
+
+      inflater = Zlib::Inflate.new(-Zlib::MAX_WBITS)
+      assert_equal parts.join, inflater.inflate(body) + inflater.finish
+    end
+
+    test "does not emit an end marker of its own" do
+      segment = ZipKit::BlockDeflate.deflate_spliceable_chunk("repeatable" * 512)
+      refute segment.end_with?(ZipKit::BlockDeflate::END_MARKER)
+    end
+
+    test "rejects an unknown compression level" do
+      assert_raises(RuntimeError) { ZipKit::BlockDeflate.deflate_spliceable_chunk("x", level: 99) }
+    end
+  end
+
   describe "deflate_in_blocks_and_terminate" do
     test "uses deflate_in_blocks" do
       data = "compressible" * (1024 * 1024 * 10)

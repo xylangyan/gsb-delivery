@@ -1,5 +1,9 @@
 ## Unreleased
 
+* Add `ZipKit::RangeArchive`, which builds a standard ZIP whose members are reopened from independently-decodable raw DEFLATE source blocks along approved half-open byte ranges. Ranges may overlap, repeat or be out of order, and empty ranges produce readable zero-byte members with a verifiable terminator. A member that takes a whole block keeps the original compressed bytes verbatim; a member with any partial slice inflates the block at most once per volume and re-deflates the slice into a spliceable raw DEFLATE segment. Block bodies are single-read and an unused block is never read, while blocks needed by approved but unwritten orders stay retained under an explicit compressed-byte quota, so the output stays valid on a forward-only connection within a budget of one decompressed block.
+* Add `BlockDeflate.deflate_spliceable_chunk`, which returns a raw, end-marker-free `SYNC_FLUSH` DEFLATE segment that concatenates with other such segments and completes with a single `write_terminator`.
+* Add `Streamer#tell` for the current output offset without advancing it.
+
 ## 6.4.3
 
 * Move the test suite from RSpec to minitest and run it in parallel, in one forked process per CPU core. Run it with `bundle exec rake test` (it was `rake spec`), and see CONTRIBUTING.md for `TEST_WORKERS` and `SEED`. The `rspec`, `rspec-mocks` and `complexity_assert` development dependencies are gone. Nothing changes for users of the library.

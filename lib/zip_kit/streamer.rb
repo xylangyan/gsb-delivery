@@ -199,6 +199,11 @@ class ZipKit::Streamer
     @out.tell
   end
 
+  # @return [Integer] the current byte position in the output stream / ZIP archive
+  def tell
+    @out.tell
+  end
+
   # Writes out the local header for an entry (file in the ZIP) that is using
   # the deflated storage model (is compressed). Once this method is called,
   # the `<<` method has to be called to write the actual contents of the body.
