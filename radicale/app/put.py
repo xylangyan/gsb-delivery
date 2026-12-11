@@ -365,6 +365,24 @@ class ApplicationPartPut(ApplicationBase):
                         client.CONFLICT, "%s:no-uid-conflict" % (
                             "C" if tag == "VCALENDAR" else "CR"), request_info)
 
+                if item is not None:
+                    stored_revision = radicale_item.get_revision_timestamp(
+                        item.vobject_item)
+                    incoming_revision = radicale_item.get_revision_timestamp(
+                        prepared_item.vobject_item)
+                    if (stored_revision is not None and
+                            incoming_revision is not None and
+                            incoming_revision < stored_revision):
+                        logger.warning(
+                            "Stale PUT request on %r: incoming revision %s "
+                            "is older than stored revision %s",
+                            path, incoming_revision, stored_revision)
+                        request_info["status"] = client.CONFLICT
+                        return self._webdav_error_response(
+                            client.CONFLICT, "%s:stale-revision" % (
+                                "C" if tag == "VCALENDAR" else "CR"),
+                            request_info)
+
                 href = posixpath.basename(pathutils.strip_path(path))
                 try:
                     uploaded_item, replaced_item = parent_item.upload(href, prepared_item)

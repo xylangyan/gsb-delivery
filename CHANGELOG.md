@@ -9,6 +9,8 @@
 * Fix: [auth] ldap3: an unexpected error while opening the reader connection raises "Unable to read" instead of crashing with an undefined connection
 * Fix: [logging] `*_on_notice_condition` with `status`: compare `status OP value` (was `value OP status`, so `>=` behaved like `<=`)
 * Fix: [logging] `*_on_notice_condition` with `host` match `excluded` raised an error (undefined variable)
+* Fix: [put] a single-item replacement carrying an older `REV` (vCard) or `LAST-MODIFIED` (calendar) than the stored item is rejected with `409 Conflict` and a `C:stale-revision`/`CR:stale-revision` error, so a late redelivery of an older-issued copy cannot roll back a correction (for example a moved birthday); equal revisions stay idempotent and items without revision markers keep the previous behavior
+* Add: [tests] end-to-end sharing/bday scenario covering correction move 12->13, co-located manual record, same-name contact without birthday, idempotent redelivery, stale-revision and UID-conflict rejection, independent manual deletion, and immutable pre-correction reports
 * Add: [hook] itip_owner_map: ordered full-string username regex rules with brace-style capture replacements; escape metacharacters in existing literal keys
 * Add: [hook] itip_owner_reply_to: route ordinary replies to the authenticated actor's explicitly mapped address
 * Adjust: [storage] filesystem_fsync option documented and renamed from `_filesystem_fsync` (internal use only so far)

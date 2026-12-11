@@ -10149,3 +10149,210 @@ END:VCARD
                 'actor': 'user',
         }
         compare_dict(d, d_ref)
+
+    def test_sharing_bday_correction_identity_and_stale_ordering(self) -> None:
+        """Contact-anniversary derivation keeps source identity and order.
+
+        A CardDAV contact (甲) derives a yearly birthday event on the 12th
+        while a manually maintained calendar record has the same date and
+        title. Correcting the birthday to the 13th must move only the
+        derived event, keep the manual record on the 12th and leave a
+        same-named contact without a birthday untouched. A redelivery of
+        the correction is idempotent, a late copy carrying an older
+        revision (earlier issue date) is rejected instead of resurrecting
+        the 12th, and deleting the manual record alone keeps the 13th
+        anniversary. Reports captured before the correction still show the
+        original two items on the 12th and resolve to the source UID.
+        """
+        self.configure({"auth": {"type": "htpasswd",
+                                 "htpasswd_filename": self.htpasswd_file_path,
+                                 "htpasswd_encryption": "plain"},
+                        "sharing": {"type": "csv",
+                                    "permit_create_map": True,
+                                    "collection_by_map": "True",
+                                    "conversion_bday_summary_template": "{fn}的纪念日"},
+                        "rights": {"type": "owner_only"}})
+
+        contacts_path = "/owner/contacts-63315.vcf/"
+        manual_path = "/owner/inventory-63315.ics/"
+        bday_path = "/user/anniv-63315.ics/"
+        summary = "甲的纪念日"
+        source_uid = "jia-identity-63315"
+        derived_uid = source_uid + "-auto-converted-by-Radicale"
+        manual_uid = "manual-inventory-63315"
+
+        jia_vcard_12 = (
+            "BEGIN:VCARD\r\n"
+            "VERSION:3.0\r\n"
+            "UID:%s\r\n"
+            "FN:甲\r\n"
+            "N:;甲;;;\r\n"
+            "BDAY:2026-12-12\r\n"
+            "REV:20261201T000000Z\r\n"
+            "END:VCARD\r\n" % source_uid)
+        jia_vcard_13 = jia_vcard_12.replace("BDAY:2026-12-12",
+                                            "BDAY:2026-12-13").replace(
+            "REV:20261201T000000Z", "REV:20261210T000000Z")
+        jia_stale_12 = jia_vcard_12.replace(
+            "REV:20261201T000000Z", "REV:20261101T000000Z")
+        yi_vcard = (
+            "BEGIN:VCARD\r\n"
+            "VERSION:3.0\r\n"
+            "UID:yi-identity-63315\r\n"
+            "FN:甲\r\n"
+            "N:;甲;;;\r\n"
+            "REV:20261201T000000Z\r\n"
+            "END:VCARD\r\n")
+        manual_event = (
+            "BEGIN:VCALENDAR\r\n"
+            "VERSION:2.0\r\n"
+            "PRODID:-//GSB//Test//EN\r\n"
+            "BEGIN:VEVENT\r\n"
+            "UID:%s\r\n"
+            "DTSTAMP:20261212T000000Z\r\n"
+            "DTSTART;VALUE=DATE:20261212\r\n"
+            "DTEND;VALUE=DATE:20261213\r\n"
+            "SUMMARY:%s\r\n"
+            "END:VEVENT\r\n"
+            "END:VCALENDAR\r\n" % (manual_uid, summary))
+        calendar_query = (
+            '<?xml version="1.0" encoding="utf-8" ?>\r\n'
+            '<C:calendar-query xmlns:D="DAV:" '
+            'xmlns:C="urn:ietf:params:xml:ns:caldav">\r\n'
+            "  <D:prop><D:getetag/><C:calendar-data/></D:prop>\r\n"
+            "  <C:filter><C:comp-filter name=\"VCALENDAR\">"
+            '<C:comp-filter name="VEVENT">'
+            '<C:time-range start="20261201T000000Z" '
+            'end="20270101T000000Z"/>'
+            "</C:comp-filter></C:comp-filter></C:filter>\r\n"
+            "</C:calendar-query>")
+
+        def dates(text: str) -> list:
+            return re.findall(r"DTSTART;VALUE=DATE:(\d{8})", text)
+
+        self.create_addressbook(contacts_path, login="owner:ownerpw")
+        self.mkcalendar(manual_path, login="owner:ownerpw")
+        self.put(contacts_path + "jia.vcf", jia_vcard_12,
+                 login="owner:ownerpw")
+        self.put(contacts_path + "yi.vcf", yi_vcard,
+                 login="owner:ownerpw")
+        self.put(manual_path + "manual12.ics", manual_event,
+                 login="owner:ownerpw")
+
+        _, _headers, answer = self._sharing_api_json(
+            "map", "create", check=200, login="owner:ownerpw", json_dict={
+                "User": "user",
+                "PathMapped": contacts_path,
+                "PathOrToken": bday_path,
+                "Conversion": "bday",
+                "Permissions": "rP",
+                "Enabled": True,
+                "Hidden": False})
+        assert json.loads(answer)["Status"] == "success"
+        self._sharing_api_json(
+            "map", "enable", check=200, login="user:userpw", json_dict={
+                "User": "user",
+                "PathMapped": contacts_path,
+                "PathOrToken": bday_path})
+
+        # The pre-correction daily product reads the derived 12th item and
+        # the co-located manual record as two distinct sources.
+        _status, _headers, bday_before = self.request(
+            "GET", bday_path, login="user:userpw")
+        _status, _headers, manual_before = self.request(
+            "GET", manual_path, login="owner:ownerpw")
+        report_status, _report_headers, report_before = self.request(
+            "REPORT", bday_path, calendar_query, login="user:userpw")
+        assert report_status == 207
+        assert dates(bday_before) == ["20261212"]
+        assert dates(manual_before) == ["20261212"]
+        assert "UID:" + derived_uid in bday_before
+        assert "X-RADICALE-NAME:jia.ics" in bday_before
+        assert "SUMMARY:" + summary in bday_before
+        assert bday_path + "jia.ics" in report_before
+        daily_report_before = bday_before + manual_before
+        assert "UID:" + derived_uid in daily_report_before
+        assert "DTSTART;VALUE=DATE:20261212" in daily_report_before
+        assert "UID:" + manual_uid in daily_report_before
+        assert "DTSTART;VALUE=DATE:20261212" in manual_before
+
+        # Correction moves the contact anniversary to the 13th.
+        status, headers, _body = self.request(
+            "PUT", contacts_path + "jia.vcf", jia_vcard_13,
+            login="owner:ownerpw", check=None)
+        assert status == 204
+        correction_etag = headers.get("ETag")
+        assert correction_etag
+
+        # At least one identical redelivery is idempotent.
+        status, headers_redeliver, _body = self.request(
+            "PUT", contacts_path + "jia.vcf", jia_vcard_13,
+            login="owner:ownerpw", check=None)
+        assert status == 204
+        assert headers_redeliver.get("ETag") == correction_etag
+
+        _status, _headers, bday_after = self.request(
+            "GET", bday_path, login="user:userpw")
+        assert dates(bday_after) == ["20261213"]
+        assert "UID:" + derived_uid in bday_after
+        assert "X-RADICALE-NAME:jia.ics" in bday_after
+
+        # The manual inventory stays on the 12th with its own identity.
+        _status, _headers, manual_after = self.request(
+            "GET", manual_path, login="owner:ownerpw")
+        assert dates(manual_after) == ["20261212"]
+        assert "UID:" + manual_uid in manual_after
+        assert "SUMMARY:" + summary in manual_after
+
+        report_status, _report_headers, report_after = self.request(
+            "REPORT", bday_path, calendar_query, login="user:userpw")
+        assert report_status == 207
+        assert bday_path + "jia.ics" in report_after
+        assert dates(report_after) == ["20261213"]
+
+        # A late redelivery of an older-issued copy at the same identity
+        # must not roll the anniversary back to the 12th.
+        status, _headers, stale_body = self.request(
+            "PUT", contacts_path + "jia.vcf", jia_stale_12,
+            login="owner:ownerpw", check=None)
+        assert status == 409
+        assert "CR:stale-revision" in stale_body
+        _status, _headers, bday_stale = self.request(
+            "GET", bday_path, login="user:userpw")
+        assert dates(bday_stale) == ["20261213"]
+
+        # Another file carrying the same real UID is an identity conflict
+        # and cannot create a second 12th entry either.
+        status, _headers, conflict_body = self.request(
+            "PUT", contacts_path + "jia-old-late.vcf", jia_stale_12,
+            login="owner:ownerpw", check=None)
+        assert status == 409
+        assert "CR:no-uid-conflict" in conflict_body
+        _status, _headers, bday_conflict = self.request(
+            "GET", bday_path, login="user:userpw")
+        assert dates(bday_conflict) == ["20261213"]
+
+        # The same-named contact without a birthday contributes nothing.
+        assert bday_conflict.count("SUMMARY:" + summary) == 1
+        assert "yi-identity-63315" not in bday_conflict
+
+        # Withdrawing the manual inventory alone leaves the 13th anniversary.
+        status, _headers, delete_body = self.request(
+            "DELETE", manual_path + "manual12.ics",
+            login="owner:ownerpw", check=None)
+        assert status == 200
+        assert manual_path + "manual12.ics" in delete_body
+        assert "HTTP/1.1 200" in delete_body
+        _status, _headers, bday_final = self.request(
+            "GET", bday_path, login="user:userpw")
+        assert dates(bday_final) == ["20261213"]
+        _status, _headers, manual_final = self.request(
+            "GET", manual_path, login="owner:ownerpw")
+        assert manual_uid not in manual_final
+
+        # The historical daily product remains readable with both original
+        # same-day items and their source identities.
+        assert "UID:" + derived_uid in daily_report_before
+        assert "UID:" + manual_uid in daily_report_before
+        assert daily_report_before.count(
+            "DTSTART;VALUE=DATE:20261212") == 2

@@ -427,6 +427,61 @@ def get_uid_from_object(vobject_item: vobject.base.Component) -> str:
     return ""
 
 
+REVISION_TIMESTAMP_FORMATS: Tuple[str, ...] = (
+    "%Y%m%dT%H%M%SZ",
+    "%Y%m%dT%H%M%S%z",
+    "%Y%m%dT%H%M%S",
+    "%Y-%m-%dT%H:%M:%SZ",
+    "%Y-%m-%dT%H:%M:%S%z",
+    "%Y-%m-%dT%H:%M:%S",
+    "%Y%m%d",
+)
+
+
+def get_revision_timestamp(
+        vobject_item: vobject.base.Component) -> Optional[datetime.datetime]:
+    """Return the issued revision timestamp of an item, if declared.
+
+    Contact materials carry ``REV``; calendar components carry
+    ``LAST-MODIFIED``. The timestamp reflects when the content was issued,
+    not when the request carrying it arrived, so a late redelivery of an
+    older revision can be distinguished from a newer correction.
+    """
+    component = vobject_item
+    if vobject_item.name == "VCALENDAR":
+        for component_name in ("vevent", "vtodo", "vjournal"):
+            if hasattr(vobject_item, component_name):
+                component = getattr(vobject_item, component_name)
+                break
+    for property_name in ("rev", "last_modified"):
+        if not hasattr(component, property_name):
+            continue
+        value = getattr(component, property_name).value
+        if isinstance(value, datetime.datetime):
+            if value.tzinfo is None:
+                return value.replace(tzinfo=datetime.timezone.utc)
+            return value
+        if not isinstance(value, str):
+            continue
+        text = value.strip()
+        if not text:
+            continue
+        text = re.sub(r"\.\d+", "", text)
+        offset_match = re.match(r"^(.*[+-])(\d{2}):?(\d{2})$", text)
+        if offset_match:
+            text = (offset_match.group(1) + offset_match.group(2) +
+                    offset_match.group(3))
+        for time_format in REVISION_TIMESTAMP_FORMATS:
+            try:
+                parsed = datetime.datetime.strptime(text, time_format)
+            except ValueError:
+                continue
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=datetime.timezone.utc)
+            return parsed
+    return None
+
+
 def find_tag(vobject_item: vobject.base.Component) -> str:
     """Find component name from ``vobject_item``."""
     if vobject_item.name == "VCALENDAR":
