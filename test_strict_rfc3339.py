@@ -288,3 +288,191 @@ class TestTimestampToRFC3339LocalOffsetNewYork(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestLeapSecondTable(unittest.TestCase):
+    def setUp(self):
+        self.old = strict_rfc3339.LeapSecondTable(
+            [("2016-12-31", 1), ("2017-06-30", -1)])
+        self.new = self.old.reversed()
+
+    def test_day_lengths(self):
+        assert self.old.day_length("2016-12-31") == 86401
+        assert self.old.day_length("2017-06-30") == 86399
+        assert self.old.day_length("2017-01-01") == 86400
+
+    def test_local_positive_leap_is_valid(self):
+        label = "2017-01-01T00:59:60.5+01:00"
+        assert self.old.valid(label)
+        assert not self.new.valid(label)
+        assert strict_rfc3339.validate_rfc3339(label, self.old)
+        assert not strict_rfc3339.validate_rfc3339(label)
+
+    def test_half_second_before_utc_midnight(self):
+        label = "2017-01-01T00:59:60.5+01:00"
+        last = self.old.from_rfc3339(label)
+        midnight = self.old.from_rfc3339("2017-01-01T01:00:00+01:00")
+        assert midnight - last == strict_rfc3339.Fraction(1, 2)
+
+    def test_local_negative_leap_is_invalid(self):
+        label = "2017-07-01T00:59:59.1+01:00"
+        assert not self.old.valid(label)
+        assert self.new.valid(label)
+
+    def test_physical_and_wall_preservation(self):
+        old_label = "2017-01-01T00:59:59.5+01:00"
+        physical = self.old.from_rfc3339(old_label)
+        assert self.new.to_rfc3339(physical, offset=3600) == \
+            "2017-01-01T01:00:00.5+01:00"
+        assert self.old.to_rfc3339(physical, offset=3600) == old_label
+        assert not self.new.valid(old_label)
+
+    def test_round_trip_across_leap(self):
+        for fraction in [1, 2, 3, 5, 7, 9]:
+            label = "2017-01-01T00:59:60.{0}+01:00".format(fraction)
+            physical = self.old.from_rfc3339(label)
+            assert self.old.to_rfc3339(physical, offset=3600) == label
+        label = "2017-01-01T00:59:60+01:00"
+        physical = self.old.from_rfc3339(label)
+        assert self.old.to_rfc3339(physical, offset=3600) == label
+
+    def test_existing_entry_points_without_table(self):
+        assert strict_rfc3339.validate_rfc3339("2012-06-30T23:59:60Z") is False
+        assert strict_rfc3339.rfc3339_to_timestamp(
+            "1970-01-01T00:00:00Z") == 0
+
+
+class TestReconciliation(unittest.TestCase):
+    def setUp(self):
+        self.old = strict_rfc3339.LeapSecondTable(
+            [("2016-12-31", 1), ("2017-06-30", -1)])
+        self.new = self.old.reversed()
+        self.reconciler = strict_rfc3339.Reconciler(self.old, self.new)
+
+    def test_elapsed_and_wall_share_a_new_value(self):
+        elapsed = strict_rfc3339.Ticket(
+            "elapsed", "2017-01-01T00:59:59.5+01:00",
+            device="device-a", policy="elapsed")
+        wall = strict_rfc3339.Ticket(
+            "wall", "2017-01-01T01:00:00.5+01:00",
+            device="device-a", policy="wall")
+        assert self.reconciler.register(elapsed).ok
+        assert self.reconciler.register(wall).ok
+        ids = [r.original_id for r in self.reconciler.by_new_label(
+            "2017-01-01T01:00:00.5+01:00")]
+        assert ids == ["elapsed", "wall"]
+        assert self.reconciler.lookup("elapsed")["old"] == \
+            "2017-01-01T00:59:59.5+01:00"
+        assert self.reconciler.lookup("elapsed")["new"] == \
+            "2017-01-01T01:00:00.5+01:00"
+
+    def test_both_rejected_when_wall_disappears(self):
+        ticket = strict_rfc3339.Ticket(
+            "both", "2017-01-01T00:59:59.5+01:00", policy="both")
+        result = self.reconciler.reconcile(ticket)
+        assert result.rejected
+        assert result.reason == "cannot_preserve_both"
+        assert result.detail["elapsed_candidate"] == \
+            "2017-01-01T01:00:00.5+01:00"
+
+    def test_both_kept_when_values_agree(self):
+        ticket = strict_rfc3339.Ticket(
+            "ok", "2018-01-02T01:00:00.5+01:00", policy="both")
+        result = self.reconciler.reconcile(ticket)
+        assert result.ok
+        assert result.new_label == ticket.label
+
+
+class TestShortLabelIndexScenario(unittest.TestCase):
+    def setUp(self):
+        self.old = strict_rfc3339.LeapSecondTable(
+            [("2016-12-31", 1), ("2017-06-30", -1)])
+        self.new = self.old.reversed()
+
+    def make(self, device_a, device_b):
+        reconciler = strict_rfc3339.Reconciler(self.old, self.new)
+        a = strict_rfc3339.EquidistantTickets(
+            reconciler, "2017-01-01T00:59:59.5+01:00",
+            strict_rfc3339.Fraction(3, 10), 7,
+            start_id=0, policy="elapsed", device=device_a)
+        b = strict_rfc3339.EquidistantTickets(
+            reconciler, "2017-01-01T01:00:00.2+01:00",
+            strict_rfc3339.Fraction(1, 5), 11,
+            start_id=100, policy="wall", device=device_b)
+        for index in range(len(a)):
+            reconciler.register(a.ticket(index))
+        for index in range(len(b)):
+            reconciler.register(b.ticket(index))
+        return reconciler, a, b
+
+    def test_conflicts_are_only_the_expected_pairs(self):
+        reconciler, a, b = self.make("same", "same")
+        collisions = reconciler.short_index.collisions()
+        pairs = sorted(tuple(r.original_id for r in value)
+                       for value in collisions.values())
+        assert pairs == [(1, 103), (3, 106), (5, 109)]
+
+    def test_duplicate_pending_markers(self):
+        reconciler, a, b = self.make("same", "same")
+        assert reconciler.short_index.pending_ids() == {1, 3, 5, 103, 106, 109}
+
+    def test_window_bounds_and_valid_items(self):
+        reconciler, a, b = self.make("same", "same")
+        start = "2017-01-01T01:00:00.5+01:00"
+        end = "2017-01-01T01:00:02.0+01:00"
+        assert a.window(start, end).as_dict() == {
+            "first_index": 0, "last_index": 4, "count": 5,
+            "first_id": 0, "last_id": 4}
+        assert b.window(start, end).as_dict() == {
+            "first_index": 2, "last_index": 8, "count": 7,
+            "first_id": 102, "last_id": 108}
+
+    def test_different_devices_do_not_collide(self):
+        reconciler, a, b = self.make("device-a", "device-b")
+        assert reconciler.short_index.collisions() == {}
+        assert reconciler.short_index.pending_ids() == set()
+        start = "2017-01-01T01:00:00.5+01:00"
+        end = "2017-01-01T01:00:02.0+01:00"
+        assert a.window(start, end).count == 5
+        assert b.window(start, end).count == 7
+
+
+class TestPrecisionAndLargeRanges(unittest.TestCase):
+    def setUp(self):
+        self.old = strict_rfc3339.LeapSecondTable(
+            [("2016-12-31", 1), ("2017-06-30", -1)])
+        self.new = self.old.reversed()
+        self.reconciler = strict_rfc3339.Reconciler(self.old, self.new)
+
+    def test_one_decimal_requires_two(self):
+        ticket = strict_rfc3339.Ticket(
+            "p", "2017-01-01T01:00:00.25+01:00",
+            policy="elapsed", precision=1)
+        result = self.reconciler.reconcile(ticket)
+        assert result.rejected
+        assert result.reason == "precision_not_representable"
+        lossless, bad = self.reconciler.precision_report([ticket], 1)
+        assert lossless == []
+        assert bad[0].original_id == "p"
+
+    def test_one_decimal_lossless(self):
+        ticket = strict_rfc3339.Ticket(
+            "p", "2017-01-01T01:00:00.5+01:00",
+            policy="elapsed", precision=1)
+        result = self.reconciler.reconcile(ticket)
+        assert result.ok
+        assert result.new_label == "2017-01-01T01:00:02.5+01:00"
+
+    def test_billions_window_is_arithmetic(self):
+        series = strict_rfc3339.EquidistantTickets(
+            self.reconciler, "2017-01-01T00:59:59.5+01:00",
+            strict_rfc3339.Fraction(3, 10), 3_000_000_000,
+            start_id=10 ** 12, policy="elapsed")
+        window = series.window(
+            "2017-01-01T01:00:00.5+01:00",
+            "2017-01-01T01:00:02.0+01:00")
+        assert window.count == 5
+        assert window.first_id == 10 ** 12
+        assert window.last_id == 10 ** 12 + 4
+        assert series.lookup(window.first_id).old_label == \
+            "2017-01-01T00:59:59.5+01:00"

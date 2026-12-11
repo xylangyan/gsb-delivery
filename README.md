@@ -133,3 +133,47 @@ Notes
  - RFC3339 generation using `gmtime` or `localtime` may be limited by the size
    of `time_t` on the system: if it is 32 bit, you're limited to dates between
    (approx) 1901 and 2038. This does not affect `rfc3339_to_timestamp`.
+
+Leap-second tables and reconciliation
+-------------------------------------
+
+The original functions keep their strict behaviour when no table is supplied.
+Leap-second awareness is opt-in through a `LeapSecondTable`, whose entries are
+`(day, direction)` pairs: `+1` inserts `23:59:60` at the end of that UTC day
+and `-1` omits `23:59:59`.
+
+    >>> table = strict_rfc3339.LeapSecondTable(
+    ...     [("2016-12-31", 1), ("2017-06-30", -1)])
+    >>> table.valid("2017-01-01T00:59:60.5+01:00")
+    True
+    >>> table.valid("2017-07-01T00:59:59.1+01:00")
+    False
+    >>> strict_rfc3339.validate_rfc3339("2017-01-01T00:59:60.5+01:00")
+    False
+    >>> strict_rfc3339.validate_rfc3339("2017-01-01T00:59:60.5+01:00", table)
+    True
+
+Validity is decided after applying the label's fixed minute offset to the UTC
+day, so a local `:60` need not sit on local midnight. `from_rfc3339` returns an
+exact `Fraction` on the physical timeline; `to_rfc3339` renders one again.
+A day with `+1` is 86401 seconds long and a day with `-1` is 86399 seconds long.
+
+`Reconciler` migrates retained tickets from an old table to a new one. Each
+`Ticket` has an original id, a label, a device and a preservation policy:
+`elapsed` keeps the physical value, `wall` keeps the old label, and `both`
+requires the two to agree. `lookup(original_id)` returns the old and new views;
+`by_new_label` keeps every original id that produced a given new label.
+Tickets where `both` is impossible are rejected with a reason instead of being
+silently altered.
+
+`ShortLabelIndex` permits at most two tickets with the same new label in the
+same device to be pending. Different devices never collide.
+
+`EquidistantTickets` describes an arithmetic progression of tickets without
+materialising it, even when the count is in the billions. Its `window` method
+returns a `SeriesWindow` with inclusive indices and the corresponding actual
+original ids; iteration is lazy. `Reconciler.reopen(id, "old"|"new")` checks a
+retained label again before handing it back.
+
+Precision is exact. `to_rfc3339(..., precision=1)` raises `PrecisionError`
+when a value would need two fractional digits; it never truncates the tail.
