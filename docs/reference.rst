@@ -103,16 +103,24 @@ server supports.
         data this percentage of the time. The statsd server does *not* take the
         sample rate into account for timers.
 
-.. py:method:: StatsClient.timer(stat, rate=1)
+.. py:method:: StatsClient.timer(stat, rate=1, wait_stat=None)
 
     Return a :py:class:`Timer` object that can be used as a context manager or
     decorator to automatically record timing for a block or function call. See
     also the :ref:`chapter on timing <timing-chapter>`.
 
+    Nested timers also record a *wait* time: the part of the timer's total
+    duration not occupied by any timer nested below it. It is sent as a second
+    timing stat, named ``<stat>.wait`` unless ``wait_stat`` is given. Overlapping
+    nested timers are counted once. A timer's readings are fixed when it stops,
+    so a child that stops later cannot change them.
+
     :param str stat: the name of the timer to use
     :param float rate: a sample rate, a float between 0 and 1. Will only send
         data this percentage of the time. The statsd server does *not* take the
         sample rate into account for timers.
+    :param str wait_stat: the stat name for the wait time. Defaults to
+        ``<stat>.wait``.
 
 .. code-block:: python
 
@@ -182,6 +190,30 @@ context manager or decorator. For example:
     object is used as a decorator or context manager. Returns the timer object
     for simplicity.
 
+.. py:attribute:: Timer.ms
+
+    The total time recorded by the last run, in milliseconds. ``None`` until
+    the timer stops. Also available as ``total`` and ``total_ms``.
+
+.. py:attribute:: Timer.wait_ms
+
+    The wait time recorded by the last run, in milliseconds: the total time
+    minus the union of all timers nested below it. ``None`` until the timer
+    stops. Also available as ``wait``, ``idle`` and ``exclusive_ms``.
+
+.. py:method:: Timer.child(stat, rate=None, wait_stat=None)
+
+    Create a timer attached to this timer's context. While the parent is open,
+    the child is nested below it. If the parent has already stopped, the child
+    attaches to the nearest open ancestor, or starts independently if there is
+    none. This allows work launched from a finished context to contribute to
+    an ancestor without changing a reading that has already been recorded.
+
+.. py:method:: Timer.cancel(send=True)
+
+    Stop at the current moment, preserving the real end boundary, and send the
+    readings unless ``send=False``. Also available as ``abort``.
+
 .. py:method:: Timer.stop(send=True)
 
     Causes the timer object to stop timing and send the results to statsd_.
@@ -202,7 +234,9 @@ context manager or decorator. For example:
 .. py:method:: Timer.send()
 
     Causes the timer to send any unsent data. If the data has already been
-    sent, or has not yet been recorded, a ``RuntimeError`` is raised.
+    sent, or has not yet been recorded, a ``RuntimeError`` is raised. The total
+    and wait readings are each handed to the client once, and each is sampled
+    independently according to ``rate``.
 
 .. code-block:: python
 

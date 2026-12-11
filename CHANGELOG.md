@@ -2,6 +2,14 @@
 
 ## UNRELEASED
 
+### Added
+
+- Timers now report wait time alongside total time. Wait time is the part of a
+  timer not occupied by nested timers, reported as `<stat>.wait`. Nested
+  timers are tracked by context or with `Timer.child()`.
+- `Timer.child()`, `Timer.cancel()`, and the `wait_ms`/`total_ms` timer
+  attributes.
+
 ## v4.0.1
 
 ### Fixed

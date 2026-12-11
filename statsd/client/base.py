@@ -2,7 +2,7 @@ import random
 from collections import deque
 from datetime import timedelta
 
-from .timer import Timer
+from .timer import AUTO_PARENT, Timer
 
 
 class StatsClientBase:
@@ -18,8 +18,13 @@ class StatsClientBase:
     def pipeline(self):
         raise NotImplementedError()
 
-    def timer(self, stat, rate=1):
-        return Timer(self, stat, rate)
+    def timer(self, stat, rate=1, wait_stat=None, report_wait=True,
+              parent=AUTO_PARENT, include_wait=True, root=False):
+        return Timer(
+            self, stat, rate,
+            wait_stat=wait_stat, report_wait=report_wait, parent=parent,
+            include_wait=include_wait, root=root,
+        )
 
     def timing(self, stat, delta, rate=1):
         """

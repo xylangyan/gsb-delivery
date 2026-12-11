@@ -3,6 +3,7 @@ import functools
 import random
 import re
 import socket
+from contextlib import contextmanager
 from datetime import timedelta
 from unittest import SkipTest, mock
 
@@ -67,10 +68,55 @@ def _unix_socket_client(prefix=None, socket_path=None):
 
 def _timer_check(sock, count, proto, start, end):
     send = send_method[proto](sock)
-    eq_(send.call_count, count)
-    value = send.call_args[0][0].decode('ascii')
+    lines = _timing_send_lines(sock, proto)
+    wait = '{}.wait:'.format(start)
+    totals = [line for line in lines if not line.startswith(wait)]
+    assert totals
+    assert len(lines) >= count
+    value = totals[-1]
     exp = re.compile(r'^{}:\d+|{}$'.format(start, end))
     assert exp.match(value)
+
+
+def _timing_send_lines(sock, proto):
+    """All timing lines actually handed to the transport, in order."""
+    send = send_method[proto](sock)
+    lines = []
+    for call in send.call_args_list:
+        lines.extend(call[0][0].decode('ascii').splitlines())
+    return lines
+
+
+def _timing_check(sock, proto, stat, total, wait):
+    """A timer delivers its total and wait once each, at the given values."""
+    lines = _timing_send_lines(sock, proto)
+    totals = [line for line in lines
+              if line.startswith('{}:'.format(stat))]
+    waits = [line for line in lines
+             if line.startswith('{}.wait:'.format(stat))]
+    eq_(1, len(totals))
+    eq_(1, len(waits))
+    eq_('{}:{:.6f}|ms'.format(stat, total), totals[0])
+    eq_('{}.wait:{:.6f}|ms'.format(stat, wait), waits[0])
+
+
+def _timer_send_check(sock, proto, stat):
+    """A timer generated one total record and one wait record."""
+    send = send_method[proto](sock)
+    eq_(2, send.call_count)
+    lines = _timing_send_lines(sock, proto)
+    eq_(2, len(lines))
+    assert lines[0].startswith('{}:'.format(stat))
+    assert lines[1].startswith('{}.wait:'.format(stat))
+
+
+def _last_timer_send_check(sock, proto, stat):
+    """The latest timer generated two records: a total and a wait."""
+    send = send_method[proto](sock)
+    lines = _timing_send_lines(sock, proto)
+    eq_(2, len(lines[-2:]))
+    assert lines[-2].startswith('{}:'.format(stat))
+    assert lines[-1].startswith('{}.wait:'.format(stat))
 
 
 def _sock_check(sock, count, proto, val=None, addr=None):
@@ -494,7 +540,7 @@ def _test_timer_manager(cl, proto):
     with cl.timer('foo'):
         pass
 
-    _timer_check(cl._sock, 1, proto, 'foo', 'ms')
+    _timer_send_check(cl._sock, proto, 'foo')
 
 
 def test_timer_manager_udp():
@@ -522,12 +568,15 @@ def _test_timer_decorator(cl, proto):
     # times, and that parameters are handled correctly
     eq_([4, 2], foo(4, 2))
     _timer_check(cl._sock, 1, proto, 'foo', 'ms')
+    _timer_send_check(cl._sock, proto, 'foo')
 
     eq_([2, 4], bar(4, 2))
     _timer_check(cl._sock, 2, proto, 'bar', 'ms')
+    _last_timer_send_check(cl._sock, proto, 'bar')
 
     eq_([6, 5], bar(5, 6))
     _timer_check(cl._sock, 3, proto, 'bar', 'ms')
+    _last_timer_send_check(cl._sock, proto, 'bar')
 
 
 def test_timer_decorator_udp():
@@ -690,7 +739,7 @@ def _test_timer_object(cl, proto):
     t = cl.timer('foo').start()
     t.stop()
 
-    _timer_check(cl._sock, 1, proto, 'foo', 'ms')
+    _timer_send_check(cl._sock, proto, 'foo')
 
 
 def test_timer_object_udp():
@@ -711,7 +760,7 @@ def _test_timer_object_no_send(cl, proto):
     _sock_check(cl._sock, 0, proto)
 
     t.send()
-    _timer_check(cl._sock, 1, proto, 'foo', 'ms')
+    _timer_send_check(cl._sock, proto, 'foo')
 
 
 def test_timer_object_no_send_udp():
@@ -1064,3 +1113,220 @@ def test_unix_socket_timeout(mock_socket):
     cl = UnixSocketStatsClient(UNIX_SOCKET, timeout=test_timeout)
     cl.incr('foo')
     cl._sock.settimeout.assert_called_once_with(test_timeout)
+
+
+class _Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+@contextmanager
+def _clocked():
+    clock = _Clock()
+    with mock.patch('statsd.client.timer.time_now', clock):
+        yield clock
+
+
+def _timing_values(cl, stat):
+    values = []
+    for call in cl._sock.sendto.call_args_list:
+        line = call[0][0].decode('ascii')
+        name, value = line.split(':')
+        if name == stat:
+            values.append(float(value[:-3]))
+    return values
+
+
+def _nested_sample(cl, clock):
+    p = cl.timer('P').start()
+    clock.now = 2
+    x = p.timer('X').start()
+    clock.now = 4
+    z = x.timer('Z').start()
+    clock.now = 5
+    y = p.timer('Y').start()
+    clock.now = 8
+    x.stop()
+    clock.now = 9
+    y.stop()
+    clock.now = 10
+    z.stop()
+    clock.now = 12
+    p.stop()
+    return p, x, y, z
+
+
+def test_wait_time_nested_sample():
+    """Wait time is the total minus the union of nested timers."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        p, x, y, z = _nested_sample(cl, clock)
+
+    eq_(12000.0, p.ms)
+    eq_(4000.0, p.wait_ms)
+    eq_(6000.0, x.ms)
+    eq_(2000.0, x.wait_ms)
+    eq_(4000.0, y.ms)
+    eq_(4000.0, y.wait_ms)
+    eq_(6000.0, z.ms)
+    eq_(6000.0, z.wait_ms)
+
+    for timer in (p, x, y, z):
+        eq_(1, len(_timing_values(cl, timer.stat)))
+        eq_(1, len(_timing_values(cl, timer.wait_stat)))
+
+
+def test_wait_time_parent_ends_first():
+    """A parent freezes its reading when it ends."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        p = cl.timer('P').start()
+        clock.now = 2
+        x = p.timer('X').start()
+        clock.now = 4
+        z = x.timer('Z').start()
+        clock.now = 5
+        p.timer('Y').start()
+        clock.now = 7
+        p.stop()
+        clock.now = 8
+        x.stop()
+        clock.now = 10
+        z.stop()
+
+    eq_(7000.0, p.ms)
+    eq_(2000.0, p.wait_ms)
+    eq_([2000.0], _timing_values(cl, 'P.wait'))
+
+
+def test_wait_time_parent_reading_is_not_rewritten():
+    """Late children cannot change a parent's sent reading."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        p = cl.timer('P').start()
+        clock.now = 2
+        child = p.timer('X').start()
+        clock.now = 7
+        p.stop()
+        sent = list(_timing_values(cl, 'P.wait'))
+        clock.now = 9
+        child.stop()
+        clock.now = 11
+        late = p.timer('Y').start()
+        clock.now = 13
+        late.stop()
+
+    eq_([2000.0], sent)
+    eq_([2000.0], _timing_values(cl, 'P.wait'))
+    eq_(7000.0, p.ms)
+
+
+def test_wait_time_cancel_preserves_end():
+    """Cancelling ends a timer at the real time it is cancelled."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        p = cl.timer('P').start()
+        clock.now = 3
+        p.cancel()
+        clock.now = 10
+
+    eq_(3000.0, p.ms)
+    eq_(3000.0, p.wait_ms)
+    eq_([3000.0], _timing_values(cl, 'P.wait'))
+
+
+def test_wait_time_closed_context_attaches_to_open_ancestor():
+    """A new timer from a closed context only affects an open ancestor."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        p = cl.timer('P').start()
+        clock.now = 2
+        x = p.timer('X').start()
+        clock.now = 8
+        x.stop()
+        clock.now = 9
+        late = x.timer('Late').start()
+        clock.now = 10
+        late.stop()
+        clock.now = 12
+        p.stop()
+
+    eq_(5000.0, p.wait_ms)
+    eq_(6000.0, x.wait_ms)
+    eq_(1000.0, late.ms)
+    eq_(1000.0, late.wait_ms)
+
+
+def test_wait_time_closed_context_is_independent():
+    """A new timer from a closed context starts independently."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        p = cl.timer('P').start()
+        clock.now = 2
+        x = p.timer('X').start()
+        clock.now = 3
+        x.stop()
+        clock.now = 4
+        p.stop()
+        late = x.timer('Late').start()
+        clock.now = 5
+        late.stop()
+
+    eq_(1000.0, late.ms)
+    eq_(1000.0, late.wait_ms)
+    eq_([3000.0], _timing_values(cl, 'P.wait'))
+
+
+def test_wait_time_same_stat_batches_are_separate():
+    """Two independent timer trees with the same stat do not mix."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        first = cl.timer('Job').start()
+        clock.now = 1
+        second = cl.timer('Job', root=True).start()
+        clock.now = 2
+        first.stop()
+        clock.now = 5
+        second.stop()
+
+    eq_(2000.0, first.ms)
+    eq_(2000.0, first.wait_ms)
+    eq_(4000.0, second.ms)
+    eq_(4000.0, second.wait_ms)
+    eq_(2, len(_timing_values(cl, 'Job')))
+    eq_(2, len(_timing_values(cl, 'Job.wait')))
+
+
+def test_wait_time_decorator_and_manual_timing_still_work():
+    """The existing decorator and manual timing APIs are unchanged."""
+    cl = _udp_client()
+
+    @cl.timer('decorated')
+    def decorated():
+        return 42
+
+    eq_(42, decorated())
+    eq_(1, len(_timing_values(cl, 'decorated')))
+
+    cl.timing('manual', 12)
+    eq_([12.0], _timing_values(cl, 'manual'))
+    _sock_check(cl._sock, 3, 'udp', 'manual:12.000000|ms')
+
+
+@mock.patch.object(random, 'random', lambda: 2)
+def test_wait_time_rate_sampling_is_per_reading():
+    """Below rate 1, each reading follows the existing sampling contract."""
+    cl = _udp_client()
+    with _clocked() as clock:
+        cl.timer('P').start()
+        clock.now = 2
+        cl.timer('X').start()
+        clock.now = 3
+        cl.timer('P', root=True).start()
+        clock.now = 4
+
+    eq_([], _timing_values(cl, 'P'))
+    eq_([], _timing_values(cl, 'P.wait'))

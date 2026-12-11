@@ -90,6 +90,39 @@ execute will be sent to the statsd server.
 
 
 
+.. _timer-wait-time:
+
+Total time and wait time
+========================
+
+Every timer records two readings: its total duration, and its *wait* time.
+Wait time is the part of the total that is not occupied by any timer nested
+below it. Nested timers are detected from the containing context, or made
+explicit with :py:meth:`Timer.child() <Timer.child>`. Overlapping nested timers
+are counted once.
+
+.. code-block:: python
+
+    with statsd.timer('batch') as batch:       # total 12, wait 4
+        with statsd.timer('check-x') as x:     # total 6, wait 2
+            with statsd.timer('check-z'):      # total 6, wait 6
+                pass
+        with statsd.timer('check-y'):          # total 4, wait 4
+            pass
+
+The wait reading is sent as a second timing stat, ``<stat>.wait``. With the
+example above, ``batch.wait`` is 4: 12 total milliseconds minus the 6 + 4
+milliseconds occupied by the children. Counting the overlapping child intervals
+once gives 8 occupied milliseconds.
+
+A parent's readings are calculated when it stops. A child that stops later is
+clipped to the parent's real end and cannot rewrite what the parent already
+reported. A cancelled timer ends at the moment it is cancelled.
+
+When a timer has already stopped, :py:meth:`Timer.child() <Timer.child>`
+attaches new work to the nearest open ancestor. If the whole tree has stopped,
+the new timer runs independently.
+
 .. _timer-object:
 
 Using a Timer object directly
