@@ -224,6 +224,21 @@ def _encode(segments, error, version, mask, eci, boost_error, sa_info=None):
     # ISO/IEC 18004:2015(E) -- 7.4 Data encoding (page 22)
     for segment in segments:
         write_segment(buff, segment, ver, ver_range, eci)
+    return _encode_data_bits(buff, segments, error, version, mask)
+
+
+def _encode_data_bits(buff, segments, error, version, mask):
+    """\
+    Creates a QR Code from an already constructed data bit stream.
+
+    This function does not inspect the content of the bit stream; it only
+    appends the terminator and padding, calculates the error correction
+    codewords and places them into the matrix. It is used by the label
+    planner which owns the exact segment (including ECI) bit stream.
+
+    NOTE: Internal function; it does not belong to the public API.
+    """
+    ver = None if version > 0 else version
     capacity = consts.SYMBOL_CAPACITY[version][error]
     # ISO/IEC 18004:2015(E) -- 7.4.9 Terminator (page 32)
     write_terminator(buff, capacity, ver, len(buff))

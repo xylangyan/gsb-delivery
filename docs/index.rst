@@ -29,6 +29,7 @@ Contents
     colorful-qrcodes
     svg-options
     special-qrcode-factories
+    shipping-labels
     contact-information
     epc-qrcodes
     pillow-qrcodes

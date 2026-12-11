@@ -12,13 +12,14 @@ QR Code and Micro QR Code implementation.
 import sys
 import io
 from . import encoder
+from . import labels
 from .encoder import DataOverflowError
 from . import writers, utils
 
 __version__ = '1.6.7.dev'
 
 __all__ = ('make', 'make_qr', 'make_micro', 'make_sequence', 'QRCode',
-           'QRCodeSequence', 'DataOverflowError')
+           'QRCodeSequence', 'DataOverflowError', 'labels')
 
 
 def make(content, error=None, version=None, mode=None, mask=None, encoding=None,

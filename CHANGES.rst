@@ -2,6 +2,16 @@ Changes
 =======
 
 
+1.6.7 -- unreleased
+-------------------
+* Added ``segno.labels``: plans a single plain QR Code for an ordered list of
+  original shipping-label fields, approved seams and reader profiles (legacy /
+  current offline stations and reopening stations which start at a registered
+  data bit offset). The ledger reports the actually written segment of every
+  original column with its bit offset and bit length. The normal ``segno.make``
+  entry points are unchanged.
+
+
 1.6.6 -- 2025-03-12
 -------------------
 * Fixed man page directory. This issue was introduced by mistake in the
