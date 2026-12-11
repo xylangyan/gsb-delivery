@@ -156,6 +156,52 @@ True
 [datetime.datetime(2017, 6, 16, 5, 7, 14, 847000, tzinfo=datetime.timezone.utc), datetime.datetime(2017, 6, 16, 5, 7, 26, 775000, tzinfo=datetime.timezone.utc), datetime.datetime(2039, 1, 1, 8, 0, tzinfo=datetime.timezone.utc)]
 ```
 
+### Cross-station printing reconciliation
+
+`ulid.reconcile` compares ULID labels printed by two stations (for example two
+signed scrolls). Each sheet specifies the permitted ASCII glyph set for each of
+the 26 print positions and a half-open `[lower, upper)` interval compared on the
+**raw original bytes**. The byte interval is applied before Crockford alias
+canonicalization, so `0`/`O` and `1`/`I`/`L` share a real ULID value while a
+printing outside the determined ASCII boundary is excluded even if its aliased
+value would fall inside the numeric window. Decoding always goes through the
+existing `ulid.base32` decoder.
+
+Small sheets are enumerated exactly; large sheets are counted with fixed-state
+position dynamic programs (no enumeration of `4 ** 24` printings or `2 ** 24`
+real values), keeping peak memory far below 128 MiB. A targeted tail/label
+lookup returns the byte-order-earliest admissible printing on each side for the
+shared real number.
+
+```python
+from ulid.reconcile import short_scroll, long_scroll
+
+short = short_scroll()
+short.shared_real_count          # 2
+short.original_pair_count        # 6
+short.earliest_pair(0)
+# ('00000000000000000000000000', '0000000000000000000000000o')
+
+long = long_scroll()
+long.shared_real_count           # 16777216 (2 ** 24)
+long.original_pair_count         # 4722366482869645213696 (2 ** 72)
+long.lookup('0O1I' * 6).left_first
+# '01001100110011001100110011'
+```
+
+The built-in brief scenarios and the full bounded evidence report are
+available from the command line:
+
+```bash
+python -m ulid.reconcile demo                      # JSON report on stdout
+python -m ulid.reconcile demo -o report.json       # write the report
+python -m ulid.reconcile lookup --scenario short -q O
+python -m ulid.reconcile run batch.json             # arbitrary sheet specification
+```
+
+The same API is re-exported by `ulid.compare`, `ulid.reconciliation`, and
+`ulid.crosscheck`. Ordinary ULID parsing and encoding are unchanged.
+
 ### Monotonic Support
 
 This library supports two implementations for stronger guarantees of monotonically increasing randomness.
