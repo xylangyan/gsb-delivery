@@ -20,6 +20,7 @@ from stream_unzip import IncorrectAESPasswordError, UnsupportedZip64Error, strea
 from stream_zip import (
     async_stream_zip,
     stream_zip,
+    stream_zip_offset,
     NO_COMPRESSION_64,
     NO_COMPRESSION_32,
     ZIP_AUTO,
@@ -33,6 +34,9 @@ from stream_zip import (
     CentralDirectoryNumberOfEntriesOverflowError,
     CentralDirectorySizeOverflowError,
     NameLengthOverflowError,
+    UnixTimestampOverflowError,
+    NoFeasibleOffsetError,
+    ZipValueError,
 )
 
 
@@ -1346,6 +1350,254 @@ def test_crc_32_not_in_file(method):
     assert crc_32[2:4] not in encrypted_bytes
     assert crc_32[0:3] not in encrypted_bytes
     assert crc_32[1:4] not in encrypted_bytes
+
+
+###################################################################################################
+# Tests of sync interface: stream_zip_offset
+
+def _unix_seconds(year, month, day, hour, minute, second):
+    return int(datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc).timestamp())
+
+
+def _dos_date_time(mod_at_ms_dos):
+    mod_time, mod_date = Struct('<HH').unpack(mod_at_ms_dos)
+    return (
+        1980 + (mod_date >> 9),
+        (mod_date >> 5) & 0xF,
+        mod_date & 0x1F,
+        mod_time >> 11,
+        (mod_time >> 5) & 0x3F,
+        (mod_time & 0x1F) * 2,
+    )
+
+
+def _unix_extra_timestamp(extra):
+    offset = 0
+    while offset < len(extra):
+        signature, size = Struct('<2sH').unpack_from(extra, offset)
+        if signature == b'UT':
+            return Struct('<l').unpack_from(extra, offset + 5)[0]
+        offset += 4 + size
+    return None
+
+
+def _local_headers(zip_bytes):
+    local_header_struct = Struct('<HHH4sIIIHH')
+    headers = []
+    offset = 0
+    while True:
+        offset = zip_bytes.find(b'PK\x03\x04', offset)
+        if offset == -1:
+            break
+        _, _, _, mod_at_ms_dos, _, _, _, name_length, extra_length = \
+            local_header_struct.unpack_from(zip_bytes, offset + 4)
+        name = zip_bytes[offset + 30:offset + 30 + name_length]
+        extra = zip_bytes[offset + 30 + name_length:offset + 30 + name_length + extra_length]
+        headers.append((name.decode('utf-8'), _dos_date_time(mod_at_ms_dos), _unix_extra_timestamp(extra)))
+        offset += 4
+    return headers
+
+
+def _central_directory_headers(zip_bytes):
+    with ZipFile(BytesIO(zip_bytes)) as my_zip:
+        return [
+            (info.filename, info.date_time, _unix_extra_timestamp(info.extra))
+            for info in my_zip.infolist()
+        ]
+
+
+def _offset_member(name, unix_seconds, machine, contents=b'-', method=NO_COMPRESSION_32):
+    return (name, unix_seconds, machine, stat.S_IFREG | 0o600, method, (contents,))
+
+
+@pytest.mark.parametrize('method', [ZIP_32, ZIP_64, NO_COMPRESSION_32, NO_COMPRESSION_64])
+def test_stream_zip_offset_single_machine_positive_offset(method):
+    member_a = _offset_member('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 1), 'machine-1', b'a-contents', method)
+    member_b = _offset_member('b.txt', _unix_seconds(2024, 1, 1, 0, 0, 0), 'machine-1', b'b-contents', method)
+
+    zip_bytes = b''.join(stream_zip_offset((member_a, member_b), (('machine-1', (0, 1)),)))
+
+    # Only the +1 second offset makes the DOS wall-clock order match the UTC order B, A
+    expected = [
+        ('a.txt', (2024, 1, 1, 0, 0, 2), _unix_seconds(2024, 1, 1, 0, 0, 1)),
+        ('b.txt', (2024, 1, 1, 0, 0, 0), _unix_seconds(2024, 1, 1, 0, 0, 0)),
+    ]
+    assert _local_headers(zip_bytes) == expected
+    assert _central_directory_headers(zip_bytes) == expected
+
+    with ZipFile(BytesIO(zip_bytes)) as my_zip:
+        assert my_zip.read('a.txt') == b'a-contents'
+        assert my_zip.read('b.txt') == b'b-contents'
+
+
+def test_stream_zip_offset_single_machine_zero_offset():
+    member_c = _offset_member('c.txt', _unix_seconds(2024, 1, 1, 0, 1, 2), 'machine-1')
+    member_d = _offset_member('d.txt', _unix_seconds(2024, 1, 1, 0, 1, 1), 'machine-1')
+
+    zip_bytes = b''.join(stream_zip_offset((member_c, member_d), (('machine-1', (0, 1)),)))
+
+    # Only the 0 second offset makes the DOS wall-clock order match the UTC order D, C
+    expected = [
+        ('c.txt', (2024, 1, 1, 0, 1, 2), _unix_seconds(2024, 1, 1, 0, 1, 2)),
+        ('d.txt', (2024, 1, 1, 0, 1, 0), _unix_seconds(2024, 1, 1, 0, 1, 1)),
+    ]
+    assert _local_headers(zip_bytes) == expected
+    assert _central_directory_headers(zip_bytes) == expected
+
+
+def test_stream_zip_offset_no_feasible_offsets_does_not_open_member_data():
+    opened = []
+
+    def _member(name, unix_seconds):
+        def _chunks():
+            opened.append(name)
+            yield b'-'
+        return (name, unix_seconds, 'machine-1', stat.S_IFREG | 0o600, ZIP_32, _chunks())
+
+    files = (
+        _member('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 1)),
+        _member('b.txt', _unix_seconds(2024, 1, 1, 0, 0, 0)),
+        _member('c.txt', _unix_seconds(2024, 1, 1, 0, 1, 2)),
+        _member('d.txt', _unix_seconds(2024, 1, 1, 0, 1, 1)),
+    )
+
+    with pytest.raises(NoFeasibleOffsetError) as excinfo:
+        b''.join(stream_zip_offset(files, (('machine-1', (0, 1)),)))
+
+    assert opened == []
+    message = str(excinfo.value)
+    assert 'offset 0' in message
+    assert 'offset 1' in message
+
+
+def test_stream_zip_offset_per_machine_offsets():
+    member_a = _offset_member('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 1), 'machine-1')
+    member_b = _offset_member('b.txt', _unix_seconds(2024, 1, 1, 0, 0, 0), 'machine-1')
+    member_c = _offset_member('c.txt', _unix_seconds(2024, 1, 1, 0, 1, 2), 'machine-2')
+    member_d = _offset_member('d.txt', _unix_seconds(2024, 1, 1, 0, 1, 1), 'machine-2')
+
+    zip_bytes = b''.join(stream_zip_offset(
+        (member_a, member_b, member_c, member_d),
+        (('machine-1', (0, 1)), ('machine-2', (0, 1))),
+    ))
+
+    # The lexicographically earliest feasible table is +1 second for machine-1 and 0 for machine-2
+    expected = [
+        ('a.txt', (2024, 1, 1, 0, 0, 2), _unix_seconds(2024, 1, 1, 0, 0, 1)),
+        ('b.txt', (2024, 1, 1, 0, 0, 0), _unix_seconds(2024, 1, 1, 0, 0, 0)),
+        ('c.txt', (2024, 1, 1, 0, 1, 2), _unix_seconds(2024, 1, 1, 0, 1, 2)),
+        ('d.txt', (2024, 1, 1, 0, 1, 0), _unix_seconds(2024, 1, 1, 0, 1, 1)),
+    ]
+    assert _local_headers(zip_bytes) == expected
+    assert _central_directory_headers(zip_bytes) == expected
+
+
+def test_stream_zip_offset_prefers_earlier_candidate_offsets():
+    member = _offset_member('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 0), 'machine-1')
+
+    zip_bytes = b''.join(stream_zip_offset((member,), (('machine-1', (3, 5)),)))
+
+    # Both offsets are feasible for a single member, so the first listed is chosen
+    assert _local_headers(zip_bytes) == [
+        ('a.txt', (2024, 1, 1, 0, 0, 2), _unix_seconds(2024, 1, 1, 0, 0, 0)),
+    ]
+
+
+def test_stream_zip_offset_tied_utc_seconds_keep_member_order():
+    member_a = _offset_member('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 0), 'machine-1')
+    member_b = _offset_member('b.txt', _unix_seconds(2024, 1, 1, 0, 0, 0), 'machine-1')
+
+    zip_bytes = b''.join(stream_zip_offset((member_a, member_b), (('machine-1', (0, 1)),)))
+
+    # The 0 second offset is listed first and already keeps both orderings the same
+    assert _local_headers(zip_bytes) == [
+        ('a.txt', (2024, 1, 1, 0, 0, 0), _unix_seconds(2024, 1, 1, 0, 0, 0)),
+        ('b.txt', (2024, 1, 1, 0, 0, 0), _unix_seconds(2024, 1, 1, 0, 0, 0)),
+    ]
+
+
+def test_stream_zip_offset_no_members():
+    zip_bytes = b''.join(stream_zip_offset((), (('machine-1', (0, 1)),)))
+
+    with ZipFile(BytesIO(zip_bytes)) as my_zip:
+        assert my_zip.infolist() == []
+
+
+def test_stream_zip_offset_unix_seconds_out_of_range():
+    member = _offset_member('a.txt', 2**31, 'machine-1')
+    with pytest.raises(UnixTimestampOverflowError):
+        b''.join(stream_zip_offset((member,), (('machine-1', (0,)),)))
+
+    member = _offset_member('a.txt', -2**31 - 1, 'machine-1')
+    with pytest.raises(UnixTimestampOverflowError):
+        b''.join(stream_zip_offset((member,), (('machine-1', (0,)),)))
+
+
+def test_stream_zip_offset_unregistered_machine():
+    member = _offset_member('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 0), 'machine-2')
+    with pytest.raises(ZipValueError):
+        b''.join(stream_zip_offset((member,), (('machine-1', (0,)),)))
+
+
+def test_stream_zip_offset_duplicate_machine_registration():
+    with pytest.raises(ZipValueError):
+        stream_zip_offset((), (('machine-1', (0,)), ('machine-1', (1,))))
+
+
+def test_stream_zip_offset_skips_offsets_outside_dos_years():
+    member = _offset_member('a.txt', _unix_seconds(1980, 1, 1, 0, 0, 0), 'machine-1')
+
+    zip_bytes = b''.join(stream_zip_offset((member,), (('machine-1', (-1, 0)),)))
+
+    # The -1 second offset would take the DOS year to 1979, so the 0 second offset is chosen
+    assert _local_headers(zip_bytes) == [
+        ('a.txt', (1980, 1, 1, 0, 0, 0), _unix_seconds(1980, 1, 1, 0, 0, 0)),
+    ]
+
+
+def test_stream_zip_offset_no_offsets_within_dos_years():
+    member = _offset_member('a.txt', _unix_seconds(1980, 1, 1, 0, 0, 0), 'machine-1')
+
+    with pytest.raises(NoFeasibleOffsetError) as excinfo:
+        b''.join(stream_zip_offset((member,), (('machine-1', (-1, -2)),)))
+
+    assert '1980' in str(excinfo.value)
+
+
+def test_stream_zip_offset_opens_each_member_data_once_in_order():
+    events = []
+
+    def _member(name, unix_seconds):
+        def _chunks():
+            events.append(('open', name))
+            yield name.encode()
+            events.append(('close', name))
+        return (name, unix_seconds, 'machine-1', stat.S_IFREG | 0o600, ZIP_32, _chunks())
+
+    def _files():
+        for name, seconds in (
+            ('a.txt', _unix_seconds(2024, 1, 1, 0, 0, 1)),
+            ('b.txt', _unix_seconds(2024, 1, 1, 0, 0, 2)),
+            ('c.txt', _unix_seconds(2024, 1, 1, 0, 0, 3)),
+        ):
+            events.append(('meta', name))
+            yield _member(name, seconds)
+
+    zip_bytes = b''.join(stream_zip_offset(_files(), (('machine-1', (0,)),)))
+
+    # All metadata is consumed before any member data is opened, and each member's data is
+    # opened exactly once, in member order
+    assert events == [
+        ('meta', 'a.txt'), ('meta', 'b.txt'), ('meta', 'c.txt'),
+        ('open', 'a.txt'), ('close', 'a.txt'),
+        ('open', 'b.txt'), ('close', 'b.txt'),
+        ('open', 'c.txt'), ('close', 'c.txt'),
+    ]
+
+    with ZipFile(BytesIO(zip_bytes)) as my_zip:
+        assert my_zip.read('a.txt') == b'a.txt'
+        assert my_zip.read('b.txt') == b'b.txt'
+        assert my_zip.read('c.txt') == b'c.txt'
 
 
 ###################################################################################################

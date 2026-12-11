@@ -34,6 +34,10 @@ Exceptions raised by the source iterables are passed through the `stream_zip` fu
 
                 The uncompressed size of data did not match the uncompressed size passed into the method
 
+        - **NoFeasibleOffsetError**
+
+            Raised by `stream_zip_offset` when no combination of the permitted clock offsets makes the DOS wall-clock order of the members match their UTC order. The message describes the conflicting time constraints, and no member data is opened before it is raised
+
         - **ZipOverflowError** (also inherits from the **OverflowError** built-in)
 
             The size or positions of data in the ZIP are too large to store using the requested method
@@ -65,3 +69,7 @@ Exceptions raised by the source iterables are passed through the `stream_zip` fu
             - **NameLengthOverflowError**
 
                 The length of a file name is too high. The limit is 2^16 - 1 bytes, and applied to file names after UTF-8 encoding. This is the limit whether or not there are any `*_64` member files.
+
+            - **UnixTimestampOverflowError**
+
+                A member's UTC whole-second timestamp cannot be stored in the signed 32-bit integer of the extended timestamp (UT) extra field. Raised by `stream_zip_offset`

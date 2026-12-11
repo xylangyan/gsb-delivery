@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
 from collections import deque
-from datetime import datetime
+from datetime import datetime, timedelta
+from itertools import product
 from struct import Struct
 import asyncio
 import secrets
 import zlib
-from typing import Any, Iterable, Generator, Tuple, Optional, Deque, Type, AsyncIterable, Callable, TypeVar
+from typing import Any, Iterable, Generator, List, Sequence, Tuple, Optional, Deque, Type, AsyncIterable, Callable, TypeVar
 
 from Crypto.Cipher import AES
 from Crypto.Hash import HMAC, SHA1
@@ -118,12 +119,92 @@ ZIP_AUTO = _ZIP_AUTO_TYPE()
 MemberFile = Tuple[str, datetime, int, Method, Iterable[bytes]]
 AsyncMemberFile = Tuple[str, datetime, int, Method, AsyncIterable[bytes]]
 
+# Each member file of stream_zip_offset is a tuple of its name, its trusted UTC whole-second
+# timestamp, the machine it was collected by, its file mode, Method, and its bytes
+OffsetMemberFile = Tuple[str, int, Any, int, Method, Iterable[bytes]]
+
+# Each machine registry entry of stream_zip_offset is a tuple of the machine and its permitted
+# clock offsets in seconds, in priority order
+MachineOffsets = Tuple[Any, Sequence[int]]
+
+_epoch = datetime(1970, 1, 1)
+
+_modified_at_struct = Struct('<HH')
+_mod_at_unix_extra_signature = b'UT'
+_mod_at_unix_extra_struct = Struct('<2sH1sl')
+
+# The range of whole seconds the extended timestamp extra field can hold (a signed 32-bit integer)
+_min_unix_seconds = -0x80000000
+_max_unix_seconds = 0x7fffffff
+
+# The range of years the MS-DOS date/time fields can hold
+_min_ms_dos_year = 1980
+_max_ms_dos_year = 2107
+
+
+def _ms_dos_fields(year: int, month: int, day: int, hour: int, minute: int, second: int) -> bytes:
+    return _modified_at_struct.pack(
+        int(second / 2) | \
+        (minute << 5) | \
+        (hour << 11),
+        day | \
+        (month << 5) | \
+        (year - 1980) << 9,
+    )
+
+
+def _unix_extra_fields(unix_seconds: int) -> bytes:
+    return _mod_at_unix_extra_struct.pack(
+        _mod_at_unix_extra_signature,
+        5,        # Size of extra
+        b'\x01',  # Only modification time (as opposed to also other times)
+        unix_seconds,
+    )
+
+
+def _datetime_timestamp_fields(modified_at: datetime, extended_timestamps: bool) -> Tuple[bytes, bytes]:
+    mod_at_ms_dos = _ms_dos_fields(
+        modified_at.year, modified_at.month, modified_at.day,
+        modified_at.hour, modified_at.minute, modified_at.second,
+    )
+    mod_at_unix_extra = _unix_extra_fields(int(modified_at.timestamp())) if extended_timestamps else b''
+    return mod_at_ms_dos, mod_at_unix_extra
+
+
+def _unix_timestamp_fields(unix_seconds: int, offset: int) -> Tuple[bytes, bytes]:
+    wall_clock = _epoch + timedelta(seconds=unix_seconds + offset)
+    mod_at_ms_dos = _ms_dos_fields(
+        wall_clock.year, wall_clock.month, wall_clock.day,
+        wall_clock.hour, wall_clock.minute, wall_clock.second,
+    )
+    return mod_at_ms_dos, _unix_extra_fields(unix_seconds)
+
 
 def stream_zip(files: Iterable[MemberFile], chunk_size: int=65536,
                get_compressobj: _CompressObjGetter=lambda: zlib.compressobj(wbits=-zlib.MAX_WBITS, level=9),
                extended_timestamps: bool=True,
                password: Optional[str]=None,
                get_crypto_random: Callable[[int], bytes]=lambda num_bytes: secrets.token_bytes(num_bytes),
+) -> Iterable[bytes]:
+    files_with_timestamps = (
+        (name, *_datetime_timestamp_fields(modified_at, extended_timestamps), mode, method, chunks)
+        for name, modified_at, mode, method, chunks in files
+    )
+    return _stream_zip(
+        files_with_timestamps, chunk_size=chunk_size, get_compressobj=get_compressobj,
+        password=password, get_crypto_random=get_crypto_random,
+    )
+
+
+# Each member file of _stream_zip is a tuple of its name, its MS-DOS date/time, its extended
+# timestamp extra field, its file mode, Method, and its bytes
+_TimestampedMemberFile = Tuple[str, bytes, bytes, int, Method, Iterable[bytes]]
+
+
+def _stream_zip(files: Iterable[_TimestampedMemberFile], chunk_size: int=65536,
+                get_compressobj: _CompressObjGetter=lambda: zlib.compressobj(wbits=-zlib.MAX_WBITS, level=9),
+                password: Optional[str]=None,
+                get_crypto_random: Callable[[int], bytes]=lambda num_bytes: secrets.token_bytes(num_bytes),
 ) -> Iterable[bytes]:
 
     def evenly_sized(chunks: Iterable[bytes]) -> Iterable[bytes]:
@@ -180,13 +261,8 @@ def stream_zip(files: Iterable[MemberFile], chunk_size: int=65536,
         zip_64_local_extra_struct = Struct('<2sHQQ')
         zip_64_central_directory_extra_struct = Struct('<2sHQQQ')
 
-        mod_at_unix_extra_signature = b'UT'
-        mod_at_unix_extra_struct = Struct('<2sH1sl')
-
         aes_extra_signature = b'\x01\x99'
         aes_extra_struct = Struct('<2sHH2sBH')
-
-        modified_at_struct = Struct('<HH')
 
         aes_flag = 0b0000000000000001
         data_descriptor_flag = 0b0000000000001000
@@ -696,26 +772,12 @@ def stream_zip(files: Iterable[MemberFile], chunk_size: int=65536,
             if size != uncompressed_size:
                 raise UncompressedSizeIntegrityError()
 
-        for name, modified_at, mode, method, chunks in files:
+        for name, mod_at_ms_dos, mod_at_unix_extra, mode, method, chunks in files:
             _method, _auto_upgrade_central_directory, _get_compress_obj, uncompressed_size, crc_32 = method._get(offset, get_compressobj)
 
             name_encoded = name.encode('utf-8')
             _raise_if_beyond(len(name_encoded), maximum=0xffff, exception_class=NameLengthOverflowError)
 
-            mod_at_ms_dos = modified_at_struct.pack(
-                int(modified_at.second / 2) | \
-                (modified_at.minute << 5) | \
-                (modified_at.hour << 11),
-                modified_at.day | \
-                (modified_at.month << 5) | \
-                (modified_at.year - 1980) << 9,
-            )
-            mod_at_unix_extra = mod_at_unix_extra_struct.pack(
-                mod_at_unix_extra_signature,
-                5,        # Size of extra
-                b'\x01',  # Only modification time (as opposed to also other times)
-                int(modified_at.timestamp()),
-            ) if extended_timestamps else b''
             external_attr = \
                 (mode << 16) | \
                 (0x10 if name_encoded[-1:] == b'/' else 0x0)  # MS-DOS directory
@@ -803,6 +865,180 @@ def stream_zip(files: Iterable[MemberFile], chunk_size: int=65536,
             ))
 
     yield from evenly_sized(get_zipped_chunks_uneven())
+
+
+def _dos_wall_clock(unix_seconds: int, offset: int) -> Optional[datetime]:
+    try:
+        wall_clock = _epoch + timedelta(seconds=unix_seconds + offset)
+    except OverflowError:
+        return None
+    if not _min_ms_dos_year <= wall_clock.year <= _max_ms_dos_year:
+        return None
+    return wall_clock
+
+
+def _dos_order_key(unix_seconds: int, offset: int) -> Optional[Tuple[int, int, int, int, int, int]]:
+    wall_clock = _dos_wall_clock(unix_seconds, offset)
+    if wall_clock is None:
+        return None
+    return (
+        wall_clock.year, wall_clock.month, wall_clock.day,
+        wall_clock.hour, wall_clock.minute, int(wall_clock.second / 2),
+    )
+
+
+def _order_matches(unix_seconds: List[int], keys: List[Tuple[int, int, int, int, int, int]]) -> bool:
+    utc_order = sorted(range(len(unix_seconds)), key=lambda i: (unix_seconds[i], i))
+    dos_order = sorted(range(len(unix_seconds)), key=lambda i: (keys[i], i))
+    return utc_order == dos_order
+
+
+def _order_conflicts(unix_seconds: List[int], keys, indices=None, max_conflicts: int=3) -> List[Tuple[int, int]]:
+    if indices is None:
+        indices = list(range(len(unix_seconds)))
+    conflicts = []
+    for position, i in enumerate(indices):
+        for j in indices[position + 1:]:
+            utc_sign = (unix_seconds[i] > unix_seconds[j]) - (unix_seconds[i] < unix_seconds[j])
+            dos_sign = (keys[i] > keys[j]) - (keys[i] < keys[j])
+            if utc_sign != dos_sign:
+                conflicts.append((i, j))
+                if len(conflicts) >= max_conflicts:
+                    return conflicts
+    return conflicts
+
+
+def _no_feasible_offset_message(members: List[OffsetMemberFile], machine_offsets: Tuple[Tuple[Any, Tuple[int, ...]], ...]) -> str:
+    names = [name for name, _, _, _, _, _ in members]
+    unix_seconds = [unix for _, unix, _, _, _, _ in members]
+    machine_of = [machine for _, _, machine, _, _, _ in members]
+
+    def _describe(index: int) -> str:
+        return f'{names[index]!r} (machine {machine_of[index]!r}, UTC {unix_seconds[index]})'
+
+    utc_order = sorted(range(len(members)), key=lambda i: (unix_seconds[i], i))
+    lines = [
+        'No combination of the permitted clock offsets makes the DOS wall-clock order of the members match their UTC order.',
+        'UTC order required: ' + ', '.join(_describe(i) for i in utc_order) + '.',
+    ]
+    surviving = []
+    for machine, offsets in machine_offsets:
+        indices = [i for i in range(len(members)) if machine_of[i] == machine]
+        machine_surviving = []
+        notes = []
+        for offset in offsets:
+            keys = {}
+            out_of_range = []
+            for i in indices:
+                key = _dos_order_key(unix_seconds[i], offset)
+                if key is None:
+                    out_of_range.append(i)
+                else:
+                    keys[i] = key
+            if out_of_range:
+                notes.append(
+                    f'offset {offset} takes '
+                    + ', '.join(repr(names[i]) for i in out_of_range[:3])
+                    + f' outside the DOS years {_min_ms_dos_year}..{_max_ms_dos_year}'
+                )
+                continue
+            conflicts = _order_conflicts(unix_seconds, keys, indices)
+            if conflicts:
+                notes.append(
+                    f'offset {offset} orders '
+                    + '; '.join(f'{_describe(i)} against {_describe(j)}' for i, j in conflicts)
+                    + ' differently to UTC'
+                )
+            else:
+                machine_surviving.append(offset)
+        surviving.append(machine_surviving)
+        lines.append(
+            f'Machine {machine!r} permits offsets {list(offsets)}'
+            + (': ' + '; '.join(notes) if notes else '')
+            + '.'
+        )
+    if members and all(surviving):
+        cross_conflicts = []
+        for combination in product(*surviving):
+            table = dict(zip((machine for machine, _ in machine_offsets), combination))
+            keys = [_dos_order_key(unix, table[machine]) for unix, machine in zip(unix_seconds, machine_of)]
+            for i, j in _order_conflicts(unix_seconds, keys):
+                if machine_of[i] != machine_of[j]:
+                    cross_conflicts.append((combination, i, j))
+            if len(cross_conflicts) >= 3:
+                break
+        if cross_conflicts:
+            lines.append(
+                'Cross-machine conflicts: '
+                + '; '.join(
+                    f'offsets {combination} order {_describe(i)} against {_describe(j)} differently to UTC'
+                    for combination, i, j in cross_conflicts[:3]
+                )
+                + '.'
+            )
+    return '\n'.join(lines)
+
+
+def _choose_offsets(members: List[OffsetMemberFile], machine_offsets: Tuple[Tuple[Any, Tuple[int, ...]], ...]):
+    unix_seconds = [unix for _, unix, _, _, _, _ in members]
+    machine_of = [machine for _, _, machine, _, _, _ in members]
+    registered_machines = [machine for machine, _ in machine_offsets]
+
+    for name, unix, machine, _, _, _ in members:
+        if not _min_unix_seconds <= unix <= _max_unix_seconds:
+            raise UnixTimestampOverflowError(
+                f'UTC seconds {unix} of member {name!r} cannot be stored in the extended timestamp extra field'
+            )
+        if machine not in registered_machines:
+            raise ZipValueError(f'Member {name!r} is from unregistered machine {machine!r}')
+
+    for combination in product(*(offsets for _, offsets in machine_offsets)):
+        table = dict(zip(registered_machines, combination))
+        keys = []
+        feasible = True
+        for unix, machine in zip(unix_seconds, machine_of):
+            key = _dos_order_key(unix, table[machine])
+            if key is None:
+                feasible = False
+                break
+            keys.append(key)
+        if feasible and _order_matches(unix_seconds, keys):
+            return table
+
+    raise NoFeasibleOffsetError(_no_feasible_offset_message(members, machine_offsets))
+
+
+def stream_zip_offset(files: Iterable[OffsetMemberFile],
+                      machines: Iterable[MachineOffsets],
+                      chunk_size: int=65536,
+                      get_compressobj: _CompressObjGetter=lambda: zlib.compressobj(wbits=-zlib.MAX_WBITS, level=9),
+                      password: Optional[str]=None,
+                      get_crypto_random: Callable[[int], bytes]=lambda num_bytes: secrets.token_bytes(num_bytes),
+) -> Iterable[bytes]:
+    machine_offsets = tuple((machine, tuple(offsets)) for machine, offsets in machines)
+    seen_machines: List[Any] = []
+    for machine, _ in machine_offsets:
+        if machine in seen_machines:
+            raise ZipValueError(f'Machine {machine!r} has more than one registry entry')
+        seen_machines.append(machine)
+
+    def _generate() -> Iterable[bytes]:
+        # All member metadata is consumed up front so the offset table can be chosen before any
+        # member data is opened - if no offset table is feasible, no member data is read at all
+        members = []
+        for name, unix_seconds, machine, mode, method, chunks in files:
+            members.append((name, unix_seconds, machine, mode, method, chunks))
+        offsets = _choose_offsets(members, machine_offsets)
+        files_with_timestamps = (
+            (name, *_unix_timestamp_fields(unix_seconds, offsets[machine]), mode, method, chunks)
+            for name, unix_seconds, machine, mode, method, chunks in members
+        )
+        yield from _stream_zip(
+            files_with_timestamps, chunk_size=chunk_size, get_compressobj=get_compressobj,
+            password=password, get_crypto_random=get_crypto_random,
+        )
+
+    return _generate()
 
 
 async def async_stream_zip(
@@ -910,4 +1146,12 @@ class CentralDirectoryNumberOfEntriesOverflowError(ZipOverflowError):
 
 
 class NameLengthOverflowError(ZipOverflowError):
+    pass
+
+
+class UnixTimestampOverflowError(ZipOverflowError):
+    pass
+
+
+class NoFeasibleOffsetError(ZipValueError):
     pass
