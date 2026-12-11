@@ -1,0 +1,9 @@
+--- a/document:cc
++++ b/document:cc
+@@ -1,5 +1,5 @@
+ <ccshell xmlns="urn:other" xmlns:e="urn:sheet" xmlns:g="urn:other">
+-  <e:card>
++  <e:card xmlns="urn:part">
+     <e:v>Oak Oak</e:v>
+     <check>Oak</check>
+   </e:card>

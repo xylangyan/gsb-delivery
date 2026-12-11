@@ -1,0 +1,6 @@
+<cc2 xmlns="urn:deck" xmlns:q="urn:part" xmlns:s="urn:deck" xmlns:p="urn:deck" xmlns:r="urn:deck" xmlns:t="urn:deck" xmlns:u="urn:deck">
+  <card id="H">
+    <code>Oak</code>
+    <remark>demo remark H</remark>
+  </card>
+</cc2>

@@ -1,0 +1,44 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book3-order-q",
+  "title": "四卡 A-D 前缀批准表；C 抄送外壳首张工单：外壳仅 q 绑定 urn:part（s 绑定其他空间）",
+  "base_dir": "../inputs/book3",
+  "kind": "prefix_table",
+  "documents": [
+    {
+      "id": "volume",
+      "file": "volume.xml",
+      "role": "volume",
+      "output": "volume.fixed.xml",
+      "embeds": {"C": "book/card[@id='C']"}
+    },
+    {
+      "id": "cc_q",
+      "file": "cc_q.xml",
+      "role": "shell",
+      "output": "cc.fixed.xml",
+      "embeds": {"C": "shell/card[@id='C']"}
+    }
+  ],
+  "artifacts": [
+    {"id": "C", "origin": "volume", "locator": "book/card[@id='C']", "output": "card_C.shared.xml"}
+  ],
+  "slots": [],
+  "labels": [],
+  "orders": [
+    {
+      "id": "book3_order_q",
+      "title": "首单（q 属 urn:part）：最少 6 处改动",
+      "kind": "prefix_table",
+      "root_site": {"document": "volume", "locator": "book", "uri": "urn:part"},
+      "cards": [
+        {"id": "A", "locator": "book/card[@id='A']", "code_locator": "code", "approved": ["p", "q"], "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "B", "locator": "book/card[@id='B']", "code_locator": "code", "approved": ["p", "r"], "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "C", "locator": "book/card[@id='C']", "code_locator": "code", "approved": ["q", "s"], "artifact": "C", "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "D", "locator": "book/card[@id='D']", "code_locator": "code", "approved": ["r", "t"], "expected_uri": "urn:part", "local": "Oak"}
+      ],
+      "expected_status": "published",
+      "expected_changes": 6,
+      "note": "C 被抄送外壳强制选 q；A 共用 q、B 与 D 共用 r：4 个词改写 + 册根新增 xmlns:q、xmlns:r 两条声明 = 6 处。"
+    }
+  ]
+}

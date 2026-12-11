@@ -1,0 +1,357 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book3-extra-partial",
+  "title": "泛化反例：五卡中 E 无任何合法批准前缀；必须产出可查部分回执而不是完整成品",
+  "order_id": "book3_extra_no_prefix",
+  "order_title": "某卡无合法前缀：部分回执不得冒充完整成品",
+  "kind": "prefix_table",
+  "status": "partial",
+  "complete": false,
+  "minimal_changes": false,
+  "change_count": 6,
+  "expected_change_count": 6,
+  "expected_status": "partial",
+  "search": {
+    "search_space_size": 8,
+    "candidates_evaluated": 8,
+    "optimal_cost": 6,
+    "winning_signature": [
+      "A=q",
+      "B=r",
+      "C=q",
+      "D=r",
+      "E=keep"
+    ]
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "scope_type": "document",
+      "scope_id": "volume",
+      "file": "volume_extra.xml",
+      "location": "book xmlns:q",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns:q=\"urn:part\"",
+      "line": 1,
+      "column": 42,
+      "affects_documents": [
+        "volume"
+      ],
+      "prefix": "q",
+      "uri": "urn:part"
+    },
+    {
+      "seq": 2,
+      "scope_type": "document",
+      "scope_id": "volume",
+      "file": "volume_extra.xml",
+      "location": "book xmlns:r",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns:r=\"urn:part\"",
+      "line": 1,
+      "column": 42,
+      "affects_documents": [
+        "volume"
+      ],
+      "prefix": "r",
+      "uri": "urn:part"
+    },
+    {
+      "seq": 3,
+      "scope_type": "document",
+      "scope_id": "volume",
+      "file": "volume_extra.xml",
+      "location": "book/card[@id='A']/code",
+      "kind": "rewrite_qname_token",
+      "before": "Oak",
+      "after": "q:Oak",
+      "line": 3,
+      "column": 11,
+      "affects_documents": [
+        "volume"
+      ],
+      "card": "A",
+      "approved": [
+        "p",
+        "q"
+      ],
+      "before_token": "Oak",
+      "after_token": "q:Oak",
+      "token_index": 0
+    },
+    {
+      "seq": 4,
+      "scope_type": "document",
+      "scope_id": "volume",
+      "file": "volume_extra.xml",
+      "location": "book/card[@id='B']/code",
+      "kind": "rewrite_qname_token",
+      "before": "Oak",
+      "after": "r:Oak",
+      "line": 7,
+      "column": 11,
+      "affects_documents": [
+        "volume"
+      ],
+      "card": "B",
+      "approved": [
+        "p",
+        "r"
+      ],
+      "before_token": "Oak",
+      "after_token": "r:Oak",
+      "token_index": 0
+    },
+    {
+      "seq": 5,
+      "scope_type": "artifact",
+      "scope_id": "C",
+      "file": "volume_extra.xml",
+      "location": "book/card[@id='C']/code#C",
+      "kind": "rewrite_qname_token",
+      "before": "Oak",
+      "after": "q:Oak",
+      "line": 11,
+      "column": 11,
+      "affects_documents": [
+        "volume",
+        "cc_q"
+      ],
+      "card": "C",
+      "approved": [
+        "q",
+        "s"
+      ],
+      "before_token": "Oak",
+      "after_token": "q:Oak",
+      "token_index": 0
+    },
+    {
+      "seq": 6,
+      "scope_type": "document",
+      "scope_id": "volume",
+      "file": "volume_extra.xml",
+      "location": "book/card[@id='D']/code",
+      "kind": "rewrite_qname_token",
+      "before": "Oak",
+      "after": "r:Oak",
+      "line": 15,
+      "column": 11,
+      "affects_documents": [
+        "volume"
+      ],
+      "card": "D",
+      "approved": [
+        "r",
+        "t"
+      ],
+      "before_token": "Oak",
+      "after_token": "r:Oak",
+      "token_index": 0
+    }
+  ],
+  "shared_artifacts": [
+    {
+      "id": "C",
+      "output": "partial/best_effort.card_C.shared.partial.xml",
+      "sha256": "3aa02486155fae8932aa546391c6d253019c07ccedfd545c226b1c386216eb45",
+      "byte_length": 102,
+      "used_by_documents": [
+        "volume",
+        "cc_q"
+      ],
+      "edit_locations_counted_once": 1
+    }
+  ],
+  "ports": {
+    "volume": {
+      "file": "partial/best_effort.volume.partial.xml",
+      "role": "volume",
+      "resolutions": [
+        {
+          "target_id": "A",
+          "document": "volume",
+          "locator": "book/card[@id='A']/code",
+          "token_index": 0,
+          "lexical": "q:Oak",
+          "prefix": "q",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "B",
+          "document": "volume",
+          "locator": "book/card[@id='B']/code",
+          "token_index": 0,
+          "lexical": "r:Oak",
+          "prefix": "r",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "C",
+          "document": "volume",
+          "locator": "book/card[@id='C']/code",
+          "token_index": 0,
+          "lexical": "q:Oak",
+          "prefix": "q",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "D",
+          "document": "volume",
+          "locator": "book/card[@id='D']/code",
+          "token_index": 0,
+          "lexical": "r:Oak",
+          "prefix": "r",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "E",
+          "document": "volume",
+          "locator": "book/card[@id='E']/code",
+          "token_index": 0,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:deck",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": false
+        }
+      ],
+      "labels": [],
+      "all_ok": false
+    },
+    "cc_q": {
+      "file": "partial/best_effort.cc.partial.xml",
+      "role": "shell",
+      "resolutions": [
+        {
+          "target_id": "C",
+          "document": "cc_q",
+          "locator": "shell/card[@id='C']/code",
+          "token_index": 0,
+          "lexical": "q:Oak",
+          "prefix": "q",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        }
+      ],
+      "labels": [],
+      "all_ok": true
+    }
+  },
+  "distortions": [
+    {
+      "kind": "qname_code",
+      "target_id": "E",
+      "document": "volume",
+      "locator": "book/card[@id='E']/code",
+      "token_index": 0,
+      "lexical": "Oak",
+      "expected_expanded": "{urn:part}Oak",
+      "actual_expanded": "{urn:deck}Oak"
+    }
+  ],
+  "diagnosis": {
+    "unresolved_cards": [
+      {
+        "card": "E",
+        "approved": [],
+        "expected_uri": "urn:part",
+        "reason": "no approved prefix resolves to the required expanded name in every reading port; card-internal declarations are locked",
+        "shell_checks": []
+      }
+    ],
+    "distortions": [
+      {
+        "kind": "qname_code",
+        "target_id": "E",
+        "document": "volume",
+        "locator": "book/card[@id='E']/code",
+        "token_index": 0,
+        "lexical": "Oak",
+        "expected_expanded": "{urn:part}Oak",
+        "actual_expanded": "{urn:deck}Oak"
+      }
+    ],
+    "viable_prefixes": {
+      "A": [
+        "p",
+        "q"
+      ],
+      "B": [
+        "p",
+        "r"
+      ],
+      "C": [
+        "q"
+      ],
+      "D": [
+        "r",
+        "t"
+      ],
+      "E": []
+    }
+  },
+  "unresolved_cards": [
+    {
+      "card": "E",
+      "approved": [],
+      "expected_uri": "urn:part",
+      "reason": "no approved prefix resolves to the required expanded name in every reading port; card-internal declarations are locked",
+      "shell_checks": []
+    }
+  ],
+  "viable_prefixes": {
+    "A": [
+      "p",
+      "q"
+    ],
+    "B": [
+      "p",
+      "r"
+    ],
+    "C": [
+      "q"
+    ],
+    "D": [
+      "r",
+      "t"
+    ],
+    "E": []
+  },
+  "reference_ports": [],
+  "outputs": {
+    "doc:volume": "partial/best_effort.volume.partial.xml",
+    "doc:cc_q": "partial/best_effort.cc.partial.xml",
+    "artifact:C": "partial/best_effort.card_C.shared.partial.xml"
+  },
+  "reader": {
+    "engine": "lxml",
+    "note": "Expanded names are read back by parsing the produced XML with lxml and resolving QName tokens against the element in-scope namespace map."
+  },
+  "input_card_identity_ok": true,
+  "identity_notes": [],
+  "note": "Some cards have no legal approved prefix; this is a queryable partial receipt, not a complete finished volume.",
+  "lxml_version": "6.2.1"
+}

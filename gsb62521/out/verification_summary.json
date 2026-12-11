@@ -1,0 +1,427 @@
+{
+  "total": 65,
+  "passed": 65,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "b1-status",
+      "description": "首册工单状态为 published",
+      "ok": true,
+      "detail": "published"
+    },
+    {
+      "id": "b1-count",
+      "description": "首册最少改动 3 处",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "id": "b1-jia",
+      "description": "首册甲词在日常读口展开为 {urn:part}Oak",
+      "ok": true,
+      "detail": "p:Oak -> urn:part"
+    },
+    {
+      "id": "b1-yi",
+      "description": "首册乙词保持裸 Oak 且无命名空间",
+      "ok": true,
+      "detail": "Oak -> None"
+    },
+    {
+      "id": "b1-memo-label",
+      "description": "无前缀 memo 标签属于 urn:part 且正文仍为 Oak",
+      "ok": true,
+      "detail": "tag={urn:part}memo text='Oak'"
+    },
+    {
+      "id": "b1-root-locked",
+      "description": "根默认 urn:part 与锁定 v=urn:deck 保持",
+      "ok": true,
+      "detail": "{None: 'urn:part', 'v': 'urn:deck'}"
+    },
+    {
+      "id": "b1-code-element-ns",
+      "description": "编码项元素 v:codes 自身仍属于 urn:deck（局部默认置空不影响 v 前缀）",
+      "ok": true,
+      "detail": "{urn:deck}codes"
+    },
+    {
+      "id": "b1-shared-bytes",
+      "description": "编码项成品与册内编码项字节一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b1-diff-ledger",
+      "description": "改动对照 diff 台账已生成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b1lock-status",
+      "description": "锁住甲词的工单报 unpublishable",
+      "ok": true,
+      "detail": "unpublishable"
+    },
+    {
+      "id": "b1lock-complete",
+      "description": "失败回执 complete=false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b1lock-diagnosis",
+      "description": "回执能查到乙代码失真为 {urn:part}Oak",
+      "ok": true,
+      "detail": "[{\"kind\": \"qname_code\", \"target_id\": \"yi\", \"document\": \"volume\", \"locator\": \"root/v:codes\", \"token_index\": 1, \"lexical\": \"Oak\", \"expected_expanded\": \"Oak\", \"actual_expanded\": \"{urn:part}Oak\"}]"
+    },
+    {
+      "id": "b1lock-sources",
+      "description": "早先分开交付的甲本原册仍读到 {urn:part}Oak",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b1lock-sources-yi",
+      "description": "早先分开交付的乙本原册仍读到无命名空间 Oak",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b1lock-no-fake-product",
+      "description": "失败工单不在顶层冒充成品",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b2-status",
+      "description": "抄送完整工单 published",
+      "ok": true,
+      "detail": "published"
+    },
+    {
+      "id": "b2-count",
+      "description": "共用卡片方案恰好 4 处改动",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "id": "b2-volume-jia",
+      "description": "第二册 volume 读口甲 -> {urn:part}Oak",
+      "ok": true,
+      "detail": "g:Oak->urn:part"
+    },
+    {
+      "id": "b2-volume-yi",
+      "description": "第二册 volume 读口乙 -> 无命名空间 Oak",
+      "ok": true,
+      "detail": "Oak->None"
+    },
+    {
+      "id": "b2-cc-jia",
+      "description": "第二册 cc 读口甲 -> {urn:part}Oak",
+      "ok": true,
+      "detail": "g:Oak->urn:part"
+    },
+    {
+      "id": "b2-cc-yi",
+      "description": "第二册 cc 读口乙 -> 无命名空间 Oak",
+      "ok": true,
+      "detail": "Oak->None"
+    },
+    {
+      "id": "b2-check-volume",
+      "description": "原册 check 标签属于 urn:part 且正文 Oak",
+      "ok": true,
+      "detail": "{\"id\": \"check\", \"document\": \"volume\", \"locator\": \"cardbook/e:card/check\", \"expanded_uri\": \"urn:part\", \"local\": \"check\", \"expected_uri\": \"urn:part\", \"expected_local\": \"check\", \"ok\": true, \"text\": \"Oak\", \"text_matches\": true}"
+    },
+    {
+      "id": "b2-check-cc",
+      "description": "抄送件 check 标签在外壳默认 urn:other 下仍属于 urn:part",
+      "ok": true,
+      "detail": "{\"id\": \"check\", \"document\": \"cc\", \"locator\": \"ccshell/e:card/check\", \"expanded_uri\": \"urn:part\", \"local\": \"check\", \"expected_uri\": \"urn:part\", \"expected_local\": \"check\", \"ok\": true, \"text\": \"Oak\", \"text_matches\": true}"
+    },
+    {
+      "id": "b2-card-identity",
+      "description": "两份出件共用一份字节相同的卡片（== card.shared.xml）",
+      "ok": true,
+      "detail": "vol=113 cc=113 shared=113"
+    },
+    {
+      "id": "b2-once",
+      "description": "卡内 4 处改动各计一次且同时影响两个读口",
+      "ok": true,
+      "detail": "4 artifact changes"
+    },
+    {
+      "id": "b2-root-locked",
+      "description": "原册根声明锁定（默认/g=urn:part, e=urn:sheet）",
+      "ok": true,
+      "detail": "{None: 'urn:part', 'e': 'urn:sheet', 'g': 'urn:part'}"
+    },
+    {
+      "id": "b2-shell-locked",
+      "description": "抄送外壳声明锁定（默认/g=urn:other, e=urn:sheet）",
+      "ok": true,
+      "detail": "{None: 'urn:other', 'e': 'urn:sheet', 'g': 'urn:other'}"
+    },
+    {
+      "id": "b2-card-v-element-ns",
+      "description": "两份成品的 e:card 与编码项 e:v 元素均仍属于 urn:sheet",
+      "ok": true,
+      "detail": "vol={urn:sheet}v cc={urn:sheet}v"
+    },
+    {
+      "id": "b2card-status",
+      "description": "仅卡级声明权限的工单不可发布",
+      "ok": true,
+      "detail": "unpublishable"
+    },
+    {
+      "id": "b2card-complete",
+      "description": "卡级权限回执 complete=false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b2card-diagnosis",
+      "description": "回执可查乙代码在两个读口均失真",
+      "ok": true,
+      "detail": "[{\"kind\": \"qname_code\", \"target_id\": \"yi\", \"document\": \"volume\", \"locator\": \"cardbook/e:card/e:v\", \"token_index\": 1, \"lexical\": \"Oak\", \"expected_expanded\": \"Oak\", \"actual_expanded\": \"{urn:part}Oak\"}, {\"kind\": \"qname_code\", \"target_id\": \"yi\", \"document\": \"cc\", \"locator\": \"ccshell/e:card/e:v\", \"token_index\": 1, \"lexical\": \"Oak\", \"expected_expanded\": \"Oak\", \"actual_expanded\": \"{urn:part}Oak\"}]"
+    },
+    {
+      "id": "b2card-no-fake",
+      "description": "卡级工单不在顶层产出成品",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b3q-status",
+      "description": "首单 published",
+      "ok": true,
+      "detail": "published"
+    },
+    {
+      "id": "b3q-count",
+      "description": "首单最少改 6 处",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "id": "b3q-assignment",
+      "description": "首单最优分配 A=q B=r C=q D=r",
+      "ok": true,
+      "detail": "A=q|B=r|C=q|D=r"
+    },
+    {
+      "id": "b3q-volume-expansions",
+      "description": "首单整册 A-D 四个代码读口均为 {urn:part}Oak",
+      "ok": true,
+      "detail": "{\"A\": [\"q:Oak\", \"urn:part\"], \"B\": [\"r:Oak\", \"urn:part\"], \"C\": [\"q:Oak\", \"urn:part\"], \"D\": [\"r:Oak\", \"urn:part\"]}"
+    },
+    {
+      "id": "b3q-cc-expansion",
+      "description": "首单抄送读口 C=q:Oak -> {urn:part}Oak",
+      "ok": true,
+      "detail": "q:Oak->urn:part"
+    },
+    {
+      "id": "b3q-c-identity",
+      "description": "首单同一张 C 卡在整册与抄送中字节相同",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b3q-root-decls",
+      "description": "首单册根只新增 q/r=urn:part，默认仍 urn:deck，k 保留",
+      "ok": true,
+      "detail": "{None: 'urn:deck', 'k': 'urn:keep', 'q': 'urn:part', 'r': 'urn:part'}"
+    },
+    {
+      "id": "b3q-shell-bindings",
+      "description": "首单外壳 q=urn:part 且 s 绑定不同空间",
+      "ok": true,
+      "detail": "{None: 'urn:other', 'q': 'urn:part', 's': 'urn:other'}"
+    },
+    {
+      "id": "b3q-code-element-ns",
+      "description": "四张卡编码项元素 <code> 自身仍属锁定默认空间 urn:deck",
+      "ok": true,
+      "detail": "4 code elements"
+    },
+    {
+      "id": "b3q-remarks-locked",
+      "description": "四张卡普通备注标签仍属 urn:deck 且正文不变",
+      "ok": true,
+      "detail": "4 remarks"
+    },
+    {
+      "id": "b3q-issued-locked",
+      "description": "已发字段 k:issued 展开名与正文不变",
+      "ok": true,
+      "detail": "已发字段（锁定，展开名不得变化）"
+    },
+    {
+      "id": "b3q-published-qname-locked",
+      "description": "已发 QName 字段 k:Oak 仍展开为 {urn:keep}Oak",
+      "ok": true,
+      "detail": "k:Oak->urn:keep"
+    },
+    {
+      "id": "b3s-status",
+      "description": "另一单 published",
+      "ok": true,
+      "detail": "published"
+    },
+    {
+      "id": "b3s-count",
+      "description": "另一单最少改 7 处",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "id": "b3s-assignment",
+      "description": "另一单最优分配 A=p B=p C=s D=r",
+      "ok": true,
+      "detail": "A=p|B=p|C=s|D=r"
+    },
+    {
+      "id": "b3s-volume-expansions",
+      "description": "另一单整册 A-D 均为 {urn:part}Oak",
+      "ok": true,
+      "detail": "{\"A\": [\"p:Oak\", \"urn:part\"], \"B\": [\"p:Oak\", \"urn:part\"], \"C\": [\"s:Oak\", \"urn:part\"], \"D\": [\"r:Oak\", \"urn:part\"]}"
+    },
+    {
+      "id": "b3s-cc-expansion",
+      "description": "另一单抄送读口 C=s:Oak -> {urn:part}Oak",
+      "ok": true,
+      "detail": "s:Oak->urn:part"
+    },
+    {
+      "id": "b3s-c-identity",
+      "description": "另一单同一张 C 卡在整册与抄送中字节相同",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b3s-root-decls",
+      "description": "另一单册根新增 p/r/s=urn:part，不声明 q",
+      "ok": true,
+      "detail": "{None: 'urn:deck', 'k': 'urn:keep', 'p': 'urn:part', 'r': 'urn:part', 's': 'urn:part'}"
+    },
+    {
+      "id": "b3s-shell-bindings",
+      "description": "另一单外壳 s=urn:part 且 q 绑定不同空间",
+      "ok": true,
+      "detail": "{None: 'urn:other', 'q': 'urn:other', 's': 'urn:part'}"
+    },
+    {
+      "id": "b3s-code-element-ns",
+      "description": "四张卡编码项元素 <code> 自身仍属锁定默认空间 urn:deck",
+      "ok": true,
+      "detail": "4 code elements"
+    },
+    {
+      "id": "b3s-remarks-locked",
+      "description": "四张卡普通备注标签仍属 urn:deck 且正文不变",
+      "ok": true,
+      "detail": "4 remarks"
+    },
+    {
+      "id": "b3s-issued-locked",
+      "description": "已发字段 k:issued 展开名与正文不变",
+      "ok": true,
+      "detail": "已发字段（锁定，展开名不得变化）"
+    },
+    {
+      "id": "b3s-published-qname-locked",
+      "description": "已发 QName 字段 k:Oak 仍展开为 {urn:keep}Oak",
+      "ok": true,
+      "detail": "k:Oak->urn:keep"
+    },
+    {
+      "id": "b3p-status",
+      "description": "无合法前缀卡工单为 partial",
+      "ok": true,
+      "detail": "partial"
+    },
+    {
+      "id": "b3p-complete",
+      "description": "部分回执 complete=false，不冒充完整成品",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b3p-count",
+      "description": "可修复的 A-D 仍按首单最优计 6 处",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "id": "b3p-e-unresolved",
+      "description": "E 被列为无合法前缀卡",
+      "ok": true,
+      "detail": "[{\"card\": \"E\", \"approved\": [], \"expected_uri\": \"urn:part\", \"reason\": \"no approved prefix resolves to the required expanded name in every reading port; card-internal declarations are locked\", \"shell_checks\": []}]"
+    },
+    {
+      "id": "b3p-e-distortion",
+      "description": "部分产物中 E 保持裸 Oak 并被默认 urn:deck 失真解析",
+      "ok": true,
+      "detail": "Oak->urn:deck"
+    },
+    {
+      "id": "b3p-five-code-elements",
+      "description": "五卡卷的五个编码项元素均仍属 urn:deck（E 未被改写标记）",
+      "ok": true,
+      "detail": "5 code elements"
+    },
+    {
+      "id": "b3p-abd-fixed",
+      "description": "部分产物中 A/B/D 已正确修复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "b3p-layout",
+      "description": "部分产物只落在 partial/ 子目录，顶层无成品",
+      "ok": true,
+      "detail": "['partial', 'changes.diff', 'report.md', 'diff_volume.diff', 'diff_cc_q.diff', 'diff_C.diff', 'receipt.json']"
+    },
+    {
+      "id": "b3p-c-identity",
+      "description": "部分回执内 C 卡仍字节相同",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "orders": {
+    "book1_publish": {
+      "status": "published",
+      "change_count": 3
+    },
+    "book1_locked_jia": {
+      "status": "unpublishable",
+      "change_count": 0
+    },
+    "book2_cc_full": {
+      "status": "published",
+      "change_count": 4
+    },
+    "book2_card_only": {
+      "status": "unpublishable",
+      "change_count": 1
+    },
+    "book3_extra_no_prefix": {
+      "status": "partial",
+      "change_count": 6
+    },
+    "book3_order_q": {
+      "status": "published",
+      "change_count": 6
+    },
+    "book3_order_s": {
+      "status": "published",
+      "change_count": 7
+    }
+  }
+}

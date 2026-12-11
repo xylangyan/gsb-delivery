@@ -1,0 +1,263 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book2",
+  "title": "第二册：固定抄送外壳，原册根默认与 g=urn:part、e=urn:sheet；抄送外壳默认与 g=urn:other、e=urn:sheet",
+  "order_id": "book2_card_only",
+  "order_title": "只给卡级声明权限的工单：应报不可发布并定位失真代码",
+  "kind": "shared_qname",
+  "status": "unpublishable",
+  "complete": false,
+  "minimal_changes": false,
+  "change_count": 1,
+  "expected_change_count": null,
+  "expected_status": "unpublishable",
+  "search": {
+    "search_space_size": 3,
+    "candidates_evaluated": 3,
+    "optimal_cost": null,
+    "winning_signature": [
+      "jia=keep",
+      "yi=keep",
+      "0:xmlns=urn:part"
+    ]
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "scope_type": "artifact",
+      "scope_id": "card",
+      "file": "volume.xml",
+      "location": "cardbook/e:card@. xmlns",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns=\"urn:part\"",
+      "line": 2,
+      "column": 10,
+      "affects_documents": [
+        "volume",
+        "cc"
+      ],
+      "authority_index": 0,
+      "attribute": "xmlns",
+      "value": "urn:part"
+    }
+  ],
+  "shared_artifacts": [
+    {
+      "id": "card",
+      "output": "partial/best_effort.card.shared.xml",
+      "sha256": "715d7f7cc72dfda33738a1e23235f3025c3846f652982c768d67d8f9863fcaed",
+      "byte_length": 83,
+      "used_by_documents": [
+        "volume",
+        "cc"
+      ],
+      "edit_locations_counted_once": 1
+    }
+  ],
+  "ports": {
+    "volume": {
+      "file": "partial/best_effort.volume.fixed.xml",
+      "role": "volume",
+      "resolutions": [
+        {
+          "target_id": "jia",
+          "document": "volume",
+          "locator": "cardbook/e:card/e:v",
+          "token_index": 0,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "yi",
+          "document": "volume",
+          "locator": "cardbook/e:card/e:v",
+          "token_index": 1,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": null,
+          "expected_local": "Oak",
+          "ok": false
+        }
+      ],
+      "labels": [
+        {
+          "id": "check",
+          "document": "volume",
+          "locator": "cardbook/e:card/check",
+          "expanded_uri": "urn:part",
+          "local": "check",
+          "expected_uri": "urn:part",
+          "expected_local": "check",
+          "ok": true,
+          "text": "Oak",
+          "text_matches": true
+        }
+      ],
+      "all_ok": false
+    },
+    "cc": {
+      "file": "partial/best_effort.cc.fixed.xml",
+      "role": "shell",
+      "resolutions": [
+        {
+          "target_id": "jia",
+          "document": "cc",
+          "locator": "ccshell/e:card/e:v",
+          "token_index": 0,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "yi",
+          "document": "cc",
+          "locator": "ccshell/e:card/e:v",
+          "token_index": 1,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": null,
+          "expected_local": "Oak",
+          "ok": false
+        }
+      ],
+      "labels": [
+        {
+          "id": "check",
+          "document": "cc",
+          "locator": "ccshell/e:card/check",
+          "expanded_uri": "urn:part",
+          "local": "check",
+          "expected_uri": "urn:part",
+          "expected_local": "check",
+          "ok": true,
+          "text": "Oak",
+          "text_matches": true
+        }
+      ],
+      "all_ok": false
+    }
+  },
+  "distortions": [
+    {
+      "kind": "qname_code",
+      "target_id": "yi",
+      "document": "volume",
+      "locator": "cardbook/e:card/e:v",
+      "token_index": 1,
+      "lexical": "Oak",
+      "expected_expanded": "Oak",
+      "actual_expanded": "{urn:part}Oak"
+    },
+    {
+      "kind": "qname_code",
+      "target_id": "yi",
+      "document": "cc",
+      "locator": "ccshell/e:card/e:v",
+      "token_index": 1,
+      "lexical": "Oak",
+      "expected_expanded": "Oak",
+      "actual_expanded": "{urn:part}Oak"
+    }
+  ],
+  "diagnosis": {
+    "distortions": [
+      {
+        "kind": "qname_code",
+        "target_id": "yi",
+        "document": "volume",
+        "locator": "cardbook/e:card/e:v",
+        "token_index": 1,
+        "lexical": "Oak",
+        "expected_expanded": "Oak",
+        "actual_expanded": "{urn:part}Oak"
+      },
+      {
+        "kind": "qname_code",
+        "target_id": "yi",
+        "document": "cc",
+        "locator": "ccshell/e:card/e:v",
+        "token_index": 1,
+        "lexical": "Oak",
+        "expected_expanded": "Oak",
+        "actual_expanded": "{urn:part}Oak"
+      }
+    ],
+    "blocking_gaps": [
+      {
+        "target_id": "yi",
+        "document": "volume",
+        "issue": "token_word_locked",
+        "detail": "乙 word at cardbook/e:card/e:v[1] is not in the authorized mutable token set []"
+      },
+      {
+        "target_id": "yi",
+        "document": "volume",
+        "issue": "need_empty_default",
+        "detail": "bare QName must have no namespace but resolves to 'urn:part'; an authorized xmlns=\"\" declaration is required at the code item or a covering card/element site"
+      },
+      {
+        "target_id": "yi",
+        "document": "cc",
+        "issue": "token_word_locked",
+        "detail": "乙 word at ccshell/e:card/e:v[1] is not in the authorized mutable token set []"
+      },
+      {
+        "target_id": "yi",
+        "document": "cc",
+        "issue": "need_empty_default",
+        "detail": "bare QName must have no namespace but resolves to 'urn:part'; an authorized xmlns=\"\" declaration is required at the code item or a covering card/element site"
+      }
+    ],
+    "structural_conflicts": [
+      {
+        "artifact": "card",
+        "code_locator": "e:v",
+        "slots": [
+          {
+            "id": "jia",
+            "source": "甲",
+            "expected_uri": "urn:part",
+            "mutable_authorized": false
+          },
+          {
+            "id": "yi",
+            "source": "乙",
+            "expected_uri": null,
+            "mutable_authorized": false
+          }
+        ],
+        "reason": "multiple unprefixed QName tokens in one code element share the in-scope default namespace; locked words cannot expand to different namespaces unless an authorized declaration/rewrite exists"
+      }
+    ],
+    "best_effort_changes": 1
+  },
+  "unresolved_cards": [],
+  "viable_prefixes": {},
+  "reference_ports": [],
+  "outputs": {
+    "doc:volume": "partial/best_effort.volume.fixed.xml",
+    "doc:cc": "partial/best_effort.cc.fixed.xml",
+    "artifact:card": "partial/best_effort.card.shared.xml"
+  },
+  "reader": {
+    "engine": "lxml",
+    "note": "Expanded names are read back by parsing the produced XML with lxml and resolving QName tokens against the element in-scope namespace map."
+  },
+  "input_card_identity_ok": true,
+  "identity_notes": [],
+  "note": "No authorized plan reaches every required expanded name; receipt is diagnostic only.",
+  "lxml_version": "6.2.1"
+}

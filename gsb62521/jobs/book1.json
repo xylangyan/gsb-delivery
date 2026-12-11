@@ -1,0 +1,83 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book1",
+  "title": "首册：两个站点 QName 合入同一册（root 默认 urn:part，锁定前缀 v=urn:deck）",
+  "base_dir": "../inputs/book1",
+  "documents": [
+    {
+      "id": "volume",
+      "file": "volume.xml",
+      "role": "volume",
+      "output": "volume.fixed.xml",
+      "embeds": {
+        "codes_item": "root/v:codes"
+      }
+    }
+  ],
+  "reference_documents": [
+    {"id": "source_jia", "file": "source_jia.xml", "role": "source"},
+    {"id": "source_yi", "file": "source_yi.xml", "role": "source"}
+  ],
+  "reference_checks": [
+    {"id": "jia_standalone", "document": "source_jia", "locator": "site-a-codebook/code", "index": 0, "expected_uri": "urn:part", "source": "甲站点早先分开交付的两本之一"},
+    {"id": "yi_standalone", "document": "source_yi", "locator": "site-b-codebook/code", "index": 0, "expected_uri": null, "source": "乙站点早先分开交付的两本之一（实际无命名空间）"}
+  ],
+  "artifacts": [
+    {"id": "codes_item", "origin": "volume", "locator": "root/v:codes", "output": "codes_item.shared.xml"}
+  ],
+  "slots": [
+    {
+      "id": "jia",
+      "artifact": "codes_item",
+      "locator": ".",
+      "index": 0,
+      "expected_uri": "urn:part",
+      "local": "Oak",
+      "source": "甲",
+      "source_site": "urn:part",
+      "source_position": "汇入表顺序1；原位置 root/v:codes 正文第 1 个 QName",
+      "mutable": true,
+      "rewrite_prefixes": ["p"]
+    },
+    {
+      "id": "yi",
+      "artifact": "codes_item",
+      "locator": ".",
+      "index": 1,
+      "expected_uri": null,
+      "local": "Oak",
+      "source": "乙",
+      "source_site": "无命名空间",
+      "source_position": "汇入表顺序2；原位置 root/v:codes 正文第 2 个 QName",
+      "mutable": false,
+      "rewrite_prefixes": []
+    }
+  ],
+  "labels": [],
+  "orders": [
+    {
+      "id": "book1_publish",
+      "title": "首册合规发布工单：仅编码项自身声明与甲词可改",
+      "kind": "shared_qname",
+      "mutable_slots": ["jia"],
+      "declarations": [
+        {"artifact": "codes_item", "locator": ".", "default_allowed": true, "default_values": ["", "urn:part"]},
+        {"artifact": "codes_item", "locator": ".", "prefixes_allowed": ["p"]}
+      ],
+      "expected_status": "published",
+      "expected_changes": 3,
+      "note": "最小方案：v:codes 增加 xmlns=\"\" 与 xmlns:p=\"urn:part\"，甲词改为 p:Oak；乙词保持裸 Oak 落入空默认空间；memo 与根声明不动。"
+    },
+    {
+      "id": "book1_locked_jia",
+      "title": "审批额外锁住甲词的工单：同册不可发布，早先两本原册仍各可查",
+      "kind": "shared_qname",
+      "mutable_slots": [],
+      "declarations": [
+        {"artifact": "codes_item", "locator": ".", "default_allowed": true, "default_values": ["", "urn:part"]},
+        {"artifact": "codes_item", "locator": ".", "prefixes_allowed": ["p"]}
+      ],
+      "expected_status": "unpublishable",
+      "note": "两个裸 Oak 同处一个编码项、共享同一默认空间，甲要 urn:part、乙要无命名空间且两词均锁定，结构上不可调和。"
+    }
+  ]
+}

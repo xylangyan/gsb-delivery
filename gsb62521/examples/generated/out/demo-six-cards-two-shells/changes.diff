@@ -1,0 +1,66 @@
+--- a/artifact:CARD_H
++++ b/artifact:CARD_H
+@@ -1,4 +1,4 @@
+ <card id="H">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark H</remark>
+   </card>
+--- a/document:volume
++++ b/document:volume
+@@ -1,26 +1,26 @@
+-<book xmlns="urn:deck" xmlns:k="urn:keep">
++<book xmlns="urn:deck" xmlns:k="urn:keep" xmlns:q="urn:part" xmlns:r="urn:part" xmlns:u="urn:part">
+   <card id="F">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark F</remark>
+   </card>
+   <card id="G">
+-    <code>Oak</code>
++    <code>r:Oak</code>
+     <remark>demo remark G</remark>
+   </card>
+   <card id="H">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark H</remark>
+   </card>
+   <card id="I">
+-    <code>Oak</code>
++    <code>r:Oak</code>
+     <remark>demo remark I</remark>
+   </card>
+   <card id="J">
+-    <code>Oak</code>
++    <code>u:Oak</code>
+     <remark>demo remark J</remark>
+   </card>
+   <card id="K">
+-    <code>Oak</code>
++    <code>u:Oak</code>
+     <remark>demo remark K</remark>
+   </card>
+   <k:issued>locked published field</k:issued>
+
+--- a/document:cc1
++++ b/document:cc1
+@@ -1,6 +1,6 @@
+ <cc1 xmlns="urn:other" xmlns:q="urn:part" xmlns:s="urn:other" xmlns:p="urn:other" xmlns:r="urn:other" xmlns:t="urn:other" xmlns:u="urn:other">
+   <card id="H">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark H</remark>
+   </card>
+ </cc1>
+
+--- a/document:cc2
++++ b/document:cc2
+@@ -1,6 +1,6 @@
+ <cc2 xmlns="urn:deck" xmlns:q="urn:part" xmlns:s="urn:deck" xmlns:p="urn:deck" xmlns:r="urn:deck" xmlns:t="urn:deck" xmlns:u="urn:deck">
+   <card id="H">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark H</remark>
+   </card>
+ </cc2>

@@ -1,0 +1,26 @@
+--- a/document:volume
++++ b/document:volume
+@@ -1,18 +1,18 @@
+-<book xmlns="urn:deck" xmlns:k="urn:keep">
++<book xmlns="urn:deck" xmlns:k="urn:keep" xmlns:p="urn:part" xmlns:r="urn:part" xmlns:s="urn:part">
+   <card id="A">
+-    <code>Oak</code>
++    <code>p:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="B">
+-    <code>Oak</code>
++    <code>p:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="C">
+-    <code>Oak</code>
++    <code>s:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="D">
+-    <code>Oak</code>
++    <code>r:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <k:issued>已发字段（锁定，展开名不得变化）</k:issued>

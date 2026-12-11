@@ -1,0 +1,8 @@
+--- a/document:volume
++++ b/document:volume
+@@ -1,4 +1,4 @@
+ <root xmlns="urn:part" xmlns:v="urn:deck">
+-  <v:codes>Oak Oak</v:codes>
++  <v:codes xmlns="" xmlns:p="urn:part">p:Oak Oak</v:codes>
+   <memo>Oak</memo>
+ </root>

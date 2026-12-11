@@ -1,0 +1,8 @@
+--- a/artifact:card
++++ b/artifact:card
+@@ -1,4 +1,4 @@
+-<e:card>
++<e:card xmlns="urn:part">
+     <e:v>Oak Oak</e:v>
+     <check>Oak</check>
+   </e:card>

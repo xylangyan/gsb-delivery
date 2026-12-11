@@ -1,0 +1,10 @@
+--- a/document:cc1
++++ b/document:cc1
+@@ -1,6 +1,6 @@
+ <cc1 xmlns="urn:other" xmlns:q="urn:part" xmlns:s="urn:other" xmlns:p="urn:other" xmlns:r="urn:other" xmlns:t="urn:other" xmlns:u="urn:other">
+   <card id="H">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark H</remark>
+   </card>
+ </cc1>

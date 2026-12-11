@@ -1,0 +1,20 @@
+<book xmlns="urn:deck" xmlns:k="urn:keep">
+  <card id="A">
+    <code>Oak</code>
+    <remark>普通备注 Oak（保持原义）</remark>
+  </card>
+  <card id="B">
+    <code>Oak</code>
+    <remark>普通备注 Oak（保持原义）</remark>
+  </card>
+  <card id="C">
+    <code>Oak</code>
+    <remark>普通备注 Oak（保持原义）</remark>
+  </card>
+  <card id="D">
+    <code>Oak</code>
+    <remark>普通备注 Oak（保持原义）</remark>
+  </card>
+  <k:issued>已发字段（锁定，展开名不得变化）</k:issued>
+  <k:published>k:Oak</k:published>
+</book>

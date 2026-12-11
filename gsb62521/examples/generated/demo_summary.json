@@ -1,0 +1,24 @@
+{
+  "instance": "6 cards F-K, approval tables varied, 2 CC shells sharing H",
+  "status": "published",
+  "change_count": 9,
+  "winning_signature": [
+    "F=q",
+    "G=r",
+    "H=q",
+    "I=r",
+    "J=u",
+    "K=u"
+  ],
+  "all_volume_expansions": {
+    "F": "{urn:part}Oak",
+    "G": "{urn:part}Oak",
+    "H": "{urn:part}Oak",
+    "I": "{urn:part}Oak",
+    "J": "{urn:part}Oak",
+    "K": "{urn:part}Oak"
+  },
+  "shared_card_byte_identical_across_three_outputs": true,
+  "receipt": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-62521/workspace/gsb62521/examples/generated/out/demo-six-cards-two-shells/receipt.json",
+  "report": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-62521/workspace/gsb62521/examples/generated/out/demo-six-cards-two-shells/report.md"
+}

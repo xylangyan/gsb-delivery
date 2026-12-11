@@ -1,0 +1,173 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book1",
+  "title": "首册：两个站点 QName 合入同一册（root 默认 urn:part，锁定前缀 v=urn:deck）",
+  "order_id": "book1_locked_jia",
+  "order_title": "审批额外锁住甲词的工单：同册不可发布，早先两本原册仍各可查",
+  "kind": "shared_qname",
+  "status": "unpublishable",
+  "complete": false,
+  "minimal_changes": false,
+  "change_count": 0,
+  "expected_change_count": null,
+  "expected_status": "unpublishable",
+  "search": {
+    "search_space_size": 6,
+    "candidates_evaluated": 6,
+    "optimal_cost": null,
+    "winning_signature": [
+      "jia=keep",
+      "yi=keep",
+      "0:xmlns=unchanged",
+      "1:xmlns:p=unchanged"
+    ]
+  },
+  "changes": [],
+  "shared_artifacts": [
+    {
+      "id": "codes_item",
+      "output": "partial/best_effort.codes_item.shared.xml",
+      "sha256": "142e637c0f3b45bc5ef53fa07db5dc18baecd1329b20934f201b0b93395aa0d7",
+      "byte_length": 26,
+      "used_by_documents": [
+        "volume"
+      ],
+      "edit_locations_counted_once": 0
+    }
+  ],
+  "ports": {
+    "volume": {
+      "file": "partial/best_effort.volume.fixed.xml",
+      "role": "volume",
+      "resolutions": [
+        {
+          "target_id": "jia",
+          "document": "volume",
+          "locator": "root/v:codes",
+          "token_index": 0,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "yi",
+          "document": "volume",
+          "locator": "root/v:codes",
+          "token_index": 1,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": null,
+          "expected_local": "Oak",
+          "ok": false
+        }
+      ],
+      "labels": [],
+      "all_ok": false
+    }
+  },
+  "distortions": [
+    {
+      "kind": "qname_code",
+      "target_id": "yi",
+      "document": "volume",
+      "locator": "root/v:codes",
+      "token_index": 1,
+      "lexical": "Oak",
+      "expected_expanded": "Oak",
+      "actual_expanded": "{urn:part}Oak"
+    }
+  ],
+  "diagnosis": {
+    "distortions": [
+      {
+        "kind": "qname_code",
+        "target_id": "yi",
+        "document": "volume",
+        "locator": "root/v:codes",
+        "token_index": 1,
+        "lexical": "Oak",
+        "expected_expanded": "Oak",
+        "actual_expanded": "{urn:part}Oak"
+      }
+    ],
+    "blocking_gaps": [
+      {
+        "target_id": "yi",
+        "document": "volume",
+        "issue": "token_word_locked",
+        "detail": "乙 word at root/v:codes[1] is not in the authorized mutable token set []"
+      },
+      {
+        "target_id": "yi",
+        "document": "volume",
+        "issue": "need_empty_default",
+        "detail": "bare QName must have no namespace but resolves to 'urn:part'; an authorized xmlns=\"\" declaration is required at the code item or a covering card/element site"
+      }
+    ],
+    "structural_conflicts": [
+      {
+        "artifact": "codes_item",
+        "code_locator": ".",
+        "slots": [
+          {
+            "id": "jia",
+            "source": "甲",
+            "expected_uri": "urn:part",
+            "mutable_authorized": false
+          },
+          {
+            "id": "yi",
+            "source": "乙",
+            "expected_uri": null,
+            "mutable_authorized": false
+          }
+        ],
+        "reason": "multiple unprefixed QName tokens in one code element share the in-scope default namespace; locked words cannot expand to different namespaces unless an authorized declaration/rewrite exists"
+      }
+    ],
+    "best_effort_changes": 0
+  },
+  "unresolved_cards": [],
+  "viable_prefixes": {},
+  "reference_ports": [
+    {
+      "id": "jia_standalone",
+      "document": "source_jia",
+      "locator": "site-a-codebook/code",
+      "token_index": 0,
+      "lexical": "Oak",
+      "expanded_name": "{urn:part}Oak",
+      "expected_name": "{urn:part}Oak",
+      "ok": true,
+      "source": "甲站点早先分开交付的两本之一"
+    },
+    {
+      "id": "yi_standalone",
+      "document": "source_yi",
+      "locator": "site-b-codebook/code",
+      "token_index": 0,
+      "lexical": "Oak",
+      "expanded_name": "Oak",
+      "expected_name": "Oak",
+      "ok": true,
+      "source": "乙站点早先分开交付的两本之一（实际无命名空间）"
+    }
+  ],
+  "outputs": {
+    "doc:volume": "partial/best_effort.volume.fixed.xml",
+    "artifact:codes_item": "partial/best_effort.codes_item.shared.xml"
+  },
+  "reader": {
+    "engine": "lxml",
+    "note": "Expanded names are read back by parsing the produced XML with lxml and resolving QName tokens against the element in-scope namespace map."
+  },
+  "input_card_identity_ok": true,
+  "identity_notes": [],
+  "note": "No authorized plan reaches every required expanded name; receipt is diagnostic only.",
+  "lxml_version": "6.2.1"
+}

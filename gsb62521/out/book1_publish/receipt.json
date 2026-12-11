@@ -1,0 +1,173 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book1",
+  "title": "首册：两个站点 QName 合入同一册（root 默认 urn:part，锁定前缀 v=urn:deck）",
+  "order_id": "book1_publish",
+  "order_title": "首册合规发布工单：仅编码项自身声明与甲词可改",
+  "kind": "shared_qname",
+  "status": "published",
+  "complete": true,
+  "minimal_changes": true,
+  "change_count": 3,
+  "expected_change_count": 3,
+  "expected_status": "published",
+  "search": {
+    "search_space_size": 12,
+    "candidates_evaluated": 12,
+    "optimal_cost": 3,
+    "winning_signature": [
+      "jia=p",
+      "yi=keep",
+      "0:xmlns=",
+      "1:xmlns:p=urn:part"
+    ]
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "scope_type": "artifact",
+      "scope_id": "codes_item",
+      "file": "volume.xml",
+      "location": "root/v:codes@. xmlns",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns=\"\"",
+      "line": 2,
+      "column": 11,
+      "affects_documents": [
+        "volume"
+      ],
+      "authority_index": 0,
+      "attribute": "xmlns",
+      "value": ""
+    },
+    {
+      "seq": 2,
+      "scope_type": "artifact",
+      "scope_id": "codes_item",
+      "file": "volume.xml",
+      "location": "root/v:codes@. xmlns:p",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns:p=\"urn:part\"",
+      "line": 2,
+      "column": 11,
+      "affects_documents": [
+        "volume"
+      ],
+      "authority_index": 1,
+      "attribute": "xmlns:p",
+      "value": "urn:part"
+    },
+    {
+      "seq": 3,
+      "scope_type": "artifact",
+      "scope_id": "codes_item",
+      "file": "volume.xml",
+      "location": "root/v:codes/.#0 (甲)",
+      "kind": "rewrite_qname_token",
+      "before": "Oak",
+      "after": "p:Oak",
+      "line": 2,
+      "column": 12,
+      "affects_documents": [
+        "volume"
+      ],
+      "slot": "jia",
+      "source": "甲",
+      "source_site": "urn:part",
+      "source_position": "汇入表顺序1；原位置 root/v:codes 正文第 1 个 QName",
+      "expected_uri": "urn:part",
+      "before_token": "Oak",
+      "after_token": "p:Oak",
+      "token_index": 0
+    }
+  ],
+  "shared_artifacts": [
+    {
+      "id": "codes_item",
+      "output": "codes_item.shared.xml",
+      "sha256": "939a57bc9cf2d2408b92a47ffd53f2b7fafb877d36b4d160a2aa62ccec92eb4e",
+      "byte_length": 56,
+      "used_by_documents": [
+        "volume"
+      ],
+      "edit_locations_counted_once": 3
+    }
+  ],
+  "ports": {
+    "volume": {
+      "file": "volume.fixed.xml",
+      "role": "volume",
+      "resolutions": [
+        {
+          "target_id": "jia",
+          "document": "volume",
+          "locator": "root/v:codes",
+          "token_index": 0,
+          "lexical": "p:Oak",
+          "prefix": "p",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "yi",
+          "document": "volume",
+          "locator": "root/v:codes",
+          "token_index": 1,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": null,
+          "local": "Oak",
+          "expected_uri": null,
+          "expected_local": "Oak",
+          "ok": true
+        }
+      ],
+      "labels": [],
+      "all_ok": true
+    }
+  },
+  "distortions": [],
+  "diagnosis": {},
+  "unresolved_cards": [],
+  "viable_prefixes": {},
+  "reference_ports": [
+    {
+      "id": "jia_standalone",
+      "document": "source_jia",
+      "locator": "site-a-codebook/code",
+      "token_index": 0,
+      "lexical": "Oak",
+      "expanded_name": "{urn:part}Oak",
+      "expected_name": "{urn:part}Oak",
+      "ok": true,
+      "source": "甲站点早先分开交付的两本之一"
+    },
+    {
+      "id": "yi_standalone",
+      "document": "source_yi",
+      "locator": "site-b-codebook/code",
+      "token_index": 0,
+      "lexical": "Oak",
+      "expanded_name": "Oak",
+      "expected_name": "Oak",
+      "ok": true,
+      "source": "乙站点早先分开交付的两本之一（实际无命名空间）"
+    }
+  ],
+  "outputs": {
+    "doc:volume": "volume.fixed.xml",
+    "artifact:codes_item": "codes_item.shared.xml"
+  },
+  "reader": {
+    "engine": "lxml",
+    "note": "Expanded names are read back by parsing the produced XML with lxml and resolving QName tokens against the element in-scope namespace map."
+  },
+  "input_card_identity_ok": true,
+  "identity_notes": [],
+  "note": "",
+  "lxml_version": "6.2.1"
+}

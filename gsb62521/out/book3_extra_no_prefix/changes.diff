@@ -1,0 +1,45 @@
+--- a/artifact:C
++++ b/artifact:C
+@@ -1,4 +1,4 @@
+ <card id="C">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+--- a/document:volume
++++ b/document:volume
+@@ -1,18 +1,18 @@
+-<book xmlns="urn:deck" xmlns:k="urn:keep">
++<book xmlns="urn:deck" xmlns:k="urn:keep" xmlns:q="urn:part" xmlns:r="urn:part">
+   <card id="A">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="B">
+-    <code>Oak</code>
++    <code>r:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="C">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="D">
+-    <code>Oak</code>
++    <code>r:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+   <card id="E">
+
+--- a/document:cc_q
++++ b/document:cc_q
+@@ -1,6 +1,6 @@
+ <shell xmlns="urn:other" xmlns:q="urn:part" xmlns:s="urn:other">
+   <card id="C">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+ </shell>

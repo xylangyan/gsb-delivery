@@ -1,0 +1,94 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book2",
+  "title": "第二册：固定抄送外壳，原册根默认与 g=urn:part、e=urn:sheet；抄送外壳默认与 g=urn:other、e=urn:sheet",
+  "base_dir": "../inputs/book2",
+  "documents": [
+    {
+      "id": "volume",
+      "file": "volume.xml",
+      "role": "volume",
+      "output": "volume.fixed.xml",
+      "embeds": {
+        "card": "cardbook/e:card"
+      }
+    },
+    {
+      "id": "cc",
+      "file": "cc_shell.xml",
+      "role": "shell",
+      "output": "cc.fixed.xml",
+      "embeds": {
+        "card": "ccshell/e:card"
+      }
+    }
+  ],
+  "artifacts": [
+    {"id": "card", "origin": "volume", "locator": "cardbook/e:card", "output": "card.shared.xml"}
+  ],
+  "slots": [
+    {
+      "id": "jia",
+      "artifact": "card",
+      "locator": "e:v",
+      "index": 0,
+      "expected_uri": "urn:part",
+      "local": "Oak",
+      "source": "甲",
+      "source_site": "urn:part",
+      "source_position": "汇入表顺序1；e:card/e:v 正文第 1 个 QName",
+      "mutable": true,
+      "rewrite_prefixes": ["g"]
+    },
+    {
+      "id": "yi",
+      "artifact": "card",
+      "locator": "e:v",
+      "index": 1,
+      "expected_uri": null,
+      "local": "Oak",
+      "source": "乙",
+      "source_site": "无命名空间",
+      "source_position": "汇入表顺序2；e:card/e:v 正文第 2 个 QName",
+      "mutable": false,
+      "rewrite_prefixes": []
+    }
+  ],
+  "labels": [
+    {
+      "id": "check",
+      "artifact": "card",
+      "locator": "check",
+      "expected_uri": "urn:part",
+      "local": "check",
+      "text": "Oak",
+      "text_kind": "plain-string-remark"
+    }
+  ],
+  "orders": [
+    {
+      "id": "book2_cc_full",
+      "title": "抄送完整授权工单：卡级默认声明 + 编码项默认与 g 声明 + 甲词；册根与外壳锁定",
+      "kind": "shared_qname",
+      "mutable_slots": ["jia"],
+      "declarations": [
+        {"artifact": "card", "locator": ".", "default_allowed": true, "default_values": ["urn:part"]},
+        {"artifact": "card", "locator": "e:v", "default_allowed": true, "default_values": ["", "urn:part"]},
+        {"artifact": "card", "locator": "e:v", "prefixes_allowed": ["g"]}
+      ],
+      "expected_status": "published",
+      "expected_changes": 4,
+      "note": "共用卡片一次性修改：e:card 加 xmlns=urn:part（保住两份成品的 check 标签）；e:v 加 xmlns=\"\" 与 xmlns:g=urn:part；甲词改 g:Oak。4 处卡内改动在两份出件中只计一次。"
+    },
+    {
+      "id": "book2_card_only",
+      "title": "只给卡级声明权限的工单：应报不可发布并定位失真代码",
+      "kind": "shared_qname",
+      "mutable_slots": [],
+      "declarations": [
+        {"artifact": "card", "locator": ".", "default_allowed": true, "default_values": ["urn:part", ""]}
+      ],
+      "expected_status": "unpublishable",
+      "note": "卡级默认只能把 check 统一到 urn:part；e:v 的默认/g 声明与甲词均无权改，乙词在两个读口仍被解析成 urn:part:Oak。"
+    }
+  ]
+}

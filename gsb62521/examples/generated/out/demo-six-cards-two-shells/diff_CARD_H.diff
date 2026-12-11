@@ -1,0 +1,8 @@
+--- a/artifact:CARD_H
++++ b/artifact:CARD_H
+@@ -1,4 +1,4 @@
+ <card id="H">
+-    <code>Oak</code>
++    <code>q:Oak</code>
+     <remark>demo remark H</remark>
+   </card>

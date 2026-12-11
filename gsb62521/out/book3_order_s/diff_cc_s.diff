@@ -1,0 +1,10 @@
+--- a/document:cc_s
++++ b/document:cc_s
+@@ -1,6 +1,6 @@
+ <shell xmlns="urn:other" xmlns:q="urn:other" xmlns:s="urn:part">
+   <card id="C">
+-    <code>Oak</code>
++    <code>s:Oak</code>
+     <remark>普通备注 Oak（保持原义）</remark>
+   </card>
+ </shell>

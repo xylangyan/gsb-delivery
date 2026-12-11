@@ -1,0 +1,27 @@
+<book xmlns="urn:deck" xmlns:k="urn:keep">
+  <card id="F">
+    <code>Oak</code>
+    <remark>demo remark F</remark>
+  </card>
+  <card id="G">
+    <code>Oak</code>
+    <remark>demo remark G</remark>
+  </card>
+  <card id="H">
+    <code>Oak</code>
+    <remark>demo remark H</remark>
+  </card>
+  <card id="I">
+    <code>Oak</code>
+    <remark>demo remark I</remark>
+  </card>
+  <card id="J">
+    <code>Oak</code>
+    <remark>demo remark J</remark>
+  </card>
+  <card id="K">
+    <code>Oak</code>
+    <remark>demo remark K</remark>
+  </card>
+  <k:issued>locked published field</k:issued>
+</book>

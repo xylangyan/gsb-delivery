@@ -1,0 +1,4 @@
+<root xmlns="urn:part" xmlns:v="urn:deck">
+  <v:codes xmlns="" xmlns:p="urn:part">p:Oak Oak</v:codes>
+  <memo>Oak</memo>
+</root>

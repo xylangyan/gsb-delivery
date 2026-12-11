@@ -1,0 +1,235 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book2",
+  "title": "第二册：固定抄送外壳，原册根默认与 g=urn:part、e=urn:sheet；抄送外壳默认与 g=urn:other、e=urn:sheet",
+  "order_id": "book2_cc_full",
+  "order_title": "抄送完整授权工单：卡级默认声明 + 编码项默认与 g 声明 + 甲词；册根与外壳锁定",
+  "kind": "shared_qname",
+  "status": "published",
+  "complete": true,
+  "minimal_changes": true,
+  "change_count": 4,
+  "expected_change_count": 4,
+  "expected_status": "published",
+  "search": {
+    "search_space_size": 24,
+    "candidates_evaluated": 24,
+    "optimal_cost": 4,
+    "winning_signature": [
+      "jia=g",
+      "yi=keep",
+      "0:xmlns=urn:part",
+      "1:xmlns=",
+      "2:xmlns:g=urn:part"
+    ]
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "scope_type": "artifact",
+      "scope_id": "card",
+      "file": "volume.xml",
+      "location": "cardbook/e:card@. xmlns",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns=\"urn:part\"",
+      "line": 2,
+      "column": 10,
+      "affects_documents": [
+        "volume",
+        "cc"
+      ],
+      "authority_index": 0,
+      "attribute": "xmlns",
+      "value": "urn:part"
+    },
+    {
+      "seq": 2,
+      "scope_type": "artifact",
+      "scope_id": "card",
+      "file": "volume.xml",
+      "location": "cardbook/e:card@e:v xmlns",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns=\"\"",
+      "line": 3,
+      "column": 9,
+      "affects_documents": [
+        "volume",
+        "cc"
+      ],
+      "authority_index": 1,
+      "attribute": "xmlns",
+      "value": ""
+    },
+    {
+      "seq": 3,
+      "scope_type": "artifact",
+      "scope_id": "card",
+      "file": "volume.xml",
+      "location": "cardbook/e:card@e:v xmlns:g",
+      "kind": "add_namespace_declaration",
+      "before": null,
+      "after": "xmlns:g=\"urn:part\"",
+      "line": 3,
+      "column": 9,
+      "affects_documents": [
+        "volume",
+        "cc"
+      ],
+      "authority_index": 2,
+      "attribute": "xmlns:g",
+      "value": "urn:part"
+    },
+    {
+      "seq": 4,
+      "scope_type": "artifact",
+      "scope_id": "card",
+      "file": "volume.xml",
+      "location": "cardbook/e:card/e:v#0 (甲)",
+      "kind": "rewrite_qname_token",
+      "before": "Oak",
+      "after": "g:Oak",
+      "line": 3,
+      "column": 10,
+      "affects_documents": [
+        "volume",
+        "cc"
+      ],
+      "slot": "jia",
+      "source": "甲",
+      "source_site": "urn:part",
+      "source_position": "汇入表顺序1；e:card/e:v 正文第 1 个 QName",
+      "expected_uri": "urn:part",
+      "before_token": "Oak",
+      "after_token": "g:Oak",
+      "token_index": 0
+    }
+  ],
+  "shared_artifacts": [
+    {
+      "id": "card",
+      "output": "card.shared.xml",
+      "sha256": "d866720823377ad01eba77017a1bb3fdb7bb56f0f12c2c0ee5ead8ce299e2804",
+      "byte_length": 113,
+      "used_by_documents": [
+        "volume",
+        "cc"
+      ],
+      "edit_locations_counted_once": 4
+    }
+  ],
+  "ports": {
+    "volume": {
+      "file": "volume.fixed.xml",
+      "role": "volume",
+      "resolutions": [
+        {
+          "target_id": "jia",
+          "document": "volume",
+          "locator": "cardbook/e:card/e:v",
+          "token_index": 0,
+          "lexical": "g:Oak",
+          "prefix": "g",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "yi",
+          "document": "volume",
+          "locator": "cardbook/e:card/e:v",
+          "token_index": 1,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": null,
+          "local": "Oak",
+          "expected_uri": null,
+          "expected_local": "Oak",
+          "ok": true
+        }
+      ],
+      "labels": [
+        {
+          "id": "check",
+          "document": "volume",
+          "locator": "cardbook/e:card/check",
+          "expanded_uri": "urn:part",
+          "local": "check",
+          "expected_uri": "urn:part",
+          "expected_local": "check",
+          "ok": true,
+          "text": "Oak",
+          "text_matches": true
+        }
+      ],
+      "all_ok": true
+    },
+    "cc": {
+      "file": "cc.fixed.xml",
+      "role": "shell",
+      "resolutions": [
+        {
+          "target_id": "jia",
+          "document": "cc",
+          "locator": "ccshell/e:card/e:v",
+          "token_index": 0,
+          "lexical": "g:Oak",
+          "prefix": "g",
+          "expanded_uri": "urn:part",
+          "local": "Oak",
+          "expected_uri": "urn:part",
+          "expected_local": "Oak",
+          "ok": true
+        },
+        {
+          "target_id": "yi",
+          "document": "cc",
+          "locator": "ccshell/e:card/e:v",
+          "token_index": 1,
+          "lexical": "Oak",
+          "prefix": null,
+          "expanded_uri": null,
+          "local": "Oak",
+          "expected_uri": null,
+          "expected_local": "Oak",
+          "ok": true
+        }
+      ],
+      "labels": [
+        {
+          "id": "check",
+          "document": "cc",
+          "locator": "ccshell/e:card/check",
+          "expanded_uri": "urn:part",
+          "local": "check",
+          "expected_uri": "urn:part",
+          "expected_local": "check",
+          "ok": true,
+          "text": "Oak",
+          "text_matches": true
+        }
+      ],
+      "all_ok": true
+    }
+  },
+  "distortions": [],
+  "diagnosis": {},
+  "unresolved_cards": [],
+  "viable_prefixes": {},
+  "reference_ports": [],
+  "outputs": {
+    "doc:volume": "volume.fixed.xml",
+    "doc:cc": "cc.fixed.xml",
+    "artifact:card": "card.shared.xml"
+  },
+  "reader": {
+    "engine": "lxml",
+    "note": "Expanded names are read back by parsing the produced XML with lxml and resolving QName tokens against the element in-scope namespace map."
+  },
+  "input_card_identity_ok": true,
+  "identity_notes": [],
+  "note": "",
+  "lxml_version": "6.2.1"
+}

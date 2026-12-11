@@ -1,0 +1,6 @@
+<shell xmlns="urn:other" xmlns:q="urn:part" xmlns:s="urn:other">
+  <card id="C">
+    <code>q:Oak</code>
+    <remark>普通备注 Oak（保持原义）</remark>
+  </card>
+</shell>

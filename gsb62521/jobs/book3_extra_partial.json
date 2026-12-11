@@ -1,0 +1,45 @@
+{
+  "job_id": "GSB1109-PERSONAL-62521-book3-extra-partial",
+  "title": "泛化反例：五卡中 E 无任何合法批准前缀；必须产出可查部分回执而不是完整成品",
+  "base_dir": "../inputs/book3",
+  "kind": "prefix_table",
+  "documents": [
+    {
+      "id": "volume",
+      "file": "volume_extra.xml",
+      "role": "volume",
+      "output": "volume.partial.xml",
+      "embeds": {"C": "book/card[@id='C']"}
+    },
+    {
+      "id": "cc_q",
+      "file": "cc_q.xml",
+      "role": "shell",
+      "output": "cc.partial.xml",
+      "embeds": {"C": "shell/card[@id='C']"}
+    }
+  ],
+  "artifacts": [
+    {"id": "C", "origin": "volume", "locator": "book/card[@id='C']", "output": "card_C.shared.partial.xml"}
+  ],
+  "slots": [],
+  "labels": [],
+  "orders": [
+    {
+      "id": "book3_extra_no_prefix",
+      "title": "某卡无合法前缀：部分回执不得冒充完整成品",
+      "kind": "prefix_table",
+      "root_site": {"document": "volume", "locator": "book", "uri": "urn:part"},
+      "cards": [
+        {"id": "A", "locator": "book/card[@id='A']", "code_locator": "code", "approved": ["p", "q"], "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "B", "locator": "book/card[@id='B']", "code_locator": "code", "approved": ["p", "r"], "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "C", "locator": "book/card[@id='C']", "code_locator": "code", "approved": ["q", "s"], "artifact": "C", "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "D", "locator": "book/card[@id='D']", "code_locator": "code", "approved": ["r", "t"], "expected_uri": "urn:part", "local": "Oak"},
+        {"id": "E", "locator": "book/card[@id='E']", "code_locator": "code", "approved": [], "expected_uri": "urn:part", "local": "Oak"}
+      ],
+      "expected_status": "partial",
+      "expected_changes": 6,
+      "note": "A-D 仍按首单最优 6 处修复（A=q,B=r,C=q,D=r，根声明 q/r）；E 无批准前缀且卡内声明锁定，保持裸 Oak 会被默认 urn:deck 解析，回执必须标注 E 失真且 complete=false。"
+    }
+  ]
+}
