@@ -1,0 +1,59 @@
+from typing import Any, Iterable
+
+_IndexGroup = Iterable[int]
+
+
+class IncompatiblePackException(Exception): ...
+
+
+class UnsatisfiableSealException(Exception): ...
+
+
+class CompactPlan:
+    def __init__(
+        self,
+        float_records: Iterable[Any],
+        single_mask: Iterable[bool],
+        original_size: int,
+    ) -> None: ...
+    @property
+    def float_count(self) -> int: ...
+    @property
+    def single_count(self) -> int: ...
+    @property
+    def original_size(self) -> int: ...
+    @property
+    def compact_size(self) -> int: ...
+    @property
+    def saved_bytes(self) -> int: ...
+    def is_single(self, index: int) -> bool: ...
+    def width(self, index: int) -> int: ...
+    def float_values(self) -> list[float]: ...
+    def group_total(self, indices: Iterable[int]) -> float: ...
+    def rewrite(self, data: bytes | bytearray) -> bytes: ...
+    def __len__(self) -> int: ...
+
+
+def plan_compaction(
+    data: bytes | bytearray,
+    groups: Iterable[_IndexGroup] = (),
+    locked: Iterable[int] = (),
+) -> CompactPlan: ...
+
+
+def rewrite_compact(data: bytes | bytearray, plan: CompactPlan) -> bytes: ...
+
+
+def compact(
+    data: bytes | bytearray,
+    groups: Iterable[_IndexGroup] = (),
+    locked: Iterable[int] = (),
+) -> tuple[bytes, CompactPlan]: ...
+
+
+def compactb(
+    obj: Any,
+    groups: Iterable[_IndexGroup] = (),
+    locked: Iterable[int] = (),
+    **options: Any,
+) -> tuple[bytes, CompactPlan]: ...

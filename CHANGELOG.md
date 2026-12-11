@@ -1,3 +1,12 @@
+* Unreleased
+    * Add an `umsgpack.compact` module that rewrites packed messages using
+      single-precision floats where it is safe, minimizing byte size. Narrowing
+      honors overlapping seal groups audited against exact `math.fsum`
+      totals, individually locked floats (including signed zeros), and leaves
+      floats whose single-precision output is no longer finite at their
+      original width. Non-float fields, record ranges, and ordering are
+      preserved, and the output remains standard MessagePack.
+
 * Version 2.9.0 - 11/13/2026
     * Catch interpreter's `RecursionError` for deeply-nested inputs during
       unpacking and re-raise it as `MaximumDepthException`, a new subclass of

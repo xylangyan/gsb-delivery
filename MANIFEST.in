@@ -1,2 +1,3 @@
 include LICENSE
 include test_umsgpack.py
+include test_compact.py

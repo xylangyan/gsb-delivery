@@ -780,8 +780,10 @@ class TestUmsgpack(unittest.TestCase):
         # Get a list of global variables from umsgpack module
         exported_vars = list([x for x in dir(umsgpack) if not x.startswith("_")])
         # Ignore imports
+        # Ignore imports and the optional umsgpack.compact submodule, which
+        # only becomes a package attribute after it is imported.
         ignore_vars = ["struct", "collections", "datetime", "sys", "io",
-                       "xrange", "Hashable", "functools"]
+                       "xrange", "Hashable", "functools", "compact"]
         exported_vars = [x for x in exported_vars if x not in ignore_vars]
 
         self.assertTrue(len(exported_vars) == len(exported_vars_test_vector))

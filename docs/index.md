@@ -15,6 +15,7 @@ installation.md
 examples.md
 packing.md
 unpacking.md
+compaction.md
 streaming.md
 extension.md
 api.md
