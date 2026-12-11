@@ -23,6 +23,11 @@ from .incremental_publisher import (
     IncrementalPublisher,
     IncrementalPublisherContext,
 )
+from .incremental_result_accumulator import (
+    IncrementalResultAccumulator,
+    IncrementalResultEvent,
+    accumulate_incremental_results,
+)
 from .stream_item_queue import StreamItemQueue
 from .work_queue import (
     Group,
@@ -58,6 +63,8 @@ __all__ = [
     "IncrementalExecutor",
     "IncrementalPublisher",
     "IncrementalPublisherContext",
+    "IncrementalResultAccumulator",
+    "IncrementalResultEvent",
     "ItemStream",
     "Stream",
     "StreamFailureEvent",
@@ -74,5 +81,6 @@ __all__ = [
     "WorkQueueTerminationEvent",
     "WorkResult",
     "WorkTask",
+    "accumulate_incremental_results",
     "build_execution_plan",
 ]

@@ -24,6 +24,11 @@ from .types import (
     PendingResult,
     SubsequentIncrementalExecutionResult,
 )
+from .incremental import (
+    IncrementalResultAccumulator,
+    IncrementalResultEvent,
+    accumulate_incremental_results,
+)
 from .middleware import MiddlewareManager
 from .values import (
     get_argument_values,
@@ -66,6 +71,8 @@ __all__ = [
     "FormattedSubsequentIncrementalExecutionResult",
     "IncrementalDeferResult",
     "IncrementalResult",
+    "IncrementalResultAccumulator",
+    "IncrementalResultEvent",
     "IncrementalStreamResult",
     "InitialIncrementalExecutionResult",
     "Middleware",
@@ -74,6 +81,7 @@ __all__ = [
     "RootSelectionSetExecutor",
     "SubsequentIncrementalExecutionResult",
     "VariableValues",
+    "accumulate_incremental_results",
     "create_source_event_stream",
     "default_field_resolver",
     "default_type_resolver",

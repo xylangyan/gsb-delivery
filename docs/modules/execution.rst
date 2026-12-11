@@ -66,6 +66,12 @@ Execution
 
 .. autoclass:: CompletedResult
 
+.. autoclass:: IncrementalResultAccumulator
+
+.. autoclass:: IncrementalResultEvent
+
+.. autofunction:: accumulate_incremental_results
+
 .. autofunction:: subscribe
 
 .. autofunction:: execute_subscription_event
