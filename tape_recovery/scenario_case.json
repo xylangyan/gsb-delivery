@@ -1,0 +1,93 @@
+{
+  "case_id": "GSB1109-PERSONAL-62485",
+  "title": "封签磁带两条 FIX 原消息的片缺口恢复与签单许可裁决",
+  "volume": "offline-tape-volume-1",
+  "note": "本文件仅把交付题面载明的归档事实结构化为可执行约束；A/B 是原片两端字节的验收对照标签，A1/A2/B1 是实际可用片的独立发生号。真实归档的逐字节业务字段由离线归档原件提供，本工具可对归档目录复算。",
+  "pieces": [
+    {
+      "occurrence_id": "A1",
+      "label": "A",
+      "content_hex": "41",
+      "note": "字节内容为 A 的原片发生号 1；与 A2 字节相同但发生号独立；同卷最多补一次"
+    },
+    {
+      "occurrence_id": "A2",
+      "label": "A",
+      "content_hex": "41",
+      "note": "字节内容为 A 的原片发生号 2；与 A1 字节相同但发生号独立"
+    },
+    {
+      "occurrence_id": "B1",
+      "label": "B",
+      "content_hex": "42",
+      "note": "字节内容为 B 的原片发生号 1"
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "M2",
+      "name": "第二条",
+      "seal": "封签标出真实边界；保留原头长度 9= 与原尾校验 10=",
+      "slots": [
+        {
+          "slot_id": "single",
+          "position": "second-message-one-byte-gap",
+          "required_label": "A",
+          "license": ["A1", "B1"],
+          "note": "第二条唯一缺口槽，签单许可 A1 或 B1；完整原消息该值为 A"
+        }
+      ]
+    },
+    {
+      "message_id": "M1",
+      "name": "第一条",
+      "seal": "封签标出真实边界；保留原头长度 9= 与原尾校验 10=",
+      "decoy": {
+        "tag": 96,
+        "field": "RawData",
+        "literal": "10=123",
+        "flanking_soh_each_side": true,
+        "warning": "字面 10=123 位于 96 字段载荷内，不是消息尾；禁止当作校验和"
+      },
+      "pool_grants": ["A1", "A2", "B1"],
+      "content_multiset_labels": ["A", "B"],
+      "end_order_stipulation": "恢复单不约定前/后槽的 A、B 先后；真实先后只供验收对照",
+      "slots": [
+        {
+          "slot_id": "front",
+          "position": "first-message-front-one-byte-gap",
+          "required_label": null,
+          "license": null
+        },
+        {
+          "slot_id": "rear",
+          "position": "first-message-rear-one-byte-gap",
+          "required_label": null,
+          "license": null
+        }
+      ]
+    }
+  ],
+  "slip_protocol": {
+    "initial": "第一条签单只给 A1、A2、B1 三块许可（池许可，未钉侧别）；第二条一槽许可 A1 或 B1",
+    "release_rule": "补签确证第一条后槽为 B1 的版本后，才可给出第一条完整字段及两个实际出处（前 A2、后 B1）",
+    "contention_rule": "若补签把第一条后槽改为只准 A1，则第一条后槽与已确认的第二条 A1 抢用同一原片发生号；应报告冲突，第二条及同卷无关消息继续可读",
+    "incremental_rule": "新增签单只涉及一组原片时，已确认的独立原消息（第二条）无需重读"
+  },
+  "supplements": {
+    "rear_b1_confirmed": {
+      "description": "补签确证第一条后槽是 B1",
+      "slot_license_overrides": {
+        "M1:rear": ["B1"]
+      },
+      "release": "M1 front=A2, rear=B1; publish complete fields with two provenance sources"
+    },
+    "rear_a1_only": {
+      "description": "补签把第一条后槽改为只准 A1",
+      "slot_license_overrides": {
+        "M1:rear": ["A1"]
+      },
+      "effect": "M1:rear and confirmed M2:single both demand occurrence A1; once-per-volume rule makes the assignment infeasible"
+    }
+  }
+}

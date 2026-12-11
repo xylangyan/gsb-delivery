@@ -1,0 +1,7 @@
+SELFTEST PASSED: 12 assertion groups
+decision artifact: /Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-62485/workspace/recovery_output/decisions.json
+initial M2 -> A1 (confirmed)
+initial M1 -> A2 + B1 certain; front/rear order unresolved (2 candidates)
+supplement rear=B1 -> unique release: M1 front=A2, rear=B1
+supplement rear=A1-only -> A1 contention between M1:rear and M2:single
+decoy check: naive candidates ['10=123', '10=147'] | legacy terminal 10= 147 | tag96 preserved: True

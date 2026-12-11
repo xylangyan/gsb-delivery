@@ -1,0 +1,263 @@
+{
+  "case_id": "GSB1109-PERSONAL-62485",
+  "initial_slip": {
+    "solutions": [
+      {
+        "M2:single": "A1",
+        "M1:front": "A2",
+        "M1:rear": "B1"
+      },
+      {
+        "M2:single": "A1",
+        "M1:front": "B1",
+        "M1:rear": "A2"
+      }
+    ],
+    "messages": {
+      "M2": {
+        "name": "第二条",
+        "fully_confirmed": true,
+        "slot_verdicts": {
+          "M2:single": {
+            "candidate_occurrences": [
+              "A1"
+            ],
+            "confirmed_occurrence": "A1"
+          }
+        },
+        "certain_sources": [
+          "A1"
+        ],
+        "candidate_assignments": [
+          {
+            "M2:single": "A1"
+          },
+          {
+            "M2:single": "A1"
+          }
+        ]
+      },
+      "M1": {
+        "name": "第一条",
+        "fully_confirmed": false,
+        "slot_verdicts": {
+          "M1:front": {
+            "candidate_occurrences": [
+              "A2",
+              "B1"
+            ],
+            "confirmed_occurrence": null
+          },
+          "M1:rear": {
+            "candidate_occurrences": [
+              "A2",
+              "B1"
+            ],
+            "confirmed_occurrence": null
+          }
+        },
+        "certain_sources": [
+          "A2",
+          "B1"
+        ],
+        "candidate_assignments": [
+          {
+            "M1:front": "A2",
+            "M1:rear": "B1"
+          },
+          {
+            "M1:front": "B1",
+            "M1:rear": "A2"
+          }
+        ]
+      }
+    }
+  },
+  "supplements": {
+    "rear_b1_confirmed": {
+      "description": "补签确证第一条后槽是 B1",
+      "solutions": [
+        {
+          "M2:single": "A1",
+          "M1:front": "A2",
+          "M1:rear": "B1"
+        }
+      ],
+      "messages": {
+        "M2": {
+          "name": "第二条",
+          "fully_confirmed": true,
+          "slot_verdicts": {
+            "M2:single": {
+              "candidate_occurrences": [
+                "A1"
+              ],
+              "confirmed_occurrence": "A1"
+            }
+          },
+          "certain_sources": [
+            "A1"
+          ],
+          "candidate_assignments": [
+            {
+              "M2:single": "A1"
+            }
+          ]
+        },
+        "M1": {
+          "name": "第一条",
+          "fully_confirmed": true,
+          "slot_verdicts": {
+            "M1:front": {
+              "candidate_occurrences": [
+                "A2"
+              ],
+              "confirmed_occurrence": "A2"
+            },
+            "M1:rear": {
+              "candidate_occurrences": [
+                "B1"
+              ],
+              "confirmed_occurrence": "B1"
+            }
+          },
+          "certain_sources": [
+            "A2",
+            "B1"
+          ],
+          "candidate_assignments": [
+            {
+              "M1:front": "A2",
+              "M1:rear": "B1"
+            }
+          ]
+        }
+      }
+    },
+    "rear_a1_only": {
+      "description": "补签把第一条后槽改为只准 A1",
+      "solutions": [],
+      "messages": {
+        "M2": {
+          "name": "第二条",
+          "fully_confirmed": false,
+          "slot_verdicts": {
+            "M2:single": {
+              "candidate_occurrences": [],
+              "confirmed_occurrence": null
+            }
+          },
+          "certain_sources": [],
+          "candidate_assignments": []
+        },
+        "M1": {
+          "name": "第一条",
+          "fully_confirmed": false,
+          "slot_verdicts": {
+            "M1:front": {
+              "candidate_occurrences": [],
+              "confirmed_occurrence": null
+            },
+            "M1:rear": {
+              "candidate_occurrences": [],
+              "confirmed_occurrence": null
+            }
+          },
+          "certain_sources": [],
+          "candidate_assignments": []
+        }
+      },
+      "conflict": {
+        "feasible": false,
+        "forced_assignments": {
+          "M2:single": "A1",
+          "M1:rear": "A1"
+        },
+        "contended_occurrences": {
+          "A1": [
+            "M1:rear",
+            "M2:single"
+          ]
+        },
+        "slot_options": {
+          "M2:single": [
+            "A1"
+          ],
+          "M1:front": [
+            "A1",
+            "A2",
+            "B1"
+          ],
+          "M1:rear": [
+            "A1"
+          ]
+        }
+      }
+    }
+  },
+  "decoy_mechanics": {
+    "wire_visible": "8=FIX.4.4|9=56|35=ExecutionReport|11=ORD-62485-1|95=8|96=|10=123||39=0|10=147|",
+    "naive_checksum_candidates": [
+      "10=123",
+      "10=147"
+    ],
+    "legacy_reader": {
+      "parsed": true,
+      "field_count": 8,
+      "fields": {
+        "8": "FIX.4.4",
+        "9": "56",
+        "35": "ExecutionReport",
+        "11": "ORD-62485-1",
+        "95": "8",
+        "96": "\u000110=123\u0001",
+        "39": "0",
+        "10": "147"
+      },
+      "terminal_checksum": "147",
+      "raw_96": "\u000110=123\u0001"
+    },
+    "checksum_verification": {
+      "ok": true,
+      "stored": 147,
+      "computed": 147,
+      "covered_bytes": 71
+    },
+    "decoy_kept_inside_tag_96": true,
+    "terminal_checksum_is_not_123": true
+  },
+  "unrelated_volume_demo": {
+    "messages_read": 2,
+    "messages": [
+      {
+        "msg_type": "0",
+        "sender": "SENDER-A",
+        "target": "TARGET-B",
+        "seq": "101",
+        "terminal_checksum": "199"
+      },
+      {
+        "msg_type": "0",
+        "sender": "SENDER-C",
+        "target": "TARGET-D",
+        "seq": "202",
+        "terminal_checksum": "205"
+      }
+    ],
+    "wire_checksums": [
+      {
+        "sender": "SENDER-A",
+        "ok": true
+      },
+      {
+        "sender": "SENDER-C",
+        "ok": true
+      }
+    ],
+    "note": "Synthetic mechanics fixture; unrelated sealed messages stay independently segmentable and readable on the same volume."
+  },
+  "selftest": {
+    "passed": true,
+    "assertions": 12
+  }
+}
