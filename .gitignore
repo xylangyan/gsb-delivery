@@ -9,3 +9,5 @@ build/
 dist/
 *.egg-info/
 .eggs
+.pytest_cache/
+__pycache__/

@@ -13,6 +13,11 @@ setup(
     author_email='jdunck@gmail.com',
     url='https://github.com/jdunck/python-unicodecsv',
     packages=find_packages(),
+    entry_points={
+        'console_scripts': [
+            'note-swap=note_swap.cli:main',
+        ],
+    },
     tests_require=['unittest2>=0.5.1'],
     test_suite='runtests.get_suite',
     license='BSD License',
