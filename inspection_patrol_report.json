@@ -1,0 +1,869 @@
+{
+  "schema_version": "1.0",
+  "scenario": "GSB1109-PERSONAL-63317/north-south-graphql-inspection",
+  "title": "南北区 GraphQL 巡检订阅：幂等恢复、有界在途与回执对账出件",
+  "generated_at_utc": "2026-12-11T20:29:16.419861+00:00",
+  "bounds": {
+    "max_pending_events": 2,
+    "global_across_subscriptions": true,
+    "semantics": "A start receipt is emitted only after global admission; queued events are not counted as in-flight."
+  },
+  "peak_in_flight": {
+    "sweep_from_start_end_receipts": 2,
+    "observed_high_water": 2,
+    "gate_active_high_water": 2,
+    "queue_waiting_high_water": 1,
+    "limit": 2,
+    "true_peak": 2,
+    "within_limit": true,
+    "sweep_timeline": [
+      {
+        "seq": 2,
+        "transition": "start",
+        "event_id": "N0",
+        "episode": 1,
+        "delta": 1,
+        "active_after": 1
+      },
+      {
+        "seq": 3,
+        "transition": "end",
+        "event_id": "N0",
+        "episode": 1,
+        "delta": -1,
+        "active_after": 0
+      },
+      {
+        "seq": 4,
+        "transition": "start",
+        "event_id": "N1",
+        "episode": 1,
+        "delta": 1,
+        "active_after": 1
+      },
+      {
+        "seq": 6,
+        "transition": "start",
+        "event_id": "S1",
+        "episode": 1,
+        "delta": 1,
+        "active_after": 2
+      },
+      {
+        "seq": 7,
+        "transition": "end",
+        "event_id": "S1",
+        "episode": 1,
+        "delta": -1,
+        "active_after": 1
+      },
+      {
+        "seq": 8,
+        "transition": "start",
+        "event_id": "S2",
+        "episode": 1,
+        "delta": 1,
+        "active_after": 2
+      },
+      {
+        "seq": 9,
+        "transition": "end",
+        "event_id": "S2",
+        "episode": 1,
+        "delta": -1,
+        "active_after": 1
+      },
+      {
+        "seq": 10,
+        "transition": "end",
+        "event_id": "N1",
+        "episode": 1,
+        "delta": -1,
+        "active_after": 0
+      },
+      {
+        "seq": 14,
+        "transition": "start",
+        "event_id": "N1",
+        "episode": 2,
+        "delta": 1,
+        "active_after": 1
+      },
+      {
+        "seq": 15,
+        "transition": "end",
+        "event_id": "N1",
+        "episode": 2,
+        "delta": -1,
+        "active_after": 0
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "seq": 1,
+      "kind": "subscription_open",
+      "subscription_id": "north",
+      "zone": "北区",
+      "generation": 1,
+      "affected": [],
+      "note": "GraphQL inspection subscription opened",
+      "monotonic_ns": 25449609634916,
+      "elapsed_s": 2.1041e-05
+    },
+    {
+      "seq": 2,
+      "kind": "start",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N0",
+      "episode": 1,
+      "phase": "details",
+      "in_flight": 1,
+      "generation": 1,
+      "affected": [],
+      "note": "episode admitted; start receipt",
+      "monotonic_ns": 25449609681000,
+      "elapsed_s": 6.7125e-05
+    },
+    {
+      "seq": 3,
+      "kind": "end",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N0",
+      "episode": 1,
+      "outcome": "confirmed",
+      "in_flight": 0,
+      "generation": 1,
+      "affected": [],
+      "note": "episode terminal outcome: confirmed",
+      "monotonic_ns": 25449609727750,
+      "elapsed_s": 0.000113875
+    },
+    {
+      "seq": 4,
+      "kind": "start",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N1",
+      "episode": 1,
+      "phase": "details",
+      "in_flight": 1,
+      "generation": 1,
+      "affected": [],
+      "note": "episode admitted; start receipt",
+      "monotonic_ns": 25449609743291,
+      "elapsed_s": 0.000129416
+    },
+    {
+      "seq": 5,
+      "kind": "subscription_open",
+      "subscription_id": "south",
+      "zone": "南区",
+      "generation": 1,
+      "affected": [],
+      "note": "GraphQL inspection subscription opened",
+      "monotonic_ns": 25449612157791,
+      "elapsed_s": 0.002543916
+    },
+    {
+      "seq": 6,
+      "kind": "start",
+      "subscription_id": "south",
+      "zone": "南区",
+      "event_id": "S1",
+      "episode": 1,
+      "phase": "details",
+      "in_flight": 2,
+      "generation": 1,
+      "affected": [],
+      "note": "episode admitted; start receipt",
+      "monotonic_ns": 25449612186041,
+      "elapsed_s": 0.002572166
+    },
+    {
+      "seq": 7,
+      "kind": "end",
+      "subscription_id": "south",
+      "zone": "南区",
+      "event_id": "S1",
+      "episode": 1,
+      "outcome": "confirmed",
+      "in_flight": 1,
+      "generation": 1,
+      "affected": [],
+      "note": "episode terminal outcome: confirmed",
+      "monotonic_ns": 25449612221875,
+      "elapsed_s": 0.002608
+    },
+    {
+      "seq": 8,
+      "kind": "start",
+      "subscription_id": "south",
+      "zone": "南区",
+      "event_id": "S2",
+      "episode": 1,
+      "phase": "details",
+      "in_flight": 2,
+      "generation": 1,
+      "affected": [],
+      "note": "episode admitted; start receipt",
+      "monotonic_ns": 25449612230750,
+      "elapsed_s": 0.002616875
+    },
+    {
+      "seq": 9,
+      "kind": "end",
+      "subscription_id": "south",
+      "zone": "南区",
+      "event_id": "S2",
+      "episode": 1,
+      "outcome": "confirmed",
+      "in_flight": 1,
+      "generation": 1,
+      "affected": [],
+      "note": "episode terminal outcome: confirmed",
+      "monotonic_ns": 25449612262541,
+      "elapsed_s": 0.002648666
+    },
+    {
+      "seq": 10,
+      "kind": "end",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N1",
+      "episode": 1,
+      "outcome": "interrupted",
+      "in_flight": 0,
+      "generation": 1,
+      "affected": [],
+      "note": "episode terminal outcome: interrupted",
+      "monotonic_ns": 25449614714708,
+      "elapsed_s": 0.005100833
+    },
+    {
+      "seq": 11,
+      "kind": "cancellation",
+      "subscription_id": "north",
+      "zone": "北区",
+      "reason": "connection_lost",
+      "generation": 1,
+      "affected": [
+        "N1"
+      ],
+      "note": "GraphQL subscription 'north' connection lost: simulated connection reset (detail call)",
+      "monotonic_ns": 25449614729875,
+      "elapsed_s": 0.005116
+    },
+    {
+      "seq": 12,
+      "kind": "subscription_open",
+      "subscription_id": "north",
+      "zone": "北区",
+      "generation": 2,
+      "affected": [],
+      "note": "GraphQL inspection subscription opened",
+      "monotonic_ns": 25449614758041,
+      "elapsed_s": 0.005144166
+    },
+    {
+      "seq": 13,
+      "kind": "dedup",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N0",
+      "affected": [],
+      "note": "already confirmed before reconnect; replay deduplicated",
+      "monotonic_ns": 25449614780208,
+      "elapsed_s": 0.005166333
+    },
+    {
+      "seq": 14,
+      "kind": "start",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N1",
+      "episode": 2,
+      "phase": "details",
+      "in_flight": 1,
+      "generation": 2,
+      "affected": [],
+      "note": "episode admitted; start receipt",
+      "monotonic_ns": 25449614786083,
+      "elapsed_s": 0.005172208
+    },
+    {
+      "seq": 15,
+      "kind": "end",
+      "subscription_id": "north",
+      "zone": "北区",
+      "event_id": "N1",
+      "episode": 2,
+      "outcome": "confirmed",
+      "in_flight": 0,
+      "generation": 2,
+      "affected": [],
+      "note": "episode terminal outcome: confirmed",
+      "monotonic_ns": 25449614805958,
+      "elapsed_s": 0.005192083
+    },
+    {
+      "seq": 16,
+      "kind": "reread",
+      "subscription_id": "south",
+      "zone": "南区",
+      "event_id": "S2",
+      "affected": [],
+      "note": "confirmed record served from archive; upstream not rerun",
+      "monotonic_ns": 25449617288291,
+      "elapsed_s": 0.007674416
+    },
+    {
+      "seq": 17,
+      "kind": "cancellation",
+      "subscription_id": "north",
+      "zone": "北区",
+      "reason": "shutdown",
+      "generation": 2,
+      "affected": [],
+      "note": "cancellation receipt scoped to north",
+      "monotonic_ns": 25449617318791,
+      "elapsed_s": 0.007704916
+    },
+    {
+      "seq": 18,
+      "kind": "cancellation",
+      "subscription_id": "south",
+      "zone": "南区",
+      "reason": "shutdown",
+      "generation": 1,
+      "affected": [],
+      "note": "cancellation receipt scoped to south",
+      "monotonic_ns": 25449617324208,
+      "elapsed_s": 0.007710333
+    }
+  ],
+  "in_flight_intervals": [
+    {
+      "event_id": "N0",
+      "subscription_id": "north",
+      "zone": "北区",
+      "episode": 1,
+      "generation": 1,
+      "start_seq": 2,
+      "end_seq": 3,
+      "outcome": "confirmed",
+      "sequence_span": 1
+    },
+    {
+      "event_id": "S1",
+      "subscription_id": "south",
+      "zone": "南区",
+      "episode": 1,
+      "generation": 1,
+      "start_seq": 6,
+      "end_seq": 7,
+      "outcome": "confirmed",
+      "sequence_span": 1
+    },
+    {
+      "event_id": "S2",
+      "subscription_id": "south",
+      "zone": "南区",
+      "episode": 1,
+      "generation": 1,
+      "start_seq": 8,
+      "end_seq": 9,
+      "outcome": "confirmed",
+      "sequence_span": 1
+    },
+    {
+      "event_id": "N1",
+      "subscription_id": "north",
+      "zone": "北区",
+      "episode": 1,
+      "generation": 1,
+      "start_seq": 4,
+      "end_seq": 10,
+      "outcome": "interrupted",
+      "sequence_span": 6
+    },
+    {
+      "event_id": "N1",
+      "subscription_id": "north",
+      "zone": "北区",
+      "episode": 2,
+      "generation": 2,
+      "start_seq": 14,
+      "end_seq": 15,
+      "outcome": "confirmed",
+      "sequence_span": 1
+    }
+  ],
+  "confirmations": [
+    {
+      "event_id": "N0",
+      "subscription_id": "north",
+      "status": "stored",
+      "persisted": true,
+      "episode": 1,
+      "seq": 2,
+      "rows": 2,
+      "note": "fresh event confirmed and persisted once"
+    },
+    {
+      "event_id": "S1",
+      "subscription_id": "south",
+      "status": "stored",
+      "persisted": true,
+      "episode": 1,
+      "seq": 6,
+      "rows": 2,
+      "note": "fresh event confirmed and persisted once"
+    },
+    {
+      "event_id": "S2",
+      "subscription_id": "south",
+      "status": "stored",
+      "persisted": true,
+      "episode": 1,
+      "seq": 8,
+      "rows": 3,
+      "note": "fresh event confirmed and persisted once"
+    },
+    {
+      "event_id": "N0",
+      "subscription_id": "north",
+      "status": "duplicate_replay",
+      "persisted": false,
+      "episode": 1,
+      "seq": 12,
+      "rows": 0,
+      "note": "upstream replayed an already confirmed event; idempotent skip, archive record stays unique"
+    },
+    {
+      "event_id": "N1",
+      "subscription_id": "north",
+      "status": "confirmed_recovered",
+      "persisted": true,
+      "episode": 2,
+      "seq": 14,
+      "rows": 3,
+      "note": "recovery filled only the missing detail rows; persisted header was reused"
+    },
+    {
+      "event_id": "S2",
+      "subscription_id": "south",
+      "status": "reread",
+      "persisted": true,
+      "episode": 1,
+      "seq": 15,
+      "rows": 3,
+      "note": "direct archive reread after an unrelated reconnect; upstream header/detail requests were not repeated"
+    }
+  ],
+  "cancellation_receipts": [
+    {
+      "seq": 11,
+      "kind": "cancellation",
+      "subscription_id": "north",
+      "zone": "北区",
+      "reason": "connection_lost",
+      "generation": 1,
+      "affected": [
+        "N1"
+      ],
+      "note": "GraphQL subscription 'north' connection lost: simulated connection reset (detail call)",
+      "monotonic_ns": 25449614729875,
+      "elapsed_s": 0.005116
+    },
+    {
+      "seq": 17,
+      "kind": "cancellation",
+      "subscription_id": "north",
+      "zone": "北区",
+      "reason": "shutdown",
+      "generation": 2,
+      "affected": [],
+      "note": "cancellation receipt scoped to north",
+      "monotonic_ns": 25449617318791,
+      "elapsed_s": 0.007704916
+    },
+    {
+      "seq": 18,
+      "kind": "cancellation",
+      "subscription_id": "south",
+      "zone": "南区",
+      "reason": "shutdown",
+      "generation": 1,
+      "affected": [],
+      "note": "cancellation receipt scoped to south",
+      "monotonic_ns": 25449617324208,
+      "elapsed_s": 0.007710333
+    }
+  ],
+  "rereads": [
+    {
+      "event_id": "S2",
+      "subscription_id": "south",
+      "zone": "south",
+      "rows": 3,
+      "confirmation_status": "stored"
+    }
+  ],
+  "upstream_requests": {
+    "header": [
+      "N0",
+      "S1",
+      "S2"
+    ],
+    "details": [
+      "N0",
+      "N1",
+      "S1",
+      "S2",
+      "N1"
+    ]
+  },
+  "archive": {
+    "headers": {
+      "N1": {
+        "event_id": "N1",
+        "title": "北区 N1 巡检表头（断连前已落档）",
+        "columns": [
+          "巡检单号",
+          "区域",
+          "点位",
+          "检查项",
+          "状态",
+          "复核人"
+        ]
+      },
+      "N0": {
+        "event_id": "N0",
+        "title": "北区 N0 巡检表头",
+        "columns": [
+          "巡检单号",
+          "区域",
+          "点位",
+          "检查项",
+          "状态"
+        ]
+      },
+      "S1": {
+        "event_id": "S1",
+        "title": "南区 S1 巡检表头",
+        "columns": [
+          "巡检单号",
+          "区域",
+          "点位",
+          "检查项",
+          "状态"
+        ]
+      },
+      "S2": {
+        "event_id": "S2",
+        "title": "南区 S2 巡检表头",
+        "columns": [
+          "巡检单号",
+          "区域",
+          "点位",
+          "检查项",
+          "状态",
+          "采样值"
+        ]
+      }
+    },
+    "records": {
+      "N0": {
+        "event_id": "N0",
+        "subscription_id": "north",
+        "zone": "北区",
+        "confirmation_status": "stored",
+        "confirmed_seq": 2,
+        "header": {
+          "event_id": "N0",
+          "title": "北区 N0 巡检表头",
+          "columns": [
+            "巡检单号",
+            "区域",
+            "点位",
+            "检查项",
+            "状态"
+          ]
+        },
+        "rows": [
+          {
+            "sequence": 1,
+            "values": [
+              "N0-01",
+              "北区",
+              "北门闸机",
+              "外观",
+              "正常"
+            ]
+          },
+          {
+            "sequence": 2,
+            "values": [
+              "N0-02",
+              "北区",
+              "配电房",
+              "温度",
+              "正常"
+            ]
+          }
+        ]
+      },
+      "S1": {
+        "event_id": "S1",
+        "subscription_id": "south",
+        "zone": "南区",
+        "confirmation_status": "stored",
+        "confirmed_seq": 6,
+        "header": {
+          "event_id": "S1",
+          "title": "南区 S1 巡检表头",
+          "columns": [
+            "巡检单号",
+            "区域",
+            "点位",
+            "检查项",
+            "状态"
+          ]
+        },
+        "rows": [
+          {
+            "sequence": 1,
+            "values": [
+              "S1-01",
+              "南区",
+              "东门围挡",
+              "完整性",
+              "正常"
+            ]
+          },
+          {
+            "sequence": 2,
+            "values": [
+              "S1-02",
+              "南区",
+              "泵房",
+              "振动",
+              "正常"
+            ]
+          }
+        ]
+      },
+      "S2": {
+        "event_id": "S2",
+        "subscription_id": "south",
+        "zone": "南区",
+        "confirmation_status": "stored",
+        "confirmed_seq": 8,
+        "header": {
+          "event_id": "S2",
+          "title": "南区 S2 巡检表头",
+          "columns": [
+            "巡检单号",
+            "区域",
+            "点位",
+            "检查项",
+            "状态",
+            "采样值"
+          ]
+        },
+        "rows": [
+          {
+            "sequence": 1,
+            "values": [
+              "S2-01",
+              "南区",
+              "分拣线 A",
+              "节拍",
+              "达标"
+            ]
+          },
+          {
+            "sequence": 2,
+            "values": [
+              "S2-02",
+              "南区",
+              "分拣线 B",
+              "节拍",
+              "达标"
+            ]
+          },
+          {
+            "sequence": 3,
+            "values": [
+              "S2-03",
+              "南区",
+              "打包台",
+              "称重",
+              "正常"
+            ]
+          }
+        ]
+      },
+      "N1": {
+        "event_id": "N1",
+        "subscription_id": "north",
+        "zone": "北区",
+        "confirmation_status": "confirmed_recovered",
+        "confirmed_seq": 14,
+        "header": {
+          "event_id": "N1",
+          "title": "北区 N1 巡检表头（断连前已落档）",
+          "columns": [
+            "巡检单号",
+            "区域",
+            "点位",
+            "检查项",
+            "状态",
+            "复核人"
+          ]
+        },
+        "rows": [
+          {
+            "sequence": 1,
+            "values": [
+              "N1-01",
+              "北区",
+              "一号货架",
+              "液位",
+              "待复核"
+            ]
+          },
+          {
+            "sequence": 2,
+            "values": [
+              "N1-02",
+              "北区",
+              "二号货架",
+              "压力",
+              "正常"
+            ]
+          },
+          {
+            "sequence": 3,
+            "values": [
+              "N1-03",
+              "北区",
+              "冷库机组",
+              "电流",
+              "偏高"
+            ]
+          }
+        ]
+      }
+    },
+    "write_log": [
+      {
+        "kind": "header",
+        "event_id": "N1",
+        "source": "preexisting_archive"
+      },
+      {
+        "kind": "header",
+        "event_id": "N0",
+        "source": "upstream"
+      },
+      {
+        "kind": "record",
+        "event_id": "N0",
+        "subscription_id": "north",
+        "row_count": 2,
+        "status": "stored"
+      },
+      {
+        "kind": "header",
+        "event_id": "S1",
+        "source": "upstream"
+      },
+      {
+        "kind": "record",
+        "event_id": "S1",
+        "subscription_id": "south",
+        "row_count": 2,
+        "status": "stored"
+      },
+      {
+        "kind": "header",
+        "event_id": "S2",
+        "source": "upstream"
+      },
+      {
+        "kind": "record",
+        "event_id": "S2",
+        "subscription_id": "south",
+        "row_count": 3,
+        "status": "stored"
+      },
+      {
+        "kind": "record",
+        "event_id": "N1",
+        "subscription_id": "north",
+        "row_count": 3,
+        "status": "confirmed_recovered"
+      }
+    ]
+  },
+  "load_check": {
+    "total_events": 96,
+    "channels": 8,
+    "events_per_channel": 12,
+    "completed_confirmations": 96,
+    "peak_while_blocked": 2,
+    "peak_in_flight": 2,
+    "sweep_peak": 2,
+    "gate_active_high_water": 2,
+    "queue_waiting_high_water": 7,
+    "limit": 2,
+    "blocked_event": "L000",
+    "passed": true
+  },
+  "requirement_checks": {
+    "two_graphql_subscriptions_separated": {
+      "passed": true,
+      "evidence": "north/north 与 south/south 各自有独立 open 回执、消费任务和确认结果"
+    },
+    "persisted_n1_header_not_requested_on_recovery": {
+      "passed": true,
+      "evidence": "归档已有 N1 表头=True；运行期 header 请求=['N0', 'S1', 'S2']（不含 N1）"
+    },
+    "recovery_fills_only_n1_missing_details": {
+      "passed": true,
+      "evidence": "N1 明细请求次数=2（首次阻塞、恢复补项）；最终明细行数=3；N1 确认状态=['confirmed_recovered']"
+    },
+    "n0_stored_exactly_once_despite_replay": {
+      "passed": true,
+      "evidence": "N0 记录写入次数=1，归档记录数=1；确认序列=['stored', 'duplicate_replay']（首次落库 + 重放去重，旧代码重复落库已修复）"
+    },
+    "real_inflight_peak_is_two_within_cap": {
+      "passed": true,
+      "evidence": "回执区间扫算峰值=2，实时高水位=2，全局上限=2"
+    },
+    "south_items_confirm_independently_while_north_holds_slot": {
+      "passed": true,
+      "evidence": "N1#1 在途期间与南区区间重叠的事件=['S1', 'S2']；S1/S2 均在北区断连前完成确认=True/True，未等待 N1"
+    },
+    "cancellation_receipt_scoped_to_affected_subscription": {
+      "passed": true,
+      "evidence": "断连取消回执 seq=11 subscription=north reason=connection_lost affected=['N1']；同一时刻无南区取消回执；收尾时南区独立取消回执存在=True"
+    },
+    "confirmed_s2_reread_without_rerun_on_north_reopen": {
+      "passed": true,
+      "evidence": "S2 重读回执=True；S2 明细请求次数=1；S2 首次确认次数=1；确认序列=['stored', 'reread']"
+    },
+    "every_pending_episode_has_start_and_end_receipt": {
+      "passed": true,
+      "evidence": "start 回执=5，end 回执=5，区间数=5（N0#1、N1#1/#2、S1#1、S2#1）"
+    },
+    "load_does_not_hide_blocking_with_unbounded_inflight": {
+      "passed": true,
+      "evidence": "负载事件=96，完成=96，真实峰值=2，闸门活跃高水位=2，排队高水位=7，上限=2"
+    }
+  }
+}
