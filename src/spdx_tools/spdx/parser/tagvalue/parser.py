@@ -425,9 +425,18 @@ class Parser:
             return
         value = match.group(verif_code_code_grp)
         excluded_files = None
+        excluded_text = None
         if match.group(verif_code_exc_files_grp):
-            excluded_files = match.group(verif_code_exc_files_grp).split(",")
-        self.current_element["verification_code"] = PackageVerificationCode(value, excluded_files)
+            excluded_text = match.group(verif_code_exc_files_grp).strip()
+            # The old Tag-Value dialect separated paths with spaces; the modern
+            # one uses commas. A path may itself contain spaces, so this split
+            # is only a structural fallback. The untouched text is preserved in
+            # ``excluded_text`` for evidence-based resolution.
+            if "," in excluded_text:
+                excluded_files = [item.strip() for item in excluded_text.split(",") if item.strip()]
+            else:
+                excluded_files = excluded_text.split()
+        self.current_element["verification_code"] = PackageVerificationCode(value, excluded_files, excluded_text)
 
     @grammar_rule("files_analyzed : PKG_FILES_ANALYZED LINE")
     def p_pkg_files_analyzed(self, p):

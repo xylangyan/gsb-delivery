@@ -84,8 +84,11 @@ def write_package(package: Package, text_output: TextIO):
 
 
 def get_package_verification_code_string(verification_code: PackageVerificationCode) -> str:
-    if not verification_code.excluded_files:
+    if not verification_code.excluded_files and not verification_code.excluded_text:
         return verification_code.value
 
-    excluded_files_str = " (excludes: " + " ".join(verification_code.excluded_files) + ")"
+    excluded_text = verification_code.excluded_text
+    if excluded_text is None:
+        excluded_text = ", ".join(verification_code.excluded_files)
+    excluded_files_str = " (excludes: " + excluded_text + ")"
     return verification_code.value + excluded_files_str

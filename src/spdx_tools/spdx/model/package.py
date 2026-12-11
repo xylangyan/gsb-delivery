@@ -32,8 +32,14 @@ class PackagePurpose(Enum):
 class PackageVerificationCode:
     value: str
     excluded_files: List[str] = field(default_factory=list)
+    # The legacy Tag-Value dialect separated excluded paths with spaces. Keep
+    # the untouched text so callers can resolve ambiguous paths with package
+    # evidence. This is evidence, not part of the verification-code value.
+    excluded_text: Optional[str] = field(default=None, compare=False, repr=False)
 
-    def __init__(self, value: str, excluded_files: List[str] | None = None):
+    def __init__(
+        self, value: str, excluded_files: List[str] | None = None, excluded_text: Optional[str] = None
+    ):
         excluded_files = [] if excluded_files is None else excluded_files
         check_types_and_set_values(self, locals())
 
