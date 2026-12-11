@@ -11,6 +11,12 @@ API Reference
     :members:
     :undoc-members:
 
+Authorized per-page sampling
+----------------------------
+.. automodule:: slicerator.sampling
+    :members:
+    :undoc-members:
+
 Indices and tables
 ------------------
 
