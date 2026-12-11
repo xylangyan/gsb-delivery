@@ -66,6 +66,26 @@ Execution
 
 .. autoclass:: CompletedResult
 
+.. autoclass:: IncrementalResultConsumer
+
+.. autoclass:: IncrementalResultState
+
+.. autoclass:: IncrementalUpdate
+
+.. autoclass:: Receipt
+
+.. autodata:: PENDING
+
+.. autodata:: MISSING
+
+.. autofunction:: open_incremental_result_state
+
+.. autofunction:: open_page_state
+
+.. autofunction:: consume_incremental_result
+
+.. autofunction:: consume_incremental_results
+
 .. autofunction:: subscribe
 
 .. autofunction:: execute_subscription_event

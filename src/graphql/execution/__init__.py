@@ -6,6 +6,22 @@ fulfilling a GraphQL request.
 
 from .aborted_graphql_execution_error import AbortedGraphQLExecutionError
 from .async_iterables import map_async_iterable
+from .incremental import (
+    MISSING,
+    PENDING,
+    IncrementalResultConsumer,
+    IncrementalResultState,
+    IncrementalUpdate,
+    OperationState,
+    PageState,
+    Receipt,
+    ResultConsumer,
+    ResultState,
+    consume_incremental_result,
+    consume_incremental_results,
+    open_incremental_result_state,
+    open_page_state,
+)
 from .types import (
     CompletedResult,
     ExecutionResult,
@@ -50,6 +66,8 @@ from .execute import (
 )
 
 __all__ = [
+    "MISSING",
+    "PENDING",
     "AbortedGraphQLExecutionError",
     "AsyncWorkFinishedInfo",
     "CompletedResult",
@@ -66,14 +84,24 @@ __all__ = [
     "FormattedSubsequentIncrementalExecutionResult",
     "IncrementalDeferResult",
     "IncrementalResult",
+    "IncrementalResultConsumer",
+    "IncrementalResultState",
     "IncrementalStreamResult",
+    "IncrementalUpdate",
     "InitialIncrementalExecutionResult",
     "Middleware",
     "MiddlewareManager",
+    "OperationState",
+    "PageState",
     "PendingResult",
+    "Receipt",
+    "ResultConsumer",
+    "ResultState",
     "RootSelectionSetExecutor",
     "SubsequentIncrementalExecutionResult",
     "VariableValues",
+    "consume_incremental_result",
+    "consume_incremental_results",
     "create_source_event_stream",
     "default_field_resolver",
     "default_type_resolver",
@@ -87,5 +115,7 @@ __all__ = [
     "get_variable_values",
     "map_async_iterable",
     "map_source_to_response_event",
+    "open_incremental_result_state",
+    "open_page_state",
     "subscribe",
 ]

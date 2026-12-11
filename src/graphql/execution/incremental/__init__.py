@@ -23,6 +23,22 @@ from .incremental_publisher import (
     IncrementalPublisher,
     IncrementalPublisherContext,
 )
+from .result_consumer import (
+    MISSING,
+    PENDING,
+    IncrementalResultConsumer,
+    IncrementalResultState,
+    IncrementalUpdate,
+    OperationState,
+    PageState,
+    Receipt,
+    ResultConsumer,
+    ResultState,
+    consume_incremental_result,
+    consume_incremental_results,
+    open_incremental_result_state,
+    open_page_state,
+)
 from .stream_item_queue import StreamItemQueue
 from .work_queue import (
     Group,
@@ -45,6 +61,8 @@ from .work_queue import (
 )
 
 __all__ = [
+    "MISSING",
+    "PENDING",
     "Computation",
     "DeferUsageSet",
     "DeliveryGroup",
@@ -58,7 +76,15 @@ __all__ = [
     "IncrementalExecutor",
     "IncrementalPublisher",
     "IncrementalPublisherContext",
+    "IncrementalResultConsumer",
+    "IncrementalResultState",
+    "IncrementalUpdate",
     "ItemStream",
+    "OperationState",
+    "PageState",
+    "Receipt",
+    "ResultConsumer",
+    "ResultState",
     "Stream",
     "StreamFailureEvent",
     "StreamItem",
@@ -75,4 +101,8 @@ __all__ = [
     "WorkResult",
     "WorkTask",
     "build_execution_plan",
+    "consume_incremental_result",
+    "consume_incremental_results",
+    "open_incremental_result_state",
+    "open_page_state",
 ]
