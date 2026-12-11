@@ -1,0 +1,5 @@
+cell,claim_seq,claim_label,local_row,value,status,row_id,cal_label,book,cal_file,cal_tree,basket,row_in_basket,global_row,cal_value,detail
+1,1,A,1,2.0,matched,jia,甲,C,eventbook_output/fixtures/small_per_row/cal_small.root,cal,0,0,0,10.0,
+3,1,A,3,3.0,matched,yi,乙,C,eventbook_output/fixtures/small_per_row/cal_small.root,cal,1,0,1,20.0,
+8,3,A,1,2.0,matched,bing,丙,C,eventbook_output/fixtures/small_per_row/cal_small.root,cal,2,0,2,30.0,
+10,3,A,3,3.0,matched,ding,丁,C,eventbook_output/fixtures/small_per_row/cal_small.root,cal,3,0,3,40.0,

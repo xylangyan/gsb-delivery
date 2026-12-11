@@ -1,0 +1,549 @@
+{
+  "roll_id": "small-roll-per_row-no-bing",
+  "approval": {
+    "kind": "gt",
+    "threshold": 1.0,
+    "low": null,
+    "high": null,
+    "inclusive": true,
+    "name": "value > 1"
+  },
+  "accepted_cells": [
+    1,
+    3,
+    8,
+    10
+  ],
+  "claims": [
+    {
+      "seq": 1,
+      "label": "A",
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "original_count": 4,
+      "span": 4,
+      "status": "ok",
+      "cell_start": 0,
+      "cell_stop": 4,
+      "actual_width": 1,
+      "declared_width": 1,
+      "source_error": null
+    },
+    {
+      "seq": 2,
+      "label": "B",
+      "source": "eventbook_output/fixtures/small_no_bing/b_missing.root",
+      "tree": "events",
+      "original_count": 3,
+      "span": 3,
+      "status": "missing_tree",
+      "cell_start": 4,
+      "cell_stop": 7,
+      "actual_width": null,
+      "declared_width": 1,
+      "source_error": "tree 'events' absent: KeyInFileError: not found: 'events' (with any cycle number)\n\n    Available keys: 'placeholder;1'\n\nin file eventbook_output/fixtures/small_no_bing/b_missing.root"
+    },
+    {
+      "seq": 3,
+      "label": "A",
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "original_count": 4,
+      "span": 4,
+      "status": "ok",
+      "cell_start": 7,
+      "cell_stop": 11,
+      "actual_width": 1,
+      "declared_width": 1,
+      "source_error": null
+    }
+  ],
+  "cells": [
+    {
+      "cell": 0,
+      "claim_seq": 1,
+      "claim_label": "A",
+      "local_row": 0,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": "",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 1,
+      "claim_seq": 1,
+      "claim_label": "A",
+      "local_row": 1,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "accepted",
+      "value": 2.0,
+      "cal_key": "jia",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 2,
+      "claim_seq": 1,
+      "claim_label": "A",
+      "local_row": 2,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": "",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 3,
+      "claim_seq": 1,
+      "claim_label": "A",
+      "local_row": 3,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "accepted",
+      "value": 3.0,
+      "cal_key": "yi",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 4,
+      "claim_seq": 2,
+      "claim_label": "B",
+      "local_row": null,
+      "original_count": 3,
+      "kind": "placeholder",
+      "disposition": "missing_tree",
+      "value": null,
+      "cal_key": null,
+      "width": null,
+      "source": "eventbook_output/fixtures/small_no_bing/b_missing.root",
+      "tree": "events",
+      "claim_status": "missing_tree",
+      "detail": "tree 'events' absent: KeyInFileError: not found: 'events' (with any cycle number)\n\n    Available keys: 'placeholder;1'\n\nin file eventbook_output/fixtures/small_no_bing/b_missing.root"
+    },
+    {
+      "cell": 5,
+      "claim_seq": 2,
+      "claim_label": "B",
+      "local_row": null,
+      "original_count": 3,
+      "kind": "placeholder",
+      "disposition": "missing_tree",
+      "value": null,
+      "cal_key": null,
+      "width": null,
+      "source": "eventbook_output/fixtures/small_no_bing/b_missing.root",
+      "tree": "events",
+      "claim_status": "missing_tree",
+      "detail": "tree 'events' absent: KeyInFileError: not found: 'events' (with any cycle number)\n\n    Available keys: 'placeholder;1'\n\nin file eventbook_output/fixtures/small_no_bing/b_missing.root"
+    },
+    {
+      "cell": 6,
+      "claim_seq": 2,
+      "claim_label": "B",
+      "local_row": null,
+      "original_count": 3,
+      "kind": "placeholder",
+      "disposition": "missing_tree",
+      "value": null,
+      "cal_key": null,
+      "width": null,
+      "source": "eventbook_output/fixtures/small_no_bing/b_missing.root",
+      "tree": "events",
+      "claim_status": "missing_tree",
+      "detail": "tree 'events' absent: KeyInFileError: not found: 'events' (with any cycle number)\n\n    Available keys: 'placeholder;1'\n\nin file eventbook_output/fixtures/small_no_bing/b_missing.root"
+    },
+    {
+      "cell": 7,
+      "claim_seq": 3,
+      "claim_label": "A",
+      "local_row": 0,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": "",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 8,
+      "claim_seq": 3,
+      "claim_label": "A",
+      "local_row": 1,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "accepted",
+      "value": 2.0,
+      "cal_key": "jia",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 9,
+      "claim_seq": 3,
+      "claim_label": "A",
+      "local_row": 2,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": "",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 10,
+      "claim_seq": 3,
+      "claim_label": "A",
+      "local_row": 3,
+      "original_count": 4,
+      "kind": "event",
+      "disposition": "accepted",
+      "value": 3.0,
+      "cal_key": "yi",
+      "width": 1,
+      "source": "eventbook_output/fixtures/small_no_bing/events_a.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    }
+  ],
+  "assignments": [
+    {
+      "cell": 1,
+      "claim_seq": 1,
+      "local_row": 1,
+      "value": 2.0,
+      "row_id": "jia",
+      "status": "matched",
+      "candidates": [
+        "jia"
+      ],
+      "cal_label": "甲",
+      "cal_value": 10.0,
+      "book": "C",
+      "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+      "tree": "cal",
+      "basket": 0,
+      "row_in_basket": 0,
+      "global_row": 0,
+      "detail": null
+    },
+    {
+      "cell": 3,
+      "claim_seq": 1,
+      "local_row": 3,
+      "value": 3.0,
+      "row_id": "yi",
+      "status": "matched",
+      "candidates": [
+        "yi"
+      ],
+      "cal_label": "乙",
+      "cal_value": 20.0,
+      "book": "C",
+      "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+      "tree": "cal",
+      "basket": 1,
+      "row_in_basket": 0,
+      "global_row": 1,
+      "detail": null
+    },
+    {
+      "cell": 8,
+      "claim_seq": 3,
+      "local_row": 1,
+      "value": 2.0,
+      "row_id": "bing",
+      "status": "missing_calibration",
+      "candidates": [
+        "bing"
+      ],
+      "cal_label": null,
+      "cal_value": null,
+      "book": null,
+      "file": null,
+      "tree": null,
+      "basket": null,
+      "row_in_basket": null,
+      "global_row": null,
+      "detail": "no permitted physical calibration row could be assigned"
+    },
+    {
+      "cell": 10,
+      "claim_seq": 3,
+      "local_row": 3,
+      "value": 3.0,
+      "row_id": "ding",
+      "status": "matched",
+      "candidates": [
+        "ding"
+      ],
+      "cal_label": "丁",
+      "cal_value": 40.0,
+      "book": "C",
+      "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+      "tree": "cal",
+      "basket": 2,
+      "row_in_basket": 0,
+      "global_row": 2,
+      "detail": null
+    }
+  ],
+  "summary": {
+    "total_grid_cells": 11,
+    "accepted_events": 4,
+    "matched_calibrations": 3,
+    "missing_calibrations": 1,
+    "issues": 3,
+    "used_baskets": 3,
+    "used_basket_keys": [
+      [
+        "C",
+        "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "cal",
+        0
+      ],
+      [
+        "C",
+        "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "cal",
+        1
+      ],
+      [
+        "C",
+        "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "cal",
+        2
+      ]
+    ]
+  },
+  "notes": [
+    "cell 1: cannot read key basket 0: KeyInFileError: not found: 'key'\n\n    Available keys: 'label', 'cal_id', 'cal_value'\n\nin file eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root\nin object /cal;1",
+    "cell 3: cannot read key basket 1: KeyInFileError: not found: 'key'\n\n    Available keys: 'label', 'cal_id', 'cal_value'\n\nin file eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root\nin object /cal;1",
+    "cell 10: cannot read key basket 2: KeyInFileError: not found: 'key'\n\n    Available keys: 'label', 'cal_id', 'cal_value'\n\nin file eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root\nin object /cal;1"
+  ],
+  "read_trace": {
+    "chunk_reads": [
+      [
+        "C",
+        240,
+        328
+      ],
+      [
+        "C",
+        328,
+        415
+      ],
+      [
+        "C",
+        415,
+        498
+      ],
+      [
+        "C",
+        498,
+        585
+      ],
+      [
+        "C",
+        585,
+        672
+      ],
+      [
+        "C",
+        672,
+        755
+      ],
+      [
+        "C",
+        755,
+        844
+      ],
+      [
+        "C",
+        844,
+        931
+      ],
+      [
+        "C",
+        931,
+        1014
+      ]
+    ],
+    "basket_fetches": [
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "cal_id",
+        "basket": 0,
+        "entry_start": 0,
+        "entry_stop": 1,
+        "requested_ranges": [
+          [
+            240,
+            328
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "label",
+        "basket": 0,
+        "entry_start": 0,
+        "entry_stop": 1,
+        "requested_ranges": [
+          [
+            328,
+            415
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "cal_value",
+        "basket": 0,
+        "entry_start": 0,
+        "entry_stop": 1,
+        "requested_ranges": [
+          [
+            415,
+            498
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "cal_id",
+        "basket": 1,
+        "entry_start": 1,
+        "entry_stop": 2,
+        "requested_ranges": [
+          [
+            498,
+            585
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "label",
+        "basket": 1,
+        "entry_start": 1,
+        "entry_stop": 2,
+        "requested_ranges": [
+          [
+            585,
+            672
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "cal_value",
+        "basket": 1,
+        "entry_start": 1,
+        "entry_stop": 2,
+        "requested_ranges": [
+          [
+            672,
+            755
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "cal_id",
+        "basket": 2,
+        "entry_start": 2,
+        "entry_stop": 3,
+        "requested_ranges": [
+          [
+            755,
+            844
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "label",
+        "basket": 2,
+        "entry_start": 2,
+        "entry_stop": 3,
+        "requested_ranges": [
+          [
+            844,
+            931
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "C",
+        "file": "eventbook_output/fixtures/small_no_bing/cal_small_no_bing.root",
+        "tree": "cal",
+        "branch": "cal_value",
+        "basket": 2,
+        "entry_start": 2,
+        "entry_stop": 3,
+        "requested_ranges": [
+          [
+            931,
+            1014
+          ]
+        ],
+        "fetch_count": 1
+      }
+    ]
+  }
+}

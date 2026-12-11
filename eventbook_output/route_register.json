@@ -1,0 +1,327 @@
+{
+  "roll_id": "route-roll",
+  "approval": {
+    "kind": "between",
+    "threshold": null,
+    "low": 1.5,
+    "high": 2.5,
+    "inclusive": true,
+    "name": "1.5 <= value <= 2.5"
+  },
+  "accepted_cells": [
+    1,
+    8
+  ],
+  "claims": [
+    {
+      "seq": 1,
+      "label": "E",
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "original_count": 10,
+      "span": 10,
+      "status": "ok",
+      "cell_start": 0,
+      "cell_stop": 10,
+      "actual_width": 1,
+      "declared_width": 1,
+      "source_error": null
+    }
+  ],
+  "cells": [
+    {
+      "cell": 0,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 0,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 1,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 1,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "accepted",
+      "value": 2.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 2,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 2,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 3,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 3,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 3.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 4,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 4,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 5,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 5,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 6,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 6,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 3.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 7,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 7,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 8,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 8,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "accepted",
+      "value": 2.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    },
+    {
+      "cell": 9,
+      "claim_seq": 1,
+      "claim_label": "E",
+      "local_row": 9,
+      "original_count": 10,
+      "kind": "event",
+      "disposition": "filtered",
+      "value": 0.0,
+      "cal_key": null,
+      "width": 1,
+      "source": "eventbook_output/fixtures/route_shared/events_route.root",
+      "tree": "events",
+      "claim_status": "ok",
+      "detail": null
+    }
+  ],
+  "assignments": [
+    {
+      "cell": 1,
+      "claim_seq": 1,
+      "local_row": 1,
+      "value": 2.0,
+      "row_id": "R0",
+      "status": "matched",
+      "candidates": [
+        "L0",
+        "R0"
+      ],
+      "cal_label": "R0",
+      "cal_value": 3.3,
+      "book": "R",
+      "file": "eventbook_output/fixtures/route_shared/cal_right.root",
+      "tree": "cal",
+      "basket": 0,
+      "row_in_basket": 0,
+      "global_row": 0,
+      "detail": null
+    },
+    {
+      "cell": 8,
+      "claim_seq": 1,
+      "local_row": 8,
+      "value": 2.0,
+      "row_id": "R1",
+      "status": "matched",
+      "candidates": [
+        "L2",
+        "R0",
+        "R1"
+      ],
+      "cal_label": "R1",
+      "cal_value": 4.4,
+      "book": "R",
+      "file": "eventbook_output/fixtures/route_shared/cal_right.root",
+      "tree": "cal",
+      "basket": 0,
+      "row_in_basket": 1,
+      "global_row": 1,
+      "detail": null
+    }
+  ],
+  "summary": {
+    "total_grid_cells": 10,
+    "accepted_events": 2,
+    "matched_calibrations": 2,
+    "missing_calibrations": 0,
+    "issues": 2,
+    "used_baskets": 1,
+    "used_basket_keys": [
+      [
+        "R",
+        "eventbook_output/fixtures/route_shared/cal_right.root",
+        "cal",
+        0
+      ]
+    ]
+  },
+  "notes": [
+    "cell 1: cannot read key basket 0: KeyInFileError: not found: 'key'\n\n    Available keys: 'label', 'cal_id', 'cal_value'\n\nin file eventbook_output/fixtures/route_shared/cal_right.root\nin object /cal;1",
+    "cell 8: cannot read key basket 0: KeyInFileError: not found: 'key'\n\n    Available keys: 'label', 'cal_id', 'cal_value'\n\nin file eventbook_output/fixtures/route_shared/cal_right.root\nin object /cal;1"
+  ],
+  "read_trace": {
+    "chunk_reads": [
+      [
+        "R",
+        224,
+        318
+      ],
+      [
+        "R",
+        318,
+        411
+      ],
+      [
+        "R",
+        411,
+        502
+      ]
+    ],
+    "basket_fetches": [
+      {
+        "book": "R",
+        "file": "eventbook_output/fixtures/route_shared/cal_right.root",
+        "tree": "cal",
+        "branch": "cal_id",
+        "basket": 0,
+        "entry_start": 0,
+        "entry_stop": 2,
+        "requested_ranges": [
+          [
+            224,
+            318
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "R",
+        "file": "eventbook_output/fixtures/route_shared/cal_right.root",
+        "tree": "cal",
+        "branch": "label",
+        "basket": 0,
+        "entry_start": 0,
+        "entry_stop": 2,
+        "requested_ranges": [
+          [
+            318,
+            411
+          ]
+        ],
+        "fetch_count": 1
+      },
+      {
+        "book": "R",
+        "file": "eventbook_output/fixtures/route_shared/cal_right.root",
+        "tree": "cal",
+        "branch": "cal_value",
+        "basket": 0,
+        "entry_start": 0,
+        "entry_stop": 2,
+        "requested_ranges": [
+          [
+            411,
+            502
+          ]
+        ],
+        "fetch_count": 1
+      }
+    ]
+  }
+}
