@@ -295,6 +295,75 @@ vcd = VCDVCD('counter_tb.vcd', callbacks=MyStreamParserCallbacks(), store_tvs=Fa
 
 `store_tvs=False` instructs the library to not store all the signal value change data,  which would likely just take up useless space in your streaming application. Only signal metadata is stored in that case.
 
+== Size constrained re-verification short rolls (`vcdshrink`)
+
+RTL regression has two kinds of assertions that must survive a shrunk wave:
+
+* a *time assertion* names a (possibly change-less) timestamp and the value a
+  signal must hold there;
+* an *event assertion* names an original simulation *occurrence* (a value
+  change package, numbered from 1 in source order) and the value a *bypass*
+  signal must hold at that exact occurrence.
+
+`vcdshrink` builds a self-contained, standards-compliant short VCD plus a JSON
+look-back *ticket* from a work order. Each original transfer package (one VCD
+value change record) is either kept whole or omitted whole; nothing is split.
+The fixed header, declarations, the opening initial-value section and
+change-less independent timestamps are free and never count against the
+package budget.
+
+A work order JSON file looks like:
+
+....
+{
+  "name": "cap6",
+  "capacity": 6,
+  "costs": {"1": 2, "2": 2, "3": 2},
+  "independent_times": [11, 12],
+  "time_assertions": [
+    {"signal": "tb.Q", "time": 11, "expect": "0"}
+  ],
+  "event_assertions": [
+    {"occurrence": 2, "bypass_signal": "tb.Q", "expect": "1"}
+  ]
+}
+....
+
+`costs` maps an original occurrence number to its package cost (the package's
+byte size is used when omitted). Build, verify offline (the original roll is
+never opened) and inspect an infeasible order with:
+
+....
+vcdshrink pack original.vcd order.json out_dir/
+vcdshrink verify out_dir/cap6.short.vcd out_dir/cap6.ticket.json
+vcdshrink report original.vcd order.json
+....
+
+Guarantees:
+
+* the retained set has the minimum total cost that preserves every assertion;
+  when several results tie on cost any one is delivered, and the ticket always
+  matches the packages actually retained;
+* the short VCD keeps the original independent timestamps, so time reads at
+  change-less moments still resolve; event tickets cite the original
+  occurrence number and the bypass value corresponds to that occurrence;
+* aliases (several `$var` names sharing one identifier) resolve to the same
+  signal; an unassigned signal (`null` expectation) is distinct from an opening
+  initialisation value;
+* the ticket records each retained package's source byte boundaries, byte
+  size, cost and occurrence number, plus hashes of both rolls, so a delivery
+  can be re-checked without the original VCD and tampering is detected;
+* an infeasible order reports whether the cause is capacity or a logical
+  conflict and lists the occurrences and assertion demands involved.
+
+The indexer streams the original roll once and materialises records only for
+the queried signals and named occurrences, so memory is independent of the tick
+span and of unrelated signal churn. Two rolls with the same device, event count
+and byte size but hundred-fold different empty windows take essentially the
+same time (the slower run stays within 2x of the faster) and stay under a
+128 MiB memory ceiling. A previously delivered short roll and ticket remain
+valid and open unchanged after a different work order is processed.
+
 == About this repository
 
 The VCD format is defined by the Verilog standard, and can be generated with `$dumpvars`.

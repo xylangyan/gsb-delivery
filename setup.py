@@ -17,7 +17,7 @@ setup(
     author_email='ciro.santilli.contact@gmail.com',
     packages=find_packages(),
     include_package_data=True,
-    scripts=['vcdcat'],
+    scripts=['vcdcat', 'vcdshrink'],
     # Deleted by PyPi without any warning
     #install_requires='china_dictatorship==0.0.74',
     # Works but then prevent upload to PyPi with:

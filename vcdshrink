@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Command line interface for size constrained VCD short roll deliveries."""
+
+from __future__ import print_function
+
+import argparse
+import json
+import sys
+
+from vcdvcd.shrink import (
+    ShrinkError,
+    conflict_report,
+    index_vcd,
+    load_work_order,
+    pack,
+    solve,
+    verify_delivery,
+    write_delivery,
+)
+
+
+def _print(payload):
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description='Build and verify size constrained VCD re-verification '
+                    'short rolls with look-back tickets.')
+    subparsers = parser.add_subparsers(dest='command', required=True)
+
+    pack_parser = subparsers.add_parser(
+        'pack', help='build a short VCD plus look-back ticket from a work order')
+    pack_parser.add_argument('source_vcd')
+    pack_parser.add_argument('work_order_json')
+    pack_parser.add_argument('out_dir')
+
+    verify_parser = subparsers.add_parser(
+        'verify', help='re-check a short roll offline against its ticket')
+    verify_parser.add_argument('short_vcd')
+    verify_parser.add_argument('ticket_json')
+
+    report_parser = subparsers.add_parser(
+        'report',
+        help='explain why a work order has no compliant delivery')
+    report_parser.add_argument('source_vcd')
+    report_parser.add_argument('work_order_json')
+
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == 'pack':
+            delivery, plan_or_report = pack(
+                args.source_vcd, args.work_order_json, args.out_dir)
+            if delivery is None:
+                _print(plan_or_report)
+                return 2
+            short_path, ticket_path, ticket = delivery
+            _print({
+                'status': 'delivered',
+                'short_vcd': short_path,
+                'ticket': ticket_path,
+                'retained_cost': ticket['retained_cost'],
+                'capacity': ticket['capacity'],
+                'retained_packages': len(ticket['retained_packages']),
+            })
+            return 0
+
+        if args.command == 'verify':
+            result = verify_delivery(args.short_vcd, args.ticket_json)
+            _print({'ok': result['ok'], 'checks': result['checks']})
+            return 0 if result['ok'] else 1
+
+        work_order = load_work_order(args.work_order_json)
+        index = index_vcd(args.source_vcd, work_order)
+        try:
+            plan = solve(index, work_order)
+        except ShrinkError as error:
+            _print(conflict_report(index, work_order, error))
+            return 2
+        if plan['feasible']:
+            _print({
+                'feasible': True,
+                'required_cost': plan['required_cost'],
+                'capacity': work_order.capacity,
+            })
+            return 0
+        _print(conflict_report(index, work_order, plan))
+        return 2
+    except ShrinkError as error:
+        _print({'error': str(error)})
+        return 3
+
+
+if __name__ == '__main__':
+    sys.exit(main())
