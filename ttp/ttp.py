@@ -3153,7 +3153,10 @@ class _results_class:
         FUNCTIONS = FUNCTIONS or []
         # if same path - save into self.record
         if self.record["PATH"] == PATH:
-            # retrieve joinchar to use
+            # retrieve legacy single joinchar to use as fallback for keys
+            # that do not declare their own joinmatches separator. The last
+            # joinmatches declaration across the incoming result wins, matching
+            # the historical behavior when all joined fields share a separator.
             joinchar = "\n"
             for varname, varvalue in result.items():
                 # check if need to skip vars that were added to results on the go
@@ -3165,9 +3168,21 @@ class _results_class:
                         break
             # join results:
             for k in result.keys():
+                # use the separator declared by this exact variable so that
+                # several fields on one template line can be joined with their
+                # own separators, e.g. codes by "," and bins by "/" at once
+                key_joinchar = joinchar
+                variable_obj = REDICT["VARIABLES"].get(k)
+                if variable_obj is not None:
+                    for item in variable_obj.functions:
+                        if item["name"] == "joinmatches":
+                            key_joinchar = (
+                                item["args"][0] if item.get("args") else "\n"
+                            )
+                            break
                 if k in self.record["result"]:  # if we already have results
                     if isinstance(self.record["result"][k], str):
-                        self.record["result"][k] += joinchar + result[k]  # join strings
+                        self.record["result"][k] += key_joinchar + result[k]  # join strings
                     elif isinstance(self.record["result"][k], list):
                         if isinstance(result[k], list):
                             self.record["result"][k] += result[k]  # join lists

@@ -1,0 +1,5 @@
+<group name="check">
+检查组 {{ group_tag }}
+检查明细 {{ codes | joinmatches("+") }}/{{ bins | joinmatches(":") }}
+子章: {{ sub_stamp }}
+</group>

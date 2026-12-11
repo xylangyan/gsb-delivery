@@ -1,0 +1,7 @@
+<group name="ticket">
+票号: {{ ticket_no }}
+备注: {{ remark }}
+普通明细 {{ codes | joinmatches(",") }}/{{ bins | joinmatches("/") }}
+补充明细 {{ codes | joinmatches(" ") }}/{{ bins | joinmatches }}
+父章: {{ parent_stamp }}
+</group>
