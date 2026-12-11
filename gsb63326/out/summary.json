@@ -1,0 +1,335 @@
+{
+  "sample_1": {
+    "batch_key": "SAMPLE-1",
+    "display_batch_no": "PO-SHARED",
+    "status": "confirmed",
+    "ok": true,
+    "confirmed": true,
+    "skipped": false,
+    "detail_total": 10,
+    "row_count": 2,
+    "control_total": 10,
+    "delta": 0,
+    "receipt_no": "RC-000001",
+    "message": "reconciliation confirmed",
+    "error": null,
+    "details_complete": true,
+    "control_complete": true,
+    "staging_row_count": 2,
+    "staging_total": 10,
+    "scenario": "sample-1-confirmed",
+    "staging_rows": [
+      {
+        "line_no": 1,
+        "amount": 4,
+        "row_key": "s1-r1"
+      },
+      {
+        "line_no": 2,
+        "amount": 6,
+        "row_key": "s1-r2"
+      }
+    ],
+    "verification": {
+      "batch_key": "SAMPLE-1",
+      "ok": true,
+      "status": "confirmed",
+      "checks": {
+        "batch_exists": true,
+        "staging_complete": true,
+        "staging_rows_readable": true,
+        "receipt_matches_status": true,
+        "final_matches_staging": true,
+        "receipt_matches_final": true,
+        "control_matches_final": true,
+        "manifest_present": true,
+        "manifest_matches_staging": true,
+        "no_foreign_control_accepted": true,
+        "display_number_not_used_as_key": true
+      },
+      "receipt_no": "RC-000001",
+      "staging": {
+        "row_count": 2,
+        "total": 10,
+        "row_hash": "b36f168f4dc387e4326944f3c144d18e87073208a7fde974513c0d98d5dbed8c",
+        "complete": true
+      },
+      "final": {
+        "row_count": 2,
+        "total": 10,
+        "row_hash": "b36f168f4dc387e4326944f3c144d18e87073208a7fde974513c0d98d5dbed8c",
+        "complete": false
+      },
+      "control_total": 10,
+      "notes": []
+    }
+  },
+  "sample_2": {
+    "batch_key": "SAMPLE-2",
+    "display_batch_no": "PO-SHARED",
+    "status": "confirmed",
+    "ok": true,
+    "confirmed": true,
+    "skipped": false,
+    "detail_total": 10,
+    "row_count": 2,
+    "control_total": 10,
+    "delta": 0,
+    "receipt_no": "RC-000002",
+    "message": "reconciliation confirmed",
+    "error": null,
+    "details_complete": true,
+    "control_complete": true,
+    "staging_row_count": 2,
+    "staging_total": 10,
+    "scenario": "sample-2-confirmed",
+    "staging_rows": [
+      {
+        "line_no": 1,
+        "amount": 5,
+        "row_key": "s2-r1"
+      },
+      {
+        "line_no": 2,
+        "amount": 5,
+        "row_key": "s2-r2"
+      }
+    ],
+    "verification": {
+      "batch_key": "SAMPLE-2",
+      "ok": true,
+      "status": "confirmed",
+      "checks": {
+        "batch_exists": true,
+        "staging_complete": true,
+        "staging_rows_readable": true,
+        "receipt_matches_status": true,
+        "final_matches_staging": true,
+        "receipt_matches_final": true,
+        "control_matches_final": true,
+        "manifest_present": true,
+        "manifest_matches_staging": true,
+        "no_foreign_control_accepted": true,
+        "display_number_not_used_as_key": true
+      },
+      "receipt_no": "RC-000002",
+      "staging": {
+        "row_count": 2,
+        "total": 10,
+        "row_hash": "3255b782a3f3c18e1e97d8578348dd1053ba9014340dc8eb1f49f10f1c1d28a7",
+        "complete": true
+      },
+      "final": {
+        "row_count": 2,
+        "total": 10,
+        "row_hash": "3255b782a3f3c18e1e97d8578348dd1053ba9014340dc8eb1f49f10f1c1d28a7",
+        "complete": false
+      },
+      "control_total": 10,
+      "notes": []
+    }
+  },
+  "sample_3": {
+    "batch_key": "SAMPLE-3",
+    "display_batch_no": "PO-SHARED",
+    "status": "awaiting_control",
+    "ok": false,
+    "confirmed": false,
+    "skipped": false,
+    "detail_total": 3,
+    "row_count": 2,
+    "control_total": null,
+    "delta": null,
+    "receipt_no": null,
+    "message": "control for 'SAMPLE-2' ignored while reconciling 'SAMPLE-3'",
+    "error": "control batch key mismatch",
+    "details_complete": true,
+    "control_complete": false,
+    "staging_row_count": 2,
+    "staging_total": 3,
+    "scenario": "foreign-control-rejected",
+    "staging_rows": [
+      {
+        "line_no": 1,
+        "amount": 1,
+        "row_key": "s3-r1"
+      },
+      {
+        "line_no": 2,
+        "amount": 2,
+        "row_key": "s3-r2"
+      }
+    ]
+  },
+  "sample_4": {
+    "batch_key": "SAMPLE-4",
+    "display_batch_no": "PO-SHARED",
+    "status": "discrepancy",
+    "ok": false,
+    "confirmed": false,
+    "skipped": false,
+    "detail_total": 10,
+    "row_count": 2,
+    "control_total": 9,
+    "delta": -1,
+    "receipt_no": null,
+    "message": "control total 9 does not match detail total 10 (delta -1); batch not passed",
+    "error": "control total 9 does not match detail total 10 (delta -1); batch not passed",
+    "details_complete": true,
+    "control_complete": true,
+    "staging_row_count": 2,
+    "staging_total": 10,
+    "scenario": "sample-4-total-9",
+    "staging_rows": [
+      {
+        "line_no": 1,
+        "amount": 4,
+        "row_key": "s4-r1"
+      },
+      {
+        "line_no": 2,
+        "amount": 6,
+        "row_key": "s4-r2"
+      }
+    ],
+    "verification": {
+      "batch_key": "SAMPLE-4",
+      "ok": true,
+      "status": "discrepancy",
+      "checks": {
+        "batch_exists": true,
+        "staging_complete": true,
+        "staging_rows_readable": true,
+        "receipt_matches_status": true,
+        "final_absent": true,
+        "receipt_absent": true,
+        "manifest_present": true,
+        "manifest_matches_staging": true,
+        "no_foreign_control_accepted": true,
+        "display_number_not_used_as_key": true,
+        "discrepancy_reports_delta": true
+      },
+      "receipt_no": null,
+      "staging": {
+        "row_count": 2,
+        "total": 10,
+        "row_hash": "2b6c0bd04b5415ab4e0d8ed4a15388ab45aadb0fee1d485aea08b8b2420a783d",
+        "complete": true
+      },
+      "final": {
+        "row_count": 0,
+        "total": 0,
+        "row_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete": false
+      },
+      "control_total": 9,
+      "notes": []
+    }
+  },
+  "sample_5_interrupted": {
+    "batch_key": "SAMPLE-5",
+    "display_batch_no": "PO-SHARED",
+    "status": "control_interrupted",
+    "ok": false,
+    "confirmed": false,
+    "skipped": false,
+    "detail_total": 10,
+    "row_count": 2,
+    "control_total": null,
+    "delta": null,
+    "receipt_no": null,
+    "message": "control connection lost; details remain queryable in staging and no formal receipt was issued",
+    "error": "control connection lost",
+    "details_complete": true,
+    "control_complete": false,
+    "staging_row_count": 2,
+    "staging_total": 10
+  },
+  "sample_5_staging": [
+    {
+      "line_no": 1,
+      "amount": 4,
+      "row_key": "s5-r1"
+    },
+    {
+      "line_no": 2,
+      "amount": 6,
+      "row_key": "s5-r2"
+    }
+  ],
+  "sample_5_resumed": {
+    "batch_key": "SAMPLE-5",
+    "display_batch_no": "PO-SHARED",
+    "status": "confirmed",
+    "ok": true,
+    "confirmed": true,
+    "skipped": false,
+    "detail_total": 10,
+    "row_count": 2,
+    "control_total": 10,
+    "delta": 0,
+    "receipt_no": "RC-000003",
+    "message": "reconciliation confirmed",
+    "error": null,
+    "details_complete": true,
+    "control_complete": true,
+    "staging_row_count": 2,
+    "staging_total": 10
+  },
+  "sample_5_replay": {
+    "batch_key": "SAMPLE-5",
+    "display_batch_no": "PO-SHARED",
+    "status": "duplicate_skipped",
+    "ok": false,
+    "confirmed": false,
+    "skipped": true,
+    "detail_total": 10,
+    "row_count": 2,
+    "control_total": 10,
+    "delta": 0,
+    "receipt_no": "RC-000003",
+    "message": "batch already confirmed; receipt not reissued",
+    "error": null,
+    "details_complete": true,
+    "control_complete": true,
+    "staging_row_count": 2,
+    "staging_total": 10
+  },
+  "sample_6_many": {
+    "batch_key": "SAMPLE-6",
+    "display_batch_no": "PO-SHARED",
+    "status": "confirmed",
+    "ok": true,
+    "confirmed": true,
+    "skipped": false,
+    "detail_total": 2000,
+    "row_count": 2000,
+    "control_total": 2000,
+    "delta": 0,
+    "receipt_no": "RC-000004",
+    "message": "reconciliation confirmed",
+    "error": null,
+    "details_complete": true,
+    "control_complete": true,
+    "staging_row_count": 2000,
+    "staging_total": 2000
+  },
+  "sample_6_first_rows": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "sample_6_peak_observed": [
+    2000,
+    2000
+  ]
+}

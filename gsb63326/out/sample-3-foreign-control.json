@@ -1,0 +1,32 @@
+{
+  "batch_key": "SAMPLE-3",
+  "display_batch_no": "PO-SHARED",
+  "status": "awaiting_control",
+  "ok": false,
+  "confirmed": false,
+  "skipped": false,
+  "detail_total": 3,
+  "row_count": 2,
+  "control_total": null,
+  "delta": null,
+  "receipt_no": null,
+  "message": "control for 'SAMPLE-2' ignored while reconciling 'SAMPLE-3'",
+  "error": "control batch key mismatch",
+  "details_complete": true,
+  "control_complete": false,
+  "staging_row_count": 2,
+  "staging_total": 3,
+  "scenario": "foreign-control-rejected",
+  "staging_rows": [
+    {
+      "line_no": 1,
+      "amount": 1,
+      "row_key": "s3-r1"
+    },
+    {
+      "line_no": 2,
+      "amount": 2,
+      "row_key": "s3-r2"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "passed": 15,
+  "total": 15,
+  "checks": [
+    {
+      "name": "sample-1 details 4+6 and control 10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sample-2 independently confirmed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "same display number, distinct batch keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "foreign control never confirms third batch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "control 9 reports delta -1 and stays open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "details remain queryable after discrepancy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "interrupted batch resumes and does not reissue receipt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "large detail streamed without full in-memory buffering",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SAMPLE-1 final ledger matches completed result set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SAMPLE-2 final ledger matches completed result set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SAMPLE-4 final ledger matches completed result set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SAMPLE-5 final ledger matches completed result set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SAMPLE-6 final ledger matches completed result set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unconfirmed batch has no final records",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no control accepted across batch keys",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

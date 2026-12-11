@@ -1,0 +1,65 @@
+{
+  "batch_key": "SAMPLE-1",
+  "display_batch_no": "PO-SHARED",
+  "status": "confirmed",
+  "ok": true,
+  "confirmed": true,
+  "skipped": false,
+  "detail_total": 10,
+  "row_count": 2,
+  "control_total": 10,
+  "delta": 0,
+  "receipt_no": "RC-000001",
+  "message": "reconciliation confirmed",
+  "error": null,
+  "details_complete": true,
+  "control_complete": true,
+  "staging_row_count": 2,
+  "staging_total": 10,
+  "scenario": "sample-1-confirmed",
+  "staging_rows": [
+    {
+      "line_no": 1,
+      "amount": 4,
+      "row_key": "s1-r1"
+    },
+    {
+      "line_no": 2,
+      "amount": 6,
+      "row_key": "s1-r2"
+    }
+  ],
+  "verification": {
+    "batch_key": "SAMPLE-1",
+    "ok": true,
+    "status": "confirmed",
+    "checks": {
+      "batch_exists": true,
+      "staging_complete": true,
+      "staging_rows_readable": true,
+      "receipt_matches_status": true,
+      "final_matches_staging": true,
+      "receipt_matches_final": true,
+      "control_matches_final": true,
+      "manifest_present": true,
+      "manifest_matches_staging": true,
+      "no_foreign_control_accepted": true,
+      "display_number_not_used_as_key": true
+    },
+    "receipt_no": "RC-000001",
+    "staging": {
+      "row_count": 2,
+      "total": 10,
+      "row_hash": "b36f168f4dc387e4326944f3c144d18e87073208a7fde974513c0d98d5dbed8c",
+      "complete": true
+    },
+    "final": {
+      "row_count": 2,
+      "total": 10,
+      "row_hash": "b36f168f4dc387e4326944f3c144d18e87073208a7fde974513c0d98d5dbed8c",
+      "complete": false
+    },
+    "control_total": 10,
+    "notes": []
+  }
+}
