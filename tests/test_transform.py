@@ -490,6 +490,126 @@ class TestPatternProperties(unittest.TestCase):
         expected = dict(dict_value)
         self.assertEqual(expected, transform(dict_value, schema))
 
+
+def _page_schema(maximum=10):
+    quantity = {"type": ["null", "number"], "maximum": maximum}
+    return {
+        "type": "object",
+        "properties": {
+            "receipt": {"type": "string"},
+            "order": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "line": {"type": "string"},
+                        "fact-qty": {"type": ["null", "string", "integer"]},
+                        "note": {"type": "string"},
+                    },
+                    "patternProperties": {
+                        "^fact-": {"type": ["null", "integer"]},
+                        "^.*qty$": quantity,
+                    },
+                },
+            },
+        },
+    }
+
+
+class TestStrictContracts(unittest.TestCase):
+    def test_explicit_and_all_matching_patterns_agree(self):
+        record = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "007"}]}
+        transformed = transform(record, _page_schema(), strict=True)
+        self.assertEqual(7, transformed["order"][0]["fact-qty"])
+        self.assertIsInstance(transformed["order"][0]["fact-qty"], int)
+
+    def test_lower_maximum_rejects_and_names_array_item(self):
+        record = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "007"}]}
+        with self.assertRaises(SchemaMismatch) as raised:
+            transform(record, _page_schema(maximum=6), strict=True)
+        message = str(raised.exception)
+        self.assertIn("order.0.fact-qty", message)
+        self.assertIn("above maximum", message)
+
+    def test_unselected_cell_does_not_block_other_columns(self):
+        record = {"receipt": "R-2",
+                  "order": [{"line": "a", "fact-qty": "12", "note": "ok"}]}
+        metadata = {
+            ('properties', 'order'): {"selected": True},
+            ('properties', 'order', 'items', 'properties', 'fact-qty'): {"selected": False},
+        }
+        transformed = transform(record, _page_schema(), metadata=metadata, strict=True)
+        self.assertEqual({"line": "a", "note": "ok"}, transformed["order"][0])
+        self.assertEqual("12", record["order"][0]["fact-qty"])
+
+    def test_boolean_is_not_numeric(self):
+        record = {"receipt": "R-3", "order": [{"line": "a", "fact-qty": True}]}
+        with self.assertRaises(SchemaMismatch):
+            transform(record, _page_schema(), strict=True)
+
+    def test_boolean_still_allowed_by_unconstrained_schema(self):
+        schema = {"type": "object",
+                  "properties": {"flag": {"type": ["null", "boolean"]}}}
+        self.assertEqual({"flag": True}, transform({"flag": True}, schema, strict=True))
+
+    def test_legacy_entry_point_is_unchanged(self):
+        record = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "007"}]}
+        self.assertEqual(record, transform(record, _page_schema()))
+
+    def test_transformer_strict_entry_point(self):
+        record = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "007"}]}
+        transformed = Transformer(strict=True).transform(record, _page_schema())
+        self.assertEqual(7, transformed["order"][0]["fact-qty"])
+        self.assertEqual(record, Transformer().transform(record, _page_schema()))
+
+    def test_failure_does_not_mutate_source_record(self):
+        record = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "007"}]}
+        original = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "007"}]}
+        with self.assertRaises(SchemaMismatch):
+            transform(record, _page_schema(maximum=6), strict=True)
+        self.assertEqual(original, record)
+
+
+class TestPagePublication(unittest.TestCase):
+    def test_converted_key_collision_is_not_published(self):
+        record = {"receipt": "R-1",
+                  "order": [{"line": "a", "fact-qty": "07"},
+                            {"line": "b", "fact-qty": "7"}]}
+        with self.assertRaises(PageConflict) as raised:
+            transform_page(record, _page_schema(), "order", ["fact-qty"])
+        message = str(raised.exception)
+        self.assertIn("order.0", message)
+        self.assertIn("order.1", message)
+
+    def test_separate_records_publish_independently(self):
+        first = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "07"}]}
+        second = {"receipt": "R-2", "order": [{"line": "b", "fact-qty": "7"}]}
+        self.assertEqual(7, transform_page(first, _page_schema(), "order", ["fact-qty"])
+                         ["order"][0]["fact-qty"])
+        self.assertEqual(7, transform_page(second, _page_schema(), "order", ["fact-qty"])
+                         ["order"][0]["fact-qty"])
+
+    def test_missing_key_column_is_distinct_from_null(self):
+        schema = _page_schema()
+        missing = {"receipt": "R-1", "order": [{"line": "a"}]}
+        with self.assertRaises(SchemaMismatch) as missing_error:
+            transform_page(missing, schema, "order", ["fact-qty"])
+        self.assertIn("missing", str(missing_error.exception))
+
+        null_row = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": None}]}
+        published = transform_page(null_row, schema, "order", ["fact-qty"])
+        self.assertIsNone(published["order"][0]["fact-qty"])
+
+    def test_key_must_use_published_columns(self):
+        record = {"receipt": "R-1", "order": [{"line": "a", "fact-qty": "1"}]}
+        metadata = {
+            ('properties', 'order', 'items', 'properties', 'fact-qty'): {"selected": False},
+        }
+        with self.assertRaises(SchemaMismatch) as raised:
+            transform_page(record, _page_schema(), "order", ["fact-qty"], metadata=metadata)
+        self.assertIn("key column was not selected", str(raised.exception))
+
+
 class DummyMessage:
     """A dummy message object with an asdict() method."""
     def __init__(self, value):
