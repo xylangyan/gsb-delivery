@@ -109,11 +109,22 @@ from .resolve_schema_coordinate import (
     ResolvedSchemaElement,
 )
 
+# Cache successful read responses with explicit reuse boundaries.
+from .response_cache import (
+    ResponseCache,
+    CachedExecutionResult,
+    CachedRead,
+    FieldScope,
+)
+
 __all__ = [
     "BreakingChange",
     "BreakingChangeType",
+    "CachedExecutionResult",
+    "CachedRead",
     "DangerousChange",
     "DangerousChangeType",
+    "FieldScope",
     "IntrospectionQuery",
     "ResolvedDirective",
     "ResolvedDirectiveArgument",
@@ -123,6 +134,7 @@ __all__ = [
     "ResolvedInputField",
     "ResolvedNamedType",
     "ResolvedSchemaElement",
+    "ResponseCache",
     "SafeChange",
     "SafeChangeType",
     "SchemaChange",

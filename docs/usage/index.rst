@@ -10,6 +10,7 @@ queries against that type schema.
    schema
    resolvers
    queries
+   caching
    sdl
    methods
    introspection

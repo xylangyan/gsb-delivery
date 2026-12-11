@@ -264,6 +264,11 @@ from .utilities import (
     ResolvedDirective,
     ResolvedDirectiveArgument,
     ResolvedSchemaElement,
+    # Cache successful read responses with explicit reuse boundaries.
+    ResponseCache,
+    CachedExecutionResult,
+    CachedRead,
+    FieldScope,
 )
 
 # Create and operate on GraphQL type definitions and schema.
@@ -571,6 +576,8 @@ __all__ = [
     "BooleanValueNode",
     "BreakingChange",
     "BreakingChangeType",
+    "CachedExecutionResult",
+    "CachedRead",
     "ConstArgumentNode",
     "ConstDirectiveNode",
     "ConstListValueNode",
@@ -602,6 +609,7 @@ __all__ = [
     "ExperimentalIncrementalExecutionResults",
     "FieldDefinitionNode",
     "FieldNode",
+    "FieldScope",
     "FieldsOnCorrectTypeRule",
     "FloatValueNode",
     "FormattedExecutionResult",
@@ -753,6 +761,7 @@ __all__ = [
     "ResolvedInputField",
     "ResolvedNamedType",
     "ResolvedSchemaElement",
+    "ResponseCache",
     "ResponsePath",
     "RootSelectionSetExecutor",
     "SDLValidationRule",

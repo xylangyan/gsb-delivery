@@ -146,3 +146,17 @@ Resolve a schema coordinate to the schema element it refers to:
 .. autoclass:: ResolvedDirective
 .. autoclass:: ResolvedDirectiveArgument
 .. autoclass:: ResolvedSchemaElement
+
+Cache successful read responses with explicit reuse boundaries:
+
+.. autoclass:: ResponseCache
+   :no-inherited-members:
+
+.. autoclass:: CachedExecutionResult
+   :no-inherited-members:
+
+.. autoclass:: CachedRead
+   :no-inherited-members:
+
+.. autoclass:: FieldScope
+   :no-inherited-members:
