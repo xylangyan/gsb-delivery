@@ -91,3 +91,49 @@ def describe_simple_pub_sub():
         for _n in range(3):
             await iterator.aclose()
             assert not iterator.listening
+
+    async def a_failing_receiver_does_not_block_other_subscribers():
+        pubsub = SimplePubSub()
+        first = pubsub.get_subscriber()
+        second = pubsub.get_subscriber()
+
+        def failing(_event):
+            raise RuntimeError("receiver failed")
+
+        pubsub.subscribers.add(failing)
+
+        assert pubsub.emit("Apple") is True
+        assert await first.__anext__() == "Apple"
+        assert await second.__anext__() == "Apple"
+
+    async def a_failing_async_receiver_does_not_block_other_subscribers():
+        pubsub = SimplePubSub()
+        first = pubsub.get_subscriber()
+        second = pubsub.get_subscriber()
+
+        async def failing(_event):
+            raise RuntimeError("async receiver failed")
+
+        pubsub.subscribers.add(failing)
+
+        assert pubsub.emit("Banana") is True
+        assert await first.__anext__() == "Banana"
+        assert await second.__anext__() == "Banana"
+        await sleep(0)
+
+    async def a_failing_receiver_does_not_stop_later_events():
+        pubsub = SimplePubSub()
+        first = pubsub.get_subscriber()
+        second = pubsub.get_subscriber()
+
+        def failing(_event):
+            raise RuntimeError("receiver failed")
+
+        pubsub.subscribers.add(failing)
+
+        assert pubsub.emit("Apple") is True
+        assert pubsub.emit("Banana") is True
+        assert await first.__anext__() == "Apple"
+        assert await second.__anext__() == "Apple"
+        assert await first.__anext__() == "Banana"
+        assert await second.__anext__() == "Banana"

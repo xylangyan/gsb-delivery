@@ -11,6 +11,12 @@ from .is_awaitable import is_awaitable
 __all__ = ["SimplePubSub", "SimplePubSubIterator"]
 
 
+def _discard_outcome(task: Future[Any]) -> None:
+    """Retrieve the outcome of a receiver task so that it is not unhandled."""
+    if not task.cancelled():
+        task.exception()
+
+
 class SimplePubSub:
     """A very simple publish-subscript system.
 
@@ -26,10 +32,18 @@ class SimplePubSub:
 
     def emit(self, event: Any) -> bool:
         """Emit an event."""
-        for subscriber in self.subscribers:
-            result = subscriber(event)
+        for subscriber in list(self.subscribers):
+            try:
+                result = subscriber(event)
+            except Exception:
+                # A failing receiver must not keep the event from the other
+                # subscribers.
+                continue
             if is_awaitable(result):
-                create_task(result)  # type: ignore # noqa: RUF006
+                task = create_task(result)
+                # Isolate a failing asynchronous receiver as well, and retrieve
+                # its exception so that it is not reported as unhandled.
+                task.add_done_callback(_discard_outcome)
         return bool(self.subscribers)
 
     def get_subscriber(self, transform: Callable | None = None) -> SimplePubSubIterator:

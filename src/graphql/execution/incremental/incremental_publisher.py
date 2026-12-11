@@ -89,11 +89,23 @@ class IncrementalPublisher:
     """
 
     _ids: dict[DeliveryGroup | ItemStream, str]
+    _succeeded: set[DeliveryGroup | ItemStream]
     _next_id: int
     _path_lists: RefMap[Path, list[str | int]]
 
     def __init__(self) -> None:
         self._ids = {}
+        # Bookkeeping for the nodes of this publisher only. Delivery ids may be
+        # reused by other, independent subscriptions, so this bookkeeping must
+        # never be shared between publishers.
+        #
+        # A successful completion is terminal: a repeated or late event for the
+        # same node must neither re-announce it as pending nor publish it again
+        # (which would demote a confirmation back to a preview). A failure is
+        # not terminal, so that a re-sent event can still produce exactly one
+        # successful confirmation while the original failure record remains
+        # available.
+        self._succeeded = set()
         self._next_id = 0
         # Paths are shared by every defer label at one response position, so the
         # flattened list is built once per Path instead of once per label.
@@ -153,6 +165,10 @@ class IncrementalPublisher:
         pending_results: list[PendingResult] = []
         nodes: list[DeliveryGroup | ItemStream] = [*new_groups, *new_streams]
         for node in nodes:
+            if node in self._succeeded:
+                # A node that already succeeded is never announced again, even
+                # when a late event still refers to it.
+                continue
             id_ = self._ensure_id(node)
             pending_results.append(
                 PendingResult(id_, self._path_to_list(node.path), node.label)
@@ -233,6 +249,8 @@ class IncrementalPublisher:
         """Translate a single work queue event."""
         if isinstance(event, GroupValuesEvent):
             group = cast("DeliveryGroup", event.group)
+            if group in self._succeeded:
+                return
             id_ = self._ensure_id(group)
             for value in cast("Sequence[ExecutionGroupValue]", event.values):
                 best_id, sub_path = self._get_best_id_and_sub_path(id_, group, value)
@@ -246,8 +264,11 @@ class IncrementalPublisher:
                 )
         elif isinstance(event, GroupSuccessEvent):
             group = cast("DeliveryGroup", event.group)
+            if group in self._succeeded:
+                return
             context.completed.append(CompletedResult(self._ensure_id(group)))
             del self._ids[group]
+            self._succeeded.add(group)
             if event.new_groups or event.new_streams:
                 context.pending.extend(
                     self._to_pending_results(
@@ -257,6 +278,8 @@ class IncrementalPublisher:
                 )
         elif isinstance(event, GroupFailureEvent):
             group = cast("DeliveryGroup", event.group)
+            if group in self._succeeded:
+                return
             context.completed.append(
                 CompletedResult(
                     self._ensure_id(group), [ensure_graphql_error(event.error)]
@@ -265,6 +288,8 @@ class IncrementalPublisher:
             del self._ids[group]
         elif isinstance(event, StreamValuesEvent):
             stream = cast("ItemStream", event.stream)
+            if stream in self._succeeded:
+                return
             id_ = self._ensure_id(stream)
             items: list[Any] = []
             errors: list[GraphQLError] = []
@@ -284,10 +309,15 @@ class IncrementalPublisher:
                 )
         elif isinstance(event, StreamSuccessEvent):
             stream = cast("ItemStream", event.stream)
+            if stream in self._succeeded:
+                return
             context.completed.append(CompletedResult(self._ensure_id(stream)))
             del self._ids[stream]
+            self._succeeded.add(stream)
         elif isinstance(event, StreamFailureEvent):
             stream = cast("ItemStream", event.stream)
+            if stream in self._succeeded:
+                return
             context.completed.append(
                 CompletedResult(
                     self._ensure_id(stream), [ensure_graphql_error(event.error)]
