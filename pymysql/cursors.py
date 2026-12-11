@@ -379,6 +379,8 @@ class DictCursorMixin:
                 name = f.name
                 if name in fields:
                     name = f.table_name + "." + name
+                    while name in fields:
+                        name = f.table_name + "." + name
                 fields.append(name)
             self._fields = fields
 
