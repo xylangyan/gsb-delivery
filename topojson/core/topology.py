@@ -549,24 +549,49 @@ class Topology(Hashmap):
             Quantized coordinates and delta-encoded arcs if `inplace` is `False`.
         """
         result = self._copy()
+        old_transform = result.output.get("transform")
         arcs = result.output["arcs"]
+        points = result.output.get("coordinates")
 
-        if not arcs:
+        if not arcs and not points and not _has_points(result.output):
             return None if inplace else result
 
-        # dequantize if quantization is applied
-        arcs = arc_coordinates(arcs, result.output.get("transform"))
-        lsbs = bounds(arcs)
+        # dequantize the arcs if quantization is applied
+        arcs_decoded = arc_coordinates(arcs, old_transform) if arcs else []
+        lsbs = bounds(arcs_decoded)
 
         if isinstance(quant_factor, dict):
             quant_factor = validate_transform(quant_factor)
-            arcs_qnt, transform = quantize(arcs, None, transform=quant_factor)
+            if arcs:
+                arcs_qnt, transform = quantize(
+                    arcs_decoded, None, transform=quant_factor
+                )
+            else:
+                transform = quant_factor
         else:
-            arcs_qnt, transform = quantize(arcs, result.output["bbox"], quant_factor)
-        ptbs = bounds(result.output["coordinates"])
+            if arcs:
+                arcs_qnt, transform = quantize(
+                    arcs_decoded, result.output["bbox"], quant_factor
+                )
+            else:
+                x0, y0, x1, y1 = result.output["bbox"]
+                kx = 1 if (x1 - x0) == 0 else (x1 - x0) / (quant_factor - 1)
+                ky = 1 if (y1 - y0) == 0 else (y1 - y0) / (quant_factor - 1)
+                transform = {"scale": [kx, ky], "translate": [x0, y0]}
+
+        # points live on the quantization grid as well: move the coordinate
+        # table and any inline positions (a topology read from file) to the new
+        # grid, so Point and MultiPoint stay on the same grid as the arcs
+        ptbs = _point_bounds(result.output, old_transform)
+        if points:
+            result.output["coordinates"] = [
+                _to_new_grid(coord, old_transform, transform) for coord in points
+            ]
+        _requantize_inline_points(result.output["objects"], old_transform, transform)
         result.output["bbox"] = compare_bounds(lsbs, ptbs)
 
-        result.output["arcs"] = delta_encoding(arcs_qnt)
+        if arcs:
+            result.output["arcs"] = delta_encoding(arcs_qnt)
         result.output["transform"] = transform
         result.options.topoquantize = quant_factor
 
@@ -575,6 +600,12 @@ class Topology(Hashmap):
         # update into self
         self.output["arcs"] = result.output["arcs"]
         self.output["transform"] = result.output["transform"]
+        self.output["bbox"] = result.output["bbox"]
+        if "coordinates" in result.output:
+            self.output["coordinates"] = result.output["coordinates"]
+        else:
+            self.output.pop("coordinates", None)
+        _requantize_inline_points(self.output["objects"], old_transform, transform)
         self.options.topoquantize = result.options.topoquantize
         return None
 
@@ -681,7 +712,8 @@ class Topology(Hashmap):
             result.options.simplify_algorithm = simplify_algorithm
 
         # get transform settings to dequantize if necessary
-        transform = result.output.get("transform")
+        old_transform = result.output.get("transform")
+        transform = old_transform
 
         # first do the arcs
         arcs = result.output["arcs"]
@@ -713,10 +745,6 @@ class Topology(Hashmap):
                     result.output["arcs"], np_arcs, rings
                 )
 
-            lsbs = bounds(result.output["arcs"])
-            ptbs = bounds(result.output["coordinates"])
-            result.output["bbox"] = compare_bounds(lsbs, ptbs)
-
             # quantize again if quantization was applied
             if transform is not None:
                 grid = result._grid() or quant_factor_estimate
@@ -730,12 +758,44 @@ class Topology(Hashmap):
                 )
                 result.output["arcs"] = delta_encoding(result.output["arcs"])
                 result.output["transform"] = transform
+
+        # re-quantizing the arcs changes the grid: move Point and MultiPoint
+        # positions to it as well, so points and arcs stay on one grid
+        if old_transform is not None and _has_points(result.output):
+            new_transform = result.output.get("transform", old_transform)
+            points = result.output.get("coordinates")
+            if points:
+                result.output["coordinates"] = [
+                    _to_new_grid(coord, old_transform, new_transform)
+                    for coord in points
+                ]
+            _requantize_inline_points(
+                result.output["objects"], old_transform, new_transform
+            )
+            if arcs:
+                ptbs = _point_bounds(result.output, new_transform)
+                lsbs = bounds(
+                    arc_coordinates(result.output["arcs"], new_transform)
+                )
+                result.output["bbox"] = compare_bounds(lsbs, ptbs)
+
         if not inplace:
             return result
         # update into self
         self.output["arcs"] = result.output["arcs"]
         if "transform" in result.output:
             self.output["transform"] = result.output["transform"]
+        self.output["bbox"] = result.output["bbox"]
+        if "coordinates" in result.output:
+            self.output["coordinates"] = result.output["coordinates"]
+        else:
+            self.output.pop("coordinates", None)
+        if old_transform is not None and _has_points(self.output):
+            _requantize_inline_points(
+                self.output["objects"],
+                old_transform,
+                self.output.get("transform", old_transform),
+            )
         self.options.toposimplify = result.options.toposimplify
         return None
 
@@ -777,6 +837,11 @@ class Topology(Hashmap):
         topo = cls(data)
         if options is not None:
             topo.options = TopoOptions(options)
+        # a topology file carries its own object names; align the options with
+        # them so each object can be resolved and queried, in any order
+        object_names = list(topo.output["objects"])
+        if any(name not in object_names for name in topo.options.object_name):
+            topo.options.object_name = object_names
         if hashes is not None:
             topo._source_hashes = dict(hashes)
         return topo
@@ -951,11 +1016,17 @@ class Topology(Hashmap):
         return object_name
 
     def _resolve_coords(self, data: dict[str, Any]) -> dict[str, Any]:
+        # the coordinate table is shared by all objects; keep it until every
+        # object is resolved
+        coord_table = data.get("coordinates")
+
         def resolve(feat: dict[str, Any]) -> None:
             if feat["type"] == "GeometryCollection":
                 for geom in feat.get("geometries", []):
                     resolve(geom)
-            elif feat["type"] in ["Point", "MultiPoint"]:
+            elif feat["type"] in ["Point", "MultiPoint"] and feat.get("reset_coords"):
+                # in-memory features index the shared coordinate table; features
+                # read from a topology file already hold their positions
                 lofl = feat["coordinates"]
                 repeat = 1 if feat["type"] == "Point" else 2
 
@@ -963,7 +1034,7 @@ class Topology(Hashmap):
                     lofl = list(itertools.chain(*lofl))
 
                 for idx, val in enumerate(lofl):
-                    coord = data["coordinates"][val][0]
+                    coord = coord_table[val][0]
                     lofl[idx] = np.asarray(coord).tolist()
 
                 feat["coordinates"] = lofl[0] if feat["type"] == "Point" else lofl
@@ -976,7 +1047,7 @@ class Topology(Hashmap):
                 )
             for feat in data["objects"][objectname]["geometries"]:
                 resolve(feat)
-            data.pop("coordinates", None)
+        data.pop("coordinates", None)
         return data
 
     def _resolve_object_name(self, object_name: str | int | None) -> str:
@@ -1046,3 +1117,59 @@ def _source_hashes(data: Any) -> dict[Hashable, str]:
         fid: hashlib.blake2b(b"" if g is None else g.wkb, digest_size=16).hexdigest()
         for fid, g in data.geometry.items()
     }
+
+
+def _point_geoms(geoms: list[dict[str, Any]]):
+    """Point and MultiPoint geometries, also inside GeometryCollections."""
+    for geom in geoms:
+        if geom.get("type") == "GeometryCollection":
+            yield from _point_geoms(geom.get("geometries", []))
+        elif geom.get("type") in ("Point", "MultiPoint"):
+            yield geom
+
+
+def _has_points(output: dict[str, Any]) -> bool:
+    return any(
+        _point_geoms(obj["geometries"]) for obj in output["objects"].values()
+    )
+
+
+def _to_new_grid(arr: np.ndarray, old_transform, new_transform) -> np.ndarray:
+    """Re-quantize point positions from an old grid onto a new grid."""
+    arr = np.asarray(arr, dtype=float)
+    if old_transform is not None:
+        arr = arr * old_transform["scale"] + old_transform["translate"]
+    kx, ky = new_transform["scale"]
+    x0, y0 = new_transform["translate"]
+    return np.round((arr - [x0, y0]) / [kx, ky]).astype(np.int64)
+
+
+def _requantize_inline_points(objects, old_transform, new_transform) -> None:
+    """Move inline point positions (a topology read from file) to a new grid.
+    Points that index the shared coordinate table are left untouched."""
+    for obj in objects.values():
+        for geom in _point_geoms(obj["geometries"]):
+            if geom.get("reset_coords"):
+                continue
+            single = geom["type"] == "Point"
+            arr = _to_new_grid(
+                np.reshape(geom["coordinates"], (-1, 2)), old_transform, new_transform
+            )
+            geom["coordinates"] = arr[0].tolist() if single else arr.tolist()
+
+
+def _point_bounds(output: dict[str, Any], old_transform):
+    """Input-coordinate bounds of every point: the shared coordinate table and
+    the inline positions of a topology read from file."""
+    points = [np.reshape(c, (-1, 2)) for c in output.get("coordinates", [])]
+    for obj in output["objects"].values():
+        for geom in _point_geoms(obj["geometries"]):
+            if not geom.get("reset_coords"):
+                points.append(np.reshape(geom["coordinates"], (-1, 2)))
+    if not points:
+        return []
+    if old_transform is not None:
+        points = [
+            arr * old_transform["scale"] + old_transform["translate"] for arr in points
+        ]
+    return bounds(points)
