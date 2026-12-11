@@ -775,6 +775,11 @@ def file_update_many(fh, points, now=None):
   archives = iter(header['archives'])
   currentArchive = next(archives)
   currentPoints = []
+  # Points are routed to the first archive whose retention covers their age.
+  # Collect the routed groups (finest archive first) and commit them through
+  # one coordinated batch so a coarse slot is written at most once and a
+  # directly routed coarse point is not overwritten by finer propagation.
+  archiveGroups = []
 
   for point in points:
     age = now - point[0]
@@ -782,7 +787,7 @@ def file_update_many(fh, points, now=None):
     while currentArchive['retention'] < age:  # We can't fit any more points in this archive
       if currentPoints:  # Commit all the points we've found that it can fit
         currentPoints.reverse()  # Put points in chronological order
-        __archive_update_many(fh, header, currentArchive, currentPoints)
+        archiveGroups.append((currentArchive, currentPoints))
         currentPoints = []
       try:
         currentArchive = next(archives)
@@ -798,14 +803,20 @@ def file_update_many(fh, points, now=None):
   # Don't forget to commit after we've checked all the archives
   if currentArchive and currentPoints:
     currentPoints.reverse()
-    __archive_update_many(fh, header, currentArchive, currentPoints)
+    archiveGroups.append((currentArchive, currentPoints))
+
+  __batch_update_many(fh, header, archiveGroups)
 
   if AUTOFLUSH:
     fh.flush()
     os.fsync(fh.fileno())
 
 
-def __archive_update_many(fh, header, archive, points):
+def __write_archive_points(fh, header, archive, points):
+  """Write the direct batch points into a single archive's physical slots.
+
+  Returns the set of aligned intervals that received a direct write.
+  """
   step = archive['secondsPerPoint']
   alignedPoints = [(timestamp - (timestamp % step), value)
                    for (timestamp, value) in points]
@@ -867,23 +878,106 @@ def __archive_update_many(fh, header, archive, points):
     else:
       fh.write(packedString)
 
-  # Now we propagate the updates to lower-precision archives
+  return set(interval for (interval, _value) in alignedPoints)
+
+
+def __propagate_batch(fh, header, higher, lower, candidateIntervals,
+                      skipIntervals=None):
+  """Propagate batch-driven windows from one archive to the next coarser one.
+
+  Only ``candidateIntervals`` (already aligned to ``lower``'s step) are
+  considered; each is consolidated from the higher archive's current window
+  (legitimate old neighbors plus this batch's new slots) and written only when
+  the coverage threshold is met. Intervals in ``skipIntervals`` already have a
+  direct batch write in the lower archive and must not be rewritten.
+
+  Returns the set of lower intervals that were actually written.
+  """
+  if skipIntervals is None:
+    skipIntervals = set()
+
+  propagatedIntervals = set()
+  for lowerInterval in candidateIntervals:
+    if lowerInterval in skipIntervals:
+      continue
+    if __propagate(fh, header, lowerInterval, higher, lower):
+      propagatedIntervals.add(lowerInterval)
+  return propagatedIntervals
+
+
+def __batch_update_many(fh, header, archiveGroups):
+  """Commit routed batch groups with change-gated, write-once propagation.
+
+  Direct points are written first, once per archive. Propagation then proceeds
+  from the finest archive to the coarsest: a lower window is refreshed only
+  when it contains a slot that this batch actually wrote at the higher level.
+  Sibling windows that failed the coverage threshold (or were untouched) never
+  trigger propagation of unrelated windows.
+  """
+  archives = header['archives']
+  archiveIndex = dict((archive['secondsPerPoint'], i)
+                      for i, archive in enumerate(archives))
+
+  # Intervals receiving a direct batch write per archive index.
+  directIntervals = [set() for _ in archives]
+  for archive, points in archiveGroups:
+    step = archive['secondsPerPoint']
+    index = archiveIndex[step]
+    for timestamp, _value in points:
+      directIntervals[index].add(timestamp - (timestamp % step))
+
+  # Phase 1: write every direct group. Each direct physical slot is written
+  # exactly once here.
+  changedIntervals = [set() for _ in archives]
+  for archive, points in archiveGroups:
+    index = archiveIndex[archive['secondsPerPoint']]
+    writtenIntervals = __write_archive_points(fh, header, archive, points)
+    changedIntervals[index].update(writtenIntervals)
+
+  # Phase 2: propagate only the windows touched by this batch, tier by tier.
+  for i in range(len(archives) - 1):
+    higher = archives[i]
+    lower = archives[i + 1]
+    if not changedIntervals[i]:
+      continue
+
+    lowerStep = lower['secondsPerPoint']
+    candidateIntervals = set(
+      interval - (interval % lowerStep)
+      for interval in changedIntervals[i]
+    )
+    propagatedIntervals = __propagate_batch(
+      fh, header, higher, lower, candidateIntervals,
+      skipIntervals=directIntervals[i + 1])
+    changedIntervals[i + 1].update(propagatedIntervals)
+
+
+def __archive_update_many(fh, header, archive, points):
+  writtenIntervals = __write_archive_points(fh, header, archive, points)
+
+  # Now we propagate the updates to lower-precision archives. Propagation is
+  # change-gated: only lower windows containing a slot written by this update
+  # are candidates, and the set of changes carried to the next tier is limited
+  # to the lower slots actually written here. This keeps an unchanged or
+  # under-covered window from being pushed to coarser archives just because a
+  # sibling window in the same batch succeeded.
   higher = archive
+  changedIntervals = set(writtenIntervals)
   lowerArchives = [arc for arc in header['archives']
                    if arc['secondsPerPoint'] > archive['secondsPerPoint']]
 
   for lower in lowerArchives:
-    def fit(i):
-      return i - (i % lower['secondsPerPoint'])
-    lowerIntervals = [fit(p[0]) for p in alignedPoints]
-    uniqueLowerIntervals = set(lowerIntervals)
-    propagateFurther = False
-    for interval in uniqueLowerIntervals:
-      if __propagate(fh, header, interval, higher, lower):
-        propagateFurther = True
+    lowerStep = lower['secondsPerPoint']
+    candidateIntervals = set(
+      interval - (interval % lowerStep)
+      for interval in changedIntervals
+    )
+    propagatedIntervals = __propagate_batch(
+      fh, header, higher, lower, candidateIntervals)
 
-    if not propagateFurther:
+    if not propagatedIntervals:
       break
+    changedIntervals = propagatedIntervals
     higher = lower
 
 
